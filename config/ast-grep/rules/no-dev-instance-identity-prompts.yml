@@ -1,0 +1,59 @@
+# Upstream reduced macOS dev-instance identity prompts and
+# reverted the reduction. #4721 (60e47944cd13, 2026-06-05) removed
+# the branch-app-name plumbing: the ORCA_DEV_BRANCH_APP_NAME /
+# BRANCH_APP_NAME_FLAG / useBranchMacAppName scripts, the
+# branchAppName request state and the wrapper test harness
+# (ORCA_DEV_WRAPPER_TEST_ENV_FILE, stopWrapperAndTrackedPids).
+# The stableName / devInstanceIdentity / dockTitle vocabulary that
+# stayed is live and is not pinned. The JavaScript document
+# below covers the config/scripts names; keep it in sync. Fork and
+# upstream grep clean for these ids today.
+id: no-dev-instance-identity-prompts
+language: typescript
+severity: error
+message: |
+  This is the reverted macOS dev-instance identity prompt
+  reduction: #4721 (60e47944cd13) removed the branch-app-name
+  plumbing and the wrapper test harness, keeping the live
+  stableName / devInstanceIdentity / dockTitle identity path.
+  Identify dev instances through the stable name instead of the
+  branch app name flags.
+note: 'If the branch app name prompt reduction is genuinely needed again, add `// ast-grep-ignore: no-dev-instance-identity-prompts -- <reason>` above the match.'
+files:
+  - '**/src/main/startup/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(ORCA_DEV_BRANCH_APP_NAME|ORCA_DEV_WRAPPER_TEST_ENV_FILE|ORCA_DEV_WRAPPER_TEST_PID_FILE|branchAppName|devWrapperTestEnv|electronExecPath|fakeCliPath|processesToCleanUp|stopWrapperAndTrackedPids|trackPidFile)$'
+    - kind: property_identifier
+      regex: '^(ORCA_DEV_BRANCH_APP_NAME|ORCA_DEV_WRAPPER_TEST_ENV_FILE|ORCA_DEV_WRAPPER_TEST_PID_FILE|branchAppName|devWrapperTestEnv|electronExecPath|fakeCliPath|processesToCleanUp|stopWrapperAndTrackedPids|trackPidFile)$'
+    - kind: shorthand_property_identifier
+      regex: '^(ORCA_DEV_BRANCH_APP_NAME|ORCA_DEV_WRAPPER_TEST_ENV_FILE|ORCA_DEV_WRAPPER_TEST_PID_FILE|branchAppName|devWrapperTestEnv|electronExecPath|fakeCliPath|processesToCleanUp|stopWrapperAndTrackedPids|trackPidFile)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(ORCA_DEV_BRANCH_APP_NAME|ORCA_DEV_WRAPPER_TEST_ENV_FILE|ORCA_DEV_WRAPPER_TEST_PID_FILE|branchAppName|devWrapperTestEnv|electronExecPath|fakeCliPath|processesToCleanUp|stopWrapperAndTrackedPids|trackPidFile)$'
+    - kind: type_identifier
+      regex: '^(ORCA_DEV_BRANCH_APP_NAME|ORCA_DEV_WRAPPER_TEST_ENV_FILE|ORCA_DEV_WRAPPER_TEST_PID_FILE|branchAppName|devWrapperTestEnv|electronExecPath|fakeCliPath|processesToCleanUp|stopWrapperAndTrackedPids|trackPidFile)$'
+---
+id: no-dev-instance-identity-prompts-js
+language: javascript
+severity: error
+message: |
+  This is the reverted macOS dev-instance identity prompt
+  reduction: #4721 (60e47944cd13) removed the branch-app-name
+  plumbing and the wrapper test harness, keeping the live
+  stableName / devInstanceIdentity / dockTitle identity path.
+  Identify dev instances through the stable name instead of the
+  branch app name flags.
+note: 'If the branch app name prompt reduction is genuinely needed again, add `// ast-grep-ignore: no-dev-instance-identity-prompts-js -- <reason>` above the match.'
+files:
+  - '**/config/scripts/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(BRANCH_APP_NAME_FLAG|ORCA_DEV_BRANCH_APP_NAME|branchAppName|branchAppNameRequested|stableNameRequested|useBranchMacAppName)$'
+    - kind: property_identifier
+      regex: '^(BRANCH_APP_NAME_FLAG|ORCA_DEV_BRANCH_APP_NAME|branchAppName|branchAppNameRequested|stableNameRequested|useBranchMacAppName)$'
+    - kind: shorthand_property_identifier
+      regex: '^(BRANCH_APP_NAME_FLAG|ORCA_DEV_BRANCH_APP_NAME|branchAppName|branchAppNameRequested|stableNameRequested|useBranchMacAppName)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(BRANCH_APP_NAME_FLAG|ORCA_DEV_BRANCH_APP_NAME|branchAppName|branchAppNameRequested|stableNameRequested|useBranchMacAppName)$'
