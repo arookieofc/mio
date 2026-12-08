@@ -1,0 +1,37 @@
+# Upstream added terminal stream backpressure and reverted it the
+# same day. #2341 (f010bb861900, 2026-05-19) added the stream data
+# queueing (getQueuedDataForSession, queuedDataBytes,
+# STREAM_DATA_MAX_QUEUED_BYTES) with its drain timeout
+# (STREAM_DATA_DRAIN_TIMEOUT_MS), chunk compaction
+# (compactStreamDataBatch) and raw socket line reader (readSocketLine,
+# connectRawSocket), and db3765fc17a (#2380, 2026-05-19, "Revert
+# terminal stream backpressure changes") removed it. The backpressure
+# vocabulary never came back. Fork and upstream grep clean for these
+# ids today.
+id: no-terminal-stream-backpressure
+language: typescript
+severity: error
+message: |
+  This is the same-day-reverted terminal stream backpressure
+  vocabulary: #2341 (f010bb861900) added the queueing and drain
+  plumbing and #2380 (db3765fc17a) removed it. Keep terminal
+  streams on the live write path without the backpressure gates.
+note: 'If the terminal stream backpressure changes is genuinely needed again, add `// ast-grep-ignore: no-terminal-stream-backpressure -- <reason>` above the match.'
+files:
+  - '**/src/main/daemon/**'
+  - '**/src/main/ipc/**'
+  - '**/src/renderer/src/components/terminal-pane/**'
+  - '**/src/renderer/src/store/slices/**'
+  - '**/tests/e2e/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(MAX_PENDING_DAEMON_NOTIFICATIONS|PTY_IPC_CHUNK_CHARS|PTY_MAX_IPC_CHUNKS_PER_FLUSH|PendingDaemonNotification|PendingStreamEvent|STREAM_DATA_BACKPRESSURE_WARN_BYTES|STREAM_DATA_DRAIN_TIMEOUT_MS|STREAM_DATA_MAX_EVENTS_PER_FLUSH|STREAM_DATA_MAX_PAYLOAD_CHARS|STREAM_DATA_MAX_QUEUED_BYTES|UNCHANGED_AGENT_STATUS_UPDATE_MIN_INTERVAL_MS|activeMarker|cleanupWait|compactStreamDataBatch|connectRawSocket|createFakeSocket|disconnectGeneration|drainHandler|errorHandler|firstControl|flushedEvents|getQueuedDataForSession|handleTerminal|hasMigrationUnsupportedForPaneKey|inactiveMarker|inactivePane|isUnchangedAgentStatusHeartbeat|newStream|nextSessionData|oldStream|onStreamFailure|parseWrite|queuedDataBytes|queuedEvents|queuedSessionData|readSocketLine|releaseStreamHello|removeQueuedDataForSession|removedCloseHandler|removedDrainHandler|removedErrorHandler|sawStreamHello|secondControl|sendPtyData|staleClose|staleDrain|streamHelloGate|streamInputKey|warnedBackpressure|writeStreamEvent)$'
+    - kind: property_identifier
+      regex: '^(MAX_PENDING_DAEMON_NOTIFICATIONS|PTY_IPC_CHUNK_CHARS|PTY_MAX_IPC_CHUNKS_PER_FLUSH|PendingDaemonNotification|PendingStreamEvent|STREAM_DATA_BACKPRESSURE_WARN_BYTES|STREAM_DATA_DRAIN_TIMEOUT_MS|STREAM_DATA_MAX_EVENTS_PER_FLUSH|STREAM_DATA_MAX_PAYLOAD_CHARS|STREAM_DATA_MAX_QUEUED_BYTES|UNCHANGED_AGENT_STATUS_UPDATE_MIN_INTERVAL_MS|activeMarker|cleanupWait|compactStreamDataBatch|connectRawSocket|createFakeSocket|disconnectGeneration|drainHandler|errorHandler|firstControl|flushedEvents|getQueuedDataForSession|handleTerminal|hasMigrationUnsupportedForPaneKey|inactiveMarker|inactivePane|isUnchangedAgentStatusHeartbeat|newStream|nextSessionData|oldStream|onStreamFailure|parseWrite|queuedDataBytes|queuedEvents|queuedSessionData|readSocketLine|releaseStreamHello|removeQueuedDataForSession|removedCloseHandler|removedDrainHandler|removedErrorHandler|sawStreamHello|secondControl|sendPtyData|staleClose|staleDrain|streamHelloGate|streamInputKey|warnedBackpressure|writeStreamEvent)$'
+    - kind: shorthand_property_identifier
+      regex: '^(MAX_PENDING_DAEMON_NOTIFICATIONS|PTY_IPC_CHUNK_CHARS|PTY_MAX_IPC_CHUNKS_PER_FLUSH|PendingDaemonNotification|PendingStreamEvent|STREAM_DATA_BACKPRESSURE_WARN_BYTES|STREAM_DATA_DRAIN_TIMEOUT_MS|STREAM_DATA_MAX_EVENTS_PER_FLUSH|STREAM_DATA_MAX_PAYLOAD_CHARS|STREAM_DATA_MAX_QUEUED_BYTES|UNCHANGED_AGENT_STATUS_UPDATE_MIN_INTERVAL_MS|activeMarker|cleanupWait|compactStreamDataBatch|connectRawSocket|createFakeSocket|disconnectGeneration|drainHandler|errorHandler|firstControl|flushedEvents|getQueuedDataForSession|handleTerminal|hasMigrationUnsupportedForPaneKey|inactiveMarker|inactivePane|isUnchangedAgentStatusHeartbeat|newStream|nextSessionData|oldStream|onStreamFailure|parseWrite|queuedDataBytes|queuedEvents|queuedSessionData|readSocketLine|releaseStreamHello|removeQueuedDataForSession|removedCloseHandler|removedDrainHandler|removedErrorHandler|sawStreamHello|secondControl|sendPtyData|staleClose|staleDrain|streamHelloGate|streamInputKey|warnedBackpressure|writeStreamEvent)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(MAX_PENDING_DAEMON_NOTIFICATIONS|PTY_IPC_CHUNK_CHARS|PTY_MAX_IPC_CHUNKS_PER_FLUSH|PendingDaemonNotification|PendingStreamEvent|STREAM_DATA_BACKPRESSURE_WARN_BYTES|STREAM_DATA_DRAIN_TIMEOUT_MS|STREAM_DATA_MAX_EVENTS_PER_FLUSH|STREAM_DATA_MAX_PAYLOAD_CHARS|STREAM_DATA_MAX_QUEUED_BYTES|UNCHANGED_AGENT_STATUS_UPDATE_MIN_INTERVAL_MS|activeMarker|cleanupWait|compactStreamDataBatch|connectRawSocket|createFakeSocket|disconnectGeneration|drainHandler|errorHandler|firstControl|flushedEvents|getQueuedDataForSession|handleTerminal|hasMigrationUnsupportedForPaneKey|inactiveMarker|inactivePane|isUnchangedAgentStatusHeartbeat|newStream|nextSessionData|oldStream|onStreamFailure|parseWrite|queuedDataBytes|queuedEvents|queuedSessionData|readSocketLine|releaseStreamHello|removeQueuedDataForSession|removedCloseHandler|removedDrainHandler|removedErrorHandler|sawStreamHello|secondControl|sendPtyData|staleClose|staleDrain|streamHelloGate|streamInputKey|warnedBackpressure|writeStreamEvent)$'
+    - kind: type_identifier
+      regex: '^(MAX_PENDING_DAEMON_NOTIFICATIONS|PTY_IPC_CHUNK_CHARS|PTY_MAX_IPC_CHUNKS_PER_FLUSH|PendingDaemonNotification|PendingStreamEvent|STREAM_DATA_BACKPRESSURE_WARN_BYTES|STREAM_DATA_DRAIN_TIMEOUT_MS|STREAM_DATA_MAX_EVENTS_PER_FLUSH|STREAM_DATA_MAX_PAYLOAD_CHARS|STREAM_DATA_MAX_QUEUED_BYTES|UNCHANGED_AGENT_STATUS_UPDATE_MIN_INTERVAL_MS|activeMarker|cleanupWait|compactStreamDataBatch|connectRawSocket|createFakeSocket|disconnectGeneration|drainHandler|errorHandler|firstControl|flushedEvents|getQueuedDataForSession|handleTerminal|hasMigrationUnsupportedForPaneKey|inactiveMarker|inactivePane|isUnchangedAgentStatusHeartbeat|newStream|nextSessionData|oldStream|onStreamFailure|parseWrite|queuedDataBytes|queuedEvents|queuedSessionData|readSocketLine|releaseStreamHello|removeQueuedDataForSession|removedCloseHandler|removedDrainHandler|removedErrorHandler|sawStreamHello|secondControl|sendPtyData|staleClose|staleDrain|streamHelloGate|streamInputKey|warnedBackpressure|writeStreamEvent)$'
