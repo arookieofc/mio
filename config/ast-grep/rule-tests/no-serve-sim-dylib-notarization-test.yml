@@ -1,0 +1,39 @@
+id: no-serve-sim-dylib-notarization
+valid:
+  - |
+    const config = require('./electron-builder.config')
+  - |
+    module.exports = { mac: { target: 'dmg' } }
+invalid:
+  - |
+    const retiredNoServeSimDylibNotarization = {
+      appleIdMacReleaseEnv: 1,
+      createMacNotarizationContext: 1,
+      createMacNotarizationHost: 1,
+      electronBuilderConfigPath: 1,
+      execFileSyncWithRedactedError: 1,
+      expectNotaryCredentials: 1,
+      macDylibArchiveTimeoutMs: 1,
+      macDylibNotarytoolTimeoutMs: 1,
+      macNotaryEnvKeys: 1,
+      macNotarytoolCredentialArgs: 1,
+      macNotarytoolCredentialFlags: 1,
+      macServeSimDylibPaths: 1,
+      notarizeMacServeSimCameraDylibs: 1,
+      notarizeMacServeSimCameraDylibsWithHost: 1,
+      notarizeMacStandaloneBinary: 1,
+      optionalMacServeSimDylibPaths: 1,
+      redactCredentialValues: 1,
+      requiredMacServeSimDylibPaths: 1,
+      runMacAfterSignWithHost: 1,
+      withElectronBuilderConfigEnv: 1,
+      withMacNotarizationHost: 1,
+    }
+  - |
+    const env = appleIdMacReleaseEnv()
+  - |
+    const context = createMacNotarizationContext(env)
+  - |
+    expectNotaryCredentials(context)
+  - |
+    const timeout = macDylibNotarytoolTimeoutMs
