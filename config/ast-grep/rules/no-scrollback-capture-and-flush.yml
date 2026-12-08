@@ -1,0 +1,29 @@
+# Upstream's first scrollback restore captured and flushed terminal
+# buffers across restarts. #224 (831b65fe658, 2026-03-30, "Restore
+# terminal scrollback on app restart") introduced captureAndFlush as the
+# restart hand-off, and later work retired it while the surrounding
+# buffer plumbing survived. Fork and upstream grep clean for this id
+# today.
+id: no-scrollback-capture-and-flush
+language: typescript
+severity: error
+message: |
+  This is the retired scrollback capture-and-flush step: #224
+  (831b65fe658) added captureAndFlush and later work removed it.
+  Restore scrollback through the live buffer plumbing without the
+  retired hand-off.
+note: 'If the scrollback capture-and-flush step is genuinely needed again, add `// ast-grep-ignore: no-scrollback-capture-and-flush -- <reason>` above the match.'
+files:
+  - '**/src/renderer/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(captureAndFlush)$'
+    - kind: property_identifier
+      regex: '^(captureAndFlush)$'
+    - kind: shorthand_property_identifier
+      regex: '^(captureAndFlush)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(captureAndFlush)$'
+    - kind: type_identifier
+      regex: '^(captureAndFlush)$'
