@@ -2,7 +2,11 @@ import type {
   RuntimeClientEvent,
   RuntimeClientEventStreamMessage
 } from '../../../../../shared/remote-runtime/session-graph/runtime-client-events'
-import type { SshConnectionState } from '../../../../../shared/remote-runtime/ssh/ssh-types'
+import type {
+  PortForwardEntry,
+  SshConnectionState,
+  UnrestoredPortForward
+} from '../../../../../shared/remote-runtime/ssh/ssh-types'
 import type { RuntimeRpcResponse } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import { requireActiveEnvironmentOrNull } from '../../runtime/client/web-runtime-session'
 
@@ -16,6 +20,11 @@ type SshCredentialRequestListener = (data: {
   echo?: boolean
 }) => void
 type SshCredentialResolvedListener = (data: { requestId: string }) => void
+type SshPortForwardsChangedListener = (data: {
+  targetId: string
+  forwards: PortForwardEntry[]
+  unrestored?: UnrestoredPortForward[]
+}) => void
 
 // How long after a dropped events stream before another subscribe is attempted.
 const SSH_EVENTS_RESUBSCRIBE_DELAY_MS = 3_000
@@ -25,6 +34,7 @@ class WebSshEventFanout {
   private removedListeners = new Set<SshTargetRemovedListener>()
   private credentialRequestListeners = new Set<SshCredentialRequestListener>()
   private credentialResolvedListeners = new Set<SshCredentialResolvedListener>()
+  private portForwardsChangedListeners = new Set<SshPortForwardsChangedListener>()
   private subscribing: Promise<void> | null = null
   private resubscribeTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -33,7 +43,8 @@ class WebSshEventFanout {
       this.stateListeners.size +
       this.removedListeners.size +
       this.credentialRequestListeners.size +
-      this.credentialResolvedListeners.size
+      this.credentialResolvedListeners.size +
+      this.portForwardsChangedListeners.size
     )
   }
 
@@ -69,6 +80,14 @@ class WebSshEventFanout {
     }
   }
 
+  onPortForwardsChanged = (callback: SshPortForwardsChangedListener): (() => void) => {
+    this.portForwardsChangedListeners.add(callback)
+    this.ensureSubscribed()
+    return () => {
+      this.portForwardsChangedListeners.delete(callback)
+    }
+  }
+
   private emit(event: RuntimeClientEvent): void {
     if (event.type === 'sshStateChanged') {
       for (const listener of this.stateListeners) {
@@ -97,6 +116,16 @@ class WebSshEventFanout {
     if (event.type === 'sshCredentialResolved') {
       for (const listener of this.credentialResolvedListeners) {
         listener({ requestId: event.requestId })
+      }
+      return
+    }
+    if (event.type === 'sshPortForwardsChanged') {
+      for (const listener of this.portForwardsChangedListeners) {
+        listener({
+          targetId: event.targetId,
+          forwards: event.forwards,
+          ...(event.unrestored === undefined ? {} : { unrestored: event.unrestored })
+        })
       }
     }
   }

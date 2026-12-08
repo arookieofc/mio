@@ -1,5 +1,6 @@
 import { generateKeyPairSync } from 'node:crypto'
 import { mkdtempSync } from 'node:fs'
+import { connect as netConnect, createServer as createNetServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Server, type ExecInfo } from 'ssh2'
@@ -47,6 +48,18 @@ async function startLoopbackSshServer(cleanups: (() => Promise<void>)[]): Promis
               stream.end()
               return
             }
+            reject()
+          })
+        })
+        client.on('tcpip', (accept, reject, info) => {
+          const upstream = netConnect(info.destPort, info.destIP)
+          upstream.once('connect', () => {
+            const channel = accept()
+            upstream.pipe(channel).pipe(upstream)
+            channel.on('close', () => upstream.destroy())
+            upstream.on('close', () => channel.close())
+          })
+          upstream.once('error', () => {
             reject()
           })
         })
@@ -313,5 +326,142 @@ describe('startMiodSshHost', () => {
       ok: false,
       error: { message: new SshTargetManagementUnservedError().message }
     })
+  })
+
+  it('forwards TCP traffic over ssh2, persists, updates, removes, and cleans up', async () => {
+    const echoServer = createNetServer((socket) => {
+      socket.pipe(socket)
+    })
+    await new Promise<void>((resolve, reject) => {
+      echoServer.once('error', reject)
+      echoServer.listen(0, '127.0.0.1', () => {
+        echoServer.off('error', reject)
+        resolve()
+      })
+    })
+    cleanups.push(() => new Promise<void>((resolve) => echoServer.close(() => resolve())))
+    const echoAddr = echoServer.address()
+    if (!echoAddr || typeof echoAddr === 'string') {
+      throw new Error('Expected TCP address for echo server')
+    }
+
+    const sshPort = await startLoopbackSshServer(cleanups)
+    const { store, runtime, dispatcher, runHostCleanups } = createTestHost(cleanups)
+    const clientEvents: RecordedClientEvent[] = []
+    const unsubscribe = runtime.onClientEvent((event) => {
+      clientEvents.push(event)
+      if (event.type === 'sshCredentialRequest') {
+        void dispatchRpc(dispatcher, 'ssh.submitCredential', {
+          requestId: event.requestId,
+          value: TEST_PASS
+        })
+      }
+    })
+    cleanups.push(async () => {
+      unsubscribe()
+    })
+
+    const addedTarget = await dispatchRpc(dispatcher, 'ssh.addTarget', {
+      target: {
+        label: 'Loopback Forward SSH',
+        host: '127.0.0.1',
+        port: sshPort,
+        username: TEST_USER
+      }
+    })
+    const targetId = extractAddedTargetId(addedTarget)
+    await dispatchRpc(dispatcher, 'ssh.connect', { targetId })
+
+    const sendEcho = async (localPort: number, payload: string): Promise<string> =>
+      new Promise((resolve, reject) => {
+        const client = netConnect(localPort, '127.0.0.1', () => {
+          client.write(payload)
+        })
+        client.once('data', (chunk) => {
+          const text = chunk.toString('utf8')
+          client.destroy()
+          resolve(text)
+        })
+        client.once('error', reject)
+      })
+
+    const parseForwardResponse = (
+      response: unknown
+    ): { id: string; localPort: number; label?: string } => {
+      if (
+        typeof response === 'object' &&
+        response !== null &&
+        'ok' in response &&
+        response.ok === true &&
+        'result' in response &&
+        typeof response.result === 'object' &&
+        response.result !== null &&
+        'id' in response.result &&
+        typeof response.result.id === 'string' &&
+        'localPort' in response.result &&
+        typeof response.result.localPort === 'number'
+      ) {
+        const label =
+          'label' in response.result && typeof response.result.label === 'string'
+            ? response.result.label
+            : undefined
+        return { id: response.result.id, localPort: response.result.localPort, label }
+      }
+      throw new Error('Expected port forward RPC response')
+    }
+
+    const forwardResp = parseForwardResponse(
+      await dispatchRpc(dispatcher, 'ssh.addPortForward', {
+        targetId,
+        localPort: 0,
+        remoteHost: '127.0.0.1',
+        remotePort: echoAddr.port,
+        label: 'Echo'
+      })
+    )
+    const forwardId = forwardResp.id
+    const forwardedPort = forwardResp.localPort
+    expect(forwardedPort).toBeGreaterThan(0)
+    expect(await sendEcho(forwardedPort, 'ping-ssh-forward\n')).toBe('ping-ssh-forward\n')
+
+    const listed = await dispatchRpc(dispatcher, 'ssh.listPortForwards', { targetId })
+    expect(listed).toMatchObject({
+      ok: true,
+      result: [{ id: forwardId, connectionId: targetId, localPort: forwardedPort }]
+    })
+    expect(store.getSshTarget(targetId)?.portForwards).toEqual([
+      {
+        localPort: forwardedPort,
+        remoteHost: '127.0.0.1',
+        remotePort: echoAddr.port,
+        label: 'Echo'
+      }
+    ])
+    expect(
+      clientEvents.some((e) => e.type === 'sshPortForwardsChanged' && e.targetId === targetId)
+    ).toBe(true)
+
+    const updatedResp = parseForwardResponse(
+      await dispatchRpc(dispatcher, 'ssh.updatePortForward', {
+        id: forwardId,
+        targetId,
+        localPort: 0,
+        remoteHost: '127.0.0.1',
+        remotePort: echoAddr.port,
+        label: 'Echo Updated'
+      })
+    )
+    expect(updatedResp.label).toBe('Echo Updated')
+    expect(await sendEcho(updatedResp.localPort, 'pong-ssh-forward\n')).toBe('pong-ssh-forward\n')
+
+    const removed = await dispatchRpc(dispatcher, 'ssh.removePortForward', { id: forwardId })
+    expect(removed).toMatchObject({ ok: true })
+    expect(store.getSshTarget(targetId)?.portForwards).toBeUndefined()
+    expect(await dispatchRpc(dispatcher, 'ssh.listPortForwards', { targetId })).toMatchObject({
+      ok: true,
+      result: []
+    })
+
+    await runHostCleanups()
   })
 })
