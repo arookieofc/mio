@@ -1,0 +1,78 @@
+id: no-provider-supervisor-plumbing
+valid:
+  - |
+    const loop = createHangWatchdogDetectionLoop(config)
+    const data: HangWatchdogWorkerData = { heartbeat: HANG_WATCHDOG_HEARTBEAT_INTERVAL_MS }
+    if (isHangWatchdogWorkerData(message)) runWatchdog(loop)
+    const request: ComputerSidecarRequest = { method: ComputerSidecarMethod.list }
+    const ok = isSidecarResponse(response)
+    const budget = REQUEST_TIMEOUT_MS
+    const keys = [...FRAME_KEYS, ...TOOL_KEYS]
+invalid:
+  - |
+    const retiredProviderSupervisorPlumbing = {
+      ACTION_BASE_KEYS: 1,
+      APP_TARGET_KEYS: 1,
+      COMPUTER_PROVIDER_SUPERVISOR_CHANNEL: 1,
+      COMPUTER_SIDECAR_FORCE_KILL_GRACE_MS: 1,
+      ComputerProviderSupervisorClient: 1,
+      ComputerProviderSupervisorEvent: 1,
+      ComputerProviderSupervisorHost: 1,
+      ComputerProviderSupervisorMessage: 1,
+      ComputerProviderSupervisorRequest: 1,
+      ComputerProviderSupervisorResponse: 1,
+      DESKTOP_PROVIDER_FORCE_KILL_GRACE_MS: 1,
+      DESKTOP_PROVIDER_MAX_BUFFER_BYTES: 1,
+      DESKTOP_PROVIDER_REQUEST_MAX_BYTES: 1,
+      DESKTOP_PROVIDER_REQUEST_TIMEOUT_MS: 1,
+      DESKTOP_PROVIDER_SUPERVISOR_REQUEST_TIMEOUT_MS: 1,
+      DesktopProviderExecutionPlan: 1,
+      DesktopProviderOperation: 1,
+      DesktopScriptProviderSupervisor: 1,
+      DesktopScriptProviderSupervisorDeps: 1,
+      ELEMENT_KEYS: 1,
+      MACOS_HELPER_CLAIM_TIMEOUT_MS: 1,
+      MACOS_HELPER_FORCE_KILL_GRACE_MS: 1,
+      MAX_EARLY_MACOS_TERMINATIONS: 1,
+      MacOSNativeProviderSupervisor: 1,
+      MacOSNativeProviderSupervisorDeps: 1,
+      MacOSSessionState: 1,
+      PendingSupervisorRequest: 1,
+      REQUEST_KEYS: 1,
+      SERIALIZED_REQUESTS: 1,
+      SUPERVISOR_REQUEST_TIMEOUT_MS: 1,
+      StartedSupervisedMacOSProvider: 1,
+      SupervisedDesktopProviderResult: 1,
+      SupervisedMacOSProviderSession: 1,
+      SupervisorMessageSender: 1,
+      SupervisorResponsePayload: 1,
+      SupervisorSend: 1,
+      claimSupervisedMacOSProvider: 1,
+      createDefaultDeps: 1,
+      createDesktopScriptProviderSupervisorDeps: 1,
+      executeSupervisedDesktopProvider: 1,
+      getComputerSidecarEntryPath: 1,
+      handleComputerProviderSupervisorMessage: 1,
+      isComputerProviderSupervisorMessage: 1,
+      isComputerProviderSupervisorRequest: 1,
+      isDesktopScriptProviderRequest: 1,
+      isElementOrCoordinateTarget: 1,
+      isErrorPayload: 1,
+      isStartedSupervisedMacOSProvider: 1,
+      isSupervisedDesktopProviderResult: 1,
+      isValidClickModifiers: 1,
+      isValidPeerProcessId: 1,
+      isWithinRequestLimit: 1,
+      loadElectronApp: 1,
+      releaseMacOSNativeProviderSocketSession: 1,
+      releaseSupervisedMacOSProvider: 1,
+      serializeDesktopScriptProviderRequest: 1,
+      shutdownComputerProviderSupervisorClient: 1,
+      startSupervisedMacOSProvider: 1,
+      terminateComputerSidecarChild: 1,
+    }
+  - |
+    const client = new ComputerProviderSupervisorClient(getComputerSidecarEntryPath())
+    const started: StartedSupervisedMacOSProvider = startSupervisedMacOSProvider(deps)
+    claimSupervisedMacOSProvider()
+    executeSupervisedDesktopProvider(plan)
