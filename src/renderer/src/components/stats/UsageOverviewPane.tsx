@@ -10,6 +10,7 @@ import { StatCard } from './StatCard'
 import { getRecentUsageDays } from './usage-overview-daily-series'
 import { buildUsageOverview, formatUsageCost, formatUsageTokens } from './usage-overview-model'
 import { DailyIntensityGrid, ProviderUsageRow, TokenMixBar } from './usage-overview-sections'
+import { UsageChangeSummarySection } from './UsageChangeSummarySection'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { formatUpdatedAt } from './usage-formatters'
 
@@ -275,6 +276,8 @@ export function UsageOverviewPane(): React.JSX.Element {
                 icon={<DatabaseZap className="size-4" />}
               />
             </div>
+
+            <UsageChangeSummarySection overview={overview} />
 
             {!overview.hasAnyData && allProvidersKnown ? (
               <div className="mt-4 rounded-lg border border-dashed border-border/60 bg-card/30 px-4 py-5 text-sm text-muted-foreground">
