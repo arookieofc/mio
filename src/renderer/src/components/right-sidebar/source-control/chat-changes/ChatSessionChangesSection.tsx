@@ -1,15 +1,22 @@
-import { useCallback } from 'react'
+import { useCallback, useMemo } from 'react'
 import { ChevronLeft, ChevronRight, MessageSquare } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import type { NativeChatDiffTarget } from '../../../../../../shared/native-chat/tools/native-chat-turn-diffs'
-import type { ChatTurnDiffSessionRecord } from '@/store/native-chat/chat-turn-diffs-store'
+import {
+  useWorktreeChatTurnDiffRecords,
+  type ChatTurnDiffSessionRecord
+} from '@/store/native-chat/chat-turn-diffs-store'
+import { findChatDiffTabTitle } from '@/store/native-chat/chat-turn-diffs-focus'
+import { useAppStore } from '@/store'
 import { DiffLineCounts } from '../listing/diff-line-counts'
 import { SourceControlFilterRow, SourceControlFilterToggle } from '../panel/file-filter-controls'
 import { ChatChangeFileRow } from './ChatChangeFileRow'
 import type { filterChatChangeFiles } from './chat-changes-projection'
+import { buildConcurrentFileOverlap } from './concurrent-file-overlap-model'
+import { ConcurrentFileOverlapPanel } from './ConcurrentFileOverlapPanel'
 
 import { useChatChangesView } from './use-chat-changes-view'
 function turnLabel(
@@ -149,6 +156,23 @@ export function ChatSessionChangesSection(props: Parameters<typeof useChatChange
     emptyHint,
     showInlineFilter
   } = useChatChangesView(props)
+  const records = useWorktreeChatTurnDiffRecords(props.worktreeId)
+  const tabs = useAppStore((state) =>
+    props.worktreeId ? state.unifiedTabsByWorktree[props.worktreeId] : undefined
+  )
+  const overlapRoot = props.worktreePath ?? rootPath
+  const currentTabId = record?.tabId ?? null
+  const currentSessionId = record?.sessionId ?? null
+  const overlap = useMemo(
+    () =>
+      buildConcurrentFileOverlap({
+        currentTabId,
+        currentSessionId,
+        records,
+        rootPath: overlapRoot
+      }),
+    [currentTabId, currentSessionId, records, overlapRoot]
+  )
   return (
     <div className="flex min-h-0 flex-1 flex-col" data-testid="chat-session-changes">
       <div
@@ -219,6 +243,13 @@ export function ChatSessionChangesSection(props: Parameters<typeof useChatChange
           })}
         </div>
       </div>
+
+      {overlap.files.length > 0 ? (
+        <ConcurrentFileOverlapPanel
+          summary={overlap}
+          getChatTitle={(tabId) => (tabs ? findChatDiffTabTitle(tabs, tabId) : null)}
+        />
+      ) : null}
 
       {!hasChatTab && !hasAnyChanges ? (
         <div className="flex flex-1 items-center justify-center px-4 py-8 text-center text-xs text-muted-foreground">

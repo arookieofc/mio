@@ -5,7 +5,7 @@ export function getClaudeDailyTotal(entry: ClaudeUsageDailyPoint): number {
   return entry.inputTokens + entry.outputTokens + entry.cacheReadTokens + entry.cacheWriteTokens
 }
 
-function getIntensity(totalTokens: number, maxTokens: number): 0 | 1 | 2 | 3 | 4 {
+export function getUsageIntensity(totalTokens: number, maxTokens: number): 0 | 1 | 2 | 3 | 4 {
   if (totalTokens <= 0 || maxTokens <= 0) {
     return 0
   }
@@ -78,11 +78,11 @@ export function buildDailyOverview(input: UsageOverviewInput): UsageOverviewDail
     .sort((left, right) => left.day.localeCompare(right.day))
     .map((entry) => ({
       ...entry,
-      intensity: getIntensity(entry.totalTokens, maxTokens)
+      intensity: getUsageIntensity(entry.totalTokens, maxTokens)
     }))
 }
 
-function formatLocalDay(date: Date): string {
+export function formatLocalDay(date: Date): string {
   const year = date.getFullYear()
   const month = String(date.getMonth() + 1).padStart(2, '0')
   const day = String(date.getDate()).padStart(2, '0')
