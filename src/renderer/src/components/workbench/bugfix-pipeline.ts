@@ -32,6 +32,9 @@ export function compileBugfixPipeline(
         ...(regression === 'from-run' && operation === 'reproduce' && projectVerify
           ? { projectVerify }
           : {}),
+        ...(regression === 'from-run' && operation === 'verify-fix'
+          ? { failed: 'fix', maxAttempts: 3 }
+          : {}),
         timeoutSeconds: 600,
         passed
       }
@@ -70,7 +73,7 @@ export function compileBugfixPipeline(
         name: 'Fix reproduced defect',
         workerLaunch,
         prompt:
-          'Fix the reproduced defect in this workspace and commit the candidate. Preserve the regression assertion and fixtures. Leave the checkout clean. Do not push or merge. If a product decision blocks the fix, ask the coordinator to hold the task with the question for the user. Otherwise report the commit.'
+          'Fix the reproduced defect in this workspace and commit the candidate. Preserve the regression assertions and fixtures. On a return from verification, read the failed probe and project verification output from the previous visit. Correct the cause, including test formatting if required, and run the recorded project check. Leave the checkout clean. Do not push or merge. If a product decision blocks the fix, ask the coordinator to hold the task with the question for the user. Otherwise report the commit.'
       },
       gate('verify-fix', 'Verify candidate commit')
     ],
@@ -83,7 +86,8 @@ export function compileBugfixPipeline(
         : [{ from: 'baseline', to: 'locate' }]),
       { from: 'locate', to: 'reproduce' },
       { from: 'reproduce', to: 'fix' },
-      { from: 'fix', to: 'verify-fix' }
+      { from: 'fix', to: 'verify-fix' },
+      ...(discover ? [{ from: 'verify-fix', to: 'fix' }] : [])
     ]
   })
 }
