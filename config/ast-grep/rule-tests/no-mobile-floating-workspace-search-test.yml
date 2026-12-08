@@ -1,0 +1,36 @@
+id: no-mobile-floating-workspace-search
+valid:
+  - |
+    export type MobileSearchFieldProps = {
+      query: string
+      onQueryChange: (query: string) => void
+    }
+  - |
+    const bottomSearchBar = useBottomSearchBar()
+invalid:
+  - |
+    import { SearchWorkspacesFab } from './SearchWorkspacesFab'
+    export function createSearchEntry(): { fab: unknown } | null {
+      return workspaceSearchEnabled ? { fab: SearchWorkspacesFab } : null
+    }
+  - |
+    export type HostWorkspaceSearchBarProps = {
+      query: string
+      onQueryChange: (query: string) => void
+    }
+---
+id: no-mobile-floating-workspace-search-tsx
+valid:
+  - |
+    export function BottomSearchBar(props: BottomSearchBarProps) {
+      return <MobileSearchField query={props.query} onQueryChange={props.onQueryChange} />
+    }
+invalid:
+  - |
+    export function SearchWorkspacesFab(props: SearchWorkspacesFabProps) {
+      return <FloatingFabButton label="Search workspaces" onPress={props.onOpen} />
+    }
+  - |
+    export function HostWorkspaceSearchBar(props: HostWorkspaceSearchBarProps) {
+      return <HostSearchRow query={props.query} onQueryChange={props.onQueryChange} />
+    }
