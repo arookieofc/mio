@@ -2,7 +2,6 @@ import { PipelineWorkerDebugControl } from './PipelineWorkerDebugControl'
 import { PipelineShellFiles } from './PipelineShellFiles'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useTranslate } from '@/i18n/use-translate'
 import { openOrchestrationWorker } from '@/lib/open-orchestration-worker'
 import {
@@ -23,16 +22,16 @@ import { isTuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent
 import { pendingPipelineDecision } from '../../../../../shared/automations/pipeline-run-summary'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { GitHubWorkflowRunEvidence, githubWorkflowEvidenceLabel } from './GitHubWorkflowRunEvidence'
-import { PipelineTopology, type PipelineMapDetail } from '../PipelineTopology'
+import type { PipelineMapDetail } from '../PipelineTopology'
 import { PipelineVisitEvidence } from './PipelineVisitEvidence'
 import { pipelineCommitsByTask } from '../../../../../shared/automations/pipeline-commit-evidence'
 import { PipelineWorkerJournal } from './PipelineWorkerJournal'
-import { PipelineHandoffSwimlanes } from './PipelineHandoffSwimlanes'
 import { PipelineRunLoopChips } from './PipelineRunLoopChips'
-
-function isPipelineView(value: string): value is 'topology' | 'swimlanes' {
-  return value === 'topology' || value === 'swimlanes'
-}
+import {
+  PipelineRunTraceCanvas,
+  PipelineRunTraceViewSwitch,
+  type PipelineTraceViewMode
+} from './PipelineRunTraceViews'
 
 export type RunTask = {
   id: string
@@ -62,9 +61,15 @@ export function PipelineRunTrace({
   pairingRevision?: number
 }) {
   const t = useTranslate()
+  const [view, setView] = useState<PipelineTraceViewMode>('topology')
   const [selected, setSelected] = useState<string>()
-  const [view, setView] = useState<'topology' | 'swimlanes'>('topology')
   const [selectedRoundTask, setSelectedRoundTask] = useState<string>()
+  const [selectedVisit, setSelectedVisit] = useState<string>()
+  const clearSelection = () => {
+    setSelected(undefined)
+    setSelectedRoundTask(undefined)
+    setSelectedVisit(undefined)
+  }
   const byId = new Map(tasks.map((task) => [task.id, task]))
   const commitEvidence = pipeline && pipelineCommitsByTask(pipeline)
   const graph = pipeline?.graph
@@ -153,54 +158,39 @@ export function PipelineRunTrace({
     ? visits.flatMap((visit) => {
         const task = byId.get(visit.taskId)
         const matchesRound = !selectedRoundTask || visit.taskId === selectedRoundTask
+        const matchesVisit = !selectedVisit || visit.taskId === selectedVisit
         const matchesNode = !selected || visit.nodeId === selected
-        return task && matchesRound && matchesNode ? [{ task, visit }] : []
+        return task && matchesRound && matchesVisit && matchesNode ? [{ task, visit }] : []
       })
     : tasks.map((task) => ({ task }))
   return (
     <>
       {pipeline && graph && (
         <>
-          <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
             <span>
               {t('automations.pipeline.visits', '{{count}} of {{limit}} visits', {
                 count: visits.length,
                 limit: graph.maxSteps
               })}
             </span>
-            {(selected || selectedRoundTask) && (
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => {
-                  setSelected(undefined)
-                  setSelectedRoundTask(undefined)
-                }}
-              >
-                {t('automations.pipeline.showAll', 'Show all visits')}
-              </Button>
-            )}
+            <div className="flex flex-wrap items-center gap-2">
+              {(selected || selectedRoundTask || selectedVisit) && (
+                <Button size="sm" variant="ghost" onClick={clearSelection}>
+                  {t('automations.pipeline.showAll', 'Show all visits')}
+                </Button>
+              )}
+              {visits.length > 0 && (
+                <PipelineRunTraceViewSwitch
+                  view={view}
+                  onViewChange={(next) => {
+                    clearSelection()
+                    setView(next)
+                  }}
+                />
+              )}
+            </div>
           </div>
-          {visits.length > 0 && (
-            <ToggleGroup
-              type="single"
-              variant="segmented-pill"
-              value={view}
-              aria-label={t('automations.pipeline.view.label', 'Pipeline view')}
-              onValueChange={(value) => {
-                if (isPipelineView(value)) {
-                  setView(value)
-                }
-              }}
-            >
-              <ToggleGroupItem value="topology">
-                {t('automations.pipeline.view.topology', 'Topology')}
-              </ToggleGroupItem>
-              <ToggleGroupItem value="swimlanes">
-                {t('automations.pipeline.view.swimlanes', 'Swimlanes')}
-              </ToggleGroupItem>
-            </ToggleGroup>
-          )}
           <PipelineRunLoopChips
             graph={graph}
             visits={visits}
@@ -211,50 +201,50 @@ export function PipelineRunTrace({
             roundLabel={roundLabel}
             onSelectLoop={(nodeId) => {
               setSelectedRoundTask(undefined)
+              setSelectedVisit(undefined)
               setSelected(nodeId)
             }}
             onSelectRound={(nodeId, taskId) => {
+              setSelectedVisit(undefined)
               setSelected(nodeId)
               setSelectedRoundTask(taskId === selectedRoundTask ? undefined : taskId)
             }}
           />
-          {view === 'topology' || !visits.length ? (
-            <PipelineTopology
-              graph={graph}
-              selected={selected}
-              onSelect={(id) => {
-                setSelectedRoundTask(undefined)
-                setSelected(id === selected ? undefined : id)
-              }}
-              detail={new Map([...detail, ...activeDetail])}
-              agents={
-                new Map(
-                  Object.entries(resolved ?? {}).map(([id, execution]) => [id, execution.agent])
-                )
+          <PipelineRunTraceCanvas
+            view={view}
+            graph={graph}
+            pipeline={pipeline}
+            visits={visits}
+            tasks={tasks}
+            workers={workers}
+            target={target}
+            resolved={resolved}
+            detail={detail}
+            activeDetail={activeDetail}
+            active={active}
+            stopped={stopped}
+            selectedNodeId={selected}
+            selectedVisitId={selectedVisit}
+            onSelectNode={(id) => {
+              setSelectedRoundTask(undefined)
+              setSelectedVisit(undefined)
+              setSelected(id === selected ? undefined : id)
+            }}
+            onSelectRound={(taskId, nodeId) => {
+              setSelectedVisit(undefined)
+              setSelected(nodeId)
+              setSelectedRoundTask(taskId)
+            }}
+            onSelectVisit={(id) => {
+              if (id === selectedVisit) {
+                clearSelection()
+                return
               }
-              active={active}
-              visits={visits}
-              tasks={tasks}
-              onSelectRound={(taskId, nodeId) => {
-                setSelected(nodeId)
-                setSelectedRoundTask(taskId)
-              }}
-            />
-          ) : (
-            <PipelineHandoffSwimlanes
-              graph={graph}
-              visits={visits}
-              tasks={tasks}
-              workers={workers}
-              stopped={stopped === true ? (pipeline.stopped ?? 'Run stopped.') : stopped}
-              selectedNodeId={selected}
-              onSelectNode={(id) => {
-                setSelectedRoundTask(undefined)
-                setSelected(id === selected ? undefined : id)
-              }}
-              target={target}
-            />
-          )}
+              setSelectedRoundTask(undefined)
+              setSelectedVisit(id)
+              setSelected(visits.find((visit) => visit.taskId === id)?.nodeId)
+            }}
+          />
           {selected && (
             <div className="grid gap-1 text-xs text-muted-foreground">
               {pipeline.resolvedNodes?.[selected] && (
@@ -311,7 +301,13 @@ export function PipelineRunTrace({
                   {visitStatus(task, visit)}
                   {visit?.execution ? ` · ${formatPipelineNodeExecution(visit.execution)}` : ''}
                 </p>
-                <PipelineVisitEvidence task={task} visit={visit} worker={worker} />
+                <PipelineVisitEvidence
+                  task={task}
+                  visit={visit}
+                  worker={worker}
+                  target={target}
+                  pairingRevision={pairingRevision}
+                />
                 {visit?.test?.shellFiles && (
                   <PipelineShellFiles
                     evidence={visit.test.shellFiles}
