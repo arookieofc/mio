@@ -82,7 +82,13 @@ export async function executeProjectWorkflowGate(
       return review.verdict === 'pass'
         ? successfulResult(gate, startedAt, review.report)
         : {
-            ...failedPrecheckResult(gate, startedAt, 'The review requests changes.'),
+            ...failedPrecheckResult(
+              gate,
+              startedAt,
+              review.verdict === 'needs_changes'
+                ? 'The review requests changes.'
+                : 'The review did not produce a conclusive verdict.'
+            ),
             stdout: review.report.slice(-4000)
           }
     }
