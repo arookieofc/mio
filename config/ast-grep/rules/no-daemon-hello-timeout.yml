@@ -1,0 +1,29 @@
+# Upstream added daemon hello-timeout recovery and reverted it the
+# same day. #1179 (63bd56c7704, 2026-05-14, "Recover from daemon
+# hello timeout") introduced HELLO_TIMEOUT_MS in the daemon client,
+# and the revert 4d81408b7c8 (#1860, 2026-05-14) removed it. The
+# timeout constant never came back. Fork and upstream grep clean
+# for these ids today.
+id: no-daemon-hello-timeout
+language: typescript
+severity: error
+message: |
+  This is the reverted daemon hello timeout vocabulary: #1179
+  (63bd56c7704) added HELLO_TIMEOUT_MS and #1860 removed it.
+  Keep the daemon handshake on the live reconnect path without
+  the retired deadline constant.
+note: 'If the daemon hello timeout recovery is genuinely needed again, add `// ast-grep-ignore: no-daemon-hello-timeout -- <reason>` above the match.'
+files:
+  - '**/src/main/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(HELLO_TIMEOUT_MS)$'
+    - kind: property_identifier
+      regex: '^(HELLO_TIMEOUT_MS)$'
+    - kind: shorthand_property_identifier
+      regex: '^(HELLO_TIMEOUT_MS)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(HELLO_TIMEOUT_MS)$'
+    - kind: type_identifier
+      regex: '^(HELLO_TIMEOUT_MS)$'
