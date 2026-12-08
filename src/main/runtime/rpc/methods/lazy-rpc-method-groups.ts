@@ -18,6 +18,12 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     { streamingNames: ['editor.debugConnect'] }
   ),
   prefixRpcMethodGroup(['ssh.'], async () => (await import('./ssh/ssh')).SSH_METHODS),
+  prefixRpcMethodGroup(
+    ['runtimeEnvironments.'],
+    async () =>
+      (await import('./runtime-environments/runtime-environments')).RUNTIME_ENVIRONMENTS_METHODS,
+    { streamingNames: ['runtimeEnvironments.subscribe'] }
+  ),
   prefixRpcMethodGroup(['plugins.'], async () => {
     const [
       { PLUGIN_METHODS },

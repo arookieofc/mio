@@ -5,6 +5,7 @@ import { getEnvironmentSshStateGeneration } from '@/store/slices/ssh/runtime-env
 import { getRuntimeEnvironmentConnectionGeneration } from '@/store/slices/runtime-status/runtime-status-connection-generation'
 import type { AppState } from '../../../store/types'
 import type { RuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
+import { getTauriRuntimeEnvironmentId } from '@/web/tauri-runtime-startup'
 
 export type RuntimeEnvironmentStoreSyncState = Pick<
   AppState,
@@ -59,6 +60,10 @@ export function getRuntimeClientEventEnvironmentIds(
   state: RuntimeEnvironmentStoreSyncState
 ): string[] {
   const ids = new Set<string>()
+  const tauriLocalEnvironmentId = getTauriRuntimeEnvironmentId()
+  if (tauriLocalEnvironmentId) {
+    ids.add(tauriLocalEnvironmentId)
+  }
   const activeEnvironmentId = getActiveRuntimeEnvironmentId(state)
   if (activeEnvironmentId) {
     ids.add(activeEnvironmentId)

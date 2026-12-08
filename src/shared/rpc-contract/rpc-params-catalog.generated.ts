@@ -4,7 +4,7 @@ import type { z } from 'zod'
 import * as Schema3 from '../agent-accounts/antigravity/antigravity-chat-auth-config'
 import * as Schema5 from '../agent-launch/startup/host-account-launch-env'
 import * as Schema29 from '../ai-vault/search/ai-vault-search-contract'
-import * as Schema209 from '../backend/backend-service-contract'
+import * as Schema210 from '../backend/backend-service-contract'
 import * as Schema40 from '../bots/bot-group'
 import * as Schema43 from '../bots/bot-offer-answers'
 import * as Schema51 from '../browser/client-hosting/browser-client-file-channel-protocol'
@@ -39,7 +39,7 @@ import * as Schema4 from './accounts/usage-credentials-params'
 import * as Schema8 from './agent-activity/agent-activity-params'
 import * as Schema7 from './agent-conversation-params'
 import * as Schema6 from './agent-launch/agent-launch-params'
-import * as Schema175 from './agent-launch/agent-launch-settings-params'
+import * as Schema176 from './agent-launch/agent-launch-settings-params'
 import * as Schema28 from './ai-vault/ai-vault-params'
 import * as Schema30 from './artifacts/artifacts-params'
 import * as Schema31 from './automations/automation-params'
@@ -65,11 +65,11 @@ import * as Schema60 from './browser/browser-screencast-params'
 import * as Schema59 from './browser/browser-tab-create-params'
 import * as Schema62 from './cli-params'
 import * as Schema171 from './client-ui/client-events-params'
-import * as Schema176 from './client-ui/client-settings-params'
-import * as Schema207 from './client-ui/client-ui-notification-mute-params'
-import * as Schema204 from './client-ui/client-ui-params'
-import * as Schema180 from './client-ui/client-workspace-view-params'
-import * as Schema181 from './client-ui/sidebar-session-params'
+import * as Schema177 from './client-ui/client-settings-params'
+import * as Schema208 from './client-ui/client-ui-notification-mute-params'
+import * as Schema205 from './client-ui/client-ui-params'
+import * as Schema181 from './client-ui/client-workspace-view-params'
+import * as Schema182 from './client-ui/sidebar-session-params'
 import * as Schema63 from './clipboard/clipboard-params'
 import * as Schema64 from './computer/computer-params'
 import * as Schema65 from './computer/computer-schemas-params'
@@ -120,11 +120,11 @@ import * as Schema123 from './host-management/managed-server-params'
 import * as Schema127 from './host-management/miod-migration-params'
 import * as Schema172 from './host-management/recipe-vm-wake-params'
 import * as Schema170 from './host-management/runtime-client-capabilities-params'
-import * as Schema190 from './host-management/status-params'
+import * as Schema191 from './host-management/status-params'
 import * as Schema114 from './jira/jira-favourite-filter-params'
 import * as Schema113 from './jira/jira-params'
-import * as Schema206 from './jira/jira-quick-filter-params'
-import * as Schema203 from './jira/jira-saved-filter-params'
+import * as Schema207 from './jira/jira-quick-filter-params'
+import * as Schema204 from './jira/jira-saved-filter-params'
 import * as Schema118 from './linear/linear-agent-access-params'
 import * as Schema120 from './linear/linear-issue-list-params'
 import * as Schema117 from './linear/linear-params'
@@ -156,16 +156,17 @@ import * as Schema166 from './projects/project-runtime-params'
 import * as Schema167 from './projects/repo-params'
 import * as Schema168 from './references/reference-params'
 import * as Schema47 from './rpc-param-primitives'
-import * as Schema174 from './session-tabs/session-tabs-params'
+import * as Schema173 from './runtime-environments/runtime-environments-params'
+import * as Schema175 from './session-tabs/session-tabs-params'
 import * as Schema124 from './session-tabs/session-tabs-schemas-params'
-import * as Schema173 from './session-tabs/session-terminal-scrollback-params'
-import * as Schema184 from './skills/skills-params'
+import * as Schema174 from './session-tabs/session-terminal-scrollback-params'
+import * as Schema185 from './skills/skills-params'
 import * as Schema32 from './source-control/bitbucket-params'
 import * as Schema93 from './source-control/git-core-params'
 import * as Schema94 from './source-control/git-params'
 import * as Schema105 from './source-control/gitlab-params'
 import * as Schema112 from './source-control/hosted-review-params'
-import * as Schema189 from './speech/speech-params'
+import * as Schema190 from './speech/speech-params'
 import * as Schema169 from './ssh/ssh-params'
 import * as Schema26 from './structured-agent-session/agent-session-attachment-params'
 import * as Schema17 from './structured-agent-session/agent-session-current-requests-params'
@@ -183,40 +184,40 @@ import * as Schema22 from './structured-agent-session/structured-agent-session-r
 import * as Schema24 from './structured-agent-session/structured-agent-session-send-recorded-params'
 import * as Schema18 from './structured-agent-session/structured-agent-session-subscribe-params'
 import * as Schema14 from './structured-agent-session/usage-limit-continue-params'
-import * as Schema194 from './terminal/agent-session-params'
-import * as Schema196 from './terminal/terminal-codex-question-params'
-import * as Schema201 from './terminal/terminal-daemon-params'
-import * as Schema193 from './terminal/terminal-handle-params'
-import * as Schema197 from './terminal/terminal-leaf-move-params'
-import * as Schema202 from './terminal/terminal-limit-params'
-import * as Schema192 from './terminal/terminal-orphan-params'
-import * as Schema177 from './terminal/terminal-quick-command-params'
-import * as Schema199 from './terminal/terminal-signal-params'
-import * as Schema200 from './terminal/terminal-split-params'
-import * as Schema191 from './terminal/terminal-stream-params'
+import * as Schema195 from './terminal/agent-session-params'
+import * as Schema197 from './terminal/terminal-codex-question-params'
+import * as Schema202 from './terminal/terminal-daemon-params'
+import * as Schema194 from './terminal/terminal-handle-params'
+import * as Schema198 from './terminal/terminal-leaf-move-params'
+import * as Schema203 from './terminal/terminal-limit-params'
+import * as Schema193 from './terminal/terminal-orphan-params'
+import * as Schema178 from './terminal/terminal-quick-command-params'
+import * as Schema200 from './terminal/terminal-signal-params'
+import * as Schema201 from './terminal/terminal-split-params'
+import * as Schema192 from './terminal/terminal-stream-params'
 import * as Schema27 from './terminal/terminal-unary-params'
-import * as Schema195 from './terminal/terminal-viewport-methods-params'
-import * as Schema198 from './terminal/terminal-viewport-schemas-params'
-import * as Schema208 from './updater/updater-params'
-import * as Schema210 from './webhooks-params'
-import * as Schema211 from './workspace-cleanup/workspace-cleanup-runner-params'
-import * as Schema212 from './workspace-cleanup/workspace-cleanup-scan-params'
+import * as Schema196 from './terminal/terminal-viewport-methods-params'
+import * as Schema199 from './terminal/terminal-viewport-schemas-params'
+import * as Schema209 from './updater/updater-params'
+import * as Schema211 from './webhooks-params'
+import * as Schema212 from './workspace-cleanup/workspace-cleanup-runner-params'
+import * as Schema213 from './workspace-cleanup/workspace-cleanup-scan-params'
 import * as Schema116 from './workspace-layout/workspace-layout-held-panes-params'
 import * as Schema115 from './workspace-layout/workspace-layout-params'
 import * as Schema92 from './workspaces/folder-workspace-params'
-import * as Schema213 from './workspaces/workspace-ports-params'
-import * as Schema205 from './workspaces/workspace-view-collapse-params'
-import * as Schema216 from './workspaces/worktree-create-params'
-import * as Schema214 from './workspaces/worktree-params'
-import * as Schema215 from './workspaces/worktree-provisioned-root-params'
-import * as Schema179 from '../sidebar-list/catalog/repo-icon-data-urls-contract'
-import * as Schema178 from '../sidebar-list/feed/sidebar-inputs-feed-contract'
-import * as Schema182 from '../skills/bundled/bundled-skill-plan'
-import * as Schema185 from '../skills/deletion/skill-delete-contract'
-import * as Schema187 from '../skills/installation/skill-bundle-install-contract'
-import * as Schema186 from '../skills/installation/skill-install-contract'
-import * as Schema188 from '../skills/sharing/agent-skill-sharing-contract'
-import * as Schema183 from '../skills/sharing/skill-upload-session-contract'
+import * as Schema214 from './workspaces/workspace-ports-params'
+import * as Schema206 from './workspaces/workspace-view-collapse-params'
+import * as Schema217 from './workspaces/worktree-create-params'
+import * as Schema215 from './workspaces/worktree-params'
+import * as Schema216 from './workspaces/worktree-provisioned-root-params'
+import * as Schema180 from '../sidebar-list/catalog/repo-icon-data-urls-contract'
+import * as Schema179 from '../sidebar-list/feed/sidebar-inputs-feed-contract'
+import * as Schema183 from '../skills/bundled/bundled-skill-plan'
+import * as Schema186 from '../skills/deletion/skill-delete-contract'
+import * as Schema188 from '../skills/installation/skill-bundle-install-contract'
+import * as Schema187 from '../skills/installation/skill-install-contract'
+import * as Schema189 from '../skills/sharing/agent-skill-sharing-contract'
+import * as Schema184 from '../skills/sharing/skill-upload-session-contract'
 import * as Schema135 from '../workspace/ports/port-forward-loopback-host'
 
 // Why: the host parses params with these schemas, so a client that matches this map
@@ -1280,7 +1281,22 @@ export const RPC_PARAMS_BY_METHOD = {
   'runtime.clientEvents.subscribe': Schema171.ClientEventsSubscribeParams,
   'runtime.clientEvents.unsubscribe': Schema171.ClientEventsUnsubscribeParams,
   'runtimeEnvironment.wakeRecipeVm': Schema172.RecipeVmWakeParams,
-  'session.readTerminalScrollback': Schema173.SessionReadTerminalScrollbackParams,
+  'runtimeEnvironments.addFromPairingCode': Schema173.RuntimeEnvironmentsAddFromPairingCodeParams,
+  'runtimeEnvironments.call': Schema173.RuntimeEnvironmentsCallParams,
+  'runtimeEnvironments.connect': Schema173.RuntimeEnvironmentsConnectParams,
+  'runtimeEnvironments.disconnect': Schema173.RuntimeEnvironmentsSelectorParams,
+  'runtimeEnvironments.getStatus': Schema173.RuntimeEnvironmentsGetStatusParams,
+  'runtimeEnvironments.getStatusSnapshots': null,
+  'runtimeEnvironments.list': null,
+  'runtimeEnvironments.remove': Schema173.RuntimeEnvironmentsSelectorParams,
+  'runtimeEnvironments.repairFromPairingCode':
+    Schema173.RuntimeEnvironmentsRepairFromPairingCodeParams,
+  'runtimeEnvironments.resolve': Schema173.RuntimeEnvironmentsSelectorParams,
+  'runtimeEnvironments.retryConnectionsNow': null,
+  'runtimeEnvironments.subscribe': Schema173.RuntimeEnvironmentsSubscribeParams,
+  'runtimeEnvironments.verifyAndAddFromPairingCode':
+    Schema173.RuntimeEnvironmentsVerifyAndAddParams,
+  'session.readTerminalScrollback': Schema174.SessionReadTerminalScrollbackParams,
   'session.tabs.activate': Schema124.BotLinkActivateTab,
   'session.tabs.close': Schema124.CloseTab,
   'session.tabs.closeLifecycle': Schema124.CloseLifecycleTab,
@@ -1291,58 +1307,58 @@ export const RPC_PARAMS_BY_METHOD = {
   'session.tabs.movePaneToNewTab': Schema124.MovePaneToNewTab,
   'session.tabs.setTabProps': Schema124.SetTabProps,
   'session.tabs.subscribe': Schema124.WorktreeTabSelector,
-  'session.tabs.subscribeAll': Schema174.SessionTabsSubscribeAllParams,
+  'session.tabs.subscribeAll': Schema175.SessionTabsSubscribeAllParams,
   'session.tabs.terminalShellChoices': Schema124.WorktreeTabSelector,
   'session.tabs.unsubscribe': Schema124.SessionTabsUnsubscribe,
-  'session.tabs.unsubscribeAll': Schema174.SessionTabsUnsubscribeAllParams,
+  'session.tabs.unsubscribeAll': Schema175.SessionTabsUnsubscribeAllParams,
   'session.tabs.updatePaneLayout': Schema124.UpdatePaneLayout,
   'settings.get': null,
   'settings.getAgentLaunch': null,
   'settings.getTerminalQuickCommands': null,
-  'settings.mutateAgentLaunch': Schema175.AgentLaunchSettingsMutation,
-  'settings.mutateNativeChatSessionOptions': Schema176.NativeChatSessionOptionsMutation,
-  'settings.update': Schema176.SettingsUpdate,
-  'settings.updatePRBotAuthorOverride': Schema176.PRBotAuthorOverrideUpdate,
-  'settings.updateTerminalQuickCommands': Schema177.TerminalQuickCommandsUpdate,
+  'settings.mutateAgentLaunch': Schema176.AgentLaunchSettingsMutation,
+  'settings.mutateNativeChatSessionOptions': Schema177.NativeChatSessionOptionsMutation,
+  'settings.update': Schema177.SettingsUpdate,
+  'settings.updatePRBotAuthorOverride': Schema177.PRBotAuthorOverrideUpdate,
+  'settings.updateTerminalQuickCommands': Schema178.TerminalQuickCommandsUpdate,
   'sidebarInputs.activityFacts': null,
   'sidebarInputs.desktopFacts': null,
   'sidebarInputs.pairedServerRows': null,
-  'sidebarInputs.read': Schema178.SidebarInputsReadParams,
-  'sidebarInputs.repoIcons': Schema179.RepoIconDataUrlsParams,
-  'sidebarInputs.reportView': Schema180.ClientWorkspaceViewParams,
+  'sidebarInputs.read': Schema179.SidebarInputsReadParams,
+  'sidebarInputs.repoIcons': Schema180.RepoIconDataUrlsParams,
+  'sidebarInputs.reportView': Schema181.ClientWorkspaceViewParams,
   'sidebarInputs.reviewFacts': null,
   'sidebarInputs.temporal': null,
   'sidebarInputs.workspaceCreations': null,
   'sidebarInputs.workspaceRows': null,
-  'sidebarSession.begin': Schema181.SidebarSessionBeginParams,
-  'skills.autoUpdateBundledMio': Schema182.BundledSkillAutoUpdateRequestSchema,
-  'skills.beginUpload': Schema183.SkillUploadBeginRequestSchema,
-  'skills.cancelInstall': Schema184.SkillsCancelInstallParams,
-  'skills.cancelUpload': Schema183.SkillUploadCommitRequestSchema,
-  'skills.commitUpload': Schema183.SkillUploadCommitRequestSchema,
-  'skills.delete': Schema185.SkillDeleteRequestSchema,
-  'skills.discover': Schema184.SkillsDiscoverParams,
-  'skills.executeBundledMio': Schema182.BundledSkillExecuteRequestSchema,
-  'skills.getInstallProgress': Schema184.SkillsGetInstallProgressParams,
-  'skills.install': Schema186.SkillInstallRequestSchema,
-  'skills.installBundle': Schema187.SkillBundleInstallRequestSchema,
+  'sidebarSession.begin': Schema182.SidebarSessionBeginParams,
+  'skills.autoUpdateBundledMio': Schema183.BundledSkillAutoUpdateRequestSchema,
+  'skills.beginUpload': Schema184.SkillUploadBeginRequestSchema,
+  'skills.cancelInstall': Schema185.SkillsCancelInstallParams,
+  'skills.cancelUpload': Schema184.SkillUploadCommitRequestSchema,
+  'skills.commitUpload': Schema184.SkillUploadCommitRequestSchema,
+  'skills.delete': Schema186.SkillDeleteRequestSchema,
+  'skills.discover': Schema185.SkillsDiscoverParams,
+  'skills.executeBundledMio': Schema183.BundledSkillExecuteRequestSchema,
+  'skills.getInstallProgress': Schema185.SkillsGetInstallProgressParams,
+  'skills.install': Schema187.SkillInstallRequestSchema,
+  'skills.installBundle': Schema188.SkillBundleInstallRequestSchema,
   'skills.listManagedInstalls': null,
-  'skills.planBundledMio': Schema182.BundledSkillPlanRequestSchema,
-  'skills.previewDelete': Schema185.SkillDeleteRequestSchema,
-  'skills.previewInstall': Schema186.SkillInstallPreviewRequestSchema,
-  'skills.removeInstall': Schema186.SkillRemoveRequestSchema,
-  'skills.share': Schema188.AgentSkillShareRequestSchema,
-  'skills.uploadChunk': Schema183.SkillUploadChunkRequestSchema,
-  'speech.dictation.cancel': Schema189.DictationHandle,
-  'speech.dictation.chunk': Schema189.DictationChunk,
-  'speech.dictation.finish': Schema189.DictationHandle,
-  'speech.dictation.setup': Schema189.DictationSetup,
-  'speech.dictation.start': Schema189.DictationStart,
-  'speech.models.delete': Schema189.SpeechModelAction,
-  'speech.models.download': Schema189.SpeechModelAction,
-  'speech.models.list': Schema189.SpeechSetupRead,
+  'skills.planBundledMio': Schema183.BundledSkillPlanRequestSchema,
+  'skills.previewDelete': Schema186.SkillDeleteRequestSchema,
+  'skills.previewInstall': Schema187.SkillInstallPreviewRequestSchema,
+  'skills.removeInstall': Schema187.SkillRemoveRequestSchema,
+  'skills.share': Schema189.AgentSkillShareRequestSchema,
+  'skills.uploadChunk': Schema184.SkillUploadChunkRequestSchema,
+  'speech.dictation.cancel': Schema190.DictationHandle,
+  'speech.dictation.chunk': Schema190.DictationChunk,
+  'speech.dictation.finish': Schema190.DictationHandle,
+  'speech.dictation.setup': Schema190.DictationSetup,
+  'speech.dictation.start': Schema190.DictationStart,
+  'speech.models.delete': Schema190.SpeechModelAction,
+  'speech.models.download': Schema190.SpeechModelAction,
+  'speech.models.list': Schema190.SpeechSetupRead,
   'speech.openAiKey.clear': null,
-  'speech.openAiKey.set': Schema189.OpenAiSpeechKeySet,
+  'speech.openAiKey.set': Schema190.OpenAiSpeechKeySet,
   'speech.openAiKey.status': null,
   'ssh.addPortForward': Schema169.SshAddPortForward,
   'ssh.addTarget': Schema169.SshTargetAdd,
@@ -1377,126 +1393,126 @@ export const RPC_PARAMS_BY_METHOD = {
   'ssh.updateTarget': Schema169.SshTargetUpdate,
   'ssh.writeLegacyRelayBridgedPane': Schema169.SshLegacyRelayPaneWrite,
   'stats.summary': null,
-  'status.get': Schema190.StatusGetParams,
-  'terminal.ackOutput': Schema191.TerminalAckOutput,
-  'terminal.adoptOrphans': Schema192.TerminalAdoptOrphans,
-  'terminal.agentId': Schema193.TerminalAgentId,
-  'terminal.agentStatus': Schema193.TerminalHandle,
-  'terminal.clearBuffer': Schema193.TerminalHandle,
-  'terminal.close': Schema193.TerminalHandle,
+  'status.get': Schema191.StatusGetParams,
+  'terminal.ackOutput': Schema192.TerminalAckOutput,
+  'terminal.adoptOrphans': Schema193.TerminalAdoptOrphans,
+  'terminal.agentId': Schema194.TerminalAgentId,
+  'terminal.agentStatus': Schema194.TerminalHandle,
+  'terminal.clearBuffer': Schema194.TerminalHandle,
+  'terminal.close': Schema194.TerminalHandle,
   'terminal.closeAll': Schema27.TerminalCloseAll,
-  'terminal.closeTab': Schema193.TerminalHandle,
+  'terminal.closeTab': Schema194.TerminalHandle,
   'terminal.create': Schema27.TerminalCreateParams,
-  'terminal.createAgentSession': Schema194.CreateAgentSessionParams,
-  'terminal.ensureAgentSession': Schema194.EnsureAgentSessionParams,
-  'terminal.focus': Schema193.TerminalFocus,
-  'terminal.getAutoRestoreFit': Schema195.TerminalGetAutoRestoreFitParams,
-  'terminal.getDisplayMode': Schema193.TerminalHandle,
-  'terminal.inferCodexQuestionSkip': Schema196.TerminalInferCodexQuestionSkip,
-  'terminal.inspectProcess': Schema193.TerminalInspectProcess,
-  'terminal.isRunningAgent': Schema193.TerminalHandle,
-  'terminal.list': Schema193.TerminalListParams,
-  'terminal.moveLeafToNewTab': Schema197.TerminalMoveLeaf,
-  'terminal.multiplex': Schema191.TerminalMultiplex,
-  'terminal.openInputSession': Schema193.TerminalOpenInputSession,
-  'terminal.read': Schema193.TerminalRead,
-  'terminal.readKittyFile': Schema193.TerminalReadKittyFile,
-  'terminal.recoverPane': Schema193.TerminalRecoverPane,
-  'terminal.rename': Schema193.TerminalRename,
-  'terminal.resetInputModes': Schema193.TerminalHandle,
-  'terminal.resizeForClient': Schema191.TerminalResizeForClient,
-  'terminal.resolveActive': Schema193.TerminalResolveActive,
-  'terminal.resolveIdentity': Schema193.TerminalHandle,
-  'terminal.resolvePane': Schema193.TerminalResolvePane,
-  'terminal.restoreFit': Schema193.TerminalHandle,
-  'terminal.reveal': Schema193.TerminalReveal,
-  'terminal.send': Schema193.TerminalSend,
-  'terminal.setAutoRestoreFit': Schema198.TerminalSetAutoRestoreFit,
-  'terminal.setDisplayMode': Schema198.TerminalSetDisplayMode,
-  'terminal.setPaneTitle': Schema193.TerminalSetPaneTitle,
+  'terminal.createAgentSession': Schema195.CreateAgentSessionParams,
+  'terminal.ensureAgentSession': Schema195.EnsureAgentSessionParams,
+  'terminal.focus': Schema194.TerminalFocus,
+  'terminal.getAutoRestoreFit': Schema196.TerminalGetAutoRestoreFitParams,
+  'terminal.getDisplayMode': Schema194.TerminalHandle,
+  'terminal.inferCodexQuestionSkip': Schema197.TerminalInferCodexQuestionSkip,
+  'terminal.inspectProcess': Schema194.TerminalInspectProcess,
+  'terminal.isRunningAgent': Schema194.TerminalHandle,
+  'terminal.list': Schema194.TerminalListParams,
+  'terminal.moveLeafToNewTab': Schema198.TerminalMoveLeaf,
+  'terminal.multiplex': Schema192.TerminalMultiplex,
+  'terminal.openInputSession': Schema194.TerminalOpenInputSession,
+  'terminal.read': Schema194.TerminalRead,
+  'terminal.readKittyFile': Schema194.TerminalReadKittyFile,
+  'terminal.recoverPane': Schema194.TerminalRecoverPane,
+  'terminal.rename': Schema194.TerminalRename,
+  'terminal.resetInputModes': Schema194.TerminalHandle,
+  'terminal.resizeForClient': Schema192.TerminalResizeForClient,
+  'terminal.resolveActive': Schema194.TerminalResolveActive,
+  'terminal.resolveIdentity': Schema194.TerminalHandle,
+  'terminal.resolvePane': Schema194.TerminalResolvePane,
+  'terminal.restoreFit': Schema194.TerminalHandle,
+  'terminal.reveal': Schema194.TerminalReveal,
+  'terminal.send': Schema194.TerminalSend,
+  'terminal.setAutoRestoreFit': Schema199.TerminalSetAutoRestoreFit,
+  'terminal.setDisplayMode': Schema199.TerminalSetDisplayMode,
+  'terminal.setPaneTitle': Schema194.TerminalSetPaneTitle,
   'terminal.setViewerColors': Schema27.TerminalSetViewerColors,
-  'terminal.show': Schema193.TerminalHandle,
-  'terminal.signal': Schema199.TerminalSignal,
+  'terminal.show': Schema194.TerminalHandle,
+  'terminal.signal': Schema200.TerminalSignal,
   'terminal.sleep': Schema27.TerminalCloseAll,
-  'terminal.split': Schema200.TerminalSplit,
+  'terminal.split': Schema201.TerminalSplit,
   'terminal.stop': Schema27.TerminalCloseAll,
   'terminal.stopExact': Schema27.TerminalStopExact,
-  'terminal.subscribe': Schema191.TerminalSubscribe,
+  'terminal.subscribe': Schema192.TerminalSubscribe,
   'terminal.subscribeClaudeAgentViews': null,
-  'terminal.unsubscribe': Schema198.TerminalUnsubscribe,
-  'terminal.updateViewport': Schema198.TerminalUpdateViewport,
-  'terminal.viewClaudeAgent': Schema193.TerminalViewClaudeAgent,
-  'terminal.wait': Schema193.TerminalWait,
+  'terminal.unsubscribe': Schema199.TerminalUnsubscribe,
+  'terminal.updateViewport': Schema199.TerminalUpdateViewport,
+  'terminal.viewClaudeAgent': Schema194.TerminalViewClaudeAgent,
+  'terminal.wait': Schema194.TerminalWait,
   'terminalDaemon.limit': null,
-  'terminalDaemon.restartSevered': Schema201.TerminalDaemonRestartSeveredParams,
-  'terminalDaemon.setLimit': Schema202.TerminalLimitUpdateParams,
+  'terminalDaemon.restartSevered': Schema202.TerminalDaemonRestartSeveredParams,
+  'terminalDaemon.setLimit': Schema203.TerminalLimitUpdateParams,
   'terminalDaemon.severedStatus': null,
   'ui.get': null,
   'ui.getJiraQuickFilters': null,
   'ui.getJiraSavedFilters': null,
-  'ui.mutateJiraSavedFilters': Schema203.JiraSavedFilterMutationParam,
-  'ui.recordFeatureInteraction': Schema204.FeatureInteractionIdParam,
-  'ui.set': Schema204.UiUpdate,
-  'ui.setCollapsed': Schema205.SetCollapsedParams,
-  'ui.setJiraQuickFilters': Schema206.JiraQuickFilterStateParam,
-  'ui.setWorkspaceNotificationMuted': Schema207.UiSetWorkspaceNotificationMuted,
-  'updater.check': Schema208.UpdaterCheckParams,
+  'ui.mutateJiraSavedFilters': Schema204.JiraSavedFilterMutationParam,
+  'ui.recordFeatureInteraction': Schema205.FeatureInteractionIdParam,
+  'ui.set': Schema205.UiUpdate,
+  'ui.setCollapsed': Schema206.SetCollapsedParams,
+  'ui.setJiraQuickFilters': Schema207.JiraQuickFilterStateParam,
+  'ui.setWorkspaceNotificationMuted': Schema208.UiSetWorkspaceNotificationMuted,
+  'updater.check': Schema209.UpdaterCheckParams,
   'updater.download': null,
   'updater.getStatus': null,
   'updater.install': null,
-  'usage.call': Schema209.UsageCallParams,
-  'webhooks.call': Schema210.WebhookCallShow,
-  'webhooks.calls': Schema210.WebhookCalls,
-  'webhooks.card': Schema210.WebhookCard,
-  'webhooks.check': Schema210.WebhookCheck,
-  'webhooks.delete': Schema210.WebhookDelete,
-  'webhooks.list': Schema210.WebhooksList,
-  'webhooks.pause': Schema210.WebhookPause,
-  'webhooks.reveal': Schema210.WebhookReveal,
-  'webhooks.rotate': Schema210.WebhookRotate,
-  'webhooks.sample': Schema210.WebhookSample,
-  'webhooks.secret': Schema210.WebhookSecret,
-  'workspaceCleanup.codexHistoryDiskUsage': Schema211.WorkspaceCleanupCodexHistoryDiskUsageParams,
-  'workspaceCleanup.preview': Schema211.WorkspaceCleanupPreviewParams,
+  'usage.call': Schema210.UsageCallParams,
+  'webhooks.call': Schema211.WebhookCallShow,
+  'webhooks.calls': Schema211.WebhookCalls,
+  'webhooks.card': Schema211.WebhookCard,
+  'webhooks.check': Schema211.WebhookCheck,
+  'webhooks.delete': Schema211.WebhookDelete,
+  'webhooks.list': Schema211.WebhooksList,
+  'webhooks.pause': Schema211.WebhookPause,
+  'webhooks.reveal': Schema211.WebhookReveal,
+  'webhooks.rotate': Schema211.WebhookRotate,
+  'webhooks.sample': Schema211.WebhookSample,
+  'webhooks.secret': Schema211.WebhookSecret,
+  'workspaceCleanup.codexHistoryDiskUsage': Schema212.WorkspaceCleanupCodexHistoryDiskUsageParams,
+  'workspaceCleanup.preview': Schema212.WorkspaceCleanupPreviewParams,
   'workspaceCleanup.releaseCodexHistoryDiskUsage':
-    Schema211.WorkspaceCleanupReleaseCodexHistoryDiskUsageParams,
+    Schema212.WorkspaceCleanupReleaseCodexHistoryDiskUsageParams,
   'workspaceCleanup.report': null,
-  'workspaceCleanup.reportUnsavedEditors': Schema211.WorkspaceCleanupReportUnsavedEditorsParams,
-  'workspaceCleanup.runNow': Schema211.WorkspaceCleanupRunNowParams,
-  'workspaceCleanup.scan': Schema212.WorkspaceCleanupScanParams,
-  'workspacePorts.kill': Schema213.WorkspacePortKillParams,
-  'workspacePorts.killHost': Schema213.WorkspacePortKillHostParams,
-  'workspacePorts.probePage': Schema213.WorkspacePortProbePageParams,
-  'workspacePorts.scan': Schema213.WorkspacePortScanParams,
-  'workspacePorts.scanHost': Schema213.WorkspacePortScanHostParams,
-  'worktree.activate': Schema214.WorktreeActivate,
-  'worktree.adoptProvisionedRoot': Schema215.WorktreeAdoptProvisionedRoot,
-  'worktree.archive': Schema214.WorktreeArchive,
-  'worktree.autoName.availability': Schema214.WorktreeAutoNameParams,
-  'worktree.autoName.dismiss': Schema214.WorktreeAutoNameParams,
-  'worktree.autoName.retry': Schema214.WorktreeAutoNameParams,
-  'worktree.autoName.wait': Schema214.WorktreeAutoNameWaitParams,
-  'worktree.create': Schema216.WorktreeCreate,
-  'worktree.detectedList': Schema214.WorktreeDetectedListParams,
-  'worktree.forceDeleteBranch': Schema214.WorktreeForceDeleteBranch,
+  'workspaceCleanup.reportUnsavedEditors': Schema212.WorkspaceCleanupReportUnsavedEditorsParams,
+  'workspaceCleanup.runNow': Schema212.WorkspaceCleanupRunNowParams,
+  'workspaceCleanup.scan': Schema213.WorkspaceCleanupScanParams,
+  'workspacePorts.kill': Schema214.WorkspacePortKillParams,
+  'workspacePorts.killHost': Schema214.WorkspacePortKillHostParams,
+  'workspacePorts.probePage': Schema214.WorkspacePortProbePageParams,
+  'workspacePorts.scan': Schema214.WorkspacePortScanParams,
+  'workspacePorts.scanHost': Schema214.WorkspacePortScanHostParams,
+  'worktree.activate': Schema215.WorktreeActivate,
+  'worktree.adoptProvisionedRoot': Schema216.WorktreeAdoptProvisionedRoot,
+  'worktree.archive': Schema215.WorktreeArchive,
+  'worktree.autoName.availability': Schema215.WorktreeAutoNameParams,
+  'worktree.autoName.dismiss': Schema215.WorktreeAutoNameParams,
+  'worktree.autoName.retry': Schema215.WorktreeAutoNameParams,
+  'worktree.autoName.wait': Schema215.WorktreeAutoNameWaitParams,
+  'worktree.create': Schema217.WorktreeCreate,
+  'worktree.detectedList': Schema215.WorktreeDetectedListParams,
+  'worktree.forceDeleteBranch': Schema215.WorktreeForceDeleteBranch,
   'worktree.lineageList': null,
-  'worktree.list': Schema214.WorktreeListParams,
-  'worktree.listRetiredNames': Schema214.WorktreeDetectedListParams,
-  'worktree.persistSortOrder': Schema214.WorktreeSortOrder,
-  'worktree.prefetchCreateBase': Schema216.WorktreePrefetchCreateBase,
-  'worktree.previewNestedRemoval': Schema214.WorktreePreviewNestedRemoval,
-  'worktree.ps': Schema214.WorktreePsParams,
+  'worktree.list': Schema215.WorktreeListParams,
+  'worktree.listRetiredNames': Schema215.WorktreeDetectedListParams,
+  'worktree.persistSortOrder': Schema215.WorktreeSortOrder,
+  'worktree.prefetchCreateBase': Schema217.WorktreePrefetchCreateBase,
+  'worktree.previewNestedRemoval': Schema215.WorktreePreviewNestedRemoval,
+  'worktree.ps': Schema215.WorktreePsParams,
   'worktree.releaseBotHome': Schema33.WorktreeReleaseBotHome,
-  'worktree.resolveCallerParent': Schema214.WorktreeResolveCallerParent,
-  'worktree.resolveMrBase': Schema214.WorktreeResolveMrBase,
-  'worktree.resolvePrBase': Schema214.WorktreeResolvePrBase,
-  'worktree.restore': Schema214.WorktreeRestore,
-  'worktree.rm': Schema214.WorktreeRemove,
-  'worktree.runApprovedSetup': Schema214.WorktreeRunApprovedSetup,
-  'worktree.set': Schema214.WorktreeSet,
-  'worktree.show': Schema214.WorktreeShow,
-  'worktree.sleep': Schema214.WorktreeSleepParams,
-  'worktree.teardownMissingTerminals': Schema214.WorktreeTeardownMissingTerminalsParams
+  'worktree.resolveCallerParent': Schema215.WorktreeResolveCallerParent,
+  'worktree.resolveMrBase': Schema215.WorktreeResolveMrBase,
+  'worktree.resolvePrBase': Schema215.WorktreeResolvePrBase,
+  'worktree.restore': Schema215.WorktreeRestore,
+  'worktree.rm': Schema215.WorktreeRemove,
+  'worktree.runApprovedSetup': Schema215.WorktreeRunApprovedSetup,
+  'worktree.set': Schema215.WorktreeSet,
+  'worktree.show': Schema215.WorktreeShow,
+  'worktree.sleep': Schema215.WorktreeSleepParams,
+  'worktree.teardownMissingTerminals': Schema215.WorktreeTeardownMissingTerminalsParams
 } as const
 
 // Why: these methods bind a schema the shared contract cannot hold because its value

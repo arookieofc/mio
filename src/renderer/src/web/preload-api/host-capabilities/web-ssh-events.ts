@@ -7,6 +7,7 @@ import type {
   SshConnectionState,
   UnrestoredPortForward
 } from '../../../../../shared/remote-runtime/ssh/ssh-types'
+import type { RuntimeHostStatusSnapshot } from '../../../../../shared/remote-runtime/host-status/runtime-host-status'
 import type { RuntimeRpcResponse } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import { requireActiveEnvironmentOrNull } from '../../runtime/client/web-runtime-session'
 
@@ -25,6 +26,7 @@ type SshPortForwardsChangedListener = (data: {
   forwards: PortForwardEntry[]
   unrestored?: UnrestoredPortForward[]
 }) => void
+type RuntimeEnvironmentStatusListener = (snapshot: RuntimeHostStatusSnapshot) => void
 
 // How long after a dropped events stream before another subscribe is attempted.
 const SSH_EVENTS_RESUBSCRIBE_DELAY_MS = 3_000
@@ -35,7 +37,9 @@ class WebSshEventFanout {
   private credentialRequestListeners = new Set<SshCredentialRequestListener>()
   private credentialResolvedListeners = new Set<SshCredentialResolvedListener>()
   private portForwardsChangedListeners = new Set<SshPortForwardsChangedListener>()
+  private runtimeEnvironmentStatusListeners = new Set<RuntimeEnvironmentStatusListener>()
   private subscribing: Promise<void> | null = null
+  private subscribedEnvironmentId: string | null = null
   private resubscribeTimer: ReturnType<typeof setTimeout> | null = null
 
   private get listenerCount(): number {
@@ -44,7 +48,8 @@ class WebSshEventFanout {
       this.removedListeners.size +
       this.credentialRequestListeners.size +
       this.credentialResolvedListeners.size +
-      this.portForwardsChangedListeners.size
+      this.portForwardsChangedListeners.size +
+      this.runtimeEnvironmentStatusListeners.size
     )
   }
 
@@ -88,6 +93,16 @@ class WebSshEventFanout {
     }
   }
 
+  onRuntimeEnvironmentStatusChanged = (
+    callback: RuntimeEnvironmentStatusListener
+  ): (() => void) => {
+    this.runtimeEnvironmentStatusListeners.add(callback)
+    this.ensureSubscribed()
+    return () => {
+      this.runtimeEnvironmentStatusListeners.delete(callback)
+    }
+  }
+
   private emit(event: RuntimeClientEvent): void {
     if (event.type === 'sshStateChanged') {
       for (const listener of this.stateListeners) {
@@ -127,6 +142,12 @@ class WebSshEventFanout {
           ...(event.unrestored === undefined ? {} : { unrestored: event.unrestored })
         })
       }
+      return
+    }
+    if (event.type === 'runtimeEnvironmentStatusChanged') {
+      for (const listener of this.runtimeEnvironmentStatusListeners) {
+        listener(event.snapshot)
+      }
     }
   }
 
@@ -135,10 +156,13 @@ class WebSshEventFanout {
       return
     }
     const environment = requireActiveEnvironmentOrNull()
-    if (!environment) {
+    if (!environment || this.subscribedEnvironmentId === environment.id) {
       return
     }
     this.subscribing = this.subscribe(environment.id)
+      .then(() => {
+        this.subscribedEnvironmentId = environment.id
+      })
       .catch((error) => {
         console.warn('[web-ssh-events] subscription failed:', error)
       })
@@ -195,6 +219,9 @@ class WebSshEventFanout {
           console.warn('[web-ssh-events] events stream error:', error)
         },
         onClose: () => {
+          if (this.subscribedEnvironmentId === environmentId) {
+            this.subscribedEnvironmentId = null
+          }
           this.scheduleResubscribe(environmentId)
         }
       }

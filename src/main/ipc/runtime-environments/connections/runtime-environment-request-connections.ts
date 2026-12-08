@@ -224,6 +224,14 @@ export function pauseRemoteRuntimeSharedControlRetry(environmentId: string): voi
   sharedControlConnections.get(environmentId)?.connection.pauseStandingRetry()
 }
 
+export function retryAllRemoteRuntimeSharedControlConnections(): void {
+  for (const [environmentId, cached] of sharedControlConnections) {
+    if (!isRuntimeEnvironmentManuallyDisconnected(environmentId)) {
+      cached.connection.reconnectNow()
+    }
+  }
+}
+
 export function ensureRemoteRuntimeSharedControlConnection(
   environmentId: string,
   pairedConnection: PairedRuntimeConnection
