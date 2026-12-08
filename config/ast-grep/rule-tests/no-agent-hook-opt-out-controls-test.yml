@@ -1,0 +1,94 @@
+id: no-agent-hook-opt-out-controls
+valid:
+  - |
+    const settings = loadAgentSettingsScope(scope)
+  - |
+    renderSettingsToggle('agent status hooks', hooksEnabled)
+invalid:
+  - |
+    const retiredNoAgentHookOptOutControls = {
+      AGENT_STATUS_HOOKS_DESCRIPTION: 1,
+      AGENT_STATUS_HOOKS_SEARCH_KEYWORDS: 1,
+      AGENT_STATUS_HOOKS_TITLE: 1,
+      AWS_REGION: 1,
+      CLAUDE_SCOPED_SETTINGS: 1,
+      CLAUDE_SETTINGS_FILE: 1,
+      ClaudeSettingsShell: 1,
+      LOCAL_MANAGED_HOOK_REMOVERS: 1,
+      LOCAL_MANAGED_HOOK_STATUS_READERS: 1,
+      ManagedHookRemover: 1,
+      ManagedHookStatusReader: 1,
+      ORCA_CLAUDE_AGENT_STATUS_SETTINGS_ENV: 1,
+      ORCA_CLAUDE_AGENT_STATUS_SETTINGS_FILE: 1,
+      ORCA_CODEX_AGENT_STATUS_PROFILE: 1,
+      ORCA_PROFILE_BLOCK_END: 1,
+      ORCA_PROFILE_BLOCK_START: 1,
+      actualState: 1,
+      appendManagedProfileBlock: 1,
+      appendOrcaClaudeAgentStatusSettings: 1,
+      appendOrcaCodexAgentStatusProfile: 1,
+      awsAuthRefresh: 1,
+      awsCredentialExport: 1,
+      baseConfigPath: 1,
+      buildManagedProfileBlock: 1,
+      buildProfileTrustEntry: 1,
+      claudeBuildPtyEnvMock: 1,
+      escapedCommandLine: 1,
+      existingGlobalConfig: 1,
+      findManagedProfileBlock: 1,
+      getCodexProfileTomlPath: 1,
+      getDataPath: 1,
+      getLegacyConfigPath: 1,
+      getRemoteLegacyConfigPath: 1,
+      getRemoteScopedSettingsPath: 1,
+      getScopedSettingsPath: 1,
+      globalHooks: 1,
+      globalStatus: 1,
+      legacyCommands: 1,
+      legacyConfig: 1,
+      nextProfile: 1,
+      normalizedHome: 1,
+      profileConfig: 1,
+      profileStatus: 1,
+      readEnabledFromDisk: 1,
+      remoteGlobalConfigPath: 1,
+      remoteLegacyConfigPath: 1,
+      remoteProfilePath: 1,
+      removedGlobalHooks: 1,
+      removedManagedHooks: 1,
+      resolveBaseCommand: 1,
+      savedOrcaClaudeSettings: 1,
+      scopedSettingsPath: 1,
+      stripManagedProfileBlock: 1,
+      trimmedExisting: 1,
+      trustMissing: 1,
+      useOrcaAgentStatusHooks: 1,
+      useOrcaClaudeAgentStatusSettings: 1,
+      useOrcaCodexAgentStatusProfile: 1,
+      withUserConfig: 1,
+      writePersistedState: 1,
+    }
+  - |
+    const settings = useOrcaClaudeAgentStatusSettings()
+  - |
+    appendOrcaCodexAgentStatusProfile(config)
+---
+id: no-agent-hook-opt-out-controls-tsx
+valid:
+  - |
+    export const SettingsToggle = (props: { label: string }) => <label>{props.label}</label>
+  - |
+    const toggleLabel = settingsToggleLabel('hooks')
+invalid:
+  - |
+    const retiredNoAgentHookOptOutControls = {
+      AGENT_STATUS_HOOKS_DESCRIPTION: 1,
+      AGENT_STATUS_HOOKS_TITLE: 1,
+      findSwitch: 1,
+      findSwitchRow: 1,
+      statusSwitch: 1,
+      useOrcaClaudeAgentStatusSettings: 1,
+      useOrcaCodexAgentStatusProfile: 1,
+    }
+  - |
+    export const HooksSwitch = () => <label>{statusSwitch}{findSwitchRow('claude')}</label>
