@@ -1,0 +1,20 @@
+id: no-sharded-anti-slop-runner
+valid:
+  - |
+    export function listChangedFiles(root = process.cwd()) {
+      return scanTree(root, { include: ['src', 'config', 'tests', 'mobile'] })
+    }
+invalid:
+  - |
+    export function planShards(files, shards) {
+      const units = buildUnits(files)
+      return packShards(units, shards)
+    }
+  - |
+    const ARGV_BUDGET = 16_000
+    export function runShard(units, root) {
+      const total = shardCount()
+      return units.slice(0, total).map((unit) => unit.command(root))
+    }
+  - |
+    export const auditSharding = { planShards, runShard }
