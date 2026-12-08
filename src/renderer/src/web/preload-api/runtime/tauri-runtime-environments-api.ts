@@ -1,4 +1,5 @@
 import type { PreloadApi } from '../../../../../shared/desktop-api/api-types'
+import { translate } from '@/i18n/i18n'
 import { decodeBase64Bytes } from '../../../../../shared/text/base64-bytes'
 import type {
   PublicKnownRuntimeEnvironment,
@@ -103,7 +104,10 @@ export function createTauriRuntimeEnvironmentsApi(
         return {
           ok: false,
           kind: 'access-link-invalid',
-          message: 'Cannot re-pair the local Mio desktop runtime.'
+          message: translate(
+            'auto.web.webPreloadApi.remotePairingRepairUnavailable',
+            'Re-pairing is not available in the browser. Pair this browser with the server again.'
+          )
         }
       }
       return callRuntimeResult<VerifyAndAddRuntimeEnvironmentResult>(
