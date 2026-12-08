@@ -1,41 +1,36 @@
 import { useEffect, useState } from 'react'
+import {
+  CheckCheck,
+  CircleHelp,
+  FlaskConical,
+  GitCommitHorizontal,
+  MessageSquare,
+  RefreshCw,
+  TriangleAlert
+} from 'lucide-react'
+import { CopyTextButton } from '@/components/clipboard/CopyTextButton'
+import { Badge } from '@/components/ui/badge'
+import { cn } from '@/lib/class-names'
+import { BugfixEvidenceChecks } from './BugfixEvidenceChecks'
 import { useTranslate } from '@/i18n/use-translate'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { MIO_WORKTREE_FILE_CHANGE_EVENT } from '@/runtime/files/watching/worktree-file-change-event'
 import { Button } from '@/components/ui/button'
 import type { PipelineExecution } from '../../../../../shared/automations/automation-pipeline'
 import type { GitStatusResult } from '../../../../../shared/git/status/git-status-types'
-import type { AutomationPrecheckResult } from '../../../../../shared/automations/history/automation-run'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-
-function CheckOutput({ label, result }: { label: string; result?: AutomationPrecheckResult }) {
-  const t = useTranslate()
-  if (!result) {
-    return null
-  }
-  return (
-    <details className="text-xs">
-      <summary className="cursor-pointer font-medium">
-        {label} · <code>{result.command}</code>
-      </summary>
-      <pre className="scrollbar-sleek mt-1 max-h-48 overflow-auto whitespace-pre-wrap break-words rounded bg-muted p-2">
-        {result.exitCode !== null &&
-          `${t('automations.pipeline.test.exit', 'Exit code {{code}}', { code: result.exitCode })}\n`}
-        {[result.error, result.stdout, result.stderr].filter(Boolean).join('\n')}
-      </pre>
-    </details>
-  )
-}
 
 export function BugfixRunEvidence({
   state,
   objective,
   target,
+  active,
   decision
 }: {
   state: PipelineExecution
   objective?: string
   target: RuntimeClientTarget
+  active: boolean
   decision?: string
 }) {
   const t = useTranslate()
@@ -103,75 +98,118 @@ export function BugfixRunEvidence({
     state.visits.findLast((visit) => visit.hold && !visit.next && !visit.rejected)?.hold ??
     state.stopped ??
     decision
+  const known = current?.key === checkoutKey && Boolean(current.head)
+  const stale = known && (current?.head !== candidate || current?.dirty)
+  const matches = known && !stale
+  const labelClass = 'text-2xs font-semibold uppercase tracking-wider text-muted-foreground'
   return (
-    <section className="flex min-w-0 flex-col gap-2 rounded-md border border-border p-3">
-      <h3 className="text-sm font-semibold">
-        {t('automations.regression.heading', 'Defect verification')}
-      </h3>
-      <p className="whitespace-pre-wrap break-words text-sm">{objective}</p>
-      <p className="text-xs">
-        {t('automations.regression.criterion', 'Acceptance criterion')} ·{' '}
-        {gate.regression.criterion}
-      </p>
-      {baseline && (
-        <p className="break-all text-xs">
-          {t('automations.regression.baseline', 'Original commit')} · <code>{baseline}</code>
-        </p>
-      )}
-      {red?.headSha && (
-        <p className="break-all text-xs">
-          {t('automations.regression.red', 'Defect reproduced at')} · <code>{red.headSha}</code>
-        </p>
-      )}
-      <CheckOutput
-        label={t('automations.regression.reproduction', 'Reproduction output')}
-        result={red?.regression?.probe}
-      />
-      {candidate && (
-        <p className="break-all text-xs">
-          {green?.headSha
-            ? t('automations.regression.green', 'Fix verified at')
-            : t('automations.regression.attempt', 'Candidate checked')}{' '}
-          · <code>{candidate}</code>
-        </p>
-      )}
-      <CheckOutput
-        label={t('automations.regression.probe', 'Regression output')}
-        result={green?.regression?.probe}
-      />
-      <CheckOutput
-        label={t('automations.regression.replay', 'Revised check on original implementation')}
-        result={green?.regression?.baselineProbe}
-      />
-      {green?.regression?.changeSummary && (
-        <details className="text-xs">
-          <summary className="cursor-pointer">
-            {t('automations.regression.changes', 'Candidate changes')}
-          </summary>
-          <pre className="whitespace-pre-wrap break-words">{green.regression.changeSummary}</pre>
-        </details>
-      )}
-      <CheckOutput
-        label={t('automations.regression.project', 'Project verification')}
-        result={green?.regression?.verification}
-      />
-      {candidate && (
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          {current?.key !== checkoutKey || !current.head
-            ? t('automations.regression.unknown', 'Current checkout unconfirmed')
-            : current.head !== candidate || current.dirty
-              ? t('automations.regression.stale', 'Current checkout needs new evidence')
-              : t('automations.regression.same', 'Checkout matches the recorded candidate')}
-          <Button size="xs" variant="ghost" onClick={() => refresh((previous) => previous + 1)}>
-            {t('automations.regression.refresh', 'Recheck checkout')}
-          </Button>
+    <section className="@container min-w-0 overflow-hidden rounded-xl border bg-card text-card-foreground">
+      <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b px-4 py-3 @xl:px-5">
+        <div className="flex items-center gap-2.5">
+          <span className="flex size-8 items-center justify-center rounded-md border bg-muted/40">
+            <FlaskConical aria-hidden="true" className="size-4" />
+          </span>
+          <h3 className="text-base font-semibold">
+            {t('automations.regression.heading', 'Defect verification')}
+          </h3>
         </div>
-      )}
-      <p className="break-words text-xs">
-        {outstanding
-          ? `${t('automations.regression.decision', 'Needs a decision')} · ${outstanding}`
-          : t('automations.regression.noDecision', 'No pending decision recorded')}
-      </p>
+        {candidate && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Badge variant={stale ? 'warning' : 'outline'}>
+              {stale ? (
+                <TriangleAlert aria-hidden="true" />
+              ) : matches && green?.headSha ? (
+                <CheckCheck aria-hidden="true" className="text-status-success" />
+              ) : (
+                <GitCommitHorizontal aria-hidden="true" />
+              )}
+              {!known
+                ? t('automations.regression.unknown', 'Current checkout unconfirmed')
+                : stale
+                  ? t('automations.regression.stale', 'Current checkout needs new evidence')
+                  : green?.headSha
+                    ? t('automations.regression.checkoutVerified', 'Checkout verified')
+                    : t('automations.regression.same', 'Checkout matches the recorded candidate')}
+            </Badge>
+            <Button
+              type="button"
+              size="icon-xs"
+              variant="ghost"
+              title={t('automations.regression.refresh', 'Recheck checkout')}
+              aria-label={t('automations.regression.refresh', 'Recheck checkout')}
+              onClick={() => refresh((previous) => previous + 1)}
+            >
+              <RefreshCw aria-hidden="true" />
+            </Button>
+          </div>
+        )}
+      </header>
+      <div className="grid min-w-0 divide-y divide-border @3xl:grid-cols-[minmax(0,4fr)_minmax(0,5fr)] @3xl:divide-x @3xl:divide-y-0">
+        <div className="flex min-w-0 flex-col gap-4 bg-muted/25 px-4 py-5 @xl:px-5">
+          {objective && (
+            <div>
+              <h4 className={labelClass}>
+                {t('automations.regression.intent', 'Reported defect')}
+              </h4>
+              <p className="mt-1.5 whitespace-pre-wrap break-words text-base font-medium leading-relaxed">
+                {objective}
+              </p>
+            </div>
+          )}
+          <div>
+            <h4 className={labelClass}>
+              {t('automations.regression.criterion', 'Acceptance criterion')}
+            </h4>
+            <p className="mt-1.5 whitespace-pre-wrap break-words text-sm leading-relaxed">
+              {gate.regression.criterion}
+            </p>
+          </div>
+          {baseline && (
+            <div className="mt-auto flex min-w-0 flex-wrap items-center gap-2 pt-1 text-xs text-muted-foreground">
+              <GitCommitHorizontal aria-hidden="true" className="size-4" />
+              <span>{t('automations.regression.baseline', 'Original commit')}</span>
+              <code className="font-mono text-foreground">{baseline.slice(0, 8)}</code>
+              <CopyTextButton
+                text={baseline}
+                label={t('automations.regression.copyBase', 'Copy original commit SHA')}
+              />
+            </div>
+          )}
+        </div>
+        <BugfixEvidenceChecks
+          spec={gate.regression}
+          red={red}
+          green={green}
+          showPending={active && !state.stopped}
+        />
+      </div>
+      <footer
+        className={cn(
+          'flex items-start gap-2 border-t px-4 py-2.5 text-xs @xl:px-5',
+          outstanding
+            ? 'bg-status-warning-background text-status-warning-text'
+            : 'text-muted-foreground'
+        )}
+      >
+        {outstanding ? (
+          <CircleHelp aria-hidden="true" className="size-4 shrink-0" />
+        ) : (
+          <MessageSquare aria-hidden="true" className="size-4 shrink-0" />
+        )}
+        {outstanding ? (
+          <p className="break-words">
+            <strong>
+              {state.stopped && outstanding === state.stopped
+                ? t('automations.regression.stopped', 'Run stopped')
+                : t('automations.regression.decision', 'Needs a decision')}
+            </strong>
+            {' · '}
+            {outstanding}
+          </p>
+        ) : (
+          <span>{t('automations.regression.noDecision', 'No pending decision recorded')}</span>
+        )}
+      </footer>
     </section>
   )
 }
