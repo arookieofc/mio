@@ -28,6 +28,7 @@ import { PipelineVisitEvidence } from './PipelineVisitEvidence'
 import { pipelineCommitsByTask } from '../../../../../shared/automations/pipeline-commit-evidence'
 import { PipelineWorkerJournal } from './PipelineWorkerJournal'
 import { PipelineHandoffSwimlanes } from './PipelineHandoffSwimlanes'
+import { PipelineRunLoopChips } from './PipelineRunLoopChips'
 
 function isPipelineView(value: string): value is 'topology' | 'swimlanes' {
   return value === 'topology' || value === 'swimlanes'
@@ -63,6 +64,7 @@ export function PipelineRunTrace({
   const t = useTranslate()
   const [selected, setSelected] = useState<string>()
   const [view, setView] = useState<'topology' | 'swimlanes'>('topology')
+  const [selectedRoundTask, setSelectedRoundTask] = useState<string>()
   const byId = new Map(tasks.map((task) => [task.id, task]))
   const commitEvidence = pipeline && pipelineCommitsByTask(pipeline)
   const graph = pipeline?.graph
@@ -150,7 +152,9 @@ export function PipelineRunTrace({
   const trace: { task: RunTask; visit?: PipelineVisit }[] = pipeline
     ? visits.flatMap((visit) => {
         const task = byId.get(visit.taskId)
-        return task && (!selected || visit.nodeId === selected) ? [{ task, visit }] : []
+        const matchesRound = !selectedRoundTask || visit.taskId === selectedRoundTask
+        const matchesNode = !selected || visit.nodeId === selected
+        return task && matchesRound && matchesNode ? [{ task, visit }] : []
       })
     : tasks.map((task) => ({ task }))
   return (
@@ -164,8 +168,15 @@ export function PipelineRunTrace({
                 limit: graph.maxSteps
               })}
             </span>
-            {selected && (
-              <Button size="sm" variant="ghost" onClick={() => setSelected(undefined)}>
+            {(selected || selectedRoundTask) && (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  setSelected(undefined)
+                  setSelectedRoundTask(undefined)
+                }}
+              >
                 {t('automations.pipeline.showAll', 'Show all visits')}
               </Button>
             )}
@@ -190,11 +201,31 @@ export function PipelineRunTrace({
               </ToggleGroupItem>
             </ToggleGroup>
           )}
+          <PipelineRunLoopChips
+            graph={graph}
+            visits={visits}
+            tasks={tasks}
+            selectedNodeId={selected}
+            selectedRoundTask={selectedRoundTask}
+            nodeName={nodeName}
+            roundLabel={roundLabel}
+            onSelectLoop={(nodeId) => {
+              setSelectedRoundTask(undefined)
+              setSelected(nodeId)
+            }}
+            onSelectRound={(nodeId, taskId) => {
+              setSelected(nodeId)
+              setSelectedRoundTask(taskId === selectedRoundTask ? undefined : taskId)
+            }}
+          />
           {view === 'topology' || !visits.length ? (
             <PipelineTopology
               graph={graph}
               selected={selected}
-              onSelect={(id) => setSelected(id === selected ? undefined : id)}
+              onSelect={(id) => {
+                setSelectedRoundTask(undefined)
+                setSelected(id === selected ? undefined : id)
+              }}
               detail={new Map([...detail, ...activeDetail])}
               agents={
                 new Map(
@@ -203,6 +234,11 @@ export function PipelineRunTrace({
               }
               active={active}
               visits={visits}
+              tasks={tasks}
+              onSelectRound={(taskId, nodeId) => {
+                setSelected(nodeId)
+                setSelectedRoundTask(taskId)
+              }}
             />
           ) : (
             <PipelineHandoffSwimlanes
@@ -212,7 +248,10 @@ export function PipelineRunTrace({
               workers={workers}
               stopped={stopped === true ? (pipeline.stopped ?? 'Run stopped.') : stopped}
               selectedNodeId={selected}
-              onSelectNode={(id) => setSelected(id === selected ? undefined : id)}
+              onSelectNode={(id) => {
+                setSelectedRoundTask(undefined)
+                setSelected(id === selected ? undefined : id)
+              }}
               target={target}
             />
           )}

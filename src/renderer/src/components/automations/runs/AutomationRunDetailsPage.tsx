@@ -28,6 +28,7 @@ import {
 } from '../automation-page-parts'
 import { AutomationRunStatusLabel } from './AutomationRunStatusDot'
 import { PipelineRunPanel } from './PipelineRunPanel'
+import { AutomationRunCostBreakdown } from './AutomationRunCostBreakdown'
 import { AutomationRunRerunButton } from './AutomationRunRerunButton'
 import { formatAutomationCost, formatAutomationTokens } from './automation-usage-model'
 import {
@@ -308,6 +309,7 @@ export function AutomationRunDetailsPage({
             authority={history.authority}
           />
         )}
+        <AutomationRunCostBreakdown usage={run.usage} />
         {run.setupSkippedReason === 'setup-changed' ? (
           <AutomationRunSetupSkippedNotice
             review={setupReview}

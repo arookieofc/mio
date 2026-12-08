@@ -20,6 +20,7 @@ import { PipelineMapEdge } from './PipelineMapEdge'
 import { PipelineMapTools } from './PipelineMapTools'
 import { CARD_WIDTH, CARD_HEIGHT, pipelineMapLayout } from './pipeline-map-layout'
 import type { PipelineTopologyProps } from '../PipelineTopology'
+import { pipelineLoopReentryEdges, pipelineLoopReentryKey } from '../pipeline-loop-reentry-model'
 import { runtimePipelineNode } from '../../../../../shared/automations/pipeline-runtime'
 
 const nodeTypes = { workflow: PipelineMapNode }
@@ -39,7 +40,9 @@ function PipelineMapCanvas({
   defaultAgent,
   active,
   disabledNodes,
-  visits
+  visits,
+  tasks,
+  onSelectRound
 }: PipelineTopologyProps) {
   const t = useTranslate()
   const instance = useId()
@@ -87,12 +90,20 @@ function PipelineMapCanvas({
       counts.set(key, (counts.get(key) ?? 0) + 1)
     }
   }
+  const loopEdges = new Map(
+    pipelineLoopReentryEdges({
+      graph,
+      visits: visits ?? [],
+      taskStatuses: new Map((tasks ?? []).map((task) => [task.id, task.status]))
+    }).map((edge) => [pipelineLoopReentryKey(edge), edge])
+  )
   const edges: Edge[] = Array.from(routes, ([id, edge]) => {
     const from = moved.get(edge.from) ?? layout.get(edge.from)
     const to = moved.get(edge.to) ?? layout.get(edge.to)
     const back = from && to && to.x <= from.x
     const selectedRoute = edge.from === selected || edge.to === selected
-    const count = counts.get(id)
+    const loop = loopEdges.get(id)
+    const count = loop?.count ?? counts.get(id)
     const returnRoute = (layout.get(edge.to)?.x ?? 0) <= (layout.get(edge.from)?.x ?? 0)
     const color = count
       ? routeColor
@@ -108,7 +119,27 @@ function PipelineMapCanvas({
       type: 'route',
       sourceHandle: back ? 'return-out' : null,
       targetHandle: back ? 'return-in' : null,
-      label: count ? `×${count}` : selectedRoute ? edge.when : undefined,
+      label: loop?.count
+        ? onSelectRound
+          ? undefined
+          : `↺${loop.count}`
+        : count
+          ? `×${count}`
+          : selectedRoute
+            ? edge.when
+            : undefined,
+      data: loop
+        ? {
+            loop,
+            loopLabel: t('automations.pipeline.loop.edgeTitle', '{{from}} → {{to}}', {
+              from: edge.from,
+              to: edge.to
+            }),
+            ...(onSelectRound
+              ? { onSelectRound: (taskId: string) => onSelectRound(taskId, edge.to) }
+              : {})
+          }
+        : undefined,
       ariaLabel: [edge.from, edge.to, edge.when].filter(Boolean).join(' · '),
       style: {
         stroke: color,
