@@ -55,7 +55,11 @@ jobs:
             /config/scripts/git/pr-diff-base/git-pull-request-diff-base.mjs
             /package.json
             /README.md
+            /AGENTS.md
             /docs/readme/
+            /docs/STYLEGUIDE.md
+            /docs/agents-md-refs/
+            /docs/styleguide/
             /.github/scripts/check-root-directory-entries.mjs
             /.github/scripts/check-required-pr-context.mjs
             /.github/scripts/check-pull-request-job-timeouts.mjs
