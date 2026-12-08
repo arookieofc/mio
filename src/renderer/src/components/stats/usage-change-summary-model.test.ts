@@ -52,7 +52,8 @@ function provider(
     hasPartialCost: overrides.hasPartialCost ?? false,
     topModel: overrides.topModel ?? null,
     topProject: overrides.topProject ?? null,
-    activeDays: overrides.activeDays ?? 0
+    activeDays: overrides.activeDays ?? 0,
+    models: overrides.models ?? []
   }
 }
 

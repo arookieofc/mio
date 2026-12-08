@@ -2,7 +2,7 @@ import { RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import type {
-  AutomationPipelineGraph,
+  PipelineGraph,
   PipelineVisit
 } from '../../../../../shared/automations/automation-pipeline'
 import {
@@ -23,7 +23,7 @@ export function PipelineRunLoopChips({
   onSelectLoop,
   onSelectRound
 }: {
-  graph: AutomationPipelineGraph
+  graph: PipelineGraph
   visits: readonly PipelineVisit[]
   tasks: readonly { id: string; status: string }[]
   selectedNodeId: string | undefined

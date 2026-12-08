@@ -97,24 +97,24 @@ export type UsageOverviewInput = {
     scanState: ClaudeUsageScanState | null
     summary: ClaudeUsageSummary | null
     daily: ClaudeUsageDailyPoint[]
-    modelBreakdown: ClaudeUsageBreakdownRow[]
+    modelBreakdown?: ClaudeUsageBreakdownRow[]
   }
   codex: {
     scanState: CodexUsageScanState | null
     summary: CodexUsageSummary | null
     daily: CodexUsageDailyPoint[]
-    modelBreakdown: CodexUsageBreakdownRow[]
+    modelBreakdown?: CodexUsageBreakdownRow[]
   }
   opencode: {
     scanState: OpenCodeUsageScanState | null
     summary: OpenCodeUsageSummary | null
     daily: OpenCodeUsageDailyPoint[]
-    modelBreakdown: OpenCodeUsageBreakdownRow[]
+    modelBreakdown?: OpenCodeUsageBreakdownRow[]
   }
   muse: {
     scanState: MuseUsageScanState | null
     summary: MuseUsageSummary | null
     daily: MuseUsageDailyPoint[]
-    modelBreakdown: MuseUsageBreakdownRow[]
+    modelBreakdown?: MuseUsageBreakdownRow[]
   }
 }

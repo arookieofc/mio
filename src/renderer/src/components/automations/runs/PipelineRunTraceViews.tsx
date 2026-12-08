@@ -1,11 +1,11 @@
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useTranslate } from '@/i18n/use-translate'
 import type {
-  AutomationPipelineGraph,
   PipelineExecution,
-  PipelineNodeExecution,
+  PipelineGraph,
   PipelineVisit
 } from '../../../../../shared/automations/automation-pipeline'
+import type { PipelineNodeExecution } from '../../../../../shared/automations/pipeline-node-execution'
 import type { OrchestrationSessionWorker } from '../../../../../shared/orchestration-session-workers'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { PipelineTopology, type PipelineMapDetail } from '../PipelineTopology'
@@ -77,7 +77,7 @@ export function PipelineRunTraceCanvas({
   onSelectVisit
 }: {
   view: PipelineTraceViewMode
-  graph: AutomationPipelineGraph
+  graph: PipelineGraph
   pipeline: PipelineExecution
   visits: readonly PipelineVisit[]
   tasks: readonly RunTask[]
@@ -110,7 +110,7 @@ export function PipelineRunTraceCanvas({
     return (
       <PipelineHandoffSwimlanes
         graph={graph}
-        visits={visits}
+        visits={[...visits]}
         tasks={tasks}
         workers={workers}
         stopped={stopped === true ? (pipeline.stopped ?? 'Run stopped.') : stopped}
@@ -131,7 +131,7 @@ export function PipelineRunTraceCanvas({
         new Map(Object.entries(resolved ?? {}).map(([id, execution]) => [id, execution.agent]))
       }
       active={active}
-      visits={visits}
+      visits={[...visits]}
       tasks={tasks}
       onSelectRound={onSelectRound}
     />

@@ -94,7 +94,7 @@ export function createClaudeProvider(
     topProject: summary?.topProject ?? null,
     activeDays: countActiveDays(dailyActiveDays),
     models: dedupeModelRows(
-      input.modelBreakdown.map((row) => ({
+      (input.modelBreakdown ?? []).map((row) => ({
         key: row.key,
         label: modelRowLabel(row.label, t),
         tokens: row.inputTokens + row.outputTokens + row.cacheReadTokens + row.cacheWriteTokens,
@@ -134,7 +134,7 @@ export function createCodexProvider(
     topProject: summary?.topProject ?? null,
     activeDays: countActiveDays(dailyActiveDays),
     models: dedupeModelRows(
-      input.modelBreakdown.map((row) => ({
+      (input.modelBreakdown ?? []).map((row) => ({
         key: row.key,
         label: modelRowLabel(row.label, t),
         tokens: row.totalTokens,
@@ -175,7 +175,7 @@ export function createOpenCodeProvider(
     topProject: summary?.topProject ?? null,
     activeDays: countActiveDays(dailyActiveDays),
     models: dedupeModelRows(
-      input.modelBreakdown.map((row) => ({
+      (input.modelBreakdown ?? []).map((row) => ({
         key: row.key,
         label: modelRowLabel(row.label, t),
         tokens: row.totalTokens,
@@ -216,7 +216,7 @@ export function createMuseProvider(
     topProject: summary?.topProject ?? null,
     activeDays: countActiveDays(dailyActiveDays),
     models: dedupeModelRows(
-      input.modelBreakdown.map((row) => ({
+      (input.modelBreakdown ?? []).map((row) => ({
         key: row.key,
         label: modelRowLabel(row.label, t),
         tokens: row.totalTokens,
