@@ -1,0 +1,49 @@
+id: no-tab-agent-activity-badges
+valid:
+  - |
+    const title = tabTitle(tab)
+  - |
+    const entries = statusEntries(tab)
+invalid:
+  - |
+    const retiredNoTabAgentActivityBadges = {
+      FIRST_LEAF_ID: 1,
+      FreshTabStatusEntry: 1,
+      TabAgentActivity: 1,
+      TabAgentActivityInput: 1,
+      entryPaneKey: 1,
+      entryTabId: 1,
+      freshEntries: 1,
+      getFreshAgentStatusEntriesForTab: 1,
+      getTabAgentActivity: 1,
+      getTitleDerivedActivity: 1,
+      legacyNumericPaneId: 1,
+      titlePaneHasFreshExplicitStatus: 1,
+      useTerminalTabAgentActivity: 1,
+    }
+  - |
+    const activity = getTabAgentActivity(tab)
+  - |
+    const fresh = freshEntries(store)
+---
+id: no-tab-agent-activity-badges-tsx
+valid:
+  - |
+    export const TabBar = (props: { tabs: unknown[] }) => <div>{props.tabs.length}</div>
+invalid:
+  - |
+    const retiredNoTabAgentActivityBadges = {
+      TerminalTabAgentIcon: 1,
+      TerminalTabAgentIconProps: 1,
+      makeDragData: 1,
+      mockSortableTabStoreState: 1,
+      mockTabAgent: 1,
+      onSplitGroup: 1,
+      showDoneBadge: 1,
+      showWorkingAgentBadge: 1,
+      showWorkingBadge: 1,
+      tabAgentActivity: 1,
+      useTerminalTabAgentActivity: 1,
+    }
+  - |
+    export const TabIcon = () => <TerminalTabAgentIcon />
