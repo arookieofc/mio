@@ -1,0 +1,64 @@
+id: no-install-dir-runtime-relocation
+valid:
+  - |
+    const hide = windowsHide
+  - |
+    const conpty = useConptyDll()
+invalid:
+  - |
+    const retiredNoInstallDirRuntimeRelocation = {
+      IsDaemonPidAlive: 1,
+      NODE_PTY_NATIVE_DIR_ENV_VAR: 1,
+      PATCHED_APIS: 1,
+      RELOCATED_DAEMON_HOST_EXE: 1,
+      RELOCATION_COMPLETE_MARKER: 1,
+      aliveFor: 1,
+      collectInUseRuntimeVersions: 1,
+      copyRuntimeTree: 1,
+      ensureRelocatedRuntime: 1,
+      getRelocatedDaemonHostExecPath: 1,
+      installHiddenConsoleChildDefaults: 1,
+      installRelocatedDaemonHost: 1,
+      installRelocatedNodePtyNativeRuntime: 1,
+      isDaemonPidAliveDefault: 1,
+      isPlainOptionsObject: 1,
+      removeStaleRuntimeVersions: 1,
+      resolveDaemonHostSourceDir: 1,
+      resolveNodePtyNativeSourceDir: 1,
+      seedSourceDir: 1,
+      stubResourcesPath: 1,
+      withHiddenConsoleDefault: 1,
+      wrapChildProcessApi: 1,
+      writeDaemonPidFile: 1,
+    }
+  - |
+    const env = NODE_PTY_NATIVE_DIR_ENV_VAR
+  - |
+    const marker = RELOCATION_COMPLETE_MARKER
+  - |
+    copyRuntimeTree(src, dst)
+  - |
+    collectInUseRuntimeVersions()
+---
+id: no-install-dir-runtime-relocation-js
+valid:
+  - |
+    const path = require('node:path')
+  - |
+    module.exports = { main: 'dist/main/index.js' }
+invalid:
+  - |
+    const retiredNoInstallDirRuntimeRelocation = {
+      DAEMON_HOST_DIR: 1,
+      DAEMON_HOST_NODE_EXE: 1,
+      ensurePackagedDaemonHostNode: 1,
+      withStubbedExecPath: 1,
+    }
+  - |
+    const dir = DAEMON_HOST_DIR
+  - |
+    const exe = DAEMON_HOST_NODE_EXE
+  - |
+    ensurePackagedDaemonHostNode()
+  - |
+    withStubbedExecPath(() => {})
