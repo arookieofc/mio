@@ -135,18 +135,8 @@ export function PipelineRunPanel({
     }
     setSending(false)
   }
-  return (
+  const coordinatorPanel = (
     <section className="flex flex-col gap-3 rounded-lg border border-border p-4">
-      {snapshot.pipeline?.graph.nodes.some(
-        (node) => node.testGate && 'regression' in node.testGate
-      ) && (
-        <BugfixRunEvidence
-          state={snapshot.pipeline}
-          objective={snapshot.objective}
-          target={target}
-          decision={run.status === 'dispatched' ? (decision?.node ?? decision?.kind) : undefined}
-        />
-      )}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="flex items-center gap-2 text-sm font-semibold">
           <MessagesSquare className="size-4" />
@@ -283,5 +273,21 @@ export function PipelineRunPanel({
         pairingRevision={authority.kind === 'runtime' ? authority.pairingRevision : undefined}
       />
     </section>
+  )
+  return (
+    <>
+      {snapshot.pipeline?.graph.nodes.some(
+        (node) => node.testGate && 'regression' in node.testGate
+      ) && (
+        <BugfixRunEvidence
+          state={snapshot.pipeline}
+          objective={snapshot.objective}
+          target={target}
+          active={run.status === 'pending' || run.status === 'dispatched'}
+          decision={run.status === 'dispatched' ? (decision?.node ?? decision?.kind) : undefined}
+        />
+      )}
+      {coordinatorPanel}
+    </>
   )
 }
