@@ -19,6 +19,13 @@ import type { MentionOption } from '../page-types'
 import { loadPRFileContents } from '../cache/file-content'
 import { CommentReplyForm } from '../comments/reply-form'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
+import { DiffCommentContextDisclosure } from '@/components/diff-comments/DiffCommentContextDisclosure'
+import { InlineDiffSuggestionBlock } from '@/components/diff-comments/InlineDiffSuggestionBlock'
+import {
+  parseInlineDiffSuggestions,
+  suggestionBeforeLines
+} from '@/components/diff-comments/inline-diff-suggestion-parser'
+import { cn } from '@/lib/class-names'
 
 export function ConversationCard({
   author,
@@ -27,6 +34,7 @@ export function ConversationCard({
   timestamp,
   details,
   actions,
+  flat = false,
   children
 }: {
   author: string
@@ -35,11 +43,22 @@ export function ConversationCard({
   timestamp: string
   details?: React.ReactNode
   actions?: React.ReactNode
+  flat?: boolean
   children: React.ReactNode
 }): React.JSX.Element {
   return (
-    <article className="@container min-w-0 rounded-xl border border-border bg-card text-card-foreground shadow-xs">
-      <header className="rounded-t-[inherit] border-b border-border bg-muted/60 px-3 py-2 @sm:px-4">
+    <article
+      className={cn(
+        '@container min-w-0 text-card-foreground',
+        flat ? 'bg-card' : 'rounded-xl border border-border bg-card shadow-xs'
+      )}
+    >
+      <header
+        className={cn(
+          'border-b border-border/50 px-3 py-2 @sm:px-4',
+          flat ? 'bg-muted/35' : 'rounded-t-[inherit] bg-muted/60'
+        )}
+      >
         <div className="flex min-h-7 items-center gap-2">
           <div className="flex min-w-0 flex-1 items-start gap-2">
             {avatar}
@@ -74,7 +93,10 @@ export function ConversationCommentCard({
   mentionOptions,
   resolvedReplyingTo,
   onToggleReply,
-  onSubmitReply
+  onSubmitReply,
+  flat = false,
+  showDiffContext = false,
+  onContentResize
 }: {
   comment: PRComment
   itemType: 'issue' | 'pr'
@@ -91,15 +113,22 @@ export function ConversationCommentCard({
   resolvedReplyingTo: number | null
   onToggleReply: (commentId: number) => void
   onSubmitReply: (comment: PRComment, replyBody: string) => Promise<boolean>
+  flat?: boolean
+  showDiffContext?: boolean
+  onContentResize?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
   const isReplying = resolvedReplyingTo === comment.id
   const replyLabel = t('auto.components.PullRequestPage.d6c6679de7', 'Reply to comment')
   const openCommentLabel = t('auto.components.PullRequestPage.0ac19bb52e', 'Open comment on GitHub')
+  const bodySegments = parseInlineDiffSuggestions(comment.body)
+  const context = showDiffContext ? comment.diffHunk : undefined
+  const before = suggestionBeforeLines(context)
 
   return (
     <ConversationCard
+      flat={flat}
       author={comment.author}
       avatar={
         <GitHubUserAvatar
@@ -173,6 +202,13 @@ export function ConversationCommentCard({
         </>
       }
     >
+      {context && (
+        <DiffCommentContextDisclosure
+          context={context}
+          label={t('diffComments.context.diffLines', 'Commented diff lines')}
+          onOpenChange={onContentResize}
+        />
+      )}
       <CommentCodeContext
         comment={comment}
         repoPath={repoPath}
@@ -185,18 +221,30 @@ export function ConversationCommentCard({
         baseSha={baseSha}
         loadPRFileContents={loadPRFileContents}
       />
-      <ReadingTranslationBody
-        source={comment.body}
-        render={(markdown) => (
-          <CommentMarkdown
-            content={markdown}
-            bodyImageUrls={comment.bodyImageUrls}
-            variant="document"
-            githubRepo={markdownGitHubRepo}
-            className="[&_a]:[word-break:normal]"
+      {bodySegments.map((segment) =>
+        segment.kind === 'markdown' ? (
+          <ReadingTranslationBody
+            key={segment.id}
+            source={segment.text}
+            render={(markdown) => (
+              <CommentMarkdown
+                content={markdown}
+                bodyImageUrls={comment.bodyImageUrls}
+                variant="document"
+                githubRepo={markdownGitHubRepo}
+                className="[&_a]:[word-break:normal]"
+              />
+            )}
           />
-        )}
-      />
+        ) : (
+          <InlineDiffSuggestionBlock
+            key={segment.id}
+            suggestion={segment.suggestion}
+            before={before}
+            onLayoutChange={onContentResize}
+          />
+        )
+      )}
       <CommentReactions reactions={comment.reactions} />
       {isReplying && (
         <CommentReplyForm

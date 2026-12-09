@@ -31,6 +31,13 @@ export const CrewRow = lazyZodSchema(() =>
     hostLabel: z.string().optional(),
     status: z.string(),
     task: z.object({ title: z.string(), state: z.string() }).optional(),
+    handoff: z
+      .object({
+        prompt: z.string(),
+        reply: z.string().optional(),
+        files: z.array(z.string()).optional()
+      })
+      .optional(),
     progress: z.string().optional(),
     latest: z
       .object({

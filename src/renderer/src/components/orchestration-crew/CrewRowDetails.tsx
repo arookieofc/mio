@@ -1,4 +1,3 @@
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { recomputeOn } from '@/lib/recompute-on'
 import { formatUiNarrowDuration } from '@/i18n/relative-time-format'
 import { translate } from '@/i18n/i18n'
@@ -6,6 +5,8 @@ import { cn } from '@/lib/class-names'
 import { useNow } from '@/lib/window-activity/use-now'
 import { useTranslate } from '@/i18n/use-translate'
 import type { OrchestrationCrewRow } from '../../../../shared/orchestration/orchestration-crew'
+import { CrewHandoffSummary } from './CrewHandoffSummary'
+import { crewHandoffSummary } from './crew-handoff-summary-model'
 
 /** A compact age ("3m", "2h", "4d"), as the strip's other rows show elapsed time. */
 function crewAge(at: number, now: number): string {
@@ -42,36 +43,26 @@ export function CrewRowTime({ at, className }: { at?: string; className?: string
 
 export function CrewRowDetails({ row }: { row: OrchestrationCrewRow }) {
   const t = useTranslate()
+  const handoff = crewHandoffSummary({
+    ...row.handoff,
+    taskTitle: row.task?.title,
+    replyPreview: row.reply?.preview
+  })
   return (
-    <dl className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 gap-y-0.5 text-xs">
-      <dt className="text-2xs text-muted-foreground">
-        {t('components.orchestrationCrew.task', 'Task')}
-      </dt>
-      <dd className="min-w-0 [overflow-wrap:anywhere]">
-        {row.task?.state === 'failed' ? (
-          <span className="text-destructive">
-            {t('components.orchestrationCrew.taskFailed', 'Failed')} ·{' '}
-          </span>
-        ) : null}
-        {row.task?.title ?? t('components.orchestrationCrew.noTask', 'No shared task')}
-      </dd>
-      <dt className="text-2xs text-muted-foreground">
-        {t('components.orchestrationCrew.reply', 'Reply')}
-      </dt>
-      <dd className="min-w-0 text-muted-foreground">
-        {row.reply ? (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <p className="truncate">{row.reply.preview}</p>
-            </TooltipTrigger>
-            <TooltipContent side="top" className="max-w-96 whitespace-pre-wrap">
-              {row.reply.preview}
-            </TooltipContent>
-          </Tooltip>
-        ) : (
-          t('components.orchestrationCrew.noReply', 'No reply yet')
-        )}
-      </dd>
-    </dl>
+    <div className="min-w-0 space-y-1">
+      {row.task?.state === 'failed' ? (
+        <p className="text-xs text-destructive">
+          {t('components.orchestrationCrew.taskFailed', 'Failed')}
+        </p>
+      ) : null}
+      {handoff ? (
+        <CrewHandoffSummary handoff={handoff} defaultOpen />
+      ) : (
+        <p className="text-xs text-muted-foreground">
+          {t('components.orchestrationCrew.noTask', 'No shared task')} ·{' '}
+          {t('components.orchestrationCrew.noReply', 'No reply yet')}
+        </p>
+      )}
+    </div>
   )
 }

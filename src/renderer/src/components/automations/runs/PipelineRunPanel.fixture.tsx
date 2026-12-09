@@ -281,5 +281,7 @@ export const reviewing = defineFixture({
       return call(request)
     }
   },
-  render: () => <PipelineRunPanel run={run} authority={{ kind: 'desktop' }} now={NOW} />
+  render: () => (
+    <PipelineRunPanel run={run} runs={[run]} authority={{ kind: 'desktop' }} now={NOW} />
+  )
 })

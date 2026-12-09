@@ -13,14 +13,11 @@ import {
   type ChatChangesViewMode
 } from './chat-changes-projection'
 import { openChatChangedFile } from './open-chat-changed-file'
+import { useChatDiffTimelineState } from './use-chat-diff-timeline-state'
 
 const EMPTY_EXPANDED_STATE: { tabId: string | null; keys: ReadonlySet<string> } = {
   tabId: null,
   keys: new Set()
-}
-const EMPTY_FOLD_OVERRIDES: { tabId: string | null; map: ReadonlyMap<string, boolean> } = {
-  tabId: null,
-  map: new Map()
 }
 
 function resolveTurnKeyForMode(
@@ -98,26 +95,19 @@ export function useChatChangesView({
     [tabId]
   )
 
-  const [foldOverridesState, setFoldOverridesState] = useState(EMPTY_FOLD_OVERRIDES)
-  const foldOverrides =
-    foldOverridesState.tabId === tabId ? foldOverridesState.map : EMPTY_FOLD_OVERRIDES.map
-  const defaultOpenTurnKey = record?.turnOrder.at(-1) ?? null
-  const toggleTurnSection = useCallback(
-    (turnKey: string) => {
-      setFoldOverridesState((current) => {
-        const base = current.tabId === tabId ? current.map : EMPTY_FOLD_OVERRIDES.map
-        const next = new Map(base)
-        const wasOpen = base.get(turnKey) ?? turnKey === defaultOpenTurnKey
-        next.set(turnKey, !wasOpen)
-        return { tabId, map: next }
-      })
-    },
-    [defaultOpenTurnKey, tabId]
-  )
-
   const rootPath =
     record?.fileLinkContext?.pathBase ?? record?.fileLinkContext?.worktreePath ?? worktreePath
   const fileLinkContext = record?.fileLinkContext ?? null
+
+  const {
+    foldOverrides,
+    defaultOpenTurnKey,
+    toggleTurnSection,
+    timeline,
+    timelineSelection,
+    timelineSelectedTurnKey,
+    handleTimelineSelect
+  } = useChatDiffTimelineState({ record, tabId, filterQuery, rootPath, viewMode })
 
   const activeTurnKey = useMemo(
     () => (record ? resolveTurnKeyForMode(record, requestedTurnKey) : null),
@@ -282,6 +272,10 @@ export function useChatChangesView({
     currentTurnFiles,
     sessionFiles,
     byTurnSections,
+    timeline,
+    timelineSelection,
+    timelineSelectedTurnKey,
+    handleTimelineSelect,
     handleOpenFile,
     handleReveal,
     selectMode,

@@ -6,14 +6,16 @@ type StatCardProps = {
 
 export function StatCard({ label, value, icon }: StatCardProps): React.JSX.Element {
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-border/50 bg-card/60 px-4 py-3">
-      <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-muted/60 text-muted-foreground">
-        {icon}
+    <div className="rounded-lg border border-border/60 bg-card/40 px-4 py-3">
+      <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+        <span className="truncate">{label}</span>
+        <span className="shrink-0 text-muted-foreground/80 [&>svg]:size-3.5" aria-hidden>
+          {icon}
+        </span>
       </div>
-      <div className="min-w-0">
-        <p className="break-words text-lg font-semibold leading-tight text-foreground">{value}</p>
-        <p className="text-xs text-muted-foreground">{label}</p>
-      </div>
+      <p className="mt-1.5 break-words font-mono text-2xl font-semibold leading-tight tracking-tight tabular-nums text-foreground">
+        {value}
+      </p>
     </div>
   )
 }

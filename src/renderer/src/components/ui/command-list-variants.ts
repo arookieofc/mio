@@ -23,6 +23,9 @@ export const commandItemVariants = cva('', {
     selection: {
       default: '',
       palette: 'jump-palette-item',
+      // Why: a picker pane whose selection is a state value, not cmdk's keyboard highlight.
+      current:
+        'data-[current=true]:bg-accent data-[current=true]:font-medium data-[current=true]:text-accent-foreground',
       menu: 'data-[selected=true]:bg-black/8 data-[selected=true]:text-popover-foreground dark:data-[selected=true]:bg-white/14'
     },
     density: {

@@ -14,16 +14,11 @@ import { Button } from '@/components/ui/button'
 import { TextTooltip, Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
 import { ShortcutKeyCombo } from '@/components/ui/ShortcutKeyCombo'
-import { translate } from '@/i18n/i18n'
-import { useTranslate, type Translate } from '@/i18n/use-translate'
-import { agentSessionWriteNoticeText } from '@/components/native-chat/messages/notices/agent-session-write-notice-text'
-import { QUEUED_MESSAGE_PAUSED_SEND_FAILED } from '../../../../../shared/agent-session/requests/agent-session-queued-message-wire'
+import { useTranslate } from '@/i18n/use-translate'
 import { isMacPlatform } from '@/components/native-chat/pane/routing/native-chat-shortcut'
 import {
   queuedMessageCardLine,
   queuedMessageCardNeedsAttention,
-  queuedMessageCardSteers,
-  queuedMessageReturnedNotice,
   type QueuedMessageCard
 } from '../../../../../shared/agent-session/view/structured-agent-session-queued-cards'
 import { NativeChatAgentMessageSenders } from '@/components/native-chat/messages/agent-senders/NativeChatAgentMessageSenders'
@@ -49,70 +44,13 @@ import {
   NATIVE_CHAT_UNKERNED_CSS,
   nativeChatTextHasUnkernedRun
 } from '@/components/native-chat/composer/editor/native-chat-unkerned-runs'
+import { NativeChatSteerDeliveryReceipt } from '@/components/native-chat/queue/NativeChatSteerDeliveryReceipt'
+import {
+  queuedMessageCardCaption,
+  queuedMessageCardSendNow
+} from '@/components/native-chat/queue/native-chat-queued-message-caption'
 
-/** The visible caption under the text; the default waiting hold needs none. */
-export function queuedMessageCardCaption(
-  card: QueuedMessageCard,
-  agentName?: string,
-  statedFailures: readonly AgentSessionFailureFact[] = [],
-  t: Translate = translate
-): string | null {
-  switch (card.hold) {
-    case 'returned': {
-      const notice = queuedMessageReturnedNotice(card, agentName, statedFailures)
-      if (notice === null) {
-        return null
-      }
-      return notice === 'withdrawn'
-        ? t('components.native-chat.queuedMessages.withdrawnHold', 'Stopped before it was sent')
-        : agentSessionWriteNoticeText(notice)
-    }
-    case 'paused':
-      // Localize known pause markers; unknown newer-host markers fall back to a plain pause.
-      if (card.pausedReason === QUEUED_MESSAGE_PAUSED_SEND_FAILED) {
-        // Its Send shows only while the agent is idle; the words match what is on the card.
-        return card.waitsForAgent
-          ? t(
-              'components.native-chat.queuedMessages.pausedSendFailedWaiting',
-              "Couldn't send — press Send to retry once the agent finishes."
-            )
-          : t('components.native-chat.queuedMessages.couldNotSend', "Couldn't send")
-      }
-      return t('components.native-chat.queuedMessages.paused', 'Paused')
-    case 'sending':
-    case 'turn':
-    case 'queue-paused':
-      // Plainly queued; a paused queue's header row carries the why.
-      return null
-  }
-}
-/** Steer's or Send's label and tooltip: Steer only into a turn that is running (`queuedMessageCardSteers`). */
-export function queuedMessageCardSendNow(
-  card: Pick<QueuedMessageCard, 'hold' | 'command'>,
-  agentWorking: boolean,
-  t: Translate = translate
-): {
-  /** Steer's ↳, or Send's paper plane. */
-  steers: boolean
-  label: string
-  hint: string
-} {
-  if (!agentWorking || !queuedMessageCardSteers(card)) {
-    return {
-      steers: false,
-      label: t('components.native-chat.queuedMessages.send', 'Send'),
-      hint: t('components.native-chat.queuedMessages.sendHint', 'Send this message now')
-    }
-  }
-  return {
-    steers: true,
-    label: t('components.native-chat.queuedMessages.steer', 'Steer'),
-    hint: t(
-      'components.native-chat.queuedMessages.steerHint',
-      'Send now, while the agent keeps working'
-    )
-  }
-}
+export { queuedMessageCardCaption, queuedMessageCardSendNow }
 
 export function NativeChatQueuedMessageCard({
   card,
@@ -287,6 +225,14 @@ export function NativeChatQueuedMessageCard({
               {caption}
             </p>
           ) : null}
+          {/* Only where the caption leaves it unsaid; a returned card's words already replace the queued ones. */}
+          {caption || returned ? null : (
+            <NativeChatSteerDeliveryReceipt
+              hold={card.hold}
+              steerHeld={steerHeld}
+              pending={pending}
+            />
+          )}
         </div>
         {/* Each glyph's own box spacing (an icon button's 5px, the image count's padding) sets the even
             rhythm. A 1px seam separates every target, the hover-revealed tools included: at a fractional x

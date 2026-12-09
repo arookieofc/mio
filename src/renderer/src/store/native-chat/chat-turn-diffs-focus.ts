@@ -64,6 +64,11 @@ function findMatchingTab(tabs: readonly Tab[], targetTabId: string): Tab | null 
   )
 }
 
+export function findChatDiffTabTitle(tabs: readonly Tab[], tabId: string): string | null {
+  const tab = findMatchingTab(tabs, tabId)
+  return tab ? resolveChatTabTitle(tab) : null
+}
+
 function pickBestChatTab(
   tabs: readonly Tab[],
   groups: readonly TabGroup[],

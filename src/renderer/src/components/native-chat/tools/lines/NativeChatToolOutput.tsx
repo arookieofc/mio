@@ -15,6 +15,7 @@ import {
   nativeChatToolOutputPartialSizes
 } from '../../../../../../shared/native-chat/tools/native-chat-tool-output'
 import { useNativeChatVisualOwner } from '@/components/native-chat/media/visuals/native-chat-visual-owner'
+import { NativeChatToolDetailCopyButton } from './NativeChatToolDetailCopyButton'
 
 /** Read full output from its owning host on request; keep expansion state independent of live revisions. */
 export function NativeChatToolOutput({
@@ -44,6 +45,8 @@ export function NativeChatToolOutput({
   const failed = current?.failed === true
   const clipped = isNativeChatToolOutputClipped(body, { expanded, fullLoaded: Boolean(full) })
   const partial = useMemo(() => (full ? nativeChatToolOutputPartialSizes(full) : null), [full])
+  const hasOutput = body.output.trim().length > 0
+  const copyText = full ? full.head : body.output
 
   const showFull = async (): Promise<void> => {
     const itemId = body.fullOutputItemId
@@ -77,15 +80,49 @@ export function NativeChatToolOutput({
 
   return (
     <div className="space-y-1">
-      <pre
-        data-native-chat-code-content
-        className={cn(
-          'max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-chat-code-border bg-chat-code-surface p-2 font-mono text-chat-code scrollbar-sleek',
-          body.isError ? 'text-destructive' : 'text-chat-foreground'
-        )}
-      >
-        {full ? full.head : expanded ? body.output : truncateToolDetail(body.output)}
-      </pre>
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-sans text-2xs font-medium uppercase tracking-wide text-chat-foreground-faint">
+          {body.isError
+            ? t('components.native-chat.tool.outputError', 'Error output')
+            : t('components.native-chat.tool.output', 'Output')}
+        </span>
+        {hasOutput ? (
+          <NativeChatToolDetailCopyButton
+            text={copyText}
+            label={t('components.native-chat.tool.copyOutput', 'Copy output')}
+            successMessage={t('components.native-chat.tool.copiedOutput', 'Output copied')}
+            failureMessage={t(
+              'components.native-chat.tool.copyFailed',
+              "Couldn't copy to the clipboard."
+            )}
+          />
+        ) : null}
+      </div>
+      {hasOutput ? (
+        <pre
+          data-native-chat-code-content
+          className={cn(
+            'max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-chat-code-border bg-chat-code-surface p-2 font-mono text-chat-code scrollbar-sleek',
+            body.isError ? 'text-destructive' : 'text-chat-foreground'
+          )}
+        >
+          {full ? full.head : expanded ? body.output : truncateToolDetail(body.output)}
+        </pre>
+      ) : (
+        <p
+          className={cn(
+            'rounded-lg border border-chat-code-border bg-chat-code-surface px-2 py-1.5 text-xs',
+            body.isError ? 'text-destructive' : 'text-chat-foreground-faint'
+          )}
+        >
+          {body.isError
+            ? t(
+                'components.native-chat.tool.outputEmptyError',
+                'The tool reported an error with no details.'
+              )
+            : t('components.native-chat.tool.outputEmpty', 'The tool completed without output.')}
+        </p>
+      )}
       {partial ? (
         <p className="text-xs text-chat-foreground-faint">
           {t(

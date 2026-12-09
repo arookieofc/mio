@@ -11,9 +11,7 @@ import { NativeChatAutoReviewDenialRow } from './NativeChatAutoReviewDenialRow'
 import { NativeChatPullRequestEventLine } from './NativeChatPullRequestEventLine'
 import { NativeChatEventRow } from '../events/NativeChatEventRow'
 import { PULL_REQUEST_EVENT_PRESENTATION } from '../../../../../../shared/native-chat/transcript/notices/native-chat-pull-request-event'
-import { NativeChatMarkdown } from '../../markdown/NativeChatMarkdown'
-import { NativeChatCodeBlock } from '../../markdown/code/NativeChatCodeBlock'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { NativeChatPlanNoticeCard } from './NativeChatPlanNoticeCard'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -37,7 +35,7 @@ import {
   type BotContextChange
 } from '../../../../../../shared/bots/bot-context-note'
 import { NativeChatDividerRow } from '../../NativeChatDividerRow'
-import { NativeChatCompactionRow } from './NativeChatCompactionRow'
+import { NativeChatCompactionDivider } from './NativeChatCompactionDivider'
 import { agentSessionRestartNoteText } from './agent-session-restart-note-text'
 import * as Details from '../diagnostics/NativeChatProviderDetails'
 import { NativeChatSetupButton } from '../../host-access/NativeChatSetupButton'
@@ -126,12 +124,17 @@ export function NativeChatNoticeRow({
     return <NativeChatForkedFromRow look={look} />
   }
   if (look.kind === 'divider') {
-    const label =
-      look.label === 'contextCleared'
-        ? t('components.native-chat.notices.contextCleared', NATIVE_CHAT_NOTICE_COPY.contextCleared)
-        : t('components.native-chat.notices.compaction', NATIVE_CHAT_NOTICE_COPY.compaction)
-    const Row = look.label === 'compaction' ? NativeChatCompactionRow : NativeChatDividerRow
-    return <Row label={label} />
+    // A compaction carries a receipt worth disclosing; a clear is just the rule.
+    return look.label === 'compaction' ? (
+      <NativeChatCompactionDivider block={block} timestamp={timestamp} />
+    ) : (
+      <NativeChatDividerRow
+        label={t(
+          'components.native-chat.notices.contextCleared',
+          NATIVE_CHAT_NOTICE_COPY.contextCleared
+        )}
+      />
+    )
   }
   if (look.kind === 'command-output') {
     // Why: command output is laid out in columns; proportional type breaks its grid.
@@ -181,25 +184,7 @@ export function NativeChatNoticeRow({
     )
   }
   if (look.kind === 'plan') {
-    return (
-      <Card className="gap-3 py-3 shadow-xs">
-        <CardHeader className="px-4">
-          <CardTitle className="text-sm">
-            {t('components.native-chat.notices.plan', NATIVE_CHAT_NOTICE_COPY.plan)}
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="px-4 text-sm leading-relaxed text-foreground">
-          <NativeChatMarkdown
-            rowKey={messageId === undefined ? undefined : `plan:${messageId}`}
-            content={block.text}
-            variant="document"
-            renderCodeBlock={NativeChatCodeBlock}
-            className="text-sm text-chat-foreground"
-            linkifyFilePaths
-          />
-        </CardContent>
-      </Card>
-    )
+    return <NativeChatPlanNoticeCard text={block.text} messageId={messageId} />
   }
   if (look.kind === 'auto-review-denied') {
     return (

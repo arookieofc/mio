@@ -1,5 +1,10 @@
 import { useContext, useEffect, useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
+import { CrewHandoffSummary } from '../../orchestration-crew/CrewHandoffSummary'
+import { crewHandoffSummary } from '../../orchestration-crew/crew-handoff-summary-model'
+import { NativeChatMarkdown } from '../markdown/NativeChatMarkdown'
+import { NativeChatCodeBlock } from '../markdown/code/NativeChatCodeBlock'
+import type { NativeChatSubagentHandoff } from './native-chat-subagent-handoff'
 import {
   closeNativeChatSubagentOnEscape,
   NATIVE_CHAT_SUBAGENT_SHEET_ATTRIBUTE
@@ -11,6 +16,30 @@ import { trapNativeChatSubagentSheetTab } from './native-chat-subagent-sheet-tab
 const SHEET_STYLE: React.CSSProperties = {
   height: 'max(80%, min(100%, calc((400px - 100%) * 1000)))',
   minHeight: 'min(320px, 100%)'
+}
+
+export function NativeChatSubagentSheetHandoff({
+  agentId,
+  metadata
+}: {
+  agentId: string
+  metadata: NativeChatSubagentHandoff
+}): React.JSX.Element | null {
+  const handoff = crewHandoffSummary(metadata)
+  return handoff ? (
+    <CrewHandoffSummary
+      handoff={handoff}
+      renderText={(text, kind) => (
+        <NativeChatMarkdown
+          rowKey={`subagent-handoff:${agentId}:${kind}`}
+          content={text}
+          variant="document"
+          className="text-sm"
+          renderCodeBlock={NativeChatCodeBlock}
+        />
+      )}
+    />
+  ) : null
 }
 
 /** A subagent's view, slid up over its own chat pane; the conversation stays mounted, inert, under a scrim. */

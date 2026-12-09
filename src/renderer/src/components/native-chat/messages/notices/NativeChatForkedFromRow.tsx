@@ -3,6 +3,7 @@ import { useContext } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { NativeChatForkedFromContext } from '../actions/native-chat-fork-context'
 import { ForkMarkedName } from '../../fork/ForkMarkedName'
+import { NativeChatSessionBranchTree } from '../../fork/NativeChatSessionBranchTree'
 import {
   NATIVE_CHAT_NOTICE_COPY,
   type NativeChatNoticeLook
@@ -35,21 +36,27 @@ export function NativeChatForkedFromRow({
           )}
         </span>
       ) : openForkSource ? (
-        <button
-          type="button"
-          className="inline-flex min-w-0 max-w-[80%] items-center gap-1.5 rounded-full border border-border bg-foreground/5 px-2.5 py-1 text-xs hover:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          onClick={() => openForkSource(look.sourceSessionId)}
-        >
-          <GitFork aria-hidden className="size-3.5 shrink-0" />
-          <span className="shrink-0">{label}</span>
-          <span className="min-w-0 truncate font-semibold text-chat-foreground">{name}</span>
-          <span aria-hidden className="inline-block shrink-0 rtl:rotate-180">
-            ›
-          </span>
-        </button>
+        <span className="inline-flex min-w-0 max-w-[85%] items-center gap-1.5">
+          <button
+            type="button"
+            className="inline-flex min-w-0 items-center gap-1.5 rounded-full border border-border bg-foreground/5 px-2.5 py-1 text-xs hover:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            onClick={() => openForkSource(look.sourceSessionId)}
+          >
+            <GitFork aria-hidden className="size-3.5 shrink-0" />
+            <span className="shrink-0">{label}</span>
+            <span className="min-w-0 truncate font-semibold text-chat-foreground">{name}</span>
+            <span aria-hidden className="inline-block shrink-0 rtl:rotate-180">
+              ›
+            </span>
+          </button>
+          <NativeChatSessionBranchTree sourceSessionId={look.sourceSessionId} />
+        </span>
       ) : (
-        <span className="min-w-0 truncate">
-          {label} {name}
+        <span className="inline-flex min-w-0 max-w-[85%] items-center gap-1.5">
+          <span className="min-w-0 truncate">
+            {label} {name}
+          </span>
+          <NativeChatSessionBranchTree sourceSessionId={look.sourceSessionId} />
         </span>
       )}
       <span aria-hidden className="h-px min-w-6 flex-1 bg-border" />

@@ -47,6 +47,7 @@ import type {
 import { getAgentRowPrimaryText } from '../../../../shared/agent-status/presentation/agent-row-primary-text'
 import { useAgentRowConversationName } from './rows/use-agent-row-conversation-name'
 import { lastEnteredDoneAt } from './rows/agent-finished-timestamp'
+import { AgentLineageParentRollup } from './rows/AgentLineageParentRollup'
 import {
   agentChildRowMessageLine,
   agentChildRowNoUpdateLabel
@@ -382,6 +383,13 @@ const DashboardAgentRow = React.memo(function DashboardAgentRow({
           stoppedByUser={agentMainAgentVerdict(agent.entry) === 'cancellation'}
           lastAssistantMessage={lastAssistantMessage}
         />
+        {lineageChildCount > 0 && !childAgentsExpanded ? (
+          <AgentLineageParentRollup
+            parentPaneKey={agent.paneKey}
+            worktreeId={agent.tab.worktreeId}
+            className="pl-5.5"
+          />
+        ) : null}
       </div>
     </TextTooltip>
   )

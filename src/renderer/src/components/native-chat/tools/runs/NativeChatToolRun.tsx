@@ -1,9 +1,10 @@
-import { useContext, useMemo } from 'react'
+import { useContext, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Check, ListFilter } from 'lucide-react'
+import { TextTooltip } from '@/components/ui/tooltip'
 import { NativeChatExpandable } from '../../messages/disclosure/NativeChatExpandable'
 import { useNativeChatDisclosure } from '../../messages/disclosure/native-chat-disclosure-store'
 import { NativeChatTranscriptScrollContext } from '../../viewport/scroll/native-chat-transcript-scroll-context'
-import { Check } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { recomputeOn } from '@/lib/recompute-on'
@@ -30,6 +31,7 @@ import { NativeChatBrowserRunPageButton } from './NativeChatBrowserPageButton'
 import { NativeChatImageAttachments } from '../../media/images/NativeChatImageAttachments'
 import { nativeChatToolRunViewedImages } from '../../../../../../shared/native-chat/tools/native-chat-tool-viewed-images'
 import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
+import { NativeChatToolCallsInspector } from './NativeChatToolCallsInspector'
 
 /** Insert keyed asides before their block or after the final block. */
 export type NativeChatToolRunAsides = {
@@ -92,6 +94,7 @@ export function NativeChatToolRun({
       ? undefined
       : `run:${disclosureId}:${expandSignal}:${revealedDiff?.requestId ?? '-'}`
   const { open, setOpen } = useNativeChatDisclosure(runKey, revealedDiff ? true : expandSignal)
+  const [inspecting, setInspecting] = useState(false)
   const transcriptScroll = useContext(NativeChatTranscriptScrollContext)
 
   // Share the renderability predicate with slot selection so childless groups cannot create empty margin wrappers.
@@ -210,9 +213,33 @@ export function NativeChatToolRun({
               </span>
             ) : null}
           </button>
+          {callCount > 1 ? (
+            <TextTooltip
+              text={t('components.native-chat.tool.inspector.trigger', 'Inspect tool calls')}
+            >
+              <button
+                type="button"
+                onClick={() => setInspecting(true)}
+                aria-label={t(
+                  'components.native-chat.tool.inspector.trigger',
+                  'Inspect tool calls'
+                )}
+                className="flex size-6 shrink-0 items-center justify-center rounded-md text-chat-foreground-faint transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+              >
+                <ListFilter className="size-3.5" aria-hidden />
+              </button>
+            </TextTooltip>
+          ) : null}
           <NativeChatBrowserRunPageButton calls={headerBlocks.filter(isToolCallBlock)} />
         </div>
       )}
+      {callCount > 1 ? (
+        <NativeChatToolCallsInspector
+          blocks={headerBlocks}
+          open={inspecting}
+          onOpenChange={setInspecting}
+        />
+      ) : null}
       {/* A read's result is the image the agent saw, so it shows without opening the run. */}
       <NativeChatImageAttachments
         blocks={viewedImages}

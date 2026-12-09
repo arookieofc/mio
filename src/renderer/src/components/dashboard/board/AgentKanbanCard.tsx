@@ -1,12 +1,6 @@
 import { memo } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  ChevronRight,
-  GitMerge,
-  GitPullRequest,
-  GitPullRequestClosed,
-  GitPullRequestDraft
-} from 'lucide-react'
+import { GitMerge, GitPullRequest, GitPullRequestClosed, GitPullRequestDraft } from 'lucide-react'
 import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
 import { AgentQuestionIcon } from '@/components/agent/status/AgentQuestionIcon'
 import { AgentStateDot } from '@/components/agent/status/AgentStateDot'
@@ -22,6 +16,34 @@ import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { DashboardHostBadge } from './DashboardHostBadge'
 import { AgentCardLastMessages, hasAgentCardLastMessages } from './AgentCardLastMessages'
+import { AgentLineageRollupBadge } from '../rows/AgentLineageRollupBadge'
+import type { AgentRollupEntry, AgentRollupState } from '../rows/agent-tree-rollup-model'
+
+function rollupStateForSubagent(
+  subagent: NonNullable<DashboardCard['subagents']>[number]
+): AgentRollupState {
+  if (subagent.failed) {
+    return 'failed'
+  }
+  switch (subagent.dotState) {
+    case 'working':
+    case 'waiting':
+    case 'blocked':
+    case 'done':
+      return subagent.dotState === 'blocked' ? 'waiting' : subagent.dotState
+    case 'idle':
+      return 'idle'
+  }
+}
+
+/** Board snapshots publish no token usage, so every arm honestly stays unrecorded. */
+function rollupEntriesForCard(card: DashboardCard): AgentRollupEntry[] {
+  return (card.subagents ?? []).map((subagent) => ({
+    paneKey: subagent.id,
+    label: subagent.name,
+    state: rollupStateForSubagent(subagent)
+  }))
+}
 
 function formatStartedAgo(startedAt: number, now: number, t: Translate = translate): string {
   const seconds = Math.max(0, Math.floor((now - startedAt) / 1000))
@@ -44,13 +66,6 @@ function formatStartedAgo(startedAt: number, now: number, t: Translate = transla
 /** Count from completion when present, otherwise start, matching the worktree sidebar. */
 function displayTimestamp(card: DashboardCard): number {
   return card.finishedAt ?? card.startedAt
-}
-
-function formatSubagentCount(count: number, t: Translate = translate): string {
-  return t('dashboardPopout.card.subagents', '{{count}} subagents', {
-    count,
-    defaultValue_one: '{{count}} subagent'
-  })
 }
 
 function sameSubagents(a: DashboardCard['subagents'], b: DashboardCard['subagents']): boolean {
@@ -270,32 +285,13 @@ export const AgentKanbanCard = memo(
         </button>
 
         {card.subagents?.length ? (
-          <>
-            <button
-              type="button"
-              aria-expanded={subagentsOpen}
-              onClick={() => onToggleSubagents(card.paneKey)}
-              className="flex items-center gap-1 text-[10.5px] text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-            >
-              <ChevronRight
-                className={cn('size-3 transition-transform', subagentsOpen && 'rotate-90')}
-              />
-              {formatSubagentCount(card.subagents.length, t)}
-            </button>
-            {subagentsOpen ? (
-              <div className="ml-1 flex flex-col gap-1 border-l border-border pl-2">
-                {card.subagents.map((subagent) => (
-                  <div
-                    key={subagent.id}
-                    className="flex items-center gap-1.5 py-0.5 text-[11px] text-muted-foreground"
-                  >
-                    <AgentStateDot state={subagent.failed ? 'failed' : subagent.dotState} />
-                    <span className="truncate">{subagent.name}</span>
-                  </div>
-                ))}
-              </div>
-            ) : null}
-          </>
+          <div className="ml-4 flex flex-col border-l border-border/50 pl-2">
+            <AgentLineageRollupBadge
+              entries={rollupEntriesForCard(card)}
+              open={subagentsOpen}
+              onOpenChange={() => onToggleSubagents(card.paneKey)}
+            />
+          </div>
         ) : null}
 
         <button

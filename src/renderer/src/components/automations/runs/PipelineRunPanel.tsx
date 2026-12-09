@@ -24,13 +24,16 @@ import { PipelineCurrentWork } from './PipelineCurrentWork'
 import { PipelineActivityTimeline } from './PipelineActivityTimeline'
 import { GitHubWorkflowRunEvidence } from './GitHubWorkflowRunEvidence'
 import { PipelineRunTrace, type PipelineRunTasks } from './PipelineRunTrace'
+import { PipelineRunBaselineComparison } from './PipelineRunBaselineComparison'
 
 export function PipelineRunPanel({
   run,
+  runs,
   authority,
   now
 }: {
   run: AutomationRun
+  runs: readonly AutomationRun[]
   authority: AutomationAuthorityRef
   now: number
 }) {
@@ -272,6 +275,16 @@ export function PipelineRunPanel({
         target={target}
         pairingRevision={authority.kind === 'runtime' ? authority.pairingRevision : undefined}
       />
+      {snapshot.pipeline && (
+        <PipelineRunBaselineComparison
+          run={run}
+          runs={runs}
+          current={snapshot.pipeline}
+          currentTasks={snapshot.tasks}
+          target={target}
+          pairingRevision={authority.kind === 'runtime' ? authority.pairingRevision : undefined}
+        />
+      )}
     </section>
   )
   return (
