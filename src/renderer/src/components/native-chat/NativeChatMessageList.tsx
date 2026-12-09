@@ -156,7 +156,7 @@ export function NativeChatMessageList({
     agent: session.agent
   })
   const lifecycleWorking = subagentId === null && session.transcriptLifecycle?.state === 'working'
-  const { measureContent, typography } = useNativeChatRowTypography(contentRef)
+  const { measureContent, typography } = useNativeChatRowTypography(contentRef, isVisible)
   const forkOffer = useNativeChatSideChatForkOffer(latestTurnKey)
   const transcript = useNativeChatTranscriptSlots({
     typography,
