@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from 'react'
 import { useAppStateValue } from '@/store/retained-views/app-state-view'
+import { recomputeOn } from '@/lib/recompute-on'
 import { getStructuredAgentSessionStatusFeed } from '@/runtime/native-chat/status/structured-agent-session-status-feed'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import {
@@ -18,7 +19,7 @@ export type NativeChatBranchLineageState = {
   read: (() => NativeChatBranchLineage) | null
 }
 
-function useNamingRevision(sessionId: string, target: RuntimeClientTarget | null): void {
+function useNamingRevision(sessionId: string, target: RuntimeClientTarget | null): number {
   const feed = useMemo(
     () => (target ? getStructuredAgentSessionStatusFeed(target) : null),
     [target]
@@ -28,7 +29,7 @@ function useNamingRevision(sessionId: string, target: RuntimeClientTarget | null
     (listener: () => void) => (feed ? feed.subscribeSession(sessionId, listener) : () => undefined),
     [feed, sessionId]
   )
-  useSyncExternalStore(
+  return useSyncExternalStore(
     subscribe,
     () => feed?.getAssociationRevision() ?? 0,
     () => 0
@@ -44,14 +45,15 @@ export function useNativeChatBranchLineage(
   )
   // Why memo: the store selector must return a primitive; this rebuilds the target identity once.
   const target = useMemo(() => nativeChatSessionBranchTarget(targetKey), [targetKey])
-  useNamingRevision(sessionId ?? '', target)
+  const namingRevision = useNamingRevision(sessionId ?? '', target)
   const lineage = useMemo(() => {
     if (!sessionId || !target) {
       return null
     }
-    return nativeChatBranchLineageFromFeed(getStructuredAgentSessionStatusFeed(target), sessionId)
-    // useNamingRevision re-renders as naming notes arrive; the feed's map itself is mutable.
-  }, [sessionId, target])
+    return recomputeOn([namingRevision], () =>
+      nativeChatBranchLineageFromFeed(getStructuredAgentSessionStatusFeed(target), sessionId)
+    )
+  }, [namingRevision, sessionId, target])
   const read = useMemo(
     () =>
       sessionId && target
