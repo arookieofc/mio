@@ -1,9 +1,9 @@
 import { botFailureMessage } from './bot-failure-message'
 import { MobileBotGroupTranscript } from './MobileBotGroupTranscript'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
-import { MobileBotGroupReader } from './MobileBotGroupTurns'
+import { MobileBotGroupReader, useMobileBotGroupSessions } from './MobileBotGroupTurns'
 import { useCallback, useMemo, useState } from 'react'
-import { Keyboard, Pressable, Text, View } from 'react-native'
+import { Keyboard, View } from 'react-native'
 import { ChevronLeft, Ellipsis, ListChecks } from 'lucide-react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useMobileSessionKeyboardLift } from '../terminal/session/input-controls/use-mobile-session-keyboard-lift'
@@ -37,7 +37,6 @@ import { ModelPill } from '../session/native-chat/input/session-options/MobileNa
 import { MobileNativeChatComposer } from '../session/native-chat/composer/MobileNativeChatComposer'
 import { MobileNativeChatComposerMenuHost } from '../session/native-chat/composer/menus/MobileNativeChatComposerMenuHost'
 import { structuredAgentSessionHostSupport } from '../session/native-chat/agent-session/mobile-structured-agent-session-host-support'
-import type { MobileBotGroupSession } from './MobileBotGroupTurns'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import { MobileNativeChatSendErrorBanner } from '../session/native-chat/status/MobileNativeChatSendErrorBanner'
 import { useMobileBotGroupDraft } from './use-mobile-bot-group-draft'
@@ -95,20 +94,7 @@ export function MobileBotGroupRoom({
   const [startingThread, setStartingThread] = useState(false)
   const [itemsOpen, setItemsOpen] = useState(false)
   const itemsOnPhone = hostCapabilities?.includes(BOTS_ITEMS_RUNTIME_CAPABILITY) === true
-  const [sessions, setSessions] = useState<ReadonlyMap<string, MobileBotGroupSession>>(new Map())
-  const report = useCallback(
-    (id: string, session: MobileBotGroupSession | null) =>
-      setSessions((previous) => {
-        const next = new Map(previous)
-        if (session) {
-          next.set(id, session)
-        } else {
-          next.delete(id)
-        }
-        return next
-      }),
-    []
-  )
+  const { sessions, report } = useMobileBotGroupSessions()
   const onError = useCallback((message: string) => setError(message), [])
   const {
     data,
@@ -120,6 +106,12 @@ export function MobileBotGroupRoom({
     loadEarlier,
     readers
   } = useMobileBotGroupTranscript(client, groupId, threadId, hostId, visible && connected, setError)
+  const botFolderById = useMemo(
+    () => new Map(bots.map((bot) => [bot.id, bot.folderWorkspaceId] as const)),
+    [bots]
+  )
+  const messages = data?.messages
+  const orderedMessages = useMemo(() => botGroupRoomOrder(messages ?? []), [messages])
   const group = data?.group
   const { recipientId, roomMentions, faces, audience, photos, attachPhotos } =
     useMobileBotGroupComposer(
@@ -238,25 +230,29 @@ export function MobileBotGroupRoom({
         />
       ) : null}
       <MobileNativeChatComposerMenuHost style={styles.grow}>
-        <MobileBotGroupTranscript client={client} roomId={roomId} data={data} members={faces}>
-          {data?.hasEarlier ? (
-            <Pressable accessibilityRole="button" onPress={() => void loadEarlier()}>
-              <Text style={styles.notice}>
-                {t('bots.groups.loadEarlierMessages', 'Load earlier messages')}
-              </Text>
-            </Pressable>
-          ) : null}
-          {botGroupRoomOrder(data?.messages ?? []).map((message) => (
-            <MobileBotGroupPost
-              key={message.id}
-              message={message}
-              client={client}
-              bots={bots}
-              sessions={sessions}
-              onStop={(botId) => void stop(botId)}
-              onReply={(botId) => group && setDraft(botGroupReplyDraft(botId, draft, group, bots))}
-            />
-          ))}
+        <MobileBotGroupTranscript
+          client={client}
+          roomId={roomId}
+          data={data}
+          members={faces}
+          onLoadEarlier={() => void loadEarlier()}
+        >
+          {(fontScale) =>
+            orderedMessages.map((message) => (
+              <MobileBotGroupPost
+                key={message.id}
+                message={message}
+                client={client}
+                botFolderById={botFolderById}
+                sessions={sessions}
+                fontScale={fontScale}
+                onStop={(botId) => void stop(botId)}
+                onReply={(botId) =>
+                  group && setDraft(botGroupReplyDraft(botId, draft, group, bots))
+                }
+              />
+            ))
+          }
         </MobileBotGroupTranscript>
         {group ? (
           <MobileBotGroupApprovalDock group={group} bots={bots} sessions={sessions} />
