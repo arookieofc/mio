@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
@@ -17,6 +18,7 @@ import {
   NativeChatReplyRevealsContext,
   useNativeChatHeldReveals
 } from '../../markdown/native-chat-reply-reveals'
+import { NativeChatReasoningSummaryStrip } from './NativeChatReasoningSummaryStrip'
 
 function translatedHeadline(
   headline: NativeChatReasoningHeadline,
@@ -51,14 +53,16 @@ export function NativeChatReasoningRow({
   const disclosure = useNativeChatDisclosure(disclosureKey, false)
   // Held outside the collapsible body, so collapsing and reopening a streaming thought resumes its reveal.
   const heldReveals = useNativeChatHeldReveals(disclosureKey)
+  const bodyRef = useRef<HTMLDivElement | null>(null)
   if (!markdown.trim()) {
     return null
   }
   const label = t('components.native-chat.reasoning', 'Reasoning')
-  const headline = translatedHeadline(
+  const headlineText = translatedHeadline(
     nativeChatReasoningHeadline(message, { live: turnIsWorking }),
     t
   )
+  const summaryStrip = <NativeChatReasoningSummaryStrip markdown={markdown} bodyRef={bodyRef} />
 
   return (
     <div className="min-w-0 text-sm text-chat-foreground-faint">
@@ -68,10 +72,10 @@ export function NativeChatReasoningRow({
             type="button"
             className="group/reasoning flex min-h-6 w-full min-w-0 items-center gap-1.5 rounded-md py-0.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           >
-            {headline === label ? null : <span className="sr-only">{label}: </span>}
+            {headlineText === label ? null : <span className="sr-only">{label}: </span>}
             <NativeChatToolRunIcon iconName="brain" className="text-chat-foreground-faint" />
             <span className="min-w-0 truncate text-sm leading-relaxed text-chat-foreground-faint transition-colors group-hover/reasoning:text-chat-foreground">
-              {headline}
+              {headlineText}
             </span>
             <NativeChatReasoningChevron />
           </button>
@@ -83,6 +87,8 @@ export function NativeChatReasoningRow({
               markdown={markdown}
               streaming={turnIsWorking && message.state !== 'completed'}
               savedRevision={message.journalRevision}
+              summary={summaryStrip}
+              bodyRef={bodyRef}
             />
           </NativeChatReplyRevealsContext.Provider>
         </CollapsibleContent>

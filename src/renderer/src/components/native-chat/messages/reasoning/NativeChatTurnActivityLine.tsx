@@ -5,7 +5,7 @@ import {
   useNativeChatHeldReveals
 } from '../../markdown/native-chat-reply-reveals'
 import type { NativeChatTranscriptRowContext } from '../rows/NativeChatTranscriptRow'
-import { useId } from 'react'
+import { useId, useRef } from 'react'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
@@ -21,6 +21,7 @@ import {
 } from './NativeChatReasoningDisclosure'
 import { useNativeChatDisclosure } from '../disclosure/native-chat-disclosure-store'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
+import { NativeChatReasoningSummaryStrip } from './NativeChatReasoningSummaryStrip'
 
 // Literal keys with literal fallbacks: a dynamic key registers no catalog reference.
 function statusLabel(
@@ -59,6 +60,7 @@ export function NativeChatTurnActivityLine({
   const labelId = useId()
   // The body unmounts when collapsed; this line outlives it, so its reveal resumes on reopening.
   const heldReveals = useNativeChatHeldReveals(disclosureKey)
+  const bodyRef = useRef<HTMLDivElement | null>(null)
 
   return (
     <Collapsible open={open} onOpenChange={disclosure.setOpen}>
@@ -97,6 +99,13 @@ export function NativeChatTurnActivityLine({
                   markdown={reasoning.markdown}
                   streaming
                   savedRevision={reasoning.message.journalRevision}
+                  bodyRef={bodyRef}
+                  summary={
+                    <NativeChatReasoningSummaryStrip
+                      markdown={reasoning.markdown}
+                      bodyRef={bodyRef}
+                    />
+                  }
                 />
               </NativeChatSaveFallbackContext.Provider>
             </NativeChatHeldTextSessionContext.Provider>
