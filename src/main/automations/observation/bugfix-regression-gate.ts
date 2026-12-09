@@ -15,6 +15,7 @@ import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
 import { runWorkflowCommand } from '../dispatch/workflow-command-shell'
 import { failedPrecheckResult } from '../dispatch/precheck-runner'
 import { matchesRegressionObservation, replayRegressionOnBaseline } from './regression-recheck'
+import { assessBugfixRisk } from './assess-bugfix-risk'
 import type { ProjectWorkflowRuntime } from './workflow-git-target'
 import { runtimeFileSshTargetId } from '../../runtime/files/file-target'
 
@@ -177,6 +178,7 @@ export async function executeRegressionGate(
         if (!didAutomationPrecheckPass(receipt.verification)) {
           throw new Error('Project verification failed. Inspect its command output.')
         }
+        receipt.risk = await assessBugfixRisk(cwd, baseline, head, signal)
       }
       if ((await cleanHead()) !== head) {
         throw new Error('The checkout changed during verification.')
