@@ -1,6 +1,7 @@
 import * as z from 'zod'
 import type { GlobalSettings } from './global-settings-types'
 import { DEFAULT_NATIVE_CHAT_IDLE_STOP_MINUTES } from '../native-chat/settings/native-chat-idle-stop'
+import { HOST_OWNED_INTEGRATIONS, type HostOwnedIntegration } from './host-owned-integrations'
 
 /** Settings a host reads for its own work, so Settings edits them on the host its picker names. */
 const HostOwnedSettingsSchema = z.object({
@@ -70,10 +71,13 @@ export function resolveHostOwnedSetting<K extends HostOwnedSettingKey>(
 /** Every key, always present, so a client can tell this host accepts it (settings.update is strict). */
 export function projectHostOwnedSettings(
   settings: Readonly<Record<string, unknown>>
-): HostOwnedSettings {
-  return HostOwnedSettingsSchema.parse(
-    Object.fromEntries(
-      HOST_OWNED_SETTING_KEYS.map((key) => [key, resolveHostOwnedSetting(settings, key)])
-    )
-  )
+): HostOwnedSettings & { hostSettingWrites: readonly HostOwnedIntegration[] } {
+  return {
+    ...HostOwnedSettingsSchema.parse(
+      Object.fromEntries(
+        HOST_OWNED_SETTING_KEYS.map((key) => [key, resolveHostOwnedSetting(settings, key)])
+      )
+    ),
+    hostSettingWrites: HOST_OWNED_INTEGRATIONS
+  }
 }

@@ -1,4 +1,5 @@
-import { defineMethod } from '../../../core'
+import { defineMethod, InvalidArgumentError, type RpcContext } from '../../../core'
+import { isAgentRpcCaller } from '../../../callers/rpc-caller-identity'
 import { LINEAR_PROJECT_CREATE_METHOD } from './linear-project-create'
 import { LINEAR_ISSUE_LIST_METHOD, LINEAR_MCP_ISSUE_LIST_METHOD } from './linear-issue-list-method'
 import {
@@ -20,24 +21,46 @@ import {
   WorkspaceSelection
 } from '../../../../../../shared/rpc-contract/linear/linear-params'
 
+function assertLinearAccountCaller(context: Pick<RpcContext, 'caller' | 'orchestrationCaller'>) {
+  const { caller } = context
+  if (
+    !caller ||
+    (caller.kind === 'paired-device' &&
+      (isAgentRpcCaller(caller) || context.orchestrationCaller !== undefined))
+  ) {
+    throw new InvalidArgumentError(
+      'An agent cannot change this server’s Linear access over a pairing. Change it in Settings on the server or use its local Mio CLI.'
+    )
+  }
+}
+
 export const LINEAR_METHODS = [
   defineMethod({
     name: 'linear.connect',
     permission: 'accounts-admin',
     params: Connect,
-    handler: async (params, { runtime }) => runtime.linearConnect(params.apiKey.trim())
+    handler: async (params, context) => {
+      assertLinearAccountCaller(context)
+      return context.runtime.linearConnect(params.apiKey.trim())
+    }
   }),
   defineMethod({
     name: 'linear.disconnect',
     permission: 'accounts-admin',
     params: WorkspaceSelection,
-    handler: async (params, { runtime }) => runtime.linearDisconnect(params?.workspaceId)
+    handler: async (params, context) => {
+      assertLinearAccountCaller(context)
+      return context.runtime.linearDisconnect(params?.workspaceId)
+    }
   }),
   defineMethod({
     name: 'linear.selectWorkspace',
     permission: 'accounts-admin',
     params: SelectWorkspace,
-    handler: async (params, { runtime }) => runtime.linearSelectWorkspace(params.workspaceId.trim())
+    handler: async (params, context) => {
+      assertLinearAccountCaller(context)
+      return context.runtime.linearSelectWorkspace(params.workspaceId.trim())
+    }
   }),
   defineMethod({
     name: 'linear.status',
@@ -49,7 +72,10 @@ export const LINEAR_METHODS = [
     name: 'linear.testConnection',
     permission: 'workspace',
     params: WorkspaceSelection,
-    handler: async (params, { runtime }) => runtime.linearTestConnection(params?.workspaceId)
+    handler: async (params, context) => {
+      assertLinearAccountCaller(context)
+      return context.runtime.linearTestConnection(params?.workspaceId)
+    }
   }),
   defineMethod({
     name: 'linear.searchIssues',
