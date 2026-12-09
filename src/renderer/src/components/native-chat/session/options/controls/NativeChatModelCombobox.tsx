@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Check } from 'lucide-react'
 import {
   Command,
@@ -26,6 +26,10 @@ import { NativeChatSessionOptionWriteGroup } from './NativeChatSessionOptionWrit
 import { AgentPickerLegacyModelsToggle } from '../../../../agent/AgentPickerLegacyModelsToggle'
 import { useLegacyModelsExpanded } from '../../../../agent/use-legacy-models-expanded'
 import { NativeChatModelNeedsCliUpdateRow } from './NativeChatModelNeedsCliUpdateRow'
+import {
+  NativeChatModelPreviewStrip,
+  type NativeChatModelPreviewSelection
+} from './NativeChatModelPreviewStrip'
 
 type NativeChatModelComboboxProps = {
   choices: readonly SessionOptionSelectChoice[]
@@ -54,6 +58,9 @@ export function NativeChatModelCombobox({
   const searchLabel = t('components.native-chat.composer.searchModels', 'Search models…')
   const search = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
+  const [highlighted, setHighlighted] = useState(currentValue ?? '')
+  // A host-side model change while the list is open moves the preview with it.
+  useEffect(() => setHighlighted(currentValue ?? ''), [currentValue])
   const [legacyExpanded, toggleLegacy] = useLegacyModelsExpanded(
     choices.some((choice) => choice.value === currentValue && choice.legacy)
   )
@@ -84,6 +91,36 @@ export function NativeChatModelCombobox({
   const needsUpdate = cliUpdate
     ? cliUpdate.models.filter((model) => !choices.some((choice) => choice.value === model.id))
     : []
+  const previewSelection = (): NativeChatModelPreviewSelection | null => {
+    const choice = choices.find((candidate) => candidate.value === highlighted)
+    if (choice) {
+      return {
+        value: choice.value,
+        label: nativeChatSessionChoiceLabel(choice, say),
+        description: choice.description,
+        legacy: choice.legacy
+      }
+    }
+    const updateId = highlighted.startsWith('cli-update:') ? highlighted.slice(11) : null
+    const updateModel =
+      updateId && cliUpdate ? needsUpdate.find((model) => model.id === updateId) : undefined
+    if (updateModel) {
+      return {
+        value: updateModel.id,
+        label: updateModel.name,
+        needsUpdate: { minVersion: updateModel.minVersion }
+      }
+    }
+    const current = choices.find((candidate) => candidate.value === currentValue)
+    return current
+      ? {
+          value: current.value,
+          label: nativeChatSessionChoiceLabel(current, say),
+          description: current.description,
+          legacy: current.legacy
+        }
+      : null
+  }
   const renderChoice = (choice: SessionOptionSelectChoice) => {
     const label = nativeChatSessionChoiceLabel(choice, say)
     const current = choice.value === currentValue
@@ -95,6 +132,8 @@ export function NativeChatModelCombobox({
         selection="palette"
         disabled={readOnly}
         aria-current={current || undefined}
+        onPointerEnter={() => setHighlighted(choice.value)}
+        onFocus={() => setHighlighted(choice.value)}
         onSelect={() => {
           if (!current) {
             onSelect(choice.value)
@@ -118,8 +157,15 @@ export function NativeChatModelCombobox({
       density="menu"
       label={searchLabel}
       filter={modelChoiceFilter}
-      defaultValue={currentValue}
+      value={highlighted}
+      onValueChange={setHighlighted}
     >
+      <NativeChatModelPreviewStrip
+        selection={previewSelection()}
+        currentValue={currentValue}
+        readOnly={readOnly}
+        cliUpdate={cliUpdate}
+      />
       <CommandInput ref={search} placeholder={searchLabel} value={query} onValueChange={setQuery} />
       {readOnly && readOnlyReason ? (
         <div className="px-3 py-1.5 text-xs text-muted-foreground">{readOnlyReason}</div>
@@ -144,11 +190,13 @@ export function NativeChatModelCombobox({
             {[
               ...(cliUpdate
                 ? needsUpdate.map((model) => (
-                    <NativeChatModelNeedsCliUpdateRow
+                    // Why the wrapper: cmdk owns the row's pointer handlers; the preview needs entry.
+                    <div
                       key={`cli-update:${model.id}`}
-                      model={model}
-                      update={cliUpdate}
-                    />
+                      onPointerEnter={() => setHighlighted(`cli-update:${model.id}`)}
+                    >
+                      <NativeChatModelNeedsCliUpdateRow model={model} update={cliUpdate} />
+                    </div>
                   ))
                 : []),
               ...listed.filter((choice) => !folded(choice)).map(renderChoice),

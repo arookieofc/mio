@@ -6,14 +6,36 @@ import type {
 import { NativeChatModelCombobox } from './NativeChatModelCombobox'
 
 const claudeChoices: SessionOptionSelectChoice[] = [
-  { value: 'claude-opus-5', label: 'Opus 5' },
-  { value: 'claude-sonnet-5', label: 'Sonnet 5' },
-  { value: 'claude-opus-4-8', label: 'Opus 4.8', legacy: true }
+  {
+    value: 'claude-opus-5',
+    label: 'Opus 5',
+    description: 'Best for everyday, complex tasks'
+  },
+  { value: 'claude-sonnet-5', label: 'Sonnet 5', description: 'Efficient for routine tasks' },
+  {
+    value: 'claude-opus-4-8',
+    label: 'Opus 4.8',
+    description: 'An earlier Opus model',
+    legacy: true
+  }
 ]
 const codexChoices: SessionOptionSelectChoice[] = [
-  { value: 'gpt-6.1-sol', label: 'GPT-6.1-Sol' },
-  { value: 'gpt-6.1-terra', label: 'GPT-6.1 Terra' },
-  { value: 'gpt-6-sol', label: 'GPT-6-Sol', legacy: true }
+  {
+    value: 'gpt-6.1-sol',
+    label: 'GPT-6.1-Sol',
+    description: 'Flagship model for agentic coding'
+  },
+  {
+    value: 'gpt-6.1-terra',
+    label: 'GPT-6.1 Terra',
+    description: 'Balanced model for everyday coding'
+  },
+  {
+    value: 'gpt-6-sol',
+    label: 'GPT-6-Sol',
+    description: 'An earlier flagship model',
+    legacy: true
+  }
 ]
 
 const noop = () => {}
@@ -73,10 +95,24 @@ async function hoverModelName(frame: HTMLElement): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 900))
 }
 
+async function hoverChoice(frame: HTMLElement): Promise<void> {
+  const row = frame.querySelector('[cmdk-item][data-value="claude-sonnet-5"]')
+  row?.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse' }))
+  await new Promise((resolve) => window.requestAnimationFrame(() => resolve(undefined)))
+}
+
+async function hoverCliUpdateModel(frame: HTMLElement): Promise<void> {
+  const row = frame.querySelector('[cmdk-item][data-value^="cli-update:"]')
+  row?.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse' }))
+  await new Promise((resolve) => window.requestAnimationFrame(() => resolve(undefined)))
+}
+
+export const claudePreview = picker(claudeChoices, claudeUpdate('idle'), hoverChoice)
 export const claudeTooOld = picker(claudeChoices, claudeUpdate('idle'))
 export const claudeUpdating = picker(claudeChoices, claudeUpdate('running'))
 export const claudeUpdateFailed = picker(claudeChoices, claudeUpdate('failed'))
 export const claudeTooOldTooltip = picker(claudeChoices, claudeUpdate('idle'), hoverModelName)
+export const codexCliUpdatePreview = picker(codexChoices, codexUpdate('idle'), hoverCliUpdateModel)
 export const codexTooOld = picker(codexChoices, codexUpdate('idle'))
 export const codexUpdating = picker(codexChoices, codexUpdate('running'))
 export const codexUpdateFailed = picker(codexChoices, codexUpdate('failed'))
