@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { Button } from '../../ui/button'
-import { BellRing, Bot, EyeOff, MessageCircleQuestion, Siren } from 'lucide-react'
+import { BellRing, Bot, EyeOff, Gitlab, MessageCircleQuestion, Siren } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import {
   MacNotificationPermissionCard,
@@ -179,6 +179,22 @@ export function NotificationsPane({
           onToggle={() =>
             void updateNotificationSettings({
               terminalBell: !notificationSettings.terminalBell
+            })
+          }
+        />
+
+        <NotificationSettingToggle
+          icon={<Gitlab className="size-4" />}
+          label={t('auto.components.settings.NotificationsPane.gitlabTodosLabel', 'GitLab to-dos')}
+          description={t(
+            'auto.components.settings.NotificationsPane.gitlabTodosDescription',
+            'New pending GitLab to-dos arrive in the background.'
+          )}
+          checked={notificationSettings.gitlabTodos}
+          disabled={!notificationSettings.enabled}
+          onToggle={() =>
+            void updateNotificationSettings({
+              gitlabTodos: !notificationSettings.gitlabTodos
             })
           }
         />

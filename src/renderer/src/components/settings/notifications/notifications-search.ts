@@ -109,6 +109,29 @@ export const getNotificationsPaneSearchEntries = createLocalizedCatalog(() => [
     ]
   },
   {
+    title: translate(
+      'auto.components.settings.notifications.search.gitlabTodosTitle',
+      'GitLab to-dos'
+    ),
+    description: translate(
+      'auto.components.settings.notifications.search.gitlabTodosDescription',
+      'Notify when new pending GitLab to-dos arrive in the background.'
+    ),
+    keywords: [
+      ...translateSearchKeyword(
+        'auto.components.settings.notifications.search.ca8faa40d7',
+        'notifications'
+      ),
+      ...translateSearchKeyword('auto.components.settings.notifications.search.gitlab', 'gitlab'),
+      ...translateSearchKeyword('auto.components.settings.notifications.search.todos', 'todos'),
+      ...translateSearchKeyword('auto.components.settings.notifications.search.inbox', 'inbox'),
+      ...translateSearchKeyword(
+        'auto.components.settings.notifications.search.mentions',
+        'mentions'
+      )
+    ]
+  },
+  {
     title: translate('auto.components.settings.notifications.search.machines', 'Machines'),
     description: translate(
       'auto.components.settings.notifications.search.machinesDescription',

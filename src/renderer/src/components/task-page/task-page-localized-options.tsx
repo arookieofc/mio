@@ -16,7 +16,11 @@ import {
   type LinearViewMode
 } from '../../../../shared/linear/issue-view-resume-state'
 import { getTaskPresetQuery } from '../../../../shared/work-items/task-preset-query'
-import type { GitLabMRInvolvement } from '../../../../shared/gitlab/gitlab-types'
+import type {
+  GitLabMRInvolvement,
+  GitLabTodoAction,
+  GitLabTodoState
+} from '../../../../shared/gitlab/gitlab-types'
 import type { GitHubPRStateChip, GitHubPRWhoChip } from './github/listing/task-page-pr-chips'
 import type { TaskProvider } from '../../../../shared/work-items/task-providers'
 import type { TaskViewPresetId } from '../../../../shared/ui-chrome/ui-chrome-types'
@@ -82,6 +86,86 @@ export const getGitLabIssueFilters = createLocalizedCatalog(
     }
   ]
 )
+
+export const getGitLabTodoStateFilters = createLocalizedCatalog(
+  (): { id: GitLabTodoState; label: string }[] => [
+    {
+      id: 'pending',
+      label: translate('auto.components.TaskPage.gitlabTodoStatePending', 'Pending')
+    },
+    { id: 'done', label: translate('auto.components.TaskPage.gitlabTodoStateDone', 'Done') }
+  ]
+)
+
+export const getGitLabTodoActionFilters = createLocalizedCatalog(
+  (): { id: GitLabTodoAction | null; label: string }[] => [
+    { id: null, label: translate('auto.components.TaskPage.c2268a9982', 'All') },
+    {
+      id: 'review_requested',
+      label: translate(
+        'auto.components.TaskPage.gitlabTodoActionReviewRequested',
+        'Review requested'
+      )
+    },
+    {
+      id: 'mentioned',
+      label: translate('auto.components.TaskPage.gitlabTodoActionMentioned', 'Mentioned')
+    },
+    {
+      id: 'assigned',
+      label: translate('auto.components.TaskPage.gitlabTodoActionAssigned', 'Assigned')
+    },
+    {
+      id: 'directly_addressed',
+      label: translate(
+        'auto.components.TaskPage.gitlabTodoActionDirectlyAddressed',
+        'Directly addressed'
+      )
+    },
+    {
+      id: 'build_failed',
+      label: translate('auto.components.TaskPage.gitlabTodoActionBuildFailed', 'Build failed')
+    },
+    {
+      id: 'approval_required',
+      label: translate(
+        'auto.components.TaskPage.gitlabTodoActionApprovalRequired',
+        'Approval required'
+      )
+    }
+  ]
+)
+
+export const getGitLabTodoActionLabels = createLocalizedCatalog(
+  (): Record<GitLabTodoAction, string> => ({
+    assigned: translate('auto.components.TaskPage.gitlabTodoActionAssigned', 'Assigned'),
+    mentioned: translate('auto.components.TaskPage.gitlabTodoActionMentioned', 'Mentioned'),
+    build_failed: translate('auto.components.TaskPage.gitlabTodoActionBuildFailed', 'Build failed'),
+    marked: translate('auto.components.TaskPage.gitlabTodoActionMarked', 'Added to-do'),
+    approval_required: translate(
+      'auto.components.TaskPage.gitlabTodoActionApprovalRequired',
+      'Approval required'
+    ),
+    unmergeable: translate('auto.components.TaskPage.gitlabTodoActionUnmergeable', 'Unmergeable'),
+    directly_addressed: translate(
+      'auto.components.TaskPage.gitlabTodoActionDirectlyAddressed',
+      'Directly addressed'
+    ),
+    merge_train_removed: translate(
+      'auto.components.TaskPage.gitlabTodoActionMergeTrainRemoved',
+      'Removed from merge train'
+    ),
+    review_requested: translate(
+      'auto.components.TaskPage.gitlabTodoActionReviewRequested',
+      'Review requested'
+    )
+  })
+)
+
+export function getGitLabTodoActionLabel(actionName: string): string {
+  const matched = Object.entries(getGitLabTodoActionLabels()).find(([key]) => key === actionName)
+  return matched?.[1] ?? actionName.replace(/_/g, ' ')
+}
 
 export const getIssueTaskQueryPresets = createLocalizedCatalog((): TaskQueryPreset[] => [
   {

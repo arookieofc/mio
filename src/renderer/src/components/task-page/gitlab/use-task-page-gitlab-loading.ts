@@ -12,9 +12,10 @@ import { mapSettledWithConcurrency } from '../../../../../shared/concurrency/map
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import type { GitLabDialogRepoSelector } from '../../gitlab-item-dialog/gitlab-item-dialog-types'
-import type { GitLabWorkItem, GitLabTodo } from '../../../../../shared/gitlab/gitlab-types'
+import type { GitLabWorkItem } from '../../../../../shared/gitlab/gitlab-types'
 import { getTaskPageRepoSourceContext } from '../../../lib/work-items/task-repo-source-context'
 import { isGitLabIssueFilter, isGitLabMRFilter } from '../task-page-source-context'
+import { useTaskPageGitLabTodos } from './use-task-page-gitlab-todos'
 
 // Leave headroom below the runtime RPC foreground concurrency of eight for sidebar and other callers.
 export const GITLAB_TASK_FETCH_CONCURRENCY = 6
@@ -49,8 +50,16 @@ type GitLabLoadingInput = Pick<
   | 'setGitlabError'
   | 'gitlabRefreshNonce'
   | 'gitlabView'
+  | 'gitlabTodos'
   | 'setGitlabTodos'
+  | 'gitlabTodosLoading'
   | 'setGitlabTodosLoading'
+  | 'gitlabTodosError'
+  | 'setGitlabTodosError'
+  | 'gitlabTodoState'
+  | 'setGitlabTodoState'
+  | 'gitlabTodoAction'
+  | 'setGitlabTodoAction'
   | 'activeGitlabFilter'
   | 'gitlabMRInvolvement'
   | 'gitlabItems'
@@ -64,19 +73,16 @@ type GitLabLoadingInput = Pick<
   | 'recheckUnreachableTaskSourceHosts'
 >
 
-export function useTaskPageGitLabLoading<Model extends GitLabLoadingInput>(model: Model): Model {
+export function useTaskPageGitLabLoading<Model extends GitLabLoadingInput>(model: Model) {
   const {
     selectedRepos,
     selectedReposKey,
-    primaryRepo,
     taskSource,
     setGitlabItems,
     setGitlabLoading,
     setGitlabError,
     gitlabRefreshNonce,
     gitlabView,
-    setGitlabTodos,
-    setGitlabTodosLoading,
     activeGitlabFilter,
     gitlabMRInvolvement,
     gitlabListQueryKey,
@@ -232,52 +238,16 @@ export function useTaskPageGitLabLoading<Model extends GitLabLoadingInput>(model
     setGitlabListQueryKey
   ])
 
-  // Todos are user-scoped and ignore repo/chip filters, so fetch them independently.
-  useEffect(() => {
-    if (taskSource !== 'gitlab' || gitlabView !== 'todos') {
-      return
-    }
-    if (!primaryRepo?.path) {
-      setGitlabTodos([])
-      setGitlabTodosLoading(false)
-      return
-    }
-    let stale = false
-    setGitlabTodosLoading(true)
-    const selector = gitLabTaskRepoSelector(primaryRepo)
-    void gitLabApiFor(selector)
-      .todos(selector)
-      .then((todos) => {
-        if (!stale) {
-          setGitlabTodos(todos as GitLabTodo[])
-        }
-      })
-      .catch(() => {
-        if (!stale) {
-          setGitlabTodos([])
-        }
-      })
-      .finally(() => {
-        if (!stale) {
-          setGitlabTodosLoading(false)
-        }
-      })
-    return () => {
-      stale = true
-    }
-  }, [
-    taskSource,
-    gitlabView,
-    gitlabRefreshNonce,
-    primaryRepo,
-    setGitlabTodosLoading,
-    setGitlabTodos
-  ])
+  const modelWithTodos = useTaskPageGitLabTodos(model)
   if (gitlabView !== 'todos' && gitlabListQueryKey !== currentListQueryKey) {
-    model.gitlabItems = []
-    model.displayedGitLabItems = []
-    model.gitlabError = null
-    model.gitlabLoading = true
+    modelWithTodos.gitlabItems = []
+    modelWithTodos.displayedGitLabItems = []
+    modelWithTodos.gitlabError = null
+    modelWithTodos.gitlabLoading = true
   }
-  return model
+  return modelWithTodos
 }
+
+export type TaskPageGitLabLoadingModel = ReturnType<
+  typeof useTaskPageGitLabLoading<TaskPageProviderMetadataModel>
+>

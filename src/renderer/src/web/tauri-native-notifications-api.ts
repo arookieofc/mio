@@ -208,6 +208,13 @@ async function routeNotificationTarget(
   target: Parameters<PreloadApi['notifications']['dispatch']>[0]
 ): Promise<void> {
   await invokeNative('mio_reveal_window').catch(() => {})
+  if (target.source === 'gitlab-todo') {
+    emitTauriNativeUiEvent('openTasks', {
+      taskSource: 'gitlab',
+      gitlabView: 'todos'
+    })
+    return
+  }
   const worktreeId = target.worktreeId
   if (!worktreeId) {
     return

@@ -20,6 +20,10 @@ import {
 import { getJobTrace, retryJob } from '../../../gitlab/pipelines/pipeline-job-mutations'
 import { updateIssue } from '../../../gitlab/issues/issue-update'
 import { updateMR } from '../../../gitlab/merge-requests/merge-request-update'
+import {
+  markAllTodosAsDone,
+  markTodoAsDone
+} from '../../../gitlab/work-items/gitlab-todo-mutations'
 import { getRepoRoutingConnectionId } from '../../../../shared/execution-host/execution-host'
 
 type LocalGitArgs = [] | [{ wslDistro?: string }]
@@ -191,6 +195,18 @@ export class RuntimeGitLabMutationCommands {
         projectRef,
         ...gitArgs
       )
+    )
+  }
+
+  async markGitLabRepoTodoAsDone(repoSelector: string, todoId: number) {
+    return this.runForRepo(repoSelector, (repoPath, _preference, connectionId, gitArgs) =>
+      markTodoAsDone(repoPath, todoId, connectionId, ...gitArgs)
+    )
+  }
+
+  async markAllGitLabRepoTodosAsDone(repoSelector: string) {
+    return this.runForRepo(repoSelector, (repoPath, _preference, connectionId, gitArgs) =>
+      markAllTodosAsDone(repoPath, connectionId, ...gitArgs)
     )
   }
 }

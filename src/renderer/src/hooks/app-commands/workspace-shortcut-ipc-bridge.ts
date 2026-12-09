@@ -67,12 +67,24 @@ export function registerWorkspaceShortcutIpcBridge(unsubs: (() => void)[]): void
   }
 
   unsubs.push(
-    window.api.ui.onOpenTasks(() => {
+    window.api.ui.onOpenTasks((data) => {
       const store = useAppStore.getState()
-      if (store.activeView === 'settings' || !store.repos.some((repo) => isGitRepoKind(repo))) {
+      if (!store.repos.some((repo) => isGitRepoKind(repo))) {
         return
       }
-      runBuiltInOrReplacement('view.tasks', () => store.openTaskPage())
+      if (!data?.gitlabView && store.activeView === 'settings') {
+        return
+      }
+      runBuiltInOrReplacement('view.tasks', () =>
+        store.openTaskPage(
+          data
+            ? {
+                ...(data.taskSource ? { taskSource: data.taskSource } : {}),
+                ...(data.gitlabView ? { gitlabView: data.gitlabView } : {})
+              }
+            : undefined
+        )
+      )
     })
   )
 

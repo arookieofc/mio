@@ -206,6 +206,23 @@ export type GitLabProjectSettings = {
 // Why: only the four Todo target types Mio renders meaningfully; others (e.g. DesignManagement::Design) fall back to a generic "open URL".
 export type GitLabTodoTargetType = 'MergeRequest' | 'Issue' | 'Commit' | 'Note'
 
+export type GitLabTodoState = 'pending' | 'done'
+
+export type GitLabTodoAction =
+  | 'assigned'
+  | 'mentioned'
+  | 'build_failed'
+  | 'marked'
+  | 'approval_required'
+  | 'unmergeable'
+  | 'directly_addressed'
+  | 'merge_train_removed'
+  | 'review_requested'
+
+export type GitLabTodoMutationResult =
+  | { ok: true }
+  | { ok: false; error: string; errorCode?: string }
+
 export type GitLabTodo = {
   id: number
   /** Free-form GitLab action name, e.g. 'assigned', 'mentioned', 'build_failed', 'review_requested'. */
@@ -215,6 +232,8 @@ export type GitLabTodo = {
   targetIid: number | null
   targetTitle: string
   targetUrl: string
+  /** Optional to-do body preview from GitLab REST API. */
+  body?: string
   /** Project path (`group/subgroup/project`). Empty for targets that aren't project-scoped. */
   projectPath: string
   /** Empty when the todo was system-generated (e.g. build_failed). */
@@ -222,8 +241,7 @@ export type GitLabTodo = {
   authorAvatarUrl: string
   /** ISO timestamp from GitLab. */
   updatedAt: string
-  /** v1 only fetches 'pending'; 'done' is on the type for future filter support. */
-  state: 'pending' | 'done'
+  state: GitLabTodoState
 }
 
 // Why: per-job pipeline status for the dialog's Pipeline tab. Mirrors PRCheckDetail so the rendering component is reusable.

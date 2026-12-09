@@ -14,12 +14,14 @@ import {
   SelectItem
 } from '@/components/ui/select'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
+import { useAppStore } from '@/store/index'
 export function TaskPageSourceBar({
   model
 }: {
   model: TaskPageComposerActionsModel
 }): React.JSX.Element | null {
   const t = useTranslate()
+  const gitlabTodosPendingCount = useAppStore((s) => s.gitlabTodosPendingCount)
   const {
     openTaskPage,
     updateSettings,
@@ -93,7 +95,7 @@ export function TaskPageSourceBar({
                   aria-label={sourceAvailabilityNotice?.label ?? source.label}
                   aria-pressed={active}
                   className={cn(
-                    'flex size-6 items-center justify-center rounded-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    'relative flex size-6 items-center justify-center rounded-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                     active
                       ? 'bg-muted text-foreground'
                       : 'text-muted-foreground hover:bg-accent hover:text-foreground',
@@ -101,6 +103,12 @@ export function TaskPageSourceBar({
                   )}
                 >
                   <source.Icon className="size-3.5" />
+                  {source.id === 'gitlab' && gitlabTodosPendingCount > 0 ? (
+                    <span
+                      aria-hidden
+                      className="absolute right-0.5 top-0.5 size-1.5 rounded-full bg-primary"
+                    />
+                  ) : null}
                 </button>
               </TooltipTrigger>
               <TooltipContent side="bottom" sideOffset={6}>
