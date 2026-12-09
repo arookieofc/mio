@@ -67,6 +67,8 @@ Affected tests follow Vitest's static import graph, so run suites explicitly for
 
 Fill in every section of [`.github/pull_request_template.md`](./pull_request_template.md): an ELI5, what changed and why, a linked issue (required for outside contributors), a before and after (screenshots or videos) for any UI or behavior change (only if there is truly no visual or interaction change, write exactly `N/A` and briefly say why), how you tested it, the risk, its performance impact (one line such as `None, because …` is fine when nothing gets slower or heavier), and under Review a short summary from your AI coding agent covering cross-platform, SSH/remote, agent and integration compatibility, performance, UI quality, and security. Keep each PR small and focused on one topic.
 
+When a fix comes from another repository, credit it without notifying anyone there. A bare `@login` sends that account a mention, and a bare `owner/repo#123` cross-references the other repository and notifies everyone watching that thread. Put the handle in plain text and keep the upstream pull request and commit in backticks — for example "Ported from `stablyai/orca#12345` (upstream commit `abc1234`). Author: login." The **Port attribution** check reads the description the way GitHub renders it and fails on either form outside code.
+
 Version bumps, tags, and releases are maintainer-managed. Do not include release version changes unless a maintainer asks. Maintainers cut releases with the [Mio desktop release](https://github.com/arookieofc/mio/actions/workflows/tauri-release.yml) workflow.
 
 ## Getting Help

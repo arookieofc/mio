@@ -15,6 +15,7 @@
 _If you do not have one and are an outside contributor, your PR **will** be ignored. Refs is not sufficient. Link an actual issue_
 <!-- Link the issue this PR addresses, there should ALWAYS be one (for outside contributors) -->
 <!-- SPECIAL CASE: If you are a maintainer (member of stablyai org) AVOID opening needless issues. Only attach pre-existing ones -->
+<!-- Porting an upstream fix? Keep the upstream issue and pull request in backticks as a reference; `Fixes owner/repo#123` would close that issue on merge and notify everyone watching it. -->
 
 Fixes #
 
