@@ -4,6 +4,7 @@ import type {
   ClaudeRateLimitAccountsState
 } from '../../../shared/agent-accounts/managed-account-types'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
+import { sortProviderAccountSummaries } from '../../../shared/agent-accounts/provider-account-order'
 import {
   getManagedAccountDisplayName,
   normalizeManagedAccountDisplayName,
@@ -44,6 +45,7 @@ export type ClaudeAccountSettings = Pick<
   | 'activeClaudeManagedAccountId'
   | 'activeClaudeManagedAccountIdsByRuntime'
   | 'managedAccountDisplayNames'
+  | 'providerAccountOrder'
 >
 
 export type ClaudeAccountStore = {
@@ -93,22 +95,20 @@ export class ClaudeAccountSelection {
     this.pruneSelection()
     const settings = this.store.getSettings()
     const selection = normalizeClaudeRuntimeSelection(settings)
-    const accounts = settings.claudeManagedAccounts
-      .map((account): ClaudeManagedAccountSummary => {
-        try {
-          return this.summarize(account)
-        } catch (error) {
-          console.warn('[claude-accounts] Could not read account folder:', error)
-          return { ...this.savedSummary(account), needsSignIn: true }
-        }
-      })
-      .sort((a, b) => b.updatedAt - a.updatedAt)
+    const accounts = settings.claudeManagedAccounts.map((account): ClaudeManagedAccountSummary => {
+      try {
+        return this.summarize(account)
+      } catch (error) {
+        console.warn('[claude-accounts] Could not read account folder:', error)
+        return { ...this.savedSummary(account), needsSignIn: true }
+      }
+    })
     const userConfigDir = this.runtimeAuth.router.userConfigDir()
     // Throttle parsing of the large, frequently rewritten personal state file.
     const systemDefault =
       accounts.length > 0 ? readClaudeFolderLogin(claudeStateFile(userConfigDir), 5_000) : null
     return {
-      accounts,
+      accounts: sortProviderAccountSummaries(accounts, settings.providerAccountOrder?.claude),
       activeAccountId: selection.host,
       activeAccountIdsByRuntime: selection,
       ...(accounts.length > 0

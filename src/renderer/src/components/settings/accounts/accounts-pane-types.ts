@@ -88,6 +88,9 @@ export type AccountsPaneSectionModel = {
   localAccountRuntime: LocalAccountRuntime
   localAccountRuntimeSentenceLabel: string
   isRemoteAccountScope: boolean
+  accountOrderRosterOwner?: { claude?: string; codex?: string }
+  accountOrderScopeKey?: string
+  reloadAccountRoster?: () => void
   remoteServerName: string | null
   remoteAccountScopeNotice: ReactNode
   accountRuntime: LocalAccountRuntime

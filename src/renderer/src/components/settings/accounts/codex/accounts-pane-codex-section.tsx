@@ -18,6 +18,7 @@ import {
   trackAccountAddition
 } from '../sign-in/account-add-cancel-target'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
+import { ProviderAccountOrderList } from '../provider-account-order-list'
 
 export function renderCodexAccountsSection(
   model: AccountsPaneSectionModel,
@@ -233,9 +234,15 @@ export function renderCodexAccountsSection(
                     )}
               </div>
             ) : (
-              visibleCodexAccounts.map((account) =>
-                renderCodexAccountRow(account, model, t, intlLocale)
-              )
+              <ProviderAccountOrderList
+                key={model.accountOrderScopeKey}
+                provider="codex"
+                model={model}
+                roster={model.codexAccounts.accounts}
+                visible={visibleCodexAccounts}
+                disabled={codexAction !== 'idle' || accountRuntimeUnavailable}
+                renderAccount={(account) => renderCodexAccountRow(account, model, t, intlLocale)}
+              />
             )}
           </div>
         </SearchableSetting>
