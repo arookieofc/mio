@@ -1,4 +1,4 @@
-import React, { useId, useRef, useState } from 'react'
+import React, { useId, useMemo, useRef, useState } from 'react'
 import { MessageSquare } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { getPRCommentAudienceEmptyLabel } from '@/lib/source-control/review/comments/pr-comment-audience-labels'
@@ -62,13 +62,19 @@ export function ConversationCommentsList({
   const [statusFilter, setStatusFilter] = useState<PRReviewCommentStatusFilter>('all')
   const [expandedGroupIds, setExpandedGroupIds] = useState<ReadonlySet<string>>(() => new Set())
   const showAudienceEmpty = !loadingSkeleton && comments.length > 0 && visibleComments.length === 0
-  const summary = summarizePRReviewComments(conversationEntries)
-  const effectiveStatusFilter = summary.hasResolutionState ? statusFilter : 'all'
-  const visibleEntries = filterPRReviewConversationEntries(
-    conversationEntries,
-    effectiveStatusFilter
+  const summary = useMemo(
+    () => summarizePRReviewComments(conversationEntries),
+    [conversationEntries]
   )
-  const { bodiesByReviewId, attachedBodyIds } = matchPRReviewCommentBodies(conversationEntries)
+  const effectiveStatusFilter = summary.hasResolutionState ? statusFilter : 'all'
+  const visibleEntries = useMemo(
+    () => filterPRReviewConversationEntries(conversationEntries, effectiveStatusFilter),
+    [conversationEntries, effectiveStatusFilter]
+  )
+  const { bodiesByReviewId, attachedBodyIds } = useMemo(
+    () => matchPRReviewCommentBodies(conversationEntries),
+    [conversationEntries]
+  )
   const hasVisibleThread = visibleEntries.some(
     (entry) => entry.kind === 'comment' && !attachedBodyIds.has(entry.id)
   )
