@@ -42,7 +42,7 @@
 1 src/renderer/src/components/integrations/source-control/source-control-preflight-card-status.ts
 1 src/renderer/src/components/integrations/source-control/token-source-control-integration-cards.tsx
 1 src/renderer/src/components/integrations/task-trackers/jira-connect-dialog.tsx
-3 src/renderer/src/components/integrations/task-trackers/jira-integration-card.tsx
+2 src/renderer/src/components/integrations/task-trackers/jira-integration-card.tsx
 1 src/renderer/src/components/integrations/task-trackers/linear-api-key-dialog.tsx
 2 src/renderer/src/components/integrations/task-trackers/linear-integration-card.tsx
 1 src/renderer/src/components/native-chat/media/visuals/NativeChatVisualFrame.tsx
@@ -224,7 +224,7 @@
 2 src/renderer/src/runtime/hosts/observations/use-integration-provider-status-refresh.ts
 1 src/renderer/src/runtime/hosts/preflight/local-preflight-context.ts
 1 src/renderer/src/runtime/hosts/selection/default-creation-host.ts # the sanctioned reader of the default host
-11 src/renderer/src/runtime/jira/runtime-jira-client.ts
+8 src/renderer/src/runtime/jira/runtime-jira-client.ts
 2 src/renderer/src/runtime/jira/runtime-jira-summary-client.ts
 4 src/renderer/src/runtime/jira/runtime-jira-user-fields-client.ts
 5 src/renderer/src/runtime/linear/runtime-linear-client.ts
@@ -264,7 +264,7 @@
 1 src/renderer/src/store/slices/hosted-review/hosted-review-cache-identity.ts
 1 src/renderer/src/store/slices/hosted-review/refresh/visible-hosted-review-refresh-targets.ts
 5 src/renderer/src/store/slices/jira/jira-collection-read-actions.ts
-32 src/renderer/src/store/slices/jira/jira-connection-actions.ts
+29 src/renderer/src/store/slices/jira/jira-connection-actions.ts
 8 src/renderer/src/store/slices/jira/jira-issue-read-actions.ts
 6 src/renderer/src/store/slices/jira/jira-read-coordination.ts
 3 src/renderer/src/store/slices/jira/jira.ts
