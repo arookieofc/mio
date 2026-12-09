@@ -13,9 +13,10 @@ import type {
   AgentStatusEntry,
   AgentType
 } from '../../../../../shared/agent-status/contracts/agent-status-types'
+import { getResolvedExecutionHostIdForWorktree } from '@/lib/workspace/ownership/resolved-worktree-execution-host'
 import {
-  getSettingsFocusedExecutionHostId,
-  getWorktreeExecutionHostId
+  getWorktreeExecutionHostId,
+  LOCAL_EXECUTION_HOST_ID
 } from '../../../../../shared/execution-host/execution-host'
 import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
 import type { TerminalTab } from '../../../../../shared/workspace-layout/terminal-tab-types'
@@ -34,13 +35,18 @@ export function retainClosedAgentSessionTab(
   now: number = Date.now()
 ): void {
   const paneKey = chatPaneKey(tab.entityId)
-  const executionHostId =
-    structuredAgentSessionOwnerForTab(state, tab) ??
-    getSettingsFocusedExecutionHostId(state.settings)
-  const owner = resolveRetainedWorktreeAndRepo(state, worktreeId, executionHostId)
+  const tabOwnerHostId = structuredAgentSessionOwnerForTab(state, tab)
+  const initialHostId =
+    tabOwnerHostId ??
+    getResolvedExecutionHostIdForWorktree(state, worktreeId) ??
+    LOCAL_EXECUTION_HOST_ID
+  const owner = resolveRetainedWorktreeAndRepo(state, worktreeId, initialHostId)
   if (!owner) {
     return
   }
+  const executionHostId =
+    tabOwnerHostId ??
+    getWorktreeExecutionHostId(owner.worktree, owner.repo ?? undefined, initialHostId)
   const runtimeOrchestration = selectVisibleAgentOrchestration(state)
   const rawEntry = state.agentStatusByPaneKey.get(paneKey)
   const settledEntry = rawEntry
@@ -137,7 +143,9 @@ export function retainClosedTerminalAgentTab(
     (entry) => entry.contentType === 'terminal' && entry.entityId === closedTab.id
   )
   const fallbackHostId =
-    unifiedTab?.executionHostId ?? getSettingsFocusedExecutionHostId(state.settings)
+    unifiedTab?.executionHostId ??
+    getResolvedExecutionHostIdForWorktree(state, worktreeId) ??
+    LOCAL_EXECUTION_HOST_ID
   const initialOwner = resolveRetainedWorktreeAndRepo(state, worktreeId, fallbackHostId)
   if (!initialOwner) {
     return
@@ -147,7 +155,7 @@ export function retainClosedTerminalAgentTab(
     getWorktreeExecutionHostId(
       initialOwner.worktree,
       initialOwner.repo ?? undefined,
-      getSettingsFocusedExecutionHostId(state.settings)
+      fallbackHostId
     )
   const owner =
     executionHostId === fallbackHostId
