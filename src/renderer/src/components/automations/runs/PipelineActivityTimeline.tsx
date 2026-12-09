@@ -1,6 +1,6 @@
 import { useMemo, useState, type JSX } from 'react'
 import { Button } from '@/components/ui/button'
-import { AutomationSegmentedSwitch } from './AutomationSegmentedSwitch'
+import { SegmentedControl } from '@/components/ui/segmented-control'
 import { cn } from '@/lib/class-names'
 import { openAppHttpLinkFromAnchor } from '@/lib/browser/navigation/app-http-link-open'
 import {
@@ -185,10 +185,12 @@ export function PipelineActivityTimeline({
         <h4 className="text-sm font-semibold">
           {t('automations.pipeline.activity.title', 'Run timeline')}
         </h4>
-        <AutomationSegmentedSwitch
-          label={t('automations.pipeline.activity.filter', 'Filter events')}
+        <SegmentedControl
+          ariaLabel={t('automations.pipeline.activity.filter', 'Filter events')}
           value={kindFilter}
-          onChange={(value) => setKindFilter(isActivityKind(value) ? value : 'all')}
+          onValueChange={(value) => setKindFilter(isActivityKind(value) ? value : 'all')}
+          size="xs"
+          wrap
           options={[
             { value: 'all', label: t('automations.pipeline.activity.kind.all', 'All') },
             ...ACTIVITY_KINDS.filter((kind) => laneModel.counts[kind] > 0).map((kind) => ({

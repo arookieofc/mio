@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ChevronRight, CircleAlert, FileCode, Info, ShieldAlert, TriangleAlert } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
+import { SegmentedControl } from '@/components/ui/segmented-control'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { openAppHttpLinkFromAnchor } from '@/lib/browser/navigation/app-http-link-open'
 import { cn } from '@/lib/class-names'
@@ -99,32 +100,18 @@ function SeverityFilterPills({
 }) {
   const t = useTranslate()
   return (
-    <div
-      role="group"
-      aria-label={t('automations.pipeline.findings.filterLabel', 'Filter findings by severity')}
-      className="inline-flex w-fit shrink-0 items-center gap-0.5 rounded-md border border-border/50 bg-muted/70 p-0.5"
-    >
-      {SEVERITY_ORDER.map((severity) => {
-        const active = severity === value
-        return (
-          <button
-            key={severity}
-            type="button"
-            aria-pressed={active}
-            onClick={() => onChange(severity)}
-            className={cn(
-              'inline-flex min-h-6 cursor-pointer items-center gap-1 rounded-md px-2 py-0.5 text-xs outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none pointer-coarse:min-h-9',
-              active
-                ? 'bg-background font-medium text-foreground shadow-xs'
-                : 'text-muted-foreground hover:text-foreground'
-            )}
-          >
-            {severityLabel(t, severity)}
-            <span className="font-mono tabular-nums opacity-70">{counts[severity]}</span>
-          </button>
-        )
-      })}
-    </div>
+    <SegmentedControl
+      value={value}
+      ariaLabel={t('automations.pipeline.findings.filterLabel', 'Filter findings by severity')}
+      selectionMode="toggleable"
+      size="xs"
+      onValueChange={onChange}
+      options={SEVERITY_ORDER.map((severity) => ({
+        value: severity,
+        label: severityLabel(t, severity),
+        count: counts[severity]
+      }))}
+    />
   )
 }
 

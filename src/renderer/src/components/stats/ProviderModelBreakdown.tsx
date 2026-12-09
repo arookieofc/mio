@@ -4,7 +4,7 @@ import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { ProviderIcon } from '../status-bar/usage/provider-usage-panel'
 import { formatCost, formatTokens } from './usage-formatters'
 import { projectUsageBreakdown } from './usage-breakdown-projection'
-import { StatsSegmentedSwitch } from './StatsSegmentedSwitch'
+import { SegmentedControl } from '@/components/ui/segmented-control'
 import type { UsageProviderId, UsageProviderModelRow } from './usage-overview-types'
 
 type ModelMetric = 'tokens' | 'cost'
@@ -59,14 +59,14 @@ export function ProviderModelBreakdown({
             'Model split for the current scan range'
           )}
         </span>
-        <StatsSegmentedSwitch
+        <SegmentedControl
           value={activeMetric}
           disabled={allUnpriced}
           ariaLabel={t(
             'auto.components.stats.ProviderModelBreakdown.metricAriaLabel',
             'Model breakdown metric'
           )}
-          onChange={setMetric}
+          onValueChange={setMetric}
           options={[
             {
               value: 'tokens',

@@ -5,7 +5,7 @@ import { cn } from '@/lib/class-names'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import type { AutomationRunUsage } from '../../../../../shared/automations/history/automation-run'
 import { formatAutomationCost, formatAutomationTokens } from './automation-usage-model'
-import { AutomationSegmentedSwitch } from './AutomationSegmentedSwitch'
+import { SegmentedControl } from '@/components/ui/segmented-control'
 import {
   buildAutomationRunCostModel,
   type AutomationRunCostCategory
@@ -117,10 +117,11 @@ export function AutomationRunCostBreakdown({
                     )}
               </p>
               {model.totalCostUsd !== null && (
-                <AutomationSegmentedSwitch
-                  label={t('automations.runCost.modeLabel', 'Breakdown by')}
+                <SegmentedControl
+                  ariaLabel={t('automations.runCost.modeLabel', 'Breakdown by')}
                   value={costMode ? 'cost' : 'tokens'}
-                  onChange={setMode}
+                  onValueChange={setMode}
+                  size="xs"
                   options={[
                     { value: 'tokens', label: t('automations.runCost.modeTokens', 'Tokens') },
                     { value: 'cost', label: t('automations.runCost.modeCost', 'Cost') }

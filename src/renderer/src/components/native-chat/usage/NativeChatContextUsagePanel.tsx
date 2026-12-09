@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Progress } from '@/components/ui/progress'
+import { SegmentedControl } from '@/components/ui/segmented-control'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import {
@@ -49,35 +50,25 @@ function ViewToggle({
   onChange: (view: ContextUsageView) => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const options: { value: ContextUsageView; label: string }[] = [
-    { value: 'list', label: t('components.native-chat.contextUsage.listView', 'List') },
-    { value: 'map', label: t('components.native-chat.contextUsage.mapView', 'Map') }
-  ]
   return (
-    <div
-      role="group"
-      aria-label={t('components.native-chat.contextUsage.viewLabel', 'Context breakdown view')}
-      className="inline-flex shrink-0 items-center rounded-md border border-border/50 bg-muted/70 p-0.5"
-    >
-      {options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          data-context-usage-view-option={option.value}
-          aria-pressed={view === option.value}
-          onClick={() => onChange(option.value)}
-          className={cn(
-            'rounded-sm px-2 py-0.5 text-2xs transition-colors motion-reduce:transition-none',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
-            view === option.value
-              ? 'bg-background font-medium text-foreground shadow-xs'
-              : 'text-muted-foreground hover:text-foreground'
-          )}
-        >
-          {option.label}
-        </button>
-      ))}
-    </div>
+    <SegmentedControl
+      value={view}
+      ariaLabel={t('components.native-chat.contextUsage.viewLabel', 'Context breakdown view')}
+      selectionMode="toggleable"
+      size="xs"
+      onValueChange={onChange}
+      options={(
+        [
+          { value: 'list', label: t('components.native-chat.contextUsage.listView', 'List') },
+          { value: 'map', label: t('components.native-chat.contextUsage.mapView', 'Map') }
+        ] satisfies { value: ContextUsageView; label: string }[]
+      ).map((option) => ({
+        ...option,
+        dataAttributes: {
+          'data-context-usage-view-option': option.value
+        }
+      }))}
+    />
   )
 }
 
