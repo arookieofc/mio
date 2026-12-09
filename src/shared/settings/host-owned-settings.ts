@@ -2,6 +2,10 @@ import * as z from 'zod'
 import type { GlobalSettings } from './global-settings-types'
 import { DEFAULT_NATIVE_CHAT_IDLE_STOP_MINUTES } from '../native-chat/settings/native-chat-idle-stop'
 import { HOST_OWNED_INTEGRATIONS, type HostOwnedIntegration } from './host-owned-integrations'
+import {
+  ProviderAccountOrderSchema,
+  ProviderAccountOrderUpdateField
+} from './provider-account-order-schema'
 
 /** Settings a host reads for its own work, so Settings edits them on the host its picker names. */
 const HostOwnedSettingsSchema = z.object({
@@ -11,6 +15,7 @@ const HostOwnedSettingsSchema = z.object({
   refreshLocalBaseRefOnWorktreeCreate: z.boolean(),
   localBaseRefSuggestionDismissed: z.boolean(),
   codexShareHistoryAcrossAccounts: z.boolean(),
+  providerAccountOrder: ProviderAccountOrderSchema,
   deleteChatHistoryWithWorkspace: z.boolean(),
   nativeChatAutoContinueAfterUsageLimit: z.boolean(),
   nativeChatIdleStopMinutes: z.number().min(0),
@@ -35,6 +40,7 @@ const HOST_OWNED_SETTING_FALLBACKS: HostOwnedSettings = {
   refreshLocalBaseRefOnWorktreeCreate: false,
   localBaseRefSuggestionDismissed: false,
   codexShareHistoryAcrossAccounts: true,
+  providerAccountOrder: {},
   deleteChatHistoryWithWorkspace: false,
   nativeChatAutoContinueAfterUsageLimit: false,
   nativeChatIdleStopMinutes: DEFAULT_NATIVE_CHAT_IDLE_STOP_MINUTES,
@@ -48,7 +54,10 @@ const HOST_OWNED_SETTING_FALLBACKS: HostOwnedSettings = {
 export const HOST_OWNED_SETTING_KEYS = HostOwnedSettingsSchema.keyof().options
 
 /** Optional fields for the strict settings.update schema. */
-export const HOST_OWNED_SETTING_UPDATE_SHAPE = HostOwnedSettingsSchema.partial().shape
+export const HOST_OWNED_SETTING_UPDATE_SHAPE = {
+  ...HostOwnedSettingsSchema.partial().shape,
+  providerAccountOrder: ProviderAccountOrderUpdateField
+}
 
 /** A host's reported value, or undefined when an older host neither reports nor accepts the key. */
 export function readHostOwnedSetting<K extends HostOwnedSettingKey>(
