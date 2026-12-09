@@ -354,11 +354,12 @@
   --workspace-status-progress: #d4a300;
   /* Active/pass waypoint blue in the workflow run card; distinct from warning amber. */
   --workflow-progress: #38bdf8;
-  --chart-1: #5e6ad2;
-  --chart-2: #3b82d6;
-  --chart-3: #1f9d8b;
-  --chart-4: #8b6fd6;
-  --chart-5: #c9824b;
+  --chart-1: #0070f3;
+  --chart-2: #0284c7;
+  --chart-3: #0d9488;
+  --chart-4: #7c3aed;
+  --chart-5: #d97706;
+  --worktree-sidebar: #f5f5f5;
   --worktree-sidebar-foreground: #0a0a0a;
   --worktree-sidebar-accent: #eaeaea;
   --worktree-sidebar-accent-foreground: #171717;
@@ -506,11 +507,11 @@
   --workspace-status-progress: #d4a300;
   /* Active/pass waypoint blue in the workflow run card; distinct from warning amber. */
   --workflow-progress: #38bdf8;
-  --chart-1: #7c86f0;
-  --chart-2: #60a5fa;
-  --chart-3: #38b8a4;
+  --chart-1: #3b82f6;
+  --chart-2: #38bdf8;
+  --chart-3: #2dd4bf;
   --chart-4: #a78bfa;
-  --chart-5: #dfa06c;
+  --chart-5: #f59e0b;
   /* Mirror light mode’s lifted worktree sidebar above the dark canvas. */
   --worktree-sidebar: #2a2a2a;
   --worktree-sidebar-foreground: #f0f0f0;

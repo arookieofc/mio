@@ -32,7 +32,7 @@ const CATEGORY_BAR_TONE: Record<AutomationRunCostCategory, string> = {
   input: 'bg-chart-1',
   cacheRead: 'bg-chart-2',
   output: 'bg-chart-3',
-  cacheWrite: 'bg-chart-4/85',
+  cacheWrite: 'bg-chart-4/75',
   reasoning: 'bg-chart-4',
   other: 'bg-muted-foreground/45'
 }

@@ -54,9 +54,9 @@ export type UsageTokenFlowAvailability = {
 }
 
 export const USAGE_TOKEN_FLOW_VIEW_WIDTH = 720
-export const NODE_WIDTH = 132
-export const COLUMN_X = [12, 294, 576] as const
-export const NODE_VERTICAL_PAD = 4
+export const NODE_WIDTH = 6
+export const COLUMN_X = [110, 340, 570] as const
+export const NODE_VERTICAL_PAD = 0
 export const CATEGORY_ORDER: UsageTokenFlowCategoryKey[] = [
   'new-input',
   'cache',

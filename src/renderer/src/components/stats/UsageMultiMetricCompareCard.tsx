@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { ChartLine } from 'lucide-react'
+import { HelpCircle } from 'lucide-react'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip'
 import { cn } from '@/lib/class-names'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import {
@@ -13,7 +14,6 @@ import { UsageMultiMetricLegend } from './UsageMultiMetricLegend'
 import { UsageMultiMetricTable } from './UsageMultiMetricTable'
 import {
   buildUsageMultiMetricProjection,
-  toggleUsageMultiMetric,
   USAGE_MULTI_METRIC_ORDER,
   type UsageMultiMetricDayInput,
   type UsageMultiMetricKey
@@ -31,15 +31,36 @@ export function UsageMultiMetricCompareCard({
   const t = useTranslate()
   const intlLocale = useIntlLocale()
   const tokensUnit = t('components.stats.usageMultiMetric.tokensUnit', 'tokens')
-  const [visible, setVisible] = useState<UsageMultiMetricKey[]>(USAGE_MULTI_METRIC_ORDER)
+  const [selectedPrimary, setSelectedPrimary] = useState<UsageMultiMetricKey>('total')
+  const [selectedOverlay, setSelectedOverlay] = useState<UsageMultiMetricKey | null>(null)
   const [focusedIndex, setFocusedIndex] = useState<number | null>(null)
-  const projection = useMemo(() => buildUsageMultiMetricProjection(days, visible), [days, visible])
-  const shownSeries = projection.series.filter((series) =>
-    projection.visibleKeys.includes(series.key)
+  const projection = useMemo(
+    () => buildUsageMultiMetricProjection(days, USAGE_MULTI_METRIC_ORDER),
+    [days]
+  )
+  const primarySeries =
+    projection.series.find((series) => series.key === selectedPrimary && series.available) ??
+    projection.series.find((series) => series.available) ??
+    null
+  const primaryKey: UsageMultiMetricKey = primarySeries?.key ?? 'total'
+  const overlaySeries =
+    selectedOverlay && selectedOverlay !== primaryKey
+      ? (projection.series.find((series) => series.key === selectedOverlay && series.available) ??
+        null)
+      : null
+  const shownSeries = [primarySeries, overlaySeries].filter(
+    (item): item is NonNullable<typeof item> => item !== null
+  )
+  const overlayCandidates = projection.series.filter(
+    (series) => series.available && series.key !== primaryKey
   )
   const unavailable = projection.series.filter((series) => !series.available)
   const activePoint = focusedIndex === null ? null : (projection.points[focusedIndex] ?? null)
   const labelFor = (key: UsageMultiMetricKey): string => usageMultiMetricLabel(key, t)
+  const description = t(
+    'components.stats.usageMultiMetric.description',
+    'Each metric is scaled to its own range; focus the chart and use arrow keys to read a day.'
+  )
 
   const focusIndex = (index: number): void => {
     if (projection.points.length === 0) {
@@ -67,27 +88,32 @@ export function UsageMultiMetricCompareCard({
   }
 
   return (
-    <section className={cn('rounded-lg border border-border bg-card/50 p-4', className)}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h4 className="flex min-w-0 items-center gap-1.5 text-sm font-semibold text-foreground">
-            <ChartLine className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-            <span className="break-words">
-              {t('components.stats.usageMultiMetric.title', 'Daily metric comparison')}
-            </span>
-          </h4>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            {t(
-              'components.stats.usageMultiMetric.description',
-              'Each metric is scaled to its own range; focus the chart and use arrow keys to read a day.'
-            )}
-          </p>
-        </div>
-        <UsageMultiMetricLegend
-          projection={projection}
-          labelFor={labelFor}
-          onToggle={(key) => setVisible((current) => toggleUsageMultiMetric(current, key))}
-        />
+    <section
+      className={cn(
+        '@container overflow-hidden rounded-lg border border-border/60 bg-card/40 p-4',
+        className
+      )}
+    >
+      <div className="flex items-center gap-1.5">
+        <h4 className="text-2xs font-semibold tracking-wider text-muted-foreground uppercase">
+          {t('components.stats.usageMultiMetric.title', 'Daily metric comparison')}
+        </h4>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                aria-label={description}
+                className="inline-flex size-4 shrink-0 cursor-help items-center justify-center rounded-full text-muted-foreground/80 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+              >
+                <HelpCircle className="size-3" aria-hidden />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="top" sideOffset={4}>
+              {description}
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
       </div>
 
       {projection.isEmpty ? (
@@ -96,10 +122,103 @@ export function UsageMultiMetricCompareCard({
         </p>
       ) : (
         <>
+          <UsageMultiMetricLegend
+            projection={projection}
+            primaryKey={primaryKey}
+            labelFor={labelFor}
+            onSelectPrimary={(key) => {
+              setSelectedPrimary(key)
+              if (selectedOverlay === key) {
+                setSelectedOverlay(null)
+              }
+            }}
+          />
+
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-2xs text-muted-foreground">
+            <div
+              aria-live="polite"
+              className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 tabular-nums"
+            >
+              {activePoint ? (
+                <>
+                  <span className="font-mono font-medium text-foreground">
+                    {formatUsageMultiMetricDay(activePoint.day, intlLocale)}
+                  </span>
+                  {shownSeries.map((series) => (
+                    <span key={series.key} className="inline-flex items-center gap-1.5">
+                      <span
+                        aria-hidden
+                        className={cn(
+                          'size-1.5 shrink-0 rounded-full',
+                          USAGE_MULTI_METRIC_STYLE[series.key].dot
+                        )}
+                      />
+                      {labelFor(series.key)}:{' '}
+                      <span className="font-mono text-foreground">
+                        {formatUsageMultiMetricValue(
+                          series.key,
+                          activePoint.raw,
+                          intlLocale,
+                          tokensUnit
+                        )}
+                      </span>
+                    </span>
+                  ))}
+                </>
+              ) : (
+                <span>
+                  {t(
+                    'components.stats.usageMultiMetric.focusHint',
+                    'Hover or focus the chart to read every visible metric for a day.'
+                  )}
+                </span>
+              )}
+            </div>
+
+            {overlayCandidates.length > 0 ? (
+              <div className="flex flex-wrap items-center gap-1">
+                <span className="mr-0.5 text-3xs text-muted-foreground">
+                  {t('components.stats.usageMultiMetric.compareOverlay', 'Compare')}:
+                </span>
+                {overlayCandidates.map((candidate) => {
+                  const active = overlaySeries?.key === candidate.key
+                  return (
+                    <button
+                      key={candidate.key}
+                      type="button"
+                      data-overlay-key={candidate.key}
+                      aria-pressed={active}
+                      onClick={() =>
+                        setSelectedOverlay((current) =>
+                          current === candidate.key ? null : candidate.key
+                        )
+                      }
+                      className={cn(
+                        'inline-flex cursor-pointer items-center gap-1 rounded-full border px-2 py-0.5 text-3xs transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                        active
+                          ? 'border-border bg-card text-foreground shadow-xs'
+                          : 'border-border/50 text-muted-foreground hover:text-foreground'
+                      )}
+                    >
+                      <span
+                        aria-hidden
+                        className={cn(
+                          'size-1.5 shrink-0 rounded-full',
+                          USAGE_MULTI_METRIC_STYLE[candidate.key].dot
+                        )}
+                      />
+                      {labelFor(candidate.key)}
+                    </button>
+                  )
+                })}
+              </div>
+            ) : null}
+          </div>
+
           <UsageMultiMetricChart
             points={projection.points}
-            series={projection.series}
-            shownKeys={projection.visibleKeys}
+            primarySeries={primarySeries}
+            overlaySeries={overlaySeries}
             activeIndex={focusedIndex}
             onHoverIndex={setFocusedIndex}
             onReadKey={handleReadKey}
@@ -109,48 +228,12 @@ export function UsageMultiMetricCompareCard({
             )}
           />
 
-          <p
-            aria-live="polite"
-            className="mt-1 flex min-h-8 flex-wrap items-center gap-x-3 gap-y-1 rounded-md bg-muted/40 px-2.5 py-1.5 text-xs tabular-nums text-muted-foreground"
-          >
-            {activePoint ? (
-              <>
-                <span className="font-medium text-foreground">
-                  {formatUsageMultiMetricDay(activePoint.day, intlLocale)}
-                </span>
-                {shownSeries.map((series) => (
-                  <span key={series.key} className="inline-flex items-center gap-1.5">
-                    <span
-                      aria-hidden
-                      className={cn(
-                        'size-1.5 shrink-0 rounded-full',
-                        USAGE_MULTI_METRIC_STYLE[series.key].dot
-                      )}
-                    />
-                    {labelFor(series.key)}:{' '}
-                    {formatUsageMultiMetricValue(
-                      series.key,
-                      activePoint.raw,
-                      intlLocale,
-                      tokensUnit
-                    )}
-                  </span>
-                ))}
-              </>
-            ) : (
-              <span>
-                {t(
-                  'components.stats.usageMultiMetric.focusHint',
-                  'Hover or focus the chart to read every visible metric for a day.'
-                )}
-              </span>
-            )}
-          </p>
-
-          <UsageMultiMetricTable projection={projection} labelFor={labelFor} />
+          <div className="mt-2 border-t border-border/50 pt-1">
+            <UsageMultiMetricTable projection={projection} labelFor={labelFor} />
+          </div>
 
           {unavailable.length > 0 ? (
-            <p className="mt-2 text-2xs text-muted-foreground">
+            <p className="mt-2 text-3xs text-muted-foreground">
               {t(
                 'components.stats.usageMultiMetric.unavailable',
                 'Not plotted per day: {{metrics}}. The scanners report these totals for the whole scan range only.',

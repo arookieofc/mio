@@ -8,31 +8,31 @@ import type {
 } from './usage-token-flow-model'
 
 const PROVIDER_TONE: Record<UsageProviderId, string> = {
-  claude: 'fill-chart-5',
+  claude: 'fill-chart-1',
   codex: 'fill-chart-3',
-  opencode: 'fill-chart-1',
+  opencode: 'fill-chart-2',
   muse: 'fill-chart-4'
 }
 
 const PROVIDER_COLOR: Record<UsageProviderId, string> = {
-  claude: 'var(--chart-5)',
+  claude: 'var(--chart-1)',
   codex: 'var(--chart-3)',
-  opencode: 'var(--chart-1)',
+  opencode: 'var(--chart-2)',
   muse: 'var(--chart-4)'
 }
 
 export const TOKEN_FLOW_CATEGORY_TONE: Record<UsageTokenFlowCategoryKey, string> = {
   'new-input': 'fill-chart-1',
-  cache: 'fill-chart-2',
+  cache: 'fill-muted-foreground/55',
   output: 'fill-chart-3',
   reasoning: 'fill-chart-4',
-  other: 'fill-muted-foreground/50'
+  other: 'fill-muted-foreground/35'
 }
 
 /** Why inline colors: SVG gradient stops resolve `stopColor` values, not Tailwind token classes. */
 export const TOKEN_FLOW_CATEGORY_COLOR: Record<UsageTokenFlowCategoryKey, string> = {
   'new-input': 'var(--chart-1)',
-  cache: 'var(--chart-2)',
+  cache: 'var(--muted-foreground)',
   output: 'var(--chart-3)',
   reasoning: 'var(--chart-4)',
   other: 'var(--muted-foreground)'

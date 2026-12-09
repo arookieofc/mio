@@ -14,19 +14,12 @@ type MapTileLabel = {
 
 const CATEGORY_VARS = [
   'var(--chart-1)',
-  'var(--chart-2)',
   'var(--chart-3)',
-  'var(--chart-4)',
-  'var(--chart-5)'
+  'var(--chart-2)',
+  'var(--chart-4)'
 ] as const
 
-const CATEGORY_DOT_CLASSES = [
-  'bg-chart-1',
-  'bg-chart-2',
-  'bg-chart-3',
-  'bg-chart-4',
-  'bg-chart-5'
-] as const
+const CATEGORY_DOT_CLASSES = ['bg-chart-1', 'bg-chart-3', 'bg-chart-2', 'bg-chart-4'] as const
 
 type TileAppearance = {
   hue: string
@@ -182,7 +175,7 @@ export function NativeChatContextMap({
             const showsName = tile.width >= 20 && tile.height >= 14
             const showsPercentage = tile.width >= 12 && tile.height >= 8
             const appearance = appearances.get(tile.key)
-            const mixStrength = tile.kind === 'unaccounted' ? (active ? 22 : 14) : active ? 30 : 20
+            const mixStrength = tile.kind === 'unaccounted' ? (active ? 20 : 12) : active ? 24 : 16
             return (
               <button
                 key={tile.key}

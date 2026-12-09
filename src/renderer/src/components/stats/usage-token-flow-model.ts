@@ -32,8 +32,8 @@ export type {
 export { USAGE_TOKEN_FLOW_VIEW_WIDTH } from './usage-token-flow-types'
 
 const MIN_CONTENT_HEIGHT = 180
-const NODE_GAP = 4
-const MIN_NODE_HEIGHT = 24
+const NODE_GAP = 8
+const MIN_NODE_HEIGHT = 16
 
 export function getUsageTokenFlowAvailability(
   providers: readonly UsageProviderOverview[]
@@ -193,7 +193,7 @@ export function buildUsageTokenFlow(
     MIN_CONTENT_HEIGHT,
     columnCount * MIN_NODE_HEIGHT + (columnCount - 1) * NODE_GAP + (columnCount <= 6 ? 72 : 32)
   )
-  const height = roundTokenFlowValue(32 + contentHeight)
+  const height = roundTokenFlowValue(22 + contentHeight + 10)
   layoutTokenFlowColumn(providerNodes, 0, contentHeight, totalValue)
   // Why: a cost flow ends at the model column; spanning the full width keeps the text scale stable.
   layoutTokenFlowColumn(modelNodes, metric === 'cost' ? 2 : 1, contentHeight, totalValue)

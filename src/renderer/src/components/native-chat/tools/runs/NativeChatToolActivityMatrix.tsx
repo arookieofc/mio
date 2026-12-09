@@ -219,7 +219,12 @@ export function NativeChatToolActivityMatrix({
                 {NATIVE_CHAT_TOOL_ACTIVITY_KINDS.map((kind) => {
                   const count = countByCell.get(`${kind}\0${outcome}`) ?? 0
                   const active = filterKind === kind && filterOutcome === outcome
-                  const level = count === 0 ? 0 : 10 + Math.round((count / matrix.maxCell) * 24)
+                  const level =
+                    count === 0
+                      ? 0
+                      : outcome === 'interrupted'
+                        ? 8 + Math.round((count / matrix.maxCell) * 14)
+                        : 10 + Math.round((count / matrix.maxCell) * 20)
                   return (
                     <button
                       key={`${outcome}:${kind}`}

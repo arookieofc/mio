@@ -1,57 +1,100 @@
+import { useIntlLocale } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import { USAGE_MULTI_METRIC_STYLE } from './usage-multi-metric-format'
+import {
+  USAGE_MULTI_METRIC_STYLE,
+  formatUsageMultiMetricAxisTick
+} from './usage-multi-metric-format'
 import {
   USAGE_MULTI_METRIC_ORDER,
   type UsageMultiMetricKey,
-  type UsageMultiMetricProjection
+  type UsageMultiMetricProjection,
+  type UsageMultiMetricSeries
 } from './usage-multi-metric-model'
 
 type UsageMultiMetricLegendProps = {
   projection: UsageMultiMetricProjection
+  primaryKey: UsageMultiMetricKey
   labelFor: (key: UsageMultiMetricKey) => string
-  onToggle: (key: UsageMultiMetricKey) => void
+  onSelectPrimary: (key: UsageMultiMetricKey) => void
 }
 
-/** Pressed chips double as the visible-series legend, so a chip never desyncs from the canvas. */
+function summarizeSeriesTotal(
+  key: UsageMultiMetricKey,
+  series: UsageMultiMetricSeries | undefined,
+  projection: UsageMultiMetricProjection,
+  intlLocale: string
+): string {
+  if (!series?.available) {
+    return '—'
+  }
+  const sum = projection.points.reduce((total, point) => {
+    const value = point.raw[key]
+    return typeof value === 'number' && Number.isFinite(value) ? total + value : total
+  }, 0)
+  return formatUsageMultiMetricAxisTick(key, sum, intlLocale)
+}
+
+function summarizeSeriesRange(
+  key: UsageMultiMetricKey,
+  series: UsageMultiMetricSeries | undefined,
+  intlLocale: string
+): string {
+  if (!series?.available) {
+    return '—'
+  }
+  const maxLabel = formatUsageMultiMetricAxisTick(key, series.max, intlLocale)
+  if (series.max === series.min) {
+    return maxLabel
+  }
+  const minLabel = formatUsageMultiMetricAxisTick(key, series.min, intlLocale)
+  return `${minLabel} – ${maxLabel}`
+}
+
+/** Top 4-column hairline-divided KPI tabs driving the single-focus chart below. */
 export function UsageMultiMetricLegend({
   projection,
+  primaryKey,
   labelFor,
-  onToggle
+  onSelectPrimary
 }: UsageMultiMetricLegendProps): React.JSX.Element {
+  const intlLocale = useIntlLocale()
   return (
-    <div className="flex flex-wrap gap-1.5">
+    <div
+      role="tablist"
+      className="-mx-4 mt-3 grid grid-cols-2 divide-x divide-y divide-border/60 border-y border-border/60 @xl:grid-cols-4 @xl:divide-y-0"
+    >
       {USAGE_MULTI_METRIC_ORDER.map((key) => {
         const series = projection.series.find((item) => item.key === key)
-        const active = projection.visibleKeys.includes(key)
+        const selected = key === primaryKey
+        const available = Boolean(series?.available)
         const style = USAGE_MULTI_METRIC_STYLE[key]
         return (
           <button
             key={key}
             type="button"
-            aria-pressed={active}
-            disabled={!series?.available}
-            onClick={() => onToggle(key)}
+            role="tab"
+            data-metric-tab={key}
+            aria-selected={selected}
+            disabled={!available}
+            onClick={() => onSelectPrimary(key)}
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-              active
-                ? 'border-border/80 bg-card text-foreground shadow-xs'
-                : 'border-border/50 bg-transparent text-muted-foreground hover:bg-accent/50 hover:text-foreground',
-              !series?.available && 'pointer-events-none opacity-50'
+              'relative cursor-pointer px-4 py-3 text-left transition-colors motion-reduce:transition-none focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-default disabled:opacity-45',
+              selected ? 'bg-accent/35' : 'bg-transparent hover:bg-accent/25'
             )}
           >
-            <svg width="14" height="8" viewBox="0 0 14 8" aria-hidden>
-              <line
-                x1="0"
-                y1="4"
-                x2="14"
-                y2="4"
-                strokeLinecap="round"
-                strokeWidth={style.width}
-                strokeDasharray={style.dash}
-                className={style.stroke}
-              />
-            </svg>
-            {labelFor(key)}
+            {selected ? (
+              <span aria-hidden className={cn('absolute inset-x-0 top-0 h-0.5', style.dot)} />
+            ) : null}
+            <div className="flex items-center gap-1.5 text-2xs text-muted-foreground">
+              <span aria-hidden className={cn('size-1.5 shrink-0 rounded-[2px]', style.dot)} />
+              <span className="truncate">{labelFor(key)}</span>
+            </div>
+            <div className="mt-1 font-mono text-xl font-semibold tracking-tight text-foreground tabular-nums">
+              {summarizeSeriesTotal(key, series, projection, intlLocale)}
+            </div>
+            <div className="mt-0.5 truncate font-mono text-3xs text-muted-foreground tabular-nums">
+              {summarizeSeriesRange(key, series, intlLocale)}
+            </div>
           </button>
         )
       })}

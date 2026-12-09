@@ -10,8 +10,7 @@ import {
   type UsageTokenFlowLink,
   type UsageTokenFlowProjection
 } from './usage-token-flow-model'
-
-const COLUMN_X = [12, 294, 576] as const
+import { COLUMN_X } from './usage-token-flow-types'
 
 function linkIsActive(link: UsageTokenFlowLink, focus: ReadonlySet<string> | null): boolean {
   return focus === null || focus.has(link.source) || focus.has(link.target)
@@ -38,19 +37,22 @@ export function UsageTokenFlowDiagram({
   const headers = [
     {
       id: 'providers',
-      x: COLUMN_X[0],
+      x: COLUMN_X[0] - 8,
+      anchor: 'end' as const,
       label: t('components.stats.usageTokenFlow.columnProviders', 'Providers')
     },
     {
       id: 'models',
-      x: COLUMN_X[showCategories ? 1 : 2],
+      x: COLUMN_X[showCategories ? 1 : 2] + 14,
+      anchor: 'start' as const,
       label: t('components.stats.usageTokenFlow.columnModels', 'Models')
     },
     ...(showCategories
       ? [
           {
             id: 'categories',
-            x: COLUMN_X[2],
+            x: COLUMN_X[2] + 14,
+            anchor: 'start' as const,
             label: t('components.stats.usageTokenFlow.columnCategories', 'Categories')
           }
         ]
@@ -84,12 +86,13 @@ export function UsageTokenFlowDiagram({
             )
           })}
         </defs>
-        {headers.map(({ id, x, label }) => (
+        {headers.map(({ id, x, anchor, label }) => (
           <text
             key={id}
-            x={x + 2}
+            x={x}
             y={12}
-            className="fill-muted-foreground text-[9px] font-medium tracking-wider uppercase"
+            textAnchor={anchor}
+            className="fill-muted-foreground text-[9px] font-semibold tracking-wider uppercase"
           >
             {label}
           </text>
@@ -114,12 +117,18 @@ export function UsageTokenFlowDiagram({
         {flow.nodes.map((node) => {
           const active = focus === null || focus.has(node.id)
           const label = tokenFlowNodeLabel(node, t)
-          const labelY = node.y + Math.min(16, node.height / 2)
+          const leftLabel = node.column === 0
+          const textX = leftLabel ? node.x - 8 : node.x + node.width + 8
+          const textAnchor = leftLabel ? 'end' : 'start'
+          const shortLabel = label.length > 20 ? `${label.slice(0, 19)}…` : label
+          const stacked = node.height >= 24
+          const centerY = node.y + node.height / 2
+          const valueText = formatValue(node.value)
           return (
             <g
               key={node.id}
               className={cn(
-                'transition-opacity motion-reduce:transition-none',
+                'cursor-pointer transition-opacity motion-reduce:transition-none',
                 active ? 'opacity-100' : 'opacity-25'
               )}
               onMouseEnter={() => onFocus(node.id)}
@@ -130,28 +139,44 @@ export function UsageTokenFlowDiagram({
                 y={node.y}
                 width={node.width}
                 height={node.height}
-                rx={5}
-                className="fill-card stroke-border/80"
-                strokeWidth={1}
-              />
-              <rect
-                x={node.x + 1.5}
-                y={node.y + 3}
-                width={2.5}
-                height={Math.max(4, node.height - 6)}
-                rx={1.25}
+                rx={3}
                 className={tokenFlowNodeTone(node)}
               />
-              <text x={node.x + 9} y={labelY} className="fill-foreground text-[10px] font-semibold">
-                {label.length > 20 ? `${label.slice(0, 19)}…` : label}
-              </text>
-              <text
-                x={node.x + 9}
-                y={labelY + 12}
-                className="fill-muted-foreground text-[9px] tabular-nums"
-              >
-                {formatValue(node.value)}
-              </text>
+              {stacked ? (
+                <>
+                  <text
+                    x={textX}
+                    y={centerY - 2}
+                    textAnchor={textAnchor}
+                    paintOrder="stroke"
+                    strokeWidth={2.5}
+                    className="fill-foreground stroke-card text-[10px] font-medium"
+                  >
+                    {shortLabel}
+                  </text>
+                  <text
+                    x={textX}
+                    y={centerY + 10}
+                    textAnchor={textAnchor}
+                    paintOrder="stroke"
+                    strokeWidth={2.5}
+                    className="fill-muted-foreground stroke-card font-mono text-[9px] tabular-nums"
+                  >
+                    {valueText}
+                  </text>
+                </>
+              ) : (
+                <text
+                  x={textX}
+                  y={centerY + 3.5}
+                  textAnchor={textAnchor}
+                  paintOrder="stroke"
+                  strokeWidth={2.5}
+                  className="fill-foreground stroke-card text-[9.5px] font-medium tabular-nums"
+                >
+                  {shortLabel} · {valueText}
+                </text>
+              )}
             </g>
           )
         })}

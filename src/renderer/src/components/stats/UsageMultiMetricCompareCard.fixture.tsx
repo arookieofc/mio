@@ -41,7 +41,7 @@ export const costHidden = defineFixture({
   width: 960,
   render: () => <UsageMultiMetricCompareCard days={fullMetrics} />,
   interact: (frame) => {
-    frame.querySelectorAll<HTMLElement>('button[aria-pressed="true"]')[3]?.click()
+    frame.querySelector<HTMLElement>('[data-overlay-key="cost"]')?.click()
   }
 })
 

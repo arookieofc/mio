@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Activity } from 'lucide-react'
+import { Activity, HelpCircle } from 'lucide-react'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import { formatUiNarrowDuration } from '@/i18n/relative-time-format'
 import { cn } from '@/lib/class-names'
@@ -78,18 +79,39 @@ export function PipelineTimingScrubView({
   }
   const span = window.end - window.start
   const offset = snapshot.at - window.start
+  const scopeText = t(
+    'automations.pipeline.timing.scope',
+    'Intervals come from task, test and Dispatch timestamps. Missing endpoints stay out of this view.'
+  )
+  const playheadPct = 100 * pipelineTimingFraction(projection, snapshot.at)
   const activeVisits = snapshot.entries.filter(({ kind }) => kind === 'visit')
   const activeTests = snapshot.entries.filter(({ kind }) => kind === 'test')
   const activeWorkers = snapshot.entries.filter(({ kind }) => kind === 'worker')
   return (
     <section
       aria-label={title}
-      className="@container min-w-0 overflow-hidden rounded-lg border border-border bg-card/50"
+      className="@container min-w-0 overflow-hidden rounded-lg border border-border/60 bg-card/40"
     >
       <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-2.5">
-        <div className="flex items-center gap-2">
-          <Activity aria-hidden="true" className="size-4 text-muted-foreground" />
+        <div className="flex items-center gap-1.5">
+          <Activity aria-hidden="true" className="size-3.5 text-muted-foreground" />
           <h4 className="text-sm font-medium">{title}</h4>
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  aria-label={scopeText}
+                  className="inline-flex size-4 shrink-0 cursor-help items-center justify-center rounded-full text-muted-foreground/80 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+                >
+                  <HelpCircle className="size-3" aria-hidden />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="top" sideOffset={4}>
+                {scopeText}
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
         </div>
         <p className="font-mono text-xs tabular-nums text-muted-foreground">
           {t('automations.pipeline.timing.clock', 't + {{time}} of {{total}}', {
@@ -102,34 +124,7 @@ export function PipelineTimingScrubView({
         <label className="sr-only" htmlFor="pipeline-timing-scrub">
           {t('automations.pipeline.timing.scrubber', 'Scrub recorded run time')}
         </label>
-        <div className="relative">
-          <div
-            aria-hidden="true"
-            className="relative h-6 overflow-hidden rounded-sm border border-border/60 bg-muted/50"
-          >
-            {projection.entries.map((entry) => {
-              const left = (100 * (entry.interval.start - window.start)) / (span || 1)
-              const width = (100 * (entry.interval.end - entry.interval.start)) / (span || 1)
-              return (
-                <span
-                  key={entry.id}
-                  className={cn(
-                    'absolute rounded-[1px]',
-                    entry.kind === 'worker'
-                      ? 'top-1 h-2 bg-chart-3/75'
-                      : entry.kind === 'test'
-                        ? 'top-3.5 h-1 bg-chart-4/85'
-                        : 'top-1 h-4 bg-chart-2/55'
-                  )}
-                  style={{ left: `${left}%`, width: `${Math.max(width, 0.4)}%` }}
-                />
-              )
-            })}
-            <span
-              className="absolute inset-y-0 w-0.5 bg-chart-5"
-              style={{ left: `${100 * pipelineTimingFraction(projection, snapshot.at)}%` }}
-            />
-          </div>
+        <div className="relative h-9">
           <input
             id="pipeline-timing-scrub"
             type="range"
@@ -141,15 +136,44 @@ export function PipelineTimingScrubView({
               time: duration(offset)
             })}
             onChange={(event) => setPosition(Number(event.currentTarget.value))}
-            className="mt-2 w-full accent-chart-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="peer absolute inset-0 z-10 h-full w-full cursor-ew-resize opacity-0"
           />
+          <div
+            aria-hidden="true"
+            className="relative h-9 overflow-visible rounded-md border border-border/60 bg-muted/40 peer-focus-visible:ring-2 peer-focus-visible:ring-ring"
+          >
+            {projection.entries.map((entry) => {
+              const left = (100 * (entry.interval.start - window.start)) / (span || 1)
+              const width = (100 * (entry.interval.end - entry.interval.start)) / (span || 1)
+              return (
+                <span
+                  key={entry.id}
+                  className={cn(
+                    'absolute rounded-full',
+                    entry.kind === 'worker'
+                      ? 'top-4 h-1.5 bg-chart-3/70'
+                      : entry.kind === 'test'
+                        ? 'top-6 h-1 bg-chart-4/85'
+                        : 'top-2 h-1.5 bg-chart-1/45'
+                  )}
+                  style={{ left: `${left}%`, width: `${Math.max(width, 0.5)}%` }}
+                />
+              )
+            })}
+            <span
+              className="pointer-events-none absolute -inset-y-0.5 w-0.5 -translate-x-px bg-chart-1"
+              style={{ left: `${playheadPct}%` }}
+            >
+              <span className="absolute -top-1 left-1/2 size-2.5 -translate-x-1/2 rounded-full border-2 border-chart-1 bg-card shadow-xs" />
+            </span>
+          </div>
         </div>
-        <div className="grid divide-y divide-border/50 border-y border-border/50 @md:grid-cols-3 @md:divide-x @md:divide-y-0">
+        <div className="grid divide-y divide-border/50 border-t border-border/50 @md:grid-cols-3 @md:divide-x @md:divide-y-0">
           {[
             {
               key: 'visit',
               label: t('automations.pipeline.timing.visits', 'Visits'),
-              dot: 'bg-chart-2',
+              dot: 'bg-chart-1',
               entries: activeVisits
             },
             {
@@ -198,12 +222,6 @@ export function PipelineTimingScrubView({
             </div>
           ))}
         </div>
-        <p className="text-xs text-muted-foreground">
-          {t(
-            'automations.pipeline.timing.scope',
-            'Intervals come from task, test and Dispatch timestamps. Missing endpoints stay out of this view.'
-          )}
-        </p>
       </div>
     </section>
   )

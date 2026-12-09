@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react'
+import { HelpCircle } from 'lucide-react'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { formatTokens } from './usage-formatters'
 import { StatsSegmentedSwitch } from './StatsSegmentedSwitch'
@@ -86,6 +88,20 @@ export function UsageDailyTokenChart<T extends { day: string }>({
     }, 0)
   const visibleTotal = buckets.reduce((sum, bucket) => sum + getVisibleTotal(bucket), 0)
   const fullTotal = buckets.reduce((sum, bucket) => sum + getFullTotal(bucket), 0)
+  const seriesTotals = useMemo(
+    () =>
+      new Map<string, number>(
+        series.map((item) => [
+          item.key,
+          buckets.reduce(
+            (sum, bucket) =>
+              sum + bucket.entries.reduce((acc, entry) => acc + Math.max(0, item.value(entry)), 0),
+            0
+          )
+        ])
+      ),
+    [buckets, series]
+  )
   const priorVisibleTotal = [...priorByKey.values()].reduce(
     (sum, prior) =>
       sum +
@@ -123,10 +139,73 @@ export function UsageDailyTokenChart<T extends { day: string }>({
 
   return (
     <section className="rounded-lg border border-border/60 bg-card/40 p-4">
-      <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+      <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <h4 className="text-sm font-semibold text-foreground">{title}</h4>
-          <p className="text-xs text-muted-foreground">{description}</p>
+          <div className="flex items-center gap-1.5">
+            <h4 className="text-2xs font-semibold tracking-wider text-muted-foreground uppercase">
+              {title}
+            </h4>
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label={description}
+                    className="inline-flex size-4 shrink-0 cursor-help items-center justify-center rounded-full text-muted-foreground/80 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+                  >
+                    <HelpCircle className="size-3" aria-hidden />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="top" sideOffset={4}>
+                  {description}
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          </div>
+          <div className="mt-1 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+            <span className="font-mono text-2xl font-semibold tracking-tight text-foreground tabular-nums">
+              {formatTokens(visibleTotal, intlLocale)}
+            </span>
+            <p className="text-2xs text-muted-foreground" data-testid="usage-chart-total">
+              {isFiltered
+                ? t(
+                    'auto.components.stats.UsageDailyTokenChart.filteredTotal',
+                    '{{shown}} shown from {{full}}; other series are hidden.',
+                    {
+                      shown: formatTokens(visibleTotal, intlLocale),
+                      full: formatTokens(fullTotal, intlLocale)
+                    }
+                  )
+                : t(
+                    'auto.components.stats.UsageDailyTokenChart.fullTotal',
+                    '{{shown}} total across all series.',
+                    { shown: formatTokens(visibleTotal, intlLocale) }
+                  )}
+            </p>
+            {isFiltered ? (
+              <button
+                type="button"
+                className="rounded text-2xs font-medium text-foreground underline decoration-border underline-offset-2 outline-none hover:decoration-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                onClick={() => setHiddenKeys(new Set())}
+              >
+                {t('auto.components.stats.UsageDailyTokenChart.showAllSeries', 'Show all')}
+              </button>
+            ) : null}
+            {isComparing ? (
+              <span className="rounded-full border border-border/60 bg-muted/50 px-2 py-0.5 text-3xs text-muted-foreground tabular-nums">
+                {t('components.stats.usageDailyChart.priorTotalLabel', 'Prior period: {{value}}', {
+                  value: formatTokens(priorVisibleTotal, intlLocale)
+                })}
+                {priorDaysMissing > 0
+                  ? t(
+                      'components.stats.usageDailyChart.priorGaps',
+                      ' · {{count}} displayed days have no earlier record',
+                      { count: priorDaysMissing }
+                    )
+                  : ''}
+              </span>
+            ) : null}
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <UsageDailyComparePriorToggle
@@ -152,46 +231,15 @@ export function UsageDailyTokenChart<T extends { day: string }>({
         </div>
       </div>
 
-      <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1">
-        <p className="text-xs text-muted-foreground" data-testid="usage-chart-total">
-          {isFiltered
-            ? t(
-                'auto.components.stats.UsageDailyTokenChart.filteredTotal',
-                '{{shown}} shown from {{full}}; other series are hidden.',
-                {
-                  shown: formatTokens(visibleTotal, intlLocale),
-                  full: formatTokens(fullTotal, intlLocale)
-                }
-              )
-            : t(
-                'auto.components.stats.UsageDailyTokenChart.fullTotal',
-                '{{shown}} total across all series.',
-                { shown: formatTokens(visibleTotal, intlLocale) }
-              )}
-        </p>
-        {isFiltered ? (
-          <button
-            type="button"
-            className="rounded text-xs font-medium text-foreground underline decoration-border underline-offset-2 outline-none hover:decoration-foreground focus-visible:ring-2 focus-visible:ring-ring"
-            onClick={() => setHiddenKeys(new Set())}
-          >
-            {t('auto.components.stats.UsageDailyTokenChart.showAllSeries', 'Show all')}
-          </button>
-        ) : null}
-        {isComparing ? (
-          <span className="text-xs text-muted-foreground tabular-nums">
-            {t('components.stats.usageDailyChart.priorTotalLabel', 'Prior period: {{value}}', {
-              value: formatTokens(priorVisibleTotal, intlLocale)
-            })}
-            {priorDaysMissing > 0
-              ? t(
-                  'components.stats.usageDailyChart.priorGaps',
-                  ' · {{count}} displayed days have no earlier record',
-                  { count: priorDaysMissing }
-                )
-              : ''}
-          </span>
-        ) : null}
+      <div className="mt-3 mb-3">
+        <UsageDailyChartLegend
+          series={series}
+          seriesTotals={seriesTotals}
+          hiddenKeys={hiddenKeys}
+          visibleCount={visibleSeries.length}
+          onToggle={toggleSeries}
+          onIsolate={isolateSeries}
+        />
       </div>
 
       {buckets.length === 0 ? (
@@ -212,16 +260,6 @@ export function UsageDailyTokenChart<T extends { day: string }>({
           partialLabel={t('auto.components.stats.UsageDailyTokenChart.partial', 'partial')}
         />
       )}
-
-      <div className="mt-3">
-        <UsageDailyChartLegend
-          series={series}
-          hiddenKeys={hiddenKeys}
-          visibleCount={visibleSeries.length}
-          onToggle={toggleSeries}
-          onIsolate={isolateSeries}
-        />
-      </div>
 
       {buckets.length > 0 ? (
         <div className="mt-3 border-t border-border/60 pt-2">

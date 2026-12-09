@@ -39,13 +39,14 @@ export function ClaudeUsageDailyChart({ daily }: ClaudeUsageDailyChartProps): Re
           key: 'cache-read',
           label: t('auto.components.stats.ClaudeUsageDailyChart.61c58f8976', 'Cache read'),
           value: (entry) => entry.cacheReadTokens,
-          className: 'bg-chart-2/75'
+          className: 'bg-foreground/10 border-t border-foreground/15',
+          dotClassName: 'bg-muted-foreground/60'
         },
         {
           key: 'cache-write',
           label: t('auto.components.stats.ClaudeUsageDailyChart.2a6360c7cb', 'Cache write'),
           value: (entry) => entry.cacheWriteTokens,
-          className: 'bg-chart-4/85'
+          className: 'bg-chart-4'
         }
       ]}
     />

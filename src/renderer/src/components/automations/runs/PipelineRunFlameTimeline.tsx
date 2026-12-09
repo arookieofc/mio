@@ -42,58 +42,38 @@ function IntervalBar({
   const width = end - x
   const barTone =
     kind === 'visit' && critical
-      ? 'fill-chart-5/30 stroke-chart-5 stroke-2'
+      ? 'h-3 rounded-[3px] border-l-2 border-chart-1 bg-chart-1/20'
       : kind === 'worker'
-        ? 'fill-chart-3/30 stroke-chart-3'
+        ? 'h-1.5 rounded-full border border-chart-3/55 bg-chart-3/30'
         : kind === 'test'
-          ? 'fill-chart-4/30 stroke-chart-4'
-          : 'fill-chart-2/25 stroke-chart-2'
+          ? 'h-1.5 rounded-full border border-chart-4/55 bg-chart-4/30'
+          : 'h-3 rounded-[3px] border-l-2 border-chart-2 bg-foreground/10'
   const lineTone =
     kind === 'visit' && critical
-      ? 'stroke-chart-5 stroke-2'
+      ? 'bg-chart-1'
       : kind === 'worker'
-        ? 'stroke-chart-3 stroke-2'
+        ? 'bg-chart-3'
         : kind === 'test'
-          ? 'stroke-chart-4 stroke-2'
-          : 'stroke-chart-2 stroke-2'
+          ? 'bg-chart-4'
+          : 'bg-chart-2'
   return (
-    <svg
+    <div
       aria-hidden="true"
-      viewBox="0 0 100 24"
-      preserveAspectRatio="none"
-      className="block h-6 w-full overflow-visible"
+      onClick={onSelect}
+      className="relative flex h-6 w-full cursor-pointer items-center"
     >
-      <rect
-        x={x}
-        y={0}
-        width={width}
-        height={24}
-        className="cursor-pointer fill-transparent"
-        onClick={onSelect}
-      />
       {width > 0 ? (
-        <rect
-          x={x}
-          y={kind === 'worker' ? 8 : 5}
-          width={width}
-          height={kind === 'worker' ? 8 : 14}
-          rx="0.8"
-          ry="3"
-          vectorEffect="non-scaling-stroke"
-          className={cn('pointer-events-none', barTone)}
+        <span
+          className={cn('pointer-events-none absolute', barTone)}
+          style={{ left: `${x}%`, width: `${Math.max(width, 0.5)}%` }}
         />
       ) : (
-        <line
-          x1={x}
-          x2={x}
-          y1={5}
-          y2={19}
-          vectorEffect="non-scaling-stroke"
-          className={cn('cursor-pointer', lineTone)}
-          onClick={onSelect}
+        <span
+          className={cn('pointer-events-none absolute h-3.5 w-0.5 rounded-full', lineTone)}
+          style={{ left: `${x}%` }}
         />
       )}
-    </svg>
+    </div>
   )
 }
 
@@ -175,7 +155,7 @@ export function PipelineRunFlameTimeline({
           {spans.length > 0 && (
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
               {criticalPath.state === 'known' && (
-                <Route aria-hidden="true" className="size-3.5 shrink-0 text-chart-5" />
+                <Route aria-hidden="true" className="size-3.5 shrink-0 text-chart-1" />
               )}
               {pathLabel}
               {criticalPath.state === 'known' && (
@@ -279,7 +259,7 @@ export function PipelineRunFlameTimeline({
                         )}
                         onClick={pick}
                       >
-                        {cpm?.critical && <Route aria-hidden="true" className="text-chart-5" />}
+                        {cpm?.critical && <Route aria-hidden="true" className="text-chart-1" />}
                         {labelFor(span)}
                         {cpm?.critical && <span className="sr-only">{pathLabel}</span>}
                       </button>

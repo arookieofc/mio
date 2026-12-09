@@ -46,13 +46,14 @@ export function CodexUsageDailyChart({
           key: 'cached-input',
           label: t('auto.components.stats.CodexUsageDailyChart.c646e1783c', 'Cached input'),
           value: (entry) => entry.cachedInputTokens,
-          className: 'bg-chart-2/75'
+          className: 'bg-foreground/10 border-t border-foreground/15',
+          dotClassName: 'bg-muted-foreground/60'
         },
         {
           key: 'reasoning',
           label: t('auto.components.stats.CodexUsageDailyChart.1e6f62d7e3', 'Reasoning'),
           value: (entry) => entry.reasoningOutputTokens,
-          className: 'bg-chart-4/85'
+          className: 'bg-chart-4'
         }
       ]}
     />

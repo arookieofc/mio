@@ -20,7 +20,7 @@ function revealHotspot(tile: ChatChangesHotspotTile, tabId: string | null): void
 }
 
 function tileShade(proportion: number): string {
-  return `color-mix(in srgb, var(--chart-1) ${10 + Math.round(proportion * 22)}%, var(--card))`
+  return `color-mix(in srgb, var(--chart-1) ${8 + Math.round(proportion * 18)}%, var(--card))`
 }
 
 function HotspotListRow({

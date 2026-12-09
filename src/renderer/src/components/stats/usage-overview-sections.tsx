@@ -24,10 +24,10 @@ const INTENSITY_CLASS: Record<UsageOverviewDailyPoint['intensity'], string> = {
 }
 
 const PROVIDER_SHARE_BAR_CLASS: Record<UsageProviderId, string> = {
-  claude: 'bg-chart-5/85',
-  codex: 'bg-chart-3/85',
-  opencode: 'bg-chart-1/85',
-  muse: 'bg-chart-4/85'
+  claude: 'bg-chart-1',
+  codex: 'bg-chart-3',
+  opencode: 'bg-chart-2',
+  muse: 'bg-chart-4'
 }
 
 function sessionCountLabel(
@@ -96,19 +96,22 @@ export function TokenMixBar({ overview }: { overview: UsageOverviewModel }): Rea
       key: 'new-input',
       label: t('auto.components.stats.usage.overview.sections.9365b14a4e', 'New input'),
       value: overview.newInputTokens,
-      className: 'bg-chart-1'
+      className: 'bg-chart-1',
+      dotClassName: 'bg-chart-1'
     },
     {
       key: 'output',
       label: t('auto.components.stats.usage.overview.sections.7f270458af', 'Output'),
       value: overview.outputTokens,
-      className: 'bg-chart-3'
+      className: 'bg-chart-3',
+      dotClassName: 'bg-chart-3'
     },
     {
       key: 'cache',
       label: t('auto.components.stats.usage.overview.sections.0015facc1f', 'Cache'),
       value: overview.cacheTokens,
-      className: 'bg-chart-2/75'
+      className: 'bg-foreground/15',
+      dotClassName: 'bg-muted-foreground/60'
     }
   ]
   // Codex cached input is already part of input; use normalized new/cache buckets to avoid double-counting.
@@ -171,7 +174,7 @@ export function TokenMixBar({ overview }: { overview: UsageOverviewModel }): Rea
       <div className="mt-3 grid gap-2 text-xs text-muted-foreground sm:grid-cols-3">
         {segments.map((segment) => (
           <div key={segment.key} className="flex min-w-0 items-center gap-2">
-            <span className={`size-2 shrink-0 rounded-full ${segment.className}`} />
+            <span className={`size-2 shrink-0 rounded-full ${segment.dotClassName}`} />
             <span className="min-w-0 truncate tabular-nums">
               {segment.label}: {formatUsageTokens(segment.value, intlLocale)}
             </span>

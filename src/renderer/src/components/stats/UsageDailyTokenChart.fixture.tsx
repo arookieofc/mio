@@ -11,7 +11,7 @@ const daily = Array.from({ length: 10 }, (_, index) => ({
 }))
 
 const clickLegend = (index: number) => (frame: HTMLElement) => {
-  frame.querySelectorAll<HTMLElement>('[data-slot="toggle"]')[index]?.click()
+  frame.querySelectorAll<HTMLElement>('[data-series-key]')[index]?.click()
 }
 
 const pickWeekBucket = (frame: HTMLElement): void => {

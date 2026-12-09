@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { cn } from '@/lib/class-names'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip'
 import { formatTokens } from './usage-formatters'
@@ -47,6 +49,7 @@ export function UsageDailyChartBars<T extends { day: string }>({
 }: UsageDailyChartBarsProps<T>): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
+  const [hoveredKey, setHoveredKey] = useState<string | null>(null)
   const percentFormatter = new Intl.NumberFormat(intlLocale, {
     style: 'percent',
     maximumFractionDigits: 1,
@@ -75,47 +78,60 @@ export function UsageDailyChartBars<T extends { day: string }>({
           </span>
         ))}
       </div>
-      <div className="relative mt-2 h-44">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 flex flex-col justify-between"
-        >
-          {[0, 1, 2].map((line) => (
-            <span key={line} className="border-t border-dashed border-border/40" />
-          ))}
-        </div>
-        <div className="relative grid h-full grid-flow-col auto-cols-fr items-end gap-3">
-          {buckets.map((bucket) => {
-            const prior = comparePrior ? priorByKey.get(bucket.key) : undefined
-            const priorTotal = comparePrior ? (priorTotals.get(bucket.key) ?? null) : null
-            return (
-              <div key={bucket.key} className="relative flex h-full min-w-0 justify-center">
-                {priorTotal !== null && priorTotal > 0 ? (
-                  <div
-                    aria-hidden
-                    className="pointer-events-none absolute inset-x-0 top-0 z-10"
-                    style={{ bottom: `${(priorTotal / maxScale) * 100}%` }}
-                  >
-                    <span className="absolute inset-x-0 -bottom-px border-t border-dashed border-foreground/55" />
-                    <span className="absolute -bottom-[3px] left-1/2 size-1.5 -translate-x-1/2 rounded-full border border-foreground/75 bg-card" />
-                  </div>
-                ) : null}
-                <div className="flex h-full w-full max-w-14 items-end overflow-hidden rounded-t-md">
-                  <div
-                    className={`flex h-full w-full gap-px ${firstSeriesAt === 'bottom' ? 'flex-col-reverse' : 'flex-col justify-end'}`}
-                  >
-                    {visibleSeries.map((item) => {
-                      const value = segmentValue(item, bucket)
-                      const tooltipValue = segmentTooltipValue(item, bucket)
-                      const priorIndex = seriesIndex.get(item.key) ?? -1
-                      const priorSeriesValue =
-                        prior && priorIndex >= 0 ? (prior.tooltipValues[priorIndex] ?? 0) : null
-                      return value > 0 ? (
-                        <TooltipProvider key={item.key}>
-                          <Tooltip>
+      <TooltipProvider delayDuration={150}>
+        <div className="relative mt-2 h-44">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 flex flex-col justify-between"
+          >
+            {[0, 1, 2, 3].map((line) => (
+              <span
+                key={line}
+                className={
+                  line === 3
+                    ? 'border-t border-border/60'
+                    : 'border-t border-dashed border-border/35'
+                }
+              />
+            ))}
+          </div>
+          <div className="relative grid h-full grid-flow-col auto-cols-fr items-end gap-3">
+            {buckets.map((bucket) => {
+              const prior = comparePrior ? priorByKey.get(bucket.key) : undefined
+              const priorTotal = comparePrior ? (priorTotals.get(bucket.key) ?? null) : null
+              const dimmed = hoveredKey !== null && hoveredKey !== bucket.key
+              return (
+                <div
+                  key={bucket.key}
+                  onMouseEnter={() => setHoveredKey(bucket.key)}
+                  onMouseLeave={() => setHoveredKey(null)}
+                  className={cn(
+                    'flex h-full min-w-0 items-end justify-center gap-1 transition-opacity motion-reduce:transition-none',
+                    dimmed ? 'opacity-45' : 'opacity-100'
+                  )}
+                >
+                  {priorTotal !== null && priorTotal > 0 ? (
+                    <div
+                      aria-hidden
+                      className="w-1.5 shrink-0 rounded-t-[2px] border border-border/60 bg-foreground/12"
+                      style={{ height: `${Math.max(2, (priorTotal / maxScale) * 100)}%` }}
+                    />
+                  ) : null}
+                  <div className="flex h-full w-5 max-w-7 shrink-0 items-end overflow-hidden rounded-t-[3px] sm:w-6">
+                    <div
+                      className={`flex h-full w-full gap-px ${firstSeriesAt === 'bottom' ? 'flex-col-reverse' : 'flex-col justify-end'}`}
+                    >
+                      {visibleSeries.map((item) => {
+                        const value = segmentValue(item, bucket)
+                        const tooltipValue = segmentTooltipValue(item, bucket)
+                        const priorIndex = seriesIndex.get(item.key) ?? -1
+                        const priorSeriesValue =
+                          prior && priorIndex >= 0 ? (prior.tooltipValues[priorIndex] ?? 0) : null
+                        return value > 0 ? (
+                          <Tooltip key={item.key}>
                             <TooltipTrigger asChild>
                               <div
-                                className={`${item.className} opacity-90 transition-opacity hover:opacity-100 motion-reduce:transition-none`}
+                                className={`${item.className} transition-opacity hover:brightness-110 motion-reduce:transition-none`}
                                 style={{ height: `${(value / maxScale) * 100}%` }}
                               />
                             </TooltipTrigger>
@@ -146,16 +162,16 @@ export function UsageDailyChartBars<T extends { day: string }>({
                               </div>
                             </TooltipContent>
                           </Tooltip>
-                        </TooltipProvider>
-                      ) : null
-                    })}
+                        ) : null
+                      })}
+                    </div>
                   </div>
                 </div>
-              </div>
-            )
-          })}
+              )
+            })}
+          </div>
         </div>
-      </div>
+      </TooltipProvider>
       <div className="mt-1.5 grid grid-flow-col auto-cols-fr gap-3">
         {buckets.map((bucket) => (
           <span key={bucket.key} className="truncate text-center text-2xs text-muted-foreground">

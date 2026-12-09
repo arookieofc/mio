@@ -7,8 +7,8 @@ import {
   type UsageTokenFlowNode
 } from './usage-token-flow-types'
 
-const NODE_GAP = 4
-const MIN_NODE_HEIGHT = 24
+const NODE_GAP = 8
+const MIN_NODE_HEIGHT = 16
 const TOP_PAD = 22
 
 export function layoutTokenFlowColumn(

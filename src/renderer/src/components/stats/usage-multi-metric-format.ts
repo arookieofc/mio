@@ -12,20 +12,27 @@ export type UsageMultiMetricSeriesStyle = {
 
 export const USAGE_MULTI_METRIC_STYLE: Record<UsageMultiMetricKey, UsageMultiMetricSeriesStyle> = {
   total: { stroke: 'stroke-chart-1', dot: 'bg-chart-1', colorVar: 'var(--chart-1)', width: 2 },
-  cached: { stroke: 'stroke-chart-2', dot: 'bg-chart-2', colorVar: 'var(--chart-2)', width: 1.75 },
-  sessions: {
-    stroke: 'stroke-chart-3',
-    dot: 'bg-chart-3',
-    colorVar: 'var(--chart-3)',
-    dash: '5 3',
-    width: 1.65
-  },
-  cost: {
-    stroke: 'stroke-chart-5',
-    dot: 'bg-chart-5',
-    colorVar: 'var(--chart-5)',
-    dash: '2.5 2.5',
-    width: 1.65
+  cached: { stroke: 'stroke-chart-2', dot: 'bg-chart-2', colorVar: 'var(--chart-2)', width: 2 },
+  sessions: { stroke: 'stroke-chart-3', dot: 'bg-chart-3', colorVar: 'var(--chart-3)', width: 2 },
+  cost: { stroke: 'stroke-chart-4', dot: 'bg-chart-4', colorVar: 'var(--chart-4)', width: 2 }
+}
+
+export function formatUsageMultiMetricAxisTick(
+  key: UsageMultiMetricKey,
+  value: number,
+  intlLocale: string
+): string {
+  if (!Number.isFinite(value)) {
+    return '0'
+  }
+  switch (key) {
+    case 'total':
+    case 'cached':
+      return formatTokens(value, intlLocale)
+    case 'sessions':
+      return Math.round(value).toLocaleString(intlLocale)
+    case 'cost':
+      return formatCost(value)
   }
 }
 
