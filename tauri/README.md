@@ -270,10 +270,12 @@ first native slice covers the low-risk operations that the renderer already expe
   on the Windows host use it when Mio finds Niubash on PATH. A custom Codex command in
   Settings > Agents or a newer installed Codex takes priority. The bundle includes the matching Windows sandbox
   helpers and uses the configured chat permission policy.
-  The **Mio desktop release** workflow starts when a new stable tag such as `V1.4.215` or
-  `v1.4.215` is pushed. The tag must point to a commit on `main` and match the root
-  `package.json` version. After signing each platform using `TAURI_SIGNING_PRIVATE_KEY`,
-  the workflow publishes the installers and `latest.json` to that tag for the in-app updater.
+  Run **Mio desktop release** from Actions on `main`. It derives the tag from the root
+  `package.json` version. Leave **publish** off to validate the release candidate.
+  Turn it on to build, sign and publish the installers and `latest.json` for the in-app
+  updater. Configure `TAURI_SIGNING_PRIVATE_KEY` with the private key that matches the
+  embedded updater public key. A new stable tag pushed to a commit on `main` also
+  starts a release build when the tag matches that commit's `package.json` version.
 - On Windows, Mio also prefers Niubash for new Claude Code, OpenClaude, OpenCode, OpenCode 2,
   Kimi CLI, Qwen Code, and Mistral Vibe sessions. This uses the Niubash installer's `bash.exe`
   alias when `niu.exe` is on PATH. Agent-specific shell choices take priority, and the
