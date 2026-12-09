@@ -275,7 +275,9 @@ first native slice covers the low-risk operations that the renderer already expe
   Turn it on to build, sign and publish the installers and `latest.json` for the in-app
   updater. Configure `TAURI_SIGNING_PRIVATE_KEY` with the private key that matches the
   embedded updater public key. A new stable tag pushed to a commit on `main` also
-  starts a release build when the tag matches that commit's `package.json` version.
+  starts a build when the tag matches that commit's `package.json` version.
+  With no updater signing key configured, a tag build makes unsigned installers
+  available in the Actions run artifacts.
 - On Windows, Mio also prefers Niubash for new Claude Code, OpenClaude, OpenCode, OpenCode 2,
   Kimi CLI, Qwen Code, and Mistral Vibe sessions. This uses the Niubash installer's `bash.exe`
   alias when `niu.exe` is on PATH. Agent-specific shell choices take priority, and the
