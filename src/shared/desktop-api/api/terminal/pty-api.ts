@@ -1,14 +1,14 @@
 import type { RuntimeTerminalAttention } from '../../../terminal/runtime/runtime-terminal-contracts'
 import type { PaintedRestorePane } from '../../../terminal/replay/painted-restore-ack'
+import type { MainTerminalBufferSnapshot } from '../../../terminal/replay/terminal-buffer-snapshot'
 import type {
   PtyFencedTerminationRequest,
   PtyFencedTerminationOutcome
 } from '../../../terminal/pty/lifecycle/pty-fenced-termination'
 import type { ResourceViewAdmission } from '../../../diagnostics/resource-view-admission'
 import type { SpawnIntent } from '../../../terminal/pty/admission/spawn-admission-contract'
+import type { PtySessionConnectResult } from '../../../terminal/pty/lifecycle/pty-session-connect-result'
 import type {
-  SavedResumeDecision,
-  TerminalLaunchResult,
   AgentProviderSessionMetadata,
   SleepingAgentLaunchConfig
 } from '../../../agent-session/lifecycle/agent-session-resume'
@@ -24,7 +24,7 @@ import type {
   PtySessionListScope,
   PtySessionLifecycle
 } from '../../../terminal/pty/lifecycle/pty-listed-session'
-import type { PtyMainDeliveryDiagnostics } from '../../../terminal/pty/diagnostics/pty-delivery-diagnostics'
+import type { PtyRendererDeliveryDebugSnapshot } from '../../../terminal/pty/diagnostics/pty-delivery-diagnostics'
 import type { PtyModelRestoreNeededEvent } from '../../../terminal/replay/pty-model-restore-marker'
 import type {
   PtyRendererDeliveryHealthReply,
@@ -89,37 +89,12 @@ export type PtyApi = {
     agentLaunch?: AgentPaneLaunchRequest
     // Main emits agent_started only after a successful spawn.
     telemetry?: { agent_kind: AgentKind; launch_source: LaunchSource; request_kind: RequestKind }
-  }) => Promise<{
-    id: string
-    /** Which lifetime of `id` this reply named; absent when the execution host predates the field. */
-    incarnationId?: string
-    launchAgent?: TuiAgent
-    launchConfig?: SleepingAgentLaunchConfig
-    snapshot?: string
-    snapshotCols?: number
-    snapshotRows?: number
-    snapshotPrefixAnsi?: string
-    snapshotFrameAnsi?: string
-    snapshotFrameRestoreAnsi?: string
-    snapshotKittyKeyboardFlags?: number
-    snapshotTerminalOwner?: 'shell'
-    snapshotSeq?: number
-    pendingEscapeTailAnsi?: string
-    isReattach?: boolean
-    isAlternateScreen?: boolean
-    replay?: string
-    sessionExpired?: boolean
-    coldRestore?: { scrollback: string; cwd: string; cols?: number; rows?: number }
-    startupCwdFallback?: { kind: 'worktree'; cwd: string }
-    agentResumeUnavailable?: true
-    agentResumeRefused?: 'chat-home' | 'chat-writing' | 'unverifiable'
-    savedResumeDecision?: SavedResumeDecision
-    refusedResume?: TerminalLaunchResult['refusedResume']
-    launchToken?: string
-    resumeProviderSession?: TerminalLaunchResult['resumeProviderSession']
-    /** Host verdict on the shell-ready marker; absent when the execution host predates the field. */
-    shellReadyArmed?: boolean
-  }>
+  }) => Promise<
+    PtySessionConnectResult & {
+      /** Host verdict on the shell-ready marker; absent when the execution host predates the field. */
+      shellReadyArmed?: boolean
+    }
+  >
   write: (id: string, data: string, inputKind: TerminalInputKind) => void
   /** Genuine xterm input admitted by a local or remote transport; carries no terminal bytes. */
   noteUserInput?: () => void
@@ -222,52 +197,8 @@ export type PtyApi = {
   getMainBufferSnapshot: (
     id: string,
     opts?: { scrollbackRows?: number }
-  ) => Promise<{
-    data: string
-    frameRestoreAnsi?: string
-    cols: number
-    rows: number
-    cwd?: string | null
-    seq?: number
-    /** Bounds post-restore duplicates; equals seq when the pending delivery queue is empty. */
-    pendingDeliveryStartSeq?: number
-    source?: 'headless' | 'renderer'
-    alternateScreen?: boolean
-    /** Authoritative normal buffer paired with an alternate-screen frame. */
-    scrollbackAnsi?: string
-    /** Write the incomplete escape after post-replay resets, just before live chunks. */
-    pendingEscapeTailAnsi?: string
-    /** Effective flags at seq; absent means unknown, never zero. */
-    kittyKeyboardFlags?: number
-    terminalOwner?: 'shell'
-  } | null>
-  getRendererDeliveryDebugSnapshot: () => Promise<{
-    pendingPtyCount: number
-    pendingChars: number
-    maxPendingCharsByPty: number
-    rendererInFlightPtyCount: number
-    rendererInFlightChars: number
-    maxRendererInFlightCharsByPty: number
-    activeRendererPtyCount: number
-    flushScheduled: boolean
-    peakPendingChars: number
-    peakMaxPendingCharsByPty: number
-    peakRendererInFlightChars: number
-    peakMaxRendererInFlightCharsByPty: number
-    ackGatedFlushSkipCount: number
-    hiddenDeliveryGatedPtyCount: number
-    hiddenDeliveryGatedVisiblePtyCount: number
-    hiddenDeliveryGatedActivePtyCount: number
-    deliveryInterestPtyCount: number
-    hiddenDeliveryDroppedChars: number
-    hiddenDeliveryDroppedChunks: number
-    pendingDroppedChars: number
-    diagnostics: PtyMainDeliveryDiagnostics
-    rendererLifecycleResetCount: number
-    lastLifecycleResetClearedChars: number
-    rendererPtyDispatcherReady: boolean
-    rendererDispatcherReadyForcedCount: number
-  }>
+  ) => Promise<MainTerminalBufferSnapshot | null>
+  getRendererDeliveryDebugSnapshot: () => Promise<PtyRendererDeliveryDebugSnapshot>
   resetRendererDeliveryDebug: () => Promise<void>
   onData: (
     callback: (data: {

@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict'
 import { writeFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
+import { join } from 'node:path'
+import { assertReadyHidden, createDevelopmentRendererProbe } from './hidden-renderer-connection.mjs'
 
 // Live Windows proof for keep-awake parity: drive the Tauri Rust blocker with
 // the exact payload the miod-verdict bridge forwards, then verify the Rust
@@ -13,9 +12,7 @@ import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer
 // on this host, so no user-mode probe can observe the OS request directly).
 // Refuses visible windows and foreign checkouts, and always releases the
 // blocker before exiting.
-const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
-const connections = new Set()
+const { root, connections, connectRenderer } = createDevelopmentRendererProbe()
 let page
 
 const invoke = (command, args) =>
@@ -25,7 +22,7 @@ const invoke = (command, args) =>
   })
 
 try {
-  page = await connectDevelopmentRenderer(endpoint, connections)
+  page = await connectRenderer()
   await assertReadyHidden(page, root)
   const hasApi = await page.evaluate(() => Boolean(window.api?.agentAwake?.getStatus))
   assert.equal(hasApi, true, 'The Tauri renderer has no window.api.agentAwake.')

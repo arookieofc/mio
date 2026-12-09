@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import type { ToolCallUpdate } from '../generated/acp-protocol.generated'
+import { withoutAcpToolText } from '../protocol/acp-tool-content'
 import type { AcpDialect } from './acp-dialect'
 
 const toolMetaSchema = lazyZodSchema(() =>
@@ -67,9 +68,7 @@ function normalizeToolUpdate(update: ToolCallUpdate): ToolCallUpdate {
       ...(streams.stderr ? { stderr: streams.stderr } : {}),
       exitCode
     },
-    content: update.content?.filter(
-      (block) => !(block.type === 'content' && block.content.type === 'text')
-    )
+    content: withoutAcpToolText(update.content)
   }
 }
 

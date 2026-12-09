@@ -15,6 +15,7 @@ import { PluginStatusBarItems } from './plugins/PluginStatusBarItems'
 import { useAppStore } from '@/store/index'
 import { shouldShowPluginsStatusSegment } from '@/components/app-rail/plugins-rail-page-visibility'
 import { RemoteServerUpdateStatusSegment } from './updates/RemoteServerUpdateStatusSegment'
+import { WorkspaceCleanupStatusChip } from '../workspace-cleanup/removal/run/WorkspaceCleanupStatusChip'
 import { TOGGLE_FLOATING_TERMINAL_EVENT } from '@/components/floating-terminal/workspace/floating-workspace-open-intent'
 import { FloatingTerminalIconContextMenu } from '@/components/floating-terminal/trigger/FloatingTerminalIconContextMenu'
 import { CLOSE_ALL_CONTEXT_MENUS_EVENT } from '@/lib/overlay-interaction/close-all-context-menus'
@@ -156,6 +157,9 @@ export function StatusBarSurface({
           )}
         </div>
       </div>
+
+      {/* Why outside the scrolling strip: cleanup progress must stay in view at any width. */}
+      <WorkspaceCleanupStatusChip />
 
       <StatusBarVisibilityMenu controller={controller} />
     </div>

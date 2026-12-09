@@ -29,6 +29,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { RightSidebarPanelContent } from './right-sidebar-panel-content'
 import { useMeasuredWidth } from './layout/right-sidebar-measured-width'
+import { PanelDragHandleBand } from '../pane-resize/PaneSplitResizeHandle'
 import { RightSidebarGutterResizeProvider } from './layout/right-sidebar-gutter-resize'
 import {
   isPairedWebClientWindow,
@@ -357,15 +358,19 @@ function RightSidebarInner({
 
         {panelContent}
 
-        <div
-          ref={resizeHandleRef}
-          className={cn(
-            'absolute top-0 w-1 h-full cursor-col-resize hover:bg-ring/20 data-[gutter-hover]:bg-ring/20 active:bg-ring/30 transition-colors z-10',
-            onLeft ? 'right-0' : 'left-0',
-            isResizing && 'bg-ring/30'
-          )}
-          onMouseDown={onResizeStart}
-        />
+        {rightSidebarOpen ? (
+          <div
+            ref={resizeHandleRef}
+            className={cn(
+              'panel-drag-handle is-vertical absolute top-0 z-20 h-full w-1 cursor-col-resize',
+              onLeft ? 'right-0 is-edge-right' : 'left-0 is-edge-left',
+              isResizing && 'is-dragging'
+            )}
+            onMouseDown={onResizeStart}
+          >
+            <PanelDragHandleBand />
+          </div>
+        ) : null}
       </div>
     </div>
   )

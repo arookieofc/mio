@@ -1,5 +1,6 @@
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { hostedReviewSshConnectionId } from '../../../source-control/hosted-review-execution-host'
+import { unsupportedHostedReviewProvider } from '../../../source-control/hosted-review-creation-input'
 import type {
   CreateHostedReviewInput,
   CreateHostedReviewResult
@@ -25,7 +26,8 @@ import {
 import { getOriginGitHubApiRepository } from '../../repositories/github-api-repository-remote-probe'
 import { githubHostExecOptions } from '../../repositories/github-repository-host'
 import { classifyCreatePRError, parseCreatePRPayload } from './create-pr-error-classification'
-import { findOpenPRByHeadBase, readPullRequestTemplate } from './pull-request-template'
+import { findOpenPRByHeadBase } from './find-open-pr-by-branches'
+import { resolveHostedReviewBody } from '../../../source-control/pull-request-template'
 
 export async function createGitHubPullRequest(
   repoPath: string,
@@ -34,12 +36,7 @@ export async function createGitHubPullRequest(
   options: HostedReviewExecutionOptions = {}
 ): Promise<CreateHostedReviewResult> {
   if (input.provider !== 'github') {
-    return {
-      ok: false,
-      code: 'unsupported_provider',
-      error: 'Creating reviews for this provider is not supported yet.',
-      reason: 'provider_not_supported'
-    }
+    return unsupportedHostedReviewProvider()
   }
 
   // `gh` runs on this client whatever the host; only the git reads under it are routed.
@@ -90,10 +87,7 @@ export async function createGitHubPullRequest(
       await acquire()
       const bodyPath = join(tempDir, 'body.md')
       try {
-        const body =
-          input.useTemplate && !input.body?.trim()
-            ? await readPullRequestTemplate(repoPath, connectionId)
-            : (input.body ?? '')
+        const body = await resolveHostedReviewBody(input, repoPath, { connectionId })
         await writeFile(bodyPath, body, 'utf8')
         const createArgs = [
           'pr',

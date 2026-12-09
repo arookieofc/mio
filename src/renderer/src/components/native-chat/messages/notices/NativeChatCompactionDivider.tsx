@@ -1,4 +1,5 @@
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, Minimize2 } from 'lucide-react'
+import { NativeChatCompactionRow } from './NativeChatCompactionRow'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import type { NativeChatTextBlock } from '../../../../../../shared/native-chat/native-chat-types'
@@ -25,22 +26,23 @@ export function NativeChatCompactionDivider({
 
   return (
     <Collapsible>
-      <div className="flex items-center gap-3 py-2 text-xs text-chat-foreground-faint">
-        <span aria-hidden className="h-px min-w-6 flex-1 bg-border" />
+      <NativeChatCompactionRow label={label}>
         <CollapsibleTrigger asChild>
           <button
             type="button"
-            className="group/compaction flex items-center gap-1 rounded-sm px-1 tabular-nums hover:text-chat-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:outline-none"
+            className="group/compaction inline-flex min-w-0 items-center gap-1.5 rounded-sm px-1 tabular-nums hover:text-chat-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:outline-none"
           >
-            <span>{counts ? `${label} · ${compactionRatioText(counts, intlLocale)}` : label}</span>
+            <Minimize2 aria-hidden className="size-3 shrink-0" />
+            <span className="truncate">
+              {counts ? `${label} · ${compactionRatioText(counts, intlLocale)}` : label}
+            </span>
             <ChevronRight
               aria-hidden
               className="size-3.5 shrink-0 transition-transform group-data-[state=open]/compaction:rotate-90 motion-reduce:transition-none"
             />
           </button>
         </CollapsibleTrigger>
-        <span aria-hidden className="h-px min-w-6 flex-1 bg-border" />
-      </div>
+      </NativeChatCompactionRow>
       <CollapsibleContent animation="height">
         <div className="mx-auto max-w-prose space-y-2 rounded-lg border border-border/60 bg-card/50 px-3 py-2.5 text-xs text-muted-foreground">
           {counts ? <CompressionBar counts={counts} intlLocale={intlLocale} t={t} /> : null}

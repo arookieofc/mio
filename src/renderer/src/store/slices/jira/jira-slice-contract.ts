@@ -38,7 +38,7 @@ export type JiraSlice = {
   jiraIssueSummaryCache: Record<string, CacheEntry<JiraIssue | null>>
   jiraSearchCache: Record<string, CacheEntry<JiraIssue[]>>
 
-  checkJiraConnection: () => Promise<void>
+  checkJiraConnection: (expectedRuntimeContextKey?: string) => Promise<void>
   readJiraStatus: (sourceContext: TaskSourceContext) => Promise<JiraConnectionStatus>
   lookupJiraIssueSummary: (
     sourceContext: TaskSourceContext,

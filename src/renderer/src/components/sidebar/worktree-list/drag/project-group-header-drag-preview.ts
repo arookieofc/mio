@@ -9,7 +9,7 @@ export function shiftHeaderDrop(
   if (!floatingPreview || !session) {
     return drop
   }
-  const source = session.headerRects.find((rect) => rect.groupId === session.groupId)
+  const source = session.headerRects.find((rect) => rect.id === session.groupId)
   const { dropIndex } = drop
   if (!source || dropIndex === source.headerIndex || dropIndex === source.headerIndex + 1) {
     return drop
@@ -21,7 +21,7 @@ export function shiftHeaderDrop(
   const offsets = new Map<string, number>()
   for (const rect of session.headerRects) {
     if (rect.headerIndex >= firstShifted && rect.headerIndex <= lastShifted) {
-      offsets.set(rect.groupId, movingDown ? -height : height)
+      offsets.set(rect.id, movingDown ? -height : height)
     }
   }
   // Only the source and destination heights matter, even when intermediate rows are unmounted.

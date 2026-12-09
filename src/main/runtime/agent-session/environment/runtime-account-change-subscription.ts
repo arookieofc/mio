@@ -8,6 +8,7 @@ export function subscribeRuntimeAccountChanges(
   snapshots: {
     stream: () => Promise<AccountsSnapshot>
     dataAccounts: () => Pick<AccountsSnapshot, 'opencode' | 'devin'>
+    watchOrder?: (changed: () => void) => (() => void) | undefined
   },
   listener: (snapshot: AccountsSnapshot) => void
 ): () => void {
@@ -71,6 +72,7 @@ export function subscribeRuntimeAccountChanges(
     ? getManagedDataAccountService().onChanged(() => publish())
     : () => {}
   const unsubscribeUsage = services.rateLimits.onStateChange(publish)
+  const unsubscribeOrder = snapshots.watchOrder?.(() => publish())
   // A rename changes no usage, so without this other clients would show the old name.
   const unsubscribeRenames = [services.claudeAccounts, services.codexAccounts].map((accounts) =>
     accounts.onAccountRenamed(() => publish())
@@ -80,6 +82,7 @@ export function subscribeRuntimeAccountChanges(
     pending = undefined
     unsubscribeData()
     unsubscribeUsage()
+    unsubscribeOrder?.()
     unsubscribeRenames.forEach((unsubscribe) => unsubscribe())
   }
 }

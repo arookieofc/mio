@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { performance } from 'node:perf_hooks'
 import { build } from 'esbuild'
 import { buildCounterbalancedSchedule } from '../measurement/counterbalanced-benchmark-schedule.mjs'
+import { medianBenchmarkSamples as median } from '../measurement/benchmark-sample-summary.mjs'
 
 const bundled = await build({
   stdin: {
@@ -128,12 +129,6 @@ for (const count of [1000, 5000]) {
   )
   workloads.push([`${count} late preferred roots`, [...aliases, ...input]])
   workloads.push([`${count} late losing roots`, [...input, ...aliases]])
-}
-
-function median(samples) {
-  const sorted = [...samples].sort((a, b) => a - b)
-  const mid = Math.floor(sorted.length / 2)
-  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2
 }
 
 console.log(

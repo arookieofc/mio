@@ -293,30 +293,21 @@ function retainOwnedTerminalResource(
   }
 }
 
-export type WorkerTerminalArchiveMethods = {
-  storeWorkerTerminalArchive: typeof storeWorkerTerminalArchive
-  storeWorkerTerminalArchiveBeforeStop: typeof storeWorkerTerminalArchiveBeforeStop
-  commitWorkerTerminalArchiveForRelease: typeof commitWorkerTerminalArchiveForRelease
-  getWorkerTerminalArchive: typeof getWorkerTerminalArchive
-  hasWorkerTerminalArchive: typeof hasWorkerTerminalArchive
-  settleWorkerTerminalRelease: typeof settleWorkerTerminalRelease
-  markWorkerTerminalReleaseUnknown: typeof markWorkerTerminalReleaseUnknown
-  revertWorkerTerminalReleaseToRetained: typeof revertWorkerTerminalReleaseToRetained
-  retainWorkerTerminalResource: typeof retainWorkerTerminalResource
-  retainRemoteAttachmentTerminalResource: typeof retainRemoteAttachmentTerminalResource
+const workerTerminalArchiveMethods = {
+  storeWorkerTerminalArchive,
+  storeWorkerTerminalArchiveBeforeStop,
+  commitWorkerTerminalArchiveForRelease,
+  getWorkerTerminalArchive,
+  hasWorkerTerminalArchive,
+  settleWorkerTerminalRelease,
+  markWorkerTerminalReleaseUnknown,
+  revertWorkerTerminalReleaseToRetained,
+  retainWorkerTerminalResource,
+  retainRemoteAttachmentTerminalResource
 }
 
+export type WorkerTerminalArchiveMethods = typeof workerTerminalArchiveMethods
+
 export function attachWorkerTerminalArchive(ctor: { prototype: object }): void {
-  Object.assign(ctor.prototype, {
-    storeWorkerTerminalArchive,
-    storeWorkerTerminalArchiveBeforeStop,
-    commitWorkerTerminalArchiveForRelease,
-    getWorkerTerminalArchive,
-    hasWorkerTerminalArchive,
-    settleWorkerTerminalRelease,
-    markWorkerTerminalReleaseUnknown,
-    revertWorkerTerminalReleaseToRetained,
-    retainWorkerTerminalResource,
-    retainRemoteAttachmentTerminalResource
-  })
+  Object.assign(ctor.prototype, workerTerminalArchiveMethods)
 }

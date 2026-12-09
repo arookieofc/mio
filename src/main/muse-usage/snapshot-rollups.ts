@@ -1,20 +1,22 @@
 import type {
   MuseUsageBreakdownKind,
   MuseUsageBreakdownRow,
-  MuseUsageDailyPoint,
   MuseUsageRange,
   MuseUsageScope,
-  MuseUsageSessionRow,
   MuseUsageSummary
 } from '../../shared/agent-usage/analytics/muse-usage-types'
 import type { MuseUsageDailyAggregate, MuseUsageSession } from './types'
 import {
   addUsageTotals,
-  buildUsageDailyPoints,
-  buildUsageRecentSessions,
   buildUsageTopKeys,
   countUsageBreakdownSessions,
-  emptyUsageTotals
+  emptyUsageTotals,
+  usageLocationsInScope
+} from '../usage/rollups/usage-token-rollups'
+
+export {
+  buildUsageDailyPoints as buildMuseUsageDailyPoints,
+  buildUsageRecentSessions as buildMuseUsageRecentSessions
 } from '../usage/rollups/usage-token-rollups'
 
 export function buildMuseUsageSummary(
@@ -42,12 +44,6 @@ export function buildMuseUsageSummary(
   }
 }
 
-export function buildMuseUsageDailyPoints(
-  filteredDaily: MuseUsageDailyAggregate[]
-): MuseUsageDailyPoint[] {
-  return buildUsageDailyPoints(filteredDaily)
-}
-
 export function buildMuseUsageBreakdownRows(
   kind: MuseUsageBreakdownKind,
   scope: MuseUsageScope,
@@ -69,21 +65,12 @@ export function buildMuseUsageBreakdownRows(
     filteredSessions,
     (session) =>
       kind === 'model'
-        ? session.locationModelBreakdown
-            .filter((entry) => scope === 'all' || entry.worktreeId !== null)
-            .map((entry) => entry.modelKey)
-        : session.locationBreakdown
-            .filter((entry) => scope === 'all' || entry.worktreeId !== null)
-            .map((entry) => entry.locationKey),
+        ? usageLocationsInScope(session.locationModelBreakdown, scope).map(
+            (entry) => entry.modelKey
+          )
+        : usageLocationsInScope(session.locationBreakdown, scope).map((entry) => entry.locationKey),
     true
   )
 
   return [...rows.values()].sort((left, right) => right.totalTokens - left.totalTokens)
-}
-
-export function buildMuseUsageRecentSessions(
-  filteredSessions: MuseUsageSession[],
-  limit = 10
-): MuseUsageSessionRow[] {
-  return buildUsageRecentSessions(filteredSessions, limit)
 }

@@ -1,6 +1,7 @@
 import * as z from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import {
+  requiredString,
   OptionalBoolean,
   OptionalFiniteNumber,
   OptionalPlainString,
@@ -150,23 +151,14 @@ export const WorktreePreviewNestedRemoval = lazyZodSchema(() =>
 export const WorktreeForceDeleteBranch = lazyZodSchema(() =>
   WorktreeSelector.extend({
     hostId: OptionalExecutionHostId,
-    branchName: z
-      .unknown()
-      .transform((v) => (typeof v === 'string' ? v : ''))
-      .pipe(z.string().min(1, 'Missing branch name')),
-    expectedHead: z
-      .unknown()
-      .transform((v) => (typeof v === 'string' ? v : ''))
-      .pipe(z.string().min(1, 'Missing expected branch head'))
+    branchName: requiredString('Missing branch name'),
+    expectedHead: requiredString('Missing expected branch head')
   })
 )
 
 export const WorktreeResolvePrBase = lazyZodSchema(() =>
   z.object({
-    repo: z
-      .unknown()
-      .transform((v) => (typeof v === 'string' ? v : ''))
-      .pipe(z.string().min(1, 'Missing repo selector')),
+    repo: requiredString('Missing repo selector'),
     prNumber: z
       .unknown()
       .transform((v) => (typeof v === 'number' && Number.isFinite(v) ? v : 0))
@@ -181,10 +173,7 @@ export const WorktreeResolvePrBase = lazyZodSchema(() =>
 
 export const WorktreeResolveMrBase = lazyZodSchema(() =>
   z.object({
-    repo: z
-      .unknown()
-      .transform((v) => (typeof v === 'string' ? v : ''))
-      .pipe(z.string().min(1, 'Missing repo selector')),
+    repo: requiredString('Missing repo selector'),
     mrIid: z
       .unknown()
       .transform((v) => (typeof v === 'number' && Number.isFinite(v) ? v : 0))

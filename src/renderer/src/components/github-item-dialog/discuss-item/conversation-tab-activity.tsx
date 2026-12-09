@@ -7,14 +7,14 @@ import {
 } from '@/lib/source-control/review/comments/pr-comment-audience-labels'
 import type { PRCommentAudienceFilter } from '../../../../../shared/source-control/review-comments/pr-comment-audience'
 import type { PRComment } from '../../../../../shared/github/comments/comment-types'
-import type { GitHubRepositoryIdentity as GitHubOwnerRepo } from '../../../../../shared/github/repositories/repository-identity'
-import type { GitHubPRFile } from '../../../../../shared/github/pull-requests/pull-request-types'
 import type { GitHubWorkItem } from '../../../../../shared/github/work-items/work-item-types'
-import type { TaskSourceContext } from '../../../../../shared/work-items/task-source-context'
 import { useTranslate } from '@/i18n/use-translate'
 import type { IssueConversationEntry } from './issue-conversation-entries'
 import type { PRConversationEntry } from '../../../../../shared/source-control/review-comments/pr-conversation-entries'
-import { ConversationTabCommentCard } from './conversation-tab-comment-card'
+import {
+  ConversationTabCommentCard,
+  type ConversationTabCommentCardProps
+} from './conversation-tab-comment-card'
 import { ConversationTabCommentGroup } from './conversation-tab-comment-group'
 import { ConversationTabTimelineActivity } from './conversation-tab-timeline'
 
@@ -38,21 +38,7 @@ export function ConversationTabActivity({
   resolvedTimelineItemsLength: number
   issueConversationEntries: IssueConversationEntry[]
   prConversationEntries: PRConversationEntry[]
-  commentCardProps: {
-    repoPath: string | null
-    repoId: string
-    sourceContext?: TaskSourceContext | null
-    prNumber: number
-    prRepo: GitHubOwnerRepo | null
-    files: GitHubPRFile[]
-    headSha: string | undefined
-    baseSha: string | undefined
-    markdownGitHubRepo: GitHubOwnerRepo | null
-    resolvedReplyingTo: number | null
-    onToggleReply: (commentId: number) => void
-    onReply: (comment: PRComment, replyBody: string) => Promise<boolean>
-    onCancelReply: () => void
-  }
+  commentCardProps: Omit<ConversationTabCommentCardProps, 'comment' | 'isReply' | 'itemType'>
   onCommentFilterChange: (filter: PRCommentAudienceFilter) => void
 }): React.JSX.Element {
   const t = useTranslate()

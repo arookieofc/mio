@@ -29,7 +29,8 @@ import type {
   FileWithMtime,
   ResumableParseFinalizeOptions,
   ResumableSessionParseState,
-  SessionAccumulator
+  SessionAccumulator,
+  SessionParseHostOptions
 } from '../../session-scanner-types'
 import type { TranscriptMessageSink } from '../../transcripts/session-transcript-consumers'
 import {
@@ -215,12 +216,9 @@ function consumeCodexRecordLine(state: CodexSessionParseState, line: string): vo
 async function finalizeCodexParseState(
   state: CodexSessionParseState,
   platform: NodeJS.Platform,
-  args: {
+  args: ResumableParseFinalizeOptions & {
     codexHome: string | null
     titleReader?: (sessionId: string) => Promise<string | null>
-    signal?: AbortSignal
-    executionHostId?: ExecutionHostId
-    executionHostPlatform?: NodeJS.Platform | null
   }
 ): Promise<AiVaultSession | null> {
   if (state.nonUserOrigin) {
@@ -291,16 +289,16 @@ function codexResumeStateFromParseState(
   }
 }
 
-async function parseCodexSessionLines(args: {
-  file: FileWithMtime
-  lines: AsyncIterable<string> | Iterable<string>
-  platform: NodeJS.Platform
-  codexHome: string | null
-  executionHostId?: ExecutionHostId
-  executionHostPlatform?: NodeJS.Platform | null
-  titleReader?: (sessionId: string) => Promise<string | null>
-  messages?: TranscriptMessageSink
-}): Promise<AiVaultSession | null> {
+async function parseCodexSessionLines(
+  args: SessionParseHostOptions & {
+    file: FileWithMtime
+    lines: AsyncIterable<string> | Iterable<string>
+    platform: NodeJS.Platform
+    codexHome: string | null
+    titleReader?: (sessionId: string) => Promise<string | null>
+    messages?: TranscriptMessageSink
+  }
+): Promise<AiVaultSession | null> {
   const state = createCodexParseState(args.file, args.messages)
   for await (const line of args.lines) {
     consumeCodexRecordLine(state, line)

@@ -21,6 +21,7 @@ import type { PluginAppearanceSettings } from '../plugins/appearance/plugin-appe
 import type { PluginFileTypeSuggestionSettings } from '../plugins/contributions/plugin-file-type'
 import type { PluginUpdatePolicySettings } from '../plugins/catalog/plugin-update-policy'
 import type { PluginSystemSettings } from '../plugins/plugin-system-settings'
+import type { TerminalBoldBrightSettings } from '../terminal/appearance/terminal-bold-bright-settings'
 import type { TerminalScrollSettings } from '../terminal/appearance/terminal-scroll-settings'
 import type { WorktreeDeletionPreferences } from '../worktree/removal/worktree-deletion-preferences'
 import type { AgentPermissionGlobalSettings } from '../agent-launch/permissions/tui-agent-permission-choice'
@@ -39,6 +40,7 @@ import type { NewTabMenuSettings } from '../new-tab-menu/new-tab-menu-layout'
 import type { UiLanguageSettings } from '../i18n/ui-language-settings'
 import type { ChatDeleteSettings } from '../agent-session/chat-deletion/mio-chat-delete'
 import type { StatusBarMemorySettings } from '../diagnostics/status-bar-memory-settings'
+import type { ProviderAccountOrder } from '../agent-accounts/provider-account-order'
 
 type DesktopWindowSettings = {
   /** Windows-only: close (X) hides to tray instead of quitting; the tray icon is always present regardless. */
@@ -74,6 +76,7 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   PluginUpdatePolicySettings &
   PluginSystemSettings &
   TerminalScrollSettings &
+  TerminalBoldBrightSettings &
   TerminalColorOverrideGlobalSettings &
   WindowMaterialSettings &
   DesktopWindowSettings &
@@ -91,4 +94,6 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   NewTabMenuSettings &
   UiLanguageSettings &
   ChatDeleteSettings &
-  StatusBarMemorySettings
+  StatusBarMemorySettings & {
+    providerAccountOrder?: ProviderAccountOrder
+  }

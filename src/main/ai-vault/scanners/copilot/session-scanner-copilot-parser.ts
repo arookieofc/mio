@@ -1,7 +1,4 @@
-import { openTranscriptReadStream } from '../../../native-chat/transcript-filesystem/wsl-transcript-fs-access'
-import { createInterface } from 'node:readline'
 import type { AiVaultSession } from '../../../../shared/ai-vault/contracts/ai-vault-types'
-import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type {
   FileWithMtime,
   ResumableSessionParseState,
@@ -21,21 +18,16 @@ import { extractString } from '../../../../shared/text/trimmed-string'
 import { parseJsonObject } from '../../parsing/session-json-object'
 import { normalizeTitleText } from '../../parsing/session-scanner-text-normalization'
 
-type ParserSessionOptions = {
-  executionHostId?: ExecutionHostId
-  executionHostPlatform?: NodeJS.Platform | null
-}
+import { foldSessionTranscriptFile } from '../../parsing/session-transcript-file-fold'
 
 export async function parseCopilotSessionFile(
   file: FileWithMtime,
   platform: NodeJS.Platform = process.platform,
   messages?: TranscriptMessageSink
 ): Promise<AiVaultSession | null> {
-  const lines = createInterface({
-    input: openTranscriptReadStream(file.path, { encoding: 'utf-8' }, 'scan'),
-    crlfDelay: Infinity
-  })
-  return parseCopilotSessionLines({ file, lines, platform, messages })
+  return foldSessionTranscriptFile(file.path, platform, () =>
+    createCopilotSessionResumeState(file, messages)
+  )
 }
 
 function consumeCopilotRecordLine(accumulator: SessionAccumulator, line: string): void {
@@ -118,20 +110,6 @@ export function createCopilotSessionResumeState(
     }),
     consumeCopilotRecordLine
   )
-}
-
-async function parseCopilotSessionLines(args: {
-  file: FileWithMtime
-  lines: AsyncIterable<string> | Iterable<string>
-  platform: NodeJS.Platform
-  options?: ParserSessionOptions
-  messages?: TranscriptMessageSink
-}): Promise<AiVaultSession | null> {
-  const state = createCopilotSessionResumeState(args.file, args.messages)
-  for await (const line of args.lines) {
-    state.consumeLine(line)
-  }
-  return state.finalize(args.platform, args.options)
 }
 
 function extractTrustedFolder(value: unknown): string | null {

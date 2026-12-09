@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { TriangleAlert } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dialog'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
+import { useContextualToursBlockingSurface } from '@/hooks/use-contextual-tours-blocking-surface'
 import {
   dismissWorktreeBaseFallbackNotice,
   getWorktreeBaseFallbackNotice,
@@ -25,9 +26,6 @@ export default function WorktreeBaseFallbackDialogSurface(): React.JSX.Element {
     getWorktreeBaseFallbackNotice
   )
   const activeModal = useAppStore((state) => state.activeModal)
-  const setContextualToursBlockingSurfaceVisible = useAppStore(
-    (state) => state.setContextualToursBlockingSurfaceVisible
-  )
   const [lastNotice, setLastNotice] = useState(notice)
   if (notice && notice !== lastNotice) {
     setLastNotice(notice)
@@ -35,10 +33,7 @@ export default function WorktreeBaseFallbackDialogSurface(): React.JSX.Element {
   const displayedNotice = notice ?? lastNotice
   const open = notice !== null && activeModal === 'none'
 
-  useEffect(() => {
-    setContextualToursBlockingSurfaceVisible(open)
-    return () => setContextualToursBlockingSurfaceVisible(false)
-  }, [open, setContextualToursBlockingSurfaceVisible])
+  useContextualToursBlockingSurface(open)
 
   return (
     <Dialog

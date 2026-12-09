@@ -1,6 +1,9 @@
 import type {
+  AgentUsageBreakdownRow,
   AgentUsageScanState,
+  AgentUsageSessionRow,
   AgentUsageSnapshot,
+  AgentUsageSummary,
   AgentUsageTokenTotals
 } from './usage-analytics-types'
 
@@ -10,35 +13,17 @@ export type OpenCodeUsageBreakdownKind = 'model' | 'project'
 
 export type OpenCodeUsageScanState = AgentUsageScanState<'hasAnyOpenCodeData'>
 
-export type OpenCodeUsageSummary = AgentUsageTokenTotals & {
-  scope: OpenCodeUsageScope
-  range: OpenCodeUsageRange
-  sessions: number
-  events: number
+export type OpenCodeUsageSummary = AgentUsageSummary<'hasAnyOpenCodeData'> & {
   estimatedCostUsd: number | null
-  topModel: string | null
-  topProject: string | null
-  hasAnyOpenCodeData: boolean
 }
 
 export type OpenCodeUsageDailyPoint = AgentUsageTokenTotals & { day: string }
 
-export type OpenCodeUsageBreakdownRow = AgentUsageTokenTotals & {
-  key: string
-  label: string
-  sessions: number
-  events: number
+export type OpenCodeUsageBreakdownRow = AgentUsageBreakdownRow & {
   estimatedCostUsd: number | null
 }
 
-export type OpenCodeUsageSessionRow = AgentUsageTokenTotals & {
-  sessionId: string
-  lastActiveAt: string
-  durationMinutes: number
-  projectLabel: string
-  model: string | null
-  events: number
-}
+export type OpenCodeUsageSessionRow = AgentUsageSessionRow
 
 export type OpenCodeUsageSnapshot = AgentUsageSnapshot<
   OpenCodeUsageScanState,

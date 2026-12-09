@@ -4,29 +4,15 @@ import type {
   GitHubProjectViewLayout,
   GitHubProjectViewSummary
 } from '../../../shared/github/projects/project-types'
-import { assertPositiveInt, assertSlug } from './project-argument-validation'
+import { validateProjectViewArgs } from './project-argument-validation'
 import { fetchProjectViewsPage } from './project-view-config'
 
 export async function listProjectViews(
   args: ListProjectViewsArgs
 ): Promise<ListProjectViewsResult> {
-  const ownerCheck = assertSlug(args.owner, 'owner')
-  if (!ownerCheck.ok) {
-    return { ok: false, error: ownerCheck.error }
-  }
-  const numCheck = assertPositiveInt(args.projectNumber, 'projectNumber')
-  if (!numCheck.ok) {
-    return { ok: false, error: numCheck.error }
-  }
-  if (args.ownerType !== 'organization' && args.ownerType !== 'user') {
-    return {
-      ok: false,
-      error: {
-        type: 'validation_error',
-        message: 'Invalid ownerType.',
-        reason: 'invalid_owner_type'
-      }
-    }
+  const validated = validateProjectViewArgs(args)
+  if (!validated.ok) {
+    return validated
   }
   const summaries: GitHubProjectViewSummary[] = []
   let cursor: string | null = null

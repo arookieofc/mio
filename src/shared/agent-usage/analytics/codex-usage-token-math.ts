@@ -1,10 +1,6 @@
-export type CodexUsageTokenTotals = {
-  inputTokens: number
-  cachedInputTokens: number
-  outputTokens: number
-  reasoningOutputTokens: number
-  totalTokens: number
-}
+import type { AgentUsageTokenTotals } from './usage-analytics-types'
+
+export type CodexUsageTokenTotals = AgentUsageTokenTotals
 
 export function subtractCodexUsageTokenTotals(
   current: CodexUsageTokenTotals,

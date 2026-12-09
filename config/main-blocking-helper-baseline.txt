@@ -492,7 +492,7 @@
 6 src/main/kimi/hook-service.ts
 8 src/main/kiro/hook-service.ts
 5 src/main/kiro/standalone-hooks.ts
-16 src/main/linear/accounts/linear-account-client.ts
+15 src/main/linear/accounts/linear-account-client.ts
 1 src/main/linear/accounts/linear-legacy-viewer-store.ts
 1 src/main/linear/accounts/linear-login-store.ts
 10 src/main/linear/accounts/linear-token-store.ts
@@ -506,8 +506,7 @@
 2 src/main/linear/issues/linear-issue-mutations.ts
 2 src/main/linear/issues/linear-issue-write-support.ts
 1 src/main/linear/projects/linear-project-collection-read.ts
-3 src/main/linear/projects/linear-project-queries.ts
-1 src/main/linear/projects/linear-project-team-queries.ts
+2 src/main/linear/projects/linear-project-queries.ts
 5 src/main/linear/teams/linear-team-queries.ts
 7 src/main/managed-data-accounts/credential-capture.ts
 1 src/main/managed-data-accounts/profile-removal.ts
@@ -612,7 +611,7 @@
 1 src/main/miod/migration/miod-migration-destination-capabilities.ts
 3 src/main/miod/migration/miod-migration-wsl-destination.ts
 1 src/main/miod/miod-connector.ts
-3 src/main/miod/native-runtime/miod-native-preflight.ts
+2 src/main/miod/native-runtime/miod-native-preflight.ts
 9 src/main/miod/native-runtime/miod-runtime-native-preflight.ts
 2 src/main/miod/native-runtime/node-pty-prebuilt-slot.ts
 2 src/main/miod/native-runtime/node-pty-precondition.ts
@@ -889,7 +888,7 @@
 1 src/main/runtime/mobile-cloud-relay/desktop-relay-service.ts
 2 src/main/runtime/mobile-cloud-relay/pairing/relay-revoke-outbox.ts
 4 src/main/runtime/mobile-cloud-relay/region-selection/relay-region-preference.ts
-16 src/main/runtime/orchestration/db/attach-orchestration-db-methods.ts
+7 src/main/runtime/orchestration/db/attach-orchestration-db-methods.ts
 1 src/main/runtime/orchestration/db/database-file-permissions.ts
 2 src/main/runtime/orchestration/db/decision-gates/decision-gate-store.ts
 8 src/main/runtime/orchestration/db/dispatch-context/attempt-task-settlement.ts
@@ -944,7 +943,6 @@
 1 src/main/runtime/orchestration/legacy-remote-home/legacy-remote-home-db-methods.ts
 5 src/main/runtime/orchestration/legacy-remote/federated-dispatch-observation-fence.ts
 1 src/main/runtime/orchestration/legacy-remote/federation-relay-enqueue.ts # its own transaction became savepoint-aware so a worker report and its record commit together; no new statements
-2 src/main/runtime/orchestration/legacy-remote/legacy-remote-db-methods.ts
 3 src/main/runtime/orchestration/legacy-remote/remote-dispatch-attachment-create.ts
 1 src/main/runtime/orchestration/mailbox/questions/question-reconcile.ts # one savepoint per agent-question notice, around orchestration DB writes that were already synchronous, so the notice and its record commit together
 2 src/main/runtime/orchestration/workers/lifecycle/context-only-dispatch-release.ts
@@ -1222,6 +1220,6 @@
 5 src/shared/secure-storage/secure-path-windows-acl.ts
 2 src/shared/secure-storage/windows-security-addon.ts
 3 src/shared/shell/command-resolution/cli-fs-reads.ts # sync runner for CLI lookups; isNativeExecutable moved here from node-cli-command-resolution (16 -> 13) so withCliRuntimeOnPath has an async form
-13 src/shared/shell/command-resolution/node-cli-command-resolution.ts
+11 src/shared/shell/command-resolution/node-cli-command-resolution.ts
 1 src/shared/shell/command-resolution/nvm-version-directories.ts
 1 src/shared/shell/launch/startup-command-staging.ts

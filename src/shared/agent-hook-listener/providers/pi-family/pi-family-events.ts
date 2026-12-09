@@ -4,8 +4,7 @@ import {
 } from '../../../agent-status/contracts/agent-status-types'
 import { isAskUserQuestionTool } from '../../../agent-status/lifecycle/agent-question-answered-intent'
 import { clearPaneTurnCacheState, type HookListenerState } from '../../listener-state'
-import { resolvePrompt, resolveToolState } from '../../prompt-fields'
-import { extractToolFields, isNewTurnEvent } from '../../provider-event-routing'
+import { resolveProviderTurnFields } from '../../provider-event-routing'
 import { readString } from '../../tool-input-preview'
 import { parseOmpPlanReviewPrompt } from '../../../native-chat/input/questions/omp-plan-review-prompt'
 
@@ -97,26 +96,12 @@ export function normalizePiCompatibleEvent(
     return null
   }
 
-  const snapshot = resolveToolState(
-    state,
-    paneKey,
-    extractToolFields(agentType, eventName, hookPayload),
-    { resetOnNewTurn: isNewTurnEvent(agentType, eventName) }
-  )
-
   return normalizeAgentStatusPayload({
     state: stateName,
-    prompt: resolvePrompt(state, paneKey, promptText, {
-      resetOnNewTurn: isNewTurnEvent(agentType, eventName)
-    }),
+    ...resolveProviderTurnFields(agentType, state, paneKey, eventName, promptText, hookPayload),
     agentType,
     model,
     modelSwitchCommand,
-    toolName: snapshot.toolName,
-    toolInput: snapshot.toolInput,
-    interactivePrompt: snapshot.interactivePrompt,
-    lastAssistantMessage: snapshot.lastAssistantMessage,
-    lastAssistantMessageIsToolOutput: snapshot.lastAssistantMessageIsToolOutput,
     subagents,
     // Why: a compaction row and its settle carry one finish time, so the reply is announced once.
     turnCompletedAt: hookPayload.turn_completed_at,

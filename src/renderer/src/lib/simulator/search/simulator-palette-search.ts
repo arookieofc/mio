@@ -14,16 +14,19 @@ import {
 } from '../../../../../shared/palette-match/tab-match'
 import { buildPaletteTabDocument } from '../../../../../shared/palette-match/tab-document'
 import {
+  buildOpenTabPaletteResult,
+  mapPaletteMatchedTexts,
+  NO_TAB_MATCH_RANGES,
+  openTabPaletteMatchFields
+} from '../../workspace/search/palette/open-tab-palette-result'
+import {
   resolveWorktreeBranchLabel,
   resolveWorktreeDisplayName
 } from '../../workspace/display/worktree-default-display-name'
-import type { MatchRange } from '../../../../../shared/palette-match/normalized-text'
 import {
   createPaletteSearchContext,
   compareEmptyQueryPaletteResults as compareEmptyQueryResults,
-  encodePaletteIdentity,
   maxValidPaletteActivityTimestamp,
-  preparePaletteActivity,
   type PaletteSearchContext
 } from '../../../../../shared/palette-match/palette-ranking'
 import {
@@ -41,8 +44,6 @@ import type {
 import { formatSimulatorTabLabel } from '../tabs/simulator-tab-label'
 import type { Translate } from '../../../i18n/use-translate'
 
-const NO_RANGES: readonly MatchRange[] = []
-
 export const SIMULATOR_PALETTE_QUERY_MAX_BYTES = 2 * 1024
 
 // Keep type aliases searchable but undisplayed; the icon already identifies emulator rows without redundant secondary text.
@@ -53,21 +54,6 @@ export const SIMULATOR_TYPE_SEARCH_ALIASES = [
   'emulator'
 ] as const
 
-function isSimulatorPaletteQueryTooLarge(
-  query: string,
-  maxBytes = SIMULATOR_PALETTE_QUERY_MAX_BYTES
-): boolean {
-  return isClipboardTextByteLengthOverLimit(query, maxBytes)
-}
-
-// Empty queries use deterministic context order; lastActiveAt only breaks equal-ranked match ties.
-function positionScore(entry: SearchableSimulatorTab): number {
-  if (entry.isCurrentTab) {
-    return entry.worktreeSortIndex * 100 - 4000
-  }
-  return entry.worktreeSortIndex * 100 - (entry.isCurrentWorktree ? 1000 : 0)
-}
-
 export function simulatorPaletteTabTitle(tab: Tab, t?: Translate): string {
   return formatSimulatorTabLabel(tab.label, t)
 }
@@ -77,43 +63,28 @@ function baseResult(
   context: PaletteSearchContext,
   t?: Translate
 ): SimulatorPaletteSearchResult {
-  const executionHostId = getUnifiedTabPaletteExecutionHostId(entry.tab, entry.worktree)
-  const activity = preparePaletteActivity(
-    maxValidPaletteActivityTimestamp([entry.tab.lastFocusedAt, entry.tab.createdAt]),
-    context
-  )
   return {
-    ...(executionHostId ? { executionHostId } : {}),
-    paletteIdentity: encodePaletteIdentity([
-      'simulator-tab',
-      executionHostId ?? '',
-      entry.worktree.id,
-      entry.tab.id
-    ]),
+    ...buildOpenTabPaletteResult(
+      entry,
+      {
+        kind: 'simulator-tab',
+        resourceIds: [entry.tab.id],
+        executionHostId: getUnifiedTabPaletteExecutionHostId(entry.tab, entry.worktree),
+        title: simulatorPaletteTabTitle(entry.tab, t),
+        // The smartphone icon identifies the tab, so the row needs no fixed secondary text.
+        secondaryText: '',
+        isCurrentTab: entry.isCurrentTab,
+        lastActiveAt: maxValidPaletteActivityTimestamp([
+          entry.tab.lastFocusedAt,
+          entry.tab.createdAt
+        ])
+      },
+      context
+    ),
     tabId: entry.tab.id,
-    worktreeId: entry.worktree.id,
     groupId: entry.tab.groupId,
-    title: simulatorPaletteTabTitle(entry.tab, t),
-    // Why empty: the smartphone icon already says the type; a fixed label crowds the row.
-    secondaryText: '',
-    secondaryMatches: [],
-    repoName: entry.repoName,
-    // Why resolve: a cleared display name leaves the raw field undefined at runtime.
-    worktreeName: resolveWorktreeDisplayName(entry.worktree),
-    branchName: resolveWorktreeBranchLabel(entry.worktree),
-    titleRanges: NO_RANGES,
-    secondaryRanges: NO_RANGES,
-    repoRanges: NO_RANGES,
-    worktreeRanges: NO_RANGES,
-    branchRanges: NO_RANGES,
     typeAliasMatches: [],
-    isCurrentTab: entry.isCurrentTab,
-    isCurrentWorktree: entry.isCurrentWorktree,
-    score: positionScore(entry),
-    qualityClass: null,
-    rank: null,
-    lastActiveAt: activity.timestamp || null,
-    activity
+    isCurrentTab: entry.isCurrentTab
   }
 }
 
@@ -196,7 +167,7 @@ export function searchSimulatorTabs(
   t?: Translate
 ): SimulatorPaletteSearchResult[] {
   const context = options.context ?? createPaletteSearchContext(Date.now())
-  if (isSimulatorPaletteQueryTooLarge(query)) {
+  if (isClipboardTextByteLengthOverLimit(query, SIMULATOR_PALETTE_QUERY_MAX_BYTES)) {
     return []
   }
   const prepared = preparePaletteTabQuery(query)
@@ -218,37 +189,19 @@ export function searchSimulatorTabs(
       match.typeAlias !== null ? SIMULATOR_TYPE_SEARCH_ALIASES[match.typeAlias.index] : undefined
     results.push({
       ...baseResult(entry, context, t),
-      titleRanges: match.titleRanges,
-      repoRanges: match.repoRanges,
-      worktreeRanges: match.worktreeRanges,
-      branchRanges: match.branchRanges,
+      ...openTabPaletteMatchFields(match),
       // Alias ranges index search-only text; the icon explains the match, so never highlight them on the row.
-      typeAliasMatch: alias ? { text: alias, ranges: match.typeAlias?.ranges ?? NO_RANGES } : null,
-      typeAliasMatches: match.typeAliasMatches.map((typeAlias) => ({
-        text: SIMULATOR_TYPE_SEARCH_ALIASES[typeAlias.index] ?? '',
-        ranges: typeAlias.ranges
-      })),
-      qualityClass: match.qualityClass,
-      rank: match.rank
+      typeAliasMatch: alias
+        ? { text: alias, ranges: match.typeAlias?.ranges ?? NO_TAB_MATCH_RANGES }
+        : null,
+      typeAliasMatches: mapPaletteMatchedTexts(
+        match.typeAliasMatches,
+        SIMULATOR_TYPE_SEARCH_ALIASES
+      )
     })
   }
 
-  return results.sort((a, b) =>
-    a.rank && b.rank
-      ? comparePaletteTabResults(
-          {
-            rank: a.rank,
-            positionScore: a.score,
-            identity: a.paletteIdentity,
-            activity: a.activity
-          },
-          {
-            rank: b.rank,
-            positionScore: b.score,
-            identity: b.paletteIdentity,
-            activity: b.activity
-          }
-        )
-      : compareEmptyQueryResults(a, b)
+  return results.sort((left, right) =>
+    comparePaletteTabResults(left, right, compareEmptyQueryResults)
   )
 }

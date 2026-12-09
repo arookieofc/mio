@@ -6,7 +6,7 @@ import type { ListWorkItemsResult } from '../../../../shared/github/work-items/w
 import type { IssueSourcePreference } from '../../../../shared/repository/repo-types'
 import { isGitHubWorkItemsQueryTooLarge } from '../../../../shared/github/work-items/work-items-query-bounds'
 import { parseTaskQuery } from '../../../../shared/work-items/task-query'
-import { acquire, release } from '../../execution/github-operation-slots'
+import { withGitHubOperationSlot } from '../../execution/github-operation-slots'
 
 import { resolveIssueGitHubApiRepositorySource } from '../../repositories/github-api-repository'
 import type { MainWorkItem } from './../map/work-item-field-coercion'
@@ -47,8 +47,7 @@ export async function listWorkItems(
       !issueOwnerRepo &&
       !prOwnerRepo &&
       (await isTaskRepositoryIneligible(repoPath, 'github', connectionId, localGitOptions))
-    await acquire()
-    try {
+    return withGitHubOperationSlot(async () => {
       // Preserve fetch failures for IPC; an empty fallback would hide per-repo outages.
       const partial = !trimmedQuery
         ? await listRecentWorkItems(
@@ -92,8 +91,6 @@ export async function listWorkItems(
         ...(errors ? { errors } : {}),
         ...(issueResolved.fellBack ? { issueSourceFellBack: true } : {})
       }
-    } finally {
-      release()
-    }
+    })
   })
 }

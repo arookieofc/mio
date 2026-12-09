@@ -3,8 +3,7 @@ import {
   type ParsedAgentStatusPayload
 } from '../../../agent-status/contracts/agent-status-types'
 import { clearPaneTurnCacheState, type HookListenerState } from '../../listener-state'
-import { resolvePrompt, resolveToolState } from '../../prompt-fields'
-import { extractToolFields, isNewTurnEvent } from '../../provider-event-routing'
+import { resolveProviderTurnFields } from '../../provider-event-routing'
 
 // Why: Devin uses Claude-compatible payloads but its own lifecycle event set; normalize those event names while keeping Devin attribution.
 export function normalizeDevinEvent(
@@ -36,27 +35,13 @@ export function normalizeDevinEvent(
     return null
   }
 
-  const snapshot = resolveToolState(
-    state,
-    paneKey,
-    extractToolFields('devin', eventName, hookPayload),
-    { resetOnNewTurn: isNewTurnEvent('devin', eventName) }
-  )
-
   const interrupted =
     eventName === 'Stop' && hookPayload['is_interrupt'] === true ? true : undefined
 
   return normalizeAgentStatusPayload({
     state: stateName,
-    prompt: resolvePrompt(state, paneKey, promptText, {
-      resetOnNewTurn: isNewTurnEvent('devin', eventName)
-    }),
+    ...resolveProviderTurnFields('devin', state, paneKey, eventName, promptText, hookPayload),
     agentType: 'devin',
-    toolName: snapshot.toolName,
-    toolInput: snapshot.toolInput,
-    interactivePrompt: snapshot.interactivePrompt,
-    lastAssistantMessage: snapshot.lastAssistantMessage,
-    lastAssistantMessageIsToolOutput: snapshot.lastAssistantMessageIsToolOutput,
     interrupted
   })
 }

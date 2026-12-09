@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState, type JSX } from 'react'
 import {
-  FEATURE_WALL_SETUP_STEP_IDS,
   getFirstIncompleteFeatureWallSetupStepId,
-  getFeatureWallSetupSteps
+  getFeatureWallSetupSteps,
+  isFeatureWallSetupStepId
 } from '../../../../shared/feature-education/explore/feature-wall-setup-steps'
 import type { FeatureWallSetupStepId } from '../../../../shared/feature-education/explore/feature-wall-setup-steps'
 import {
@@ -205,12 +205,5 @@ function SetupGuideModalContent({
         </div>
       </DialogContent>
     </Dialog>
-  )
-}
-
-function isFeatureWallSetupStepId(value: unknown): value is FeatureWallSetupStepId {
-  return (
-    typeof value === 'string' &&
-    FEATURE_WALL_SETUP_STEP_IDS.includes(value as FeatureWallSetupStepId)
   )
 }

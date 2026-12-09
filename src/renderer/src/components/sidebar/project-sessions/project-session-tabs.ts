@@ -14,9 +14,54 @@ import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/e
 import { isExecutionHostAliasForWorktree } from '@/lib/workspace/ownership/worktree-execution-host-alias'
 import type { StructuredChatTabNames } from '@/runtime/native-chat/naming/structured-chat-tab-name'
 import { chatPaneKey } from '../../../../../shared/agent-session/view/structured-agent-session-projection'
+import type { RetainedProjectSession } from './retained-project-sessions-registry'
 
 export function sessionTabKey(tabId: string): string {
   return `session-tab:${tabId}`
+}
+
+export function includeRetainedProjectSessions(
+  data: Pick<AllAgentPaneThreadsStoreData, 'getKnownWorktreeById'>,
+  threads: AgentPaneThread[],
+  retainedSessions: readonly RetainedProjectSession[]
+): AgentPaneThread[] {
+  if (retainedSessions.length === 0) {
+    return threads
+  }
+  const livePaneKeys = new Set(threads.map((thread) => thread.paneKey))
+  const liveProviderSessions = new Set<string>()
+  for (const thread of threads) {
+    const providerId =
+      thread.currentAgentEntry?.providerSession?.id ?? thread.paneEntry?.providerSession?.id
+    if (providerId) {
+      liveProviderSessions.add(`${thread.worktree.id}\0${providerId}`)
+    }
+  }
+  const surviving: AgentPaneThread[] = []
+  for (const record of retainedSessions) {
+    if (livePaneKeys.has(record.paneKey)) {
+      continue
+    }
+    const retainedProviderId =
+      record.resume.kind === 'cli-terminal' ? record.resume.providerSession.id : undefined
+    if (
+      retainedProviderId &&
+      liveProviderSessions.has(`${record.resume.worktreeId}\0${retainedProviderId}`)
+    ) {
+      continue
+    }
+    const worktree =
+      data.getKnownWorktreeById(record.resume.worktreeId, record.resume.executionHostId) ??
+      data.getKnownWorktreeById(record.resume.worktreeId)
+    if (!worktree) {
+      continue
+    }
+    livePaneKeys.add(record.paneKey)
+    surviving.push(record.thread)
+  }
+  return surviving.length > 0
+    ? [...threads, ...surviving].sort((a, b) => b.latestTimestamp - a.latestTimestamp)
+    : threads
 }
 
 export function includeUnreportedSessionTabs(

@@ -1,8 +1,10 @@
 import { isRelayCellConnectionHardCap, relayCellAdmissionBounds, type RelayCellConnectionHardCap } from '@mio-cloud/relay-contract/admission-budgets'
 import { RELAY_DEFAULT_REGION, RELAY_REGIONS, type RelayRegion } from '@mio-cloud/relay-contract/relay-regions'
 import {
+  commitAdmissionSelectorIntent,
   decodeMembership,
   encodeMembership,
+  insertAdmissionSelectorIntent,
   lockedSelector,
   normalizeMembership,
   requireSelectorMatchesAdmission,
@@ -27,8 +29,6 @@ type AddMigrationCellsInput = {
   expectedGeneration: number
   cells: MigrationCellRegistration[]
 }
-
-const SELECTOR_ID = 'general'
 
 export class RelayMigrationCellRegistrar {
   constructor(
@@ -115,19 +115,12 @@ export class RelayMigrationCellRegistrar {
     const membership = membershipAfterAddition(selector.membership, cells)
     const encodedMembership = encodeMembership(membership)
     const now = this.now()
-    await transaction.query(
-      `INSERT INTO relay_admission_selector_intents
-       (attempt_id, expected_generation, intended_generation, previous_membership_json,
-        membership_json, created_at, committed_at)
-       VALUES (?, ?, ?, ?, ?, ?, NULL)`,
-      [
-        input.attemptId,
-        input.expectedGeneration,
-        input.expectedGeneration + 1,
-        encodeMembership(selector.membership),
-        encodedMembership,
-        now
-      ]
+    await insertAdmissionSelectorIntent(
+      transaction,
+      input,
+      encodeMembership(selector.membership),
+      encodedMembership,
+      now
     )
     await transaction.query(
       `INSERT INTO relay_admission_selector_cell_additions (attempt_id, cells_json)
@@ -135,36 +128,7 @@ export class RelayMigrationCellRegistrar {
       [input.attemptId, encodedCells]
     )
     for (const cell of cells) await insertCell(transaction, cell, now)
-    const intendedGeneration = input.expectedGeneration + 1
-    const updated = await transaction.query(
-      `UPDATE relay_admission_selectors
-       SET generation = ?, attempt_id = ?, membership_json = ?, updated_at = ?
-       WHERE selector_id = ? AND generation = ?`,
-      [
-        intendedGeneration,
-        input.attemptId,
-        encodedMembership,
-        now,
-        SELECTOR_ID,
-        input.expectedGeneration
-      ]
-    )
-    if (integer(updated[0]!, 'changes') !== 1) {
-      throw new Error('admission_selector_generation_mismatch')
-    }
-    await transaction.query(
-      `UPDATE relay_admission_selector_intents SET committed_at = ?
-       WHERE attempt_id = ?`,
-      [now, input.attemptId]
-    )
-    return {
-      changed: true,
-      selector: {
-        generation: intendedGeneration,
-        attemptId: input.attemptId,
-        membership
-      }
-    }
+    return await commitAdmissionSelectorIntent(transaction, input, membership, encodedMembership, now)
   }
 }
 

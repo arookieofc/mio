@@ -2,25 +2,26 @@ import type { ExecutionHostId } from '../../shared/execution-host/execution-host
 import { hostedReviewSshConnectionId } from '../source-control/hosted-review-execution-host'
 import {
   classifyHostedPullRequestCreationError,
-  settleHostedReviewCreation,
-  settleHostedReviewCreationError
+  createAndSettleHostedPullRequest
 } from '../source-control/hosted-review-creation-settlement'
-import { Buffer } from 'node:buffer'
 import type {
   CreateHostedReviewInput,
   CreateHostedReviewResult
 } from '../../shared/source-control/hosted-review/hosted-review-contracts'
 import {
-  normalizeHostedReviewBaseRef,
-  normalizeHostedReviewHeadRef
-} from '../../shared/source-control/hosted-review/hosted-review-refs'
+  missingHostedPullRequestRemote,
+  unsupportedHostedReviewProvider,
+  validateHostedPullRequestInput
+} from '../source-control/hosted-review-creation-input'
 import {
   HostedReviewApiRequestError,
+  hostedReviewJsonPost,
   requestHostedReviewJson
 } from '../source-control/hosted-review-api-request'
-import { readHostedPullRequestTemplate } from '../source-control/pull-request-template'
+import { resolveHostedReviewBody } from '../source-control/pull-request-template'
 import {
   AZURE_DEVOPS_MAX_REQUEST_ATTEMPTS,
+  azureDevOpsAuthHeaders,
   azureDevOpsApiVersionForOrigin,
   recordAzureDevOpsApiVersionRejection,
   resolveAzureDevOpsGitApiBaseUrl
@@ -49,17 +50,6 @@ function getAuthConfig(): AzureDevOpsCreateAuthConfig {
 export function isAzureDevOpsReviewCreationAuthenticated(): boolean {
   const config = getAuthConfig()
   return Boolean(config.pat || config.accessToken)
-}
-
-function authHeaders(config: AzureDevOpsCreateAuthConfig): Record<string, string> {
-  if (config.accessToken) {
-    return { Authorization: `Bearer ${config.accessToken}` }
-  }
-  if (config.pat) {
-    const encoded = Buffer.from(`${config.username ?? ''}:${config.pat}`).toString('base64')
-    return { Authorization: `Basic ${encoded}` }
-  }
-  return {}
 }
 
 function apiUrl(repo: AzureDevOpsRepoRef, path: string): URL {
@@ -126,12 +116,7 @@ export async function createAzureDevOpsPullRequest(
   executionHostId: ExecutionHostId
 ): Promise<CreateHostedReviewResult> {
   if (input.provider !== 'azure-devops') {
-    return {
-      ok: false,
-      code: 'unsupported_provider',
-      error: 'Creating reviews for this provider is not supported yet.',
-      reason: 'provider_not_supported'
-    }
+    return unsupportedHostedReviewProvider()
   }
 
   // The Azure DevOps REST calls run on this client; only the git reads under them are routed.
@@ -139,38 +124,16 @@ export async function createAzureDevOpsPullRequest(
 
   const repo = await getAzureDevOpsRepoRef(repoPath, connectionId)
   if (!repo) {
-    return {
-      ok: false,
-      code: 'unsupported_provider',
-      error: 'Creating pull requests requires an Azure DevOps remote.',
-      reason: 'unsupported_provider'
-    }
+    return missingHostedPullRequestRemote('an Azure DevOps')
   }
 
-  const base = normalizeHostedReviewBaseRef(input.base)
-  const head = input.head ? normalizeHostedReviewHeadRef(input.head) : ''
-  const title = input.title.trim()
-  if (!base || !head || !title) {
-    return {
-      ok: false,
-      code: 'validation',
-      error: 'Create PR failed: base branch, head branch, and title are required.',
-      reason: 'base_head_title_required'
-    }
+  const validated = validateHostedPullRequestInput(input)
+  if (!validated.ok) {
+    return validated
   }
-  if (head.toLowerCase() === base.toLowerCase()) {
-    return {
-      ok: false,
-      code: 'validation',
-      error: 'Create PR failed: choose a different base branch before creating a pull request.',
-      reason: 'same_base_branch'
-    }
-  }
+  const { base, head, title } = validated
 
-  const body =
-    input.useTemplate && !input.body?.trim()
-      ? await readHostedPullRequestTemplate(repoPath, connectionId)
-      : (input.body ?? '')
+  const body = await resolveHostedReviewBody(input, repoPath, { connectionId })
   const requestBody = {
     sourceRefName: azureBranchRef(head),
     targetRefName: azureBranchRef(base),
@@ -179,27 +142,16 @@ export async function createAzureDevOpsPullRequest(
     ...(input.draft ? { isDraft: true } : {})
   }
 
-  try {
-    const raw = await requestCreatePullRequest(
-      repo,
-      `/_apis/git/repositories/${encodePathSegment(repo.repository)}/pullRequests`,
-      {
-        method: 'POST',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json',
-          ...authHeaders(getAuthConfig())
-        },
-        body: JSON.stringify(requestBody)
-      }
-    )
-    const created = mapAzureDevOpsPullRequest(raw, 'neutral', repo.webBaseUrl)
-    return await settleHostedReviewCreation(created, () =>
-      findExistingPullRequest(repoPath, head, connectionId)
-    )
-  } catch (error) {
-    return settleHostedReviewCreationError(classifyCreateError(error), () =>
-      findExistingPullRequest(repoPath, head, connectionId)
-    )
-  }
+  return createAndSettleHostedPullRequest(
+    async () => {
+      const raw = await requestCreatePullRequest(
+        repo,
+        `/_apis/git/repositories/${encodePathSegment(repo.repository)}/pullRequests`,
+        hostedReviewJsonPost(azureDevOpsAuthHeaders(getAuthConfig()), JSON.stringify(requestBody))
+      )
+      return mapAzureDevOpsPullRequest(raw, 'neutral', repo.webBaseUrl)
+    },
+    () => findExistingPullRequest(repoPath, head, connectionId),
+    classifyCreateError
+  )
 }

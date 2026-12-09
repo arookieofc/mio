@@ -1,18 +1,15 @@
 import assert from 'node:assert/strict'
 import { copyFile, mkdtemp, rm, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
+import { join } from 'node:path'
+import { assertReadyHidden, createDevelopmentRendererProbe } from './hidden-renderer-connection.mjs'
 
 // Live Windows proof for minidump capture parity: seed a renderer error, copy
 // the real WebView2 Crashpad dump into a temp dir (the dump_directory test
 // seam), capture it onto the report, prove the claim-once pairing with a
 // second capture, then dismiss the seed and delete the temp dir.
 // Refuses visible windows and leaves no report or temp dir behind.
-const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
-const connections = new Set()
+const { root, connections, connectRenderer } = createDevelopmentRendererProbe()
 let page
 
 const invoke = (command, args) =>
@@ -26,7 +23,7 @@ const realDump = String.raw`C:\Users\hzz\AppData\Local\com.arookieofc.mio\EBWebV
 let tmp = null
 let seedId = null
 try {
-  page = await connectDevelopmentRenderer(endpoint, connections)
+  page = await connectRenderer()
   await assertReadyHidden(page, root)
   const seed = await invoke('mio_crash_reports_record_renderer_error', {
     args: {

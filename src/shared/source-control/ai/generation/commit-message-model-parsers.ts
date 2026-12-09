@@ -1,5 +1,5 @@
 import { parseClaudeModelList } from '../../../agent-session/options/model-catalog/claude-model-list-probe'
-import { isEcmaWhitespace as isPiModelTableWhitespace } from '../../../text/ecma-whitespace'
+import { scanTextFields } from '../../../text/scan-text-fields'
 import { labelFromModelId } from '../../../agent-session/options/model-catalog/model-id-label'
 import type { CommitMessageModel, ThinkingLevel } from './commit-message-agent-spec'
 import { iterateTextLines as iterateModelOutputLines } from '../../../text/text-lines'
@@ -24,6 +24,13 @@ export const CLAUDE_THINKING_LEVELS: ThinkingLevel[] = [
   { id: 'xhigh', label: 'Extra High' },
   { id: 'max', label: 'Max' }
 ]
+
+export function modelsWithThinkingLevels(
+  models: readonly (readonly [id: string, label: string])[],
+  thinkingLevels: ThinkingLevel[]
+): CommitMessageModel[] {
+  return models.map(([id, label]) => ({ id, label, thinkingLevels, defaultThinkingLevel: 'low' }))
+}
 
 function uniqueModels(models: CommitMessageModel[]): CommitMessageModel[] {
   const seen = new Set<string>()
@@ -91,7 +98,7 @@ export function parseLineModels(stdout: string): CommitMessageModel[] {
 export function parsePiModels(stdout: string): CommitMessageModel[] {
   const models: CommitMessageModel[] = []
   for (const rawLine of iterateModelOutputLines(stdout)) {
-    const parts = getPiModelTableFields(rawLine, 6)
+    const parts = scanTextFields(rawLine, 6)
     if (parts.length < 6 || parts[0] === 'provider') {
       continue
     }
@@ -116,31 +123,6 @@ export function parsePiModels(stdout: string): CommitMessageModel[] {
     })
   }
   return uniqueModels(models)
-}
-
-// Why: model discovery output can include paste-sized noisy lines; only the first fields matter.
-function getPiModelTableFields(line: string, maxFields: number): string[] {
-  const fields: string[] = []
-  let tokenStart = -1
-
-  for (let index = 0; index <= line.length; index += 1) {
-    const isEnd = index === line.length
-    if (!isEnd && !isPiModelTableWhitespace(line.charCodeAt(index))) {
-      if (tokenStart === -1) {
-        tokenStart = index
-      }
-      continue
-    }
-    if (tokenStart !== -1) {
-      fields.push(line.slice(tokenStart, index))
-      tokenStart = -1
-      if (fields.length >= maxFields) {
-        break
-      }
-    }
-  }
-
-  return fields
 }
 
 export function parseCursorModels(stdout: string): CommitMessageModel[] {

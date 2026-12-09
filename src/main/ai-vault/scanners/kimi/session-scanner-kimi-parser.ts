@@ -1,13 +1,5 @@
-import {
-  throwIfAiVaultScanCancelled,
-  waitForAiVaultScan
-} from '../../scan-lifecycle/ai-vault-scan-cancellation'
-import {
-  openTranscriptReadStream,
-  wslGatedReadFile
-} from '../../../native-chat/transcript-filesystem/wsl-transcript-fs-access'
-import { WslTranscriptFsError } from '../../../native-chat/transcript-filesystem/wsl-transcript-fs-error'
-import { createInterface } from 'node:readline'
+import { waitForAiVaultScan } from '../../scan-lifecycle/ai-vault-scan-cancellation'
+import { wslGatedReadFile } from '../../../native-chat/transcript-filesystem/wsl-transcript-fs-access'
 import type { AiVaultSession } from '../../../../shared/ai-vault/contracts/ai-vault-types'
 import {
   createAccumulator,
@@ -29,7 +21,10 @@ import {
   normalizeTitleText
 } from '../../parsing/session-scanner-text-normalization'
 import { extractString } from '../../../../shared/text/trimmed-string'
-import { parseJsonObject } from '../../parsing/session-json-object'
+import {
+  consumeAvailableSessionRecords,
+  rethrowSessionSourceRefusal
+} from '../../parsing/session-transcript-file-fold'
 import { numberValue } from '../../parsing/session-scanner-token-values'
 
 // State supplies metadata, session_index supplies cwd, and the wire transcript supplies messages and usage.
@@ -46,14 +41,7 @@ export async function parseKimiSessionFile(
     )
     stateRecord = asRecord(parsed)
   } catch (error) {
-    throwIfAiVaultScanCancelled(signal)
-    // Propagate WSL refusal so an unreachable state file is not cached as no session.
-    if (
-      error instanceof WslTranscriptFsError ||
-      (error instanceof Error && error.name === 'AbortError')
-    ) {
-      throw error
-    }
+    rethrowSessionSourceRefusal(error, signal)
     return null
   }
   if (!stateRecord) {
@@ -100,15 +88,10 @@ async function consumeKimiWireTranscript(
     }
   }
 
-  const input = openTranscriptReadStream(wirePath, { encoding: 'utf-8' }, 'scan', signal)
-  const lines = createInterface({ input, crlfDelay: Infinity })
-  try {
-    for await (const line of lines) {
-      await waitForAiVaultScan(accumulator.messages.drain?.() ?? Promise.resolve(), signal)
-      const record = parseJsonObject(line)
-      if (!record) {
-        continue
-      }
+  await consumeAvailableSessionRecords(
+    wirePath,
+    accumulator.messages,
+    (record) => {
       switch (record.type) {
         case 'config.update':
           accumulator.model = extractString(record.modelAlias) ?? accumulator.model
@@ -126,21 +109,9 @@ async function consumeKimiWireTranscript(
         default:
           break
       }
-    }
-  } catch (error) {
-    throwIfAiVaultScanCancelled(signal)
-    // Metadata-only sessions may list, but WSL refusal must propagate so missing wire content remains retryable.
-    if (
-      error instanceof WslTranscriptFsError ||
-      (error instanceof Error && error.name === 'AbortError')
-    ) {
-      throw error
-    }
-  } finally {
-    // readline.close() leaves its input open; destroy the gated stream after read failures too.
-    lines.close()
-    input.destroy()
-  }
+    },
+    signal
+  )
   flushAssistant()
   await waitForAiVaultScan(accumulator.messages.drain?.() ?? Promise.resolve(), signal)
 }

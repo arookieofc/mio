@@ -1,5 +1,8 @@
 import { highestUsageKey } from './highest-usage-key'
-import type { AgentUsageTokenTotals } from '../../../shared/agent-usage/analytics/usage-analytics-types'
+import type {
+  AgentUsageSessionRow,
+  AgentUsageTokenTotals
+} from '../../../shared/agent-usage/analytics/usage-analytics-types'
 
 export type UsageTokenTotals = AgentUsageTokenTotals
 
@@ -19,14 +22,7 @@ export type UsageSessionRollupInput = {
   totalTokens: number
 }
 
-export type UsageSessionRollup = UsageTokenTotals & {
-  sessionId: string
-  lastActiveAt: string
-  durationMinutes: number
-  projectLabel: string
-  model: string | null
-  events: number
-}
+export type UsageSessionRollup = AgentUsageSessionRow
 
 export function emptyUsageTotals(): UsageTokenTotals {
   return {
@@ -44,6 +40,27 @@ export function addUsageTotals(target: UsageTokenTotals, row: UsageTokenTotals):
   target.outputTokens += row.outputTokens
   target.reasoningOutputTokens += row.reasoningOutputTokens
   target.totalTokens += row.totalTokens
+}
+
+type UsagePriceEstimate = {
+  estimatedCostUsd: number | null
+  hasUnpricedModels: boolean
+}
+
+export function emptyUsagePriceEstimate(): UsagePriceEstimate {
+  return { estimatedCostUsd: null, hasUnpricedModels: false }
+}
+
+export function addUsagePriceEstimate(
+  estimate: UsagePriceEstimate,
+  model: string | null,
+  cost: number | null
+): void {
+  if (cost !== null) {
+    estimate.estimatedCostUsd = (estimate.estimatedCostUsd ?? 0) + cost
+  } else if (model !== null) {
+    estimate.hasUnpricedModels = true
+  }
 }
 
 export function buildUsageTopKeys<Row extends { model: string | null; projectLabel: string }>(
@@ -78,6 +95,31 @@ export function countUsageBreakdownSessions<Session>(
   }
 }
 
+export function usageSessionDurationMinutes({
+  firstTimestamp,
+  lastTimestamp
+}: Pick<UsageSessionRollupInput, 'firstTimestamp' | 'lastTimestamp'>): number {
+  return Math.max(
+    0,
+    Math.round((new Date(lastTimestamp).getTime() - new Date(firstTimestamp).getTime()) / 60_000)
+  )
+}
+
+export function usageLocationsInScope<Location extends { worktreeId: string | null }>(
+  locations: readonly Location[],
+  scope: 'all' | 'mio'
+): Location[] {
+  return locations.filter((entry) => scope === 'all' || entry.worktreeId !== null)
+}
+
+export function usageSessionRowLocations<Location extends { worktreeId: string | null }>(
+  locations: Location[],
+  scope: 'all' | 'mio'
+): Location[] {
+  const matching = usageLocationsInScope(locations, scope)
+  return matching.length > 0 ? matching : locations
+}
+
 export function buildUsageDailyPoints(
   filteredDaily: readonly (UsageTokenTotals & { day: string })[]
 ): UsageDailyRollup[] {
@@ -97,13 +139,7 @@ export function buildUsageRecentSessions(
   return filteredSessions.slice(0, limit).map((session) => ({
     sessionId: session.sessionId,
     lastActiveAt: session.lastTimestamp,
-    durationMinutes: Math.max(
-      0,
-      Math.round(
-        (new Date(session.lastTimestamp).getTime() - new Date(session.firstTimestamp).getTime()) /
-          60_000
-      )
-    ),
+    durationMinutes: usageSessionDurationMinutes(session),
     projectLabel: session.primaryProjectLabel,
     model: session.primaryModel,
     events: session.eventCount,

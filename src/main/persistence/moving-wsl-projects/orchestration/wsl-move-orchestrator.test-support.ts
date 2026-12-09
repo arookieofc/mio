@@ -9,12 +9,6 @@ import type { WslMoveOrchestratorRecord } from '../../../../shared/wsl-move/wsl-
 import type { WslMoveOrchestrator } from '../wsl-move-orchestrator'
 import type { WslMoveOrchestratorPorts } from './wsl-move-orchestrator-ports'
 
-export const blocker: WslMoveBlocker = {
-  kind: 'agent-working',
-  ids: ['tab:leaf'],
-  actions: ['wait']
-}
-
 export function ready(distro: string, blockers: WslMoveBlocker[] = []): WslMovePreview {
   return {
     outcome: 'ready',

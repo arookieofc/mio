@@ -2,8 +2,6 @@ import type { StateCreator } from 'zustand'
 import type { AppState } from '../../types'
 import type { GitHubSlice } from '../github-slice-contract'
 import type { PRComment } from '../../../../../shared/github/comments/comment-types'
-import { callRuntimeRpc } from '../../../runtime/rpc/calls/runtime-rpc-call'
-import { prCommentsCacheSuffix, sourceScopedRepoCacheKey } from '../cache/cache-identity'
 import { isFresh, withBoundedCacheEntry } from '../cache/cache-policy'
 import {
   inflightCommentsRequests,
@@ -11,36 +9,18 @@ import {
   ownsInflightRequest
 } from '../requests/request-coordination'
 import { mergePRCommentIntoList } from './pr-comment-cache'
-import { findRepoForGitHubOwner } from '../repositories/repository-routing'
-import { hostedReviewOwnerIpcArgs } from '../../slices/hosted-review/hosted-review-cache-state'
-import {
-  getGitHubRepoSourceSettings,
-  getGitHubSourceTarget,
-  getGitHubWorkItemRequestContext
-} from '../work-items/work-item-routing'
+import { getPRCommentRequestScope } from './pr-comment-request-scope'
 
 export const createCommentFetchActions = (
   set: Parameters<StateCreator<AppState>>[0],
   get: Parameters<StateCreator<AppState>>[1]
 ): Pick<GitHubSlice, 'fetchPRComments' | 'readPRComments'> => {
   const readPRComments: GitHubSlice['readPRComments'] = async (repoPath, prNumber, options) => {
-    const repo = findRepoForGitHubOwner(
-      get(),
-      options?.repoId,
+    const { cacheKey, request: requestComments } = getPRCommentRequestScope(
+      get,
       repoPath,
-      options?.repoOwnerExecutionHostId
-    )
-    const repoId = options?.repoId ?? repo?.id
-    const requestSettings = getGitHubRepoSourceSettings(get(), repo, options?.sourceContext)
-    const cacheKey = sourceScopedRepoCacheKey(
-      repoPath,
-      repoId,
-      prCommentsCacheSuffix(prNumber, options?.prRepo),
-      requestSettings,
-      repo?.connectionId,
-      repo?.executionHostId,
-      options?.sourceContext,
-      repo !== undefined
+      prNumber,
+      options
     )
     const cached = get().commentsCache[cacheKey]
     const force = Boolean(options?.force) || options?.userRefresh === true
@@ -61,35 +41,9 @@ export const createCommentFetchActions = (
     let reply: Promise<PRComment[]> | undefined
     const request = (async () => {
       try {
-        const requestContext = getGitHubWorkItemRequestContext(
-          get(),
-          getGitHubSourceTarget(get(), repo, options?.sourceContext),
-          repoId ?? repoPath,
-          repoPath,
-          options?.sourceContext
+        reply = requestComments('github.prComments', { prNumber, noCache: force }, (args) =>
+          window.api.gh.prComments(args)
         )
-        reply =
-          requestContext.target.kind === 'environment'
-            ? callRuntimeRpc<PRComment[]>(
-                { kind: 'environment', environmentId: requestContext.target.environmentId },
-                'github.prComments',
-                {
-                  repo: requestContext.target.runtimeRepoId,
-                  prNumber,
-                  prRepo: options?.prRepo ?? null,
-                  noCache: force
-                },
-                { timeoutMs: 30_000 }
-              )
-            : window.api.gh.prComments({
-                repoPath,
-                repoId,
-                prNumber,
-                prRepo: options?.prRepo ?? null,
-                noCache: force,
-                ...hostedReviewOwnerIpcArgs(options),
-                sourceContext: options?.sourceContext
-              })
         // If this read fails, the read it replaced still lands its answer, which is newer than the cache.
         let comments = await reply.catch(async (err: unknown) => {
           if (!inflightRequest?.reply) {

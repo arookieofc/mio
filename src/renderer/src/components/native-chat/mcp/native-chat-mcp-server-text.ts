@@ -3,8 +3,7 @@ import type {
   AgentSessionMcpSignIn
 } from '../../../../../shared/agent-session/options/protocol/agent-session-mcp'
 import {
-  agentSessionMcpServerDisplayName,
-  agentSessionMcpShownStatus,
+  agentSessionMcpTraySummary,
   MIO_MCP_SOURCE
 } from '../../../../../shared/agent-session/view/agent-session-mcp-server-presentation'
 import { urlHost } from '@/components/settings/mcp-servers/mcp-server-words'
@@ -98,44 +97,16 @@ export function mcpTraySummary(
   signIn: AgentSessionMcpSignIn | null,
   t: Translate
 ): McpTraySummaryPart[] {
-  if (signIn) {
-    const server = servers.find((entry) => entry.name === signIn.server)
-    const name = server ? agentSessionMcpServerDisplayName(server) : signIn.server
-    return [
-      {
-        text: t('components.native-chat.mcp.summary.signingIn', 'signing in to {{name}}', { name }),
-        tone: 'muted'
-      }
-    ]
-  }
-  const count = (status: AgentSessionMcpServer['status']): number =>
-    servers.filter((server) => agentSessionMcpShownStatus(server) === status).length
-  const connected = count('connected')
-  const needsAuth = count('needs-auth')
-  const failed = count('failed')
-  const parts: McpTraySummaryPart[] = []
-  if (connected > 0) {
-    parts.push({
-      text: t('components.native-chat.mcp.summary.connected', '{{count}} connected', {
-        count: connected
-      }),
-      tone: 'muted'
-    })
-  }
-  if (needsAuth > 0) {
-    parts.push({
-      text: t('components.native-chat.mcp.summary.needsAuth', '{{count}} need sign-in', {
-        count: needsAuth,
+  return agentSessionMcpTraySummary(servers, signIn, {
+    signingIn: (name) =>
+      t('components.native-chat.mcp.summary.signingIn', 'signing in to {{name}}', { name }),
+    connected: (count) =>
+      t('components.native-chat.mcp.summary.connected', '{{count}} connected', { count }),
+    needsAuth: (count) =>
+      t('components.native-chat.mcp.summary.needsAuth', '{{count}} need sign-in', {
+        count,
         defaultValue_one: '{{count}} needs sign-in'
       }),
-      tone: 'warning'
-    })
-  }
-  if (failed > 0) {
-    parts.push({
-      text: t('components.native-chat.mcp.summary.failed', '{{count}} failed', { count: failed }),
-      tone: 'muted'
-    })
-  }
-  return parts
+    failed: (count) => t('components.native-chat.mcp.summary.failed', '{{count}} failed', { count })
+  }).map(({ text, attention }) => ({ text, tone: attention ? 'warning' : 'muted' }))
 }

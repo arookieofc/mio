@@ -13,6 +13,7 @@ import type {
   LinearWorkspaceSelection
 } from '../../../shared/linear/workspace-types'
 import { isAuthError, type LinearClientForWorkspace } from '../accounts/linear-account-client'
+import { mapLinearIssueSummaryFields } from '../issues/linear-issue-summary-fields'
 import type {
   LinearCustomViewNode,
   LinearIssueNode,
@@ -222,22 +223,7 @@ export function mapIssueForWorkspace(
 ): LinearIssue {
   const labelNodes = issue.labels?.nodes ?? []
   return {
-    id: issue.id,
-    identifier: issue.identifier,
-    title: issue.title,
-    branchName: issue.branchName ?? undefined,
-    description: issue.description ?? undefined,
-    url: issue.url,
-    state: {
-      name: issue.state?.name ?? '',
-      type: issue.state?.type ?? '',
-      color: issue.state?.color ?? ''
-    },
-    team: {
-      id: issue.team?.id ?? '',
-      name: issue.team?.name ?? '',
-      key: issue.team?.key ?? ''
-    },
+    ...mapLinearIssueSummaryFields(issue),
     labels: labelNodes.map((label) => label.name),
     labelIds: issue.labelIds ?? labelNodes.map((label) => label.id),
     assignee: mapUser(issue.assignee),

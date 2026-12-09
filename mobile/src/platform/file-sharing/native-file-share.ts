@@ -14,28 +14,17 @@ export function createNativeFileSharer(
   readClient: () => RpcClient | null,
   isFocused: () => boolean
 ) {
-  const handoff = createNativeHostFileHandoff({
+  return createNativeHostFileHandoff({
     folder: 'mio-file-share',
     noun: 'file',
     outdatedHostCode: 'native_file_host_outdated',
     allowEmpty: true,
     readClient,
     isFocused,
+    parseRequest: (params) => fileShareParamsSchema.parse(params),
     // The image share's native code takes any file: iOS hands the URL to the activity sheet, Android sends the content URI.
     present: (uri, file) => shareFile(uri, file.type || UNKNOWN_FILE_MIME)
   })
-  return {
-    serve: async (params: unknown): Promise<Record<string, never>> => {
-      const request = fileShareParamsSchema.parse(params)
-      if (request.action === 'open') {
-        await handoff.open(request)
-      } else {
-        handoff.cancel()
-      }
-      return {}
-    },
-    dispose: handoff.cancel
-  }
 }
 
 export function useNativeFileSharer(

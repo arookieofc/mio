@@ -1,20 +1,10 @@
 import { useMemo } from 'react'
 import { ChevronDown, ChevronLeft, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger
-} from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
 import { formatSubagentTokens } from '../../../../../shared/native-chat/transcript/subagents/native-chat-subagent-group-header'
 import { normalizeSubagentState } from '../../../../../shared/native-chat/transcript/subagents/native-chat-subagent-summary'
 import { subagentRoleLabel } from '../../../../../shared/native-chat/transcript/subagents/native-chat-subagent-entry-detail'
-import type { NativeChatSubagentEntry } from '../../../../../shared/native-chat/native-chat-types'
-import type { NativeChatSubagentRow } from '../../../../../shared/native-chat/transcript/native-chat-transcript-projection'
 import { SubagentElapsed } from './NativeChatSubagentRun'
 import { NativeChatSubagentStatusIcon } from './NativeChatSubagentStatusIcon'
 import {
@@ -23,11 +13,13 @@ import {
 } from './native-chat-subagent-group-words-text'
 import { nativeChatSubagentSwitcherItems } from './native-chat-subagent-switcher-items'
 import {
+  NativeChatSubagentSwitcherMenu,
+  type NativeChatSubagentNavigationProps
+} from './NativeChatSubagentSwitcherMenu'
+import {
   NATIVE_CHAT_SUBAGENT_SHEET_CLOSE_ATTRIBUTE,
   type NativeChatSubagentSheetControls
 } from './native-chat-open-subagent'
-
-const MAIN = ''
 
 /** Tops a subagent's sheet: its parent, a switcher over every subagent, its state, Stop and Close. */
 export function NativeChatSubagentSheetHeader({
@@ -36,13 +28,7 @@ export function NativeChatSubagentSheetHeader({
   subagentRows,
   onOpen,
   controls
-}: {
-  /** The spawn chain down to the open subagent, outermost first. */
-  chain: readonly string[]
-  /** Every subagent the session names, in roster order. */
-  entries: ReadonlyMap<string, NativeChatSubagentEntry>
-  subagentRows: ReadonlyMap<string, readonly NativeChatSubagentRow[]>
-  onOpen: (agentId: string | null) => void
+}: NativeChatSubagentNavigationProps & {
   controls: NativeChatSubagentSheetControls
 }): React.JSX.Element {
   const t = useTranslate()
@@ -81,58 +67,25 @@ export function NativeChatSubagentSheetHeader({
               </Button>
             ) : null}
             {state ? <NativeChatSubagentStatusIcon state={state} /> : null}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="inlineChip"
-                  className="-ml-1 min-w-0 shrink"
-                >
-                  <span id={controls.titleId} className="min-w-0 truncate font-semibold">
-                    {labelOf(agentId)}
-                  </span>
-                  <ChevronDown aria-hidden className="text-chat-foreground-faint" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-80">
-                <DropdownMenuRadioGroup
-                  value={agentId}
-                  onValueChange={(value) => onOpen(value === MAIN ? null : value)}
-                >
-                  <DropdownMenuRadioItem value={MAIN}>{mainAgent}</DropdownMenuRadioItem>
-                  <DropdownMenuSeparator />
-                  {items.map((item) => {
-                    const listed = entries.get(item.id)
-                    const listedState = listed ? normalizeSubagentState(listed.state) : null
-                    return (
-                      <DropdownMenuRadioItem
-                        key={item.id}
-                        value={item.id}
-                        aria-current={item.id === agentId ? 'true' : undefined}
-                        // Children sit under the subagent that spawned them.
-                        style={{ paddingInlineStart: `${2 + item.depth * 0.875}rem` }}
-                      >
-                        <span className="flex size-3 shrink-0 items-center justify-center">
-                          {listedState ? (
-                            <NativeChatSubagentStatusIcon state={listedState} />
-                          ) : null}
-                        </span>
-                        {/* Wraps rather than ellipsizing, so a label's own period never runs into one. */}
-                        <span className="line-clamp-2 min-w-0 flex-1 break-words">
-                          {item.label}
-                        </span>
-                        {listedState ? (
-                          <span className="shrink-0 text-xs text-muted-foreground">
-                            {sayNativeChatSubagentStateHeading(listedState)}
-                          </span>
-                        ) : null}
-                      </DropdownMenuRadioItem>
-                    )
-                  })}
-                </DropdownMenuRadioGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <NativeChatSubagentSwitcherMenu
+              agentId={agentId}
+              mainAgent={mainAgent}
+              items={items}
+              entries={entries}
+              onOpen={onOpen}
+            >
+              <Button
+                type="button"
+                variant="ghost"
+                size="inlineChip"
+                className="-ml-1 min-w-0 shrink"
+              >
+                <span id={controls.titleId} className="min-w-0 truncate font-semibold">
+                  {labelOf(agentId)}
+                </span>
+                <ChevronDown aria-hidden className="text-chat-foreground-faint" />
+              </Button>
+            </NativeChatSubagentSwitcherMenu>
             {role ? (
               <span className="min-w-0 shrink truncate rounded-full border border-border px-1.5 font-sans text-3xs text-chat-foreground-faint @max-[421px]/subagent-sheet:hidden">
                 {role}

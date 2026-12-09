@@ -17,6 +17,7 @@ import { useMountedRef } from '@/hooks/useMountedRef'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import RepoBadgeLabel from './RepoBadgeLabel'
 import { useTranslate } from '@/i18n/use-translate'
+import { useCancelAnimationFrame } from '@/hooks/use-cancel-animation-frame'
 
 type RepoComboboxProps = {
   repos: readonly Repo[]
@@ -62,12 +63,7 @@ export default function RepoCombobox({
   )
   const filteredRepos = useMemo(() => searchRepos(repos, query), [repos, query])
 
-  const cancelFocusFrame = useCallback((): void => {
-    if (focusFrameRef.current !== null) {
-      cancelAnimationFrame(focusFrameRef.current)
-      focusFrameRef.current = null
-    }
-  }, [])
+  const cancelFocusFrame = useCancelAnimationFrame(focusFrameRef)
 
   const setInputNode = useCallback(
     (node: HTMLInputElement | null): void => {

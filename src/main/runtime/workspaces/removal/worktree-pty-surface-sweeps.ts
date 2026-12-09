@@ -9,14 +9,16 @@ import { teardownRpcDeadline } from './worktree-teardown-deadline'
 // Bound provider/RPC fanout while allowing normal shutdown requests to coalesce into one process scan.
 const WORKTREE_TEARDOWN_CONCURRENCY = 32
 
+type StopWorktreePty = (
+  ptyId: string,
+  stop: () => Promise<boolean>
+) => Promise<{ stopped: boolean; owner: boolean }>
+
 export async function sweepProviderByPrefix(
   worktreeId: string,
   provider: IPtyProvider,
   deadline: number,
-  stopPty: (
-    ptyId: string,
-    stop: () => Promise<boolean>
-  ) => Promise<{ stopped: boolean; owner: boolean }>,
+  stopPty: StopWorktreePty,
   onPtyStopped?: (ptyId: string) => void,
   failClosed = false
 ): Promise<number> {
@@ -24,73 +26,53 @@ export async function sweepProviderByPrefix(
   const sessions = failClosed
     ? await provider.listProcesses({ deadlineMs: rpcDeadline, worktreeId })
     : await provider.listProcesses({ deadlineMs: rpcDeadline, worktreeId }).catch(() => [])
-  const ownedSessions = sessions.filter(worktreePtyOwnership(worktreeId))
-  // Concurrent starts coalesce shutdown process scans; the bound prevents unbounded fanout.
-  const stopped = await mapWithConcurrency(
-    ownedSessions,
-    WORKTREE_TEARDOWN_CONCURRENCY,
-    async (session) => {
-      if (Date.now() >= deadline) {
-        return 0
-      }
-      const stopResult = await stopPty(session.id, async () => {
-        if (Date.now() >= deadline) {
-          return false
-        }
-        try {
-          await provider.shutdown(session.id, { immediate: true, deadlineMs: rpcDeadline })
-          return Date.now() < deadline
-        } catch {
-          return false
-        }
-      })
-      if (stopResult.owner && Date.now() < deadline) {
-        clearStoppedPtyState(session.id, onPtyStopped)
-        return 1
-      }
-      return 0
-    }
-  )
-  return stopped.reduce<number>((count, value) => count + value, 0)
+  const ownedIds = sessions.filter(worktreePtyOwnership(worktreeId)).map((session) => session.id)
+  return sweepPtys(ownedIds, provider, deadline, rpcDeadline, stopPty, onPtyStopped)
 }
 
 export async function sweepRegistryForWorktree(
   worktreeId: string,
   localProvider: IPtyProvider,
   deadline: number,
-  stopPty: (
-    ptyId: string,
-    stop: () => Promise<boolean>
-  ) => Promise<{ stopped: boolean; owner: boolean }>,
+  stopPty: StopWorktreePty,
   onPtyStopped?: (ptyId: string) => void
 ): Promise<number> {
   const rpcDeadline = teardownRpcDeadline(deadline)
-  const entries = listRegisteredPtys().filter((r) => r.worktreeId === worktreeId)
-  const stopped = await mapWithConcurrency(
-    entries,
-    WORKTREE_TEARDOWN_CONCURRENCY,
-    async (entry) => {
-      if (Date.now() >= deadline) {
-        return 0
-      }
-      const stopResult = await stopPty(entry.ptyId, async () => {
-        if (Date.now() >= deadline) {
-          return false
-        }
-        try {
-          await localProvider.shutdown(entry.ptyId, { immediate: true, deadlineMs: rpcDeadline })
-          return Date.now() < deadline
-        } catch {
-          return false
-        }
-      })
-      if (stopResult.owner && Date.now() < deadline) {
-        clearStoppedPtyState(entry.ptyId, onPtyStopped)
-        return 1
-      }
+  const ownedIds = listRegisteredPtys()
+    .filter((entry) => entry.worktreeId === worktreeId)
+    .map((entry) => entry.ptyId)
+  return sweepPtys(ownedIds, localProvider, deadline, rpcDeadline, stopPty, onPtyStopped)
+}
+
+async function sweepPtys(
+  ptyIds: readonly string[],
+  provider: IPtyProvider,
+  deadline: number,
+  rpcDeadline: number,
+  stopPty: StopWorktreePty,
+  onPtyStopped?: (ptyId: string) => void
+): Promise<number> {
+  const stopped = await mapWithConcurrency(ptyIds, WORKTREE_TEARDOWN_CONCURRENCY, async (ptyId) => {
+    if (Date.now() >= deadline) {
       return 0
     }
-  )
+    const stopResult = await stopPty(ptyId, async () => {
+      if (Date.now() >= deadline) {
+        return false
+      }
+      try {
+        await provider.shutdown(ptyId, { immediate: true, deadlineMs: rpcDeadline })
+        return Date.now() < deadline
+      } catch {
+        return false
+      }
+    })
+    if (stopResult.owner && Date.now() < deadline) {
+      clearStoppedPtyState(ptyId, onPtyStopped)
+      return 1
+    }
+    return 0
+  })
   return stopped.reduce<number>((count, value) => count + value, 0)
 }
 

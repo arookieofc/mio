@@ -31,6 +31,7 @@ import {
 } from '../sign-in/account-add-cancel-target'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
 import { renderClaudeAccountRow } from './accounts-pane-claude-account-row'
+import { ProviderAccountOrderList } from '../provider-account-order-list'
 
 export function renderClaudeAccountsSection(
   model: AccountsPaneSectionModel,
@@ -274,9 +275,15 @@ export function renderClaudeAccountsSection(
                     )}
               </div>
             ) : (
-              visibleClaudeAccounts.map((account) =>
-                renderClaudeAccountRow(account, model, t, intlLocale)
-              )
+              <ProviderAccountOrderList
+                key={model.accountOrderScopeKey}
+                provider="claude"
+                model={model}
+                roster={claudeAccounts.accounts}
+                visible={visibleClaudeAccounts}
+                disabled={claudeAction !== 'idle' || accountRuntimeUnavailable}
+                renderAccount={(account) => renderClaudeAccountRow(account, model, t, intlLocale)}
+              />
             )}
           </div>
         </SearchableSetting>

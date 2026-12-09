@@ -25,10 +25,6 @@ export type DictationCleanupDeps = {
 
 const skipsByRequest = new Map<string, () => void>()
 
-export function cancelDictationCleanup(requestId: string): void {
-  skipsByRequest.get(requestId)?.()
-}
-
 // One folder for every run, so the agent reads no project and keeps one history bucket, not one per dictation.
 const cleanupFolder = (): string => join(tmpdir(), 'mio-dictation-cleanup')
 

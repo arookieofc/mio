@@ -1,8 +1,8 @@
 import { useEffect } from 'react'
 
-export function useHeaderDragBodyCursor(dragging: boolean): void {
+export function useHeaderDragBodyCursor(dragging: boolean | string | null): void {
   useEffect(() => {
-    if (!dragging) {
+    if (dragging === false || dragging === null) {
       return
     }
     const body = document.body

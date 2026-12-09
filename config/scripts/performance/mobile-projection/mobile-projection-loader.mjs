@@ -1,8 +1,20 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { build } from 'esbuild'
+import { runBenchmarkGit } from '../measurement/pinned-benchmark-source.mjs'
+
+const themeFile = 'mobile/src/theme/mobile-theme.ts'
+
+function readAtRevision(ref, file) {
+  const result = runBenchmarkGit(process.cwd(), ['show', `${ref}:${file}`])
+  assert.equal(result.code, 0, result.stderr)
+  assert.equal(result.outputTruncated, false)
+  return result.stdout
+}
 
 export function createMobileProjectionLoader(originalFile) {
-  return async (file, contents) => {
+  async function load(file, contents, ref) {
     const result = await build({
       stdin: {
         contents,
@@ -20,8 +32,16 @@ export function createMobileProjectionLoader(originalFile) {
         {
           name: 'theme-only',
           setup(bundler) {
-            bundler.onResolve({ filter: /mobile-tasks-dependencies$/ }, () => ({
-              path: resolve('mobile/src/theme/mobile-theme.ts')
+            // Older task modules imported the theme through a React Native barrel.
+            bundler.onResolve({ filter: /mobile-tasks-dependencies$/ }, () =>
+              ref
+                ? { path: themeFile, namespace: 'historical-theme' }
+                : { path: resolve(themeFile) }
+            )
+            bundler.onLoad({ filter: /.*/, namespace: 'historical-theme' }, () => ({
+              contents: readAtRevision(ref, themeFile),
+              resolveDir: dirname(resolve(themeFile)),
+              loader: 'ts'
             }))
             const relocatedImports = new Map([
               [
@@ -47,5 +67,13 @@ export function createMobileProjectionLoader(originalFile) {
     return await import(
       `data:text/javascript;base64,${Buffer.from(result.outputFiles[0].text).toString('base64')}`
     )
+  }
+  return {
+    revision: (ref) => load(originalFile, readAtRevision(ref, originalFile), ref),
+    workspace: (file) => load(file, readFileSync(file, 'utf8')),
+    async palette(ref) {
+      const theme = await load(themeFile, readAtRevision(ref, themeFile))
+      return theme.colors ?? theme.getMobilePalette()
+    }
   }
 }

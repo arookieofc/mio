@@ -8,6 +8,7 @@ import {
   Terminal
 } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { BugfixRiskEvidence } from './BugfixRiskEvidence'
 import type { AutomationPrecheckResult } from '../../../../../shared/automations/history/automation-run'
 import type { PipelineTestEvidence } from '../../../../../shared/automations/pipeline-runtime'
 import type { BugfixRegression } from '../../../../../shared/automations/bugfix-regression'
@@ -214,6 +215,7 @@ export function BugfixEvidenceChecks({
             result={project}
           />
         )}
+        {green?.headSha && verified?.risk && <BugfixRiskEvidence risk={verified.risk} />}
       </div>
     </div>
   )

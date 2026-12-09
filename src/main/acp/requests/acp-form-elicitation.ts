@@ -1,14 +1,11 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
-import {
-  isAgentSessionQuestionAnswered,
-  isValidAgentSessionQuestionAnswers,
-  legacyAgentSessionQuestionAnswers
-} from '../../../shared/agent-session/requests/prompts/agent-session-question-answer'
+import { isAgentSessionQuestionAnswered } from '../../../shared/agent-session/requests/prompts/agent-session-question-answer'
 import type { AgentJournalQuestion } from '../../../shared/agent-session/journal/agent-session-journal-types'
 import { MAX_JOURNAL_GROUPED_PROMPT_QUESTIONS } from '../../native-chat/agent-session-journal/item-lifecycle/journal-prompt-body-bounds'
 import { pendingAcpResolution, type AcpRequestPresentation } from '../acp-dialects/acp-dialect'
 import { AcpRpcError } from '../transport/acp-errors'
+import { requireAcpQuestionAnswers } from './acp-question-presentation'
 
 export const ACP_FORM_ELICITATION_METHOD = 'elicitation/create'
 const OTHER_SUFFIXES = ['__other', '_custom', '_other'] as const
@@ -223,13 +220,12 @@ export function acpFormElicitationPresentation(
       if (response === null) {
         return { action: 'cancel' }
       }
-      const answers =
-        response.kind === 'answers'
-          ? response.answers
-          : legacyAgentSessionQuestionAnswers(body, response.optionId)
-      if (!answers || !isValidAgentSessionQuestionAnswers(questions, answers)) {
-        throw new AcpRpcError(-32602, 'Question answer does not match the offered questions')
-      }
+      const answers = requireAcpQuestionAnswers(
+        body,
+        questions,
+        response,
+        'Question answer does not match the offered questions'
+      )
       const content: Record<string, string | number | boolean | string[]> = {}
       for (const { key, otherKey, choices, writeIn, question } of fields) {
         const answer = answers.find((entry) => entry.questionId === question.id)!

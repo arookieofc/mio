@@ -1,7 +1,7 @@
 import { preventSecondaryMenuSelection } from '@/components/ui/prevent-secondary-menu-selection'
-import React, { useEffect } from 'react'
+import React from 'react'
 import { ClipboardPaste, FilePlus, FolderPlus } from 'lucide-react'
-import { CLOSE_ALL_CONTEXT_MENUS_EVENT } from '@/lib/overlay-interaction/close-all-context-menus'
+import { useCloseAllContextMenus } from '@/lib/overlay-interaction/close-all-context-menus'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -32,11 +32,7 @@ export function FileExplorerBackgroundMenu({
 }): React.JSX.Element {
   const t = useTranslate()
   const pasteShortcut = useOptionalShortcutLabel('fileExplorer.pasteFiles')
-  useEffect(() => {
-    const close = (): void => onOpenChange(false)
-    window.addEventListener(CLOSE_ALL_CONTEXT_MENUS_EVENT, close)
-    return () => window.removeEventListener(CLOSE_ALL_CONTEXT_MENUS_EVENT, close)
-  }, [onOpenChange])
+  useCloseAllContextMenus(onOpenChange)
 
   return (
     <DropdownMenu open={open} onOpenChange={onOpenChange} modal={false}>

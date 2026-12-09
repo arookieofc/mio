@@ -135,6 +135,14 @@ export function useMobileTasksWorkspaceAndProjectState(model: RouteAndItemStateM
     views: GitHubProjectViewSummary[]
   } | null>(null)
   const [projectRowItem, setProjectRowItem] = useState<GitHubProjectRow | null>(null)
+  const patchProjectRow = useCallback(
+    (rowId: string, patch: (row: GitHubProjectRow) => GitHubProjectRow) => {
+      const update = (row: GitHubProjectRow) => (row.id === rowId ? patch(row) : row)
+      setProjectRowItem((current) => current && update(current))
+      setGithubProjectTable((table) => table && { ...table, rows: table.rows.map(update) })
+    },
+    []
+  )
   const [projectRowDetail, setProjectRowDetail] = useState<DetailPayload | null>(null)
   const [projectRowDetailLoading, setProjectRowDetailLoading] = useState(false)
   const [projectRowDetailError, setProjectRowDetailError] = useState('')
@@ -291,6 +299,7 @@ export function useMobileTasksWorkspaceAndProjectState(model: RouteAndItemStateM
     setPendingGitHubProjectViewSelection,
     projectRowItem,
     setProjectRowItem,
+    patchProjectRow,
     projectRowDetail,
     setProjectRowDetail,
     projectRowDetailLoading,

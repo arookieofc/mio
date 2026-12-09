@@ -1,7 +1,4 @@
-import { openTranscriptReadStream } from '../../../native-chat/transcript-filesystem/wsl-transcript-fs-access'
-import { createInterface } from 'node:readline'
 import type { AiVaultSession } from '../../../../shared/ai-vault/contracts/ai-vault-types'
-import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type {
   FileWithMtime,
   ResumableSessionParseState,
@@ -23,25 +20,19 @@ import {
 import { extractString } from '../../../../shared/text/trimmed-string'
 import { parseJsonObject } from '../../parsing/session-json-object'
 
-type ParserSessionOptions = {
-  executionHostId?: ExecutionHostId
-  executionHostPlatform?: NodeJS.Platform | null
-}
+import { foldSessionTranscriptFile } from '../../parsing/session-transcript-file-fold'
 
 export async function parseDroidSessionFile(
   file: FileWithMtime,
   platform: NodeJS.Platform = process.platform,
   messages?: TranscriptMessageSink
 ): Promise<AiVaultSession | null> {
-  const input = openTranscriptReadStream(file.path, { encoding: 'utf-8' }, 'scan')
-  const lines = createInterface({ input, crlfDelay: Infinity })
-  try {
-    return await parseDroidSessionLines({ file, lines, platform, messages })
-  } finally {
-    // readline.close() leaves its input open; destroy the gated stream after parse failures too.
-    lines.close()
-    input.destroy()
-  }
+  return foldSessionTranscriptFile(
+    file.path,
+    platform,
+    () => createDroidSessionResumeState(file, messages),
+    { closeInput: true }
+  )
 }
 
 function consumeDroidRecordLine(accumulator: SessionAccumulator, line: string): void {
@@ -79,20 +70,6 @@ export function createDroidSessionResumeState(
     }),
     consumeDroidRecordLine
   )
-}
-
-async function parseDroidSessionLines(args: {
-  file: FileWithMtime
-  lines: AsyncIterable<string> | Iterable<string>
-  platform: NodeJS.Platform
-  options?: ParserSessionOptions
-  messages?: TranscriptMessageSink
-}): Promise<AiVaultSession | null> {
-  const state = createDroidSessionResumeState(args.file, args.messages)
-  for await (const line of args.lines) {
-    state.consumeLine(line)
-  }
-  return state.finalize(args.platform, args.options)
 }
 
 function consumeDroidMessage(

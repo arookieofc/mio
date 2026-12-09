@@ -4,8 +4,7 @@ import {
 } from '../../../agent-status/contracts/agent-status-types'
 import type { HookListenerState } from '../../listener-state'
 import type { HermesPaneTurn } from './hermes-pane-turn'
-import { resolvePrompt, resolveToolState } from '../../prompt-fields'
-import { extractToolFields, isNewTurnEvent } from '../../provider-event-routing'
+import { resolveProviderTurnFields } from '../../provider-event-routing'
 
 /** Session open/switch/reset is idle, not a turn. done+sessionBoundary avoids phantom work and 30-minute tui-idle vetoes. */
 const HERMES_EVENT_STATES: Record<string, 'working' | 'waiting' | 'done'> = {
@@ -110,24 +109,10 @@ export function normalizeHermesEvent(
     return null
   }
 
-  const snapshot = resolveToolState(
-    state,
-    paneKey,
-    extractToolFields('hermes', eventName, hookPayload),
-    { resetOnNewTurn: isNewTurnEvent('hermes', eventName) }
-  )
-
   return normalizeAgentStatusPayload({
     state: stateName,
-    prompt: resolvePrompt(state, paneKey, promptText, {
-      resetOnNewTurn: isNewTurnEvent('hermes', eventName)
-    }),
+    ...resolveProviderTurnFields('hermes', state, paneKey, eventName, promptText, hookPayload),
     agentType: 'hermes',
-    toolName: snapshot.toolName,
-    toolInput: snapshot.toolInput,
-    interactivePrompt: snapshot.interactivePrompt,
-    lastAssistantMessage: snapshot.lastAssistantMessage,
-    lastAssistantMessageIsToolOutput: snapshot.lastAssistantMessageIsToolOutput,
     // Only session start asserts a new owner awaiting input; turn-end done is not that boundary.
     ...(eventName === 'on_session_start' ? { sessionBoundary: true } : {})
   })

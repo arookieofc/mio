@@ -33,27 +33,32 @@ function tokenStyle(token: SyntaxToken): TokenStyle {
     : colors
 }
 
+export function renderNativeChatSyntaxToken(
+  token: SyntaxToken,
+  key: number,
+  changedClassName?: string
+): React.ReactNode {
+  const formatted = Boolean(token.lightFontStyle || token.darkFontStyle)
+  const colored = Boolean(token.content.trim() && (token.light || token.dark || formatted))
+  if (!colored && !changedClassName) {
+    return token.content
+  }
+  const syntaxClassName = colored ? (formatted ? FORMATTED_TOKEN_CLASS : COLORED_TOKEN_CLASS) : ''
+  return (
+    <span
+      key={key}
+      className={changedClassName ? `${syntaxClassName} ${changedClassName}` : syntaxClassName}
+      style={colored ? tokenStyle(token) : undefined}
+    >
+      {token.content}
+    </span>
+  )
+}
+
 const HighlightedLine = memo(function HighlightedLine({ line }: { line: SyntaxLine }) {
   return (
     <>
-      {line.tokens.map((token) =>
-        token.content.trim() &&
-        (token.light || token.dark || token.lightFontStyle || token.darkFontStyle) ? (
-          <span
-            key={token.offset}
-            className={
-              token.lightFontStyle || token.darkFontStyle
-                ? FORMATTED_TOKEN_CLASS
-                : COLORED_TOKEN_CLASS
-            }
-            style={tokenStyle(token)}
-          >
-            {token.content}
-          </span>
-        ) : (
-          token.content
-        )
-      )}
+      {line.tokens.map((token) => renderNativeChatSyntaxToken(token, token.offset))}
       {line.ending}
     </>
   )

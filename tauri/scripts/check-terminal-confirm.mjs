@@ -1,20 +1,17 @@
 import assert from 'node:assert/strict'
 import { mkdir, mkdtemp } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
-import { fileURLToPath } from 'node:url'
-import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
+import { assertReadyHidden, createDevelopmentRendererProbe } from './hidden-renderer-connection.mjs'
 
 // Live Windows proof of Tauri/Electron foreground-confirm parity: the cached
 // inspection read and the fresh confirm scan must agree on the shell, exactly
 // like Electron's pty:confirmForegroundProcess IPC backing the same panes.
-const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
-const connections = new Set()
+const { root, connections, connectRenderer } = createDevelopmentRendererProbe()
 let page
 let terminalId
 try {
-  page = await connectDevelopmentRenderer(endpoint, connections)
+  page = await connectRenderer()
   await assertReadyHidden(page, root)
   const directory = await mkdtemp(join(root, '.cache', 'tauri-confirm-check-'))
   await mkdir(directory, { recursive: true })

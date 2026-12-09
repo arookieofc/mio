@@ -179,20 +179,16 @@ export function getGate(this: OrchestrationDb, id: string): DecisionGateRow | un
     | undefined
 }
 
-export type DecisionGateStoreMethods = {
-  createGate: typeof createGate
-  resolveGate: typeof resolveGate
-  timeoutGate: typeof timeoutGate
-  listGates: typeof listGates
-  getGate: typeof getGate
+const decisionGateStoreMethods = {
+  createGate,
+  resolveGate,
+  timeoutGate,
+  listGates,
+  getGate
 }
 
+export type DecisionGateStoreMethods = typeof decisionGateStoreMethods
+
 export function attachDecisionGateStore(ctor: { prototype: object }): void {
-  Object.assign(ctor.prototype, {
-    createGate,
-    resolveGate,
-    timeoutGate,
-    listGates,
-    getGate
-  })
+  Object.assign(ctor.prototype, decisionGateStoreMethods)
 }

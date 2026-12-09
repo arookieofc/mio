@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { isImeCompositionKeyDown } from '@/lib/text-input/ime/ime-composition-keyboard-event'
+import { useCancelAnimationFrame } from '@/hooks/use-cancel-animation-frame'
 import {
   applyWorkspaceEmojiSuggestion,
   getActiveWorkspaceEmojiShortcode,
@@ -45,12 +46,7 @@ export function useWorkspaceEmojiShortcodeInput({
     suggestions.find((suggestion) => `emoji:${suggestion.shortcode}` === resolvedCommandValue) ??
     null
 
-  const cancelFocusFrame = useCallback(() => {
-    if (focusFrameRef.current !== null) {
-      cancelAnimationFrame(focusFrameRef.current)
-      focusFrameRef.current = null
-    }
-  }, [])
+  const cancelFocusFrame = useCancelAnimationFrame(focusFrameRef)
 
   useEffect(() => cancelFocusFrame, [cancelFocusFrame])
 

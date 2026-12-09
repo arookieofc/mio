@@ -9,14 +9,11 @@ import type {
 import type { ClaudeAccountSelectionChange } from '../../../../shared/agent-accounts/managed-account-types'
 import type { AntigravityAccountSelectionChange } from '../../../../shared/agent-accounts/antigravity/antigravity-account-types'
 import type { AgentLaunchPaneVerdictEvent } from '../../../../shared/agent-launch/contracts/agent-launch-pane-verdict'
-import type { SleepingAgentLaunchConfig } from '../../../../shared/agent-session/lifecycle/agent-session-resume'
 import type { PaneLaunchRecipe } from '../../../../shared/terminal/pty/lifecycle/terminal-attachment-launch-result'
 import type {
   AgentLaunchTabPublished,
-  AgentLaunchTabViewerRule,
   AgentLaunchTabPublishRequest
 } from '../../../../shared/agent-launch/contracts/agent-launch-tab-publication'
-import type { TerminalPaneSplitSource } from '../../../../shared/feature-education/feature-education-telemetry'
 import type { RendererTerminalSplitRequest } from '../../../../shared/workspace-layout/terminal-topology/renderer-terminal-split-request'
 import type { TerminalRevealIdentity } from '../../../../shared/workspace-layout/terminal-surfaces/terminal-reveal-identity'
 import type { TerminalPaneRevealTarget } from '../../../../shared/workspace-layout/terminal-surfaces/terminal-pane-reveal'
@@ -24,7 +21,6 @@ import type {
   TerminalLeafMoveResult,
   TerminalPaneMoveToNewTabRequest
 } from '../../../../shared/workspace-layout/terminal-topology/terminal-leaf-move'
-import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import type { WorkspaceSleepNotice } from '../../../../shared/workspace/lifecycle/workspace-sleep'
 import type { RuntimeNavigationTarget } from '../../../../shared/remote-runtime/session-graph/runtime-navigation'
 import type { ClientHostedBrowserRowsEvent } from '../../../../shared/browser/client-hosting/client-hosted-browser-rows'
@@ -38,7 +34,10 @@ import type {
   RuntimeMobileSessionTabMove,
   RuntimeTerminalDriverState
 } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import type { RuntimeTerminalPresentation } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
+import type {
+  RuntimeTerminalAttachOptions,
+  RuntimeTerminalPresentation
+} from '../../../../shared/terminal/runtime/runtime-terminal-open-options'
 import type {
   AgentListPublication,
   AgentPaneActivityChange
@@ -86,27 +85,9 @@ export type RuntimeNotifier = {
   ): void
   revealTerminalSession?(
     worktreeId: string,
-    opts: {
+    opts: RuntimeTerminalAttachOptions & {
       ptyId: string
       title?: string | null
-      cwd?: string
-      launchConfig?: SleepingAgentLaunchConfig
-      launchToken?: string
-      launchAgent?: TuiAgent
-      viewMode?: 'terminal' | 'chat'
-      targetGroupId?: string
-      afterTabId?: string
-      shellOverride?: string
-      activate?: boolean
-      presentation?: RuntimeTerminalPresentation
-      surfaceOwner?: false
-      agentLaunchViewer?: AgentLaunchTabViewerRule
-      tabId?: string
-      leafId?: string
-      splitFromLeafId?: string
-      splitDirection?: 'horizontal' | 'vertical'
-      splitTelemetrySource?: TerminalPaneSplitSource
-      focus?: boolean
       expectedProcessIdentity?: {
         terminalHandle: string
         incarnationId: string

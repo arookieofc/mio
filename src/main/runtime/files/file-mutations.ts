@@ -5,7 +5,6 @@ import { formatEditorText } from '../../editor/format-editor-text'
 import {
   requireLocalRuntimeFileRoute,
   requireRuntimeFileProvider,
-  resolveFileExplorerPath,
   resolveFileExplorerPaths,
   runtimeFileRouteForTarget
 } from './file-target'
@@ -25,24 +24,54 @@ type RuntimeFileMutationHost = Pick<
   'requireStore' | 'resolveRuntimeFileTarget'
 >
 
+type RuntimeFileMutationExpectationArgs = [
+  expectedSshConnectionGeneration?: number,
+  expectedSshTargetId?: string,
+  expectedExecutionHostId?: string
+]
+
 export class RuntimeFileMutations {
   constructor(private readonly host: RuntimeFileMutationHost) {}
+
+  private async resolveExpectedPaths(
+    worktreeSelector: string,
+    relativePaths: readonly string[],
+    ...[
+      expectedSshConnectionGeneration,
+      expectedSshTargetId,
+      expectedExecutionHostId
+    ]: RuntimeFileMutationExpectationArgs
+  ) {
+    const targets = await resolveFileExplorerPaths(this.host, worktreeSelector, relativePaths)
+    assertRuntimeFileMutationExpectation(
+      targets[0].executionHostId,
+      expectedExecutionHostId,
+      expectedSshTargetId,
+      expectedSshConnectionGeneration
+    )
+    return targets
+  }
+
+  private async resolveExpectedPath(
+    worktreeSelector: string,
+    relativePath: string,
+    ...expectation: RuntimeFileMutationExpectationArgs
+  ) {
+    const [target] = await this.resolveExpectedPaths(
+      worktreeSelector,
+      [relativePath],
+      ...expectation
+    )
+    return target
+  }
 
   async formatFileExplorerText(
     worktreeSelector: string,
     relativePath: string,
     text: string,
-    expectedSshConnectionGeneration?: number,
-    expectedSshTargetId?: string,
-    expectedExecutionHostId?: string
+    ...expectation: RuntimeFileMutationExpectationArgs
   ) {
-    const target = await resolveFileExplorerPath(this.host, worktreeSelector, relativePath)
-    assertRuntimeFileMutationExpectation(
-      target.executionHostId,
-      expectedExecutionHostId,
-      expectedSshTargetId,
-      expectedSshConnectionGeneration
-    )
+    const target = await this.resolveExpectedPath(worktreeSelector, relativePath, ...expectation)
     return formatEditorText(this.host.requireStore(), target, text, () => {
       if (runtimeFileRouteForTarget(target).kind !== 'local') {
         throw new Error('Format on Save does not support SSH-hosted files yet.')
@@ -59,12 +88,12 @@ export class RuntimeFileMutations {
     expectedExecutionHostId?: string,
     diskPrecondition?: FileWriteDiskPrecondition
   ): Promise<FileWriteResult> {
-    const target = await resolveFileExplorerPath(this.host, worktreeSelector, relativePath)
-    assertRuntimeFileMutationExpectation(
-      target.executionHostId,
-      expectedExecutionHostId,
+    const target = await this.resolveExpectedPath(
+      worktreeSelector,
+      relativePath,
+      expectedSshConnectionGeneration,
       expectedSshTargetId,
-      expectedSshConnectionGeneration
+      expectedExecutionHostId
     )
     return requireRuntimeFileProvider(target, this.host).writeFileWithDiskPrecondition(
       target.path,
@@ -77,17 +106,9 @@ export class RuntimeFileMutations {
     worktreeSelector: string,
     relativePath: string,
     contentBase64: string,
-    expectedSshConnectionGeneration?: number,
-    expectedSshTargetId?: string,
-    expectedExecutionHostId?: string
+    ...expectation: RuntimeFileMutationExpectationArgs
   ): Promise<{ ok: true }> {
-    const target = await resolveFileExplorerPath(this.host, worktreeSelector, relativePath)
-    assertRuntimeFileMutationExpectation(
-      target.executionHostId,
-      expectedExecutionHostId,
-      expectedSshTargetId,
-      expectedSshConnectionGeneration
-    )
+    const target = await this.resolveExpectedPath(worktreeSelector, relativePath, ...expectation)
     await requireRuntimeFileProvider(target, this.host).writeFileBase64(target.path, contentBase64)
     return { ok: true }
   }
@@ -97,17 +118,9 @@ export class RuntimeFileMutations {
     relativePath: string,
     contentBase64: string,
     append: boolean,
-    expectedSshConnectionGeneration?: number,
-    expectedSshTargetId?: string,
-    expectedExecutionHostId?: string
+    ...expectation: RuntimeFileMutationExpectationArgs
   ): Promise<{ ok: true }> {
-    const target = await resolveFileExplorerPath(this.host, worktreeSelector, relativePath)
-    assertRuntimeFileMutationExpectation(
-      target.executionHostId,
-      expectedExecutionHostId,
-      expectedSshTargetId,
-      expectedSshConnectionGeneration
-    )
+    const target = await this.resolveExpectedPath(worktreeSelector, relativePath, ...expectation)
     await requireRuntimeFileProvider(target, this.host).writeFileBase64Chunk(
       target.path,
       contentBase64,
@@ -119,17 +132,9 @@ export class RuntimeFileMutations {
   async createFileExplorerFile(
     worktreeSelector: string,
     relativePath: string,
-    expectedSshConnectionGeneration?: number,
-    expectedSshTargetId?: string,
-    expectedExecutionHostId?: string
+    ...expectation: RuntimeFileMutationExpectationArgs
   ): Promise<{ ok: true }> {
-    const target = await resolveFileExplorerPath(this.host, worktreeSelector, relativePath)
-    assertRuntimeFileMutationExpectation(
-      target.executionHostId,
-      expectedExecutionHostId,
-      expectedSshTargetId,
-      expectedSshConnectionGeneration
-    )
+    const target = await this.resolveExpectedPath(worktreeSelector, relativePath, ...expectation)
     await requireRuntimeFileProvider(target, this.host).createFile(target.path)
     return { ok: true }
   }
@@ -137,17 +142,9 @@ export class RuntimeFileMutations {
   async createFileExplorerDir(
     worktreeSelector: string,
     relativePath: string,
-    expectedSshConnectionGeneration?: number,
-    expectedSshTargetId?: string,
-    expectedExecutionHostId?: string
+    ...expectation: RuntimeFileMutationExpectationArgs
   ): Promise<{ ok: true }> {
-    const target = await resolveFileExplorerPath(this.host, worktreeSelector, relativePath)
-    assertRuntimeFileMutationExpectation(
-      target.executionHostId,
-      expectedExecutionHostId,
-      expectedSshTargetId,
-      expectedSshConnectionGeneration
-    )
+    const target = await this.resolveExpectedPath(worktreeSelector, relativePath, ...expectation)
     await requireRuntimeFileProvider(target, this.host).createDir(target.path)
     return { ok: true }
   }
@@ -155,17 +152,9 @@ export class RuntimeFileMutations {
   async createFileExplorerDirNoClobber(
     worktreeSelector: string,
     relativePath: string,
-    expectedSshConnectionGeneration?: number,
-    expectedSshTargetId?: string,
-    expectedExecutionHostId?: string
+    ...expectation: RuntimeFileMutationExpectationArgs
   ): Promise<{ ok: true }> {
-    const target = await resolveFileExplorerPath(this.host, worktreeSelector, relativePath)
-    assertRuntimeFileMutationExpectation(
-      target.executionHostId,
-      expectedExecutionHostId,
-      expectedSshTargetId,
-      expectedSshConnectionGeneration
-    )
+    const target = await this.resolveExpectedPath(worktreeSelector, relativePath, ...expectation)
     await requireRuntimeFileProvider(target, this.host).createDirNoClobber(target.path)
     return { ok: true }
   }
@@ -174,19 +163,12 @@ export class RuntimeFileMutations {
     worktreeSelector: string,
     tempRelativePath: string,
     finalRelativePath: string,
-    expectedSshConnectionGeneration?: number,
-    expectedSshTargetId?: string,
-    expectedExecutionHostId?: string
+    ...expectation: RuntimeFileMutationExpectationArgs
   ): Promise<{ ok: true }> {
-    const [tempTarget, finalTarget] = await resolveFileExplorerPaths(this.host, worktreeSelector, [
-      tempRelativePath,
-      finalRelativePath
-    ])
-    assertRuntimeFileMutationExpectation(
-      tempTarget.executionHostId,
-      expectedExecutionHostId,
-      expectedSshTargetId,
-      expectedSshConnectionGeneration
+    const [tempTarget, finalTarget] = await this.resolveExpectedPaths(
+      worktreeSelector,
+      [tempRelativePath, finalRelativePath],
+      ...expectation
     )
     requireLocalRuntimeFileRoute(tempTarget)
     // Commit resolved temp/final paths, not symlink-preserving spellings.
@@ -205,19 +187,12 @@ export class RuntimeFileMutations {
     tempRelativePath: string,
     finalRelativePath: string,
     precondition: FileBytesWritePrecondition,
-    expectedSshConnectionGeneration?: number,
-    expectedSshTargetId?: string,
-    expectedExecutionHostId?: string
+    ...expectation: RuntimeFileMutationExpectationArgs
   ): Promise<FileWriteResult> {
-    const [tempTarget, finalTarget] = await resolveFileExplorerPaths(this.host, worktreeSelector, [
-      tempRelativePath,
-      finalRelativePath
-    ])
-    assertRuntimeFileMutationExpectation(
-      tempTarget.executionHostId,
-      expectedExecutionHostId,
-      expectedSshTargetId,
-      expectedSshConnectionGeneration
+    const [tempTarget, finalTarget] = await this.resolveExpectedPaths(
+      worktreeSelector,
+      [tempRelativePath, finalRelativePath],
+      ...expectation
     )
     requireLocalRuntimeFileRoute(tempTarget)
     const store = this.host.requireStore()
@@ -238,19 +213,12 @@ export class RuntimeFileMutations {
     worktreeSelector: string,
     oldRelativePath: string,
     newRelativePath: string,
-    expectedSshConnectionGeneration?: number,
-    expectedSshTargetId?: string,
-    expectedExecutionHostId?: string
+    ...expectation: RuntimeFileMutationExpectationArgs
   ): Promise<{ ok: true }> {
-    const [oldTarget, newTarget] = await resolveFileExplorerPaths(this.host, worktreeSelector, [
-      oldRelativePath,
-      newRelativePath
-    ])
-    assertRuntimeFileMutationExpectation(
-      oldTarget.executionHostId,
-      expectedExecutionHostId,
-      expectedSshTargetId,
-      expectedSshConnectionGeneration
+    const [oldTarget, newTarget] = await this.resolveExpectedPaths(
+      worktreeSelector,
+      [oldRelativePath, newRelativePath],
+      ...expectation
     )
     await requireRuntimeFileProvider(oldTarget, this.host).renameNoClobber(
       oldTarget.path,
@@ -268,16 +236,12 @@ export class RuntimeFileMutations {
     expectedExecutionHostId?: string,
     entry?: { expectedRoot: string; kind: WorkspaceCopyKind }
   ): Promise<{ ok: true }> {
-    const [sourceTarget, destinationTarget] = await resolveFileExplorerPaths(
-      this.host,
+    const [sourceTarget, destinationTarget] = await this.resolveExpectedPaths(
       worktreeSelector,
-      [sourceRelativePath, destinationRelativePath]
-    )
-    assertRuntimeFileMutationExpectation(
-      sourceTarget.executionHostId,
-      expectedExecutionHostId,
+      [sourceRelativePath, destinationRelativePath],
+      expectedSshConnectionGeneration,
       expectedSshTargetId,
-      expectedSshConnectionGeneration
+      expectedExecutionHostId
     )
     if (
       entry &&
@@ -298,17 +262,9 @@ export class RuntimeFileMutations {
     worktreeSelector: string,
     relativePath: string,
     recursive?: boolean,
-    expectedSshConnectionGeneration?: number,
-    expectedSshTargetId?: string,
-    expectedExecutionHostId?: string
+    ...expectation: RuntimeFileMutationExpectationArgs
   ): Promise<{ ok: true }> {
-    const target = await resolveFileExplorerPath(this.host, worktreeSelector, relativePath)
-    assertRuntimeFileMutationExpectation(
-      target.executionHostId,
-      expectedExecutionHostId,
-      expectedSshTargetId,
-      expectedSshConnectionGeneration
-    )
+    const target = await this.resolveExpectedPath(worktreeSelector, relativePath, ...expectation)
     // Remote runtimes have no client Trash; callers confirm this permanent delete.
     await requireRuntimeFileProvider(target, this.host).deletePath(target.path, recursive)
     return { ok: true }

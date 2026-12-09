@@ -8,7 +8,6 @@ import {
 } from '../../../linear/issues/linear-issue-comments'
 import { getCommentByUuidForAgent as getLinearCommentByUuidForAgent } from '../../../linear/issues/linear-issue-lookups'
 import { isLinearUuid } from '../../../../shared/linear/uuid'
-import { LinearWriteFailure } from '../../../linear/issues/linear-issue-write-support'
 import { linearError } from '../../../linear/issues/context/linear-access-errors'
 import type { LinearAgentAccessError } from '../../../linear/issues/context/linear-access-errors'
 import type {
@@ -21,6 +20,7 @@ import type {
 } from '../../../../shared/linear/agent-access'
 import type * as LinearAgentResults from '../../../../shared/linear/agent-result-types'
 import { RuntimeLinearCreateCommands } from './runtime-linear-create-commands'
+import { createOrRecoverLinearWrite } from './runtime-linear-write-action'
 import { requireConnectedWorkspaces } from '../../../linear/issues/context/linear-connected-workspaces'
 import { resolveWorkspaceSelector } from '../../../linear/issues/context/workspace-selector-resolution'
 
@@ -60,27 +60,17 @@ export class RuntimeLinearCommentCommands extends RuntimeLinearCreateCommands {
             : null
         return { target, parentId, existing }
       },
-      async ({ target, parentId, existing }, options) => {
-        if (existing) {
-          return { record: existing, deduplicated: true }
-        }
-
-        try {
-          const comment = await addLinearIssueCommentForAgent(
-            target.issue.id,
-            params.body,
-            target.workspaceId,
-            {
+      ({ target, parentId, existing }, options) =>
+        createOrRecoverLinearWrite(
+          existing,
+          () =>
+            addLinearIssueCommentForAgent(target.issue.id, params.body, target.workspaceId, {
               id: writeId,
               parentId,
               ...options
-            }
-          )
-
-          return { record: comment, deduplicated: false }
-        } catch (error) {
-          if (error instanceof LinearWriteFailure && error.kind === 'duplicate_id') {
-            const comment = await this.refetchLinearCommentAfterDuplicate(
+            }),
+          () =>
+            this.refetchLinearCommentAfterDuplicate(
               writeId,
               target.issue.id,
               parentId,
@@ -92,12 +82,7 @@ export class RuntimeLinearCommentCommands extends RuntimeLinearCreateCommands {
                 }),
               options.signal
             )
-
-            return { record: comment, deduplicated: true }
-          }
-          throw error
-        }
-      },
+        ),
       ({ target, parentId }, cause) =>
         this.linearCreateStyleUnconfirmed('comment', writeId, target, {
           parentId,
@@ -141,22 +126,18 @@ export class RuntimeLinearCommentCommands extends RuntimeLinearCreateCommands {
             : null
         return { target, existing }
       },
-      async ({ target, existing }, options) => {
-        if (existing) {
-          return { record: existing, deduplicated: true }
-        }
-        try {
-          const attachment = await createLinearIssueAttachment(
-            target.issue.id,
-            { id: writeId, title, url: url.toString() },
-            target.workspaceId,
-            options
-          )
-
-          return { record: attachment, deduplicated: false }
-        } catch (error) {
-          if (error instanceof LinearWriteFailure && error.kind === 'duplicate_id') {
-            const attachment = await this.refetchLinearAttachmentAfterDuplicate(
+      ({ target, existing }, options) =>
+        createOrRecoverLinearWrite(
+          existing,
+          () =>
+            createLinearIssueAttachment(
+              target.issue.id,
+              { id: writeId, title, url: url.toString() },
+              target.workspaceId,
+              options
+            ),
+          () =>
+            this.refetchLinearAttachmentAfterDuplicate(
               writeId,
               target.issue.id,
               target.workspaceId,
@@ -167,12 +148,7 @@ export class RuntimeLinearCommentCommands extends RuntimeLinearCreateCommands {
                 }),
               options.signal
             )
-
-            return { record: attachment, deduplicated: true }
-          }
-          throw error
-        }
-      },
+        ),
       ({ target }, cause) =>
         this.linearCreateStyleUnconfirmed('attach', writeId, target, {
           title,

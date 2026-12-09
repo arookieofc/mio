@@ -191,20 +191,16 @@ export function updateRemoteAttachmentSetupEvidence(
   }
 }
 
-export type RemoteDispatchAttachmentCreateMethods = {
-  createRemoteDispatchAttachment: typeof createRemoteDispatchAttachment
-  getRemoteDispatchAttachment: typeof getRemoteDispatchAttachment
-  findRemoteAttachmentForHomeRun: typeof findRemoteAttachmentForHomeRun
-  recordRemoteAttachmentStage: typeof recordRemoteAttachmentStage
-  updateRemoteAttachmentSetupEvidence: typeof updateRemoteAttachmentSetupEvidence
+const remoteDispatchAttachmentCreateMethods = {
+  createRemoteDispatchAttachment,
+  getRemoteDispatchAttachment,
+  findRemoteAttachmentForHomeRun,
+  recordRemoteAttachmentStage,
+  updateRemoteAttachmentSetupEvidence
 }
 
+export type RemoteDispatchAttachmentCreateMethods = typeof remoteDispatchAttachmentCreateMethods
+
 export function attachRemoteDispatchAttachmentCreate(ctor: { prototype: object }): void {
-  Object.assign(ctor.prototype, {
-    createRemoteDispatchAttachment,
-    getRemoteDispatchAttachment,
-    findRemoteAttachmentForHomeRun,
-    recordRemoteAttachmentStage,
-    updateRemoteAttachmentSetupEvidence
-  })
+  Object.assign(ctor.prototype, remoteDispatchAttachmentCreateMethods)
 }

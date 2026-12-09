@@ -2,6 +2,13 @@ import path from 'node:path'
 
 // Copy both surfaces render; each resolves it in its own catalog through an injected translator.
 const USAGE_STATUS_COPY_ROOT = path.join('src', 'shared', 'agent-usage', 'status-copy')
+const AUTOMATION_SCHEDULE_COPY_PATH = path.join(
+  'src',
+  'shared',
+  'automations',
+  'scheduling',
+  'automation-schedule-copy.ts'
+)
 const BROWSER_CERTIFICATE_COPY_PATH = path.join(
   'src',
   'shared',
@@ -33,8 +40,10 @@ export const LOCALIZATION_SURFACES = {
       path.join('src', 'shared', 'bots', 'bot-item-status-name.ts'),
       path.join('src', 'shared', 'bots', 'bot-look-around-every-label.ts'),
       path.join('src', 'shared', 'bots', 'bot-settings-row-lines.ts'),
+      path.join('src', 'shared', 'bots', 'bot-share-flag-copy.ts'),
       path.join('src', 'shared', 'bots', 'bot-share-errors.ts'),
       path.join('src', 'shared', 'bots', 'bot-template-text.ts'),
+      path.join('src', 'shared', 'bots', 'webhook-copy.ts'),
       path.join('src', 'shared', 'bots', 'bot-app-lines.ts'),
       path.join('src', 'shared', 'bots', 'bot-tool-draft.ts'),
       path.join('src', 'shared', 'bot-tools.ts'),
@@ -53,8 +62,10 @@ export const LOCALIZATION_SURFACES = {
         'accounts',
         'agent-session-usage-account-label.ts'
       ),
+      path.join('src', 'shared', 'text', 'prompt-hidden-characters.ts'),
       USAGE_STATUS_COPY_ROOT,
-      BROWSER_CERTIFICATE_COPY_PATH
+      BROWSER_CERTIFICATE_COPY_PATH,
+      AUTOMATION_SCHEDULE_COPY_PATH
     ],
     runtimeRequiredPath: path.join('src', 'renderer', 'src', 'i18n', 'en-runtime-required.json'),
     // Desktop runtimes load built-in catalogs as-is; plural forms CLDR adds beyond `_other` are committed.
@@ -80,8 +91,10 @@ export const LOCALIZATION_SURFACES = {
       path.join('src', 'shared', 'bots', 'bot-item-status-name.ts'),
       path.join('src', 'shared', 'bots', 'bot-look-around-every-label.ts'),
       path.join('src', 'shared', 'bots', 'bot-settings-row-lines.ts'),
+      path.join('src', 'shared', 'bots', 'bot-share-flag-copy.ts'),
       path.join('src', 'shared', 'bots', 'bot-share-errors.ts'),
       path.join('src', 'shared', 'bots', 'bot-template-text.ts'),
+      path.join('src', 'shared', 'bots', 'webhook-copy.ts'),
       path.join('src', 'shared', 'bots', 'bot-group-remote-ask-lines.ts'),
       path.join('src', 'shared', 'bots', 'bot-app-lines.ts'),
       path.join('src', 'shared', 'bots', 'bot-tool-draft.ts'),
@@ -99,8 +112,10 @@ export const LOCALIZATION_SURFACES = {
         'accounts',
         'agent-session-usage-account-label.ts'
       ),
+      path.join('src', 'shared', 'text', 'prompt-hidden-characters.ts'),
       USAGE_STATUS_COPY_ROOT,
-      BROWSER_CERTIFICATE_COPY_PATH
+      BROWSER_CERTIFICATE_COPY_PATH,
+      AUTOMATION_SCHEDULE_COPY_PATH
     ],
     runtimeRequiredPath: path.join('mobile', 'src', 'i18n', 'en-runtime-required.json'),
     syncCatalogCommand: 'pnpm run sync:mobile-localization',

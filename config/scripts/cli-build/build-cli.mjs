@@ -1,8 +1,10 @@
+import { writeFile } from 'node:fs/promises'
 import { availableParallelism } from 'node:os'
 import { createRequire } from 'node:module'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { runProcess } from '@mio/process-host'
+import { renderBundledGuideModule } from '../skills/bundle-generation/generate-bundled-skill-guides.mjs'
 import { describeProcessFailure } from '../tool-invocation/process-failure-message.mjs'
 import { isDirectInvocation } from '../tool-invocation/script-entry-detection.mjs'
 import { supportsTsrs } from '../typecheck/project-execution/tsrs-typecheck-compiler.mjs'
@@ -37,46 +39,44 @@ export async function buildCli({
     '--incremental',
     'false'
   ]
+  let args
   if (compiler === 'tsrs') {
     const manifest = createRequire(join(root, 'package.json')).resolve('tsrs/package.json')
-    const result = await execute({
-      program: process.execPath,
-      args: [join(dirname(manifest), 'bin', 'tsrs'), ...emitArguments, '--noEmitOnError'],
-      cwd: root,
-      stdio: 'inherit',
-      timeoutMs: null
+    args = [join(dirname(manifest), 'bin', 'tsrs'), ...emitArguments, '--noEmitOnError']
+  } else {
+    const selection = selectTypecheckCompiler('bun', {
+      root,
+      resolveBunExecutable,
+      fallbackHint: supportsTsrs() ? 'set MIO_CLI_BUILD_COMPILER=tsrs' : null
     })
-    if (result.code !== 0) {
-      throw new Error(`CLI compilation failed: ${describeProcessFailure(result)}`)
+    const failures = await check({
+      ...selection,
+      root,
+      projects: [{ config: CONFIG, heapGib: 2 }],
+      bunThreads: availableParallelism()
+    })
+    if (failures.length > 0) {
+      throw failures[0]
     }
-    return
-  }
-  const selection = selectTypecheckCompiler('bun', {
-    root,
-    resolveBunExecutable,
-    fallbackHint: supportsTsrs() ? 'set MIO_CLI_BUILD_COMPILER=tsrs' : null
-  })
-  const failures = await check({
-    ...selection,
-    root,
-    projects: [{ config: CONFIG, heapGib: 2 }],
-    bunThreads: availableParallelism()
-  })
-  if (failures.length > 0) {
-    throw failures[0]
+    // Bun checked this project. Use TypeScript's emitter without checking it twice.
+    args = [resolveProjectCompiler(CONFIG, root), ...emitArguments, '--noCheck']
   }
 
-  // Bun has checked this exact project; retain TypeScript's emitter without checking it twice.
   const result = await execute({
     program: process.execPath,
-    args: [resolveProjectCompiler(CONFIG, root), ...emitArguments, '--noCheck'],
+    args,
     cwd: root,
     stdio: 'inherit',
     timeoutMs: null
   })
   if (result.code !== 0) {
-    throw new Error(`CLI emission failed: ${describeProcessFailure(result)}`)
+    const stage = compiler === 'tsrs' ? 'compilation' : 'emission'
+    throw new Error(`CLI ${stage} failed: ${describeProcessFailure(result)}`)
   }
+  await writeFile(
+    resolve(root, outDir, 'cli/skills/bundled-skill-guides.js'),
+    await renderBundledGuideModule(root)
+  )
 }
 
 if (isDirectInvocation(import.meta.url, process.argv[1])) {

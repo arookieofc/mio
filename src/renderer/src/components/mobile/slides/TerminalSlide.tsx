@@ -1,4 +1,5 @@
 import { useTranslate } from '@/i18n/use-translate'
+import { ChevronLeftIcon, PlusIcon } from './mobile-slide-icons'
 
 // Mock terminal session: the phone shows what the desktop sends as-is, so names, terminal output
 // and key caps stay in English on purpose. Do not translate them or route them through t().
@@ -189,14 +190,6 @@ export function TerminalSlide(): React.JSX.Element {
   )
 }
 
-function ChevronLeftIcon(): React.JSX.Element {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-      <path d="m15 18-6-6 6-6" />
-    </svg>
-  )
-}
-
 function BranchIcon(): React.JSX.Element {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
@@ -222,15 +215,6 @@ function FileIcon(): React.JSX.Element {
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
       <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
       <path d="M14 2v6h6" />
-    </svg>
-  )
-}
-
-function PlusIcon(): React.JSX.Element {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-      <path d="M5 12h14" />
-      <path d="M12 5v14" />
     </svg>
   )
 }

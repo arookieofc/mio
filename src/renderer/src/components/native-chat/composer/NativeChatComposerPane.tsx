@@ -84,11 +84,14 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       setCaret
     })
     const [activeSuggestion, setActiveSuggestion] = useState(0)
-    const holdNotice = useNativeChatMobileHoldNotice(
-      structuredTransport ? null : targetPtyId,
-      canSend
+    const holdPtyId = structuredTransport ? null : targetPtyId
+    const holdNotice = useNativeChatMobileHoldNotice(holdPtyId, canSend)
+    const { notices, setNotice } = useNativeChatComposerNotice(
+      chatNotices,
+      holdNotice,
+      draftScopeKey,
+      draft
     )
-    const { notices, setNotice } = useNativeChatComposerNotice(chatNotices, holdNotice)
     const { textareaRef } = useNativeChatComposerAppMenuSelection(imeEnterGesture.isComposing)
     const recall = useNativeChatComposerRecall({
       draft,
@@ -322,6 +325,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
     })
 
     const handleKeyDown = useNativeChatComposerKeyDown({
+      inputRef: textareaRef,
       autocomplete: autocomplete,
       mentionFiles: mentions.mentionFiles,
       completeMention: mentions.chooseMention,

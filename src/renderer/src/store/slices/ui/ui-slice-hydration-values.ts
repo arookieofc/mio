@@ -4,11 +4,10 @@ import type {
   TaskResumeState,
   TaskViewPresetId
 } from '../../../../../shared/ui-chrome/ui-chrome-types'
-import type { FeatureInteractionState } from '../../../../../shared/feature-education/interactions/feature-interactions'
-import type { ContextualTourId } from '../../../../../shared/feature-education/contextual-tours/contextual-tours'
-import { normalizeFeatureInteractions } from '../../../../../shared/feature-education/interactions/feature-interactions'
-import { normalizeContextualTourIds } from '../../../../../shared/feature-education/contextual-tours/contextual-tours'
 import type { UISlice } from './ui-slice-contract'
+
+export { mergeFeatureInteractionState } from '../../../../../shared/feature-education/interactions/feature-interactions'
+export { mergeContextualTourSeenIds } from '../../../../../shared/feature-education/contextual-tours/contextual-tours'
 
 const VALID_TASK_PRESETS = new Set<TaskViewPresetId>([
   'all',
@@ -102,49 +101,12 @@ export function sanitizeTaskResumeState(value: unknown): TaskResumeState | undef
   return Object.keys(next).length > 0 ? next : undefined
 }
 
-export function mergeFeatureInteractionState(
-  current: FeatureInteractionState,
-  incoming: PersistedUIState['featureInteractions']
-): FeatureInteractionState {
-  const currentNormalized = normalizeFeatureInteractions(current)
-  const incomingNormalized = normalizeFeatureInteractions(incoming)
-  const merged: FeatureInteractionState = { ...currentNormalized }
-  for (const [id, incomingRecord] of Object.entries(incomingNormalized)) {
-    const currentRecord = currentNormalized[id as keyof FeatureInteractionState]
-    merged[id as keyof FeatureInteractionState] = currentRecord
-      ? {
-          firstInteractedAt: Math.min(
-            currentRecord.firstInteractedAt,
-            incomingRecord.firstInteractedAt
-          ),
-          interactionCount: Math.max(
-            currentRecord.interactionCount,
-            incomingRecord.interactionCount
-          )
-        }
-      : incomingRecord
-  }
-  return merged
-}
-
-export function mergeContextualTourSeenIds(
-  current: readonly ContextualTourId[],
-  incoming: PersistedUIState['contextualToursSeenIds']
-): ContextualTourId[] {
-  const merged = new Set<ContextualTourId>(normalizeContextualTourIds(current))
-  for (const id of normalizeContextualTourIds(incoming)) {
-    merged.add(id)
-  }
-  return [...merged]
-}
-
 /** One-shot notices: only an explicit true counts as seen or dismissed. */
 export function hydrateOneShotNoticesSeen(
   ui: PersistedUIState
 ): Pick<
   UISlice,
   | 'usageEmptyStateDismissed'
-  | 'pluginsAlphaNoticeDismissed'
   | 'codexTerminalServerIsolationNoticeSeen'
   | 'codexSharedSettingsNoticeSeen'
   | 'worktreeCardsUpdateNoticeSeen'
@@ -154,7 +116,6 @@ export function hydrateOneShotNoticesSeen(
   return {
     // Default false so existing users still see the usage CTA.
     usageEmptyStateDismissed: ui.usageEmptyStateDismissed === true,
-    pluginsAlphaNoticeDismissed: ui.pluginsAlphaNoticeDismissed === true,
     codexTerminalServerIsolationNoticeSeen: ui.codexTerminalServerIsolationNoticeSeen === true,
     codexSharedSettingsNoticeSeen: ui.codexSharedSettingsNoticeSeen === true,
     worktreeCardsUpdateNoticeSeen: ui.worktreeCardsUpdateNoticeSeen === true,

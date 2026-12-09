@@ -1,10 +1,7 @@
 import { mkdir, mkdtemp } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
-const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
-const connections = new Set()
+import { join } from 'node:path'
+import { assertReadyHidden, createDevelopmentRendererProbe } from './hidden-renderer-connection.mjs'
+const { root, connections, connectRenderer } = createDevelopmentRendererProbe()
 let page
 async function spawn(directory) {
   const terminal = await page.evaluate(
@@ -38,7 +35,7 @@ async function waitExit(id) {
   )
 }
 try {
-  page = await connectDevelopmentRenderer(endpoint, connections)
+  page = await connectRenderer()
   await assertReadyHidden(page, root)
   const directory = await mkdtemp(join(root, '.cache', 'tauri-exit-debug-'))
   await mkdir(directory, { recursive: true })

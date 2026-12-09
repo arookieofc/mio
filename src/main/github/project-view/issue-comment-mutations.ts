@@ -1,5 +1,5 @@
 import { githubBodyImageUrls, githubBodyMediaHeaders } from '../attachments/body-image-urls'
-import { assertPositiveInt, validateSlugArgs } from './project-argument-validation'
+import { validateRepoNumberArgs } from './project-argument-validation'
 import { projectGhExecOptions } from './project-host-execution'
 import { runRest } from './project-rest'
 import type { PRComment } from '../../../shared/github/comments/comment-types'
@@ -41,13 +41,9 @@ async function mapIssueComment(
 export async function addIssueCommentBySlug(
   args: AddIssueCommentBySlugArgs
 ): Promise<GitHubProjectCommentMutationResult> {
-  const slug = validateSlugArgs(args.owner, args.repo)
-  if (!slug.ok) {
-    return slug
-  }
-  const number = assertPositiveInt(args.number, 'number')
-  if (!number.ok) {
-    return { ok: false, error: number.error }
+  const validation = validateRepoNumberArgs(args, 'number')
+  if (!validation.ok) {
+    return validation
   }
   if (typeof args.body !== 'string' || !args.body.trim()) {
     return {
@@ -80,13 +76,9 @@ export async function addIssueCommentBySlug(
 export async function updateIssueCommentBySlug(
   args: UpdateIssueCommentBySlugArgs
 ): Promise<GitHubProjectMutationResult> {
-  const slug = validateSlugArgs(args.owner, args.repo)
-  if (!slug.ok) {
-    return slug
-  }
-  const number = assertPositiveInt(args.commentId, 'commentId')
-  if (!number.ok) {
-    return { ok: false, error: number.error }
+  const validation = validateRepoNumberArgs(args, 'commentId')
+  if (!validation.ok) {
+    return validation
   }
   if (typeof args.body !== 'string' || !args.body.trim()) {
     return {
@@ -116,13 +108,9 @@ export async function updateIssueCommentBySlug(
 export async function deleteIssueCommentBySlug(
   args: DeleteIssueCommentBySlugArgs
 ): Promise<GitHubProjectMutationResult> {
-  const slug = validateSlugArgs(args.owner, args.repo)
-  if (!slug.ok) {
-    return slug
-  }
-  const number = assertPositiveInt(args.commentId, 'commentId')
-  if (!number.ok) {
-    return { ok: false, error: number.error }
+  const validation = validateRepoNumberArgs(args, 'commentId')
+  if (!validation.ok) {
+    return validation
   }
   const result = await runRest<unknown>(
     ['-X', 'DELETE', `repos/${args.owner}/${args.repo}/issues/comments/${args.commentId}`],

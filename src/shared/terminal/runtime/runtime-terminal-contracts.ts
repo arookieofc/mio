@@ -1,6 +1,4 @@
 import type { TerminalLaunchResult } from '../../agent-session/lifecycle/agent-session-resume'
-import type * as AgentSessionResume from '../../agent-session/lifecycle/agent-session-resume'
-import type { StartupCommandDelivery } from '../../agent-launch/startup/codex-startup-delivery'
 import type { ExecutionHostId } from '../../execution-host/execution-host'
 import type { PtyIncarnationId } from '../pty/lifecycle/pty-incarnation'
 import type { PtyLivenessVerdict } from '../pty/lifecycle/pty-liveness-verdict'
@@ -10,7 +8,10 @@ import type { TabGroupLayoutNode } from '../../workspace-layout/tab-groups/tab-t
 import type { TerminalExitCause } from '../pty/lifecycle/terminal-exit-cause'
 import type { TerminalPaneLayoutNode } from '../../workspace-layout/terminal-tab-types'
 import type { TerminalAgent } from '../../agent-status/identity/terminal-agent'
-import type { TuiAgent } from '../../agent-launch/catalog/tui-agent'
+export type {
+  RuntimeTerminalCreateRequestPayload,
+  RuntimeTerminalPresentation
+} from './runtime-terminal-open-options'
 
 export type RuntimeTerminalSummary = {
   handle: string
@@ -259,39 +260,6 @@ export type RuntimeTerminalAgentStatus = {
   isRunningAgent: boolean
   status: RuntimeTerminalAgentStatusState
 }
-
-export type RuntimeTerminalPresentation = 'background' | 'focused'
-
-type RuntimeTerminalCreateBaseRequestPayload = {
-  requestId: string
-  worktreeId?: string
-  afterTabId?: string
-  targetGroupId?: string
-  command?: string
-  cwd?: string
-  env?: Record<string, string>
-  envToDelete?: string[]
-  launchConfig?: AgentSessionResume.SleepingAgentLaunchConfig
-  resumeProviderSession?: AgentSessionResume.AgentProviderSessionMetadata
-  launchToken?: string
-  launchAgent?: TuiAgent
-  trustWorktreeId?: string
-  viewMode?: 'terminal' | 'chat'
-  startupCommandDelivery?: StartupCommandDelivery
-  title?: string
-  activate?: boolean
-  presentation?: RuntimeTerminalPresentation
-  surfaceOwner?: false
-  /** Windows shell the created tab spawns AS, instead of the host default. */
-  shellOverride?: string
-}
-
-export type RuntimeTerminalCreateRequestPayload =
-  | (RuntimeTerminalCreateBaseRequestPayload & { source?: undefined })
-  | (RuntimeTerminalCreateBaseRequestPayload & {
-      worktreeId: string
-      source: 'runtime-session'
-    })
 
 export type RuntimeTerminalSplit = {
   handle: string

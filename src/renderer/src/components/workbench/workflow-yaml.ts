@@ -26,6 +26,7 @@ type RawYamlStep = {
 
 type RawYamlWorkflow = {
   regression?: unknown
+  verify?: unknown
   name?: unknown
   description?: unknown
   steps?: unknown
@@ -33,17 +34,26 @@ type RawYamlWorkflow = {
 
 export function projectBugfixPreset(workflows: readonly WorkflowPreset[], rootPath: string | null) {
   const root = rootPath?.replace(/[\\/]+$/, '').replaceAll('\\', '/')
-  return (
+  const project =
     (root &&
       workflows.find(
         (workflow) =>
-          (workflow.regression || workflow.configurationError) &&
+          (workflow.regression || workflow.projectVerify || workflow.configurationError) &&
           ['bugfix.yml', 'bugfix.yaml'].some(
             (name) => workflow.filePath?.replaceAll('\\', '/') === `${root}/.mio/workflows/${name}`
           )
       )) ||
     undefined
-  )
+  if (!project) {
+    return undefined
+  }
+  const builtin = WORKFLOW_PRESETS.find((preset) => preset.id === 'bugfix')!
+  return {
+    ...builtin,
+    filePath: project.filePath,
+    projectVerify: project.projectVerify ?? project.regression?.verify,
+    configurationError: project.configurationError
+  }
 }
 
 function normalizeShell(raw: unknown): WorkflowCliShell | undefined {
@@ -92,7 +102,11 @@ export function parseWorkflowYaml(
     if (!doc || typeof doc !== 'object') {
       return null
     }
-    if (doc.regression !== undefined) {
+    const projectVerify =
+      /^bugfix\.ya?ml$/i.test(fileName) && !doc.steps && typeof doc.verify === 'string'
+        ? doc.verify.trim()
+        : undefined
+    if (doc.regression !== undefined || (projectVerify && projectVerify.length <= 4000)) {
       const preset = WORKFLOW_PRESETS.find((item) => item.id === 'bugfix')!
       return {
         ...preset,
@@ -101,7 +115,9 @@ export function parseWorkflowYaml(
         custom: true,
         nameKey: undefined,
         defaultName: typeof doc.name === 'string' ? doc.name : preset.defaultName,
-        regression: bugfixRegressionSchema.parse(doc.regression)
+        ...(doc.regression !== undefined
+          ? { regression: bugfixRegressionSchema.parse(doc.regression) }
+          : { projectVerify })
       }
     }
     if (!Array.isArray(doc.steps)) {

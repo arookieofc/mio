@@ -2,8 +2,22 @@ import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { setTimeout as delay } from 'node:timers/promises'
 import { realpathSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 const { chromium } = createRequire(import.meta.url)('playwright')
+
+export function createDevelopmentRendererProbe() {
+  const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
+  const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+  const connections = new Set()
+  return {
+    root,
+    endpoint,
+    connections,
+    connectRenderer: () => connectDevelopmentRenderer(endpoint, connections)
+  }
+}
 
 export async function connectDevelopmentRenderer(endpoint, connections) {
   assert.equal(new URL(endpoint).hostname, '127.0.0.1', 'Only a local CDP endpoint is allowed.')

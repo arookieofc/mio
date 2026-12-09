@@ -1,8 +1,8 @@
-import { ArrowRight, Files } from 'lucide-react'
+import { Files } from 'lucide-react'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
-import { Button } from '@/components/ui/button'
 import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
+import { SettingsUsageGuide, type SettingsUsageStep } from '../section-layout/SettingsUsageGuide'
 import { useMioProfileAuthStatusRefresh } from '@/components/mio-profiles/use-mio-profile-auth-status-refresh'
 import { useAppStore } from '@/store/index'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
@@ -10,8 +10,6 @@ import { useTranslate } from '@/i18n/use-translate'
 import { MioSignInButton, MioSignInWaitNotice } from '../../mio-profiles/MioSignInProgress'
 import { useMioTeamFeatureBlocked } from '@/lib/mio-team-policy'
 import { MIO_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../shared/mio-profiles/mio-cloud-team-policy'
-
-type HowToStep = { key: string; title: string; description: string }
 
 export function ArtifactsSettingsPane({
   settings,
@@ -31,7 +29,7 @@ export function ArtifactsSettingsPane({
 
   useMioProfileAuthStatusRefresh()
 
-  const howToSteps: HowToStep[] = [
+  const howToSteps: SettingsUsageStep[] = [
     ...(sharingEnabled
       ? []
       : [
@@ -136,7 +134,7 @@ export function ArtifactsSettingsPane({
           </section>
         ) : null}
       </SettingsGroup>
-      <SettingsGroup
+      <SettingsUsageGuide
         title={t('auto.components.settings.artifacts.howToTitle', 'How to use Artifacts')}
         description={
           teamBlocked
@@ -151,51 +149,17 @@ export function ArtifactsSettingsPane({
                   'Enable artifact sharing above to publish HTML or Markdown files as public links.'
                 )
         }
-        bodyClassName="py-4"
-      >
-        <div className="space-y-4">
-          {!teamBlocked && (
-            <ol className="space-y-3">
-              {howToSteps.map((step, index) => (
-                <li key={step.key} className="flex items-start gap-3">
-                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-border/60 bg-muted/30 text-[11px] font-semibold text-muted-foreground">
-                    {index + 1}
-                  </span>
-                  <div className="min-w-0 flex-1 space-y-0.5">
-                    <p className="text-sm font-medium">{step.title}</p>
-                    <p className="text-xs leading-relaxed text-muted-foreground">
-                      {step.description}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          )}
-
-          <Button
-            type="button"
-            variant="ghost"
-            className="h-auto w-full justify-start whitespace-normal rounded-md border border-border/60 bg-muted/20 px-4 py-3 text-left hover:bg-muted/35 hover:text-foreground"
-            onClick={openArtifactsPage}
-          >
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-background text-muted-foreground">
-              <Files className="size-4" />
-            </span>
-            <span className="min-w-0 flex-1 space-y-0.5">
-              <span className="block text-sm font-medium text-foreground">
-                {t('auto.components.settings.artifacts.7b2b114099', 'Open artifacts')}
-              </span>
-              <span className="block text-xs font-normal text-muted-foreground">
-                {t(
-                  'auto.components.settings.artifacts.openArtifactsDescriptionV2',
-                  'Preview, copy, and manage links shared through your account.'
-                )}
-              </span>
-            </span>
-            <ArrowRight className="ml-auto size-4 shrink-0 text-muted-foreground" />
-          </Button>
-        </div>
-      </SettingsGroup>
+        steps={teamBlocked ? undefined : howToSteps}
+        action={{
+          title: t('auto.components.settings.artifacts.7b2b114099', 'Open artifacts'),
+          description: t(
+            'auto.components.settings.artifacts.openArtifactsDescriptionV2',
+            'Preview, copy, and manage links shared through your account.'
+          ),
+          icon: Files,
+          onClick: openArtifactsPage
+        }}
+      />
     </div>
   )
 }

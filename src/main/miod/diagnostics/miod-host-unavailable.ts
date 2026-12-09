@@ -25,18 +25,6 @@ export const MIOD_TUNNEL_UNAVAILABLE_REASON = 'ssh_tunnel_unavailable'
 export const MIOD_WINDOWS_LAUNCH_REFUSED_CODE = 'miod_windows_launch_refused'
 export const MIOD_WINDOWS_COMMAND_LINE_UNSAFE_CODE = 'miod_windows_command_line_unsafe'
 
-export type MiodHostUnavailableReason =
-  | 'unsupported_host'
-  | 'artifacts_unavailable'
-  | 'libc_unidentified'
-  | 'runtime_self_test'
-  | 'runtime_noexec'
-  | 'windows_build_unsupported'
-  | 'windows_no_extractor'
-  | 'security_software'
-  | 'native_preflight'
-  | typeof MIOD_TUNNEL_UNAVAILABLE_REASON
-
 // Reprobed on every connect, so fixing or upgrading the host needs no new Mio version.
 
 export function miodCandidateLaunchFailureCode(error: unknown): string {

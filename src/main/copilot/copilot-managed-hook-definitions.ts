@@ -74,10 +74,3 @@ export function definitionHasStaleManagedCommand(
     )
   )
 }
-
-export function definitionsChanged(before: HookDefinition[], after: HookDefinition[]): boolean {
-  return (
-    before.length !== after.length ||
-    after.some((definition, index) => definition !== before[index])
-  )
-}

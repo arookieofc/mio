@@ -1,5 +1,6 @@
 import type { LocalGitExecOptions } from '../../../git/refs/resolution/repo-default-base-ref'
 import { randomUUID } from 'node:crypto'
+import { worktreeCreationLinks } from '../../../../shared/worktree/creation/worktree-creation-links'
 import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { getProjectHostSetupWorktreeMeta } from '../../../../shared/project/host-setup/project-host-setup-lookup'
 import type { GitWorktreeInfo, GitPushTarget, Worktree } from '../../../../shared/worktree/types'
@@ -101,33 +102,7 @@ export async function materializeRuntimeLocalWorktree<T>(args: {
             )
           }
         : {}),
-      ...(request.linkedIssue !== undefined ? { linkedIssue: request.linkedIssue } : {}),
-      ...(request.linkedPR !== undefined ? { linkedPR: request.linkedPR } : {}),
-      ...(request.linkedLinearIssue !== undefined
-        ? { linkedLinearIssue: request.linkedLinearIssue }
-        : {}),
-      ...(request.linkedLinearIssueWorkspaceId !== undefined
-        ? { linkedLinearIssueWorkspaceId: request.linkedLinearIssueWorkspaceId }
-        : {}),
-      ...(request.linkedLinearIssueOrganizationUrlKey !== undefined
-        ? { linkedLinearIssueOrganizationUrlKey: request.linkedLinearIssueOrganizationUrlKey }
-        : {}),
-      ...(request.linkedGitLabIssue !== undefined
-        ? { linkedGitLabIssue: request.linkedGitLabIssue }
-        : {}),
-      ...(request.linkedGitLabMR !== undefined ? { linkedGitLabMR: request.linkedGitLabMR } : {}),
-      ...(request.linkedBitbucketPR !== undefined
-        ? { linkedBitbucketPR: request.linkedBitbucketPR }
-        : {}),
-      ...(request.linkedAzureDevOpsPR !== undefined
-        ? { linkedAzureDevOpsPR: request.linkedAzureDevOpsPR }
-        : {}),
-      ...(request.linkedGiteaPR !== undefined ? { linkedGiteaPR: request.linkedGiteaPR } : {}),
-      ...(request.linkedWorkItem !== undefined ? { linkedWorkItem: request.linkedWorkItem } : {}),
-      ...(request.linkedItems !== undefined ? { linkedItems: request.linkedItems } : {}),
-      ...(request.linkedTaskSourceContext !== undefined
-        ? { linkedTaskSourceContext: request.linkedTaskSourceContext }
-        : {}),
+      ...worktreeCreationLinks(request),
       ...(effectiveCreatedWithAgent ? { createdWithAgent: effectiveCreatedWithAgent } : {}),
       ...(request.pendingFirstAgentMessageRename === true && effectiveCreatedWithAgent
         ? { pendingFirstAgentMessageRename: true }

@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react'
+import React, { useCallback, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { NodeViewContent, NodeViewWrapper } from '@tiptap/react'
@@ -15,6 +15,7 @@ import {
   isKnownCodeBlockLanguage
 } from './rich-markdown-code-block-languages'
 import { TextTooltip } from '@/components/ui/tooltip'
+import { useClipboardCopyFeedbackState } from '@/hooks/clipboard/use-clipboard-copy-feedback-state'
 
 export function RichMarkdownCodeBlock({
   node,
@@ -23,33 +24,13 @@ export function RichMarkdownCodeBlock({
   const t = useTranslate()
   useTranslation()
   const language = (node.attrs.language as string) || ''
-  const [copied, setCopied] = useState(false)
+  const { copied, setCopyButtonRef, showCopied } = useClipboardCopyFeedbackState()
   // ProseMirror mounts every node view; defer full language options so large documents avoid per-block DOM cost on each keystroke.
   const [languageListMounted, setLanguageListMounted] = useState(false)
-  const copiedResetTimerRef = useRef<number | null>(null)
-  // Clipboard IPC may settle after unmount; do not start an orphan reset timer.
-  const isMountedRef = useRef(false)
   const isDark = useDocumentDarkTheme()
   const expandMermaidDiagram = useMermaidDiagramExpand()
 
   const isMermaid = language === 'mermaid'
-
-  const clearCopiedResetTimer = useCallback((): void => {
-    if (copiedResetTimerRef.current !== null) {
-      window.clearTimeout(copiedResetTimerRef.current)
-      copiedResetTimerRef.current = null
-    }
-  }, [])
-
-  const setCopyButtonRef = useCallback(
-    (node: HTMLButtonElement | null) => {
-      isMountedRef.current = node !== null
-      if (node === null) {
-        clearCopiedResetTimer()
-      }
-    },
-    [clearCopiedResetTimer]
-  )
 
   const mountLanguageList = useCallback(() => {
     if (languageListMounted) {
@@ -71,22 +52,12 @@ export function RichMarkdownCodeBlock({
       e.stopPropagation()
       void window.api.ui
         .writeClipboardText(toCodeClipboardText(node.textContent))
-        .then(() => {
-          if (!isMountedRef.current) {
-            return
-          }
-          clearCopiedResetTimer()
-          setCopied(true)
-          copiedResetTimerRef.current = window.setTimeout(() => {
-            copiedResetTimerRef.current = null
-            setCopied(false)
-          }, 1500)
-        })
+        .then(showCopied)
         .catch(() => {
           // Clipboard permission failures must not disrupt editing.
         })
     },
-    [clearCopiedResetTimer, node]
+    [node, showCopied]
   )
 
   return (

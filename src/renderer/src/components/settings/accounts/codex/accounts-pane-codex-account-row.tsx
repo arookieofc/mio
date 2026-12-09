@@ -1,4 +1,3 @@
-import { Loader2, RefreshCw, Trash2 } from 'lucide-react'
 import type { CodexRateLimitAccountsState } from '../../../../../../shared/agent-accounts/managed-account-types'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
@@ -6,7 +5,6 @@ import { getCodexAccountDisplayDetail } from '../../../../../../shared/agent-acc
 import { selectCodexProviderAccount } from '@/runtime/provider-accounts/observations/runtime-provider-account-selection'
 import { signInCodexAccountOnHost } from '@/runtime/provider-accounts/sign-in/runtime-host-account-sign-in-client'
 import { Badge } from '../../../ui/badge'
-import { Button } from '../../../ui/button'
 import { getCodexAccountAuthWarning } from '../../../../../../shared/agent-accounts/codex/codex-account-auth-warning'
 import {
   getProviderAccountRuntime,
@@ -15,7 +13,9 @@ import {
 import { formatAccountTimestamp, getCodexAccountRuntimeLabel } from '../scope/accounts-pane-runtime'
 import type { AccountsPaneSectionModel } from '../accounts-pane-types'
 import { getManagedAccountPrimaryLabel } from '../../../../../../shared/agent-accounts/managed-account-display-names'
-import { AccountRenameButton, renameTargetFor } from '../account-rename-button'
+import { AccountNameInlineEdit } from '../account-name-inline-edit'
+import { AccountRowMoreMenu } from '../account-row-more-menu'
+import { accountRowRename } from '../account-row-rename'
 import { getObservedCodexAccountPlan } from '@/lib/provider-accounts/observed-account-plans'
 
 export function renderCodexAccountRow(
@@ -37,7 +37,6 @@ export function renderCodexAccountRow(
     isRemoteAccountScope,
     runCodexAccountAction,
     setRemoveCodexTarget,
-    setRenameTarget,
     accountOwner
   } = model
   const isActive = providerAccountIsActiveInView(
@@ -66,10 +65,15 @@ export function renderCodexAccountRow(
   const isReauthing = codexAction === `reauth:${account.id}`
   const isRemoving = codexAction === `remove:${account.id}`
   const isBusy = codexAction !== 'idle' || accountRuntimeUnavailable
+  const accountLabel = getManagedAccountPrimaryLabel(account)
+  const accountRuntimeView = getProviderAccountRuntime(account)
+  const rename = accountRowRename(model, { provider: 'codex', id: account.id })
+  const AccountIdentity = rename.editing ? 'div' : 'button'
 
   return (
     <div
       key={account.id}
+      data-saved-account-row
       className={`flex w-full items-center justify-between gap-3 rounded-md border px-3 py-2.5 text-left transition-colors ${
         needsReauthentication
           ? 'border-destructive/50 bg-destructive/5'
@@ -79,27 +83,38 @@ export function renderCodexAccountRow(
       }`}
     >
       <div className="flex w-full items-center justify-between gap-3 max-md:flex-col max-md:items-start">
-        <button
-          type="button"
-          onClick={() => {
-            const accountRuntimeView = getProviderAccountRuntime(account)
-            void runCodexAccountAction(
-              `select:${account.id}`,
-              () =>
-                selectCodexProviderAccount(accountOwner, {
-                  accountId: account.id,
-                  ...accountRuntimeView
-                }),
-              accountRuntimeView
-            )
-          }}
-          disabled={isBusy}
+        <AccountIdentity
+          {...(!rename.editing && {
+            type: 'button' as const,
+            onClick: () => {
+              void runCodexAccountAction(
+                `select:${account.id}`,
+                () =>
+                  selectCodexProviderAccount(accountOwner, {
+                    accountId: account.id,
+                    ...accountRuntimeView
+                  }),
+                accountRuntimeView
+              )
+            },
+            disabled: isBusy
+          })}
           className="flex min-w-0 flex-1 flex-col gap-0.5 text-left disabled:cursor-default"
         >
           <div className="flex min-w-0 items-center gap-2">
-            <span className="truncate text-sm font-medium">
-              {getManagedAccountPrimaryLabel(account)}
-            </span>
+            {rename.editing ? (
+              <div className="min-w-0 text-sm font-medium">
+                <AccountNameInlineEdit
+                  displayName={account.displayName}
+                  email={account.email}
+                  onSave={rename.save}
+                  onCancel={rename.cancel}
+                  t={t}
+                />
+              </div>
+            ) : (
+              <span className="truncate text-sm font-medium">{accountLabel}</span>
+            )}
             <Badge
               variant="outline"
               className="h-4 shrink-0 rounded px-1.5 text-[10px] font-medium leading-none text-foreground/70"
@@ -159,23 +174,21 @@ export function renderCodexAccountRow(
               {formatAccountTimestamp(account.lastAuthenticatedAt, intlLocale)}
             </span>
           </div>
-        </button>
+        </AccountIdentity>
 
-        <div className="flex shrink-0 items-center justify-end gap-1 max-md:w-full max-md:flex-wrap">
-          {/* Keep maintenance actions lighter so account selection remains primary in dense lists. */}
-          <AccountRenameButton
-            t={t}
-            disabled={isRemoving}
-            pending={model.renamingAccountKeys.has(`codex:${account.id}`)}
-            onRename={() =>
-              setRenameTarget(renameTargetFor('codex', account, getProviderAccountRuntime(account)))
-            }
-          />
-          <Button
-            variant="ghost"
-            size="xs"
-            onClick={(event) => {
-              event.stopPropagation()
+        <div className="flex shrink-0 justify-end max-md:w-full">
+          <AccountRowMoreMenu
+            accountLabel={accountLabel}
+            onRename={rename.start}
+            renameDisabled={rename.editing || isRemoving}
+            renaming={rename.pending}
+            signInAgainLabel={t(
+              'auto.components.settings.AccountsPane.8a0f870153',
+              'Re-authenticate'
+            )}
+            signingIn={isReauthing}
+            actionsDisabled={isBusy}
+            onSignInAgain={() => {
               void runCodexAccountAction(
                 `reauth:${account.id}`,
                 () =>
@@ -184,39 +197,17 @@ export function renderCodexAccountRow(
                     : window.api.codexAccounts.reauthenticate({
                         accountId: account.id
                       }),
-                getProviderAccountRuntime(account)
+                accountRuntimeView
               )
             }}
-            disabled={isBusy}
-            className="h-6 px-2 text-muted-foreground hover:text-foreground"
-          >
-            {isReauthing ? (
-              <Loader2 className="size-3 animate-spin" />
-            ) : (
-              <RefreshCw className="size-3" />
-            )}
-            {t('auto.components.settings.AccountsPane.8a0f870153', 'Re-authenticate')}
-          </Button>
-          <Button
-            variant="ghost"
-            size="xs"
-            onClick={(event) => {
-              event.stopPropagation()
+            onRemove={() => {
               setRemoveCodexTarget({
                 id: account.id,
-                runtime: getProviderAccountRuntime(account)
+                runtime: accountRuntimeView
               })
             }}
-            disabled={isBusy}
-            className="h-6 px-2 text-muted-foreground hover:text-destructive"
-          >
-            {isRemoving ? (
-              <Loader2 className="size-3 animate-spin" />
-            ) : (
-              <Trash2 className="size-3" />
-            )}
-            {t('auto.components.settings.AccountsPane.db209ee572', 'Remove')}
-          </Button>
+            t={t}
+          />
         </div>
       </div>
     </div>

@@ -9,7 +9,7 @@ export const BROWSER_SCREENCAST_METADATA_JSON_STRUCTURE_LIMITS = {
   structuralTokens: 512,
   nestingDepth: 8
 } as const
-const METADATA_KEYS = [
+export const METADATA_KEYS = [
   'offsetTop',
   'pageScaleFactor',
   'deviceWidth',
@@ -81,8 +81,7 @@ function decodeJson(bytes: Uint8Array): unknown {
   }
 }
 
-function decodeFrameMetadata(bytes: Uint8Array): BrowserScreencastFrameMetadata | null {
-  const raw = decodeJson(bytes)
+function decodeFrameMetadata(raw: unknown): BrowserScreencastFrameMetadata | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return null
   }
@@ -122,6 +121,13 @@ export function readBrowserScreencastFrameSeq(bytes: Uint8Array): number | null 
 }
 
 export function decodeBrowserScreencastFrame(bytes: Uint8Array): BrowserScreencastFrame | null {
+  return decodeBrowserScreencastPacket(bytes, decodeJson)
+}
+
+export function decodeBrowserScreencastPacket(
+  bytes: Uint8Array,
+  readMetadata: (bytes: Uint8Array) => unknown
+): BrowserScreencastFrame | null {
   if (bytes.byteLength < HEADER_BYTES) {
     return null
   }
@@ -141,9 +147,6 @@ export function decodeBrowserScreencastFrame(bytes: Uint8Array): BrowserScreenca
   }
   const seq = view.getUint32(4, true)
   const metadataLength = view.getUint32(8, true)
-  if (metadataLength > BROWSER_SCREENCAST_MAX_METADATA_BYTES) {
-    return null
-  }
   if (view.getUint32(12, true) !== 0) {
     return null
   }
@@ -152,7 +155,7 @@ export function decodeBrowserScreencastFrame(bytes: Uint8Array): BrowserScreenca
   if (imageStart > bytes.byteLength) {
     return null
   }
-  const metadata = decodeFrameMetadata(bytes.subarray(payloadStart, imageStart))
+  const metadata = decodeFrameMetadata(readMetadata(bytes.subarray(payloadStart, imageStart)))
   if (!metadata) {
     return null
   }

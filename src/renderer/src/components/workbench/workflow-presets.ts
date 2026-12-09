@@ -21,6 +21,7 @@ export type WorkflowNodeDef = {
 export type WorkflowPreset = {
   configurationError?: string
   regression?: BugfixRegression
+  projectVerify?: string
   id: string
   custom?: boolean
   filePath?: string

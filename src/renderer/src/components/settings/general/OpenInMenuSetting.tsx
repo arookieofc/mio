@@ -232,11 +232,6 @@ export function useOpenInMenuDraft(applications: OpenInApplication[] | undefined
   return { draft, setDraftState, editingIds, setEditingIds }
 }
 
-export function OpenInMenuSetting(props: OpenInMenuSettingProps): React.JSX.Element {
-  const draftOwner = useOpenInMenuDraft(props.applications)
-  return <OpenInMenuEditor {...props} draftOwner={draftOwner} />
-}
-
 export function OpenInMenuEditor({
   applications,
   updateSettings,

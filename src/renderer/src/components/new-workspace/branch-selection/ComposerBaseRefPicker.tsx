@@ -64,5 +64,3 @@ export function ComposerBaseRefPicker({
     </div>
   )
 }
-
-export default ComposerBaseRefPicker

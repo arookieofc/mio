@@ -12,6 +12,7 @@ import { MobileSessionTitleBlock } from './MobileSessionTitleBlock'
 import { MobileSessionTabMark } from './tabs/MobileSessionTabMark'
 import { MobileSessionTabsButton } from './tabs/MobileSessionTabsButton'
 import { isForkedChatTab } from './tabs/mobile-session-tab-rows'
+import { useMobileSessionTabSwipe } from './tabs/use-mobile-session-tab-swipe'
 import {
   useMobileSessionTabSummaries,
   usePublishTabSummaries,
@@ -77,9 +78,10 @@ export function MobileSessionHeader({
   const tabs = useMobileSessionTabSummaries(controller, homeChatId, now)
   usePublishTabSummaries(summaries, tabs)
   const active = tabs.find((row) => row.tab.id === activeSessionTabId)
+  const swipe = useMobileSessionTabSwipe(tabs, activeSessionTabId, controller.switchSessionTab)
   // On the web a drag's release also clicks the bar control it ended over; that click is the drag's.
   const press = (action: () => void) => () => {
-    if (!sidebar.tapIsDragEnd()) {
+    if (!swipe.tapIsDragEnd()) {
       action()
     }
   }
@@ -94,7 +96,7 @@ export function MobileSessionHeader({
         <NavBarButton
           accessibilityLabel={t('session.header.showSidebar', 'Show sidebar')}
           icon={PanelLeftOpen}
-          onPress={revealSidebar}
+          onPress={press(revealSidebar)}
         />
       ) : null}
       <NavBarButton
@@ -117,7 +119,8 @@ export function MobileSessionHeader({
       }
       onPress={press(() => openSessionTabActionSheetAfterKeyboardDismiss(active.tab))}
       showConnectionRetry={showConnectionRetry}
-      onRetry={retry}
+      onRetry={press(retry)}
+      swipe={swipe}
     />
   ) : (
     <MobileSessionTitleBlock
@@ -127,7 +130,7 @@ export function MobileSessionHeader({
       status={connectionIssue ? statusDot : null}
       accessibilityLabel={workspace}
       showConnectionRetry={showConnectionRetry}
-      onRetry={retry}
+      onRetry={press(retry)}
     />
   )
   function retry() {
@@ -155,8 +158,7 @@ export function MobileSessionHeader({
   )
   return (
     <View ref={topChrome.ref} onLayout={topChrome.onLayout}>
-      {/* Dragging the bar left opens the sidebar; nothing else in it moves sideways. */}
-      <GestureDetector gesture={sidebar.barDrag} touchAction="pan-y">
+      <GestureDetector gesture={swipe.gesture} touchAction="pan-y">
         <View ref={keepsKeyboard}>
           <SafeAreaView
             style={[

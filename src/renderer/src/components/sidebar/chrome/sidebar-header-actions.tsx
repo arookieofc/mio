@@ -1,7 +1,8 @@
-import React, { useCallback, useRef } from 'react'
+import React, { useCallback, useRef, useState } from 'react'
 import { FolderPlus, ListTree, Plus } from 'lucide-react'
 import { useAppStore } from '@/store'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/class-names'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { formatOptionalPrimaryShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import { useTranslate } from '@/i18n/use-translate'
@@ -9,6 +10,7 @@ import { openWorkspaceCreationComposerWithTourHandoff } from '../../contextual-t
 import type { AddRepoDialogEntryRequest } from '../project-admission/dialog/add-repo-dialog-types'
 import { AddProjectMenu } from '../project-admission/menu/AddProjectMenu'
 import SidebarWorkspaceOptionsMenu from '../worktree-list/controls/SidebarWorkspaceOptionsMenu'
+import { SIDEBAR_HEADER_REVEAL_ON_HOVER_CLASS } from '../sidebar-header-reveal'
 
 function AddProjectButton({
   preserveWorkspaceBoardOpen,
@@ -105,9 +107,17 @@ export function SidebarHeaderActions({
   const setSidebarBody = useAppStore((s) => s.setSidebarBody)
   const worktreesLabel = t('auto.components.sidebar.WorktreeList.bfbedc547b', 'Worktrees')
   const openMenusRef = useRef({ options: false, addProject: false })
+  const [optionsOpen, setOptionsOpen] = useState(false)
+  const [addProjectOpen, setAddProjectOpen] = useState(false)
+  const keptHintOpen = useAppStore((s) => s.worktreeCardsIntroKeptHintOpen)
   const updateMenuOpen = useCallback(
     (menu: 'options' | 'addProject', open: boolean) => {
       openMenusRef.current[menu] = open
+      if (menu === 'options') {
+        setOptionsOpen(open)
+      } else {
+        setAddProjectOpen(open)
+      }
       onWorkspaceBoardMenuOpenChange(
         openMenusRef.current.options || openMenusRef.current.addProject
       )
@@ -117,7 +127,15 @@ export function SidebarHeaderActions({
 
   return (
     <div className="flex shrink-0 items-center gap-1" data-sidebar-header-actions="">
-      <div ref={activityOptionsTarget} className="flex size-6 shrink-0 items-center">
+      <div
+        ref={activityOptionsTarget}
+        className={cn(
+          'flex size-6 shrink-0 items-center',
+          SIDEBAR_HEADER_REVEAL_ON_HOVER_CLASS,
+          // The kept-cards hint points at this button, so it stays shown while the hint is up.
+          (optionsOpen || keptHintOpen) && 'can-hover:opacity-100'
+        )}
+      >
         {agentsViewActive || sessionsViewActive ? null : (
           <SidebarWorkspaceOptionsMenu
             preserveWorkspaceBoardOpen
@@ -144,10 +162,18 @@ export function SidebarHeaderActions({
           </TooltipContent>
         </Tooltip>
       )}
-      <AddProjectButton
-        preserveWorkspaceBoardOpen
-        onMenuOpenChange={(open) => updateMenuOpen('addProject', open)}
-      />
+      <div
+        className={cn(
+          'flex shrink-0 items-center',
+          SIDEBAR_HEADER_REVEAL_ON_HOVER_CLASS,
+          addProjectOpen && 'can-hover:opacity-100'
+        )}
+      >
+        <AddProjectButton
+          preserveWorkspaceBoardOpen
+          onMenuOpenChange={(open) => updateMenuOpen('addProject', open)}
+        />
+      </div>
       {sessionsViewActive ? null : <NewWorkspaceButton preserveWorkspaceBoardOpen />}
     </div>
   )

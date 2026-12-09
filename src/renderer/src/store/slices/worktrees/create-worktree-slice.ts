@@ -29,8 +29,7 @@ import {
 import { createRemoveWorktree } from './teardown/remove-worktree'
 import {
   createClearWorktreeDeleteState,
-  createMarkWorktreesDeleting,
-  createMarkWorktreesQueuedForDeletion
+  createMarkWorktreesForDeletion
 } from './teardown/worktree-delete-state'
 import { createForceDeletePreservedBranch } from './teardown/force-delete-preserved-branch'
 import { createUpdateWorktreeMeta } from './metadata/update-worktree-meta'
@@ -85,8 +84,8 @@ export const createWorktreeSlice: StateCreator<AppState, [], [], WorktreeSlice> 
   removePendingWorktreeCreation: createRemovePendingWorktreeCreation(set, get),
   setActivePendingWorktreeCreation: createSetActivePendingWorktreeCreation(set, get),
   removeWorktree: createRemoveWorktree(set, get),
-  markWorktreesDeleting: createMarkWorktreesDeleting(set, get),
-  markWorktreesQueuedForDeletion: createMarkWorktreesQueuedForDeletion(set, get),
+  markWorktreesDeleting: createMarkWorktreesForDeletion(set, 'deleting'),
+  markWorktreesQueuedForDeletion: createMarkWorktreesForDeletion(set, 'queued'),
   forceDeletePreservedBranch: createForceDeletePreservedBranch(set, get),
   clearWorktreeDeleteState: createClearWorktreeDeleteState(set, get),
   updateWorktreeMeta: guardUpdateWorktreeMetaHostStatus(createUpdateWorktreeMeta(set, get), get),

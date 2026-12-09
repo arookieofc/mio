@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 
 import { pathToFileURL } from 'node:url'
-
-const API_VERSION = '2022-11-28'
+import { fetchRepoReleasePage, githubReleaseFetch } from '../github-release-api.mjs'
 
 export function getRequiredReleaseAssetNames(tag) {
   const version = tag.replace(/^v/i, '')
@@ -47,28 +46,9 @@ export function extractManifestAssetNames(manifestText) {
   return [...names]
 }
 
-async function githubFetch(url, token, accept = 'application/vnd.github+json') {
-  const res = await fetch(url, {
-    headers: {
-      Accept: accept,
-      Authorization: `Bearer ${token}`,
-      'X-GitHub-Api-Version': API_VERSION
-    }
-  })
-  if (!res.ok) {
-    const body = await res.text().catch(() => '')
-    throw new Error(`GitHub request failed ${res.status} ${res.statusText}: ${body.slice(0, 300)}`)
-  }
-  return res
-}
-
 async function fetchRelease(repo, tag, token) {
   // The publish gate runs while the release is still draft.
-  const res = await githubFetch(`https://api.github.com/repos/${repo}/releases?per_page=100`, token)
-  const releases = await res.json()
-  if (!Array.isArray(releases)) {
-    throw new Error(`GitHub releases response for ${repo} was not an array`)
-  }
+  const releases = await fetchRepoReleasePage(repo, token, fetch)
   const release = releases.find((candidate) => candidate.tag_name === tag)
   if (!release) {
     throw new Error(`Release ${repo}@${tag} was not found in the draft-aware releases list`)
@@ -77,10 +57,11 @@ async function fetchRelease(repo, tag, token) {
 }
 
 async function fetchAssetText(repo, asset, token) {
-  const res = await githubFetch(
+  const res = await githubReleaseFetch(
+    fetch,
     `https://api.github.com/repos/${repo}/releases/assets/${asset.id}`,
     token,
-    'application/octet-stream'
+    { headers: { Accept: 'application/octet-stream' } }
   )
   return res.text()
 }

@@ -6,18 +6,16 @@ import type {
   MRComment
 } from '../../../shared/gitlab/gitlab-types'
 import type { IssueSourcePreference } from '../../../shared/repository/repo-types'
-import { acquire, release } from '../requests/glab-request-admission'
-import { classifyGlabError } from '../requests/glab-error-classification'
+import { withGlabRequestSlot } from '../requests/glab-request-admission'
+import { glabMutationFailure } from '../requests/glab-error-classification'
+import { mapCreatedGitLabNote, type CreatedGitLabNote } from '../requests/gitlab-created-note'
 import { glabHostnameArgs, glabRepoExecOptions } from '../projects/gitlab-project-ref-resolution'
 import { glabExecFileAsync } from '../../git/command-runner/hosted-cli/glab-exec-file'
 import type { LocalGitExecOptions } from '../projects/gitlab-known-host-probe'
 import type { ProjectRef } from '../projects/project-ref-parser'
 import { encodedProject } from '../projects/project-path-encoding'
 import { withProjectRef } from './merge-request-project-resolution'
-import {
-  codeHostFailure,
-  classifiedFailure
-} from '../../../shared/source-control/code-host-failure-copy'
+import { codeHostFailure } from '../../../shared/source-control/code-host-failure-copy'
 
 export async function addMRComment(
   repoPath: string,
@@ -34,43 +32,25 @@ export async function addMRComment(
     connectionId,
     projectRef,
     async (projectRef) => {
-      await acquire()
-      try {
-        const { stdout } = await glabExecFileAsync(
-          [
-            'api',
-            ...glabHostnameArgs(projectRef, connectionId),
-            '-X',
-            'POST',
-            `projects/${encodedProject(projectRef.path)}/merge_requests/${iid}/notes`,
-            '-f',
-            `body=${body}`
-          ],
-          glabRepoExecOptions(repoPath, connectionId, localGitOptions)
-        )
-        const data = JSON.parse(stdout) as {
-          id?: number
-          author?: { username?: string; avatar_url?: string; state?: string } | null
-          body?: string
-          created_at?: string
-        }
-        return {
-          ok: true,
-          comment: {
-            id: data.id ?? Date.now(),
-            author: data.author?.username ?? 'You',
-            authorAvatarUrl: data.author?.avatar_url ?? '',
-            body: data.body ?? body,
-            createdAt: data.created_at ?? new Date().toISOString(),
-            url: '',
-            isBot: data.author?.state === 'bot'
-          }
-        }
-      } catch (err) {
-        return { ok: false, error: err instanceof Error ? err.message : String(err) }
-      } finally {
-        release()
-      }
+      return withGlabRequestSlot(
+        async () => {
+          const { stdout } = await glabExecFileAsync(
+            [
+              'api',
+              ...glabHostnameArgs(projectRef, connectionId),
+              '-X',
+              'POST',
+              `projects/${encodedProject(projectRef.path)}/merge_requests/${iid}/notes`,
+              '-f',
+              `body=${body}`
+            ],
+            glabRepoExecOptions(repoPath, connectionId, localGitOptions)
+          )
+          const note: CreatedGitLabNote = JSON.parse(stdout)
+          return { ok: true, comment: mapCreatedGitLabNote(note, body) }
+        },
+        (err) => ({ ok: false, error: err instanceof Error ? err.message : String(err) })
+      )
     },
     codeHostFailure('gitlab.projectUnresolved'),
     localGitOptions
@@ -96,8 +76,7 @@ export async function addMRInlineComment(
       if (!body) {
         return codeHostFailure('gitlab.commentBodyRequired')
       }
-      await acquire()
-      try {
+      return withGlabRequestSlot(async () => {
         const oldPath = input.oldPath ?? input.path
         const { stdout } = await glabExecFileAsync(
           [
@@ -126,39 +105,26 @@ export async function addMRInlineComment(
           ],
           glabRepoExecOptions(repoPath, connectionId, localGitOptions)
         )
-        const data = JSON.parse(stdout) as {
+        const data: {
           id?: string
-          notes?: {
-            id?: number
-            author?: { username?: string; avatar_url?: string; state?: string } | null
-            body?: string
-            created_at?: string
+          notes?: (CreatedGitLabNote & {
             position?: { new_path?: string; new_line?: number } | null
-          }[]
-        }
+          })[]
+        } = JSON.parse(stdout)
         const note = data.notes?.[0]
+        const { isBot, ...comment } = mapCreatedGitLabNote(note ?? {}, body)
         return {
           ok: true,
           comment: {
-            id: note?.id ?? Date.now(),
-            author: note?.author?.username ?? 'You',
-            authorAvatarUrl: note?.author?.avatar_url ?? '',
-            body: note?.body ?? body,
-            createdAt: note?.created_at ?? new Date().toISOString(),
-            url: '',
+            ...comment,
             threadId: data.id,
             isResolved: false,
-            isBot: note?.author?.state === 'bot',
+            isBot,
             path: note?.position?.new_path ?? input.path,
             line: note?.position?.new_line ?? input.line
           }
         }
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err)
-        return classifiedFailure(classifyGlabError(msg))
-      } finally {
-        release()
-      }
+      }, glabMutationFailure)
     },
     codeHostFailure('gitlab.projectUnresolved'),
     localGitOptions
@@ -185,8 +151,7 @@ export async function resolveMRDiscussion(
       if (!trimmedDiscussionId) {
         return codeHostFailure('gitlab.discussionIdRequired')
       }
-      await acquire()
-      try {
+      return withGlabRequestSlot(async () => {
         // GitLab resolves the entire discussion, not an individual note.
         await glabExecFileAsync(
           [
@@ -201,12 +166,7 @@ export async function resolveMRDiscussion(
           glabRepoExecOptions(repoPath, connectionId, localGitOptions)
         )
         return { ok: true }
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err)
-        return classifiedFailure(classifyGlabError(msg))
-      } finally {
-        release()
-      }
+      }, glabMutationFailure)
     },
     codeHostFailure('gitlab.projectUnresolved'),
     localGitOptions
@@ -247,8 +207,7 @@ export async function updateMRReviewers(
     connectionId,
     projectRef,
     async (projectRef) => {
-      await acquire()
-      try {
+      return withGlabRequestSlot(async () => {
         const { stdout } = await glabExecFileAsync(
           [
             'api',
@@ -261,19 +220,16 @@ export async function updateMRReviewers(
           ],
           glabRepoExecOptions(repoPath, connectionId, localGitOptions)
         )
-        const data = JSON.parse(stdout) as { reviewers?: Parameters<typeof mapGitLabReviewer>[0][] }
+        const data = JSON.parse(stdout) as {
+          reviewers?: Parameters<typeof mapGitLabReviewer>[0][]
+        }
         return {
           ok: true,
           reviewers: (data.reviewers ?? [])
             .map(mapGitLabReviewer)
             .filter((u): u is GitLabAssignableUser => !!u)
         }
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err)
-        return classifiedFailure(classifyGlabError(msg))
-      } finally {
-        release()
-      }
+      }, glabMutationFailure)
     },
     codeHostFailure('gitlab.projectUnresolved'),
     localGitOptions

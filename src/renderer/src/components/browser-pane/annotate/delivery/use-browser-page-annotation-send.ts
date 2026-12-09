@@ -1,12 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useAppStore } from '@/store/index'
 import { translate } from '@/i18n/i18n'
-import type {
-  BrowserAnnotationIntent,
-  BrowserPageAnnotation
-} from '../../../../../../shared/browser/element-grab/browser-grab-types'
+import type { BrowserAnnotationIntent } from '../../../../../../shared/browser/element-grab/browser-grab-types'
 import { formatBrowserAnnotationsAsMarkdown } from '../../../../../../shared/browser/annotations/browser-annotation-output'
 import { EMPTY_BROWSER_ANNOTATIONS } from '../../describe-page/browser-annotation-geometry'
+import type { BrowserPageAnnotationDelivery } from '../../describe-page/browser-page-types'
 import { holdNotesForSend, isNoteInFlight } from '@/components/notes/delivery/notes-send-in-flight'
 import { useNotesInFlightVersion } from '@/components/notes/delivery/use-notes-in-flight-version'
 import { recomputeOn } from '@/lib/recompute-on'
@@ -17,28 +15,9 @@ export function useBrowserPageAnnotationSend({
 }: {
   browserTabId: string
   worktreeId: string
-}): {
-  browserAnnotations: BrowserPageAnnotation[]
-  browserAnnotationsPrompt: string
-  includePageDetails: boolean
-  handleIncludePageDetailsChange: (include: boolean) => void
-  browserAnnotationsCopied: boolean
+}): BrowserPageAnnotationDelivery & {
   annotationBannerSendOpen: boolean
-  annotationTraySendOpen: boolean
   handleAnnotationBannerSendOpenChange: (open: boolean) => void
-  handleAnnotationTraySendOpenChange: (open: boolean) => void
-  handleCopyBrowserAnnotations: () => void
-  handleClearBrowserAnnotations: () => void
-  handleDeleteBrowserAnnotation: (annotationId: string) => void
-  handleUpdateBrowserAnnotation: (
-    annotationId: string,
-    comment: string,
-    intent: BrowserAnnotationIntent,
-    imagePaths: string[]
-  ) => void
-  handleBrowserAnnotationsSentToAgent: () => void
-  handleBrowserAnnotationsHandedOff: (delivered: Promise<unknown>) => void
-  activeGroupId: string | undefined
 } {
   const browserAnnotations = useAppStore(
     (s) => s.browserAnnotationsByPageId[browserTabId] ?? EMPTY_BROWSER_ANNOTATIONS

@@ -1,4 +1,60 @@
 import { isPlainObject } from './hooks-json-read'
+import {
+  buildManagedCommandHook,
+  type HookDefinition,
+  type HooksConfig
+} from './hook-config-schema'
+import {
+  createManagedCommandMatcher,
+  removeManagedCommands
+} from '../commands/managed-hook-command-matching'
+
+type ManagedHookJsonEvent =
+  | string
+  | {
+      readonly eventName: string
+      readonly definition: Readonly<Record<string, unknown>>
+    }
+
+export function buildInstalledManagedHookEvents(
+  config: HooksConfig,
+  events: readonly ManagedHookJsonEvent[],
+  command: string | ((eventName: string) => string),
+  scriptFileName: string,
+  buildDefinition?: (command: string, eventName: string) => HookDefinition
+): Record<string, HookDefinition[]> {
+  const nextHooks = { ...config.hooks }
+  const isManagedCommand = createManagedCommandMatcher(scriptFileName)
+  const managedEvents = new Set<string>(
+    events.map((event) => (typeof event === 'string' ? event : event.eventName))
+  )
+
+  for (const [eventName, definitions] of Object.entries(nextHooks)) {
+    if (managedEvents.has(eventName) || !Array.isArray(definitions)) {
+      continue
+    }
+    const cleaned = removeManagedCommands(definitions, isManagedCommand)
+    if (cleaned.length === 0) {
+      delete nextHooks[eventName]
+    } else {
+      nextHooks[eventName] = cleaned
+    }
+  }
+
+  for (const event of events) {
+    const eventName = typeof event === 'string' ? event : event.eventName
+    const eventCommand = typeof command === 'function' ? command(eventName) : command
+    const current = Array.isArray(nextHooks[eventName]) ? nextHooks[eventName] : []
+    const cleaned = removeManagedCommands(current, isManagedCommand)
+    const definition = buildDefinition?.(eventCommand, eventName) ?? {
+      ...(typeof event === 'string' ? {} : event.definition),
+      hooks: [buildManagedCommandHook(eventCommand)]
+    }
+    nextHooks[eventName] = [...cleaned, definition]
+  }
+
+  return nextHooks
+}
 
 /** Treat malformed user-edited nodes as absent events when reporting installation status. */
 export function readManagedHookEventsFromJson(

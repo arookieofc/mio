@@ -175,18 +175,16 @@ export function isRemoteAttachmentProcessCurrent(
   )
 }
 
-export type RemoteDispatchAttachmentAuthorityMethods = {
-  prepareRemoteAttachmentAuthority: typeof prepareRemoteAttachmentAuthority
-  markRemoteAttachmentReady: typeof markRemoteAttachmentReady
-  failRemoteAttachment: typeof failRemoteAttachment
-  isRemoteAttachmentProcessCurrent: typeof isRemoteAttachmentProcessCurrent
+const remoteDispatchAttachmentAuthorityMethods = {
+  prepareRemoteAttachmentAuthority,
+  markRemoteAttachmentReady,
+  failRemoteAttachment,
+  isRemoteAttachmentProcessCurrent
 }
 
+export type RemoteDispatchAttachmentAuthorityMethods =
+  typeof remoteDispatchAttachmentAuthorityMethods
+
 export function attachRemoteDispatchAttachmentAuthority(ctor: { prototype: object }): void {
-  Object.assign(ctor.prototype, {
-    prepareRemoteAttachmentAuthority,
-    markRemoteAttachmentReady,
-    failRemoteAttachment,
-    isRemoteAttachmentProcessCurrent
-  })
+  Object.assign(ctor.prototype, remoteDispatchAttachmentAuthorityMethods)
 }

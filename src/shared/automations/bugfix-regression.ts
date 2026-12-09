@@ -1,6 +1,7 @@
 import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import type { AutomationPrecheckResult } from './history/automation-run'
+import type { BugfixRisk } from './bugfix-risk'
 
 // A Git pathspec can select more files than the attested test inputs.
 const inputPath = lazyZodSchema(() =>
@@ -44,6 +45,7 @@ export type BugfixRegression = z.output<typeof bugfixRegressionSchema>
 export type RegressionPhase = 'baseline' | 'reproduce' | 'verify-fix'
 export type RegressionEvidence = {
   phase: RegressionPhase
+  acceptance?: BugfixRegression
   baselineSha?: string
   checkedSha?: string
   checkHash?: string
@@ -51,4 +53,5 @@ export type RegressionEvidence = {
   changeSummary?: string
   probe?: AutomationPrecheckResult
   verification?: AutomationPrecheckResult
+  risk?: BugfixRisk
 }

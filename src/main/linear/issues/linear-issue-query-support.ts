@@ -2,6 +2,7 @@ import { sortByUpdatedAtDescending } from '../../../shared/collections/updated-a
 import type { LinearIssue } from '../../../shared/linear/issue-types'
 import type { LinearWorkspaceSelection } from '../../../shared/linear/workspace-types'
 import { buildLinearListIssueFilter } from './issue-list-filter'
+import { mapLinearIssueSummaryFields } from './linear-issue-summary-fields'
 import {
   ALL_ISSUES_QUERY,
   VIEWER_ASSIGNED_ISSUES_QUERY,
@@ -36,22 +37,7 @@ export function mapRawIssueForWorkspace(
 ): LinearIssue {
   const labelNodes = issue.labels?.nodes ?? []
   return {
-    id: issue.id,
-    identifier: issue.identifier,
-    title: issue.title,
-    branchName: issue.branchName ?? undefined,
-    description: issue.description ?? undefined,
-    url: issue.url,
-    state: {
-      name: issue.state?.name ?? '',
-      type: issue.state?.type ?? '',
-      color: issue.state?.color ?? ''
-    },
-    team: {
-      id: issue.team?.id ?? '',
-      name: issue.team?.name ?? '',
-      key: issue.team?.key ?? ''
-    },
+    ...mapLinearIssueSummaryFields(issue),
     project: issue.project
       ? {
           id: issue.project.id,
@@ -98,45 +84,16 @@ export function getListIssueConnectionLoader(
     attributeFilter: options?.attributeFilter
   })
 
-  if (filter === 'assigned') {
+  if (filter === 'assigned' || filter === 'created' || filter === 'completed') {
+    const query = filter === 'created' ? VIEWER_CREATED_ISSUES_QUERY : VIEWER_ASSIGNED_ISSUES_QUERY
     return async (page) => {
       const result = await entry.client.client.rawRequest<
         LinearIssueConnectionResponse,
         LinearRawVariables
-      >(VIEWER_ASSIGNED_ISSUES_QUERY, {
-        ...variables,
-        ...page,
-        filter: filterInput
-      })
-      return result.data?.viewer?.assignedIssues
-    }
-  }
-
-  if (filter === 'created') {
-    return async (page) => {
-      const result = await entry.client.client.rawRequest<
-        LinearIssueConnectionResponse,
-        LinearRawVariables
-      >(VIEWER_CREATED_ISSUES_QUERY, {
-        ...variables,
-        ...page,
-        filter: filterInput
-      })
-      return result.data?.viewer?.createdIssues
-    }
-  }
-
-  if (filter === 'completed') {
-    return async (page) => {
-      const result = await entry.client.client.rawRequest<
-        LinearIssueConnectionResponse,
-        LinearRawVariables
-      >(VIEWER_ASSIGNED_ISSUES_QUERY, {
-        ...variables,
-        ...page,
-        filter: filterInput
-      })
-      return result.data?.viewer?.assignedIssues
+      >(query, { ...variables, ...page, filter: filterInput })
+      return filter === 'created'
+        ? result.data?.viewer?.createdIssues
+        : result.data?.viewer?.assignedIssues
     }
   }
 

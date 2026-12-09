@@ -1,50 +1,6 @@
 import { MIO_ISSUE_FIELDS, MIO_PROJECT_FIELDS } from '../projects/linear-project-graphql'
 
-export const CUSTOM_VIEWS_QUERY = `
-  query MioLinearCustomViews(
-    $first: Int,
-    $filter: CustomViewFilter,
-    $orderBy: PaginationOrderBy
-  ) {
-    customViews(first: $first, filter: $filter, orderBy: $orderBy) {
-      nodes {
-        id
-        name
-        description
-        modelName
-        color
-        icon
-        shared
-        slugId
-        createdAt
-        updatedAt
-        team {
-          id
-          name
-          key
-        }
-        owner {
-          id
-          displayName
-          avatarUrl
-        }
-        creator {
-          id
-          displayName
-          avatarUrl
-        }
-      }
-      pageInfo {
-        hasNextPage
-      }
-    }
-  }
-`
-
-export const CUSTOM_VIEW_QUERY = `
-  query MioLinearCustomView($id: String!) {
-    customView(id: $id) {
-      id
+const CUSTOM_VIEW_FIELDS = `      id
       name
       description
       modelName
@@ -68,7 +24,30 @@ export const CUSTOM_VIEW_QUERY = `
         id
         displayName
         avatarUrl
+      }`
+const CUSTOM_VIEW_LIST_FIELDS = CUSTOM_VIEW_FIELDS.replace(/^/gm, '  ')
+
+export const CUSTOM_VIEWS_QUERY = `
+  query MioLinearCustomViews(
+    $first: Int,
+    $filter: CustomViewFilter,
+    $orderBy: PaginationOrderBy
+  ) {
+    customViews(first: $first, filter: $filter, orderBy: $orderBy) {
+      nodes {
+${CUSTOM_VIEW_LIST_FIELDS}
       }
+      pageInfo {
+        hasNextPage
+      }
+    }
+  }
+`
+
+export const CUSTOM_VIEW_QUERY = `
+  query MioLinearCustomView($id: String!) {
+    customView(id: $id) {
+${CUSTOM_VIEW_FIELDS}
     }
   }
 `

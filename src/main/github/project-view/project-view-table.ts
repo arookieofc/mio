@@ -6,7 +6,7 @@ import {
   isRenderableProjectViewLayout
 } from '../../../shared/github/projects/project-types'
 
-import { assertPositiveInt, assertSlug } from './project-argument-validation'
+import { validateProjectViewArgs } from './project-argument-validation'
 import {
   fetchProjectViewsPage,
   fetchViewFieldsContinuation,
@@ -20,23 +20,9 @@ import { fetchAllItems, fetchItemsCountOnly } from './project-view-items'
 export async function getProjectViewTable(
   args: GetProjectViewTableArgs
 ): Promise<GetProjectViewTableResult> {
-  const ownerCheck = assertSlug(args.owner, 'owner')
-  if (!ownerCheck.ok) {
-    return { ok: false, error: ownerCheck.error }
-  }
-  const numCheck = assertPositiveInt(args.projectNumber, 'projectNumber')
-  if (!numCheck.ok) {
-    return { ok: false, error: numCheck.error }
-  }
-  if (args.ownerType !== 'organization' && args.ownerType !== 'user') {
-    return {
-      ok: false,
-      error: {
-        type: 'validation_error',
-        message: 'Invalid ownerType.',
-        reason: 'invalid_owner_type'
-      }
-    }
+  const validated = validateProjectViewArgs(args)
+  if (!validated.ok) {
+    return validated
   }
 
   let cursor: string | null = null

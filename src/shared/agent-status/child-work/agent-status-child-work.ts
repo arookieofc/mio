@@ -70,16 +70,11 @@ export type AgentChildWorkProvenance = {
   producerId: string
 }
 
-export type AgentChildWorkInput = {
-  childWorkId: AgentChildWorkId
-  parent: AgentStatusSubject
-  provider: string
+export type AgentChildWorkVisibleFacts = {
   kind: AgentChildWorkKind
   state: AgentChildWorkState
   membership: AgentChildWorkMembership
   outcome?: AgentChildWorkOutcome
-  /** Host-only, and only on a settled record: absent means the child reported its own ending. */
-  outcomeBasis?: AgentChildWorkOutcomeBasis
   name?: string
   description?: string
   agentType?: string
@@ -87,24 +82,36 @@ export type AgentChildWorkInput = {
   /** Reasoning effort, in the provider's own words (`high`, `medium`). */
   effort?: string
   totalTokens?: number
+  /** Only while live and working, waiting or blocked. */
+  operation?: AgentChildWorkOperation
+  /** Newest thing the child said; `outcome` says whether it is a result or an error. */
+  lastMessage?: string
+  /** The child's own evidence clock: the last time the host admitted evidence for it. */
+  observedAt: number
+  stoppable: boolean
+}
+
+/** Sparse/malformed descriptive facts retain stored values; tokens never shrink. Owner/message/timing/definite outcome belong to one invocation. Fold text to one line; omitted operation clears it. */
+export type AgentChildWorkObservationFields = AgentChildWorkVisibleFacts & {
+  /** Host-only, and only on a settled record: absent means the child reported its own ending. */
+  outcomeBasis?: AgentChildWorkOutcomeBasis
   providerTiming?: AgentChildWorkProviderTiming
   /** Invocation owner (spawner or launching agent); absence identifies the session lead. */
   parentChildWorkId?: AgentChildWorkId
   /** Host-only: settlement consults it; never projected to a view. */
   residency?: AgentChildWorkResidency
-  /** Only while live and working, waiting or blocked. */
-  operation?: AgentChildWorkOperation
-  /** Newest thing the child said; `outcome` says whether it is a result or an error. */
-  lastMessage?: string
+  provenance: AgentChildWorkProvenance
+}
+
+export type AgentChildWorkInput = AgentChildWorkObservationFields & {
+  childWorkId: AgentChildWorkId
+  parent: AgentStatusSubject
+  provider: string
   firstObservedAt: number
-  /** The child's own evidence clock: the last time the host admitted evidence for it. */
-  observedAt: number
   /** Host time the current invocation settled. Stamped by admission, never by a producer. */
   settledAt?: number
-  stoppable: boolean
   invocation: AgentChildWorkInvocationFence
   previousInvocations?: AgentChildWorkInvocationHistory[]
-  provenance: AgentChildWorkProvenance
 }
 
 export type AgentChildWorkRecord = AgentChildWorkInput & {

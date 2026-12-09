@@ -211,8 +211,14 @@ export function createLinearStatusActions(
   get: LinearSliceGet
 ): Pick<LinearSlice, 'checkLinearConnection'> {
   return {
-    checkLinearConnection: async (force = false) => {
-      await readLinearAccountStatus(set, get, getLinearReadScope(get().settings), false, force)
+    checkLinearConnection: async (force = false, expectedRuntimeContextKey) => {
+      const scope = getLinearReadScope(get().settings)
+      if (
+        expectedRuntimeContextKey === undefined ||
+        expectedRuntimeContextKey === scope.runtimeContextKey
+      ) {
+        await readLinearAccountStatus(set, get, scope, false, force)
+      }
     }
   }
 }

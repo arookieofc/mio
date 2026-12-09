@@ -1,19 +1,16 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { mkdir, mkdtemp } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
-import { fileURLToPath } from 'node:url'
-import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
+import { assertReadyHidden, createDevelopmentRendererProbe } from './hidden-renderer-connection.mjs'
 
 // Live Windows proof that closing a Tauri terminal pane kills the whole
 // process tree like Electron: a grandchild `ping` started from the pane's
 // shell must be gone after `pty.kill`, not orphaned. Refuses visible windows
 // and foreign checkouts, and force-stops the marker when the assertion fails
 // so a red run leaves no litter behind.
-const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
-const connections = new Set()
+const { root, connections, connectRenderer } = createDevelopmentRendererProbe()
 const token = randomUUID().slice(0, 8)
 let page
 let victimId
@@ -51,7 +48,7 @@ async function waitFor(id, marker, attempts = 200) {
   assert.fail(`Timed out waiting for ${marker}.`)
 }
 try {
-  page = await connectDevelopmentRenderer(endpoint, connections)
+  page = await connectRenderer()
   await assertReadyHidden(page, root)
   const directory = await mkdtemp(join(root, '.cache', 'tauri-killtree-check-'))
   await mkdir(directory, { recursive: true })

@@ -1,20 +1,21 @@
 import type {
   OpenCodeUsageBreakdownKind,
   OpenCodeUsageBreakdownRow,
-  OpenCodeUsageDailyPoint,
   OpenCodeUsageRange,
   OpenCodeUsageScope,
-  OpenCodeUsageSessionRow,
   OpenCodeUsageSummary
 } from '../../shared/agent-usage/analytics/opencode-usage-types'
 import type { OpenCodeUsageDailyAggregate, OpenCodeUsageSession } from './types'
 import {
   addUsageTotals,
-  buildUsageDailyPoints,
-  buildUsageRecentSessions,
   buildUsageTopKeys,
   countUsageBreakdownSessions,
   emptyUsageTotals
+} from '../usage/rollups/usage-token-rollups'
+
+export {
+  buildUsageDailyPoints as buildOpenCodeUsageDailyPoints,
+  buildUsageRecentSessions as buildOpenCodeUsageRecentSessions
 } from '../usage/rollups/usage-token-rollups'
 
 function addCost(left: number | null, right: number | null): number | null {
@@ -55,12 +56,6 @@ export function buildOpenCodeUsageSummary(
   }
 }
 
-export function buildOpenCodeUsageDailyPoints(
-  filteredDaily: OpenCodeUsageDailyAggregate[]
-): OpenCodeUsageDailyPoint[] {
-  return buildUsageDailyPoints(filteredDaily)
-}
-
 export function buildOpenCodeUsageBreakdownRows(
   kind: OpenCodeUsageBreakdownKind,
   filteredDaily: OpenCodeUsageDailyAggregate[],
@@ -96,11 +91,4 @@ export function buildOpenCodeUsageBreakdownRows(
   )
 
   return [...rows.values()].sort((left, right) => right.totalTokens - left.totalTokens)
-}
-
-export function buildOpenCodeUsageRecentSessions(
-  filteredSessions: OpenCodeUsageSession[],
-  limit = 10
-): OpenCodeUsageSessionRow[] {
-  return buildUsageRecentSessions(filteredSessions, limit)
 }

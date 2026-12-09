@@ -23,6 +23,11 @@ import {
   activityThreadRowIdentity
 } from '../threads/activity-thread-presentation'
 import { ProjectChip } from '@/components/repo/project-chip'
+import {
+  ProjectSessionChildrenToggle,
+  ProjectSessionDepthGuides,
+  projectSessionIndentClass
+} from '../../sidebar/project-sessions/ProjectSessionSubagentRow'
 import type { ActivityGroupBy } from '../../../../../shared/agent-status/presentation/agents-view-thread-filters'
 import type { AgentPaneThread } from '../threads/activity-thread-types'
 import type { ActivityThreadClickEvent } from './use-activity-thread-selection'
@@ -82,7 +87,11 @@ export const ActivityThreadRow = React.memo(function ActivityThreadRow({
   showJumpAction = true,
   previewSuppressed = false,
   groupBy = 'none',
-  compactSessionRow
+  compactSessionRow,
+  depth = 0,
+  childCount = 0,
+  childrenCollapsed = false,
+  onToggleChildren
 }: {
   thread: AgentPaneThread
   selected: boolean
@@ -100,6 +109,10 @@ export const ActivityThreadRow = React.memo(function ActivityThreadRow({
   previewSuppressed?: boolean
   groupBy?: ActivityGroupBy
   compactSessionRow?: boolean
+  depth?: number
+  childCount?: number
+  childrenCollapsed?: boolean
+  onToggleChildren?: (paneKey: string) => void
 }): React.JSX.Element {
   const t = useTranslate()
   useUiLanguageRevision()
@@ -110,6 +123,7 @@ export const ActivityThreadRow = React.memo(function ActivityThreadRow({
   const agentLabel = formatAgentTypeLabel(thread.agentType)
 
   if (compactSessionRow) {
+    const hasTrailingToggle = childCount > 0 && depth > 0 && Boolean(onToggleChildren)
     return (
       <ActivityThreadHoverCard
         thread={thread}
@@ -123,19 +137,53 @@ export const ActivityThreadRow = React.memo(function ActivityThreadRow({
           data-worktree-card-surface="true"
           data-worktree-card-active={selected ? 'primary' : undefined}
           data-worktree-card-selected={multiSelected || undefined}
-          className="min-w-0 rounded-md worktree-sidebar-card-hover"
+          data-session-depth={depth}
+          data-retained-closed-session={thread.isRetainedClosedSession ? 'true' : undefined}
+          className="relative min-w-0 rounded-md worktree-sidebar-card-hover"
         >
+          <ProjectSessionDepthGuides depth={depth} />
+          {childCount > 0 && depth === 0 && onToggleChildren ? (
+            <ProjectSessionChildrenToggle
+              childCount={childCount}
+              collapsed={childrenCollapsed}
+              placement="leading"
+              onToggle={() => onToggleChildren(thread.paneKey)}
+            />
+          ) : null}
           <button
             type="button"
             aria-current={selected ? 'true' : undefined}
             onClick={(event) => onSelect(thread, event)}
-            className="flex h-7 w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-md ps-7 pe-1.5 text-left text-xs outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
+            className={cn(
+              'flex h-7 w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-md text-left text-xs outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring',
+              projectSessionIndentClass(depth),
+              hasTrailingToggle ? 'pe-7' : 'pe-1.5'
+            )}
           >
             <ThreadAgentStateIndicator thread={thread} />
-            <span className={cn('min-w-0 truncate', thread.unread && 'font-semibold')}>
+            <span
+              className={cn(
+                'min-w-0 flex-1 truncate',
+                thread.unread && 'font-semibold',
+                thread.isRetainedClosedSession && 'text-foreground/75 hover:text-foreground'
+              )}
+            >
               {taskTitle}
             </span>
+            {childCount > 0 && childrenCollapsed ? (
+              <span className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium tabular-nums leading-none text-muted-foreground">
+                {childCount}
+              </span>
+            ) : null}
           </button>
+          {hasTrailingToggle && onToggleChildren ? (
+            <ProjectSessionChildrenToggle
+              childCount={childCount}
+              collapsed={childrenCollapsed}
+              placement="trailing"
+              onToggle={() => onToggleChildren(thread.paneKey)}
+            />
+          ) : null}
         </div>
       </ActivityThreadHoverCard>
     )

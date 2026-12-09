@@ -101,7 +101,12 @@ export function useProjectWorkflowStart({
 
   async function start(preset: WorkflowPreset, prompt: string, selection: WorkflowAgentSelection) {
     if (!selectedRepo && !selectedFolder) {
-      if (preset.configurationError || preset.regression) {
+      if (
+        preset.configurationError ||
+        preset.regression ||
+        preset.id === 'bugfix' ||
+        preset.projectVerify
+      ) {
         setError(
           preset.configurationError ??
             'Open the Git project as a Mio workspace to verify the defect.'

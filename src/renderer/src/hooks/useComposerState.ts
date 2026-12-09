@@ -1,12 +1,7 @@
 import type { RefObject } from 'react'
-import type { LinkedWorkItemSummary } from '@/lib/workspace/creation/new-workspace'
-import type { GitHubWorkItem } from '../../../shared/github/work-items/work-item-types'
 import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
 import type { QuickSubmitOptions } from './composer-state/submission/quick-creation-request'
-import type { TaskSourceContext } from '../../../shared/work-items/task-source-context'
-import type { WorkspaceSource as WorkspaceCreateTelemetrySource } from '../../../shared/workspace/creation/workspace-source'
-import type { WorkspaceStatus } from '../../../shared/worktree/types'
-import type { WorkspaceCreationTargetHint } from '@/lib/workspace/creation/project-host-workspace-target'
+import type { ComposerStateInput } from './composer-state/workspace-target/composer-target-store'
 import { buildComposerCardProps } from './composer-state/card-projection/composer-card-props'
 import {
   canResolveFolderSmartGitHubSubmit,
@@ -29,28 +24,7 @@ import type {
   ComposerCardSourceProps
 } from './composer-state/card-projection/composer-card-contract'
 
-export type UseComposerStateOptions = {
-  initialRepoId?: string
-  initialEphemeralVmRecipeId?: string
-  initialProjectGroupId?: string
-  initialName?: string
-  initialPrompt?: string
-  initialNote?: string
-  initialLinkedWorkItem?: LinkedWorkItemSummary | null
-  initialGitHubWorkItem?: GitHubWorkItem | null
-  initialTaskSourceContext?: TaskSourceContext | null
-  initialWorkspaceTarget?: WorkspaceCreationTargetHint | null
-  initialWorkspaceStatus?: WorkspaceStatus
-  initialBaseBranch?: string
-  initialParentWorktreeId?: string
-  persistDraft: boolean
-  onCreated?: () => void
-  isSubmissionCancelled?: () => boolean
-  repoIdOverride?: string
-  onRepoIdOverrideChange?: (value: string) => void
-  telemetrySource?: WorkspaceCreateTelemetrySource
-  enableIssueAutomation?: boolean
-}
+export type UseComposerStateOptions = ComposerStateInput
 
 export type ComposerCardProps = ComposerCardSourceProps & ComposerCardActionProps
 

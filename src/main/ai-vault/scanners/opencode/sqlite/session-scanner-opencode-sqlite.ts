@@ -16,13 +16,15 @@ import { readOpenCodeDatabase } from './session-scanner-opencode-sqlite-open'
 import { readPartDataRow, readSessionRow } from './session-scanner-opencode-sqlite-rows'
 import {
   canCountOpenCodeMessages,
+  canReadOpenCodeSessions,
   canReadOpenCodeMessageParts
 } from './session-scanner-opencode-sqlite-schema'
+import { openCodeSqliteSessionTime } from './session-scanner-opencode-sqlite-metadata'
 import { normalizeTitleText } from '../../../parsing/session-scanner-text-normalization'
 import { zcodeVisibleMessageFilter } from '../../zcode/session-scanner-zcode-visibility'
 import { zcodeTranscriptOrder } from '../../zcode/session-scanner-zcode-order'
 import type SyncDatabase from '../../../../sqlite/sync-database'
-import { columnExists, tableExists } from '../../../../opencode-usage/schema-helpers'
+import { columnExists } from '../../../../opencode-usage/schema-helpers'
 
 const OPENCODE_SQLITE_PREVIEW_LIMIT = 5
 // Bound previews to recent messages to avoid scanning large historical tool blobs; worker timeout caps residual work.
@@ -41,14 +43,6 @@ type PreviewRow = {
   time_created: number
   summary_title: string | null
   summary_body: string | null
-}
-
-function canReadOpenCodeSessions(db: SyncDatabase): boolean {
-  return (
-    tableExists(db, 'session') &&
-    columnExists(db, 'session', 'time_created') &&
-    columnExists(db, 'session', 'time_updated')
-  )
 }
 
 function sessionColumnSelect(db: SyncDatabase, columnName: string): string {
@@ -249,7 +243,7 @@ export function readOpenCodeSqliteSession(args: {
   agent?: 'opencode' | 'zcode'
 }): AiVaultSession | null {
   const { db, dbPath, sessionId, platform } = args
-  if (!canReadOpenCodeSessions(db)) {
+  if (!canReadOpenCodeSessions(db, 'session')) {
     return null
   }
   const agent = args.agent ?? 'opencode'
@@ -258,17 +252,12 @@ export function readOpenCodeSqliteSession(args: {
     return null
   }
 
-  const mtimeMs =
-    typeof row.time_updated === 'number' && row.time_updated > 0
-      ? row.time_updated
-      : row.time_created
   // Keep a real database path for UI open/reveal actions; synthetic db#session paths only route parsing.
   const accumulator = createAccumulator({
     agent: args.agent ?? 'opencode',
     file: {
       path: dbPath,
-      mtimeMs,
-      modifiedAt: new Date(mtimeMs).toISOString()
+      ...openCodeSqliteSessionTime(row)
     },
     sessionId
   })

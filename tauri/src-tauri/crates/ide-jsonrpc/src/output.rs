@@ -4,7 +4,7 @@
 //! Such text is often not UTF-8: on Windows, `cmd.exe`, batch files and native
 //! launchers write in the system code page (GBK on a Chinese system).
 
-use encoding_rs::Encoding;
+pub use ide_core::output_encoding::encoding_for_code_page;
 use tokio::io::{AsyncBufReadExt, AsyncRead, BufReader};
 
 /// `bytes` as text: UTF-8 when valid, else (on Windows) the console / ANSI code
@@ -25,32 +25,6 @@ pub fn decode_with(bytes: &[u8], code_pages: &[u32]) -> String {
         }
     }
     String::from_utf8_lossy(bytes).into_owned()
-}
-
-/// The `encoding_rs` encoding of a Windows code page, when it has one.
-pub fn encoding_for_code_page(cp: u32) -> Option<&'static Encoding> {
-    Some(match cp {
-        65001 => encoding_rs::UTF_8,
-        936 => encoding_rs::GBK,
-        54936 => encoding_rs::GB18030,
-        950 => encoding_rs::BIG5,
-        932 => encoding_rs::SHIFT_JIS,
-        949 => encoding_rs::EUC_KR,
-        866 => encoding_rs::IBM866,
-        874 => encoding_rs::WINDOWS_874,
-        1250 => encoding_rs::WINDOWS_1250,
-        1251 => encoding_rs::WINDOWS_1251,
-        1252 => encoding_rs::WINDOWS_1252,
-        1253 => encoding_rs::WINDOWS_1253,
-        1254 => encoding_rs::WINDOWS_1254,
-        1255 => encoding_rs::WINDOWS_1255,
-        1256 => encoding_rs::WINDOWS_1256,
-        1257 => encoding_rs::WINDOWS_1257,
-        1258 => encoding_rs::WINDOWS_1258,
-        20866 => encoding_rs::KOI8_R,
-        21866 => encoding_rs::KOI8_U,
-        _ => return None,
-    })
 }
 
 /// The OEM (console) and ANSI code pages: console programs and batch files write in

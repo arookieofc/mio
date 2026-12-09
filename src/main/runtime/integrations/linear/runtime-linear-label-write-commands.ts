@@ -9,37 +9,49 @@ import { sameStringSet } from './linear-label-id-equality'
 import { linearError } from '../../../linear/issues/context/linear-access-errors'
 import { RuntimeLinearProjectWriteCommands } from './runtime-linear-project-write-commands'
 
+type LinearLabelReference = { id: string; name: string }
+
+function resolveLabelSelections(
+  labels: readonly LinearLabelReference[],
+  inputs: readonly string[],
+  nextSteps?: string[]
+): LinearLabelReference[] {
+  const resolved = inputs.map((input) => {
+    const normalized = input.toLowerCase()
+    const idMatch = labels.find((label) => label.id.toLowerCase() === normalized)
+    if (idMatch) {
+      return { id: idMatch.id, name: idMatch.name }
+    }
+    const nameMatches = labels.filter((label) => label.name.toLowerCase() === normalized)
+    if (nameMatches.length === 1) {
+      return { id: nameMatches[0].id, name: nameMatches[0].name }
+    }
+    throw linearError(
+      'linear_invalid_label',
+      nameMatches.length === 0
+        ? `No label exactly matched "${input}".`
+        : `Multiple labels exactly matched "${input}".`,
+      {
+        labels: labels.map((label) => ({ id: label.id, name: label.name })),
+        ...(nextSteps ? { nextSteps } : {})
+      }
+    )
+  })
+  return Array.from(new Map(resolved.map((label) => [label.id, label])).values())
+}
+
 export class RuntimeLinearLabelWriteCommands extends RuntimeLinearProjectWriteCommands {
   public async resolveLinearLabelsForIssue(
     issue: NonNullable<Awaited<ReturnType<typeof getLinearIssueByUuidForAgent>>>,
     inputs: string[],
     workspaceId: string,
     signal?: AbortSignal
-  ): Promise<{ id: string; name: string }[]> {
+  ): Promise<LinearLabelReference[]> {
     signal?.throwIfAborted()
     const labels = await this.getLinearTeamLabelsForWrite(issue.team.id, workspaceId, signal)
-    const resolved = inputs.map((input) => {
-      const normalized = input.toLowerCase()
-      const idMatch = labels.find((label) => label.id.toLowerCase() === normalized)
-      if (idMatch) {
-        return { id: idMatch.id, name: idMatch.name }
-      }
-      const nameMatches = labels.filter((label) => label.name.toLowerCase() === normalized)
-      if (nameMatches.length === 1) {
-        return { id: nameMatches[0].id, name: nameMatches[0].name }
-      }
-      throw linearError(
-        'linear_invalid_label',
-        nameMatches.length === 0
-          ? `No label exactly matched "${input}".`
-          : `Multiple labels exactly matched "${input}".`,
-        {
-          labels: labels.map((label) => ({ id: label.id, name: label.name })),
-          nextSteps: ['Run `mio linear team labels --team <key-or-id> --json` and retry by id.']
-        }
-      )
-    })
-    return Array.from(new Map(resolved.map((label) => [label.id, label])).values())
+    return resolveLabelSelections(labels, inputs, [
+      'Run `mio linear team labels --team <key-or-id> --json` and retry by id.'
+    ])
   }
 
   public async resolveLinearLabelsForTeam(
@@ -47,28 +59,10 @@ export class RuntimeLinearLabelWriteCommands extends RuntimeLinearProjectWriteCo
     inputs: string[],
     workspaceId: string,
     signal?: AbortSignal
-  ): Promise<{ id: string; name: string }[]> {
+  ): Promise<LinearLabelReference[]> {
     signal?.throwIfAborted()
     const labels = await this.getLinearTeamLabelsForWrite(teamId, workspaceId, signal)
-    const resolved = inputs.map((input) => {
-      const normalized = input.toLowerCase()
-      const idMatch = labels.find((label) => label.id.toLowerCase() === normalized)
-      if (idMatch) {
-        return { id: idMatch.id, name: idMatch.name }
-      }
-      const nameMatches = labels.filter((label) => label.name.toLowerCase() === normalized)
-      if (nameMatches.length === 1) {
-        return { id: nameMatches[0].id, name: nameMatches[0].name }
-      }
-      throw linearError(
-        'linear_invalid_label',
-        nameMatches.length === 0
-          ? `No label exactly matched "${input}".`
-          : `Multiple labels exactly matched "${input}".`,
-        { labels: labels.map((label) => ({ id: label.id, name: label.name })) }
-      )
-    })
-    return Array.from(new Map(resolved.map((label) => [label.id, label])).values())
+    return resolveLabelSelections(labels, inputs)
   }
 
   public linearTaskFieldAlreadySet(

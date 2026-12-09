@@ -1,17 +1,14 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
+import { join } from 'node:path'
+import { assertReadyHidden, createDevelopmentRendererProbe } from './hidden-renderer-connection.mjs'
 
 // Live Windows proof for administrator-status parity: the renderer answer
 // must equal a direct probe of the same bundled launcher Electron main
 // runs (`mio.exe --mio-administrator-status`, 3s budget, trimmed
 // true/false stdout). A missing launcher means null on both shells.
-const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
-const connections = new Set()
+const { root, connections, connectRenderer } = createDevelopmentRendererProbe()
 let page
 function directProbe() {
   if (process.platform !== 'win32') {
@@ -34,7 +31,7 @@ function directProbe() {
   return answer === 'true' ? true : answer === 'false' ? false : null
 }
 try {
-  page = await connectDevelopmentRenderer(endpoint, connections)
+  page = await connectRenderer()
   await assertReadyHidden(page, root)
   const reported = await page.evaluate(() => window.api.app.getWindowsAdministratorStatus())
   assert.ok(

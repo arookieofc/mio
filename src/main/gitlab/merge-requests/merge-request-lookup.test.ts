@@ -28,10 +28,6 @@ vi.mock('../projects/gitlab-project-ref-resolution', () => ({
   glabHostnameArgs: () => [],
   glabRepoExecOptions: () => ({})
 }))
-vi.mock('../requests/glab-request-admission', () => ({
-  acquire: async () => {},
-  release: () => {}
-}))
 vi.mock('./branch-review-source', () => ({
   resolveReviewSourceProject: glab.resolveReviewSourceProject
 }))

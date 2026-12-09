@@ -58,10 +58,6 @@ export type PreparedJsonRpcPayload = Readonly<{
   [JSON_RPC_PAYLOAD_BYTES]: Buffer
 }>
 
-export function encodeJsonRpcFrame(msg: JsonRpcMessage, id: number, ack: number): Buffer {
-  return encodePreparedJsonRpcFrame(prepareJsonRpcPayload(msg), id, ack)
-}
-
 export function prepareJsonRpcPayload(msg: JsonRpcMessage): PreparedJsonRpcPayload {
   const payload = Buffer.from(JSON.stringify(msg), 'utf-8')
   if (payload.length > MAX_MESSAGE_SIZE) {

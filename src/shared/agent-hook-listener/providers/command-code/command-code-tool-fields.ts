@@ -3,10 +3,13 @@ import {
   deriveFallbackToolInputPreview,
   deriveToolInputPreview,
   hasOwnField,
-  readString,
   toolUpdate
 } from '../../tool-input-preview'
-import { extractToolResponseText } from '../../interactive-tool'
+import {
+  readFirstString,
+  readStopAssistantMessage,
+  setToolOutputFromHookResponse
+} from '../../interactive-tool'
 import { readLastCommandCodeAssistantFromTranscript } from '../../command-code-transcript'
 
 export function extractCommandCodeToolFields(
@@ -14,10 +17,7 @@ export function extractCommandCodeToolFields(
   hookPayload: Record<string, unknown>
 ): ToolSnapshot {
   if (eventName === 'PreToolUse' || eventName === 'PostToolUse') {
-    const toolName =
-      readString(hookPayload, 'tool_name') ??
-      readString(hookPayload, 'toolName') ??
-      readString(hookPayload, 'tool_display_name')
+    const toolName = readFirstString(hookPayload, ['tool_name', 'toolName', 'tool_display_name'])
     const toolInput =
       deriveToolInputPreview(toolName, hookPayload.tool_input) ??
       deriveFallbackToolInputPreview(hookPayload.tool_input)
@@ -26,27 +26,17 @@ export function extractCommandCodeToolFields(
       { hasToolInputField: hasOwnField(hookPayload, 'tool_input') }
     )
     if (eventName === 'PostToolUse') {
-      const responseText =
-        extractToolResponseText(hookPayload.tool_response) ??
-        extractToolResponseText(hookPayload.tool_output)
-      if (responseText) {
-        update.lastAssistantMessage = responseText
-        update.lastAssistantMessageIsToolOutput = true
-      }
+      setToolOutputFromHookResponse(update, hookPayload)
     }
     return update
   }
   if (eventName === 'Stop') {
-    const direct = readString(hookPayload, 'last_assistant_message')
-    if (direct) {
-      return { lastAssistantMessage: direct }
-    }
-    const fromTranscript = readLastCommandCodeAssistantFromTranscript(
-      hookPayload.transcript_path ?? hookPayload.transcriptPath
+    const text = readStopAssistantMessage(hookPayload, () =>
+      readLastCommandCodeAssistantFromTranscript(
+        hookPayload.transcript_path ?? hookPayload.transcriptPath
+      )
     )
-    if (fromTranscript) {
-      return { lastAssistantMessage: fromTranscript }
-    }
+    return text ? { lastAssistantMessage: text } : {}
   }
   return {}
 }

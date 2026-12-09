@@ -1,7 +1,7 @@
 import type { Dispatch, SetStateAction } from 'react'
 
 import { translate } from '@/i18n/i18n'
-import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
+import { runGitHubReviewerMutation } from '@/lib/work-items/github/github-reviewer-mutation'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { TaskPageGitHubMutationIntent } from '@/components/task-page/github/mutations/task-page-github-work-item-mutation-patches'
 import {
@@ -56,6 +56,22 @@ export function createTaskPageGitHubReviewerActions({
   handleRequestReview: (requestedLogins?: string[]) => Promise<void>
   requestReviewer: (reviewer: GitHubAssignableUser) => Promise<void>
 } {
+  const mutateReviewers = (
+    action: 'request' | 'remove',
+    logins: string[],
+    repo: Repo
+  ): Promise<{ ok: boolean; error?: string }> =>
+    runGitHubReviewerMutation({
+      action,
+      target: ownerTarget,
+      repoPath: repo.path,
+      repoId: repo.id,
+      sourceContext,
+      prNumber: item.number,
+      reviewers: logins,
+      reviewRepo
+    })
+
   const handleRequestReview = async (requestedLogins?: string[]): Promise<void> => {
     if (!repo || submitting) {
       return
@@ -99,36 +115,7 @@ export function createTaskPageGitHubReviewerActions({
         sourceContext,
         successToast: translate('auto.components.TaskPage.8f06dbb9e5', 'Reviewer requested'),
         errorToast: translate('auto.components.TaskPage.dc67f69962', 'Failed to request reviewer'),
-        mutate: async () => {
-          const target = ownerTarget
-          const runtimeRepoId =
-            sourceContext?.provider === 'github' ? (sourceContext.repoId ?? repo.id) : repo.id
-          return target.kind === 'environment'
-            ? callRuntimeRpc<{
-                ok: boolean
-                error?: string
-              }>(
-                target,
-                'github.requestPRReviewers',
-                {
-                  repo: runtimeRepoId,
-                  prNumber: item.number,
-                  reviewers: logins,
-                  prRepo: reviewRepo
-                },
-                {
-                  timeoutMs: 30_000
-                }
-              )
-            : window.api.gh.requestPRReviewers({
-                repoPath: repo.path,
-                repoId: repo.id,
-                sourceContext,
-                prNumber: item.number,
-                reviewers: logins,
-                prRepo: reviewRepo
-              })
-        }
+        mutate: () => mutateReviewers('request', logins, repo)
       })
       // Keep typed input on rollback so failed requests do not force a retype.
       if (outcome === 'confirmed') {
@@ -178,36 +165,7 @@ export function createTaskPageGitHubReviewerActions({
             ? translate('auto.components.TaskPage.f9191d1714', 'Reviewer removed')
             : translate('auto.components.TaskPage.837bb901ec', 'Reviewers removed'),
         errorToast: translate('auto.components.TaskPage.ed1daeb49a', 'Failed to remove reviewer'),
-        mutate: async () => {
-          const target = ownerTarget
-          const runtimeRepoId =
-            sourceContext?.provider === 'github' ? (sourceContext.repoId ?? repo.id) : repo.id
-          return target.kind === 'environment'
-            ? callRuntimeRpc<{
-                ok: boolean
-                error?: string
-              }>(
-                target,
-                'github.removePRReviewers',
-                {
-                  repo: runtimeRepoId,
-                  prNumber: item.number,
-                  reviewers: logins,
-                  prRepo: reviewRepo
-                },
-                {
-                  timeoutMs: 30_000
-                }
-              )
-            : window.api.gh.removePRReviewers({
-                repoPath: repo.path,
-                repoId: repo.id,
-                sourceContext,
-                prNumber: item.number,
-                reviewers: logins,
-                prRepo: reviewRepo
-              })
-        }
+        mutate: () => mutateReviewers('remove', logins, repo)
       })
       if (outcome === 'confirmed') {
         setReviewerInput('')

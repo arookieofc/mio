@@ -1,25 +1,13 @@
 import { readGitBaselineSources } from './git-baseline-sources.mjs'
-import { spawnSync } from 'node:child_process'
-import { existsSync, mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { delimiter, dirname, join, resolve } from 'node:path'
+import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
+import { createDaemonOracleDocker } from './daemon-oracle-docker.mjs'
 
 const repo = resolve(fileURLToPath(new URL('../../../..', import.meta.url)))
-const docker =
-  process.env.MIO_DOCKER ??
-  (existsSync('/Applications/Docker.app/Contents/Resources/bin/docker')
-    ? '/Applications/Docker.app/Contents/Resources/bin/docker'
-    : 'docker')
-const dockerDirectory = dirname(docker)
-const dockerEnv = {
-  ...process.env,
-  MIO_BACKGROUND_LAUNCH: '1',
-  ...(dockerDirectory !== '.'
-    ? { PATH: `${dockerDirectory}${delimiter}${process.env.PATH ?? ''}` }
-    : {})
-}
+const { platform, runDocker } = createDaemonOracleDocker(repo)
 const args = process.argv.slice(2)
 if (args.length !== 2 || args[0] !== '--baseline' || !args[1] || args[1].startsWith('-')) {
   throw new Error('Usage: run-daemon-scope-lifetime-docker.mjs --baseline <git-ref>')
@@ -30,26 +18,6 @@ const temp = mkdtempSync(join(tmpdir(), 'mio-daemon-scope-lifetime-'))
 const suffix = `${process.pid}-${Date.now()}`
 const image = `mio-daemon-scope-lifetime:${suffix}`
 const container = `mio-daemon-scope-lifetime-${suffix}`
-const platform =
-  process.env.MIO_DOCKER_PLATFORM ?? (process.arch === 'arm64' ? 'linux/arm64' : 'linux/amd64')
-
-function runDocker(command, allowFailure = false) {
-  const result = spawnSync(docker, command, {
-    cwd: repo,
-    encoding: 'utf8',
-    maxBuffer: 16 * 1024 * 1024,
-    env: dockerEnv
-  })
-  if (result.error) {
-    throw result.error
-  }
-  if (result.status !== 0 && !allowFailure) {
-    process.stdout.write(result.stdout ?? '')
-    process.stderr.write(result.stderr ?? '')
-    throw new Error(`docker ${command[0]} failed with ${result.status}`)
-  }
-  return result
-}
 
 async function bundle(mode) {
   const productionScopePath = join(repo, 'src/main/daemon/process-scopes/daemon-cgroup-scope.ts')

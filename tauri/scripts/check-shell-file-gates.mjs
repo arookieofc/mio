@@ -2,16 +2,13 @@ import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
+import { join } from 'node:path'
+import { assertReadyHidden, createDevelopmentRendererProbe } from './hidden-renderer-connection.mjs'
 
 // Live Windows proof for the pure-validation shell file gates: command names
 // and camelCase wire shapes resolve, and refusal reasons match Electron main.
 // Nothing here opens OS UI: every probe only stats, reads, or validates.
-const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
-const connections = new Set()
+const { root, connections, connectRenderer } = createDevelopmentRendererProbe()
 let page
 const scratch = mkdtempSync(join(tmpdir(), 'mio-tauri-file-gates-'))
 const invoke = (command, args) =>
@@ -25,7 +22,7 @@ const settled = (promise) =>
     (error) => ({ ok: false, error: String(error) })
   )
 try {
-  page = await connectDevelopmentRenderer(endpoint, connections)
+  page = await connectRenderer()
   await assertReadyHidden(page, root)
   const relativeSound = await invoke('mio_notification_sound_path', {
     args: { path: 'relative-tone.mp3' }

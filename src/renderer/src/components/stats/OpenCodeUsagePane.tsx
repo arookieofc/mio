@@ -1,7 +1,11 @@
 import { Coins } from 'lucide-react'
 import type { OpenCodeUsageSnapshot } from '../../../../shared/agent-usage/analytics/opencode-usage-types'
 import { LocalUsageDetails } from './LocalUsageDetails'
-import { LocalUsagePane, type LocalUsagePaneConfig } from './LocalUsagePane'
+import {
+  LocalUsagePane,
+  renderLocalUsageTokenCards,
+  type LocalUsagePaneConfig
+} from './LocalUsagePane'
 import { StatCard } from './StatCard'
 import { formatCost } from './usage-formatters'
 import { translate } from '@/i18n/i18n'
@@ -67,12 +71,15 @@ const config: LocalUsagePaneConfig<OpenCodeUsageSnapshot> = {
       )
   },
   hasAnyData: (scanState, summary) => summary?.hasAnyOpenCodeData ?? scanState.hasAnyOpenCodeData,
-  finalCard: (summary, _intlLocale, t) => (
-    <StatCard
-      label={t('auto.components.stats.OpenCodeUsagePane.15c34d4b08', 'Recorded cost')}
-      value={formatCost(summary?.estimatedCostUsd ?? null)}
-      icon={<Coins className="size-4" />}
-    />
+  summaryCards: (summary, intlLocale, t) => (
+    <>
+      {renderLocalUsageTokenCards(summary, intlLocale, t)}
+      <StatCard
+        label={t('auto.components.stats.OpenCodeUsagePane.15c34d4b08', 'Recorded cost')}
+        value={formatCost(summary?.estimatedCostUsd ?? null)}
+        icon={<Coins className="size-4" />}
+      />
+    </>
   ),
   details: ({ daily, modelBreakdown, projectBreakdown, recentSessions, summary }, t) => (
     <LocalUsageDetails

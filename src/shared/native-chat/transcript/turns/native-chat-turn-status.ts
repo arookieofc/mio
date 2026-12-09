@@ -6,6 +6,7 @@ export const NATIVE_CHAT_TURN_STATUS_COPY = {
   thinking: 'Thinking',
   working: 'Working…',
   stopping: 'Stopping…',
+  waitingFor: 'Waiting for {{agent}}…',
   /** The composer's placeholder while the chat reads Stopping, where the host queues sends. */
   queueAfterStop: 'Queue a message to run after the stop',
   /** The same where it does not: the host holds the send until the stop lands. */
@@ -90,16 +91,19 @@ export type NativeChatLiveTurnIndicator = {
 export type NativeChatActiveTurnLabel =
   | { source: 'activity'; text: string }
   | { source: 'status'; key: 'thinking' | 'working' | 'stopping' }
+  | { source: 'waiting'; agentName: string }
 
-/** Label priority: Stop, live provider activity, reasoning. The turn bar owns the clock; share labels across desktop/mobile. */
+/** Label priority: Stop, live provider activity, reasoning, the agent awaited. The turn bar owns the clock; share labels across desktop/mobile. */
 export function describeNativeChatActiveTurnLabel({
   activityText,
   thinking,
-  stopping = false
+  stopping = false,
+  waitingFor = null
 }: {
   activityText?: string | null
   thinking: boolean
   stopping?: boolean
+  waitingFor?: string | null
 }): NativeChatActiveTurnLabel {
   if (stopping) {
     return { source: 'status', key: 'stopping' }
@@ -108,7 +112,12 @@ export function describeNativeChatActiveTurnLabel({
   if (text) {
     return { source: 'activity', text }
   }
-  return { source: 'status', key: thinking ? 'thinking' : 'working' }
+  if (thinking) {
+    return { source: 'status', key: 'thinking' }
+  }
+  return waitingFor
+    ? { source: 'waiting', agentName: waitingFor }
+    : { source: 'status', key: 'working' }
 }
 
 export type NativeChatTurnTiming = {

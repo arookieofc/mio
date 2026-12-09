@@ -109,26 +109,21 @@ export function UsageAccountsCard(props: {
   useEffect(() => {
     let stale = false
     void fetchRateLimits()
-    void (async () => {
+    const loadAccounts = async <State,>(
+      list: () => Promise<State>,
+      publish: (accounts: State) => void
+    ): Promise<void> => {
       try {
-        const next = await window.api.claudeAccounts.list()
+        const next = await list()
         if (!stale) {
-          setClaudeAccounts(next)
+          publish(next)
         }
       } catch {
         // Leave the account state unknown.
       }
-    })()
-    void (async () => {
-      try {
-        const next = await window.api.codexAccounts.list()
-        if (!stale) {
-          setCodexAccounts(next)
-        }
-      } catch {
-        // Leave the account state unknown.
-      }
-    })()
+    }
+    void loadAccounts(() => window.api.claudeAccounts.list(), setClaudeAccounts)
+    void loadAccounts(() => window.api.codexAccounts.list(), setCodexAccounts)
     return () => {
       stale = true
     }
@@ -149,35 +144,55 @@ export function UsageAccountsCard(props: {
     t
   )
 
-  const handleClaudeSignIn = async (): Promise<void> => {
-    if (claudeAction !== 'idle') {
+  const signIn = async (provider: 'claude' | 'codex'): Promise<void> => {
+    const isClaude = provider === 'claude'
+    const action = isClaude ? claudeAction : codexAction
+    const setAction = isClaude ? setClaudeAction : setCodexAction
+    if (action !== 'idle') {
       return
     }
-    setClaudeAction('adding')
+    setAction('adding')
     try {
-      const next = await window.api.claudeAccounts.add()
-      if (mountedRef.current) {
-        setClaudeAccounts(next)
+      if (isClaude) {
+        const next = await window.api.claudeAccounts.add()
+        if (mountedRef.current) {
+          setClaudeAccounts(next)
+        }
+      } else {
+        const next = await window.api.codexAccounts.add()
+        if (mountedRef.current) {
+          setCodexAccounts(next)
+        }
       }
       await fetchSettings()
       if (mountedRef.current) {
         await onAccountStateChange?.()
         if (mountedRef.current) {
           toast.success(
-            t(
-              'auto.components.feature.wall.agents.orchestration.UsageAccountsCard.9ddeb558f9',
-              'Claude account added.'
-            )
+            isClaude
+              ? t(
+                  'auto.components.feature.wall.agents.orchestration.UsageAccountsCard.9ddeb558f9',
+                  'Claude account added.'
+                )
+              : t(
+                  'auto.components.feature.wall.agents.orchestration.UsageAccountsCard.c7b90c140b',
+                  'Codex account added.'
+                )
           )
         }
       }
     } catch (error) {
       if (mountedRef.current) {
         toast.error(
-          t(
-            'auto.components.feature.wall.agents.orchestration.UsageAccountsCard.4e71d72912',
-            'Claude sign-in failed.'
-          ),
+          isClaude
+            ? t(
+                'auto.components.feature.wall.agents.orchestration.UsageAccountsCard.4e71d72912',
+                'Claude sign-in failed.'
+              )
+            : t(
+                'auto.components.feature.wall.agents.orchestration.UsageAccountsCard.8919321417',
+                'Codex sign-in failed.'
+              ),
           {
             description: readIpcErrorMessage(error)
           }
@@ -185,48 +200,7 @@ export function UsageAccountsCard(props: {
       }
     } finally {
       if (mountedRef.current) {
-        setClaudeAction('idle')
-      }
-    }
-  }
-
-  const handleCodexSignIn = async (): Promise<void> => {
-    if (codexAction !== 'idle') {
-      return
-    }
-    setCodexAction('adding')
-    try {
-      const next = await window.api.codexAccounts.add()
-      if (mountedRef.current) {
-        setCodexAccounts(next)
-      }
-      await fetchSettings()
-      if (mountedRef.current) {
-        await onAccountStateChange?.()
-        if (mountedRef.current) {
-          toast.success(
-            t(
-              'auto.components.feature.wall.agents.orchestration.UsageAccountsCard.c7b90c140b',
-              'Codex account added.'
-            )
-          )
-        }
-      }
-    } catch (error) {
-      if (mountedRef.current) {
-        toast.error(
-          t(
-            'auto.components.feature.wall.agents.orchestration.UsageAccountsCard.8919321417',
-            'Codex sign-in failed.'
-          ),
-          {
-            description: readIpcErrorMessage(error)
-          }
-        )
-      }
-    } finally {
-      if (mountedRef.current) {
-        setCodexAction('idle')
+        setAction('idle')
       }
     }
   }
@@ -243,7 +217,7 @@ export function UsageAccountsCard(props: {
         connected={claudeConnection.connected}
         connectionLabel={claudeConnection.label}
         isAdding={claudeAction === 'adding'}
-        onSignIn={() => void handleClaudeSignIn()}
+        onSignIn={() => void signIn('claude')}
       />
       <ProviderRow
         icon={<OpenAIIcon size={16} />}
@@ -255,7 +229,7 @@ export function UsageAccountsCard(props: {
         connected={codexConnection.connected}
         connectionLabel={codexConnection.label}
         isAdding={codexAction === 'adding'}
-        onSignIn={() => void handleCodexSignIn()}
+        onSignIn={() => void signIn('codex')}
       />
     </div>
   )

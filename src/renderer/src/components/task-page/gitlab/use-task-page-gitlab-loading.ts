@@ -130,61 +130,28 @@ export function useTaskPageGitLabLoading<Model extends GitLabLoadingInput>(model
     const capabilityChecks: GitLabCapabilityChecks = new Map()
     setGitlabLoading(true)
     setGitlabError(null)
-    const fetchItems =
-      gitlabView === 'issues'
-        ? (repo: (typeof eligibleRepos)[0]) => {
-            const isAssignedToMe = activeIssueFilter === 'assigned-to-me'
-            const selector = gitLabTaskRepoSelector(repo)
-            return gitLabApiFor(selector)
-              .listIssues({
-                ...selector,
-                state: 'opened',
-                assignee: isAssignedToMe ? '@me' : undefined,
-                limit: 50
-              })
-              .then((result) => {
-                const typed = result as {
-                  items: GitLabWorkItem[]
-                  error?: {
-                    type?: string
-                    message: string
-                  }
-                }
-                // Non-GitLab repos in mixed selections return not_found; omit them without a false failure banner.
-                const error = typed.error?.type === 'not_found' ? undefined : typed.error
-                return {
-                  repo,
-                  items: typed.items,
-                  error
-                }
-              })
-          }
-        : (repo: (typeof eligibleRepos)[0]) => {
-            const selector = gitLabTaskRepoSelector(repo)
-            return gitLabApiFor(selector, { capabilityChecks })
-              .listMRs({
-                ...selector,
-                state: activeMRFilter ?? 'opened',
-                ...(gitlabMRInvolvement ? { involvement: gitlabMRInvolvement } : {}),
-                page: 1,
-                perPage: 50
-              })
-              .then((result) => {
-                const typed = result as {
-                  items: GitLabWorkItem[]
-                  error?: {
-                    type?: string
-                    message: string
-                  }
-                }
-                const error = typed.error?.type === 'not_found' ? undefined : typed.error
-                return {
-                  repo,
-                  items: typed.items,
-                  error
-                }
-              })
-          }
+    const fetchItems = (repo: Repo) => {
+      const selector = gitLabTaskRepoSelector(repo)
+      const request =
+        gitlabView === 'issues'
+          ? gitLabApiFor(selector).listIssues({
+              ...selector,
+              state: 'opened',
+              assignee: activeIssueFilter === 'assigned-to-me' ? '@me' : undefined,
+              limit: 50
+            })
+          : gitLabApiFor(selector, { capabilityChecks }).listMRs({
+              ...selector,
+              state: activeMRFilter ?? 'opened',
+              ...(gitlabMRInvolvement ? { involvement: gitlabMRInvolvement } : {}),
+              page: 1,
+              perPage: 50
+            })
+      return request.then(({ items, error }) => {
+        // Non-GitLab repos in mixed selections return not_found.
+        return { repo, items, error: error?.type === 'not_found' ? undefined : error }
+      })
+    }
     recheckUnreachableTaskSourceHosts(userRefresh ? { force: true } : undefined)
     const isOnUnreachableHost = (repo: Repo): boolean => {
       const hostId = getTaskPageRepoSourceContext(repo, 'gitlab')?.hostId

@@ -1,92 +1,32 @@
+import type { AgentUsageTokenTotals } from '../../shared/agent-usage/analytics/usage-analytics-types'
+import type {
+  UsageDailyAggregate,
+  UsageLocationBreakdown,
+  UsageLocationModelBreakdown,
+  UsageModelBreakdown,
+  UsageSession
+} from '../usage/rollups/usage-rollup-records'
+
 export type OpenCodeUsageProcessedDatabase = {
   path: string
   mtimeMs: number
   size: number
 }
 
-export type OpenCodeUsageLocationBreakdown = {
-  locationKey: string
-  projectLabel: string
-  repoId: string | null
-  worktreeId: string | null
-  eventCount: number
-  inputTokens: number
-  cachedInputTokens: number
-  cacheWriteInputTokens?: number
-  outputTokens: number
-  reasoningOutputTokens: number
-  totalTokens: number
+export type OpenCodeUsageMetric = {
   estimatedCostUsd: number | null
+  cacheWriteInputTokens?: number
 }
 
-export type OpenCodeUsageModelBreakdown = {
-  modelKey: string
-  modelLabel: string
-  estimatedCostUsd: number | null
-  eventCount: number
-  inputTokens: number
-  cachedInputTokens: number
-  cacheWriteInputTokens?: number
-  outputTokens: number
-  reasoningOutputTokens: number
-  totalTokens: number
-}
+export type OpenCodeUsageLocationBreakdown = UsageLocationBreakdown<OpenCodeUsageMetric>
 
-export type OpenCodeUsageLocationModelBreakdown = {
-  locationKey: string
-  modelKey: string
-  modelLabel: string
-  repoId: string | null
-  worktreeId: string | null
-  eventCount: number
-  inputTokens: number
-  cachedInputTokens: number
-  cacheWriteInputTokens?: number
-  outputTokens: number
-  reasoningOutputTokens: number
-  totalTokens: number
-  estimatedCostUsd: number | null
-}
+export type OpenCodeUsageModelBreakdown = UsageModelBreakdown<OpenCodeUsageMetric>
 
-export type OpenCodeUsageSession = {
-  sessionId: string
-  firstTimestamp: string
-  lastTimestamp: string
-  primaryModel: string | null
-  hasMixedModels: boolean
-  primaryProjectLabel: string
-  hasMixedLocations: boolean
-  primaryWorktreeId: string | null
-  primaryRepoId: string | null
-  eventCount: number
-  totalInputTokens: number
-  totalCachedInputTokens: number
-  cacheWriteInputTokens?: number
-  totalOutputTokens: number
-  totalReasoningOutputTokens: number
-  totalTokens: number
-  estimatedCostUsd: number | null
-  locationBreakdown: OpenCodeUsageLocationBreakdown[]
-  modelBreakdown: OpenCodeUsageModelBreakdown[]
-  locationModelBreakdown: OpenCodeUsageLocationModelBreakdown[]
-}
+export type OpenCodeUsageLocationModelBreakdown = UsageLocationModelBreakdown<OpenCodeUsageMetric>
 
-export type OpenCodeUsageDailyAggregate = {
-  day: string
-  model: string | null
-  projectKey: string
-  projectLabel: string
-  repoId: string | null
-  worktreeId: string | null
-  eventCount: number
-  inputTokens: number
-  cachedInputTokens: number
-  cacheWriteInputTokens?: number
-  outputTokens: number
-  reasoningOutputTokens: number
-  totalTokens: number
-  estimatedCostUsd: number | null
-}
+export type OpenCodeUsageSession = UsageSession<OpenCodeUsageMetric>
+
+export type OpenCodeUsageDailyAggregate = UsageDailyAggregate<OpenCodeUsageMetric>
 
 export type OpenCodeUsagePersistedDatabase = OpenCodeUsageProcessedDatabase & {
   sessions: OpenCodeUsageSession[]
@@ -111,19 +51,13 @@ export type OpenCodeUsagePersistedState = {
   }
 }
 
-export type OpenCodeUsageParsedEvent = {
-  sessionId: string
-  timestamp: string
-  model: string | null
-  cwd: string | null
-  estimatedCostUsd: number | null
-  inputTokens: number
-  cachedInputTokens: number
-  cacheWriteInputTokens?: number
-  outputTokens: number
-  reasoningOutputTokens: number
-  totalTokens: number
-}
+export type OpenCodeUsageParsedEvent = AgentUsageTokenTotals &
+  OpenCodeUsageMetric & {
+    sessionId: string
+    timestamp: string
+    model: string | null
+    cwd: string | null
+  }
 
 export type OpenCodeUsageAttributedEvent = OpenCodeUsageParsedEvent & {
   day: string
