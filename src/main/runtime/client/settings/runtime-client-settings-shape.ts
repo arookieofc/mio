@@ -2,6 +2,7 @@
 
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import type { HostOwnedSettings } from '../../../../shared/settings/host-owned-settings'
+import type { HostOwnedIntegration } from '../../../../shared/settings/host-owned-integrations'
 import type { VoiceSettings } from '../../../../shared/speech/speech-types'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { WorkspaceCleanupRules } from '../../../../shared/workspace-cleanup/workspace-cleanup-policy'
@@ -68,6 +69,7 @@ export type RuntimeClientSettings = Pick<
   /** Where a phone's Linear account setup goes (the "New projects open on" host); the phone reads it once
    *  when setup starts so a later change cannot move the key. Absent on older hosts. */
   trackerAccountHost: ExecutionHostId
+  hostSettingWrites?: readonly HostOwnedIntegration[]
 } & HostOwnedSettings
 
 /** The Source Control AI switch and saved per-action launch recipes (agent, prompt template, agent args), already migrated. */
