@@ -50,7 +50,7 @@ export function SegmentedControl<T extends string>({
     activeIndex !== -1 && !options[activeIndex]?.disabled ? activeIndex : firstEnabledIndex
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>): void => {
-    if (selectionMode !== 'single' || !MOVE_KEYS.has(event.key)) {
+    if (disabled || selectionMode !== 'single' || !MOVE_KEYS.has(event.key)) {
       return
     }
     const enabled = options
@@ -139,7 +139,9 @@ export function SegmentedControl<T extends string>({
             {option.icon ? (
               <span className="inline-flex shrink-0 items-center">{option.icon}</span>
             ) : null}
-            {option.label ? <span className="min-w-0 truncate">{option.label}</span> : null}
+            {option.label !== null && option.label !== undefined && option.label !== '' ? (
+              <span className="min-w-0 truncate">{option.label}</span>
+            ) : null}
             {option.count === undefined ? null : (
               <span className="shrink-0 text-3xs tabular-nums opacity-70">{option.count}</span>
             )}
