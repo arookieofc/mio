@@ -305,6 +305,7 @@ export function AutomationRunDetailsPage({
           <PipelineRunPanel
             key={run.id + history.ownerKey}
             run={run}
+            runs={runs}
             now={relativeNow}
             authority={history.authority}
           />

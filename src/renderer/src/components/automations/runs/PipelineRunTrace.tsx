@@ -306,6 +306,7 @@ export function PipelineRunTrace({
                   visit={visit}
                   worker={worker}
                   target={target}
+                  graph={graph}
                   pairingRevision={pairingRevision}
                 />
                 {visit?.test?.shellFiles && (

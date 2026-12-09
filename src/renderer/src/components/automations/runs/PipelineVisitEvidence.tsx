@@ -5,7 +5,10 @@ import { useTranslate } from '@/i18n/use-translate'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import type { AgentSessionHistoryResult } from '../../../../../shared/agent-session/agent-session-wire'
 import type { AgentJournalRenderItem } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
-import type { PipelineVisit } from '../../../../../shared/automations/automation-pipeline'
+import type {
+  PipelineGraph,
+  PipelineVisit
+} from '../../../../../shared/automations/automation-pipeline'
 import type { OrchestrationSessionWorker } from '../../../../../shared/orchestration-session-workers'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { formatAutomationDateTime } from '../automation-page-parts'
@@ -16,12 +19,15 @@ import {
   pipelineVisitTimeSplit
 } from './pipeline-visit-diagnostics-model'
 import { PipelineFailureEvidenceTree, PipelineTimeSplitBar } from './PipelineVisitDiagnostics'
+import { buildPipelineFindings } from './pipeline-findings-model'
+import { PipelineFindingsPanel, pipelineFindingsWorkspace } from './PipelineFindingsPanel'
 
 type Props = {
   task: RunTask
   visit?: PipelineVisit
   worker?: OrchestrationSessionWorker
   target: RuntimeClientTarget
+  graph?: PipelineGraph
   pairingRevision?: number
 }
 
@@ -84,7 +90,14 @@ function WorkerTiming({
   )
 }
 
-export function PipelineVisitEvidence({ task, visit, worker, target, pairingRevision }: Props) {
+export function PipelineVisitEvidence({
+  task,
+  visit,
+  worker,
+  target,
+  graph,
+  pairingRevision
+}: Props) {
   const t = useTranslate()
   const occurredAt =
     visit?.routeEvidence?.at ??
@@ -104,6 +117,15 @@ export function PipelineVisitEvidence({ task, visit, worker, target, pairingRevi
   const failure = visit && pipelineVisitFailureEvidence(task, visit)
   const workerWindow = worker && pipelineWorkerInterval(worker)
   const inFailureTree = failure?.signals.some(({ kind }) => kind === 'worker-report')
+  const findings =
+    visit && graph
+      ? buildPipelineFindings({
+          graph,
+          visits: [visit],
+          tasks: [task],
+          workers: worker ? [worker] : []
+        })
+      : []
   return (
     <>
       <div className="flex flex-wrap gap-x-2 text-xs text-muted-foreground">
@@ -181,6 +203,13 @@ export function PipelineVisitEvidence({ task, visit, worker, target, pairingRevi
           )}
           {failure && <PipelineFailureEvidenceTree evidence={failure} />}
         </div>
+      )}
+      {findings.length > 0 && (
+        <PipelineFindingsPanel
+          className="mt-2 border-0 bg-transparent"
+          findings={findings}
+          workspace={pipelineFindingsWorkspace(graph?.runtimeTarget, target)}
+        />
       )}
     </>
   )

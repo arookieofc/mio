@@ -11,12 +11,13 @@ import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/h
 import { PipelineTopology, type PipelineMapDetail } from '../PipelineTopology'
 import { PipelineHandoffSwimlanes } from './PipelineHandoffSwimlanes'
 import { PipelineRunFlameTimeline } from './PipelineRunFlameTimeline'
+import { PipelineTimingScrubView } from './PipelineTimingScrubView'
 import type { RunTask } from './PipelineRunTrace'
 
-export type PipelineTraceViewMode = 'topology' | 'swimlanes' | 'timeline'
+export type PipelineTraceViewMode = 'topology' | 'swimlanes' | 'timeline' | 'timing'
 
 function isPipelineTraceView(value: string): value is PipelineTraceViewMode {
-  return value === 'topology' || value === 'swimlanes' || value === 'timeline'
+  return value === 'topology' || value === 'swimlanes' || value === 'timeline' || value === 'timing'
 }
 
 /** Switches between graph topology, handoff swimlanes, and visit flame timeline for a pipeline run. */
@@ -51,6 +52,9 @@ export function PipelineRunTraceViewSwitch({
       </ToggleGroupItem>
       <ToggleGroupItem value="timeline">
         {t('automations.pipeline.flame.timeline', 'Timeline')}
+      </ToggleGroupItem>
+      <ToggleGroupItem value="timing">
+        {t('automations.pipeline.timing.tab', 'Timing')}
       </ToggleGroupItem>
     </ToggleGroup>
   )
@@ -117,6 +121,17 @@ export function PipelineRunTraceCanvas({
         selectedNodeId={selectedNodeId}
         onSelectNode={onSelectNode}
         target={target}
+      />
+    )
+  }
+
+  if (view === 'timing' && visits.length > 0) {
+    return (
+      <PipelineTimingScrubView
+        pipeline={pipeline}
+        tasks={tasks}
+        workers={workers}
+        onSelect={onSelectVisit}
       />
     )
   }
