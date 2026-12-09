@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
@@ -27,6 +27,7 @@ async function runMarkGitLabTodoDone({
   gitlabTodoState,
   setGitlabTodos,
   decrementGitlabTodosPendingCount,
+  inFlightIds,
   setMarkingGitlabTodoIds
 }: {
   primaryRepo: PrimaryGitLabRepo
@@ -34,6 +35,7 @@ async function runMarkGitLabTodoDone({
   gitlabTodoState: GitLabTodosHookInput['gitlabTodoState']
   setGitlabTodos: GitLabTodosHookInput['setGitlabTodos']
   decrementGitlabTodosPendingCount: (by: number) => void
+  inFlightIds: Set<number>
   setMarkingGitlabTodoIds: React.Dispatch<React.SetStateAction<ReadonlySet<number>>>
 }): Promise<void> {
   try {
@@ -56,6 +58,7 @@ async function runMarkGitLabTodoDone({
         )
     )
   } finally {
+    inFlightIds.delete(todoId)
     setMarkingGitlabTodoIds((current) => {
       if (!current.has(todoId)) {
         return current
@@ -147,6 +150,7 @@ export function useTaskPageGitLabTodos<Model extends GitLabTodosHookInput>(model
   const [markingGitlabTodoIds, setMarkingGitlabTodoIds] = useState<ReadonlySet<number>>(
     () => new Set()
   )
+  const markingGitlabTodoIdsRef = useRef<Set<number>>(new Set())
   const [markingAllGitlabTodos, setMarkingAllGitlabTodos] = useState(false)
 
   useEffect(() => {
@@ -217,28 +221,26 @@ export function useTaskPageGitLabTodos<Model extends GitLabTodosHookInput>(model
 
   const handleMarkGitLabTodoDone = useCallback(
     async (todoId: number): Promise<void> => {
-      if (!primaryRepo?.path) {
+      const inFlightIds = markingGitlabTodoIdsRef.current
+      if (!primaryRepo?.path || inFlightIds.has(todoId)) {
         return
       }
-      let alreadyMarking = false
+      inFlightIds.add(todoId)
       setMarkingGitlabTodoIds((current) => {
         if (current.has(todoId)) {
-          alreadyMarking = true
           return current
         }
         const next = new Set(current)
         next.add(todoId)
         return next
       })
-      if (alreadyMarking) {
-        return
-      }
       await runMarkGitLabTodoDone({
         primaryRepo,
         todoId,
         gitlabTodoState,
         setGitlabTodos,
         decrementGitlabTodosPendingCount,
+        inFlightIds,
         setMarkingGitlabTodoIds
       })
     },
