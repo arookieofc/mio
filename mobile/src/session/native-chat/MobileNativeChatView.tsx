@@ -274,7 +274,7 @@ export function MobileNativeChatView({
       <MobileNativeChatLiveLine
         line={turns.liveLine}
         onToggleReasoning={turns.onToggleReasoning}
-        fontScale={fontScale}
+        {...{ agent, fontScale }}
       />
     ) : null
 
