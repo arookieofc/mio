@@ -7,10 +7,12 @@ const baseTokens = [
   13_400_000, 8_800_000
 ]
 
+const cachedShares = [0.58, 0.72, 0.51, 0.64, 0.49, 0.75, 0.61, 0.7, 0.55, 0.68]
+
 const days: UsageMultiMetricDayInput[] = baseTokens.map((totalTokens, index) => ({
   day: `2026-11-${String(index + 1).padStart(2, '0')}`,
   totalTokens,
-  cachedTokens: Math.round(totalTokens * 0.62),
+  cachedTokens: Math.round(totalTokens * cachedShares[index]),
   activeSessions: null,
   estimatedCostUsd: null
 }))

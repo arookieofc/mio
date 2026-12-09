@@ -12,6 +12,58 @@ type MapTileLabel = {
   detail: string
 }
 
+const CATEGORY_VARS = [
+  'var(--chart-1)',
+  'var(--chart-2)',
+  'var(--chart-3)',
+  'var(--chart-4)',
+  'var(--chart-5)'
+] as const
+
+const CATEGORY_DOT_CLASSES = [
+  'bg-chart-1',
+  'bg-chart-2',
+  'bg-chart-3',
+  'bg-chart-4',
+  'bg-chart-5'
+] as const
+
+type TileAppearance = {
+  hue: string
+  dotClass: string
+}
+
+function tileAppearances(tiles: readonly NativeChatContextMapTile[]): Map<string, TileAppearance> {
+  const result = new Map<string, TileAppearance>()
+  let categoryIndex = 0
+  for (const tile of tiles) {
+    if (tile.kind === 'category') {
+      const slot = categoryIndex % CATEGORY_VARS.length
+      categoryIndex += 1
+      result.set(tile.key, {
+        hue: CATEGORY_VARS[slot],
+        dotClass: CATEGORY_DOT_CLASSES[slot]
+      })
+    } else if (tile.kind === 'used') {
+      result.set(tile.key, {
+        hue: 'var(--chart-1)',
+        dotClass: 'bg-chart-1'
+      })
+    } else if (tile.kind === 'unaccounted') {
+      result.set(tile.key, {
+        hue: 'var(--muted-foreground)',
+        dotClass: 'bg-muted-foreground'
+      })
+    } else {
+      result.set(tile.key, {
+        hue: 'transparent',
+        dotClass: 'border border-dashed border-border bg-transparent'
+      })
+    }
+  }
+  return result
+}
+
 function tileLabel(
   tile: NativeChatContextMapTile,
   layout: NativeChatContextMapLayout,
@@ -95,12 +147,17 @@ export function NativeChatContextMap({
     : tiles.some((tile) => tile.kind === 'used' || tile.kind === 'unaccounted')
       ? 'used'
       : null
+  const appearances = tileAppearances(tiles)
+  const inspectedAppearance = inspected ? appearances.get(inspected.key) : undefined
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-3 text-2xs text-muted-foreground">
         {usedKind ? (
           <span className="inline-flex items-center gap-1.5">
-            <span aria-hidden className="size-2 rounded-sm border border-border bg-muted" />
+            <span
+              aria-hidden
+              className="size-2 rounded-sm border border-chart-1/50 bg-chart-1/25"
+            />
             {usedKind === 'counted'
               ? t('components.native-chat.contextUsage.mapCounted', 'Counted')
               : t('components.native-chat.contextUsage.mapEstimated', 'Used context')}
@@ -124,6 +181,8 @@ export function NativeChatContextMap({
             const active = inspected?.key === tile.key
             const showsName = tile.width >= 20 && tile.height >= 14
             const showsPercentage = tile.width >= 12 && tile.height >= 8
+            const appearance = appearances.get(tile.key)
+            const mixStrength = tile.kind === 'unaccounted' ? (active ? 22 : 14) : active ? 30 : 20
             return (
               <button
                 key={tile.key}
@@ -146,14 +205,18 @@ export function NativeChatContextMap({
                   left: `${tile.x}%`,
                   top: `${tile.y}%`,
                   width: `${tile.width}%`,
-                  height: `${tile.height}%`
+                  height: `${tile.height}%`,
+                  ...(tile.kind !== 'free' && appearance
+                    ? {
+                        backgroundColor: `color-mix(in srgb, ${appearance.hue} ${mixStrength}%, var(--card))`
+                      }
+                    : undefined)
                 }}
                 className={cn(
                   'absolute flex flex-col justify-between overflow-hidden border border-background p-1 text-left text-2xs outline-none transition-colors motion-reduce:transition-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
                   tile.kind === 'free'
-                    ? 'border-border/50 bg-transparent text-muted-foreground'
-                    : 'bg-muted text-foreground',
-                  tile.kind === 'unaccounted' && 'bg-muted/60',
+                    ? 'border-dashed border-border/60 bg-muted/20 text-muted-foreground'
+                    : 'text-foreground',
                   active && 'z-10 ring-2 ring-inset ring-ring'
                 )}
               >
@@ -177,8 +240,14 @@ export function NativeChatContextMap({
       {inspected && inspectedLabel ? (
         <div className="min-w-0 text-xs" aria-live="polite">
           <div className="flex items-baseline justify-between gap-3">
-            <span className="min-w-0 break-words font-medium text-foreground">
-              {inspectedLabel.name}
+            <span className="flex min-w-0 items-center gap-1.5 font-medium text-foreground">
+              {inspectedAppearance ? (
+                <span
+                  aria-hidden
+                  className={cn('size-2 shrink-0 rounded-xs', inspectedAppearance.dotClass)}
+                />
+              ) : null}
+              <span className="min-w-0 break-words">{inspectedLabel.name}</span>
             </span>
             <span className="shrink-0 tabular-nums text-muted-foreground">
               {inspectedTokens} · {percentText(inspected.percentage)}
@@ -214,7 +283,7 @@ export function NativeChatContextMap({
             {layout.deferred.map((row) => (
               <span
                 key={row.key}
-                className="h-full w-full bg-muted-foreground/40"
+                className="h-full w-full bg-chart-4/45"
                 style={{ flex: `${row.width} 1 0%` }}
               />
             ))}

@@ -4,15 +4,29 @@ import type { UsageMultiMetricKey, UsageMultiMetricRawValues } from './usage-mul
 
 export type UsageMultiMetricSeriesStyle = {
   stroke: string
+  dot: string
+  colorVar: string
   dash?: string
   width: number
 }
 
 export const USAGE_MULTI_METRIC_STYLE: Record<UsageMultiMetricKey, UsageMultiMetricSeriesStyle> = {
-  total: { stroke: 'stroke-foreground', width: 2 },
-  cached: { stroke: 'stroke-muted-foreground', dash: '5 3', width: 1.75 },
-  sessions: { stroke: 'stroke-foreground/60', dash: '2 2', width: 1.5 },
-  cost: { stroke: 'stroke-foreground/50', dash: '6 2 2 2', width: 1.5 }
+  total: { stroke: 'stroke-chart-1', dot: 'bg-chart-1', colorVar: 'var(--chart-1)', width: 2 },
+  cached: { stroke: 'stroke-chart-2', dot: 'bg-chart-2', colorVar: 'var(--chart-2)', width: 1.75 },
+  sessions: {
+    stroke: 'stroke-chart-3',
+    dot: 'bg-chart-3',
+    colorVar: 'var(--chart-3)',
+    dash: '5 3',
+    width: 1.65
+  },
+  cost: {
+    stroke: 'stroke-chart-5',
+    dot: 'bg-chart-5',
+    colorVar: 'var(--chart-5)',
+    dash: '2.5 2.5',
+    width: 1.65
+  }
 }
 
 export function usageMultiMetricLabel(key: UsageMultiMetricKey, t: Translate): string {

@@ -109,6 +109,17 @@ export function PipelineHandoffSwimlanes({
             >
               <path d="M 1 1 L 7 4 L 1 7 z" className="fill-muted-foreground" />
             </marker>
+            <marker
+              id="handoff-arrow-active"
+              viewBox="0 0 8 8"
+              refX="6.5"
+              refY="4"
+              markerWidth="5.5"
+              markerHeight="5.5"
+              orient="auto-start-reverse"
+            >
+              <path d="M 1 1 L 7 4 L 1 7 z" className="fill-chart-1" />
+            </marker>
           </defs>
           <rect x={0} y={0} width={svgWidth} height={HEADER_HEIGHT} className="fill-muted/60" />
           <line
@@ -250,7 +261,7 @@ export function PipelineHandoffSwimlanes({
                         : block.status === 'completed'
                           ? 'fill-card stroke-border'
                           : 'fill-card stroke-border',
-                    active && 'stroke-foreground'
+                    active && 'stroke-chart-1'
                   )}
                   strokeDasharray={dashed ? '4 3' : undefined}
                   strokeWidth={active ? 1.6 : 1}
@@ -264,9 +275,17 @@ export function PipelineHandoffSwimlanes({
                   className={
                     block.status === 'failed'
                       ? 'fill-destructive'
-                      : block.status === 'working' || block.status === 'ready'
-                        ? 'fill-foreground'
-                        : 'fill-muted-foreground/50'
+                      : block.status === 'rejected'
+                        ? 'fill-destructive/75'
+                        : block.status === 'working' || block.status === 'ready'
+                          ? 'fill-chart-1'
+                          : block.status === 'completed'
+                            ? 'fill-chart-3'
+                            : block.status === 'held' ||
+                                block.status === 'pending' ||
+                                block.status === 'approved-waiting'
+                              ? 'fill-chart-5'
+                              : 'fill-muted-foreground/50'
                   }
                 />
                 <text x={x + 10} y={y + 13.5} className="fill-foreground text-[10.5px] font-medium">
@@ -322,8 +341,8 @@ export function PipelineHandoffSwimlanes({
                   r={7.5}
                   className={
                     gate.state === 'pending'
-                      ? 'fill-background stroke-muted-foreground'
-                      : 'fill-foreground/10 stroke-foreground/50'
+                      ? 'fill-card stroke-chart-5'
+                      : 'fill-chart-3/15 stroke-chart-3'
                   }
                   strokeDasharray={gate.state === 'pending' ? '2 2' : undefined}
                 />
@@ -333,7 +352,7 @@ export function PipelineHandoffSwimlanes({
                     y={cy - 4}
                     width={8}
                     height={8}
-                    className="text-muted-foreground"
+                    className={gate.state === 'pending' ? 'text-chart-5' : 'text-chart-3'}
                   />
                 ) : (
                   <ShieldCheck
@@ -341,7 +360,7 @@ export function PipelineHandoffSwimlanes({
                     y={cy - 4}
                     width={8}
                     height={8}
-                    className="text-muted-foreground"
+                    className={gate.state === 'pending' ? 'text-chart-5' : 'text-chart-3'}
                   />
                 )}
               </g>

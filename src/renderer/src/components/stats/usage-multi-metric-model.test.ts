@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
+  USAGE_MULTI_METRIC_CHART_HEIGHT,
+  USAGE_MULTI_METRIC_PAD_TOP,
+  buildUsageMultiMetricAreaSegments,
+  buildUsageMultiMetricSegments
+} from './usage-multi-metric-geometry'
+import {
   buildUsageMultiMetricProjection,
   sumFullyReported,
   toggleUsageMultiMetric,
@@ -121,5 +127,27 @@ describe('sumFullyReported', () => {
     expect(sumFullyReported([1, 2, 3])).toBe(6)
     expect(sumFullyReported([1, null, 3])).toBeNull()
     expect(sumFullyReported([])).toBe(0)
+  })
+})
+
+describe('buildUsageMultiMetricSegments', () => {
+  it('splits smooth Bezier runs across null gaps and keeps control points inside plot bounds', () => {
+    const values = [0, 1, 0, 1, null, 0.2, 0.8, 0.5]
+    const strokes = buildUsageMultiMetricSegments(values)
+    const areas = buildUsageMultiMetricAreaSegments(values)
+
+    expect(strokes).toHaveLength(2)
+    expect(areas).toHaveLength(2)
+    expect(strokes[0]).toContain('C')
+    expect(areas[1]).toContain('Z')
+
+    const maxY = USAGE_MULTI_METRIC_PAD_TOP + USAGE_MULTI_METRIC_CHART_HEIGHT
+    for (const path of strokes) {
+      for (const pair of path.matchAll(/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g)) {
+        const y = Number(pair[2])
+        expect(y).toBeGreaterThanOrEqual(USAGE_MULTI_METRIC_PAD_TOP - 0.1)
+        expect(y).toBeLessThanOrEqual(maxY + 0.1)
+      }
+    }
   })
 })

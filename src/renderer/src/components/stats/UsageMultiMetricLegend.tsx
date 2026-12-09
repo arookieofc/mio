@@ -34,8 +34,8 @@ export function UsageMultiMetricLegend({
             className={cn(
               'inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
               active
-                ? 'border-transparent bg-foreground/12 text-foreground'
-                : 'border-input bg-transparent text-muted-foreground hover:bg-foreground/6 hover:text-foreground',
+                ? 'border-border/80 bg-card text-foreground shadow-xs'
+                : 'border-border/50 bg-transparent text-muted-foreground hover:bg-accent/50 hover:text-foreground',
               !series?.available && 'pointer-events-none opacity-50'
             )}
           >
@@ -45,6 +45,7 @@ export function UsageMultiMetricLegend({
                 y1="4"
                 x2="14"
                 y2="4"
+                strokeLinecap="round"
                 strokeWidth={style.width}
                 strokeDasharray={style.dash}
                 className={style.stroke}

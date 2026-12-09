@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { cn } from '@/lib/class-names'
 import {
   USAGE_MULTI_METRIC_CHART_HEIGHT,
@@ -7,6 +8,7 @@ import {
   USAGE_MULTI_METRIC_PAD_RIGHT,
   USAGE_MULTI_METRIC_VIEW_HEIGHT,
   USAGE_MULTI_METRIC_VIEW_WIDTH,
+  buildUsageMultiMetricAreaSegments,
   buildUsageMultiMetricSegments,
   usageMultiMetricPointX,
   usageMultiMetricPointY
@@ -39,9 +41,11 @@ export function UsageMultiMetricChart({
   onReadKey,
   ariaLabel
 }: UsageMultiMetricChartProps): React.JSX.Element {
+  const areaGradientId = `${useId().replace(/:/g, '')}-area`
   const count = points.length
   const activePoint = activeIndex === null ? null : (points[activeIndex] ?? null)
   const shown = series.filter((item) => shownKeys.includes(item.key))
+  const primarySeries = shown[0] ?? null
   const labelStep = Math.max(1, Math.ceil(count / LABEL_EVERY))
 
   const handlePointerMove = (event: React.MouseEvent<SVGSVGElement>): void => {
@@ -71,6 +75,22 @@ export function UsageMultiMetricChart({
         onMouseMove={handlePointerMove}
         onMouseLeave={() => onHoverIndex(null)}
       >
+        {primarySeries ? (
+          <defs>
+            <linearGradient id={areaGradientId} x1="0" y1="0" x2="0" y2="1">
+              <stop
+                offset="0%"
+                stopColor={USAGE_MULTI_METRIC_STYLE[primarySeries.key].colorVar}
+                stopOpacity={0.16}
+              />
+              <stop
+                offset="100%"
+                stopColor={USAGE_MULTI_METRIC_STYLE[primarySeries.key].colorVar}
+                stopOpacity={0}
+              />
+            </linearGradient>
+          </defs>
+        ) : null}
         {[0, 0.5, 1].map((fraction) => {
           const y = usageMultiMetricPointY(fraction)
           return (
@@ -80,11 +100,20 @@ export function UsageMultiMetricChart({
               x2={USAGE_MULTI_METRIC_VIEW_WIDTH - USAGE_MULTI_METRIC_PAD_RIGHT}
               y1={y}
               y2={y}
-              className="stroke-border/50"
+              className="stroke-border/45"
               strokeDasharray={fraction === 0 ? undefined : '2 4'}
             />
           )
         })}
+        {primarySeries
+          ? buildUsageMultiMetricAreaSegments(primarySeries.points).map((areaPath, index) => (
+              <path
+                key={`area-${primarySeries.key}-${index}`}
+                d={areaPath}
+                fill={`url(#${areaGradientId})`}
+              />
+            ))
+          : null}
         {points.map((point, index) =>
           index % labelStep === 0 || index === count - 1 ? (
             <text
@@ -138,7 +167,7 @@ export function UsageMultiMetricChart({
             x2={usageMultiMetricPointX(activePoint.index, count)}
             y1={USAGE_MULTI_METRIC_PAD_TOP}
             y2={USAGE_MULTI_METRIC_PAD_TOP + USAGE_MULTI_METRIC_CHART_HEIGHT}
-            className="stroke-muted-foreground/70"
+            className="stroke-border"
             strokeDasharray="2 2"
           />
         ) : null}

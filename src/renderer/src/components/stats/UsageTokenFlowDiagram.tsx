@@ -78,8 +78,8 @@ export function UsageTokenFlowDiagram({
                 x2="100%"
                 y2="0%"
               >
-                <stop offset="0%" stopColor={tokenFlowNodeColor(source)} stopOpacity={0.4} />
-                <stop offset="100%" stopColor={tokenFlowNodeColor(target)} stopOpacity={0.4} />
+                <stop offset="0%" stopColor={tokenFlowNodeColor(source)} stopOpacity={0.38} />
+                <stop offset="100%" stopColor={tokenFlowNodeColor(target)} stopOpacity={0.38} />
               </linearGradient>
             )
           })}
@@ -101,7 +101,11 @@ export function UsageTokenFlowDiagram({
             fill={`url(#${gradientPrefix}-${link.id})`}
             className={cn(
               'transition-opacity motion-reduce:transition-none',
-              linkIsActive(link, focus) ? 'opacity-100' : 'opacity-20'
+              focus === null
+                ? 'opacity-60'
+                : linkIsActive(link, focus)
+                  ? 'opacity-100'
+                  : 'opacity-15'
             )}
             onMouseEnter={() => onFocus(link.id)}
             onMouseLeave={() => onFocus(null)}
@@ -127,22 +131,22 @@ export function UsageTokenFlowDiagram({
                 width={node.width}
                 height={node.height}
                 rx={5}
-                className="fill-card stroke-border"
+                className="fill-card stroke-border/80"
                 strokeWidth={1}
               />
               <rect
-                x={node.x}
-                y={node.y}
-                width={3}
-                height={node.height}
-                rx={1.5}
+                x={node.x + 1.5}
+                y={node.y + 3}
+                width={2.5}
+                height={Math.max(4, node.height - 6)}
+                rx={1.25}
                 className={tokenFlowNodeTone(node)}
               />
-              <text x={node.x + 8} y={labelY} className="fill-foreground text-[10px] font-semibold">
+              <text x={node.x + 9} y={labelY} className="fill-foreground text-[10px] font-semibold">
                 {label.length > 20 ? `${label.slice(0, 19)}…` : label}
               </text>
               <text
-                x={node.x + 8}
+                x={node.x + 9}
                 y={labelY + 12}
                 className="fill-muted-foreground text-[9px] tabular-nums"
               >

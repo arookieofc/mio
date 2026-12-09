@@ -35,12 +35,12 @@ export function PipelineSwimlaneHandoffPath({
       d={`M ${x1} ${y1} C ${mid} ${y1}, ${mid} ${y2}, ${x2} ${y2}`}
       fill="none"
       className={cn(
-        highlighted ? 'stroke-foreground' : 'stroke-muted-foreground',
+        highlighted ? 'stroke-chart-1' : 'stroke-muted-foreground/75',
         'transition-[stroke] motion-reduce:transition-none'
       )}
       strokeWidth={highlighted ? 1.8 : 1}
       strokeDasharray={from.gate || to.gate ? '4 3' : undefined}
-      markerEnd="url(#handoff-arrow)"
+      markerEnd={highlighted ? 'url(#handoff-arrow-active)' : 'url(#handoff-arrow)'}
     />
   )
 }

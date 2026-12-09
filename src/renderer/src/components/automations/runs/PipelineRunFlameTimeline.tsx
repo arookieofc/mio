@@ -19,13 +19,13 @@ function IntervalBar({
   interval,
   window,
   critical,
-  worker,
+  kind,
   onSelect
 }: {
   interval: PipelineInterval
   window: PipelineInterval
   critical: boolean
-  worker: boolean
+  kind: PipelineTimelineSpan['kind']
   onSelect: () => void
 }) {
   const point = interval.start === interval.end
@@ -40,6 +40,22 @@ function IntervalBar({
   const x = (Math.max(interval.start, window.start) - window.start) * scale
   const end = (Math.min(interval.end, window.end) - window.start) * scale
   const width = end - x
+  const barTone =
+    kind === 'visit' && critical
+      ? 'fill-chart-5/30 stroke-chart-5 stroke-2'
+      : kind === 'worker'
+        ? 'fill-chart-3/30 stroke-chart-3'
+        : kind === 'test'
+          ? 'fill-chart-4/30 stroke-chart-4'
+          : 'fill-chart-2/25 stroke-chart-2'
+  const lineTone =
+    kind === 'visit' && critical
+      ? 'stroke-chart-5 stroke-2'
+      : kind === 'worker'
+        ? 'stroke-chart-3 stroke-2'
+        : kind === 'test'
+          ? 'stroke-chart-4 stroke-2'
+          : 'stroke-chart-2 stroke-2'
   return (
     <svg
       aria-hidden="true"
@@ -58,17 +74,13 @@ function IntervalBar({
       {width > 0 ? (
         <rect
           x={x}
-          y={worker ? 8 : 5}
+          y={kind === 'worker' ? 8 : 5}
           width={width}
-          height={worker ? 8 : 14}
+          height={kind === 'worker' ? 8 : 14}
           rx="0.8"
           ry="3"
           vectorEffect="non-scaling-stroke"
-          className={cn(
-            'pointer-events-none fill-muted stroke-muted-foreground/60',
-            worker && 'stroke-muted-foreground',
-            critical && 'stroke-foreground stroke-2'
-          )}
+          className={cn('pointer-events-none', barTone)}
         />
       ) : (
         <line
@@ -77,10 +89,7 @@ function IntervalBar({
           y1={5}
           y2={19}
           vectorEffect="non-scaling-stroke"
-          className={cn(
-            'cursor-pointer stroke-muted-foreground stroke-2',
-            critical && 'stroke-foreground'
-          )}
+          className={cn('cursor-pointer', lineTone)}
           onClick={onSelect}
         />
       )}
@@ -166,7 +175,7 @@ export function PipelineRunFlameTimeline({
           {spans.length > 0 && (
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
               {criticalPath.state === 'known' && (
-                <Route aria-hidden="true" className="size-3.5 shrink-0 text-foreground" />
+                <Route aria-hidden="true" className="size-3.5 shrink-0 text-chart-5" />
               )}
               {pathLabel}
               {criticalPath.state === 'known' && (
@@ -270,7 +279,7 @@ export function PipelineRunFlameTimeline({
                         )}
                         onClick={pick}
                       >
-                        {cpm?.critical && <Route aria-hidden="true" />}
+                        {cpm?.critical && <Route aria-hidden="true" className="text-chart-5" />}
                         {labelFor(span)}
                         {cpm?.critical && <span className="sr-only">{pathLabel}</span>}
                       </button>
@@ -291,7 +300,7 @@ export function PipelineRunFlameTimeline({
                             interval={span.interval}
                             window={visible}
                             critical={!!cpm?.critical}
-                            worker={span.kind === 'worker'}
+                            kind={span.kind}
                             onSelect={pick}
                           />
                         </>

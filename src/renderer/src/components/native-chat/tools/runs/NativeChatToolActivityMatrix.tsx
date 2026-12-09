@@ -14,6 +14,22 @@ import {
   type NativeChatToolActivityFilter
 } from './native-chat-tool-activity-model'
 
+const OUTCOME_COLOR_VAR: Record<NativeChatToolCallsInspectorStatus, string> = {
+  completed: 'var(--chart-3)',
+  running: 'var(--chart-1)',
+  failed: 'var(--destructive)',
+  interrupted: 'var(--chart-5)',
+  unknown: 'var(--muted-foreground)'
+}
+
+const OUTCOME_DOT_CLASS: Record<NativeChatToolCallsInspectorStatus, string> = {
+  completed: 'bg-chart-3',
+  running: 'bg-chart-1',
+  failed: 'bg-destructive',
+  interrupted: 'bg-chart-5',
+  unknown: 'bg-muted-foreground'
+}
+
 function kindLabel(kind: NativeChatToolCallsInspectorKind, t: Translate): string {
   switch (kind) {
     case 'mcp':
@@ -128,10 +144,10 @@ export function NativeChatToolActivityMatrix({
                   defaultValue_one: '{{count}} call in this part of the run'
                 }
               )}
-              className="w-1.5 shrink-0 rounded-[1px] bg-muted-foreground/30"
+              className="w-1.5 shrink-0 rounded-[1px] bg-chart-1"
               style={{
                 height: `${Math.max(20, (bucket.count / matrix.maxBucket) * 100)}%`,
-                opacity: 0.5 + (bucket.count / matrix.maxBucket) * 0.5
+                opacity: 0.35 + (bucket.count / matrix.maxBucket) * 0.65
               }}
             />
           ))}
@@ -188,18 +204,22 @@ export function NativeChatToolActivityMatrix({
                   data-activity-outcome-filter={outcome}
                   onClick={() => toggleOutcome(outcome)}
                   className={cn(
-                    'min-h-4 min-w-0 cursor-pointer truncate rounded-sm px-1 text-left text-3xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
+                    'flex min-h-4 min-w-0 cursor-pointer items-center gap-1 rounded-sm px-1 text-left text-3xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
                     outcomeActive
                       ? 'bg-background font-medium text-foreground shadow-xs ring-2 ring-ring'
                       : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground'
                   )}
                 >
-                  {outcomeLabel(outcome, t)}
+                  <span
+                    aria-hidden
+                    className={cn('size-1.5 shrink-0 rounded-full', OUTCOME_DOT_CLASS[outcome])}
+                  />
+                  <span className="truncate">{outcomeLabel(outcome, t)}</span>
                 </button>
                 {NATIVE_CHAT_TOOL_ACTIVITY_KINDS.map((kind) => {
                   const count = countByCell.get(`${kind}\0${outcome}`) ?? 0
                   const active = filterKind === kind && filterOutcome === outcome
-                  const level = count === 0 ? 0 : 8 + Math.round((count / matrix.maxCell) * 24)
+                  const level = count === 0 ? 0 : 10 + Math.round((count / matrix.maxCell) * 24)
                   return (
                     <button
                       key={`${outcome}:${kind}`}
@@ -212,7 +232,7 @@ export function NativeChatToolActivityMatrix({
                       style={
                         count > 0
                           ? {
-                              backgroundColor: `color-mix(in srgb, var(--foreground) ${level}%, var(--card))`
+                              backgroundColor: `color-mix(in srgb, ${OUTCOME_COLOR_VAR[outcome]} ${level}%, var(--card))`
                             }
                           : undefined
                       }

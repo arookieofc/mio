@@ -9,13 +9,7 @@ import type { UsageProviderId, UsageProviderModelRow } from './usage-overview-ty
 
 type ModelMetric = 'tokens' | 'cost'
 
-const SEGMENT_TONES = [
-  'bg-foreground',
-  'bg-foreground/65',
-  'bg-foreground/45',
-  'bg-foreground/28',
-  'bg-foreground/15'
-]
+const SEGMENT_TONES = ['bg-chart-1', 'bg-chart-2', 'bg-chart-3', 'bg-chart-4', 'bg-chart-5']
 
 /** Per-model split for one provider, drawn from the provider's already-scanned summary. */
 export function ProviderModelBreakdown({
@@ -46,7 +40,11 @@ export function ProviderModelBreakdown({
     className: SEGMENT_TONES[Math.min(index, SEGMENT_TONES.length - 1)]
   }))
   if (projection.other) {
-    segments.push({ key: 'other', share: projection.other.share, className: 'bg-border' })
+    segments.push({
+      key: 'other',
+      share: projection.other.share,
+      className: 'bg-muted-foreground/35'
+    })
   }
   const formatValue = (value: number): string =>
     activeMetric === 'cost' ? formatCost(value) : formatTokens(value, intlLocale)
@@ -154,7 +152,10 @@ export function ProviderModelBreakdown({
                 onMouseEnter={() => setActiveKey('other')}
                 onMouseLeave={() => setActiveKey(null)}
               >
-                <span className="size-2 shrink-0 rounded-[2px] bg-border" aria-hidden />
+                <span
+                  className="size-2 shrink-0 rounded-[2px] bg-muted-foreground/35"
+                  aria-hidden
+                />
                 <span className="min-w-0 flex-1 truncate text-muted-foreground">
                   {t(
                     'auto.components.stats.ProviderModelBreakdown.otherModels',

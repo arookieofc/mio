@@ -8,6 +8,7 @@ import { formatUsageCost, formatUsageTokens } from './usage-overview-model'
 import type {
   UsageOverviewDailyPoint,
   UsageOverviewModel,
+  UsageProviderId,
   UsageProviderOverview
 } from './usage-overview-types'
 import { getIntlLocale, translate } from '@/i18n/i18n'
@@ -15,11 +16,18 @@ import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translat
 import { useState } from 'react'
 
 const INTENSITY_CLASS: Record<UsageOverviewDailyPoint['intensity'], string> = {
-  0: 'border-border/60 bg-muted/40',
-  1: 'border-border/60 bg-muted-foreground/20',
-  2: 'border-border/60 bg-muted-foreground/35',
-  3: 'border-border/60 bg-muted-foreground/55',
-  4: 'border-border/60 bg-foreground/75'
+  0: 'border-border/50 bg-muted/40',
+  1: 'border-chart-1/20 bg-chart-1/20',
+  2: 'border-chart-1/35 bg-chart-1/42',
+  3: 'border-chart-1/50 bg-chart-1/68',
+  4: 'border-chart-1/70 bg-chart-1/90'
+}
+
+const PROVIDER_SHARE_BAR_CLASS: Record<UsageProviderId, string> = {
+  claude: 'bg-chart-5/85',
+  codex: 'bg-chart-3/85',
+  opencode: 'bg-chart-1/85',
+  muse: 'bg-chart-4/85'
 }
 
 function sessionCountLabel(
@@ -88,19 +96,19 @@ export function TokenMixBar({ overview }: { overview: UsageOverviewModel }): Rea
       key: 'new-input',
       label: t('auto.components.stats.usage.overview.sections.9365b14a4e', 'New input'),
       value: overview.newInputTokens,
-      className: 'bg-foreground'
+      className: 'bg-chart-1'
     },
     {
       key: 'output',
       label: t('auto.components.stats.usage.overview.sections.7f270458af', 'Output'),
       value: overview.outputTokens,
-      className: 'bg-muted-foreground'
+      className: 'bg-chart-3'
     },
     {
       key: 'cache',
       label: t('auto.components.stats.usage.overview.sections.0015facc1f', 'Cache'),
       value: overview.cacheTokens,
-      className: 'bg-border'
+      className: 'bg-chart-2/75'
     }
   ]
   // Codex cached input is already part of input; use normalized new/cache buckets to avoid double-counting.
@@ -132,7 +140,7 @@ export function TokenMixBar({ overview }: { overview: UsageOverviewModel }): Rea
 
       {mixTotal > 0 ? (
         <div
-          className="flex h-3 overflow-hidden rounded-full border border-border/60 bg-muted"
+          className="flex h-2.5 gap-px overflow-hidden rounded-full bg-muted/70"
           aria-label={t(
             'auto.components.stats.usage.overview.sections.3a795542fa',
             'Combined token mix'
@@ -309,7 +317,7 @@ export function ProviderUsageRow({
       </div>
       <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted">
         <div
-          className="h-full rounded-full bg-foreground/75"
+          className={`h-full rounded-full ${PROVIDER_SHARE_BAR_CLASS[provider.id]}`}
           style={{
             width: `${Math.max(share * 100, provider.totalTokens > 0 ? 2 : 0)}%`
           }}

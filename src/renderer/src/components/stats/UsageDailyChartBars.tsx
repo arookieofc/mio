@@ -96,13 +96,13 @@ export function UsageDailyChartBars<T extends { day: string }>({
                     className="pointer-events-none absolute inset-x-0 top-0 z-10"
                     style={{ bottom: `${(priorTotal / maxScale) * 100}%` }}
                   >
-                    <span className="absolute inset-x-0 -bottom-px border-t border-dashed border-muted-foreground/70" />
-                    <span className="absolute -bottom-[3px] left-1/2 size-1.5 -translate-x-1/2 rounded-full border border-muted-foreground/80 bg-card" />
+                    <span className="absolute inset-x-0 -bottom-px border-t border-dashed border-foreground/55" />
+                    <span className="absolute -bottom-[3px] left-1/2 size-1.5 -translate-x-1/2 rounded-full border border-foreground/75 bg-card" />
                   </div>
                 ) : null}
                 <div className="flex h-full w-full max-w-14 items-end overflow-hidden rounded-t-md">
                   <div
-                    className={`flex h-full w-full ${firstSeriesAt === 'bottom' ? 'flex-col-reverse' : 'flex-col justify-end'}`}
+                    className={`flex h-full w-full gap-px ${firstSeriesAt === 'bottom' ? 'flex-col-reverse' : 'flex-col justify-end'}`}
                   >
                     {visibleSeries.map((item) => {
                       const value = segmentValue(item, bucket)
@@ -115,7 +115,7 @@ export function UsageDailyChartBars<T extends { day: string }>({
                           <Tooltip>
                             <TooltipTrigger asChild>
                               <div
-                                className={`${item.className} opacity-85 transition-opacity hover:opacity-100 motion-reduce:transition-none`}
+                                className={`${item.className} opacity-90 transition-opacity hover:opacity-100 motion-reduce:transition-none`}
                                 style={{ height: `${(value / maxScale) * 100}%` }}
                               />
                             </TooltipTrigger>

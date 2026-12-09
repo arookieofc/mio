@@ -23,25 +23,25 @@ export function PipelineTimeSplitBar({ split }: { split: PipelineTimeSplit }) {
     {
       id: 'working',
       label: t('automations.pipeline.split.working', 'Working'),
-      tone: 'bg-foreground',
+      tone: 'bg-chart-1',
       Icon: Clock
     },
     {
       id: 'tool',
       label: t('automations.pipeline.split.tool', 'Tools'),
-      tone: 'bg-muted-foreground',
+      tone: 'bg-chart-3',
       Icon: Wrench
     },
     {
       id: 'waiting',
       label: t('automations.pipeline.split.waiting', 'Approval / waiting'),
-      tone: 'bg-border',
+      tone: 'bg-chart-5',
       Icon: Hourglass
     },
     {
       id: 'unattributed',
       label: t('automations.pipeline.split.unattributed', 'Unattributed'),
-      tone: 'bg-muted',
+      tone: 'bg-muted-foreground/30',
       Icon: Minus
     }
   ] as const
@@ -55,7 +55,7 @@ export function PipelineTimeSplitBar({ split }: { split: PipelineTimeSplit }) {
       </header>
       <div
         aria-hidden="true"
-        className="flex h-2.5 overflow-hidden rounded-full border border-border bg-background"
+        className="flex h-2.5 gap-px overflow-hidden rounded-full bg-muted/70"
       >
         {categories
           .filter(({ id }) => split.totals[id] > 0)
@@ -84,10 +84,7 @@ export function PipelineTimeSplitBar({ split }: { split: PipelineTimeSplit }) {
               <span>{label}</span>
               <span className="ml-auto flex items-center gap-1.5 text-right font-mono tabular-nums">
                 {duration(split.totals[id])}
-                <span
-                  aria-hidden="true"
-                  className={cn('size-2 shrink-0 rounded-full border border-border', tone)}
-                />
+                <span aria-hidden="true" className={cn('size-2 shrink-0 rounded-full', tone)} />
               </span>
             </button>
           </li>

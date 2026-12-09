@@ -24,7 +24,7 @@ type UsageBreakdownSectionProps = {
   eventsOrTurns: 'events' | 'turns'
 }
 
-const SEGMENT_TONES = ['bg-foreground', 'bg-foreground/65', 'bg-foreground/45', 'bg-foreground/28']
+const SEGMENT_TONES = ['bg-chart-1', 'bg-chart-2', 'bg-chart-3', 'bg-chart-4', 'bg-chart-5']
 
 function sessionCountLabel(count: number, t: Translate = translate): string {
   return t('stats.usageBreakdown.sessions', '{{count}} sessions', {
@@ -80,7 +80,11 @@ export function UsageBreakdownSection({
     className: SEGMENT_TONES[Math.min(index, SEGMENT_TONES.length - 1)]
   }))
   if (projection.other) {
-    segments.push({ key: '__other', share: projection.other.share, className: 'bg-border' })
+    segments.push({
+      key: '__other',
+      share: projection.other.share,
+      className: 'bg-muted-foreground/35'
+    })
   }
 
   const renderRow = (

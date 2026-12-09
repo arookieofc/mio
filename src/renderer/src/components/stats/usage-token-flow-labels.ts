@@ -1,26 +1,41 @@
 import type { Translate } from '@/i18n/use-translate'
 import { formatUsageCost, formatUsageTokens } from './usage-overview-model'
+import type { UsageProviderId } from './usage-overview-types'
 import type {
   UsageTokenFlowCategoryKey,
   UsageTokenFlowMetric,
   UsageTokenFlowNode
 } from './usage-token-flow-model'
 
+const PROVIDER_TONE: Record<UsageProviderId, string> = {
+  claude: 'fill-chart-5',
+  codex: 'fill-chart-3',
+  opencode: 'fill-chart-1',
+  muse: 'fill-chart-4'
+}
+
+const PROVIDER_COLOR: Record<UsageProviderId, string> = {
+  claude: 'var(--chart-5)',
+  codex: 'var(--chart-3)',
+  opencode: 'var(--chart-1)',
+  muse: 'var(--chart-4)'
+}
+
 export const TOKEN_FLOW_CATEGORY_TONE: Record<UsageTokenFlowCategoryKey, string> = {
-  'new-input': 'fill-foreground',
-  cache: 'fill-foreground/45',
-  output: 'fill-muted-foreground',
-  reasoning: 'fill-muted-foreground/45',
-  other: 'fill-border'
+  'new-input': 'fill-chart-1',
+  cache: 'fill-chart-2',
+  output: 'fill-chart-3',
+  reasoning: 'fill-chart-4',
+  other: 'fill-muted-foreground/50'
 }
 
 /** Why inline colors: SVG gradient stops resolve `stopColor` values, not Tailwind token classes. */
 export const TOKEN_FLOW_CATEGORY_COLOR: Record<UsageTokenFlowCategoryKey, string> = {
-  'new-input': 'var(--foreground)',
-  cache: 'var(--muted-foreground)',
-  output: 'var(--muted-foreground)',
-  reasoning: 'var(--border)',
-  other: 'var(--border)'
+  'new-input': 'var(--chart-1)',
+  cache: 'var(--chart-2)',
+  output: 'var(--chart-3)',
+  reasoning: 'var(--chart-4)',
+  other: 'var(--muted-foreground)'
 }
 
 const CATEGORY_LABEL_KEY: Record<UsageTokenFlowCategoryKey, [string, string]> = {
@@ -61,24 +76,27 @@ export function tokenFlowNodeTone(node: UsageTokenFlowNode): string {
   if (node.kind === 'category' && node.category) {
     return TOKEN_FLOW_CATEGORY_TONE[node.category]
   }
-  if (node.kind === 'unreported-models') {
-    return 'fill-border'
+  if (node.kind === 'unreported-models' || node.kind === 'other-models') {
+    return 'fill-muted-foreground/45'
   }
-  if (node.kind === 'other-models') {
-    return 'fill-muted-foreground/60'
+  if (node.providerId) {
+    return PROVIDER_TONE[node.providerId]
   }
-  return node.kind === 'provider' ? 'fill-foreground' : 'fill-foreground/55'
+  return 'fill-chart-2'
 }
 
 export function tokenFlowNodeColor(node: UsageTokenFlowNode | undefined): string {
   if (!node) {
-    return 'var(--foreground)'
+    return 'var(--chart-2)'
   }
   if (node.kind === 'category' && node.category) {
     return TOKEN_FLOW_CATEGORY_COLOR[node.category]
   }
   if (node.kind === 'unreported-models' || node.kind === 'other-models') {
-    return 'var(--border)'
+    return 'var(--muted-foreground)'
   }
-  return node.kind === 'provider' ? 'var(--foreground)' : 'var(--muted-foreground)'
+  if (node.providerId) {
+    return PROVIDER_COLOR[node.providerId]
+  }
+  return 'var(--chart-2)'
 }

@@ -116,17 +116,17 @@ export function PipelineTimingScrubView({
                   className={cn(
                     'absolute rounded-[1px]',
                     entry.kind === 'worker'
-                      ? 'top-1 h-2 bg-muted-foreground/50'
+                      ? 'top-1 h-2 bg-chart-3/75'
                       : entry.kind === 'test'
-                        ? 'top-3.5 h-1 bg-foreground/40'
-                        : 'top-1 h-4 bg-foreground/20'
+                        ? 'top-3.5 h-1 bg-chart-4/85'
+                        : 'top-1 h-4 bg-chart-2/55'
                   )}
                   style={{ left: `${left}%`, width: `${Math.max(width, 0.4)}%` }}
                 />
               )
             })}
             <span
-              className="absolute inset-y-0 w-px bg-foreground"
+              className="absolute inset-y-0 w-0.5 bg-chart-5"
               style={{ left: `${100 * pipelineTimingFraction(projection, snapshot.at)}%` }}
             />
           </div>
@@ -141,7 +141,7 @@ export function PipelineTimingScrubView({
               time: duration(offset)
             })}
             onChange={(event) => setPosition(Number(event.currentTarget.value))}
-            className="mt-2 w-full accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="mt-2 w-full accent-chart-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
         </div>
         <div className="grid divide-y divide-border/50 border-y border-border/50 @md:grid-cols-3 @md:divide-x @md:divide-y-0">
@@ -149,22 +149,31 @@ export function PipelineTimingScrubView({
             {
               key: 'visit',
               label: t('automations.pipeline.timing.visits', 'Visits'),
+              dot: 'bg-chart-2',
               entries: activeVisits
             },
             {
               key: 'test',
               label: t('automations.pipeline.timing.tests', 'Tests'),
+              dot: 'bg-chart-4',
               entries: activeTests
             },
             {
               key: 'worker',
               label: t('automations.pipeline.timing.workers', 'Workers'),
+              dot: 'bg-chart-3',
               entries: activeWorkers
             }
           ].map((group) => (
             <div key={group.key} className="min-w-0 py-2 @md:px-3 @md:first:pl-0 @md:last:pr-0">
               <p className="flex items-baseline justify-between gap-2 text-2xs font-semibold tracking-wider text-muted-foreground uppercase">
-                {group.label}
+                <span className="inline-flex min-w-0 items-center gap-1.5">
+                  <span
+                    aria-hidden="true"
+                    className={cn('size-1.5 shrink-0 rounded-full', group.dot)}
+                  />
+                  <span className="truncate">{group.label}</span>
+                </span>
                 <span className="font-mono tabular-nums">{group.entries.length}</span>
               </p>
               <ul className="mt-1 grid gap-0.5">

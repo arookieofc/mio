@@ -60,7 +60,7 @@ export function UsageTokenBudgetSection({ days }: UsageTokenBudgetSectionProps):
         </h4>
         {projection.exceededCount > 0 ? (
           <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-muted/60 px-2 py-0.5 text-2xs font-medium text-muted-foreground tabular-nums">
-            <AlertTriangle className="size-3 shrink-0" aria-hidden />
+            <AlertTriangle className="size-3 shrink-0 text-chart-5" aria-hidden />
             {t('auto.components.stats.UsageTokenBudgetSection.exceededBadge', '{{count}} over', {
               count: projection.exceededCount
             })}
@@ -170,7 +170,7 @@ export function UsageTokenBudgetSection({ days }: UsageTokenBudgetSectionProps):
               </span>
               <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted">
                 <div
-                  className="h-full rounded-full bg-foreground/55"
+                  className="h-full rounded-full bg-chart-5/85"
                   style={{ width: `${(day.overflow / (overflowDays[0]?.overflow || 1)) * 100}%` }}
                 />
               </div>

@@ -3,6 +3,7 @@ import { ChartLine } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import {
+  USAGE_MULTI_METRIC_STYLE,
   formatUsageMultiMetricDay,
   formatUsageMultiMetricValue,
   usageMultiMetricLabel
@@ -118,7 +119,14 @@ export function UsageMultiMetricCompareCard({
                   {formatUsageMultiMetricDay(activePoint.day, intlLocale)}
                 </span>
                 {shownSeries.map((series) => (
-                  <span key={series.key}>
+                  <span key={series.key} className="inline-flex items-center gap-1.5">
+                    <span
+                      aria-hidden
+                      className={cn(
+                        'size-1.5 shrink-0 rounded-full',
+                        USAGE_MULTI_METRIC_STYLE[series.key].dot
+                      )}
+                    />
                     {labelFor(series.key)}:{' '}
                     {formatUsageMultiMetricValue(
                       series.key,

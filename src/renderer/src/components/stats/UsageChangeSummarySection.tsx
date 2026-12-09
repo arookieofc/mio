@@ -75,7 +75,7 @@ function UsageChangeSparkline({
         strokeDasharray="2 2"
         strokeLinecap="round"
         strokeLinejoin="round"
-        className="stroke-muted-foreground"
+        className="stroke-muted-foreground/60"
       />
       <path
         d={sparkPath(series.current, min, span)}
@@ -83,7 +83,7 @@ function UsageChangeSparkline({
         strokeWidth={1.5}
         strokeLinecap="round"
         strokeLinejoin="round"
-        className="stroke-foreground"
+        className="stroke-chart-1"
       />
     </svg>
   )

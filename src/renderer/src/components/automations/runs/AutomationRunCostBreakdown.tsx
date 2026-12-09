@@ -28,12 +28,21 @@ function categoryLabel(t: Translate, category: AutomationRunCostCategory): strin
   }
 }
 
+const CATEGORY_BAR_TONE: Record<AutomationRunCostCategory, string> = {
+  input: 'bg-chart-1',
+  cacheRead: 'bg-chart-2',
+  output: 'bg-chart-3',
+  cacheWrite: 'bg-chart-4/85',
+  reasoning: 'bg-chart-4',
+  other: 'bg-muted-foreground/45'
+}
+
 /** Contribution bars share one scale so the largest row fills the track. */
-function CostBar({ share }: { share: number }): JSX.Element {
+function CostBar({ share, tone }: { share: number; tone: string }): JSX.Element {
   return (
     <span aria-hidden="true" className="block h-2 w-full overflow-hidden rounded-full bg-muted">
       <span
-        className="block h-full rounded-full bg-foreground/70"
+        className={cn('block h-full rounded-full', tone)}
         style={{ width: `${Math.max(2, Math.round(share * 100))}%` }}
       />
     </span>
@@ -120,22 +129,32 @@ export function AutomationRunCostBreakdown({
               )}
             </div>
             <ul className="grid gap-2">
-              {model.rows.map((row) => (
-                <li key={row.key} className="grid grid-cols-[6.5rem_1fr_auto] items-center gap-2.5">
-                  <span className="truncate text-xs text-muted-foreground">
-                    {categoryLabel(t, row.key)}
-                  </span>
-                  <CostBar share={row.share / maxShare} />
-                  <span className="min-w-24 text-end text-xs tabular-nums">
-                    {costMode
-                      ? formatAutomationCost(row.costUsd, t)
-                      : formatAutomationTokens(row.tokens, intlLocale)}
-                    <span className="ms-1.5 text-muted-foreground">
-                      {Math.round(row.share * 100)}%
+              {model.rows.map((row) => {
+                const tone = CATEGORY_BAR_TONE[row.key]
+                return (
+                  <li
+                    key={row.key}
+                    className="grid grid-cols-[6.5rem_1fr_auto] items-center gap-2.5"
+                  >
+                    <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+                      <span
+                        aria-hidden="true"
+                        className={cn('size-2 shrink-0 rounded-full', tone)}
+                      />
+                      <span className="truncate">{categoryLabel(t, row.key)}</span>
                     </span>
-                  </span>
-                </li>
-              ))}
+                    <CostBar share={row.share / maxShare} tone={tone} />
+                    <span className="min-w-24 text-end text-xs tabular-nums">
+                      {costMode
+                        ? formatAutomationCost(row.costUsd, t)
+                        : formatAutomationTokens(row.tokens, intlLocale)}
+                      <span className="ms-1.5 text-muted-foreground">
+                        {Math.round(row.share * 100)}%
+                      </span>
+                    </span>
+                  </li>
+                )
+              })}
             </ul>
           </div>
         </CollapsibleContent>
