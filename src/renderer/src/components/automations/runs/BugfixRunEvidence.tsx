@@ -98,6 +98,8 @@ export function BugfixRunEvidence({
     gate.regression === 'from-run'
       ? state.visits.findLast((visit) => visit.acceptance)?.acceptance
       : gate.regression
+  const riskLevel = green?.headSha ? green.regression?.risk?.level : undefined
+  const needsRiskReview = riskLevel === 'L2' || riskLevel === 'unclassified'
   const outstanding =
     state.visits.findLast((visit) => visit.hold && !visit.next && !visit.rejected)?.hold ??
     state.stopped ??
@@ -196,33 +198,35 @@ export function BugfixRunEvidence({
           />
         )}
       </div>
-      <footer
-        className={cn(
-          'flex items-start gap-2 border-t px-4 py-2.5 text-xs @xl:px-5',
-          outstanding
-            ? 'bg-status-warning-background text-status-warning-text'
-            : 'text-muted-foreground'
-        )}
-      >
-        {outstanding ? (
-          <CircleHelp aria-hidden="true" className="size-4 shrink-0" />
-        ) : (
-          <MessageSquare aria-hidden="true" className="size-4 shrink-0" />
-        )}
-        {outstanding ? (
-          <p className="break-words">
-            <strong>
-              {state.stopped && outstanding === state.stopped
-                ? t('automations.regression.stopped', 'Run stopped')
-                : t('automations.regression.decision', 'Needs a decision')}
-            </strong>
-            {' · '}
-            {outstanding}
-          </p>
-        ) : (
-          <span>{t('automations.regression.noDecision', 'No pending decision recorded')}</span>
-        )}
-      </footer>
+      {(outstanding || !needsRiskReview) && (
+        <footer
+          className={cn(
+            'flex items-start gap-2 border-t px-4 py-2.5 text-xs @xl:px-5',
+            outstanding
+              ? 'bg-status-warning-background text-status-warning-text'
+              : 'text-muted-foreground'
+          )}
+        >
+          {outstanding ? (
+            <CircleHelp aria-hidden="true" className="size-4 shrink-0" />
+          ) : (
+            <MessageSquare aria-hidden="true" className="size-4 shrink-0" />
+          )}
+          {outstanding ? (
+            <p className="break-words">
+              <strong>
+                {state.stopped && outstanding === state.stopped
+                  ? t('automations.regression.stopped', 'Run stopped')
+                  : t('automations.regression.decision', 'Needs a decision')}
+              </strong>
+              {' · '}
+              {outstanding}
+            </p>
+          ) : (
+            <span>{t('automations.regression.noDecision', 'No pending decision recorded')}</span>
+          )}
+        </footer>
+      )}
     </section>
   )
 }
