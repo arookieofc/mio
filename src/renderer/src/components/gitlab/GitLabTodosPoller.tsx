@@ -3,9 +3,10 @@ import { isMioWindowForegroundFocused } from '@/attention/mio-window-foreground-
 import { isWindowVisible } from '@/lib/window-activity/window-visibility-interval'
 import { installWindowVisibilityTimeoutPoller } from '@/lib/window-activity/window-visibility-timeout-poller'
 import { isRuntimeHostKnownUnreachable } from '@/runtime/hosts/connections/runtime-host-connection-state'
-import { getLocalPreflightContext } from '@/runtime/hosts/preflight/local-preflight-context'
-import { localPreflightContextKey } from '@/runtime/hosts/preflight/local-preflight-context-key'
-import { isEnvironmentRuntimeContextKey } from '@/runtime/hosts/observations/provider-runtime-context'
+import {
+  getEnvironmentRuntimeIdentityKey,
+  isEnvironmentRuntimeContextKey
+} from '@/runtime/hosts/observations/provider-runtime-context'
 import { gitLabApiFor } from '@/runtime/repository-gitlab/gitlab-owner-api'
 import { getTaskPageRepoSourceContext } from '@/lib/work-items/task-repo-source-context'
 import { useAppStore } from '@/store/index'
@@ -36,9 +37,6 @@ export function GitLabTodosPoller(): null {
   const preflightStatus = useAppStore((s) => s.preflightStatus)
   const preflightStatusChecked = useAppStore((s) => s.preflightStatusChecked)
   const preflightStatusContextKey = useAppStore((s) => s.preflightStatusContextKey)
-  const expectedPreflightContextKey = useAppStore((s) =>
-    localPreflightContextKey(getLocalPreflightContext(s))
-  )
   const remoteReachableCandidateId = useAppStore((s) => {
     const eligible = getTaskEligibleRepos(s.repos)
     const candidates =
@@ -56,9 +54,8 @@ export function GitLabTodosPoller(): null {
   const setGitlabTodosPendingCount = useAppStore((s) => s.setGitlabTodosPendingCount)
   const bumpGitlabTodosRevision = useAppStore((s) => s.bumpGitlabTodosRevision)
 
-  const preflightStatusCurrent =
-    preflightStatusChecked && preflightStatusContextKey === expectedPreflightContextKey
-  const preflightDescribesDesktop = !isEnvironmentRuntimeContextKey(expectedPreflightContextKey)
+  const desktopPreflightChecked =
+    preflightStatusChecked && !isEnvironmentRuntimeContextKey(preflightStatusContextKey)
   const visibleTaskProviders = useMemo(
     () => normalizeVisibleTaskProviders(settings?.visibleTaskProviders),
     [settings?.visibleTaskProviders]
@@ -77,8 +74,7 @@ export function GitLabTodosPoller(): null {
     )
     if (
       localCandidate &&
-      preflightDescribesDesktop &&
-      preflightStatusCurrent &&
+      desktopPreflightChecked &&
       preflightStatus?.glab?.authenticated === true
     ) {
       return localCandidate
@@ -87,9 +83,13 @@ export function GitLabTodosPoller(): null {
       ? (candidates.find((repo) => repo.id === remoteReachableCandidateId) ?? null)
       : null
     if (remoteCandidate && gitlabVisible) {
+      const parsedOwner = parseExecutionHostId(getRepoExecutionHostId(remoteCandidate))
       if (
-        !preflightDescribesDesktop &&
-        preflightStatusCurrent &&
+        parsedOwner?.kind === 'runtime' &&
+        preflightStatusChecked &&
+        preflightStatusContextKey?.startsWith(
+          `${getEnvironmentRuntimeIdentityKey(parsedOwner.environmentId)}#`
+        ) &&
         preflightStatus?.glab?.authenticated === false
       ) {
         return null
@@ -98,10 +98,11 @@ export function GitLabTodosPoller(): null {
     }
     return null
   }, [
+    desktopPreflightChecked,
     gitlabVisible,
-    preflightDescribesDesktop,
     preflightStatus?.glab?.authenticated,
-    preflightStatusCurrent,
+    preflightStatusChecked,
+    preflightStatusContextKey,
     remoteReachableCandidateId,
     repos
   ])
@@ -112,8 +113,7 @@ export function GitLabTodosPoller(): null {
   useEffect(() => {
     if (
       workspaceSessionReady &&
-      preflightDescribesDesktop &&
-      preflightStatusCurrent &&
+      desktopPreflightChecked &&
       preflightStatus?.glab?.authenticated === false &&
       anchorTarget === null
     ) {
@@ -122,9 +122,8 @@ export function GitLabTodosPoller(): null {
     }
   }, [
     anchorTarget,
-    preflightDescribesDesktop,
+    desktopPreflightChecked,
     preflightStatus?.glab?.authenticated,
-    preflightStatusCurrent,
     setGitlabTodosPendingCount,
     workspaceSessionReady
   ])

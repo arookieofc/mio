@@ -10,14 +10,103 @@ import { getTaskPageRepoSourceContext } from '../../../lib/work-items/task-repo-
 import type { GitLabDialogRepoSelector } from '../../gitlab-item-dialog/gitlab-item-dialog-types'
 import type { TaskPageProviderMetadataModel } from '../use-task-page-provider-metadata'
 
-function gitLabTodoRepoSelector(
-  repo: NonNullable<TaskPageProviderMetadataModel['primaryRepo']>
-): GitLabDialogRepoSelector {
+type PrimaryGitLabRepo = NonNullable<TaskPageProviderMetadataModel['primaryRepo']>
+
+function gitLabTodoRepoSelector(repo: PrimaryGitLabRepo): GitLabDialogRepoSelector {
   return {
     repoPath: repo.path,
     repoId: repo.id,
     sourceContext: getTaskPageRepoSourceContext(repo, 'gitlab'),
     repoOwnerExecutionHostId: getRepoExecutionHostId(repo)
+  }
+}
+
+async function runMarkGitLabTodoDone({
+  primaryRepo,
+  todoId,
+  gitlabTodoState,
+  setGitlabTodos,
+  decrementGitlabTodosPendingCount,
+  setMarkingGitlabTodoIds
+}: {
+  primaryRepo: PrimaryGitLabRepo
+  todoId: number
+  gitlabTodoState: GitLabTodosHookInput['gitlabTodoState']
+  setGitlabTodos: GitLabTodosHookInput['setGitlabTodos']
+  decrementGitlabTodosPendingCount: (by: number) => void
+  setMarkingGitlabTodoIds: React.Dispatch<React.SetStateAction<ReadonlySet<number>>>
+}): Promise<void> {
+  try {
+    const selector = gitLabTodoRepoSelector(primaryRepo)
+    const result = await gitLabApiFor(selector).markTodoAsDone({ ...selector, todoId })
+    if (!result.ok) {
+      toast.error(result.error)
+      return
+    }
+    if (gitlabTodoState === 'pending') {
+      setGitlabTodos((current) => current.filter((todo) => todo.id !== todoId))
+      decrementGitlabTodosPendingCount(1)
+    }
+  } catch (error) {
+    toast.error(
+      readIpcErrorDetail(error) ??
+        translate(
+          'auto.components.TaskPage.gitlabTodoMarkDoneFailed',
+          'Failed to mark GitLab to-do as done.'
+        )
+    )
+  } finally {
+    setMarkingGitlabTodoIds((current) => {
+      if (!current.has(todoId)) {
+        return current
+      }
+      const next = new Set(current)
+      next.delete(todoId)
+      return next
+    })
+  }
+}
+
+async function runMarkAllGitLabTodosDone({
+  primaryRepo,
+  gitlabTodoState,
+  setGitlabTodos,
+  setGitlabTodosPendingCount,
+  setMarkingAllGitlabTodos
+}: {
+  primaryRepo: PrimaryGitLabRepo
+  gitlabTodoState: GitLabTodosHookInput['gitlabTodoState']
+  setGitlabTodos: GitLabTodosHookInput['setGitlabTodos']
+  setGitlabTodosPendingCount: (count: number) => void
+  setMarkingAllGitlabTodos: React.Dispatch<React.SetStateAction<boolean>>
+}): Promise<void> {
+  try {
+    const selector = gitLabTodoRepoSelector(primaryRepo)
+    const result = await gitLabApiFor(selector).markAllTodosAsDone(selector)
+    if (!result.ok) {
+      toast.error(result.error)
+      return
+    }
+    if (gitlabTodoState === 'pending') {
+      setGitlabTodos([])
+    }
+    setGitlabTodosPendingCount(0)
+    toast.success(
+      translate(
+        'auto.components.TaskPage.gitlabTodosMarkedAllDone',
+        'All GitLab to-dos marked as done.'
+      )
+    )
+  } catch (error) {
+    toast.error(
+      readIpcErrorDetail(error) ??
+        translate(
+          'auto.components.TaskPage.gitlabTodosMarkAllDoneFailed',
+          'Failed to mark all GitLab to-dos as done.'
+        )
+    )
+  } finally {
+    setMarkingAllGitlabTodos(false)
   }
 }
 
@@ -144,35 +233,14 @@ export function useTaskPageGitLabTodos<Model extends GitLabTodosHookInput>(model
       if (alreadyMarking) {
         return
       }
-      try {
-        const selector = gitLabTodoRepoSelector(primaryRepo)
-        const result = await gitLabApiFor(selector).markTodoAsDone({ ...selector, todoId })
-        if (!result.ok) {
-          toast.error(result.error)
-          return
-        }
-        if (gitlabTodoState === 'pending') {
-          setGitlabTodos((current) => current.filter((todo) => todo.id !== todoId))
-          decrementGitlabTodosPendingCount(1)
-        }
-      } catch (error) {
-        toast.error(
-          readIpcErrorDetail(error) ??
-            translate(
-              'auto.components.TaskPage.gitlabTodoMarkDoneFailed',
-              'Failed to mark GitLab to-do as done.'
-            )
-        )
-      } finally {
-        setMarkingGitlabTodoIds((current) => {
-          if (!current.has(todoId)) {
-            return current
-          }
-          const next = new Set(current)
-          next.delete(todoId)
-          return next
-        })
-      }
+      await runMarkGitLabTodoDone({
+        primaryRepo,
+        todoId,
+        gitlabTodoState,
+        setGitlabTodos,
+        decrementGitlabTodosPendingCount,
+        setMarkingGitlabTodoIds
+      })
     },
     [decrementGitlabTodosPendingCount, gitlabTodoState, primaryRepo, setGitlabTodos]
   )
@@ -182,34 +250,13 @@ export function useTaskPageGitLabTodos<Model extends GitLabTodosHookInput>(model
       return
     }
     setMarkingAllGitlabTodos(true)
-    try {
-      const selector = gitLabTodoRepoSelector(primaryRepo)
-      const result = await gitLabApiFor(selector).markAllTodosAsDone(selector)
-      if (!result.ok) {
-        toast.error(result.error)
-        return
-      }
-      if (gitlabTodoState === 'pending') {
-        setGitlabTodos([])
-      }
-      setGitlabTodosPendingCount(0)
-      toast.success(
-        translate(
-          'auto.components.TaskPage.gitlabTodosMarkedAllDone',
-          'All GitLab to-dos marked as done.'
-        )
-      )
-    } catch (error) {
-      toast.error(
-        readIpcErrorDetail(error) ??
-          translate(
-            'auto.components.TaskPage.gitlabTodosMarkAllDoneFailed',
-            'Failed to mark all GitLab to-dos as done.'
-          )
-      )
-    } finally {
-      setMarkingAllGitlabTodos(false)
-    }
+    await runMarkAllGitLabTodosDone({
+      primaryRepo,
+      gitlabTodoState,
+      setGitlabTodos,
+      setGitlabTodosPendingCount,
+      setMarkingAllGitlabTodos
+    })
   }, [
     gitlabTodoState,
     markingAllGitlabTodos,
@@ -218,18 +265,12 @@ export function useTaskPageGitLabTodos<Model extends GitLabTodosHookInput>(model
     setGitlabTodosPendingCount
   ])
 
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: every added field is assigned below before returning.
-  const nextModel = model as Model & {
-    gitlabTodosPendingCount: typeof gitlabTodosPendingCount
-    markingGitlabTodoIds: typeof markingGitlabTodoIds
-    markingAllGitlabTodos: typeof markingAllGitlabTodos
-    handleMarkGitLabTodoDone: typeof handleMarkGitLabTodoDone
-    handleMarkAllGitLabTodosDone: typeof handleMarkAllGitLabTodosDone
+  return {
+    ...model,
+    gitlabTodosPendingCount,
+    markingGitlabTodoIds,
+    markingAllGitlabTodos,
+    handleMarkGitLabTodoDone,
+    handleMarkAllGitLabTodosDone
   }
-  nextModel.gitlabTodosPendingCount = gitlabTodosPendingCount
-  nextModel.markingGitlabTodoIds = markingGitlabTodoIds
-  nextModel.markingAllGitlabTodos = markingAllGitlabTodos
-  nextModel.handleMarkGitLabTodoDone = handleMarkGitLabTodoDone
-  nextModel.handleMarkAllGitLabTodosDone = handleMarkAllGitLabTodosDone
-  return nextModel
 }
