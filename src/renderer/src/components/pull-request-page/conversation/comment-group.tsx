@@ -22,6 +22,8 @@ import { ConversationCommentCard } from './comment-card'
 
 export function ConversationCommentGroup({
   group,
+  expanded = false,
+  onExpandedChange,
   itemType,
   repoPath,
   repoId,
@@ -38,6 +40,8 @@ export function ConversationCommentGroup({
   onSubmitReply
 }: {
   group: PRCommentGroup
+  expanded?: boolean
+  onExpandedChange?: (expanded: boolean) => void
   itemType: 'issue' | 'pr'
   repoPath: string | null
   repoId: string
@@ -72,22 +76,40 @@ export function ConversationCommentGroup({
   }
   const groupId = getPRCommentGroupId(group)
   const root = getPRCommentGroupRoot(group)
+  const isThread = group.kind === 'thread'
+  const resolved = isResolvedPRCommentGroup(group)
+  const accordionValue = expanded ? groupId : ''
   const cards = (
     <>
-      <ConversationCommentCard key={root.id} comment={root} {...cardProps} />
+      <ConversationCommentCard
+        key={root.id}
+        comment={root}
+        {...cardProps}
+        flat={isThread || resolved}
+        showDiffContext={isThread}
+      />
       {group.kind === 'thread' && group.replies.length > 0 && (
-        <div className="ms-2 flex min-w-0 flex-col gap-2 border-s border-border ps-3">
+        <>
           {group.replies.map((reply) => (
-            <ConversationCommentCard key={reply.id} comment={reply} {...cardProps} />
+            <ConversationCommentCard key={reply.id} comment={reply} {...cardProps} flat />
           ))}
-        </div>
+        </>
       )}
     </>
   )
 
-  if (!isResolvedPRCommentGroup(group)) {
+  if (!resolved) {
     return (
-      <div key={groupId} className="flex min-w-0 flex-col gap-2">
+      <div
+        key={groupId}
+        data-review-comment-group={groupId}
+        tabIndex={-1}
+        className={
+          isThread
+            ? 'min-w-0 divide-y divide-border/50 overflow-hidden rounded-lg border border-border bg-card/50 outline-none focus-visible:ring-2 focus-visible:ring-ring'
+            : 'flex min-w-0 flex-col gap-2 outline-none focus-visible:ring-2 focus-visible:ring-ring'
+        }
+      >
         {cards}
       </div>
     )
@@ -97,9 +119,22 @@ export function ConversationCommentGroup({
   return (
     <div
       key={groupId}
+      data-review-comment-group={groupId}
+      tabIndex={-1}
       className="min-w-0 rounded-xl border border-border bg-card text-card-foreground"
     >
-      <Accordion type="single" collapsible>
+      <Accordion
+        type="single"
+        collapsible
+        value={accordionValue}
+        onValueChange={(value) => {
+          if (value === groupId) {
+            onExpandedChange?.(true)
+          } else {
+            onExpandedChange?.(false)
+          }
+        }}
+      >
         <AccordionItem value={groupId}>
           <div className="rounded-t-xl bg-muted/60 px-3 hover:bg-accent has-data-[state=closed]:rounded-b-xl">
             <AccordionTrigger className="min-h-11 min-w-0 cursor-pointer justify-start [&>svg]:order-first [&>svg]:-rotate-90 [&[data-state=open]>svg]:rotate-0">
@@ -124,7 +159,7 @@ export function ConversationCommentGroup({
             </AccordionTrigger>
           </div>
           <AccordionContent>
-            <div className="flex min-w-0 flex-col gap-2 border-t border-border px-3 pt-3">
+            <div className="flex min-w-0 flex-col divide-y divide-border/50 border-t border-border px-3">
               {cards}
             </div>
           </AccordionContent>
