@@ -168,8 +168,6 @@ jobs:
       - if: runner.os == 'Linux'
         name: Keep bundled runtime binaries intact
         run: echo 'NO_STRIP=1' >> "$GITHUB_ENV"
-      - if: runner.os == 'Windows'
-        uses: ./.github/actions/restore-codex-niubash
       - name: Build signed desktop update
         if: needs.release-version.outputs.signed == 'true'
         run: pnpm exec tauri build --verbose --ci --config tauri/src-tauri/tauri.conf.json --config tauri/updater-release.json --bundles ${{ matrix.bundles }}
