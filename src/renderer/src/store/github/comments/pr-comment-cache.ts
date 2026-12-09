@@ -2,6 +2,55 @@ import type {
   GitHubCommentResult,
   PRComment
 } from '../../../../../shared/github/comments/comment-types'
+import type { StoreApi } from 'zustand'
+import { translate } from '@/i18n/i18n'
+import type { AppState } from '../../types'
+import { withBoundedCacheEntry } from '../cache/cache-policy'
+import { inflightCommentsRequests } from '../requests/request-coordination'
+
+export function updateCachedPRComments(
+  set: StoreApi<AppState>['setState'],
+  cacheKey: string,
+  update: (comments: PRComment[]) => PRComment[]
+): void {
+  set((state) => {
+    const entry = state.commentsCache[cacheKey]
+    return entry?.data
+      ? {
+          commentsCache: {
+            ...state.commentsCache,
+            [cacheKey]: { ...entry, data: update(entry.data) }
+          }
+        }
+      : state
+  })
+}
+
+export function publishPostedPRComment(
+  set: StoreApi<AppState>['setState'],
+  cacheKey: string,
+  comment: PRComment
+): void {
+  set((state) => ({
+    commentsCache: withBoundedCacheEntry(state.commentsCache, cacheKey, {
+      data: mergePRCommentIntoList(state.commentsCache[cacheKey]?.data, comment),
+      fetchedAt: Date.now()
+    })
+  }))
+  inflightCommentsRequests.get(cacheKey)?.postedComments.push(comment)
+}
+
+export function unusablePRCommentWriteResult(result: GitHubCommentResult): GitHubCommentResult {
+  return result.ok
+    ? {
+        ok: false,
+        error: translate(
+          'auto.store.slices.github.f129c42773',
+          'GitHub did not return the new comment.'
+        )
+      }
+    : result
+}
 
 function commentTimestamp(comment: PRComment): number {
   const timestamp = new Date(comment.createdAt).getTime()

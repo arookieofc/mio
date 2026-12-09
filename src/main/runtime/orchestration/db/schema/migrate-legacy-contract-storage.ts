@@ -131,18 +131,15 @@ export function ensureLegacySchedulerLossColumn(this: OrchestrationDb): void {
   }
 }
 
-export type MigrateLegacyContractStorageMethods = {
-  migrateLegacyContractStorage: typeof migrateLegacyContractStorage
-  classifyLegacyMessageContracts: typeof classifyLegacyMessageContracts
-  migrateLegacySchedulerLossProvenance: typeof migrateLegacySchedulerLossProvenance
-  ensureLegacySchedulerLossColumn: typeof ensureLegacySchedulerLossColumn
+const migrateLegacyContractStorageMethods = {
+  migrateLegacyContractStorage,
+  classifyLegacyMessageContracts,
+  migrateLegacySchedulerLossProvenance,
+  ensureLegacySchedulerLossColumn
 }
 
+export type MigrateLegacyContractStorageMethods = typeof migrateLegacyContractStorageMethods
+
 export function attachMigrateLegacyContractStorage(ctor: { prototype: object }): void {
-  Object.assign(ctor.prototype, {
-    migrateLegacyContractStorage,
-    classifyLegacyMessageContracts,
-    migrateLegacySchedulerLossProvenance,
-    ensureLegacySchedulerLossColumn
-  })
+  Object.assign(ctor.prototype, migrateLegacyContractStorageMethods)
 }

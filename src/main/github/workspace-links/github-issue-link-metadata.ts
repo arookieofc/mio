@@ -1,7 +1,7 @@
 import type { IssueInfo } from '../../../shared/github/pull-requests/pull-request-types'
 import type { GitHubRepositoryIdentity } from '../../../shared/github/repositories/repository-identity'
 import { ghExecFileAsync } from '../../git/command-runner/hosted-cli/gh-exec-file'
-import { acquire, release } from '../execution/github-operation-slots'
+import { withGitHubOperationSlot } from '../execution/github-operation-slots'
 import {
   getIssueGitHubApiRepository,
   resolveGitHubRepoExecution
@@ -56,40 +56,38 @@ export async function getGitHubIssueLinkMetadata(
       return null
     }
 
-    await acquire()
-    try {
-      if (ownerRepo) {
-        const { stdout } = await ghExecFileAsync(
-          [
-            'api',
-            'graphql',
-            ...(!repository ? ['--cache', '300s'] : []),
-            '-f',
-            `query=${ISSUE_LINK_QUERY}`,
-            '-f',
-            `owner=${ownerRepo.owner}`,
-            '-f',
-            `repo=${ownerRepo.repo}`,
-            '-F',
-            `number=${number}`
-          ],
-          { ...ghOptions, ...githubHostExecOptions(ownerRepo) }
-        )
-        const result: IssueLinkQueryResponse = JSON.parse(stdout)
-        const issue = result.data?.repository?.issue
-        return !result.errors?.length && issue?.number === number ? issue : null
-      }
+    return withGitHubOperationSlot(
+      async () => {
+        if (ownerRepo) {
+          const { stdout } = await ghExecFileAsync(
+            [
+              'api',
+              'graphql',
+              ...(!repository ? ['--cache', '300s'] : []),
+              '-f',
+              `query=${ISSUE_LINK_QUERY}`,
+              '-f',
+              `owner=${ownerRepo.owner}`,
+              '-f',
+              `repo=${ownerRepo.repo}`,
+              '-F',
+              `number=${number}`
+            ],
+            { ...ghOptions, ...githubHostExecOptions(ownerRepo) }
+          )
+          const result: IssueLinkQueryResponse = JSON.parse(stdout)
+          const issue = result.data?.repository?.issue
+          return !result.errors?.length && issue?.number === number ? issue : null
+        }
 
-      const { stdout } = await ghExecFileAsync(
-        ['issue', 'view', String(number), '--json', 'number,title,url'],
-        ghOptions
-      )
-      const issue: IssueLinkMetadata = JSON.parse(stdout)
-      return issue.number === number && !/\/pull\/\d+$/.test(issue.url) ? issue : null
-    } catch {
-      return null
-    } finally {
-      release()
-    }
+        const { stdout } = await ghExecFileAsync(
+          ['issue', 'view', String(number), '--json', 'number,title,url'],
+          ghOptions
+        )
+        const issue: IssueLinkMetadata = JSON.parse(stdout)
+        return issue.number === number && !/\/pull\/\d+$/.test(issue.url) ? issue : null
+      },
+      () => null
+    )
   })
 }

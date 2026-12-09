@@ -8,6 +8,7 @@ import type { ClosedTerminalPanesByPaneKey } from './terminal-surfaces/closed-te
 import type { ClosedTerminalTabTombstone } from './terminal-surfaces/closed-terminal-tab-tombstones'
 import type { ExecutionHostId } from '../execution-host/execution-host'
 import type { TabContentType, TabGroupLayoutNode } from './tab-groups/tab-types'
+import type { TERMINAL_CREATION_FIELDS } from './tab-groups/layout-tab-field-keys'
 import type { TerminalGrid, TerminalPaneLayoutNode, TerminalTab } from './terminal-tab-types'
 import type { PersistedOpenFile } from '../workspace-session/workspace-session-state-types'
 import type { BrowserWorkspace } from '../browser/workspaces/browser-workspace-types'
@@ -34,10 +35,7 @@ type LayoutTabFields = {
   agentSessionAgent?: AgentType
 }
 
-export type LayoutTerminalCreation = Pick<
-  TerminalTab,
-  'defaultTitle' | 'shellOverride' | 'forceHostRuntime' | 'startupCwd' | 'launchAgent'
->
+export type LayoutTerminalCreation = Pick<TerminalTab, (typeof TERMINAL_CREATION_FIELDS)[number]>
 
 export type LayoutTerminalTab = LayoutTabFields & {
   kind: 'terminal'

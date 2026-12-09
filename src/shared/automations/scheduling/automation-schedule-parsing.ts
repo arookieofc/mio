@@ -1,5 +1,5 @@
 import type { AutomationSchedulePreset } from '../automation-definition'
-import { isEcmaWhitespace as isAutomationCronFieldWhitespace } from '../../text/ecma-whitespace'
+import { scanTextFields } from '../../text/scan-text-fields'
 import { cronHasPossibleOccurrence } from './automation-cron-occurrence'
 import {
   formatScheduleRefusal,
@@ -164,25 +164,7 @@ export function getAutomationCronExpressionFields(expression: string, maxFields 
   if (isClipboardTextByteLengthOverLimit(expression, AUTOMATION_CRON_EXPRESSION_MAX_BYTES)) {
     return []
   }
-  const fields: string[] = []
-  let tokenStart = -1
-  for (let index = 0; index <= expression.length; index += 1) {
-    const isEnd = index === expression.length
-    if (!isEnd && !isAutomationCronFieldWhitespace(expression.charCodeAt(index))) {
-      if (tokenStart === -1) {
-        tokenStart = index
-      }
-      continue
-    }
-    if (tokenStart !== -1) {
-      fields.push(expression.slice(tokenStart, index))
-      tokenStart = -1
-      if (fields.length >= maxFields) {
-        break
-      }
-    }
-  }
-  return fields
+  return scanTextFields(expression, maxFields)
 }
 
 export function parseSchedule(schedule: string, options: CronParseOptions = {}): ParsedSchedule {

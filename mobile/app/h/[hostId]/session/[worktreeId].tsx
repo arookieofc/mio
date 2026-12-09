@@ -12,8 +12,8 @@ import {
   sessionScreenIdentity
 } from '../../../../src/session/session-pane-intent'
 import {
-  shellScreenRoute,
-  shellScreenRouteKey
+  shellScreenRouteKey,
+  workspaceShellScreenRoute
 } from '../../../../src/mobile-web-shell/routing/shell-screen-route'
 import { MobileWebShellScreen } from '../../../../src/mobile-web-shell/MobileWebShellScreen'
 import type { BridgeClearableRouteParam } from '../../../../src/mobile-web-shell/bridge/page-lifecycle/bridge-route-update'
@@ -67,13 +67,7 @@ export default withWorkspaceRoute(function MobileSessionScreen() {
     ),
     ...workspaceRouteParams(executionHost)
   }
-  const route =
-    hostId && worktreeId
-      ? shellScreenRoute({
-          pathname: `/h/${encodeURIComponent(hostId)}/session/${encodeURIComponent(worktreeId)}`,
-          ...(Object.keys(routeParams).length === 0 ? {} : { params: routeParams })
-        })
-      : null
+  const route = workspaceShellScreenRoute(hostId, 'session', worktreeId, routeParams)
 
   if (route === null) {
     return <PageRouteUnavailableScreen hostId={hostId} />

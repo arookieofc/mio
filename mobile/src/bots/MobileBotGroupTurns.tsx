@@ -9,13 +9,11 @@ import { useMobileNativeChatMessageDetail } from '../session/native-chat/transcr
 import { MobileNativeChatRowOverlaysHost } from '../session/native-chat/transcript/message-actions/MobileNativeChatRowOverlaysHost'
 import { Reply, Square } from 'lucide-react-native'
 import { foldMobileNativeChatMessages } from '../session/native-chat/transcript/projection/mobile-native-chat-render-data'
+import { type BotGroupTurn, withBotGroupTurnAnswer } from '../../../src/shared/bots/bot-group'
 import {
-  botGroupOperationAdmitted,
-  createBotGroupJournalIndexer,
-  type indexBotGroupJournal,
-  type BotGroupTurn,
-  withBotGroupTurnAnswer
-} from '../../../src/shared/bots/bot-group'
+  createBotGroupSessionViewHook,
+  type BotGroupSessionView
+} from '../../../src/shared/bots/use-bot-group-session-view'
 import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import { groupStylesSheet } from './mobile-bot-group-styles'
 import { mobileBotAvatarSource } from './host-bot-row-facts'
@@ -37,10 +35,9 @@ import { projectStructuredAgentStartItem } from '../../../src/shared/native-chat
 import { botCodedText } from '../../../src/shared/bots/bot-failure-copy'
 import { useThemedStyles } from '../theme/themed-styles'
 
-export type MobileBotGroupSession = StructuredMobileSession & {
-  groupTurnItems: ReturnType<typeof indexBotGroupJournal>
-}
+export type MobileBotGroupSession = BotGroupSessionView<StructuredMobileSession>
 const transcript = createStructuredQuestionProjection(projectStructuredAgentStartItem)
+const useSessionView = createBotGroupSessionViewHook({ useEffect, useMemo })
 
 export const MobileBotGroupReader = memo(function Reader({
   turn,
@@ -69,42 +66,16 @@ export const MobileBotGroupReader = memo(function Reader({
     hostSupport: support,
     onSendError: onError
   })
-  const indexJournal = useMemo(() => createBotGroupJournalIndexer(), [])
-  const groupTurnItems = useMemo(
-    () => indexJournal(session.journal, turn.operationIds),
-    [indexJournal, session.journal.items, session.journal.submissions, turn.operationIds]
-  )
   const { hasMore, loadingEarlier, loadEarlier, status } = session.session
-  useEffect(() => {
-    if (
-      visible &&
-      connected &&
-      status === 'ready' &&
-      hasMore &&
-      !loadingEarlier &&
-      // Page only for a turn the session admitted; queued or refused ones have no older rows to find.
-      turn.operationIds.some(
-        (id) => groupTurnItems(id).length === 0 && botGroupOperationAdmitted(session.journal, id)
-      )
-    ) {
-      void loadEarlier()
-    }
-  }, [
-    visible,
-    connected,
-    status,
-    hasMore,
-    loadingEarlier,
+  useSessionView({
+    sessionId: turn.sessionId,
+    operationIds: turn.operationIds,
+    session,
+    journal: session.journal,
+    canLoadEarlier: visible && connected && status === 'ready' && hasMore && !loadingEarlier,
     loadEarlier,
-    turn.operationIds,
-    groupTurnItems,
-    session.journal
-  ])
-  const view = useMemo(() => ({ ...session, groupTurnItems }), [session, groupTurnItems])
-  useEffect(() => {
-    report(turn.sessionId, view)
-  }, [turn.sessionId, view, report])
-  useEffect(() => () => report(turn.sessionId, null), [turn.sessionId, report])
+    report
+  })
   return null
 })
 

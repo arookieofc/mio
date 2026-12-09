@@ -19,6 +19,7 @@ import { AGENT_SESSION_STATUS_FEED_RUNTIME_CAPABILITY } from '../../../../../sha
 import { runtimeEnvironmentSupportsCapability } from '../../rpc/compatibility/runtime-capability-proof'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { subscribeStructuredAgentSessionStatus } from '../requests/structured-agent-session-subscriptions'
+import { createStructuredAgentSessionFeedConnection } from './structured-agent-session-feed-connection'
 import {
   createStructuredAgentSessionStatusDispatch,
   membershipChanges,
@@ -39,8 +40,6 @@ export type StructuredAgentSessionStatusFeedOwner = {
   /** Per-chat readers wake only for updates touching their session. */
   subscribeSession: (sessionId: string, listener: () => void) => () => void
 }
-
-const RECONNECT_MAX_DELAY_MS = 5_000
 
 /** `stop` is the map's own teardown, not part of the owner contract callers hold. */
 type OwnedStatusFeed = StructuredAgentSessionStatusFeedOwner & { stop: () => void }
@@ -64,10 +63,6 @@ function createOwner(target: RuntimeClientTarget): OwnedStatusFeed {
   const emit = dispatch.emit
   const activations = new Set<symbol>()
   let sleepResolved = false
-  let generation = 0
-  let handle: { unsubscribe: () => void } | null = null
-  let reconnectTimer: ReturnType<typeof setTimeout> | null = null
-  let reconnectAttempt = 0
 
   const applyEvent = (event: AgentSessionStatusEvent): void => {
     const touched = new Set<string>()
@@ -78,7 +73,7 @@ function createOwner(target: RuntimeClientTarget): OwnedStatusFeed {
       sleepResolved ||= resolvesSleep
       // Resolving Sleep or first learning naming activity answers for every session, listed or not.
       wholeHost = resolvesSleep
-      reconnectAttempt = 0
+      connection.resetBackoff()
       if (event.namingActiveSessionIds !== undefined) {
         const next = new Set(event.namingActiveSessionIds)
         const moved = membershipChanges(namingActiveSessionIds, next)
@@ -116,84 +111,25 @@ function createOwner(target: RuntimeClientTarget): OwnedStatusFeed {
     }
     emit(wholeHost ? null : touched)
   }
-  const active = (candidate: number): boolean => activations.size > 0 && candidate === generation
-  const clearReconnect = (): void => {
-    if (reconnectTimer) {
-      clearTimeout(reconnectTimer)
-      reconnectTimer = null
+  const connection = createStructuredAgentSessionFeedConnection(target, {
+    isLive: () => activations.size > 0,
+    open,
+    subscribe: subscribeStructuredAgentSessionStatus,
+    onOpening: () => associations.renew(),
+    onEvent: applyEvent,
+    onLost: () => {
+      // Lost contact revokes verified execution, never proves exit or settles sessions.
+      namingActiveSessionIds = null
+      confirmedSessions.clear()
+      revokeAgentSessionStatusLiveInPlace(snapshot)
+      emit(null)
     }
-  }
-  const dropHandle = (): void => {
-    handle?.unsubscribe()
-    handle = null
-  }
-  let open = (): void => {}
-  const scheduleReconnect = (candidate: number): void => {
-    if (!active(candidate) || reconnectTimer) {
-      return
-    }
-    const delay = Math.min(250 * 2 ** reconnectAttempt, RECONNECT_MAX_DELAY_MS)
-    reconnectAttempt += 1
-    reconnectTimer = setTimeout(() => {
-      reconnectTimer = null
-      if (active(candidate)) {
-        open()
-      }
-    }, delay)
-  }
-  // Lost contact revokes verified execution, never proves exit or settles sessions.
-  const loseConnection = (candidate: number): void => {
-    if (candidate !== generation) {
-      return
-    }
-    generation += 1
-    namingActiveSessionIds = null
-    confirmedSessions.clear()
-    revokeAgentSessionStatusLiveInPlace(snapshot)
-    emit(null)
-    dropHandle()
-    scheduleReconnect(generation)
-  }
-  const subscribeToHost = (candidate: number): void => {
-    void subscribeStructuredAgentSessionStatus(
-      target,
-      (event) => {
-        if (!active(candidate)) {
-          return
-        }
-        if (event.type === 'end') {
-          loseConnection(candidate)
-          return
-        }
-        applyEvent(event)
-      },
-      () => {
-        if (active(candidate)) {
-          loseConnection(candidate)
-        }
-      },
-      () => {
-        if (active(candidate)) {
-          loseConnection(candidate)
-        }
-      }
-    )
-      .then((opened) => {
-        if (active(candidate)) {
-          handle = opened
-        } else {
-          opened.unsubscribe()
-        }
-      })
-      .catch(() => loseConnection(candidate))
-  }
-  open = (): void => {
-    const candidate = ++generation
-    associations.renew()
-    dropHandle()
+  })
+  function open(): void {
+    const candidate = connection.begin()
     if (target.kind !== 'environment') {
       // A local host is this build; only a remote one can predate the method.
-      subscribeToHost(candidate)
+      connection.subscribe(candidate)
       return
     }
     const environmentId = target.environmentId
@@ -208,7 +144,7 @@ function createOwner(target: RuntimeClientTarget): OwnedStatusFeed {
       )
     ])
       .then(([supported, marksSleep]) => {
-        if (!active(candidate)) {
+        if (!connection.active(candidate)) {
           return
         }
         if (!marksSleep || !supported) {
@@ -217,18 +153,15 @@ function createOwner(target: RuntimeClientTarget): OwnedStatusFeed {
         }
         // Unsupported method is final to avoid endless relay probes; failed capability probes remain retryable.
         if (supported) {
-          subscribeToHost(candidate)
+          connection.subscribe(candidate)
           return
         }
         console.warn('[structured-session-status] host too old for the status feed', environmentId)
       })
-      .catch(() => loseConnection(candidate))
+      .catch(() => connection.lose(candidate))
   }
   const stop = (): void => {
-    generation += 1
-    clearReconnect()
-    dropHandle()
-    reconnectAttempt = 0
+    connection.stop()
     // Teardown has no active readers; next subscription owns re-confirmation.
     const observed = confirmedSessions.size > 0 || namingActiveSessionIds !== null
     namingActiveSessionIds = null

@@ -1,11 +1,7 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
-import {
-  isValidAgentSessionQuestionAnswers,
-  legacyAgentSessionQuestionAnswers
-} from '../../../shared/agent-session/requests/prompts/agent-session-question-answer'
-import { AcpRpcError } from '../transport/acp-errors'
-import { pendingAcpResolution, type AcpRequestPresentation } from './acp-dialect'
+import { acpQuestionGroup, requireAcpQuestionAnswers } from '../requests/acp-question-presentation'
+import type { AcpRequestPresentation } from './acp-dialect'
 
 // ask_user_question arrives as a permission request whose Submit reply carries `answers`.
 const questionRequestSchema = lazyZodSchema(() =>
@@ -52,26 +48,14 @@ export function qwenCodeQuestionRequest(
     })),
     freeTextQuestionId: String(index)
   }))
-  const body = {
-    kind: 'question' as const,
-    question: questions[0]!.question,
-    options: questions[0]!.options,
-    questions,
-    resolution: pendingAcpResolution
-  }
+  const body = acpQuestionGroup(questions)
   return {
     body,
     reply: (response) => {
       if (response === null) {
         return { outcome: { outcome: 'cancelled' } }
       }
-      const answers =
-        response.kind === 'answers'
-          ? response.answers
-          : legacyAgentSessionQuestionAnswers(body, response.optionId)
-      if (!answers || !isValidAgentSessionQuestionAnswers(questions, answers)) {
-        throw new AcpRpcError(-32602, 'Question answer must answer every offered question')
-      }
+      const answers = requireAcpQuestionAnswers(body, questions, response)
       return {
         outcome: { outcome: 'selected', optionId: 'proceed_once' },
         answers: Object.fromEntries(

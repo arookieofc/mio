@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict'
 import { writeFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
+import { join } from 'node:path'
+import { assertReadyHidden, createDevelopmentRendererProbe } from './hidden-renderer-connection.mjs'
 
 // Live Windows proof for the direct-SSH path on Tauri: add a loopback target
 // on a closed port, prove connect rejects exactly like Electron main (which
@@ -12,9 +11,7 @@ import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer
 // (known gap) so the probe only records its shape. A refused TCP handshake
 // exercises the full renderer -> miod -> ssh2 stack without credentials.
 // Refuses visible windows and foreign checkouts, and always removes the probe.
-const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
-const connections = new Set()
+const { root, connections, connectRenderer } = createDevelopmentRendererProbe()
 let page
 let targetId
 
@@ -33,7 +30,7 @@ async function withTimeout(promise, ms, what) {
 }
 
 try {
-  page = await connectDevelopmentRenderer(endpoint, connections)
+  page = await connectRenderer()
   await assertReadyHidden(page, root)
   const hasApi = await page.evaluate(() => Boolean(window.api?.ssh?.connect))
   assert.equal(hasApi, true, 'The Tauri renderer has no window.api.ssh.')

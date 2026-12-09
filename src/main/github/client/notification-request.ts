@@ -5,7 +5,7 @@ import { isDefaultGitHubHost } from '../../../shared/github/repositories/reposit
 import { ghExecFileAsync } from '../../git/command-runner/hosted-cli/gh-exec-file'
 import { extractExecError } from '../../git/command-runner/process-capture/exec-error'
 import { noteRepositoryRateLimitSpend, repositoryRateLimitGuard } from '../api/rate-limit'
-import { acquire, release } from '../execution/github-operation-slots'
+import { withGitHubOperationSlot } from '../execution/github-operation-slots'
 import { isGitHubHostAuthenticatedForGlobalCli } from '../repositories/github-enterprise-repository'
 
 const NOTIFICATION_GH_TIMEOUT_MS = 30_000
@@ -93,19 +93,19 @@ export async function runNotificationRequest(
       }
     }
   }
-  await acquire()
-  try {
-    noteRepositoryRateLimitSpend(quota, 'core')
-    const { stdout } = await ghExecFileAsync(args, {
-      encoding: 'utf-8',
-      host,
-      timeout: NOTIFICATION_GH_TIMEOUT_MS
-    })
-    return { ok: true, stdout, host }
-  } catch (err) {
-    const { stderr } = extractExecError(err)
-    return { ok: false, error: classifyNotificationError(stderr, host) }
-  } finally {
-    release()
-  }
+  return withGitHubOperationSlot(
+    async () => {
+      noteRepositoryRateLimitSpend(quota, 'core')
+      const { stdout } = await ghExecFileAsync(args, {
+        encoding: 'utf-8',
+        host,
+        timeout: NOTIFICATION_GH_TIMEOUT_MS
+      })
+      return { ok: true, stdout, host }
+    },
+    (err) => {
+      const { stderr } = extractExecError(err)
+      return { ok: false, error: classifyNotificationError(stderr, host) }
+    }
+  )
 }

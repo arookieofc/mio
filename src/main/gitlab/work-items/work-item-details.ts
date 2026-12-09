@@ -1,6 +1,6 @@
+import { gitLabProjectReader } from '../projects/gitlab-project-resource'
 import type {
   GitLabAssignableUser,
-  GitLabWorkItem,
   GitLabWorkItemDetails
 } from '../../../shared/gitlab/gitlab-types'
 import type { IssueSourcePreference } from '../../../shared/repository/repo-types'
@@ -11,7 +11,6 @@ import {
   settleManualPipelineStatus
 } from '../requests/gitlab-response-mapping'
 import { mapGitLabUser, type GitLabRawUser } from '../projects/gitlab-assignable-user-mapping'
-import { encodedProject } from '../projects/project-path-encoding'
 import { fetchDiscussionComments } from '../merge-requests/mr-discussion-notes'
 import { fetchMRFiles } from '../merge-requests/mr-file-diffs'
 import {
@@ -21,10 +20,8 @@ import {
 import { fetchPipelineJobs } from '../pipelines/pipeline-job-graph'
 import { GitLabIncompletePaginationError } from '../requests/gitlab-paginated-list'
 import { gitLabRunTimes } from '../pipelines/gitlab-run-times'
-import { acquire, release } from '../requests/glab-request-admission'
+import { withGlabRequestSlot } from '../requests/glab-request-admission'
 import { getGlabKnownHosts, type LocalGitExecOptions } from '../projects/gitlab-known-host-probe'
-import { glabHostnameArgs, glabRepoExecOptions } from '../projects/gitlab-project-ref-resolution'
-import { glabExecFileAsync } from '../../git/command-runner/hosted-cli/glab-exec-file'
 import { resolveIssueSource } from '../issues/gitlab-issue-source-resolution'
 import type { ProjectRef } from '../projects/project-ref-parser'
 
@@ -78,105 +75,65 @@ export async function getWorkItemDetails(
   if (!projectRef) {
     return null
   }
-  await acquire()
-  try {
-    if (type === 'issue') {
-      return await fetchIssueDetails(
+  return withGlabRequestSlot(
+    async () => {
+      return await fetchProjectWorkItemDetails(
         repoPath,
         projectRef,
         iid,
+        type === 'issue' ? 'issue' : 'mr',
         connectionId,
         localGitOptions,
-        options.markViewerComments !== false
+        options
       )
-    }
-    return await fetchMRDetails(repoPath, projectRef, iid, connectionId, localGitOptions, options)
-  } catch {
-    return null
-  } finally {
-    release()
-  }
+    },
+    () => null
+  )
 }
 
-async function fetchIssueDetails(
+async function fetchProjectWorkItemDetails(
   repoPath: string,
   projectRef: ProjectRef,
   iid: number,
-  connectionId?: string | null,
-  localGitOptions: LocalGitExecOptions = {},
-  markViewerComments = true
-): Promise<GitLabWorkItemDetails | null> {
-  const [issueRes, comments] = await Promise.all([
-    glabExecFileAsync(
-      [
-        'api',
-        ...glabHostnameArgs(projectRef, connectionId),
-        `projects/${encodedProject(projectRef.path)}/issues/${iid}`
-      ],
-      glabRepoExecOptions(repoPath, connectionId, localGitOptions)
-    ),
-    fetchDiscussionComments(
-      repoPath,
-      projectRef,
-      'issue',
-      iid,
-      connectionId,
-      localGitOptions,
-      markViewerComments
-    )
-  ])
-  const issueRaw = JSON.parse(issueRes.stdout) as GitLabRawIssue
-  const item: Omit<GitLabWorkItem, 'repoId'> = (() => {
-    const full = mapIssueToWorkItem(issueRaw, projectRef.path, projectRef)
-    // The renderer supplies Mio repoId; main knows only the repository path.
-    const { repoId: _repoId, ...rest } = full
-    return rest
-  })()
-  return {
-    item,
-    body: issueRaw.description ?? '',
-    comments,
-    assignees: (issueRaw.assignees ?? [])
-      .map((a) => a?.username)
-      .filter((u): u is string => typeof u === 'string')
-  }
-}
-
-async function fetchMRDetails(
-  repoPath: string,
-  projectRef: ProjectRef,
-  iid: number,
+  type: 'issue' | 'mr',
   connectionId?: string | null,
   localGitOptions: LocalGitExecOptions = {},
   options: { includeReviewDetails?: boolean; markViewerComments?: boolean } = {}
 ): Promise<GitLabWorkItemDetails | null> {
-  // Discussion can overlap MR details; child jobs need its head_pipeline ID.
-  const [mrRes, comments] = await Promise.all([
-    glabExecFileAsync(
-      [
-        'api',
-        ...glabHostnameArgs(projectRef, connectionId),
-        `projects/${encodedProject(projectRef.path)}/merge_requests/${iid}`
-      ],
-      glabRepoExecOptions(repoPath, connectionId, localGitOptions)
-    ),
+  const read = gitLabProjectReader(repoPath, projectRef, connectionId, localGitOptions)
+  const resource = type === 'issue' ? 'issues' : 'merge_requests'
+  // Checks polling can skip viewer lookup with the other review details.
+  const markViewer =
+    type === 'issue'
+      ? options.markViewerComments !== false
+      : (options.markViewerComments ?? options.includeReviewDetails !== false)
+  const [response, comments] = await Promise.all([
+    read(`/${resource}/${iid}`),
     fetchDiscussionComments(
       repoPath,
       projectRef,
-      'mr',
+      type,
       iid,
       connectionId,
       localGitOptions,
-      // Checks polling never reads viewerDidAuthor, so it skips the viewer lookup with the other review details.
-      options.markViewerComments ?? options.includeReviewDetails !== false
+      markViewer
     )
   ])
-  const mrRaw = JSON.parse(mrRes.stdout) as GitLabRawMR
-  const item: Omit<GitLabWorkItem, 'repoId'> = (() => {
-    const full = mapMRToWorkItem(mrRaw, projectRef.path, projectRef)
-    const { repoId: _repoId, ...rest } = full
-    return rest
-  })()
+  // The renderer supplies Mio repoId; main knows only the repository path.
+  if (type === 'issue') {
+    const raw: GitLabRawIssue = JSON.parse(response.stdout)
+    const { repoId: _repoId, ...item } = mapIssueToWorkItem(raw, projectRef.path, projectRef)
+    return {
+      item,
+      body: raw.description ?? '',
+      comments,
+      assignees: (raw.assignees ?? [])
+        .map((a) => a?.username)
+        .filter((u): u is string => typeof u === 'string')
+    }
+  }
+  const mrRaw: GitLabRawMR = JSON.parse(response.stdout)
+  const { repoId: _repoId, ...item } = mapMRToWorkItem(mrRaw, projectRef.path, projectRef)
   const rawPipeline = mrRaw.head_pipeline ?? mrRaw.pipeline
   const pipelineId = rawPipeline?.id
   const pipelineJobs =

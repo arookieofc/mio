@@ -1,6 +1,5 @@
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import type { PersistedState } from '../../../../shared/mio-profiles/persisted-state-types'
-import type { ProjectGroup } from '../../../../shared/project/groups/project-group-types'
 import { deriveGlobalWindowsRuntimeDefaultFromLegacySettings } from '../../../../shared/execution-host/project-runtime-legacy-migration'
 import { normalizeTaskProviderSettings } from '../../../../shared/work-items/task-providers'
 import { normalizeAutoRenameBranchFromWorkDefaultOn } from '../../../../shared/source-control/ai/settings/auto-rename-branch-from-work-settings'
@@ -27,51 +26,13 @@ import {
   persistedNotificationSettingsRepaired
 } from '../../applying-settings/onboarding-normalization'
 
-export type PreparedLoadedProfileSettings = {
-  migratedPortugueseUiLanguage: Pick<
-    GlobalSettings,
-    'uiLanguage' | 'uiLanguagePortugueseMigrationApplied'
-  >
-  migratedExperimentalActivity: GlobalSettings['experimentalActivity']
-  migratedAutoRenameBranchFromWork: Pick<
-    GlobalSettings,
-    'autoRenameBranchFromWork' | 'autoRenameBranchFromWorkDefaultedOn'
-  >
-  migratedPluginSystemEnabled: ReturnType<typeof normalizePluginSystemEnabledDefaultOn>
-  migratedNestedWorkerMaxDepth: ReturnType<typeof migrateNestedWorkerMaxDepthDefault>
-  migratedTerminalCursorStyle: Pick<
-    GlobalSettings,
-    'terminalCursorStyle' | 'terminalCursorStyleDefaultedToBlock'
-  >
-  migratedTerminalLineHeight: GlobalSettings['terminalLineHeight']
-  terminalRightClickToPasteDefaultedForPlatform: boolean
-  taskProviderSettings: Pick<GlobalSettings, 'defaultTaskSource' | 'visibleTaskProviders'>
-  primarySelectionDefaultedForLinux: boolean
-  primarySelectionDefaultedForTerminalDefaults: boolean
-  migratePrimarySelectionPlatformDefault: boolean
-  stampPrimarySelectionTerminalDefaults: boolean
-  migratedDisabledTuiAgents: GlobalSettings['disabledTuiAgents']
-  migratedAgentYoloDefaults: Pick<
-    GlobalSettings,
-    'agentDefaultArgs' | 'agentDefaultEnv' | 'agentYoloDefaultsMigrated'
-  >
-  migratedAgentPermission: ReturnType<typeof migrateAgentPermissionChoice>
-  migratedWindowsRuntimeDefault: GlobalSettings['localWindowsRuntimeDefault']
-  migratedLocalAccountRuntime: GlobalSettings['localAccountRuntime']
-  loadedCompactWorktreeCards: boolean
-  mobilePairingCustomAddress: GlobalSettings['mobilePairingCustomAddress']
-  mobilePairingCustomAddresses: GlobalSettings['mobilePairingCustomAddresses']
-  normalizedNotifications: GlobalSettings['notifications']
-  normalizedSourceControlGroupOrder: GlobalSettings['sourceControlGroupOrder']
-  normalizedOnboarding: PersistedState['onboarding']
-  normalizedProjectGroups: ProjectGroup[]
-}
+export type PreparedLoadedProfileSettings = ReturnType<typeof prepareLoadedProfileSettings>
 
 export function prepareLoadedProfileSettings(
   parsed: PersistedState,
   defaults: PersistedState,
   markNeedsSave: () => void
-): PreparedLoadedProfileSettings {
+) {
   const migratedPortugueseUiLanguage = migratePortugueseUiLanguageOnLoad(parsed.settings)
   if (
     parsed.settings?.uiLanguage !== migratedPortugueseUiLanguage.uiLanguage ||

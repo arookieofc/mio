@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import type { SearchState } from '@/components/terminal-pane/input/keyboard/terminal-keyboard-shortcut-matching'
 import { useTranslate } from '@/i18n/use-translate'
 import { getFindRequestQuery } from '@/lib/text-search/find-query-bounds'
+import { useFindKeyboardShortcuts } from '@/lib/text-search/use-find-keyboard-shortcuts'
 import { safeFind } from './terminal-search-safe-find'
 import { buildTerminalSearchOptions } from './terminal-search-options'
 
@@ -109,20 +110,7 @@ export default function TerminalSearch({
     }
   }, [requestQuery, searchAddon, isOpen, caseSensitive, regex, searchStateRef, searchOptions])
 
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
-      e.stopPropagation()
-
-      if (e.key === 'Escape') {
-        onClose()
-      } else if (e.key === 'Enter' && e.shiftKey) {
-        findPrevious()
-      } else if (e.key === 'Enter') {
-        findNext()
-      }
-    },
-    [onClose, findNext, findPrevious]
-  )
+  const handleKeyDown = useFindKeyboardShortcuts(onClose, findNext, findPrevious)
 
   if (!isOpen) {
     return null

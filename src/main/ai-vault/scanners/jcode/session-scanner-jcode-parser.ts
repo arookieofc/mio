@@ -1,8 +1,7 @@
 import { waitForAiVaultScan } from '../../scan-lifecycle/ai-vault-scan-cancellation'
 import { wslGatedReadFile } from '../../../native-chat/transcript-filesystem/wsl-transcript-fs-access'
 import type { AiVaultSession } from '../../../../shared/ai-vault/contracts/ai-vault-types'
-import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import type { FileWithMtime } from '../../session-scanner-types'
+import type { FileWithMtime, SessionParseHostOptions } from '../../session-scanner-types'
 import type { TranscriptMessageSink } from '../../transcripts/session-transcript-consumers'
 import {
   createAccumulator,
@@ -18,12 +17,6 @@ import {
   normalizeTitleText
 } from '../../parsing/session-scanner-text-normalization'
 import { numberValue } from '../../parsing/session-scanner-token-values'
-
-type ParserSessionOptions = {
-  executionHostId?: ExecutionHostId
-  executionHostPlatform?: NodeJS.Platform | null
-  messages?: TranscriptMessageSink
-}
 
 const PREVIEW_ROLE_BY_MESSAGE_ROLE: Record<string, 'user' | 'assistant' | 'tool' | 'unknown'> = {
   user: 'user',
@@ -72,7 +65,7 @@ function* foldJcodeSessionContent(
   file: FileWithMtime,
   content: string,
   platform: NodeJS.Platform,
-  options: ParserSessionOptions
+  options: SessionParseHostOptions & { messages?: TranscriptMessageSink }
 ): Generator<void, AiVaultSession | null> {
   let parsed: unknown
   try {

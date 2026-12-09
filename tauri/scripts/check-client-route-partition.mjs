@@ -1,12 +1,9 @@
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
+import { join } from 'node:path'
+import { assertReadyHidden, createDevelopmentRendererProbe } from './hidden-renderer-connection.mjs'
 
-const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
-const connections = new Set()
+const { root, connections, connectRenderer } = createDevelopmentRendererProbe()
 
 // Live Windows proof for the client-route partition stores: resolving a route identity
 // names its jar, re-resolves return the bound partition, environments never share a jar,
@@ -27,7 +24,7 @@ async function invoke(page, command, args) {
 
 let page
 try {
-  page = await connectDevelopmentRenderer(endpoint, connections)
+  page = await connectRenderer()
   await assertReadyHidden(page, root)
   step('renderer ready and hidden')
 

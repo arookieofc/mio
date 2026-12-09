@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import { Loader2, Server, ServerOff } from 'lucide-react'
-import { toastSshConnectFailure } from '@/ssh/ssh-connect-failure-toast'
+import { connectSshRecoveryTarget } from '@/ssh/connect-ssh-recovery-target'
 import { Button } from '@/components/ui/button'
 import { SshHostNodeMirrorAction } from '@/components/ssh-host-recovery/SshHostNodeMirrorAction'
 import { SshHostMoveAnywayButton } from '@/components/ssh-host-recovery/SshHostMoveAnywayAction'
@@ -14,18 +14,9 @@ import {
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { runWorktreeDelete } from '../../../../sidebar/workspace-actions/deletion/delete-worktree-flow'
-import {
-  connectRuntimeEnvironmentSshTarget,
-  resyncRuntimeEnvironmentSshTargets
-} from '@/runtime/hosts/ssh/runtime-environment-ssh-state'
 import { canConnectSshStatus, isConnectingSshStatus } from '@/ssh/ssh-connection-recoverability'
 import { sshConnectingLabel, sshConnectVerb } from '@/ssh/ssh-connect-verb'
-import { SSH_RECONNECT_UI_TIMEOUT_MS, withUiConnectTimeout } from '@/ssh/ssh-connect-ui-timeout'
-import {
-  isSshConnectInFlight,
-  trackSshConnect,
-  useSshConnectInFlight
-} from '@/ssh/ssh-connect-in-flight'
+import { useSshConnectInFlight } from '@/ssh/ssh-connect-in-flight'
 
 type TerminalSshReconnectOverlayProps = {
   targetId: string
@@ -103,50 +94,21 @@ export function TerminalSshReconnectOverlay({
     ? toRuntimeExecutionHostId(sshOwnerEnvironmentId)
     : toSshExecutionHostId(targetId)
 
-  const handleConnect = useCallback(async () => {
-    if (isSshConnectInFlight(targetId) || isConnectingSshStatus(status)) {
-      return
-    }
-    try {
-      if (sshOwnerEnvironmentId) {
-        await trackSshConnect(
-          targetId,
-          connectRuntimeEnvironmentSshTarget(sshOwnerEnvironmentId, targetId)
-        )
-      } else {
-        // Track the backend request beyond UI timeout or another click could open a duplicate credential prompt.
-        const connectState = await withUiConnectTimeout(
-          trackSshConnect(targetId, window.api.ssh.connect({ targetId })),
-          SSH_RECONNECT_UI_TIMEOUT_MS
-        )
-        if (connectState) {
-          // Publish before delayed global IPC so waiting deferred PTYs can reattach.
-          setSshConnectionState(targetId, connectState)
-        }
-      }
-    } catch (err) {
-      toastSshConnectFailure(
+  const handleConnect = useCallback(
+    () =>
+      connectSshRecoveryTarget({
         targetId,
-        err,
-        translate(
-          'auto.components.terminal.pane.TerminalSshReconnectOverlay.connectFailed',
-          'SSH connection failed'
-        ),
-        sshOwnerEnvironmentId
-      )
-      // Resync stale target metadata after failed connect; apply targets before optional removed-label metadata so removal can still converge.
-      if (sshOwnerEnvironmentId) {
-        void resyncRuntimeEnvironmentSshTargets(sshOwnerEnvironmentId).catch(() => {})
-      } else {
-        void (async () => {
-          const targets = await window.api.ssh.listTargets()
-          useAppStore.getState().setSshTargetsMetadata(targets)
-          const removedLabels = await window.api.ssh.listRemovedTargetLabels()
-          useAppStore.getState().setRemovedSshTargetLabels(removedLabels)
-        })().catch(() => {})
-      }
-    }
-  }, [setSshConnectionState, sshOwnerEnvironmentId, status, targetId])
+        status,
+        sshOwnerEnvironmentId,
+        publishState: setSshConnectionState,
+        failureMessage: () =>
+          translate(
+            'auto.components.terminal.pane.TerminalSshReconnectOverlay.connectFailed',
+            'SSH connection failed'
+          )
+      }),
+    [setSshConnectionState, sshOwnerEnvironmentId, status, targetId]
+  )
 
   // Why: z-40 clears pane-local chrome (focus rim z-30); bg-card is fully opaque so terminal text cannot paint through.
   return (

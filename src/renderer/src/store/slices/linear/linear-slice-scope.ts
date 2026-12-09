@@ -42,6 +42,8 @@ export type LinearReadScope = {
   isCurrentRuntime: () => boolean
 }
 
+export type ResolveLinearReadScope = (sourceContext?: TaskSourceContext | null) => LinearReadScope
+
 export function isCurrentLinearRuntimeContext(
   contextKey: string,
   settings: AppState['settings'],

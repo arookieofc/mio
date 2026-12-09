@@ -2,10 +2,9 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:https'
 import { mkdir, writeFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
-import { fileURLToPath } from 'node:url'
-import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
+import { assertReadyHidden, createDevelopmentRendererProbe } from './hidden-renderer-connection.mjs'
 
 // Live WebView2 proof for the certificate exception boundary: a hidden child
 // webview navigates to a self-signed local HTTPS server, the check observes
@@ -15,9 +14,7 @@ import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer
 // remembered WebView2 bypass. Refuses visible windows and other checkouts
 // like the sibling checks.
 
-const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
-const connections = new Set()
+const { root, connections, connectRenderer } = createDevelopmentRendererProbe()
 const MARKER = 'tauri-cert-exception-marker'
 const GEN1 = 'tauri-cert-check-gen1'
 const GEN2 = 'tauri-cert-check-gen2'
@@ -100,7 +97,7 @@ try {
   const target = `https://127.0.0.1:${server.address().port}/`
   step(`serving ${target}`)
 
-  page = await connectDevelopmentRenderer(endpoint, connections)
+  page = await connectRenderer()
   await assertReadyHidden(page, root)
   step('renderer ready and hidden')
 

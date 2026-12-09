@@ -11,8 +11,7 @@ import {
   graphState
 } from './graph-state'
 import type {
-  BrowserPagesProjectionCacheEntry,
-  BrowserWorkspacesProjectionCacheEntry,
+  BrowserProjectionCache,
   EditorDraftHashCache,
   EditorDraftHashCacheEntry,
   OpenFilesProjectionCacheEntry
@@ -79,94 +78,76 @@ export function buildRuntimeMobileOpenFilesProjection(openFiles: AppState['openF
   return projection
 }
 
-function buildBrowserWorkspacesProjection(
-  browserTabsByWorktree: AppState['browserTabsByWorktree']
-): string {
-  const cached = graphState.cachedBrowserWorkspacesProjection
-  if (cached?.source === browserTabsByWorktree) {
-    return cached.projection
+function buildBrowserCollectionProjection<Item>(
+  source: Record<string, Item[]>,
+  cached: BrowserProjectionCache<Item> | null,
+  project: (item: Item) => object
+): BrowserProjectionCache<Item> {
+  if (cached?.source === source) {
+    return cached
   }
 
   const previousEntries = cached?.entries
-  const entries = new Map<string, BrowserWorkspacesProjectionCacheEntry>()
+  const entries: BrowserProjectionCache<Item>['entries'] = new Map()
   const parts: string[] = []
-  for (const [worktreeId, workspaces] of Object.entries(browserTabsByWorktree)) {
-    const previous = previousEntries?.get(worktreeId)
+  for (const [key, items] of Object.entries(source)) {
+    const previous = previousEntries?.get(key)
     const entry =
-      previous?.workspaces === workspaces
+      previous?.items === items
         ? previous
         : {
-            workspaces,
-            keyJson: previous?.keyJson ?? JSON.stringify(worktreeId),
-            projection: JSON.stringify(
-              workspaces.map((workspace) => ({
-                id: workspace.id,
-                sessionProfileId: workspace.sessionProfileId,
-                sessionPartition: workspace.sessionPartition,
-                activePageId: workspace.activePageId,
-                title: workspace.title,
-                url: workspace.url,
-                loading: workspace.loading,
-                canGoBack: workspace.canGoBack,
-                canGoForward: workspace.canGoForward
-              }))
-            )
+            items,
+            keyJson: previous?.keyJson ?? JSON.stringify(key),
+            projection: JSON.stringify(items.map(project))
           }
-    entries.set(worktreeId, entry)
+    entries.set(key, entry)
     parts.push(`${entry.keyJson}:${entry.projection}`)
   }
-  const projection = `{${parts.join(',')}}`
-  graphState.cachedBrowserWorkspacesProjection = {
-    source: browserTabsByWorktree,
-    entries,
-    projection
-  }
-  return projection
+  return { source, entries, projection: `{${parts.join(',')}}` }
+}
+
+function buildBrowserWorkspacesProjection(
+  browserTabsByWorktree: AppState['browserTabsByWorktree']
+): string {
+  const cache = buildBrowserCollectionProjection(
+    browserTabsByWorktree,
+    graphState.cachedBrowserWorkspacesProjection,
+    (workspace) => ({
+      id: workspace.id,
+      sessionProfileId: workspace.sessionProfileId,
+      sessionPartition: workspace.sessionPartition,
+      activePageId: workspace.activePageId,
+      title: workspace.title,
+      url: workspace.url,
+      loading: workspace.loading,
+      canGoBack: workspace.canGoBack,
+      canGoForward: workspace.canGoForward
+    })
+  )
+  graphState.cachedBrowserWorkspacesProjection = cache
+  return cache.projection
 }
 
 function buildBrowserPagesProjection(
   browserPagesByWorkspace: AppState['browserPagesByWorkspace']
 ): string {
-  const cached = graphState.cachedBrowserPagesProjection
-  if (cached?.source === browserPagesByWorkspace) {
-    return cached.projection
-  }
-
-  const previousEntries = cached?.entries
-  const entries = new Map<string, BrowserPagesProjectionCacheEntry>()
-  const parts: string[] = []
-  for (const [workspaceId, pages] of Object.entries(browserPagesByWorkspace)) {
-    const previous = previousEntries?.get(workspaceId)
-    const entry =
-      previous?.pages === pages
-        ? previous
-        : {
-            pages,
-            keyJson: previous?.keyJson ?? JSON.stringify(workspaceId),
-            projection: JSON.stringify(
-              pages.map((page) => ({
-                id: page.id,
-                browserRuntimeEnvironmentId: page.browserRuntimeEnvironmentId,
-                title: page.title,
-                url: page.url,
-                loading: page.loading,
-                canGoBack: page.canGoBack,
-                canGoForward: page.canGoForward,
-                // An icon arriving resyncs; later swaps (animated icons) ride the next sync.
-                hasRemoteFavicon: remoteTabFaviconUrl(page.faviconUrl) !== null
-              }))
-            )
-          }
-    entries.set(workspaceId, entry)
-    parts.push(`${entry.keyJson}:${entry.projection}`)
-  }
-  const projection = `{${parts.join(',')}}`
-  graphState.cachedBrowserPagesProjection = {
-    source: browserPagesByWorkspace,
-    entries,
-    projection
-  }
-  return projection
+  const cache = buildBrowserCollectionProjection(
+    browserPagesByWorkspace,
+    graphState.cachedBrowserPagesProjection,
+    (page) => ({
+      id: page.id,
+      browserRuntimeEnvironmentId: page.browserRuntimeEnvironmentId,
+      title: page.title,
+      url: page.url,
+      loading: page.loading,
+      canGoBack: page.canGoBack,
+      canGoForward: page.canGoForward,
+      // An icon arriving resyncs; later swaps (animated icons) ride the next sync.
+      hasRemoteFavicon: remoteTabFaviconUrl(page.faviconUrl) !== null
+    })
+  )
+  graphState.cachedBrowserPagesProjection = cache
+  return cache.projection
 }
 
 export function buildRuntimeMobileBrowserProjection(state: AppState): string {

@@ -1,6 +1,6 @@
 import type { GitHubPRMergeMethod } from '../../../../shared/github/pull-requests/pull-request-types'
 import { ghExecFileAsync } from '../../../git/command-runner/hosted-cli/gh-exec-file'
-import { acquire, release } from '../../execution/github-operation-slots'
+import { withGitHubOperationSlot } from '../../execution/github-operation-slots'
 import { githubHostExecOptions } from '../../repositories/github-repository-host'
 import type { GitHubRepositoryIdentity as GitHubApiRepository } from '../../../../shared/github/repositories/repository-identity'
 import type { GitHubRepoExecOptions } from '../../repositories/github-api-repository'
@@ -62,12 +62,7 @@ async function runStackMergeCommand(
   command: string[],
   options: NonNullable<Parameters<typeof ghExecFileAsync>[1]>
 ) {
-  await acquire()
-  try {
-    return await ghExecFileAsync(command, options)
-  } finally {
-    release()
-  }
+  return withGitHubOperationSlot(() => ghExecFileAsync(command, options))
 }
 
 export async function mergeGitHubPRStack(args: {

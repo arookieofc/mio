@@ -89,12 +89,17 @@ export type SourceControlPrimaryActionDecisionInputs = {
   upstreamStatus: GitUpstreamStatus | undefined
   prState?: PRState | null
   isPRStateLoading?: boolean
+  // Mirror the user-triggered in-flight operation instead of showing a stale primary label.
   inFlightRemoteOpKind?: SourceControlRemoteOpKind | null
   hostedReviewCreation?: HostedReviewCreationEligibility | null
+  // Compare counts drive intent/force-push labels; publishing can still push HEAD with zero ahead.
   branchCommitsAhead?: number
+  // Detached HEAD may look unpublished but has no branch ref to publish.
   hasCurrentBranch?: boolean
+  // Require a persisted/configured review target without upstream so Push cannot fall through to origin publishing.
   canPushLinkedReviewWithoutUpstream?: boolean
   isPrIntentInFlight?: boolean
+  // Retain the header anchor while async eligibility loads to avoid flashing it in later.
   isHostedReviewCreationLoading?: boolean
   // Mio rebased this branch: hide Pull/Sync faces; never promotes a force path.
   suppressPullAfterRebase?: boolean

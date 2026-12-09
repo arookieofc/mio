@@ -29,116 +29,91 @@ export type ManagedAgentHookInstaller = readonly [
     options?: ManagedAgentHookInstallOptions
   ) => AgentHookInstallStatus | Promise<AgentHookInstallStatus>
 ]
-export type ManagedAgentHookScriptRefresher = readonly [HookInstallAgent, () => Promise<void>]
-export type ManagedAgentHookRemover = readonly [
-  HookInstallAgent,
-  () => AgentHookInstallStatus | Promise<AgentHookInstallStatus>
-]
-export type ManagedAgentHookAsyncRemover = readonly [
-  HookInstallAgent,
-  () => Promise<AgentHookInstallStatus>
-]
-export type ManagedAgentHookStatusReader = readonly [HookInstallAgent, () => AgentHookInstallStatus]
+type HookStatusService = {
+  remove(): AgentHookInstallStatus | Promise<AgentHookInstallStatus>
+  getStatus(): AgentHookInstallStatus
+}
 
-export const MANAGED_AGENT_HOOK_INSTALLERS: readonly ManagedAgentHookInstaller[] = [
-  ['claude', (options) => claudeHookService.install({ claudeVersion: options?.cliVersion })],
-  ['openclaude', () => openClaudeHookService.install()],
-  ['codex', () => codexHookService.reconcileHooks()],
-  ['qoder', () => qoderHookService.install()],
-  ['qoder-cn', () => qoderCnHookService.install()],
-  ['qwen-code', () => qwenCodeHookService.install()],
-  ['codebuddy', () => codebuddyHookService.install()],
-  ['antigravity', () => antigravityHookService.install()],
-  ['amp', () => ampHookService.install()],
-  ['cursor', () => cursorHookService.install()],
-  ['droid', () => droidHookService.install()],
-  ['command-code', () => commandCodeHookService.install()],
-  ['grok', (options) => grokHookService.install(options)],
-  ['copilot', () => copilotHookService.install()],
-  ['hermes', () => hermesHookService.install()],
-  ['devin', () => devinHookService.install()],
-  ['kimi', () => kimiHookService.install()],
-  ['muse', () => museHookService.install()],
-  ['zcode', () => zcodeHookService.install()],
-  ['dsh', () => dshHookService.install()],
-  ['jcode', () => jcodeHookService.install()],
-  ['kiro', () => kiroHookService.install()]
+type HookService =
+  | HookStatusService
+  | (HookStatusService & { refreshManagedScripts(): Promise<void> })
+
+type HookProvider =
+  | readonly [
+      HookInstallAgent,
+      HookService & { install: () => ReturnType<ManagedAgentHookInstaller[1]> }
+    ]
+  | readonly [HookInstallAgent, HookService, ManagedAgentHookInstaller[1]]
+
+const commandCode = ['command-code', commandCodeHookService] as const
+const grok = [
+  'grok',
+  grokHookService,
+  (options) => grokHookService.install(options)
+] as const satisfies HookProvider
+
+const providersBeforeCommandCodeAndGrok: readonly HookProvider[] = [
+  [
+    'claude',
+    claudeHookService,
+    (options) => claudeHookService.install({ claudeVersion: options?.cliVersion })
+  ],
+  ['openclaude', openClaudeHookService],
+  ['codex', codexHookService, () => codexHookService.reconcileHooks()],
+  ['qoder', qoderHookService],
+  ['qoder-cn', qoderCnHookService],
+  ['qwen-code', qwenCodeHookService],
+  ['codebuddy', codebuddyHookService],
+  ['antigravity', antigravityHookService],
+  ['amp', ampHookService],
+  ['cursor', cursorHookService],
+  ['droid', droidHookService]
 ]
+const providersAfterCommandCodeAndGrok: readonly HookProvider[] = [
+  ['copilot', copilotHookService],
+  ['hermes', hermesHookService],
+  ['devin', devinHookService],
+  ['kimi', kimiHookService],
+  ['muse', museHookService],
+  ['zcode', zcodeHookService],
+  ['dsh', dshHookService],
+  ['jcode', jcodeHookService],
+  ['kiro', kiroHookService]
+]
+const providers = [
+  ...providersBeforeCommandCodeAndGrok,
+  commandCode,
+  grok,
+  ...providersAfterCommandCodeAndGrok
+]
+
+export const MANAGED_AGENT_HOOK_INSTALLERS = providers.map<ManagedAgentHookInstaller>((entry) => [
+  entry[0],
+  entry.length === 3 ? entry[2] : () => entry[1].install()
+])
 
 // Refresh shared launchers even after CLI removal; Amp/Hermes manage provider-native plugins separately.
-export const MANAGED_AGENT_HOOK_SCRIPT_REFRESHERS: readonly ManagedAgentHookScriptRefresher[] = [
-  ['claude', () => claudeHookService.refreshManagedScripts()],
-  ['openclaude', () => openClaudeHookService.refreshManagedScripts()],
-  ['codex', () => codexHookService.refreshManagedScripts()],
-  ['qoder', () => qoderHookService.refreshManagedScripts()],
-  ['qoder-cn', () => qoderCnHookService.refreshManagedScripts()],
-  ['qwen-code', () => qwenCodeHookService.refreshManagedScripts()],
-  ['codebuddy', () => codebuddyHookService.refreshManagedScripts()],
-  ['antigravity', () => antigravityHookService.refreshManagedScripts()],
-  ['cursor', () => cursorHookService.refreshManagedScripts()],
-  ['droid', () => droidHookService.refreshManagedScripts()],
-  ['command-code', () => commandCodeHookService.refreshManagedScripts()],
-  ['grok', () => grokHookService.refreshManagedScripts()],
-  ['copilot', () => copilotHookService.refreshManagedScripts()],
-  ['devin', () => devinHookService.refreshManagedScripts()],
-  ['kimi', () => kimiHookService.refreshManagedScripts()],
-  ['muse', () => museHookService.refreshManagedScripts()],
-  ['zcode', () => zcodeHookService.refreshManagedScripts()],
-  ['dsh', () => dshHookService.refreshManagedScripts()],
-  ['jcode', () => jcodeHookService.refreshManagedScripts()],
-  ['kiro', () => kiroHookService.refreshManagedScripts()]
-]
+export const MANAGED_AGENT_HOOK_SCRIPT_REFRESHERS = providers.flatMap<
+  readonly [HookInstallAgent, () => Promise<void>]
+>(([agent, service]) =>
+  'refreshManagedScripts' in service ? [[agent, () => service.refreshManagedScripts()]] : []
+)
 
-export const MANAGED_AGENT_HOOK_REMOVERS: readonly ManagedAgentHookRemover[] = [
-  ['claude', () => claudeHookService.remove()],
-  ['openclaude', () => openClaudeHookService.remove()],
-  ['codex', () => codexHookService.remove()],
-  ['qoder', () => qoderHookService.remove()],
-  ['qoder-cn', () => qoderCnHookService.remove()],
-  ['qwen-code', () => qwenCodeHookService.remove()],
-  ['codebuddy', () => codebuddyHookService.remove()],
-  ['antigravity', () => antigravityHookService.remove()],
-  ['amp', () => ampHookService.remove()],
-  ['cursor', () => cursorHookService.remove()],
-  ['droid', () => droidHookService.remove()],
-  ['command-code', () => commandCodeHookService.remove()],
-  ['grok', () => grokHookService.remove()],
-  ['copilot', () => copilotHookService.remove()],
-  ['hermes', () => hermesHookService.remove()],
-  ['devin', () => devinHookService.remove()],
-  ['kimi', () => kimiHookService.remove()],
-  ['muse', () => museHookService.remove()],
-  ['zcode', () => zcodeHookService.remove()],
-  ['dsh', () => dshHookService.remove()],
-  ['jcode', () => jcodeHookService.remove()],
-  ['kiro', () => kiroHookService.remove()]
-]
+export const MANAGED_AGENT_HOOK_REMOVERS = providers.map<
+  readonly [HookInstallAgent, HookStatusService['remove']]
+>(([agent, service]) => [agent, () => service.remove()])
 
-export const MANAGED_AGENT_HOOK_ASYNC_REMOVERS: readonly ManagedAgentHookAsyncRemover[] = [
-  ['grok', () => grokHookService.removeAsync()]
-]
+export const MANAGED_AGENT_HOOK_ASYNC_REMOVERS: readonly [
+  HookInstallAgent,
+  () => Promise<AgentHookInstallStatus>
+][] = [['grok', () => grokHookService.removeAsync()]]
 
-export const MANAGED_AGENT_HOOK_STATUS_READERS: readonly ManagedAgentHookStatusReader[] = [
-  ['claude', () => claudeHookService.getStatus()],
-  ['openclaude', () => openClaudeHookService.getStatus()],
-  ['codex', () => codexHookService.getStatus()],
-  ['qoder', () => qoderHookService.getStatus()],
-  ['qoder-cn', () => qoderCnHookService.getStatus()],
-  ['qwen-code', () => qwenCodeHookService.getStatus()],
-  ['codebuddy', () => codebuddyHookService.getStatus()],
-  ['antigravity', () => antigravityHookService.getStatus()],
-  ['amp', () => ampHookService.getStatus()],
-  ['cursor', () => cursorHookService.getStatus()],
-  ['droid', () => droidHookService.getStatus()],
-  ['grok', () => grokHookService.getStatus()],
-  ['command-code', () => commandCodeHookService.getStatus()],
-  ['copilot', () => copilotHookService.getStatus()],
-  ['hermes', () => hermesHookService.getStatus()],
-  ['devin', () => devinHookService.getStatus()],
-  ['kimi', () => kimiHookService.getStatus()],
-  ['muse', () => museHookService.getStatus()],
-  ['zcode', () => zcodeHookService.getStatus()],
-  ['dsh', () => dshHookService.getStatus()],
-  ['jcode', () => jcodeHookService.getStatus()],
-  ['kiro', () => kiroHookService.getStatus()]
-]
+export const MANAGED_AGENT_HOOK_STATUS_READERS = [
+  ...providersBeforeCommandCodeAndGrok,
+  grok,
+  commandCode,
+  ...providersAfterCommandCodeAndGrok
+].map<readonly [HookInstallAgent, HookStatusService['getStatus']]>(([agent, service]) => [
+  agent,
+  () => service.getStatus()
+])

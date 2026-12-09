@@ -279,28 +279,20 @@ export function fenceUnacknowledgedMailboxDeliveries(
   noteQuestionEdge({ kind: 'mailbox', mailbox: mailboxHandle })
 }
 
-export type RoleMailboxDeliveryMethods = {
-  finalizeMailboxDelivery: typeof finalizeMailboxDelivery
-  getDeliveryRaw: typeof getDeliveryRaw
-  getDeliveryMessages: typeof getDeliveryMessages
-  getOrCreateMailboxDelivery: typeof getOrCreateMailboxDelivery
-  acknowledgeMailboxDelivery: typeof acknowledgeMailboxDelivery
-  takeMailboxDelivery: typeof takeMailboxDelivery
-  hasOutstandingMailboxDelivery: typeof hasOutstandingMailboxDelivery
-  getOutstandingMailboxDelivery: typeof getOutstandingMailboxDelivery
-  fenceUnacknowledgedMailboxDeliveries: typeof fenceUnacknowledgedMailboxDeliveries
+const roleMailboxDeliveryMethods = {
+  finalizeMailboxDelivery,
+  getDeliveryRaw,
+  getDeliveryMessages,
+  getOrCreateMailboxDelivery,
+  acknowledgeMailboxDelivery,
+  takeMailboxDelivery,
+  hasOutstandingMailboxDelivery,
+  getOutstandingMailboxDelivery,
+  fenceUnacknowledgedMailboxDeliveries
 }
 
+export type RoleMailboxDeliveryMethods = typeof roleMailboxDeliveryMethods
+
 export function attachRoleMailboxDelivery(ctor: { prototype: object }): void {
-  Object.assign(ctor.prototype, {
-    finalizeMailboxDelivery,
-    getDeliveryRaw,
-    getDeliveryMessages,
-    getOrCreateMailboxDelivery,
-    acknowledgeMailboxDelivery,
-    takeMailboxDelivery,
-    hasOutstandingMailboxDelivery,
-    getOutstandingMailboxDelivery,
-    fenceUnacknowledgedMailboxDeliveries
-  })
+  Object.assign(ctor.prototype, roleMailboxDeliveryMethods)
 }

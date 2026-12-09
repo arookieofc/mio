@@ -1,6 +1,9 @@
 import type {
+  AgentUsageBreakdownRow,
   AgentUsageScanState,
+  AgentUsageSessionRow,
   AgentUsageSnapshot,
+  AgentUsageSummary,
   AgentUsageTokenTotals
 } from './usage-analytics-types'
 
@@ -10,33 +13,13 @@ export type MuseUsageBreakdownKind = 'model' | 'project'
 
 export type MuseUsageScanState = AgentUsageScanState<'hasAnyMuseData'>
 
-export type MuseUsageSummary = AgentUsageTokenTotals & {
-  scope: MuseUsageScope
-  range: MuseUsageRange
-  sessions: number
-  events: number
-  topModel: string | null
-  topProject: string | null
-  hasAnyMuseData: boolean
-}
+export type MuseUsageSummary = AgentUsageSummary<'hasAnyMuseData'>
 
 export type MuseUsageDailyPoint = AgentUsageTokenTotals & { day: string }
 
-export type MuseUsageBreakdownRow = AgentUsageTokenTotals & {
-  key: string
-  label: string
-  sessions: number
-  events: number
-}
+export type MuseUsageBreakdownRow = AgentUsageBreakdownRow
 
-export type MuseUsageSessionRow = AgentUsageTokenTotals & {
-  sessionId: string
-  lastActiveAt: string
-  durationMinutes: number
-  projectLabel: string
-  model: string | null
-  events: number
-}
+export type MuseUsageSessionRow = AgentUsageSessionRow
 
 export type MuseUsageSnapshot = AgentUsageSnapshot<
   MuseUsageScanState,

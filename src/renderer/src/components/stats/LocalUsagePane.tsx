@@ -17,21 +17,16 @@ type UsageScope = 'mio' | 'all'
 type UsageRange = '7d' | '30d' | '90d' | 'all'
 type Copy = (t: Translate) => string
 
-type LocalUsageSnapshot = Omit<UsageSnapshot, 'summary'> & {
-  summary: {
-    sessions: number
-    events: number
-    inputTokens: number
-    cachedInputTokens: number
-    outputTokens: number
-    reasoningOutputTokens: number
-    totalTokens: number
-    topModel: string | null
-    topProject: string | null
-  }
+type LocalUsageTokenSummary = {
+  sessions: number
+  events: number
+  inputTokens: number
+  cachedInputTokens: number
+  outputTokens: number
+  reasoningOutputTokens: number
 }
 
-type LocalUsageSelection<Snapshot extends LocalUsageSnapshot> = {
+type LocalUsageSelection<Snapshot extends UsageSnapshot> = {
   scanState: Snapshot['scanState'] | null
   failure: UsageFailure | null
   summary: Snapshot['summary'] | null
@@ -49,9 +44,20 @@ type LocalUsageSelection<Snapshot extends LocalUsageSnapshot> = {
   recordFeatureInteraction: AppState['recordFeatureInteraction']
 }
 
-export type LocalUsagePaneConfig<Snapshot extends LocalUsageSnapshot> = {
+type UsageControlCopy = {
+  scanError: (t: Translate, error: string) => string
+  filters: Copy
+  refresh: Copy
+  scope: Copy
+  range: Copy
+}
+
+export type LocalUsagePaneConfig<Snapshot extends UsageSnapshot> = {
   select: (state: AppState) => LocalUsageSelection<Snapshot>
   scopeOptions: readonly { value: UsageScope; label: string }[]
+  rangeLabels?: Record<UsageRange, string>
+  controlCopy?: UsageControlCopy
+  summaryGrid?: { cardCount: number; className: string }
   copy: {
     title: Copy
     enableLabel: Copy
@@ -62,7 +68,8 @@ export type LocalUsagePaneConfig<Snapshot extends LocalUsageSnapshot> = {
     note: Copy
   }
   hasAnyData: (scanState: Snapshot['scanState'], summary: Snapshot['summary'] | null) => boolean
-  finalCard: (summary: Snapshot['summary'] | null, intlLocale: string, t: Translate) => ReactNode
+  summaryCards: (summary: Snapshot['summary'] | null, intlLocale: string, t: Translate) => ReactNode
+  share?: (summary: Snapshot['summary'], daily: Snapshot['daily'], range: UsageRange) => ReactNode
   details: (
     data: {
       daily: Snapshot['daily']
@@ -76,6 +83,16 @@ export type LocalUsagePaneConfig<Snapshot extends LocalUsageSnapshot> = {
 }
 
 const RANGE_OPTIONS: UsageRange[] = ['7d', '30d', '90d', 'all']
+const CONTROL_COPY: UsageControlCopy = {
+  scanError: (t, error) =>
+    t('auto.components.stats.OpenCodeUsagePane.6cc7782458', ' • Last scan error: {{value0}}', {
+      value0: error
+    }),
+  filters: (t) => t('auto.components.stats.OpenCodeUsagePane.01583b30aa', 'Filters'),
+  refresh: (t) => t('auto.components.stats.OpenCodeUsagePane.603cd138dc', 'Refresh'),
+  scope: (t) => t('auto.components.stats.OpenCodeUsagePane.40d283c837', 'Scope'),
+  range: (t) => t('auto.components.stats.OpenCodeUsagePane.b5ed5c9fd0', 'Range')
+}
 const RANGE_LABELS: Record<UsageRange, string> = {
   get '7d'() {
     return translate('auto.components.stats.OpenCodeUsagePane.rangeLast7Days', 'Last 7 days')
@@ -91,13 +108,18 @@ const RANGE_LABELS: Record<UsageRange, string> = {
   }
 }
 
-export function LocalUsagePane<Snapshot extends LocalUsageSnapshot>({
+export function LocalUsagePane<Snapshot extends UsageSnapshot>({
   config
 }: {
   config: LocalUsagePaneConfig<Snapshot>
 }): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
+  const {
+    controlCopy = CONTROL_COPY,
+    rangeLabels = RANGE_LABELS,
+    summaryGrid = { cardCount: 6, className: 'md:grid-cols-3' }
+  } = config
   const {
     scanState,
     failure,
@@ -148,8 +170,8 @@ export function LocalUsagePane<Snapshot extends LocalUsageSnapshot>({
     return (
       <ClaudeUsageLoadingState
         title={title}
-        summaryCardCount={6}
-        summaryGridClassName="md:grid-cols-3"
+        summaryCardCount={summaryGrid.cardCount}
+        summaryGridClassName={summaryGrid.className}
       />
     )
   }
@@ -162,82 +184,86 @@ export function LocalUsagePane<Snapshot extends LocalUsageSnapshot>({
       status={
         <>
           {formatUpdatedAt(scanState.lastScanCompletedAt, t, intlLocale)}
-          {scanState.lastScanError
-            ? t(
-                'auto.components.stats.OpenCodeUsagePane.6cc7782458',
-                ' • Last scan error: {{value0}}',
-                {
-                  value0: scanState.lastScanError
-                }
-              )
-            : ''}
+          {scanState.lastScanError ? controlCopy.scanError(t, scanState.lastScanError) : ''}
         </>
       }
       isRefreshing={scanState.isScanning}
       hasData={config.hasAnyData(scanState, summary)}
       enableLabel={enableLabel}
       optionsLabel={config.copy.optionsLabel(t)}
-      filtersLabel={t('auto.components.stats.OpenCodeUsagePane.01583b30aa', 'Filters')}
+      filtersLabel={controlCopy.filters(t)}
       refreshAriaLabel={config.copy.refreshAriaLabel(t)}
-      refreshLabel={t('auto.components.stats.OpenCodeUsagePane.603cd138dc', 'Refresh')}
+      refreshLabel={controlCopy.refresh(t)}
       filterSections={[
         <UsageFilterRadioGroup
           key="scope"
-          label={t('auto.components.stats.OpenCodeUsagePane.40d283c837', 'Scope')}
+          label={controlCopy.scope(t)}
           value={scope}
           options={config.scopeOptions}
           onValueChange={(value) => void setScope(value)}
         />,
         <UsageFilterRadioGroup
           key="range"
-          label={t('auto.components.stats.OpenCodeUsagePane.b5ed5c9fd0', 'Range')}
+          label={controlCopy.range(t)}
           value={range}
-          options={RANGE_OPTIONS.map((value) => ({ value, label: RANGE_LABELS[value] }))}
+          options={RANGE_OPTIONS.map((value) => ({ value, label: rangeLabels[value] }))}
           onValueChange={(value) => void setRange(value)}
         />
       ]}
       selectionSummary={
         <>
           {config.scopeOptions.find((option) => option.value === scope)?.label} •{' '}
-          {RANGE_LABELS[range]}
+          {rangeLabels[range]}
         </>
       }
       emptyMessage={config.copy.emptyMessage(t)}
       onEnabledChange={handleSetEnabled}
       onRefresh={() => void refresh()}
+      headerAction={summary && daily.length > 0 ? config.share?.(summary, daily, range) : undefined}
     >
       <>
-        <div className="grid gap-3 md:grid-cols-3">
-          <StatCard
-            label={t('auto.components.stats.OpenCodeUsagePane.d637a892ed', 'Input tokens')}
-            value={formatTokens(summary?.inputTokens ?? 0, intlLocale)}
-            icon={<Sparkles className="size-4" />}
-          />
-          <StatCard
-            label={t('auto.components.stats.OpenCodeUsagePane.7aa4d8ce35', 'Output tokens')}
-            value={formatTokens(summary?.outputTokens ?? 0, intlLocale)}
-            icon={<Activity className="size-4" />}
-          />
-          <StatCard
-            label={t('auto.components.stats.OpenCodeUsagePane.603504ee3b', 'Cached input')}
-            value={formatTokens(summary?.cachedInputTokens ?? 0, intlLocale)}
-            icon={<DatabaseZap className="size-4" />}
-          />
-          <StatCard
-            label={t('auto.components.stats.OpenCodeUsagePane.5a65d68b77', 'Reasoning output')}
-            value={formatTokens(summary?.reasoningOutputTokens ?? 0, intlLocale)}
-            icon={<Brain className="size-4" />}
-          />
-          <StatCard
-            label={t('auto.components.stats.OpenCodeUsagePane.7e9433469a', 'Sessions / Events')}
-            value={`${(summary?.sessions ?? 0).toLocaleString(intlLocale)} / ${(summary?.events ?? 0).toLocaleString(intlLocale)}`}
-            icon={<FolderKanban className="size-4" />}
-          />
-          {config.finalCard(summary, intlLocale, t)}
+        <div className={`grid gap-3 ${summaryGrid.className}`}>
+          {config.summaryCards(summary, intlLocale, t)}
         </div>
         <p className="px-1 text-xs text-muted-foreground">{config.copy.note(t)}</p>
         {config.details({ daily, modelBreakdown, projectBreakdown, recentSessions, summary }, t)}
       </>
     </UsageTrackingPaneShell>
+  )
+}
+
+export function renderLocalUsageTokenCards(
+  summary: LocalUsageTokenSummary | null,
+  intlLocale: string,
+  t: Translate
+): React.JSX.Element {
+  return (
+    <>
+      <StatCard
+        label={t('auto.components.stats.OpenCodeUsagePane.d637a892ed', 'Input tokens')}
+        value={formatTokens(summary?.inputTokens ?? 0, intlLocale)}
+        icon={<Sparkles className="size-4" />}
+      />
+      <StatCard
+        label={t('auto.components.stats.OpenCodeUsagePane.7aa4d8ce35', 'Output tokens')}
+        value={formatTokens(summary?.outputTokens ?? 0, intlLocale)}
+        icon={<Activity className="size-4" />}
+      />
+      <StatCard
+        label={t('auto.components.stats.OpenCodeUsagePane.603504ee3b', 'Cached input')}
+        value={formatTokens(summary?.cachedInputTokens ?? 0, intlLocale)}
+        icon={<DatabaseZap className="size-4" />}
+      />
+      <StatCard
+        label={t('auto.components.stats.OpenCodeUsagePane.5a65d68b77', 'Reasoning output')}
+        value={formatTokens(summary?.reasoningOutputTokens ?? 0, intlLocale)}
+        icon={<Brain className="size-4" />}
+      />
+      <StatCard
+        label={t('auto.components.stats.OpenCodeUsagePane.7e9433469a', 'Sessions / Events')}
+        value={`${(summary?.sessions ?? 0).toLocaleString(intlLocale)} / ${(summary?.events ?? 0).toLocaleString(intlLocale)}`}
+        icon={<FolderKanban className="size-4" />}
+      />
+    </>
   )
 }

@@ -6,6 +6,7 @@ import type {
 } from '../workspace-layout/tab-groups/tab-types'
 import type { WorkspaceSessionState } from './workspace-session-state-types'
 import { forgetDesktopRelayKeys } from './desktop-relay-ownership'
+import { pruneTabGroupLayout } from '../workspace-layout/tab-groups/tab-group-layout-tree'
 
 export type WorkspaceSessionTerminalTabCloseResult = {
   session: WorkspaceSessionState
@@ -44,21 +45,7 @@ export function pruneGroupLayout(
   node: TabGroupLayoutNode | undefined,
   validGroupIds: ReadonlySet<string>
 ): TabGroupLayoutNode | undefined {
-  if (!node) {
-    return undefined
-  }
-  if (node.type === 'leaf') {
-    return validGroupIds.has(node.groupId) ? node : undefined
-  }
-  const first = pruneGroupLayout(node.first, validGroupIds)
-  const second = pruneGroupLayout(node.second, validGroupIds)
-  if (!first) {
-    return second
-  }
-  if (!second) {
-    return first
-  }
-  return { ...node, first, second }
+  return pruneTabGroupLayout(node, validGroupIds) ?? undefined
 }
 
 function collectTabPtyIds(

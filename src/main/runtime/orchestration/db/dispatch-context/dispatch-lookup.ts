@@ -199,30 +199,21 @@ export function hasOpenHelperDispatch(this: OrchestrationDb, dispatchId: string)
   )
 }
 
-export type DispatchLookupMethods = {
-  hasRecordedStructuredWorkerSession: typeof hasRecordedStructuredWorkerSession
-  getActiveDispatchForTerminal: typeof getActiveDispatchForTerminal
-  hasAnyDispatchContexts: typeof hasAnyDispatchContexts
-  getActiveDispatchForIdentity: typeof getActiveDispatchForIdentity
-  getActiveDispatchMailboxOwners: typeof getActiveDispatchMailboxOwners
-  isDispatchMessageSender: typeof isDispatchMessageSender
-  findActiveDispatchForAssignee: typeof findActiveDispatchForAssignee
-  listSessionDispatchesForPresentation: typeof listSessionDispatchesForPresentation
-  getLatestDispatchForTerminal: typeof getLatestDispatchForTerminal
-  hasOpenHelperDispatch: typeof hasOpenHelperDispatch
+const dispatchLookupMethods = {
+  hasRecordedStructuredWorkerSession,
+  getActiveDispatchForTerminal,
+  hasAnyDispatchContexts,
+  getActiveDispatchForIdentity,
+  getActiveDispatchMailboxOwners,
+  isDispatchMessageSender,
+  findActiveDispatchForAssignee,
+  getLatestDispatchForTerminal,
+  hasOpenHelperDispatch,
+  listSessionDispatchesForPresentation
 }
 
+export type DispatchLookupMethods = typeof dispatchLookupMethods
+
 export function attachDispatchLookup(ctor: { prototype: object }): void {
-  Object.assign(ctor.prototype, {
-    hasRecordedStructuredWorkerSession,
-    getActiveDispatchForTerminal,
-    hasAnyDispatchContexts,
-    getActiveDispatchForIdentity,
-    getActiveDispatchMailboxOwners,
-    isDispatchMessageSender,
-    findActiveDispatchForAssignee,
-    getLatestDispatchForTerminal,
-    hasOpenHelperDispatch,
-    listSessionDispatchesForPresentation
-  })
+  Object.assign(ctor.prototype, dispatchLookupMethods)
 }

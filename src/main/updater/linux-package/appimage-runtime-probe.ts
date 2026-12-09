@@ -1,29 +1,18 @@
 import { open, realpath, stat, type FileHandle } from 'node:fs/promises'
-import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
+import { join } from 'node:path'
 import type {
   AppImageRuntimeIdentity,
   AppImageRuntimeIdentityInput
 } from './appimage-runtime-identity'
-
-/** Async probing of an AppImage runtime root; same identity checks, no event-loop block. */
-
-export const APPIMAGE_HEADER_LENGTH = 11
-export const MIO_PACKAGE_MARKER_MAX_BYTES = 1_024
-export const PACKAGE_TYPE_MARKER_MAX_BYTES = 32
-
-export function isAbsolutePath(value: unknown): value is string {
-  return typeof value === 'string' && value.length > 0 && !value.includes('\0') && isAbsolute(value)
-}
-
-export function isInside(rootPath: string, candidatePath: string): boolean {
-  const candidateRelative = relative(rootPath, candidatePath)
-  return (
-    candidateRelative.length > 0 &&
-    candidateRelative !== '..' &&
-    !candidateRelative.startsWith(`..${sep}`) &&
-    !isAbsolute(candidateRelative)
-  )
-}
+import {
+  APPIMAGE_HEADER_LENGTH,
+  MIO_PACKAGE_MARKER_MAX_BYTES,
+  PACKAGE_TYPE_MARKER_MAX_BYTES,
+  hasExecutableAppImageHeader,
+  isInside,
+  isMioCompiledOutputMarker,
+  resolveAppImageRuntimePaths
+} from './appimage-runtime-evidence'
 
 async function readExactAsync(handle: FileHandle, length: number): Promise<Buffer | null> {
   const bytes = Buffer.alloc(length)
@@ -63,11 +52,7 @@ async function hasAppImageHeaderAsync(appImagePath: string): Promise<boolean> {
     (await inspectRegularFileAsync(appImagePath, async (handle) => {
       const header = await readExactAsync(handle, APPIMAGE_HEADER_LENGTH)
       const stats = await handle.stat()
-      return (
-        (stats.mode & 0o111) !== 0 &&
-        header?.subarray(0, 4).equals(Buffer.from([0x7f, 0x45, 0x4c, 0x46])) === true &&
-        header.subarray(8, 11).equals(Buffer.from([0x41, 0x49, 0x02]))
-      )
+      return hasExecutableAppImageHeader(header, stats.mode)
     })) === true
   )
 }
@@ -125,52 +110,19 @@ async function hasAppImagePackageEvidenceAsync(
     join(resourcesPath, 'app.asar.unpacked', 'out', 'package.json'),
     MIO_PACKAGE_MARKER_MAX_BYTES
   )
-  try {
-    const marker: unknown = JSON.parse(content ?? '')
-    return (
-      typeof marker === 'object' &&
-      marker !== null &&
-      'name' in marker &&
-      marker.name === 'mio-compiled-output' &&
-      'type' in marker &&
-      marker.type === 'commonjs'
-    )
-  } catch {
-    return false
-  }
+  return isMioCompiledOutputMarker(content)
 }
 
 /** Async twin for main-thread callers; same identity checks, no event-loop block. */
 export async function resolveAppImageRuntimeIdentityAsync(
   input: AppImageRuntimeIdentityInput = {}
 ): Promise<AppImageRuntimeIdentity | null> {
-  if ((input.platform ?? process.platform) !== 'linux') {
+  const paths = resolveAppImageRuntimePaths(input)
+  if (!paths || !(await hasAppImageHeaderAsync(paths.appImagePath))) {
     return null
   }
 
-  const environment = input.environment ?? process.env
-  const appImagePath = environment.APPIMAGE
-  const appDirPath = environment.APPDIR
-  const execPath = input.execPath ?? process.execPath
-  const resourcesPath = input.resourcesPath ?? process.resourcesPath
-  if (
-    !isAbsolutePath(appImagePath) ||
-    !isAbsolutePath(appDirPath) ||
-    !isAbsolutePath(execPath) ||
-    !isAbsolutePath(resourcesPath)
-  ) {
-    return null
-  }
-
-  const runtimeRoot = resolve(appDirPath)
-  if (
-    resolve(dirname(execPath)) !== runtimeRoot ||
-    resolve(resourcesPath) !== resolve(join(runtimeRoot, 'resources')) ||
-    !(await hasAppImageHeaderAsync(appImagePath))
-  ) {
-    return null
-  }
-
+  const { appImagePath, runtimeRoot, execPath, resourcesPath } = paths
   try {
     const realRuntimeRoot = await realpath(runtimeRoot)
     if (

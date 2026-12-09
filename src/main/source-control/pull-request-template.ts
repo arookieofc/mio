@@ -2,17 +2,30 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { HostedReviewProvider } from '../../shared/source-control/hosted-review/hosted-review-contracts'
 
-const PULL_REQUEST_TEMPLATE_CANDIDATES = [
+const GITHUB_TEMPLATE_CANDIDATES = [
   '.github/pull_request_template.md',
-  '.github/PULL_REQUEST_TEMPLATE.md',
-  '.azuredevops/pull_request_template.md',
-  '.azuredevops/PULL_REQUEST_TEMPLATE.md',
-  '.gitea/pull_request_template.md',
-  '.gitea/PULL_REQUEST_TEMPLATE.md',
+  '.github/PULL_REQUEST_TEMPLATE.md'
+]
+
+const ROOT_PULL_REQUEST_TEMPLATE_CANDIDATES = [
   'pull_request_template.md',
   'PULL_REQUEST_TEMPLATE.md',
   'docs/pull_request_template.md',
   'docs/PULL_REQUEST_TEMPLATE.md'
+]
+
+const GITHUB_PULL_REQUEST_TEMPLATE_CANDIDATES = [
+  ...GITHUB_TEMPLATE_CANDIDATES,
+  ...ROOT_PULL_REQUEST_TEMPLATE_CANDIDATES
+]
+
+const HOSTED_PULL_REQUEST_TEMPLATE_CANDIDATES = [
+  ...GITHUB_TEMPLATE_CANDIDATES,
+  '.azuredevops/pull_request_template.md',
+  '.azuredevops/PULL_REQUEST_TEMPLATE.md',
+  '.gitea/pull_request_template.md',
+  '.gitea/PULL_REQUEST_TEMPLATE.md',
+  ...ROOT_PULL_REQUEST_TEMPLATE_CANDIDATES
 ]
 
 const MERGE_REQUEST_TEMPLATE_CANDIDATES = [
@@ -22,29 +35,36 @@ const MERGE_REQUEST_TEMPLATE_CANDIDATES = [
   '.gitlab/MERGE_REQUEST_TEMPLATE.md'
 ]
 
-function getTemplateCandidates(provider?: HostedReviewProvider | null): string[] {
+function getTemplateCandidates(
+  provider: HostedReviewProvider | null | undefined,
+  forGeneration: boolean
+): readonly string[] {
   if (provider === 'gitlab') {
-    return [...MERGE_REQUEST_TEMPLATE_CANDIDATES, ...PULL_REQUEST_TEMPLATE_CANDIDATES]
+    return forGeneration
+      ? [...MERGE_REQUEST_TEMPLATE_CANDIDATES, ...HOSTED_PULL_REQUEST_TEMPLATE_CANDIDATES]
+      : MERGE_REQUEST_TEMPLATE_CANDIDATES
   }
-  return PULL_REQUEST_TEMPLATE_CANDIDATES
+  return provider === 'github' && !forGeneration
+    ? GITHUB_PULL_REQUEST_TEMPLATE_CANDIDATES
+    : HOSTED_PULL_REQUEST_TEMPLATE_CANDIDATES
 }
 
-export async function readHostedPullRequestTemplate(
+export async function resolveHostedReviewBody(
+  input: { body?: string | null; provider?: HostedReviewProvider | null; useTemplate?: boolean },
   repoPath: string,
-  connectionId?: string | null
+  {
+    connectionId,
+    forGeneration = false
+  }: { connectionId?: string | null; forGeneration?: boolean } = {}
 ): Promise<string> {
-  return readHostedReviewTemplate(repoPath, connectionId)
-}
-
-export async function readHostedReviewTemplate(
-  repoPath: string,
-  connectionId?: string | null,
-  provider?: HostedReviewProvider | null
-): Promise<string> {
+  const body = input.body ?? ''
+  if (!input.useTemplate || body.trim()) {
+    return body
+  }
   if (connectionId) {
     return ''
   }
-  for (const relativeCandidate of getTemplateCandidates(provider)) {
+  for (const relativeCandidate of getTemplateCandidates(input.provider, forGeneration)) {
     try {
       return await readFile(join(repoPath, relativeCandidate), 'utf8')
     } catch {
@@ -52,18 +72,4 @@ export async function readHostedReviewTemplate(
     }
   }
   return ''
-}
-
-export async function resolveHostedReviewBodyForGeneration(args: {
-  body: string
-  repoPath: string
-  connectionId?: string | null
-  provider?: HostedReviewProvider | null
-  useTemplate?: boolean
-}): Promise<string> {
-  if (!args.useTemplate || args.body.trim()) {
-    return args.body
-  }
-  // Generated bodies bypass provider template fallback; include the requested template in AI context first.
-  return readHostedReviewTemplate(args.repoPath, args.connectionId, args.provider)
 }

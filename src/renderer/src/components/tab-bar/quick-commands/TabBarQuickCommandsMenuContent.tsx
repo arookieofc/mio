@@ -4,6 +4,7 @@ import { DropdownMenuContent } from '@/components/ui/dropdown-menu'
 import { TabBarQuickCommandsList } from './TabBarQuickCommandsList'
 import { TabBarQuickCommandItem } from './TabBarQuickCommandItem'
 import { useTranslate } from '@/i18n/use-translate'
+import { useCancelAnimationFrame } from '@/hooks/use-cancel-animation-frame'
 import { useImeEnterGestureOwnership } from '@/lib/text-input/ime/ime-composition-keyboard-event'
 import { TabBarQuickCommandAddActions } from './TabBarQuickCommandAddActions'
 import { TabBarQuickCommandHostLoadStatus } from './TabBarQuickCommandHostLoadStatus'
@@ -90,12 +91,7 @@ export function TabBarQuickCommandsMenuContent({
     [commandValue, filteredVisibleCommands]
   )
 
-  const cancelFocusFrame = useCallback((): void => {
-    if (focusFrameRef.current !== null) {
-      cancelAnimationFrame(focusFrameRef.current)
-      focusFrameRef.current = null
-    }
-  }, [])
+  const cancelFocusFrame = useCancelAnimationFrame(focusFrameRef)
 
   const focusSearchInput = useCallback((): void => {
     cancelFocusFrame()

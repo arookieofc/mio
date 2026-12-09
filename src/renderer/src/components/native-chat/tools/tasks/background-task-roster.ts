@@ -13,6 +13,33 @@ import { sayBackgroundTaskTranslated as say } from './background-task-words-text
 
 type TaskKind = AgentSessionBackgroundTask['kind']
 
+export type BackgroundTaskStatusProps = {
+  tasks: readonly AgentSessionBackgroundTask[]
+  settledTasks: readonly AgentSessionBackgroundTask[]
+  /** The host's child views, when it publishes them; rows then read these instead of the tasks. */
+  childViews?: readonly AgentChildWorkView[]
+  /** Use the sidebar’s parent context to qualify child state; without it, trust reported live claims. */
+  childRowContext?: AgentChildRowContext
+  supportsTaskStop: boolean
+  /** Offer untargeted Stop only when the provider can perform it. */
+  offersStopAll: boolean
+  /** Some running work is not listed, so the rows are not the whole roster. */
+  incomplete?: boolean
+  stoppingTaskIds: ReadonlySet<string>
+  stoppingAll: boolean
+  /** Let monitoring speak only when idle; a running turn owns the indicator. */
+  indicatorActive: boolean
+  isVisible: boolean
+  /** Parent-owned expansion survives temporary empty rosters, which unmount this strip and flush settled rows. */
+  expanded: boolean
+  onExpandedChange: (expanded: boolean) => void
+  onStop: (taskId?: string) => void
+  /** Open a listed agent's own view. */
+  onShowAgent?: (providerId: string) => void
+  /** The agent whose view the pane shows. */
+  currentAgentId?: string | null
+}
+
 export function buildBackgroundTaskGroups(
   tasks: readonly AgentSessionBackgroundTask[],
   settledTasks: readonly AgentSessionBackgroundTask[]

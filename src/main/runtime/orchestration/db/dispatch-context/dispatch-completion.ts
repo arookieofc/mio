@@ -219,20 +219,16 @@ export function failDispatch(
   }
 }
 
-export type DispatchCompletionMethods = {
-  completeDispatch: typeof completeDispatch
-  completeActiveDispatchesForTask: typeof completeActiveDispatchesForTask
-  failActiveDispatchForTask: typeof failActiveDispatchForTask
-  recordHeartbeat: typeof recordHeartbeat
-  failDispatch: typeof failDispatch
+const dispatchCompletionMethods = {
+  completeDispatch,
+  completeActiveDispatchesForTask,
+  failActiveDispatchForTask,
+  recordHeartbeat,
+  failDispatch
 }
 
+export type DispatchCompletionMethods = typeof dispatchCompletionMethods
+
 export function attachDispatchCompletion(ctor: { prototype: object }): void {
-  Object.assign(ctor.prototype, {
-    completeDispatch,
-    completeActiveDispatchesForTask,
-    failActiveDispatchForTask,
-    recordHeartbeat,
-    failDispatch
-  })
+  Object.assign(ctor.prototype, dispatchCompletionMethods)
 }

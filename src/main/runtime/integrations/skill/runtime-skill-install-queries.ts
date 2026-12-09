@@ -8,7 +8,8 @@ import { WslSkillInstallFilesystem } from '../../../skills/filesystem/skill-wsl-
 import { nativeSkillInstallFilesystem } from '../../../skills/filesystem/skill-install-filesystem'
 import {
   previewSharedSkillBundleInstall,
-  previewSharedSkillInstall
+  previewSharedSkillInstall,
+  type ManagementDependencies
 } from '../../../skills/install/skill-install-preview'
 import { removeSharedSkillInstall } from '../../../skills/managed-remove/skill-managed-remove-request'
 import { toLinuxPath } from '../../../../shared/file-access/wsl-paths'
@@ -30,35 +31,30 @@ import {
 import { isSkillSshDestination } from './runtime-skill-install-authority'
 
 export class RuntimeSkillInstallQueries extends RuntimeSkillInstallCommands {
-  async previewSharedSkillInstallRequest(request: SkillInstallPreviewRequest) {
+  private async runSkillInstallOperation<
+    Request extends { destination: SkillInstallRequest['destination'] },
+    Result
+  >(
+    request: Request,
+    operation: (request: Request, dependencies: ManagementDependencies) => Promise<Result>
+  ): Promise<Result> {
     await this.refuseSshDestination(request.destination)
     await this.host.skillTransactionRecovery
-    return previewSharedSkillInstall(request, {
+    return operation(request, {
       authority: this.authority(),
       stateDirectory: this.userDataPath(),
       detectProviders: detectInstalledAgentsWithShellPathHydration,
       resolveProviderRootOverrides: (destination) => this.roots(destination)
     })
+  }
+  async previewSharedSkillInstallRequest(request: SkillInstallPreviewRequest) {
+    return this.runSkillInstallOperation(request, previewSharedSkillInstall)
   }
   async previewSharedSkillBundleInstallRequest(request: SkillBundleInstallPreviewRequest) {
-    await this.refuseSshDestination(request.destination)
-    await this.host.skillTransactionRecovery
-    return previewSharedSkillBundleInstall(request, {
-      authority: this.authority(),
-      stateDirectory: this.userDataPath(),
-      detectProviders: detectInstalledAgentsWithShellPathHydration,
-      resolveProviderRootOverrides: (destination) => this.roots(destination)
-    })
+    return this.runSkillInstallOperation(request, previewSharedSkillBundleInstall)
   }
   async removeSharedSkillInstallRequest(request: SkillRemoveRequest) {
-    await this.refuseSshDestination(request.destination)
-    await this.host.skillTransactionRecovery
-    return removeSharedSkillInstall(request, {
-      authority: this.authority(),
-      stateDirectory: this.userDataPath(),
-      detectProviders: detectInstalledAgentsWithShellPathHydration,
-      resolveProviderRootOverrides: (destination) => this.roots(destination)
-    })
+    return this.runSkillInstallOperation(request, removeSharedSkillInstall)
   }
   async listManagedSkillInstalls(connectionId?: string): Promise<ManagedSkillInstall[]> {
     if (connectionId) {

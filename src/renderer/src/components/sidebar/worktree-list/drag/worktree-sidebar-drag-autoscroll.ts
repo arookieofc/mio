@@ -100,8 +100,8 @@ export function getWorktreeSidebarDragAutoscroll(args: {
 
 export function getWorktreeSidebarBoundaryDrop(args: {
   localY: number
-  firstRect: WorktreeSidebarDragRect
-  lastRect: WorktreeSidebarDragRect
+  firstRect: Pick<WorktreeSidebarDragRect, 'groupIndex' | 'top' | 'bottom'>
+  lastRect: Pick<WorktreeSidebarDragRect, 'groupIndex' | 'top' | 'bottom'>
   sourceGroupSize: number
 }): WorktreeSidebarBoundaryDropResult {
   if (args.localY < args.firstRect.top - DROP_BOUNDS_PADDING_PX) {

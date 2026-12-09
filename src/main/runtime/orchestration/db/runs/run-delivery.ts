@@ -133,24 +133,18 @@ export function hasOutstandingRunDelivery(this: OrchestrationDb, runId: string):
   return this.hasOutstandingMailboxDelivery(`run:${runId}`)
 }
 
-export type RunDeliveryMethods = {
-  requireCurrentConsumer: typeof requireCurrentConsumer
-  getOrCreateRunDelivery: typeof getOrCreateRunDelivery
-  takeRunDelivery: typeof takeRunDelivery
-  acknowledgeRunDelivery: typeof acknowledgeRunDelivery
-  getRunMailboxHistory: typeof getRunMailboxHistory
-  getUnreadRunMailbox: typeof getUnreadRunMailbox
-  hasOutstandingRunDelivery: typeof hasOutstandingRunDelivery
+const runDeliveryMethods = {
+  requireCurrentConsumer,
+  getOrCreateRunDelivery,
+  takeRunDelivery,
+  acknowledgeRunDelivery,
+  getRunMailboxHistory,
+  getUnreadRunMailbox,
+  hasOutstandingRunDelivery
 }
 
+export type RunDeliveryMethods = typeof runDeliveryMethods
+
 export function attachRunDelivery(ctor: { prototype: object }): void {
-  Object.assign(ctor.prototype, {
-    requireCurrentConsumer,
-    getOrCreateRunDelivery,
-    takeRunDelivery,
-    acknowledgeRunDelivery,
-    getRunMailboxHistory,
-    getUnreadRunMailbox,
-    hasOutstandingRunDelivery
-  })
+  Object.assign(ctor.prototype, runDeliveryMethods)
 }

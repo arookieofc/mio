@@ -1,6 +1,6 @@
 import { setTimeout as delay } from 'node:timers/promises'
 import { MioRuntimeWithRecordAgentPromptLifecycleState } from '../output/terminal-output-generation'
-import type { TerminalOscLinkRange } from '../../../../shared/terminal/links/terminal-osc-link-ranges'
+import type { TerminalBufferSnapshot } from '../../../../shared/terminal/replay/terminal-buffer-snapshot'
 import type { PtyProviderBufferSnapshot } from '../../../providers/pty/provider-contract'
 import type { RuntimeTerminalWriteOptions } from '../input/runtime-terminal-writer'
 import type { WriteSettlement } from '../../../../shared/terminal/pty/lifecycle/pty-write-settlement'
@@ -25,21 +25,7 @@ export abstract class MioRuntimeWithNotifyRemoteTerminalViewPresenceChanged exte
   protected abstract serializeTerminalBufferFromAvailableState(
     ptyId: string,
     opts?: { scrollbackRows?: number }
-  ): Promise<{
-    data: string
-    frameRestoreAnsi?: string
-    cols: number
-    rows: number
-    cwd?: string | null
-    lastTitle?: string
-    seq?: number
-    source?: 'headless' | 'renderer'
-    oscLinks?: TerminalOscLinkRange[]
-    alternateScreen?: boolean
-    pendingEscapeTailAnsi?: string
-    kittyKeyboardFlags?: number
-    terminalOwner?: 'shell'
-  } | null>
+  ): Promise<Omit<TerminalBufferSnapshot, 'scrollbackAnsi'> | null>
   protected abstract serializeProviderTerminalBuffer(
     ptyId: string,
     opts?: { scrollbackRows?: number },

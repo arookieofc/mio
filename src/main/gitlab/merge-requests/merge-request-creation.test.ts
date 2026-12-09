@@ -6,10 +6,6 @@ import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/executio
 vi.mock('./merge-request-lookup', () => ({
   getProjectSlug: vi.fn(async () => ({ host: 'gitlab.example.internal', path: 'grp/app' }))
 }))
-vi.mock('../requests/glab-request-admission', () => ({
-  acquire: vi.fn(async () => {}),
-  release: vi.fn()
-}))
 vi.mock('../../git/command-runner/hosted-cli/glab-exec-file', () => ({
   glabExecFileAsync: vi.fn(async () => ({
     stdout: 'https://gitlab.example.internal/grp/app/-/merge_requests/3',

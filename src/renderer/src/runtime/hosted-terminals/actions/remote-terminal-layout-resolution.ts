@@ -1,21 +1,10 @@
 import type { TerminalPaneLayoutNode } from '../../../../../shared/workspace-layout/terminal-tab-types'
+import { collectLeafIds } from '../../../../../shared/workspace-layout/terminal-topology/terminal-pane-layout-tree'
 
 // All client ingestion shares host-authoritative layout resolution. Never guess directions for known leaves: resolved trees persist/push back, so guesses destroy real layout on disk. Prune known trees to surviving leaves and graft only genuinely new ones; every invented direction is reported.
 
-function collectLayoutLeafIds(
-  node: TerminalPaneLayoutNode | null | undefined,
-  leafIds = new Set<string>()
-): Set<string> {
-  if (!node) {
-    return leafIds
-  }
-  if (node.type === 'leaf') {
-    leafIds.add(node.leafId)
-    return leafIds
-  }
-  collectLayoutLeafIds(node.first, leafIds)
-  collectLayoutLeafIds(node.second, leafIds)
-  return leafIds
+function collectLayoutLeafIds(node: TerminalPaneLayoutNode | null | undefined): Set<string> {
+  return new Set(collectLeafIds(node))
 }
 
 /** Whether `root` is a layout for exactly `leafIds` — every leaf present, no extras. */

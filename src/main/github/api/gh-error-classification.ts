@@ -1,7 +1,12 @@
 import type { ClassifiedError } from '../../../shared/errors/classified-error'
-import { classifiedCodeHostError as classified } from '../../../shared/source-control/code-host-failure-copy'
+import { errorMessage } from '../../../shared/errors/error-message'
+import {
+  classifiedCodeHostError as classified,
+  classifiedFailure
+} from '../../../shared/source-control/code-host-failure-copy'
 
-export function classifyGhError(stderr: string): ClassifiedError {
+export function classifyGhError(error: unknown): ClassifiedError {
+  const stderr = errorMessage(error)
   const s = stderr.toLowerCase()
   const trimmed = stderr.trim()
   // Rate limits also carry HTTP 403; classify them before permission failures.
@@ -29,6 +34,10 @@ export function classifyGhError(stderr: string): ClassifiedError {
     return classified('network_error', 'networkError')
   }
   return classified('unknown', 'issueUpdateFailed', trimmed)
+}
+
+export function ghMutationFailure(error: unknown): ReturnType<typeof classifiedFailure> {
+  return classifiedFailure(classifyGhError(error))
 }
 
 // Shared classification uses mutation copy; list banners need read-specific wording.

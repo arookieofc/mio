@@ -13,15 +13,27 @@ import { invalidateReviewLookupsAfterPRMutation } from '../../github/pull-reques
 const GLAB_MR_ALREADY_CLOSED = 'this merge request has been closed'
 const GLAB_MR_ALREADY_OPEN = 'this merge request is already open'
 
-export async function closeMR(
+type MergeRequestMutationResult = { ok: true } | { ok: false; error: string }
+
+async function mutateMR(
   repoPath: string,
-  iid: number,
-  preference?: IssueSourcePreference,
-  connectionId?: string | null,
-  projectRef?: ProjectRef | null,
-  localGitOptions: LocalGitExecOptions = {}
-): Promise<{ ok: true } | { ok: false; error: string }> {
-  return withProjectRef<{ ok: true } | { ok: false; error: string }>(
+  buildArgs: (repoFlag: string) => string[],
+  options: {
+    preference?: IssueSourcePreference
+    connectionId?: string | null
+    projectRef?: ProjectRef | null
+    localGitOptions?: LocalGitExecOptions
+    alreadyAppliedMessage?: string
+  }
+): Promise<MergeRequestMutationResult> {
+  const {
+    preference,
+    connectionId,
+    projectRef,
+    localGitOptions = {},
+    alreadyAppliedMessage
+  } = options
+  return withProjectRef<MergeRequestMutationResult>(
     repoPath,
     preference,
     connectionId,
@@ -29,14 +41,14 @@ export async function closeMR(
     async (projectRef, repoFlag) => {
       await acquire()
       try {
-        await glabExecFileAsync(['mr', 'close', String(iid), '-R', repoFlag], {
+        await glabExecFileAsync(buildArgs(repoFlag), {
           ...glabRepoExecOptions(repoPath, connectionId, localGitOptions),
           ...glabHostEnvOptions(projectRef)
         })
         return { ok: true }
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err)
-        if (msg.toLowerCase().includes(GLAB_MR_ALREADY_CLOSED)) {
+        if (alreadyAppliedMessage && msg.toLowerCase().includes(alreadyAppliedMessage)) {
           return { ok: true }
         }
         return { ok: false, error: msg }
@@ -51,45 +63,41 @@ export async function closeMR(
   )
 }
 
-export async function reopenMR(
+export function closeMR(
   repoPath: string,
   iid: number,
   preference?: IssueSourcePreference,
   connectionId?: string | null,
   projectRef?: ProjectRef | null,
   localGitOptions: LocalGitExecOptions = {}
-): Promise<{ ok: true } | { ok: false; error: string }> {
-  return withProjectRef<{ ok: true } | { ok: false; error: string }>(
-    repoPath,
+): Promise<MergeRequestMutationResult> {
+  return mutateMR(repoPath, (repoFlag) => ['mr', 'close', String(iid), '-R', repoFlag], {
     preference,
     connectionId,
     projectRef,
-    async (projectRef, repoFlag) => {
-      await acquire()
-      try {
-        await glabExecFileAsync(['mr', 'reopen', String(iid), '-R', repoFlag], {
-          ...glabRepoExecOptions(repoPath, connectionId, localGitOptions),
-          ...glabHostEnvOptions(projectRef)
-        })
-        return { ok: true }
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err)
-        if (msg.toLowerCase().includes(GLAB_MR_ALREADY_OPEN)) {
-          return { ok: true }
-        }
-        return { ok: false, error: msg }
-      } finally {
-        release()
-        // Even a failed write may have landed; later reads must not reuse an answer from before it.
-        invalidateReviewLookupsAfterPRMutation(repoPath, connectionId)
-      }
-    },
-    codeHostFailure('gitlab.projectUnresolved'),
-    localGitOptions
-  )
+    localGitOptions,
+    alreadyAppliedMessage: GLAB_MR_ALREADY_CLOSED
+  })
 }
 
-export async function mergeMR(
+export function reopenMR(
+  repoPath: string,
+  iid: number,
+  preference?: IssueSourcePreference,
+  connectionId?: string | null,
+  projectRef?: ProjectRef | null,
+  localGitOptions: LocalGitExecOptions = {}
+): Promise<MergeRequestMutationResult> {
+  return mutateMR(repoPath, (repoFlag) => ['mr', 'reopen', String(iid), '-R', repoFlag], {
+    preference,
+    connectionId,
+    projectRef,
+    localGitOptions,
+    alreadyAppliedMessage: GLAB_MR_ALREADY_OPEN
+  })
+}
+
+export function mergeMR(
   repoPath: string,
   iid: number,
   method: 'merge' | 'squash' | 'rebase' = 'merge',
@@ -97,34 +105,14 @@ export async function mergeMR(
   connectionId?: string | null,
   projectRef?: ProjectRef | null,
   localGitOptions: LocalGitExecOptions = {}
-): Promise<{ ok: true } | { ok: false; error: string }> {
-  return withProjectRef<{ ok: true } | { ok: false; error: string }>(
+): Promise<MergeRequestMutationResult> {
+  return mutateMR(
     repoPath,
-    preference,
-    connectionId,
-    projectRef,
-    async (projectRef, repoFlag) => {
-      await acquire()
-      try {
-        const methodFlag =
-          method === 'squash' ? ['--squash'] : method === 'rebase' ? ['--rebase'] : []
-        await glabExecFileAsync(
-          ['mr', 'merge', String(iid), '-R', repoFlag, '--yes', ...methodFlag],
-          {
-            ...glabRepoExecOptions(repoPath, connectionId, localGitOptions),
-            ...glabHostEnvOptions(projectRef)
-          }
-        )
-        return { ok: true }
-      } catch (err) {
-        return { ok: false, error: err instanceof Error ? err.message : String(err) }
-      } finally {
-        release()
-        // Even a failed write may have landed; later reads must not reuse an answer from before it.
-        invalidateReviewLookupsAfterPRMutation(repoPath, connectionId)
-      }
+    (repoFlag) => {
+      const methodFlag =
+        method === 'squash' ? ['--squash'] : method === 'rebase' ? ['--rebase'] : []
+      return ['mr', 'merge', String(iid), '-R', repoFlag, '--yes', ...methodFlag]
     },
-    codeHostFailure('gitlab.projectUnresolved'),
-    localGitOptions
+    { preference, connectionId, projectRef, localGitOptions }
   )
 }

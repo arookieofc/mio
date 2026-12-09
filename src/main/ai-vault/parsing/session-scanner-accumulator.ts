@@ -6,14 +6,12 @@ import {
   type AiVaultSessionTitleKind
 } from '../../../shared/ai-vault/contracts/ai-vault-types'
 import { buildAiVaultResumeCommand } from '../../../shared/ai-vault/resume/ai-vault-resume-command'
-import {
-  LOCAL_EXECUTION_HOST_ID,
-  type ExecutionHostId
-} from '../../../shared/execution-host/execution-host'
+import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
 import type {
   FileWithMtime,
   ResumableSessionParseState,
-  SessionAccumulator
+  SessionAccumulator,
+  SessionParseHostOptions
 } from '../session-scanner-types'
 import { extractString } from '../../../shared/text/trimmed-string'
 import { timestampMs } from './session-record-time'
@@ -98,10 +96,8 @@ export function accumulatorFoldResumeState(
 export function finalizeSession(
   accumulator: SessionAccumulator,
   platform: NodeJS.Platform,
-  options: {
+  options: SessionParseHostOptions & {
     codexHome?: string | null
-    executionHostId?: ExecutionHostId
-    executionHostPlatform?: NodeJS.Platform | null
     titleKind?: AiVaultSessionTitleKind
   } = {}
 ): AiVaultSession | null {

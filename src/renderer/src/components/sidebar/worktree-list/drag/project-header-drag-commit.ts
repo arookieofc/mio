@@ -37,7 +37,7 @@ export function commitProjectHeaderDragDrop(
     return
   }
 
-  const sidebarRepoHeaderIds = args.session.sidebarRepoHeaderIds
+  const sidebarRepoHeaderIds = args.session.sidebarHeaderIds
   const sourceIndex = sidebarRepoHeaderIds.indexOf(draggedRepo.id)
   // Both slots beside the dragged header are no-ops; do not compact paired-host occurrences.
   if (

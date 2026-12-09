@@ -8,9 +8,13 @@ type PwshAvailabilityCache =
   | { available: true }
   | { available: false; cachedAt: number; retryable: boolean }
 
+type PwshProbeKind = 'availability' | 'warmup'
+
 let pwshAvailableCache: PwshAvailabilityCache | null = null
-let pwshWarmupInFlight: Promise<boolean> | null = null
-let pwshProbeInFlight: Promise<boolean> | null = null
+const pwshProbes: Record<PwshProbeKind, Promise<boolean> | null> = {
+  availability: null,
+  warmup: null
+}
 let pwshAvailabilityCacheGeneration = 0
 
 function isCacheFresh(cache: PwshAvailabilityCache): boolean {
@@ -44,7 +48,7 @@ export function isPwshAvailable(): boolean {
   }
 
   // Optimistic availability avoids duplicate warmup probes; shell spawning still has fallbacks.
-  if (pwshProbeInFlight || pwshWarmupInFlight) {
+  if (pwshProbes.availability || pwshProbes.warmup) {
     return pwshAvailableCache?.available ?? true
   }
 
@@ -72,10 +76,10 @@ export function isPwshAvailable(): boolean {
   return pwshAvailableCache?.available ?? false
 }
 
-/** Share async probes so renderer capability reads cannot block main during PowerShell cold starts. */
-export function isPwshAvailableAsync(): Promise<boolean> {
-  if (pwshAvailableCache && isCacheFresh(pwshAvailableCache)) {
-    return Promise.resolve(pwshAvailableCache.available)
+function probePwshAvailability(kind: PwshProbeKind): Promise<boolean> {
+  const cache = pwshAvailableCache
+  if (cache && (kind === 'warmup' ? cache.available : isCacheFresh(cache))) {
+    return Promise.resolve(cache.available)
   }
 
   if (process.platform !== 'win32') {
@@ -83,18 +87,19 @@ export function isPwshAvailableAsync(): Promise<boolean> {
     return Promise.resolve(false)
   }
 
-  if (pwshProbeInFlight) {
-    return pwshProbeInFlight
+  const inFlight = pwshProbes[kind]
+  if (inFlight) {
+    return inFlight
   }
 
   const startedAtGeneration = pwshAvailabilityCacheGeneration
-  pwshProbeInFlight = runProcess({
+  const probe = runProcess({
     program: 'pwsh.exe',
     args: ['-Version'],
-    timeoutMs: PWSH_SYNC_PROBE_TIMEOUT_MS
+    timeoutMs: kind === 'warmup' ? PWSH_WARMUP_PROBE_TIMEOUT_MS : PWSH_SYNC_PROBE_TIMEOUT_MS
   })
     .then((probe) => {
-      pwshProbeInFlight = null
+      pwshProbes[kind] = null
       if (probe.timedOut || probe.code !== 0) {
         return cachePwshProbeFailure(probe.timedOut, startedAtGeneration)
       }
@@ -102,41 +107,18 @@ export function isPwshAvailableAsync(): Promise<boolean> {
       return true
     })
     .catch(() => {
-      pwshProbeInFlight = null
+      pwshProbes[kind] = null
       return cachePwshProbeFailure(false, startedAtGeneration)
     })
-  return pwshProbeInFlight
+  pwshProbes[kind] = probe
+  return probe
+}
+
+/** Share async probes so renderer capability reads cannot block main during PowerShell cold starts. */
+export function isPwshAvailableAsync(): Promise<boolean> {
+  return probePwshAvailability('availability')
 }
 
 export function warmPwshAvailabilityCache(): Promise<boolean> {
-  if (pwshAvailableCache?.available) {
-    return Promise.resolve(true)
-  }
-  if (process.platform !== 'win32') {
-    writePwshAvailabilityCache({ available: false, cachedAt: Date.now(), retryable: false })
-    return Promise.resolve(false)
-  }
-  if (pwshWarmupInFlight) {
-    return pwshWarmupInFlight
-  }
-
-  const startedAtGeneration = pwshAvailabilityCacheGeneration
-  pwshWarmupInFlight = runProcess({
-    program: 'pwsh.exe',
-    args: ['-Version'],
-    timeoutMs: PWSH_WARMUP_PROBE_TIMEOUT_MS
-  })
-    .then((probe) => {
-      pwshWarmupInFlight = null
-      if (probe.timedOut || probe.code !== 0) {
-        return cachePwshProbeFailure(probe.timedOut, startedAtGeneration)
-      }
-      writePwshAvailabilityCache({ available: true })
-      return true
-    })
-    .catch(() => {
-      pwshWarmupInFlight = null
-      return cachePwshProbeFailure(false, startedAtGeneration)
-    })
-  return pwshWarmupInFlight
+  return probePwshAvailability('warmup')
 }

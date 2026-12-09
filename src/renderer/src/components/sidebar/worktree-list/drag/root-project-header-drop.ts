@@ -1,4 +1,3 @@
-import { measureSidebarHeaderDragRect } from './sidebar-header-drag-geometry'
 import type { ProjectGroup } from '../../../../../../shared/project/groups/project-group-types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import {
@@ -19,6 +18,20 @@ export type RootProjectHeaderDrag = {
     draggedKey: string,
     dropIndex: number
   ) => void
+}
+
+export function getRootProjectHeaderDragScope(
+  keys: readonly string[] | undefined,
+  draggedKey: string,
+  header: HTMLElement
+) {
+  const rootProjectHeaderHostId = keys?.some((key) => key.startsWith('host:'))
+    ? header.dataset.rootProjectHeaderHost
+    : undefined
+  return {
+    rootProjectHeaderKeys: getRootProjectHeaderDragKeys(keys, draggedKey, rootProjectHeaderHostId),
+    rootProjectHeaderHostId
+  }
 }
 
 export function getRootProjectHeaderDragKeys(
@@ -107,40 +120,6 @@ export function getRootProjectHeaderCountByOccurrenceKey(
     start = end + 1
   }
   return counts
-}
-
-export function measureRootProjectHeaderDragRects(
-  container: HTMLElement,
-  keys: readonly string[],
-  hostId?: string
-) {
-  const indexByKey = new Map(keys.map((key, index) => [key, index]))
-  const containerRect = container.getBoundingClientRect()
-  return [...container.querySelectorAll<HTMLElement>('[data-root-project-header-key]')]
-    .flatMap((element) => {
-      if (hostId !== undefined && element.dataset.rootProjectHeaderHost !== hostId) {
-        return []
-      }
-      const key = element.dataset.rootProjectHeaderKey
-      const headerIndex = key === undefined ? undefined : indexByKey.get(key)
-      if (key === undefined || headerIndex === undefined) {
-        return []
-      }
-      return [
-        {
-          key,
-          headerIndex,
-          bucketKey: 'root',
-          ...measureSidebarHeaderDragRect(
-            element,
-            container,
-            containerRect,
-            'data-root-project-header-section-end'
-          )
-        }
-      ]
-    })
-    .sort((left, right) => left.top - right.top)
 }
 
 export function getRootProjectOrderForSidebarDrop(args: {

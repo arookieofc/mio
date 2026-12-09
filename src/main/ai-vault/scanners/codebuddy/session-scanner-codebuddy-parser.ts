@@ -1,9 +1,11 @@
-import { createInterface } from 'node:readline'
-import { openTranscriptReadStream } from '../../../native-chat/transcript-filesystem/wsl-transcript-fs-access'
 import type { AiVaultSession } from '../../../../shared/ai-vault/contracts/ai-vault-types'
-import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import { foldSessionTranscriptFile } from '../../parsing/session-transcript-file-fold'
 import { isKnownHarnessInjectedUserTurnText } from '../../../../shared/agent-session/journal/harness-injected-user-turns'
-import type { FileWithMtime, ResumableSessionParseState } from '../../session-scanner-types'
+import type {
+  FileWithMtime,
+  ResumableSessionParseState,
+  SessionParseHostOptions
+} from '../../session-scanner-types'
 import type { TranscriptMessageSink } from '../../transcripts/session-transcript-consumers'
 import {
   accumulatorSessionIdentity,
@@ -18,11 +20,6 @@ import { asRecord } from '../../parsing/session-record-fields'
 import { extractString } from '../../../../shared/text/trimmed-string'
 import { parseJsonObject } from '../../parsing/session-json-object'
 import { normalizeTitleText } from '../../parsing/session-scanner-text-normalization'
-
-type ParserSessionOptions = {
-  executionHostId?: ExecutionHostId
-  executionHostPlatform?: NodeJS.Platform | null
-}
 
 export type CodebuddySessionParseState = {
   accumulator: ReturnType<typeof createAccumulator>
@@ -143,7 +140,7 @@ export function consumeCodebuddySessionLine(state: CodebuddySessionParseState, l
 export function finalizeCodebuddySessionParseState(
   state: CodebuddySessionParseState,
   platform: NodeJS.Platform,
-  options: ParserSessionOptions = {}
+  options: SessionParseHostOptions = {}
 ): AiVaultSession | null {
   // Detach previews so later appends cannot mutate a published session.
   const snapshot = cloneCodebuddySessionParseState(state)
@@ -178,23 +175,7 @@ export async function parseCodebuddySessionFile(
   platform: NodeJS.Platform = process.platform,
   messages?: TranscriptMessageSink
 ): Promise<AiVaultSession | null> {
-  const lines = createInterface({
-    input: openTranscriptReadStream(file.path, { encoding: 'utf-8' }, 'scan'),
-    crlfDelay: Infinity
-  })
-  return parseCodebuddySessionLines({ file, lines, platform, messages })
-}
-
-async function parseCodebuddySessionLines(args: {
-  file: FileWithMtime
-  lines: AsyncIterable<string> | Iterable<string>
-  platform: NodeJS.Platform
-  options?: ParserSessionOptions
-  messages?: TranscriptMessageSink
-}): Promise<AiVaultSession | null> {
-  const state = createCodebuddySessionParseState(args.file, args.messages)
-  for await (const line of args.lines) {
-    consumeCodebuddySessionLine(state, line)
-  }
-  return finalizeCodebuddySessionParseState(state, args.platform, args.options)
+  return foldSessionTranscriptFile(file.path, platform, () =>
+    createCodebuddySessionResumeState(file, messages)
+  )
 }

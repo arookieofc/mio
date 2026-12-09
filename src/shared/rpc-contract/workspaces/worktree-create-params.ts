@@ -11,6 +11,7 @@ import { AgentArgs, LaunchPreferences } from '../terminal/agent-session-params'
 import { LaunchSourceParam } from '../agent-launch/launch-source-param'
 import { CrossStoreParentRefSchema } from './cross-store-parent-params'
 import {
+  requiredString,
   OptionalBoolean,
   OptionalFiniteNumber,
   OptionalString,
@@ -28,10 +29,7 @@ import {
 export const WorktreeCreate = lazyZodSchema(() =>
   z
     .object({
-      repo: z
-        .unknown()
-        .transform((v) => (typeof v === 'string' ? v : ''))
-        .pipe(z.string().min(1, 'Missing repo selector')),
+      repo: requiredString('Missing repo selector'),
       /** Scope same-ID repo copies by host; absent retains legacy selector lookup, which refuses ambiguous IDs. */
       repoHostId: OptionalExecutionHostId,
       name: OptionalString,
@@ -196,10 +194,7 @@ export const WorktreeCreate = lazyZodSchema(() =>
 
 export const WorktreePrefetchCreateBase = lazyZodSchema(() =>
   z.object({
-    repo: z
-      .unknown()
-      .transform((v) => (typeof v === 'string' ? v : ''))
-      .pipe(z.string().min(1, 'Missing repo selector')),
+    repo: requiredString('Missing repo selector'),
     baseBranch: OptionalString
   })
 )

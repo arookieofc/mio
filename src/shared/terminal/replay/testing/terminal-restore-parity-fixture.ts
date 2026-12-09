@@ -34,22 +34,7 @@ export function writeToTerminal(terminal: Terminal, data: string): Promise<void>
   return new Promise((resolve) => terminal.write(data, resolve))
 }
 
-/** Bottom-anchored visible screen rows (baseY, not viewportY — scroll intent
- *  is enforced separately by the production restore path). */
-export function visibleRows(terminal: Terminal): string[] {
-  const buffer = terminal.buffer.active
-  const rows: string[] = []
-  for (let y = 0; y < terminal.rows; y++) {
-    rows.push(buffer.getLine(buffer.baseY + y)?.translateToString(true) ?? '')
-  }
-  return rows
-}
-
 // xterm attribute color modes (Attributes CM_* in xterm's buffer model).
-
-export function cursorPosition(terminal: Terminal): { x: number; y: number } {
-  return { x: terminal.buffer.active.cursorX, y: terminal.buffer.active.cursorY }
-}
 
 // Reuse production preambles: duplicated pre-#14241 bytes invalidated fuzz/parity checks (#12101). Fresh harness terminals start on normal.
 export type ParityMainSnapshot = {

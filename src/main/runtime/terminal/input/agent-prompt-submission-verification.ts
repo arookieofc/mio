@@ -1,5 +1,6 @@
 import { AGENT_PROMPT_EFFECT_TIMEOUT_MS } from '../../../../shared/orchestration/orchestration-timing-budgets'
 import type { TerminalAgent } from '../../../../shared/agent-status/identity/terminal-agent'
+import { assertAgentPromptRequestActive, waitForAgentPromptDelay } from './agent-prompt-signals'
 
 export const AGENT_PROMPT_HOOK_EFFECT_TIMEOUT_MS = AGENT_PROMPT_EFFECT_TIMEOUT_MS
 const AGENT_PROMPT_EFFECT_POLL_MS = 50
@@ -83,7 +84,7 @@ export function readAgentPromptWaitText(
 export async function verifyAgentPromptSubmission(
   options: AgentPromptVerificationOptions
 ): Promise<void> {
-  throwIfAgentPromptAborted(options.signal)
+  assertAgentPromptRequestActive(options.signal)
   assertPromptNotBlocked(options.baseline, options.baseline)
 
   const deadline = Date.now() + (options.timeoutMs ?? AGENT_PROMPT_EFFECT_TIMEOUT_MS)
@@ -102,7 +103,7 @@ export async function verifyAgentPromptSubmission(
     ) {
       return
     }
-    await waitForAgentPromptPoll(options.signal)
+    await waitForAgentPromptDelay(AGENT_PROMPT_EFFECT_POLL_MS, options.signal)
   }
 
   const current = options.readActivity()
@@ -180,31 +181,4 @@ function assertPromptNotBlocked(baseline: AgentPromptActivity, current: AgentPro
   if (current.status === 'permission' || current.permissionSequence > baseline.permissionSequence) {
     throw new Error('agent_prompt_blocked')
   }
-}
-
-function throwIfAgentPromptAborted(signal?: AbortSignal): void {
-  if (signal?.aborted) {
-    throw new Error('request_aborted')
-  }
-}
-
-async function waitForAgentPromptPoll(signal?: AbortSignal): Promise<void> {
-  if (!signal) {
-    await new Promise((resolve) => setTimeout(resolve, AGENT_PROMPT_EFFECT_POLL_MS))
-    return
-  }
-  await new Promise<void>((resolve, reject) => {
-    const onAbort = (): void => {
-      clearTimeout(timer)
-      reject(new Error('request_aborted'))
-    }
-    const timer = setTimeout(() => {
-      signal.removeEventListener('abort', onAbort)
-      resolve()
-    }, AGENT_PROMPT_EFFECT_POLL_MS)
-    signal.addEventListener('abort', onAbort, { once: true })
-    if (signal.aborted) {
-      onAbort()
-    }
-  })
 }

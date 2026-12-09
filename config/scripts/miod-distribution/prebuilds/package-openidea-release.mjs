@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import * as tar from 'tar'
 import floor from '../../native-build/linux/verify-linux-glibc-floor.cjs'
@@ -27,10 +27,13 @@ async function pack() {
       floor.verifyLinuxGlibcFloor(cwd, { targetArch: process.arch })
     }
     const archive = join(directory, filename)
-    tar.create({ cwd, file: archive, gzip: true, portable: true, noMtime: true, sync: true }, [
+    tar.createSync({ cwd, file: archive, gzip: true, portable: true, noMtime: true }, [
       'bin',
       'licenses'
     ])
+    if ((await stat(archive)).size === 0) {
+      throw new Error(`Packing ${filename} produced an empty archive`)
+    }
     await writeFile(`${archive}.sha256`, `${await openIdeaFileSha256(archive)}\n`)
     console.log(archive)
   } finally {
@@ -57,7 +60,7 @@ async function prepareDesktopRelease() {
   }
   const cwd = openIdeaBuildInstall(target)
   await mkdir(cwd, { recursive: true })
-  tar.extract({ cwd, file: join(directory, filename), strict: true, sync: true }, ['bin'])
+  tar.extractSync({ cwd, file: join(directory, filename), strict: true }, ['bin'])
   await writeFile(
     join(root, 'src/main/editor/openidea/openidea-release-assets.json'),
     `${JSON.stringify({ version, tag, assets }, null, 2)}\n`

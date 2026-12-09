@@ -1,15 +1,13 @@
-import '@/i18n/i18n'
+import { translate } from '@/i18n/i18n'
 import {
   TEXT_GENERATION_FAILURE_COPY,
   type TextGenerationFailureCode
 } from '../../../../shared/text-generation/text-generation-failure-copy'
-import {
-  TEXT_GENERATION_ERROR_COPY,
-  type TextGenerationCopyValues
-} from './text-generation-error-message-catalog'
+
+type TextGenerationCopyValues = Record<string, string | number>
 
 function isTextGenerationFailureCode(code: unknown): code is TextGenerationFailureCode {
-  return typeof code === 'string' && Object.hasOwn(TEXT_GENERATION_ERROR_COPY, code)
+  return typeof code === 'string' && Object.hasOwn(TEXT_GENERATION_FAILURE_COPY, code)
 }
 
 type TextGenerationFailure = {
@@ -23,7 +21,11 @@ export function textGenerationCopyText(
   code: TextGenerationFailureCode,
   values: TextGenerationCopyValues = {}
 ): string {
-  return TEXT_GENERATION_ERROR_COPY[code](values)
+  return translate(
+    `sourceControl.textGeneration.errors.${code}`,
+    TEXT_GENERATION_FAILURE_COPY[code],
+    values
+  )
 }
 
 export function textGenerationErrorText(failure: TextGenerationFailure): string {
@@ -44,7 +46,7 @@ export function textGenerationErrorText(failure: TextGenerationFailure): string 
     }
     values[slot] = value
   }
-  return TEXT_GENERATION_ERROR_COPY[failure.errorCode](values)
+  return textGenerationCopyText(failure.errorCode, values)
 }
 
 export function localizeTextGenerationResult<

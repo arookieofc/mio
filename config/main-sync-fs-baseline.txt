@@ -33,7 +33,6 @@
 1 src/main/bots/bot-tools-host.ts
 2 src/main/bots/bot-work-runtime.ts
 2 src/main/browser-passwords/browser-password-vault-file.ts
-1 src/main/browser/identity/mode/browser-identity-mode-record.ts
 2 src/main/browser/identity/mode/browser-identity-mode-store.ts
 4 src/main/browser/network/execution-routes/wsl-browser-network-relay-launch.ts
 2 src/main/claude-accounts/profiles/claude-profile-homes.ts

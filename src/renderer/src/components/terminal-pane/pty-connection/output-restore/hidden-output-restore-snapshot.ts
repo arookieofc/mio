@@ -27,6 +27,7 @@ import { restoredSnapshotPaintsPrintableContent } from '../../snapshots/restored
 import { recordTerminalFreezeBreadcrumb } from '../../render-health/diagnostics/terminal-freeze-breadcrumbs'
 
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
+import type { PtyBufferSnapshot } from '../../pty-transport/pty-transport-types'
 
 export function bindHiddenOutputRestoreSnapshot(session: ConnectPanePtySession): void {
   // Abandonment discards bytes the mirror already scanned; restore its Kitty flags into xterm after grounding.
@@ -69,21 +70,9 @@ export function bindHiddenOutputRestoreSnapshot(session: ConnectPanePtySession):
     window.api.pty.ackHiddenOutputRestoreApplied?.(ptyId, hiddenDropEpisode ?? undefined)
   }
 
-  session.applyMainBufferSnapshot = async function (snapshot: {
-    data: string
-    frameRestoreAnsi?: string
-    cols: number
-    rows: number
-    seq?: number
-    pendingDeliveryStartSeq?: number
-    alternateScreen?: boolean
-    scrollbackAnsi?: string
-    carriesNormalBuffer?: boolean
-    pendingEscapeTailAnsi?: string
-    kittyKeyboardFlags?: number
-    terminalOwner?: 'shell'
-    lastTitle?: string
-  }): Promise<void> {
+  session.applyMainBufferSnapshot = async function (
+    snapshot: Omit<PtyBufferSnapshot, 'source'>
+  ): Promise<void> {
     const restorePtyId = session.transport.getPtyId()
     const restoreGeneration = session.hiddenOutputRestoreGeneration
     if (session.hiddenOutputSnapshotScrollRestore) {

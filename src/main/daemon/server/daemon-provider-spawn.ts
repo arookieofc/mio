@@ -1,11 +1,9 @@
 import { basename, isAbsolute } from 'node:path'
-import { spawnProcess } from '@mio/process-host'
-import { connectProviderOwnerPipe } from '../../provider-process/provider-owner-pipe'
+import { spawnProviderOwner } from '../../provider-process/provider-owner-spawn'
 import { hostedProviderOwners } from './hosted-provider-owners'
-import {
-  HOSTED_PROVIDER_PIPE_FDS,
-  type HostedProviderSpawn,
-  type HostedProviderSpawnResult
+import type {
+  HostedProviderSpawn,
+  HostedProviderSpawnResult
 } from '../protocol/daemon-provider-process-protocol'
 
 const PROVIDER_OWNER_EXECUTABLE = 'mio-provider-exec'
@@ -43,31 +41,7 @@ export async function spawnHostedProvider(
   if (!validLaunch(spec)) {
     throw new Error('Invalid provider launch')
   }
-  const pipes = await Promise.allSettled(
-    HOSTED_PROVIDER_PIPE_FDS.map((fd) => connectProviderOwnerPipe(spec.path, spec.nonce, fd))
-  )
-  const sockets = pipes.flatMap((pipe) => (pipe.status === 'fulfilled' ? [pipe.value] : []))
-  try {
-    if (sockets.length !== HOSTED_PROVIDER_PIPE_FDS.length) {
-      throw new Error('Provider owner connection failed')
-    }
-    const child = spawnProcess({
-      program: spec.program,
-      args: spec.args,
-      cwd: spec.cwd,
-      env: spec.env,
-      detached: true,
-      stdio: ['ignore', ...sockets]
-    })
-    child.on('error', () => {})
-    // Its pipes belong to the app; this host only reaps the native parent when it exits.
-    const pid = await new Promise<number | NodeJS.ErrnoException>((resolve) => {
-      if (child.pid !== undefined) {
-        resolve(child.pid)
-        return
-      }
-      child.once('error', resolve)
-    })
+  return spawnProviderOwner(spec, (child, pid) => {
     if (typeof pid !== 'number') {
       const { code = 'UNKNOWN', path } = pid
       return { spawnError: { code, ...(typeof path === 'string' ? { path } : {}) } }
@@ -75,10 +49,5 @@ export async function spawnHostedProvider(
     hostedProviderOwners.add(pid)
     child.once('exit', () => hostedProviderOwners.delete(pid))
     return { pid }
-  } finally {
-    // Close only this host's descriptors (never end/shutdown); the app is then the pipes' only owner.
-    for (const socket of sockets) {
-      socket.destroy()
-    }
-  }
+  })
 }

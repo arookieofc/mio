@@ -3,6 +3,8 @@ import { ownRetainedString } from '../../../text/own-retained-string'
 
 /** CSI sequences (colors, cursor moves, `\u001b[0K` erase-to-EOL). */
 export const CSI_SEQUENCE_PATTERN = /(?:\u001b\[|\u009b)[0-?]*[ -/]*[@-~]/g
+/** Remaining two/three-byte escape sequences (charset selection, RIS, ...). */
+export const ESCAPE_SEQUENCE_PATTERN = /\u001b[ -/]*[0-~]/g
 /** C0/C1 control bytes except tab, line feed and carriage return. */
 export const TERMINAL_CONTROL_CHARACTER_PATTERN =
   /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/g

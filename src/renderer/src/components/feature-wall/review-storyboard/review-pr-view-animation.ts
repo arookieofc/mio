@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import type { RefObject } from 'react'
 import { translate } from '@/i18n/i18n'
-import { forceLayoutReflow } from '@/lib/overlay-interaction/force-layout-reflow'
+import { createReviewStoryboardMotion } from './review-storyboard-motion'
 
 function getReviewPrAnimatedStatusCopy(): {
   pendingLabel: string
@@ -37,20 +37,6 @@ function getReviewPrAnimatedStatusCopy(): {
       'Passed'
     )
   }
-}
-
-function moveCursor(
-  root: HTMLElement,
-  cursor: HTMLElement,
-  anchor: HTMLElement,
-  ox = 0,
-  oy = 0
-): void {
-  const rootRect = root.getBoundingClientRect()
-  const anchorRect = anchor.getBoundingClientRect()
-  cursor.style.transform = `translate(${anchorRect.left - rootRect.left + ox}px, ${
-    anchorRect.top - rootRect.top + oy
-  }px)`
 }
 
 export function useReviewPrViewAnimation(
@@ -99,72 +85,48 @@ export function useReviewPrViewAnimation(
       return
     }
 
-    const rootEl: HTMLDivElement = root
-    const sidebarPeekEl: HTMLDivElement = sidebarPeek
-    const prCardEl: HTMLDivElement = prCard
-    const cursorEl: HTMLDivElement = cursor
-    const explorerTabEl: HTMLSpanElement = explorerTab
-    const checksTabEl: HTMLSpanElement = checksTab
-    const checksTooltipEl: HTMLSpanElement = checksTooltip
-    const checksBlockEl: HTMLDivElement = checksBlock
-    const commentsBlockEl: HTMLDivElement = commentsBlock
-    const commentsCountEl: HTMLSpanElement = commentsCount
-    const checkSummaryEl: HTMLDivElement = checkSummary
-    const checkSummaryLabelEl: HTMLSpanElement = checkSummaryLabel
-    const checkSummaryMetaEl: HTMLSpanElement = checkSummaryMeta
-    const verifyRowEl: HTMLDivElement = verifyRow
-    const verifyStateEl: HTMLSpanElement = verifyState
-    const mergeBtnEl: HTMLButtonElement = mergeBtn
+    const { wait, isCancelled, moveCursor, resetCursor, cancel } = createReviewStoryboardMotion(
+      root,
+      cursor
+    )
 
-    let cancelled = false
-    const timers: number[] = []
-    const wait = (ms: number): Promise<void> =>
-      new Promise((resolve) => {
-        const id = window.setTimeout(() => resolve(), ms)
-        timers.push(id)
-      })
-
-    function resetState(): void {
-      sidebarPeekEl.classList.add('is-visible')
-      sidebarPeekEl.classList.remove('is-hiding')
-      prCardEl.classList.remove('is-visible')
-      explorerTabEl.classList.add('is-active')
-      checksTabEl.classList.remove('is-active', 'is-hovered')
-      checksTooltipEl.classList.remove('is-visible')
-      cursorEl.classList.remove('is-visible', 'is-clicking')
-      cursorEl.style.transition = 'none'
-      cursorEl.style.transform = 'translate(-30px, 220px)'
-      forceLayoutReflow(cursorEl)
-      cursorEl.style.transition = ''
-      checksBlockEl.classList.remove('is-visible')
-      commentsBlockEl.classList.remove('is-visible')
+    const resetState = (): void => {
+      sidebarPeek.classList.add('is-visible')
+      sidebarPeek.classList.remove('is-hiding')
+      prCard.classList.remove('is-visible')
+      explorerTab.classList.add('is-active')
+      checksTab.classList.remove('is-active', 'is-hovered')
+      checksTooltip.classList.remove('is-visible')
+      resetCursor()
+      checksBlock.classList.remove('is-visible')
+      commentsBlock.classList.remove('is-visible')
       comments.forEach((el) => el.classList.remove('is-visible'))
-      commentsCountEl.textContent = '0'
-      checkSummaryEl.classList.remove('is-done')
+      commentsCount.textContent = '0'
+      checkSummary.classList.remove('is-done')
       const copy = getReviewPrAnimatedStatusCopy()
-      checkSummaryLabelEl.textContent = copy.pendingLabel
-      checkSummaryMetaEl.textContent = copy.verifyLabel
-      verifyRowEl.classList.remove('is-done')
-      verifyStateEl.textContent = copy.runningLabel
-      mergeBtnEl.classList.remove('is-ready')
+      checkSummaryLabel.textContent = copy.pendingLabel
+      checkSummaryMeta.textContent = copy.verifyLabel
+      verifyRow.classList.remove('is-done')
+      verifyState.textContent = copy.runningLabel
+      mergeBtn.classList.remove('is-ready')
     }
 
-    function showFinalState(): void {
+    const showFinalState = (): void => {
       resetState()
-      sidebarPeekEl.classList.add('is-hiding')
-      prCardEl.classList.add('is-visible')
-      checksBlockEl.classList.add('is-visible')
-      commentsBlockEl.classList.add('is-visible')
+      sidebarPeek.classList.add('is-hiding')
+      prCard.classList.add('is-visible')
+      checksBlock.classList.add('is-visible')
+      commentsBlock.classList.add('is-visible')
       comments.forEach((el) => el.classList.add('is-visible'))
-      commentsCountEl.textContent = String(comments.length)
-      checkSummaryEl.classList.add('is-done')
+      commentsCount.textContent = String(comments.length)
+      checkSummary.classList.add('is-done')
       const copy = getReviewPrAnimatedStatusCopy()
-      checkSummaryLabelEl.textContent = copy.checksPassedLabel
-      checkSummaryMetaEl.textContent = copy.checksCountLabel
-      verifyRowEl.classList.add('is-done')
-      verifyStateEl.textContent = copy.passedLabel
-      mergeBtnEl.classList.add('is-ready')
-      cursorEl.classList.remove('is-visible')
+      checkSummaryLabel.textContent = copy.checksPassedLabel
+      checkSummaryMeta.textContent = copy.checksCountLabel
+      verifyRow.classList.add('is-done')
+      verifyState.textContent = copy.passedLabel
+      mergeBtn.classList.add('is-ready')
+      cursor.classList.remove('is-visible')
     }
 
     if (reducedMotion) {
@@ -172,79 +134,79 @@ export function useReviewPrViewAnimation(
       return
     }
 
-    async function loop(): Promise<void> {
-      while (!cancelled) {
+    const loop = async (): Promise<void> => {
+      while (!isCancelled()) {
         resetState()
         await wait(420)
-        if (cancelled) {
+        if (isCancelled()) {
           return
         }
 
-        cursorEl.classList.add('is-visible')
-        moveCursor(rootEl, cursorEl, checksTabEl, 5, 6)
-        checksTabEl.classList.add('is-hovered')
+        cursor.classList.add('is-visible')
+        moveCursor(checksTab, 5, 6)
+        checksTab.classList.add('is-hovered')
         await wait(260)
-        if (cancelled) {
+        if (isCancelled()) {
           return
         }
-        checksTooltipEl.classList.add('is-visible')
+        checksTooltip.classList.add('is-visible')
         await wait(1300)
-        if (cancelled) {
+        if (isCancelled()) {
           return
         }
 
-        cursorEl.classList.add('is-clicking')
+        cursor.classList.add('is-clicking')
         await wait(220)
-        if (cancelled) {
+        if (isCancelled()) {
           return
         }
-        cursorEl.classList.remove('is-clicking')
-        checksTooltipEl.classList.remove('is-visible')
-        checksTabEl.classList.remove('is-hovered')
-        explorerTabEl.classList.remove('is-active')
-        checksTabEl.classList.add('is-active')
+        cursor.classList.remove('is-clicking')
+        checksTooltip.classList.remove('is-visible')
+        checksTab.classList.remove('is-hovered')
+        explorerTab.classList.remove('is-active')
+        checksTab.classList.add('is-active')
         await wait(420)
-        if (cancelled) {
+        if (isCancelled()) {
           return
         }
 
-        sidebarPeekEl.classList.add('is-hiding')
-        prCardEl.classList.add('is-visible')
-        cursorEl.classList.remove('is-visible')
+        sidebarPeek.classList.add('is-hiding')
+        prCard.classList.add('is-visible')
+        cursor.classList.remove('is-visible')
         await wait(560)
-        if (cancelled) {
+        if (isCancelled()) {
           return
         }
 
-        checksBlockEl.classList.add('is-visible')
+        checksBlock.classList.add('is-visible')
         await wait(1050)
-        if (cancelled) {
+        if (isCancelled()) {
           return
         }
 
-        verifyRowEl.classList.add('is-done')
+        verifyRow.classList.add('is-done')
         const copy = getReviewPrAnimatedStatusCopy()
-        verifyStateEl.textContent = copy.passedLabel
-        checkSummaryEl.classList.add('is-done')
-        checkSummaryLabelEl.textContent = copy.checksPassedLabel
-        checkSummaryMetaEl.textContent = copy.checksCountLabel
-        mergeBtnEl.classList.add('is-ready')
+        verifyState.textContent = copy.passedLabel
+        checkSummary.classList.add('is-done')
+        checkSummaryLabel.textContent = copy.checksPassedLabel
+        checkSummaryMeta.textContent = copy.checksCountLabel
+        mergeBtn.classList.add('is-ready')
 
         await wait(560)
-        if (cancelled) {
+        if (isCancelled()) {
           return
         }
-        commentsBlockEl.classList.add('is-visible')
+        commentsBlock.classList.add('is-visible')
         await wait(260)
-        if (cancelled) {
+        if (isCancelled()) {
           return
         }
 
         for (let i = 0; i < comments.length; i++) {
           comments[i]?.classList.add('is-visible')
-          commentsCountEl.textContent = String(i + 1)
+          commentsCount.textContent = String(i + 1)
           await wait(520)
-          if (cancelled) {
+          if (isCancelled()) {
             return
           }
         }
@@ -254,9 +216,6 @@ export function useReviewPrViewAnimation(
     }
 
     void loop()
-    return () => {
-      cancelled = true
-      timers.forEach((timer) => window.clearTimeout(timer))
-    }
+    return cancel
   }, [reducedMotion, rootRef])
 }

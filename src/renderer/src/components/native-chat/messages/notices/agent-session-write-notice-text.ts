@@ -19,33 +19,15 @@ import type {
 import { joinSentences } from '../../../../../../shared/text/sentence-joining'
 import { sayAgentSessionFailureTranslated } from './agent-session-failure-words-text'
 
-type SentenceCopy = Record<AgentSessionWriteNoticeSentence, () => string>
-
-function isWriteNoticeSentence(id: string): id is AgentSessionWriteNoticeSentence {
-  return Object.hasOwn(COPY, id)
+function sentenceText(id: AgentSessionWriteNoticeSentence): string {
+  return translate(`components.native-chat.writeNotice.${id}`, COPY[id])
 }
-
-function isSentenceCopy(copy: Record<string, () => string>): copy is SentenceCopy {
-  return Object.keys(COPY).every((id) => typeof copy[id] === 'function')
-}
-
-const sentences = Object.fromEntries(
-  Object.keys(COPY)
-    .filter(isWriteNoticeSentence)
-    .map((id) => [id, () => translate(`components.native-chat.writeNotice.${id}`, COPY[id])])
-)
-
-if (!isSentenceCopy(sentences)) {
-  throw new Error('Agent session write notice copy is incomplete.')
-}
-
-const SENTENCES: SentenceCopy = sentences
 
 export function agentSessionWriteNoticeText(parts: readonly AgentSessionWriteNoticePart[]): string {
   return joinSentences(
     parts.map((part) =>
       typeof part === 'string'
-        ? SENTENCES[part]()
+        ? sentenceText(part)
         : 'text' in part
           ? part.text
           : 'expiredAttachmentNames' in part

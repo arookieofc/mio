@@ -10,6 +10,7 @@ import { getRepoExecutionHostId } from '../../../../../shared/execution-host/exe
 import { isRepoSearchQueryTooLarge, searchRepos } from '@/lib/workspace/catalog/repo-search'
 import { cn } from '@/lib/class-names'
 import { useMountedRef } from '@/hooks/useMountedRef'
+import { useCancelAnimationFrame } from '@/hooks/use-cancel-animation-frame'
 import { useTranslate } from '@/i18n/use-translate'
 import { projectHostCountLabel } from '@/components/host-picker/project-host-count-label'
 import type { Repo } from '../../../../../shared/repository/repo-types'
@@ -104,12 +105,7 @@ export default function AutomationProjectCombobox({
     return needle ? bots.filter((bot) => bot.name.toLowerCase().includes(needle)) : bots
   }, [bots, query])
 
-  const cancelFocusFrame = useCallback((): void => {
-    if (focusFrameRef.current !== null) {
-      cancelAnimationFrame(focusFrameRef.current)
-      focusFrameRef.current = null
-    }
-  }, [])
+  const cancelFocusFrame = useCancelAnimationFrame(focusFrameRef)
 
   const setInputNode = useCallback(
     (node: HTMLInputElement | null): void => {

@@ -6,6 +6,13 @@ import process from 'node:process'
 // TypeScript 7 is a native CLI; AST consumers still need the legacy JavaScript API.
 import ts from 'typescript-api'
 
+import { expressionNameText } from '../source-extraction/localization-ast-queries.mjs'
+import {
+  collectLocalizationSourceFiles,
+  hasSkippedLocalizationPathPart,
+  localizationRelativePath
+} from '../source-extraction/localization-source-files.mjs'
+import { flattenCatalogEntries } from './flatten-catalog-entries.mjs'
 import { LOCALIZATION_SURFACES, readLocalizationSurface } from './localization-surfaces.mjs'
 import {
   collectGenericTermRegressions,
@@ -19,8 +26,6 @@ import {
   syncLocalePluralForms
 } from '../../locale-catalog/locale-plural-forms.mjs'
 
-const SOURCE_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mts', '.cts'])
-const SKIP_PATH_PARTS = new Set(['.git', 'dist', 'node_modules', 'out', '__snapshots__', 'assets'])
 const LOCALIZATION_FUNCTION_NAMES = new Set([
   't',
   'translate',
@@ -30,50 +35,23 @@ const LOCALIZATION_FUNCTION_NAMES = new Set([
 const PLACEHOLDER_RE = /\{\{[^}]+\}\}/g
 export const LOCALIZATION_SOURCE_ROOTS = LOCALIZATION_SURFACES.desktop.sourceRoots
 
-function normalizePath(root, filePath) {
-  return path.relative(root, filePath).split(path.sep).join('/')
-}
-
 function isSkippedFile(root, filePath) {
-  const relative = normalizePath(root, filePath)
-  if (
+  const relative = localizationRelativePath(root, filePath)
+  return (
     relative.endsWith('.d.ts') ||
     // Build output (bundled engines, protocol schemas) is not translatable source.
     relative.includes('.generated.') ||
     relative.includes('.test.') ||
     relative.includes('.spec.') ||
-    relative.includes('/__tests__/')
-  ) {
-    return true
-  }
-  return relative.split('/').some((part) => SKIP_PATH_PARTS.has(part))
+    relative.includes('/__tests__/') ||
+    hasSkippedLocalizationPathPart(relative)
+  )
 }
 
 export async function collectSourceFiles(root, dir) {
-  if (SOURCE_EXTENSIONS.has(path.extname(dir))) {
-    return isSkippedFile(root, dir) ? [] : [dir]
-  }
-  const entries = await fs.readdir(dir, { withFileTypes: true })
-  const files = []
-
-  for (const entry of entries) {
-    const fullPath = path.join(dir, entry.name)
-    if (entry.isDirectory()) {
-      if (!SKIP_PATH_PARTS.has(entry.name)) {
-        files.push(...(await collectSourceFiles(root, fullPath)))
-      }
-      continue
-    }
-    if (
-      entry.isFile() &&
-      SOURCE_EXTENSIONS.has(path.extname(entry.name)) &&
-      !isSkippedFile(root, fullPath)
-    ) {
-      files.push(fullPath)
-    }
-  }
-
-  return files
+  return collectLocalizationSourceFiles(dir, (file) => isSkippedFile(root, file), {
+    allowFileRoots: true
+  })
 }
 
 function flattenCatalogKeys(value, prefix = '') {
@@ -85,20 +63,10 @@ function flattenCatalogKeys(value, prefix = '') {
   )
 }
 
-function expressionNameText(node) {
-  if (ts.isIdentifier(node)) {
-    return node.text
-  }
-  if (ts.isPropertyAccessExpression(node)) {
-    return `${expressionNameText(node.expression) ?? ''}.${node.name.text}`.replace(/^\./, '')
-  }
-  return undefined
-}
-
 function reportAt(root, filePath, sourceFile, node, key, fallback) {
   const position = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile))
   return {
-    filePath: normalizePath(root, filePath),
+    filePath: localizationRelativePath(root, filePath),
     line: position.line + 1,
     column: position.character + 1,
     key,
@@ -260,20 +228,6 @@ function collectInterpolationVariables(value) {
     return []
   }
   return Object.values(value).flatMap((child) => collectInterpolationVariables(child))
-}
-
-function flattenCatalogEntries(value, prefix = '', entries = new Map()) {
-  if (typeof value === 'string') {
-    entries.set(prefix, value)
-    return entries
-  }
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-    return entries
-  }
-  for (const [key, child] of Object.entries(value)) {
-    flattenCatalogEntries(child, prefix ? `${prefix}.${key}` : key, entries)
-  }
-  return entries
 }
 
 function getCatalogEntry(catalog, key) {
@@ -495,7 +449,7 @@ async function reportPluginCatalog(root, catalog, pluginCatalogPath) {
     pluginCatalog = JSON.parse(await fs.readFile(resolvedPath, 'utf8'))
   } catch (error) {
     console.error(
-      `Could not read plugin catalog ${normalizePath(root, resolvedPath)}: ${error instanceof Error ? error.message : String(error)}`
+      `Could not read plugin catalog ${localizationRelativePath(root, resolvedPath)}: ${error instanceof Error ? error.message : String(error)}`
     )
     return 1
   }
@@ -504,7 +458,7 @@ async function reportPluginCatalog(root, catalog, pluginCatalogPath) {
   const translated = enEntries.size - missingInLocale.length - interpolationMismatches.length
   const coverage = enEntries.size === 0 ? 100 : (translated / enEntries.size) * 100
   console.log(
-    `Plugin catalog ${normalizePath(root, resolvedPath)}: ${translated}/${enEntries.size} core keys (${coverage.toFixed(1)}% coverage), ${localeEntries.size} catalog entries.`
+    `Plugin catalog ${localizationRelativePath(root, resolvedPath)}: ${translated}/${enEntries.size} core keys (${coverage.toFixed(1)}% coverage), ${localeEntries.size} catalog entries.`
   )
   if (missingInLocale.length > 0) {
     console.log(formatMissingKeys('missing', missingInLocale.slice(0, 20)))
@@ -546,7 +500,7 @@ export async function main(
   const surface = options.surface ?? LOCALIZATION_SURFACES.desktop
   const localesDir = path.join(root, surface.localesDir)
   const catalogPath = path.join(localesDir, 'en.json')
-  const enCatalogLabel = normalizePath(root, catalogPath)
+  const enCatalogLabel = localizationRelativePath(root, catalogPath)
   const catalog = await readCatalogFile(catalogPath)
   if (catalog === undefined) {
     return 1

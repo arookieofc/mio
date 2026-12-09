@@ -6,7 +6,12 @@ import {
   readString,
   toolUpdate
 } from '../../tool-input-preview'
-import { clearActiveToolFieldsUpdate, extractToolResponseText } from '../../interactive-tool'
+import {
+  clearActiveToolFieldsUpdate,
+  extractToolResponseText,
+  readFirstString,
+  setToolOutputMessage
+} from '../../interactive-tool'
 
 export function extractCursorToolFields(
   eventName: unknown,
@@ -31,22 +36,14 @@ export function extractCursorToolFields(
         )
       )
     }
-    if (eventName === 'postToolUse') {
-      const responseText = extractToolResponseText(hookPayload.tool_output)
-      if (responseText) {
-        update.lastAssistantMessage = responseText
-        update.lastAssistantMessageIsToolOutput = true
-      }
-    }
-    if (eventName === 'postToolUseFailure') {
-      const errorText =
+    if (eventName === 'postToolUse' || eventName === 'postToolUseFailure') {
+      setToolOutputMessage(
+        update,
         extractToolResponseText(hookPayload.tool_output) ??
-        readString(hookPayload, 'error_message') ??
-        readString(hookPayload, 'error')
-      if (errorText) {
-        update.lastAssistantMessage = errorText
-        update.lastAssistantMessageIsToolOutput = true
-      }
+          (eventName === 'postToolUseFailure'
+            ? readFirstString(hookPayload, ['error_message', 'error'])
+            : undefined)
+      )
     }
     return update
   }
@@ -61,8 +58,7 @@ export function extractCursorToolFields(
     const toolName = readString(hookPayload, 'tool_name') ?? 'MCP'
     const toolInput =
       deriveToolInputPreview(toolName, hookPayload.tool_input) ??
-      readString(hookPayload, 'command') ??
-      readString(hookPayload, 'url')
+      readFirstString(hookPayload, ['command', 'url'])
     return toolUpdate(
       { toolName, toolInput },
       { hasToolInputField: hasAnyOwnField(hookPayload, ['tool_input', 'command', 'url']) }

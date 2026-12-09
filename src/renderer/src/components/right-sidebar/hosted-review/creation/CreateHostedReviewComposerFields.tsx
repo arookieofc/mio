@@ -7,19 +7,16 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
-import type { LocalizedHostedReviewCopy } from '@/i18n/hosted-review-localized-copy'
 import { CreateHostedReviewBasePicker } from './CreateHostedReviewBasePicker'
 import { CreateHostedReviewComposerMessage } from './CreateHostedReviewComposerMessage'
 import { COMPOSER_TEXTAREA_CLASS } from './create-hosted-review-composer-field-class'
 import type { HostedReviewStackParent } from '../provider-actions/useHostedReviewStackParent'
 
-type CreateHostedReviewComposerFieldsProps = {
+type CreateHostedReviewComposerFieldsProps = Omit<
+  React.ComponentProps<typeof CreateHostedReviewBasePicker>,
+  'editing' | 'setEditing'
+> & {
   imageUpload?: GitHubImageIntake
-  copy: LocalizedHostedReviewCopy
-  isGitHub: boolean
-  base: string
-  setBase: (value: string) => void
-  repoDefaultBase: string | null
   title: string
   setTitle: (value: string) => void
   body: string
@@ -30,20 +27,11 @@ type CreateHostedReviewComposerFieldsProps = {
   stacked: boolean
   setStacked: (value: boolean) => void
   stackParentReview: HostedReviewStackParent | null
-  baseQuery: string
-  setBaseQuery: (value: string) => void
-  baseResults: string[]
-  setBaseResults: (value: string[]) => void
-  baseSearchPending: boolean
-  baseSearchError: string | null
   generateError: string | null
   createError: string | null
-  fieldsLocked: boolean
   generating: boolean
   generateAction: ReactNode
   normalizedBase: string
-  headBranch: string
-  baseSameAsBranch: boolean
 }
 
 export function CreateHostedReviewComposerFields({

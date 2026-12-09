@@ -36,7 +36,7 @@ import {
   type PendingParentPicker
 } from '../parenting/use-worktree-parent-picker-transition'
 import { useWorktreeContextMenuSecondaryActions } from './use-worktree-context-menu-secondary-actions'
-import { CLOSE_ALL_CONTEXT_MENUS_EVENT } from '@/lib/overlay-interaction/close-all-context-menus'
+import { useCloseAllContextMenus } from '@/lib/overlay-interaction/close-all-context-menus'
 import { getWorktreeContextMenuBatchLabels } from './workspace-batch-action-labels'
 import { useTranslate } from '@/i18n/use-translate'
 
@@ -276,11 +276,7 @@ export function useWorktreeContextMenuModel({
     return () => window.clearTimeout(timer)
   }, [createGroupDialogOpen, menuOpen, onLifecycleComplete, parentPicker])
 
-  useEffect(() => {
-    const closeMenu = (): void => setMenuOpenState(false)
-    window.addEventListener(CLOSE_ALL_CONTEXT_MENUS_EVENT, closeMenu)
-    return () => window.removeEventListener(CLOSE_ALL_CONTEXT_MENUS_EVENT, closeMenu)
-  }, [setMenuOpenState])
+  useCloseAllContextMenus(setMenuOpenState)
 
   useEffect(
     () => () => {

@@ -5,7 +5,7 @@ import type {
 } from '../../../shared/gitlab/gitlab-types'
 import type { IssueSourcePreference } from '../../../shared/repository/repo-types'
 import { mapMRToWorkItem } from '../requests/gitlab-response-mapping'
-import { acquire, glabApiWithHeaders, release } from '../requests/glab-request-admission'
+import { glabApiWithHeaders, withGlabRequestSlot } from '../requests/glab-request-admission'
 import { classifyListFetchError } from '../requests/glab-error-classification'
 import { getGlabKnownHosts, type LocalGitExecOptions } from '../projects/gitlab-known-host-probe'
 import { glabHostnameArgs, glabRepoExecOptions } from '../projects/gitlab-project-ref-resolution'
@@ -119,48 +119,46 @@ export async function listMergeRequests(
     // Local compatibility can infer a project omitted from authenticated known hosts.
     const stateFlag = mrListStateFlags(state)
     const searchFlag = query?.trim() ? ['--search', query.trim()] : []
-    await acquire()
-    try {
-      const { stdout } = await glabExecFileAsync(
-        [
-          'mr',
-          'list',
-          '--output',
-          'json',
-          '--per-page',
-          String(perPage),
-          '--page',
-          String(page),
-          '--order',
-          'updated_at',
-          '--sort',
-          'desc',
-          ...stateFlag,
-          ...searchFlag
-        ],
-        glabRepoExecOptions(repoPath, connectionId, localGitOptions)
-      )
-      const data = parseGlabJsonList<Parameters<typeof mapMRToWorkItem>[0]>(stdout)
-      return {
-        items: data.map((d) => mapMRToWorkItem(d, 'unknown')),
-        page,
-        perPage,
-        // CLI listings omit total headers; infer whether another page may exist.
-        totalCount: data.length,
-        totalPages: data.length < perPage ? page : page + 1
-      }
-    } catch (err) {
-      return {
+    return withGlabRequestSlot(
+      async () => {
+        const { stdout } = await glabExecFileAsync(
+          [
+            'mr',
+            'list',
+            '--output',
+            'json',
+            '--per-page',
+            String(perPage),
+            '--page',
+            String(page),
+            '--order',
+            'updated_at',
+            '--sort',
+            'desc',
+            ...stateFlag,
+            ...searchFlag
+          ],
+          glabRepoExecOptions(repoPath, connectionId, localGitOptions)
+        )
+        const data = parseGlabJsonList<Parameters<typeof mapMRToWorkItem>[0]>(stdout)
+        return {
+          items: data.map((d) => mapMRToWorkItem(d, 'unknown')),
+          page,
+          perPage,
+          // CLI listings omit total headers; infer whether another page may exist.
+          totalCount: data.length,
+          totalPages: data.length < perPage ? page : page + 1
+        }
+      },
+      (err) => ({
         items: [],
         page,
         perPage,
         totalCount: 0,
         totalPages: 0,
         error: classifyListFetchError(err)
-      }
-    } finally {
-      release()
-    }
+      })
+    )
   }
   const stateParam = state === 'all' ? '' : `&state=${state}`
   const searchParam = query?.trim() ? `&search=${encodeURIComponent(query.trim())}` : ''
@@ -174,32 +172,32 @@ export async function listMergeRequests(
     ? ['--hostname', projectRef.host]
     : glabHostnameArgs(projectRef, connectionId)
 
-  await acquire()
-  try {
-    const involvementParam = involvement
-      ? await involvementFilterParam(involvement, hostArgs, execOptions)
-      : ''
-    const { body, headers } = await glabApiWithHeaders(
-      [...hostArgs, `${path}${involvementParam}`],
-      execOptions
-    )
-    const data = parseGlabJsonList<Parameters<typeof mapMRToWorkItem>[0]>(body)
-    const headerTotalCount = parseGlabPaginationHeader(headers['x-total'], 0)
-    // GitLab omits both totals past 10,000 rows and proxies can strip them; a full page advertises one more probe.
-    const probedTotalPages = data.length < perPage ? page : page + 1
-    return {
-      items: data.map((d) => mapMRToWorkItem(d, repoId, projectRef)),
-      page,
-      perPage,
-      totalCount: headerTotalCount ?? 0,
-      totalPages:
-        parseGlabPaginationHeader(headers['x-total-pages'], 1) ??
-        (headerTotalCount === undefined
-          ? probedTotalPages
-          : Math.max(1, Math.ceil(headerTotalCount / perPage)))
-    }
-  } catch (err) {
-    return {
+  return withGlabRequestSlot(
+    async () => {
+      const involvementParam = involvement
+        ? await involvementFilterParam(involvement, hostArgs, execOptions)
+        : ''
+      const { body, headers } = await glabApiWithHeaders(
+        [...hostArgs, `${path}${involvementParam}`],
+        execOptions
+      )
+      const data = parseGlabJsonList<Parameters<typeof mapMRToWorkItem>[0]>(body)
+      const headerTotalCount = parseGlabPaginationHeader(headers['x-total'], 0)
+      // GitLab omits both totals past 10,000 rows and proxies can strip them; a full page advertises one more probe.
+      const probedTotalPages = data.length < perPage ? page : page + 1
+      return {
+        items: data.map((d) => mapMRToWorkItem(d, repoId, projectRef)),
+        page,
+        perPage,
+        totalCount: headerTotalCount ?? 0,
+        totalPages:
+          parseGlabPaginationHeader(headers['x-total-pages'], 1) ??
+          (headerTotalCount === undefined
+            ? probedTotalPages
+            : Math.max(1, Math.ceil(headerTotalCount / perPage)))
+      }
+    },
+    (err) => ({
       items: [],
       page,
       perPage,
@@ -209,8 +207,6 @@ export async function listMergeRequests(
         err instanceof GitLabSignInRequiredError
           ? { type: 'permission_denied', message: SIGN_IN_REQUIRED_MESSAGE }
           : classifyListFetchError(err)
-    }
-  } finally {
-    release()
-  }
+    })
+  )
 }

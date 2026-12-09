@@ -1,11 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
-import type { AgentSessionBackgroundTask } from '../../../../../../shared/agent-session/background-tasks/agent-session-background-task-wire'
-import type {
-  AgentChildRowContext,
-  AgentChildRowModel
-} from '../../../../../../shared/agent-status/presentation/agent-child-row-model'
-import type { AgentChildWorkView } from '../../../../../../shared/agent-status/child-work/agent-status-child-work-view'
+import type { AgentChildRowModel } from '../../../../../../shared/agent-status/presentation/agent-child-row-model'
 import { AgentChildRowContent } from '@/components/agent/status/AgentChildRowContent'
 import { agentChildRowName } from '@/components/agent/status/agent-child-row-text'
 import { Button } from '@/components/ui/button'
@@ -26,7 +21,8 @@ import {
 import { backgroundTasksHeaderContent } from './background-task-header-content'
 import {
   backgroundTaskGroupLabel,
-  structuredSessionBackgroundTaskGroups
+  structuredSessionBackgroundTaskGroups,
+  type BackgroundTaskStatusProps
 } from './background-task-roster'
 import { sayBackgroundTaskTranslated as say } from './background-task-words-text'
 import { crewStripHeader } from './background-task-crew-header'
@@ -168,34 +164,12 @@ function BackgroundTaskRow(props: {
 
 const NO_TASKS: readonly BackgroundRosterTask[] = []
 
-export function NativeChatCrewBackgroundTasksStatus(props: {
-  tasks: readonly AgentSessionBackgroundTask[]
-  settledTasks: readonly AgentSessionBackgroundTask[]
-  /** The host's child views, when it publishes them; rows then read these instead of the tasks. */
-  childViews?: readonly AgentChildWorkView[]
-  /** Use the sidebar’s parent context to qualify child state; without it, trust reported live claims. */
-  childRowContext?: AgentChildRowContext
-  supportsTaskStop: boolean
-  /** Offer untargeted Stop only when the provider can perform it. */
-  offersStopAll: boolean
-  /** Some running work is not listed, so the rows are not the whole roster. */
-  incomplete?: boolean
-  stoppingTaskIds: ReadonlySet<string>
-  stoppingAll: boolean
-  /** Let monitoring speak only when idle; a running turn owns the indicator. */
-  indicatorActive: boolean
-  isVisible: boolean
-  /** Parent-owned expansion survives temporary empty rosters, which unmount this strip and flush settled rows. */
-  expanded: boolean
-  onExpandedChange: (expanded: boolean) => void
-  onStop: (taskId?: string) => void
-  /** Open a listed agent's own view. */
-  onShowAgent?: (providerId: string) => void
-  /** The agent whose view the pane shows. */
-  currentAgentId?: string | null
-  /** This chat's orchestration crew, folded in beside its subagents; null when it has none. */
-  crew?: NativeChatCrew | null
-}): React.JSX.Element {
+export function NativeChatCrewBackgroundTasksStatus(
+  props: BackgroundTaskStatusProps & {
+    /** This chat's orchestration crew, folded in beside its subagents; null when it has none. */
+    crew?: NativeChatCrew | null
+  }
+): React.JSX.Element {
   const expanded = props.expanded
   const crew = props.crew ?? null
   const taskListId = useId()

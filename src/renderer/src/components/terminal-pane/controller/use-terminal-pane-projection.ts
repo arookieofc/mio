@@ -9,36 +9,21 @@ import type { TerminalPaneMobileController } from './use-terminal-pane-mobile-ac
 
 export function useTerminalPaneProjection(controller: TerminalPaneMobileController) {
   const {
-    applyNativeChatLeafRoute,
-    canToggleChatForLeaf,
-    chatLeafId,
     contextMenu,
-    contextMenuLeafId,
-    effectiveChatViewMode,
-    getContextMenuLeafId,
-    getNativeChatLeafIds,
-    getTabWideAgentHintLeafId,
     isActive,
-    isChatEligibleForLeaf,
-    isChatViewMode,
     isVisible,
     terminalManager,
-    toggleNativeChatForLeaf,
     paneTitles,
     paneTransportsRef,
-    resolveTitleAgentForLeaf,
     setTerminalError,
     setTerminalErrorsByPaneId,
     settings,
     shouldMeasureHiddenStartup,
-    tabId,
     sshReconnectOwnsTerminalErrors,
     systemPrefersDark,
-    tabAgentTypeByLeaf,
     terminalError,
     terminalErrorsByPaneId,
-    terminalTab,
-    worktreeId
+    terminalTab
   } = controller
 
   const {
@@ -94,28 +79,7 @@ export function useTerminalPaneProjection(controller: TerminalPaneMobileControll
     contextMenuCanToggleChat,
     contextMenuIsChatView,
     handleContextMenuToggleNativeChat
-  } = useTerminalPaneChatProjection({
-    applyNativeChatLeafRoute,
-    canToggleChatForLeaf,
-    chatLeafId,
-    contextMenu,
-    contextMenuLeafId,
-    effectiveChatViewMode,
-    getContextMenuLeafId,
-    getNativeChatLeafIds,
-    getTabWideAgentHintLeafId,
-    isChatEligibleForLeaf,
-    isChatViewMode,
-    toggleNativeChatForLeaf,
-    paneTransportsRef,
-    resolveTitleAgentForLeaf,
-    tabId,
-    tabAgentTypeByLeaf,
-    terminalTab,
-    worktreeId,
-    activePane,
-    managedPanes
-  })
+  } = useTerminalPaneChatProjection(controller, activePane, managedPanes)
   return {
     effectiveAppearance,
     terminalBackground,

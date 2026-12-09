@@ -8,6 +8,7 @@ import { useRepoAssignees } from '@/lib/work-items/github/useGitHubRepoMetadata'
 import { useRepoAssigneesBySlug } from '@/lib/work-items/github/useGitHubSlugMetadata'
 import { getGitHubPRReviewerRows } from '../../../../../shared/github/pull-requests/pr-reviewer-display'
 import {
+  handleGitHubPRReviewerPickerKeyDown,
   useGitHubPRReviewerDraft,
   useGitHubPRReviewerOptions
 } from '@/components/github/github-pr-reviewer-picker-state'
@@ -210,38 +211,16 @@ export function PRReviewersPanel({
                 aria-expanded={open}
                 aria-haspopup="listbox"
                 className="h-8 min-w-0 cursor-text rounded-md border-border/50 bg-background text-xs"
-                onKeyDown={(event) => {
-                  if (event.key === 'ArrowDown' && actionableReviewerRows.length > 0) {
-                    event.preventDefault()
-                    setActiveReviewerIndex(
-                      (current) => (current + 1) % actionableReviewerRows.length
-                    )
-                    return
-                  }
-                  if (event.key === 'ArrowUp' && actionableReviewerRows.length > 0) {
-                    event.preventDefault()
-                    setActiveReviewerIndex(
-                      (current) =>
-                        (current - 1 + actionableReviewerRows.length) %
-                        actionableReviewerRows.length
-                    )
-                    return
-                  }
-                  if (event.key === 'Enter') {
-                    event.preventDefault()
-                    const activeReviewer = actionableReviewerRows[activeReviewerIndex]
-                    if (activeReviewer) {
-                      void requestReviewer(activeReviewer)
-                      return
-                    }
-                    void handleRequestReview()
-                    return
-                  }
-                  if (event.key === 'Escape') {
-                    event.preventDefault()
-                    handleReviewerPickerOpenChange(false)
-                  }
-                }}
+                onKeyDown={(event) =>
+                  handleGitHubPRReviewerPickerKeyDown(event, {
+                    actionableReviewerRows,
+                    activeReviewerIndex,
+                    handleRequestReview,
+                    handleReviewerPickerOpenChange,
+                    requestReviewer,
+                    setActiveReviewerIndex
+                  })
+                }
               />
             </div>
             <PRReviewersPickerList

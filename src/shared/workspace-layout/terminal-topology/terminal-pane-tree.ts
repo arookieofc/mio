@@ -1,6 +1,8 @@
 import { isTerminalLeafId } from '../stable-pane-id'
 import type { TerminalLayoutSnapshot, TerminalPaneLayoutNode } from '../terminal-tab-types'
 
+export { collectLeafIds as collectLayoutLeafIdsInOrder } from './terminal-pane-layout-tree'
+
 /** The pane a rootless layout names: its active leaf, else its only bound leaf. */
 export function resolveRootlessTerminalLayoutLeafId(
   snapshot: Pick<TerminalLayoutSnapshot, 'activeLeafId' | 'ptyIdsByLeafId'>
@@ -10,25 +12,6 @@ export function resolveRootlessTerminalLayoutLeafId(
   }
   const boundLeafIds = Object.keys(snapshot.ptyIdsByLeafId ?? {}).filter(isTerminalLeafId)
   return boundLeafIds.length === 1 ? boundLeafIds[0] : null
-}
-
-export function collectLayoutLeafIdsInOrder(
-  node: TerminalPaneLayoutNode | null | undefined
-): string[] {
-  const leaves: string[] = []
-  function collect(current: TerminalPaneLayoutNode | null | undefined): void {
-    if (!current) {
-      return
-    }
-    if (current.type === 'leaf') {
-      leaves.push(current.leafId)
-    } else {
-      collect(current.first)
-      collect(current.second)
-    }
-  }
-  collect(node)
-  return leaves
 }
 
 export function countTerminalLayoutLeaves(node: TerminalPaneLayoutNode | null | undefined): number {

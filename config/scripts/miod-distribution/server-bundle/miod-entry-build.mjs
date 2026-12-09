@@ -4,6 +4,7 @@ import { readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { basename, dirname, join } from 'node:path'
+import { renderBundledGuideModule } from '../../skills/bundle-generation/generate-bundled-skill-guides.mjs'
 
 const root = join(import.meta.dirname, '../../..', '..')
 const require = createRequire(import.meta.url)
@@ -209,6 +210,16 @@ function buildMiodEntryBundle(outfile, minify) {
   })
 }
 
+const bundledSkillGuides = {
+  name: 'bundled-skill-guides',
+  setup(pluginBuild) {
+    pluginBuild.onLoad({ filter: /[\\/]skills[\\/]bundled-skill-guides\.ts$/ }, async () => ({
+      contents: await renderBundledGuideModule(root),
+      loader: 'js'
+    }))
+  }
+}
+
 export function buildMiodCli(outfile) {
   return build({
     entryPoints: [join(root, 'src/cli/index.ts')],
@@ -217,7 +228,7 @@ export function buildMiodCli(outfile) {
     target: MIOD_COMPAT_BUILD_TARGET,
     format: 'cjs',
     outfile,
-    plugins: MIOD_BUNDLE_PLUGINS,
+    plugins: [...MIOD_BUNDLE_PLUGINS, bundledSkillGuides],
     metafile: true,
     minify: true,
     sourcemap: false,

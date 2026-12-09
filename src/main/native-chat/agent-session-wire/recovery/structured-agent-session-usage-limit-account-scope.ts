@@ -1,6 +1,4 @@
 import type { ProviderRateLimits } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
-import type { AgentSessionRecordStore } from '../../../runtime/agent-session/records/agent-session-record-store'
-import type { StructuredAgentSessionHostDeps } from '../host/structured-agent-session-host-types'
 
 /** The polled usage of the account a chat continues on, as the host attributes it. */
 export type UsageLimitAccountUsage = {
@@ -23,27 +21,4 @@ export type UsageLimitAccountScope = {
   /** Asks for a first reading while the provider has none, like `refresh`; a due send waits for it
    *  briefly. */
   bootstrap?: (notWithinMs?: number) => boolean
-}
-
-/** What attributing a chat to an account reads from the host. */
-export type UsageLimitAccountAttributionHost = Pick<
-  StructuredAgentSessionHostDeps,
-  'launchAccountHome' | 'usageLimitAutoContinue'
-> & { store: Pick<AgentSessionRecordStore, 'getRecord'> }
-
-/** What a chat's attribution was computed under: the sources' witness and the launch the record
- *  named. A send binds to both. */
-export type UsageLimitAttributionBinding = {
-  witness: string | undefined
-  launchFence: number | undefined
-  runtimeFence: number | undefined
-}
-
-export type UsageLimitAccountVerdict = {
-  /** The latest reset the send waits for: the cut's, or a later one the account still shows spent. */
-  resetsAt: number
-  /** The account shows a spent window with no known reset; nothing is sent automatically. */
-  unknownReset: boolean
-  /** Due, but no reading taken since that reset has arrived yet. */
-  awaitingReading: boolean
 }

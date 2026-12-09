@@ -9,12 +9,7 @@ import { isRuntimeOwnedSshTarget } from '../../ssh/targets/ssh-target-runtime-ow
 import { getSshProviderAuthority } from '../../ssh/connection/authority/ssh-provider-authority'
 import { getSshHostServerStatus } from '../../ssh/host-server/ssh-host-server-status'
 import { getSshTargetRegistryStore } from '../../ssh/targets/ssh-target-registry'
-import {
-  connectionManager,
-  currentRuntime,
-  persistedStore,
-  portForwardManager
-} from './ssh-ipc-context'
+import { currentRuntime, persistedStore, portForwardManager } from './ssh-ipc-context'
 import { sshDesktopHost } from '../../ssh/application/ssh-desktop-host'
 import { requestDesktopBrowserBridgeReconcile } from '../browser/desktop-browser-bridge-reconcile'
 import { listUnrestoredPortForwards } from './ssh-port-forward-unrestored'
@@ -44,11 +39,6 @@ function withSshRemotePlatform(targetId: string, state: SshConnectionState): Ssh
     connectionGeneration: authority.connectionGeneration,
     ...(managedServer ? { managedServer } : {})
   }
-}
-
-export function getPublicSshState(targetId: string): SshConnectionState | undefined {
-  const state = connectionManager!.getState(targetId)
-  return state ? withSshRemotePlatform(targetId, state) : undefined
 }
 
 export function broadcastPortForwards(targetId: string): void {

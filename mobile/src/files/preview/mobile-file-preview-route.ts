@@ -29,23 +29,9 @@ export type MobileFilePreviewHref = {
   params: MobileFilePreviewRouteParams
 }
 
-type RawPreviewRouteParams = {
-  hostId?: MobileFilePreviewParamValue
-  worktreeId?: MobileFilePreviewParamValue
-  relativePath?: MobileFilePreviewParamValue
-  source?: MobileFilePreviewParamValue
-  absolutePath?: MobileFilePreviewParamValue
-  grantId?: MobileFilePreviewParamValue
-  terminal?: MobileFilePreviewParamValue
-  pathText?: MobileFilePreviewParamValue
-  cwd?: MobileFilePreviewParamValue
-  nativeChatTab?: MobileFilePreviewParamValue
-  nativeChatSession?: MobileFilePreviewParamValue
-  line?: MobileFilePreviewParamValue
-  column?: MobileFilePreviewParamValue
-  name?: MobileFilePreviewParamValue
-  worktreeName?: MobileFilePreviewParamValue
-}
+export type MobileFilePreviewSearchParams = Partial<
+  Record<keyof MobileFilePreviewRouteParams, MobileFilePreviewParamValue>
+>
 
 function singleParam(value: MobileFilePreviewParamValue): string | null {
   return typeof value === 'string' ? value : null
@@ -56,7 +42,7 @@ function optionalSingleParam(value: MobileFilePreviewParamValue): string | undef
 }
 
 export function normalizeMobileFilePreviewRouteParams(
-  params: RawPreviewRouteParams,
+  params: MobileFilePreviewSearchParams,
   t: Translate
 ): MobileFilePreviewRouteState {
   const hostId = singleParam(params.hostId)

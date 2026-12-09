@@ -4,7 +4,12 @@ import { normalizeExecutionHostId } from '../../execution-host/execution-host'
 import { CLIENT_PROVENANCE_SNAPSHOT_MAX } from '../../automations/ownership/automation-workspace-provenance'
 import { isTuiAgent } from '../../agent-launch/catalog/tui-agent-config'
 import type { TuiAgent } from '../../agent-launch/catalog/tui-agent'
-import { OptionalBoolean, OptionalFiniteNumber, OptionalString } from '../rpc-param-primitives'
+import {
+  requiredString,
+  OptionalBoolean,
+  OptionalFiniteNumber,
+  OptionalString
+} from '../rpc-param-primitives'
 import { RUNTIME_NAVIGATION_TARGETS } from '../../remote-runtime/session-graph/runtime-navigation'
 import type { WorkspaceLinkedItemSchema } from '../../workspace-attachments/workspace-linked-item-schema'
 import type { TaskSourceContextSchema } from '../../work-items/task-source-context-schema'
@@ -79,10 +84,7 @@ export const WorktreeListParams = lazyZodSchema(() =>
 
 export const WorktreeDetectedListParams = lazyZodSchema(() =>
   z.object({
-    repo: z
-      .unknown()
-      .transform((v) => (typeof v === 'string' ? v : ''))
-      .pipe(z.string().min(1, 'Missing repo selector'))
+    repo: requiredString('Missing repo selector')
   })
 )
 
@@ -115,10 +117,7 @@ export const WorktreeSortOrder = lazyZodSchema(() =>
 
 export const WorktreeSelector = lazyZodSchema(() =>
   z.object({
-    worktree: z
-      .unknown()
-      .transform((v) => (typeof v === 'string' ? v : ''))
-      .pipe(z.string().min(1, 'Missing worktree selector'))
+    worktree: requiredString('Missing worktree selector')
   })
 )
 

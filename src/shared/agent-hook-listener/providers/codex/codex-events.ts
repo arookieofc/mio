@@ -202,7 +202,7 @@ export function normalizeCodexEvent(
       : eventName
   const stateName = codexHookEventState(
     activityEventName,
-    readString(hookPayload, 'tool_name') ?? readString(hookPayload, 'name')
+    readFirstString(hookPayload, ['tool_name', 'name'])
   )
   if (!stateName) {
     return null

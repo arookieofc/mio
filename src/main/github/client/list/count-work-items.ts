@@ -8,7 +8,7 @@ import type { IssueSourcePreference } from '../../../../shared/repository/repo-t
 import { isGitHubWorkItemsQueryTooLarge } from '../../../../shared/github/work-items/work-items-query-bounds'
 import { parseTaskQuery, type ParsedTaskQuery } from '../../../../shared/work-items/task-query'
 import { ghExecFileAsync } from '../../../git/command-runner/hosted-cli/gh-exec-file'
-import { acquire, release } from '../../execution/github-operation-slots'
+import { withGitHubOperationSlot } from '../../execution/github-operation-slots'
 
 import type { GitHubRepositoryIdentity as OwnerRepo } from '../../../../shared/github/repositories/repository-identity'
 import { githubHostExecOptions } from '../../repositories/github-repository-host'
@@ -149,67 +149,67 @@ export async function countWorkItems(
       return 0
     }
 
-    await acquire()
-    try {
-      if (sameOwnerRepo(issueOwnerRepo, prOwnerRepo)) {
-        return await countWorkItemsForQuery(
-          repoPath,
-          ownerRepo,
-          effectiveQuery,
-          connectionId,
-          localGitOptions
-        )
-      }
-
-      const counts: Promise<number>[] = []
-      // PR-only filters cannot match issues; avoid spending a search call on that half.
-      const hasPrOnlyFilter =
-        effectiveQuery.draft ||
-        effectiveQuery.reviewRequested !== null ||
-        effectiveQuery.reviewedBy !== null
-      if (
-        effectiveQuery.scope !== 'pr' &&
-        effectiveQuery.state !== 'merged' &&
-        !hasPrOnlyFilter &&
-        issueOwnerRepo
-      ) {
-        counts.push(
-          countWorkItemsForQuery(
+    return withGitHubOperationSlot(
+      async () => {
+        if (sameOwnerRepo(issueOwnerRepo, prOwnerRepo)) {
+          return await countWorkItemsForQuery(
             repoPath,
-            issueOwnerRepo,
-            { ...effectiveQuery, scope: 'issue' },
+            ownerRepo,
+            effectiveQuery,
             connectionId,
             localGitOptions
           )
-        )
-      }
-      if (effectiveQuery.scope !== 'issue' && prOwnerRepo) {
-        counts.push(
-          countWorkItemsForQuery(
-            repoPath,
-            prOwnerRepo,
-            { ...effectiveQuery, scope: 'pr' },
-            connectionId,
-            localGitOptions
-          )
-        )
-      }
-      // Preserve counts from successful sources when another search fails.
-      const results = await Promise.allSettled(counts)
-      let total = 0
-      for (const r of results) {
-        if (r.status === 'fulfilled') {
-          total += r.value
-        } else {
-          console.warn('countWorkItems partial failure:', r.reason)
         }
+
+        const counts: Promise<number>[] = []
+        // PR-only filters cannot match issues; avoid spending a search call on that half.
+        const hasPrOnlyFilter =
+          effectiveQuery.draft ||
+          effectiveQuery.reviewRequested !== null ||
+          effectiveQuery.reviewedBy !== null
+        if (
+          effectiveQuery.scope !== 'pr' &&
+          effectiveQuery.state !== 'merged' &&
+          !hasPrOnlyFilter &&
+          issueOwnerRepo
+        ) {
+          counts.push(
+            countWorkItemsForQuery(
+              repoPath,
+              issueOwnerRepo,
+              { ...effectiveQuery, scope: 'issue' },
+              connectionId,
+              localGitOptions
+            )
+          )
+        }
+        if (effectiveQuery.scope !== 'issue' && prOwnerRepo) {
+          counts.push(
+            countWorkItemsForQuery(
+              repoPath,
+              prOwnerRepo,
+              { ...effectiveQuery, scope: 'pr' },
+              connectionId,
+              localGitOptions
+            )
+          )
+        }
+        // Preserve counts from successful sources when another search fails.
+        const results = await Promise.allSettled(counts)
+        let total = 0
+        for (const r of results) {
+          if (r.status === 'fulfilled') {
+            total += r.value
+          } else {
+            console.warn('countWorkItems partial failure:', r.reason)
+          }
+        }
+        return total
+      },
+      (err) => {
+        console.warn('countWorkItems failed:', err)
+        return 0
       }
-      return total
-    } catch (err) {
-      console.warn('countWorkItems failed:', err)
-      return 0
-    } finally {
-      release()
-    }
+    )
   })
 }

@@ -3,9 +3,8 @@ import { getLocalPreflightContext } from '@/runtime/hosts/preflight/local-prefli
 import { localPreflightContextKey } from '@/runtime/hosts/preflight/local-preflight-context-key'
 import {
   getProviderRuntimeContextKey,
-  useProviderRuntimeSessionGeneration
+  useProviderRuntimeSessionValue
 } from '@/runtime/hosts/observations/provider-runtime-context'
-import { recomputeOn } from '@/lib/recompute-on'
 import { useAppStore } from '@/store/index'
 
 export function useIntegrationProviderStatusRefresh(): void {
@@ -22,8 +21,7 @@ export function useIntegrationProviderStatusRefresh(): void {
   const expectedPreflightContextKey = useAppStore((s) =>
     localPreflightContextKey(getLocalPreflightContext(s))
   )
-  const providerRuntimeSessionGeneration = useProviderRuntimeSessionGeneration()
-  const providerRuntimeContextKey = recomputeOn([providerRuntimeSessionGeneration], () =>
+  const providerRuntimeContextKey = useProviderRuntimeSessionValue(() =>
     getProviderRuntimeContextKey(settings)
   )
   const preflightStatusCurrent = preflightStatusContextKey === expectedPreflightContextKey

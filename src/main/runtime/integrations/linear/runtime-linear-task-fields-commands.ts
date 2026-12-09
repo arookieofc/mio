@@ -9,7 +9,7 @@ import { readLinearIssueContext } from '../../../linear/issues/context/read-issu
 import type {
   LinearIssueTaskUpdateRequest,
   LinearSaveIssueRequest,
-  LinearCurrentIssueContextHints
+  LinearWriteTargetRequest
 } from '../../../../shared/linear/agent-access'
 import type { LinearIssueUpdate } from '../../../../shared/work-items/issue-mutation-types'
 import type { LinearAgentWriteTarget } from './linear-agent-write-target'
@@ -249,12 +249,7 @@ export class RuntimeLinearTaskFieldCommands extends RuntimeLinearLabelWriteComma
     )
   }
   public async resolveLinearAgentWriteTarget(
-    params: {
-      input?: string
-      current?: boolean
-      workspaceId?: string
-      context?: LinearCurrentIssueContextHints
-    },
+    params: LinearWriteTargetRequest,
     signal?: AbortSignal
   ): Promise<LinearAgentWriteTarget> {
     signal?.throwIfAborted()

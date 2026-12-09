@@ -9,10 +9,12 @@ export function SortableActivityButton({
   statusIndicator,
   layout,
   side,
+  inAppRail,
   compact
 }: {
   layout: 'top' | 'side'
   side?: 'left' | 'right'
+  inAppRail?: boolean
   item: ActivityBarItem
   active: boolean
   onClick: (fromKeyboard: boolean) => void
@@ -29,6 +31,7 @@ export function SortableActivityButton({
       onClick={onClick}
       layout={layout}
       side={side}
+      inAppRail={inAppRail}
       statusIndicator={statusIndicator}
       compact={compact}
       buttonProps={{

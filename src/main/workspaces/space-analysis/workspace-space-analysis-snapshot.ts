@@ -6,24 +6,18 @@ import type {
 import {
   readSidecarSnapshot,
   sidecarSnapshotFile,
-  withSidecarSnapshotQueue,
   writeSidecarSnapshot
 } from '../../filesystem/sidecar-snapshot-file'
 import type { ExecutionHostId } from '../../../shared/execution-host/execution-host'
 import {
-  registerWorkspaceSnapshotPrunesForFile,
-  workspaceSnapshotPruneKey,
-  workspaceSnapshotPruneTargetKeys,
-  type WorkspaceSnapshotPruneTarget,
-  type WorkspaceSnapshotPruneTombstone
+  createWorkspaceSnapshotPruner,
+  type WorkspaceSnapshotPruneTarget
 } from '../cleanup/workspace-snapshot-prune-index'
 
 const SNAPSHOT_FILE_NAME = 'mio-workspace-space-analysis.json'
 const SNAPSHOT_VERSION = 2
 
 export type WorkspaceSpaceAnalysisSnapshotPruneTarget = WorkspaceSnapshotPruneTarget
-
-const prunedWorkspacesByFile = new Map<string, Map<string, WorkspaceSnapshotPruneTombstone>>()
 
 type PersistedWorkspaceSpaceAnalysisSnapshot = {
   version: number
@@ -171,85 +165,17 @@ function analysisRepoKey(entry: { repoId: string; executionHostId?: ExecutionHos
   return JSON.stringify([entry.executionHostId, entry.repoId])
 }
 
-/** Register anti-resurrection tombstones without scheduling a sidecar rewrite. */
-export function registerWorkspaceSpaceAnalysisSnapshotPruneTombstones(
-  snapshotDirectory: string,
-  targets: readonly WorkspaceSpaceAnalysisSnapshotPruneTarget[]
-): void {
-  if (targets.length === 0) {
-    return
-  }
-  registerWorkspaceSnapshotPrunesForFile(
-    prunedWorkspacesByFile,
-    sidecarSnapshotFile(snapshotDirectory, SNAPSHOT_FILE_NAME),
-    targets
-  )
-}
-
-async function pruneWorkspaceSpaceAnalysisSnapshotsWithRegisteredTombstones(
-  snapshotDirectory: string,
-  targets: readonly WorkspaceSpaceAnalysisSnapshotPruneTarget[],
-  registerTombstones: boolean
-): Promise<void> {
-  if (targets.length === 0) {
-    return
-  }
-  const file = sidecarSnapshotFile(snapshotDirectory, SNAPSHOT_FILE_NAME)
-  const targetKeys = workspaceSnapshotPruneTargetKeys(targets)
-  if (registerTombstones) {
-    registerWorkspaceSnapshotPrunesForFile(prunedWorkspacesByFile, file, targets)
-  }
-  try {
-    await withSidecarSnapshotQueue(file, async () => {
-      const registered = prunedWorkspacesByFile.get(file)
-      const coalescedTargetKeys = registerTombstones
-        ? targetKeys
-        : new Set([...targetKeys].filter((key) => registered?.has(key)))
-      if (coalescedTargetKeys.size === 0) {
-        return
-      }
-      const existing = await readWorkspaceSpaceAnalysisSnapshot(snapshotDirectory)
-      if (!existing) {
-        return
-      }
-      const next = withoutWorktreeRows(
-        existing,
-        (row) =>
-          coalescedTargetKeys.has(workspaceSnapshotPruneKey(row.worktreeId, row.executionHostId)) ||
-          coalescedTargetKeys.has(workspaceSnapshotPruneKey(row.worktreeId))
-      )
-      if (next === existing) {
-        return
-      }
-      await writeSnapshot(file, next)
-    })
-  } catch (error) {
-    console.warn('[workspace-space] failed to prune analysis snapshot:', error)
-  }
-}
-
-export async function pruneWorkspaceSpaceAnalysisSnapshots(
-  snapshotDirectory: string,
-  targets: readonly WorkspaceSpaceAnalysisSnapshotPruneTarget[]
-): Promise<void> {
-  await pruneWorkspaceSpaceAnalysisSnapshotsWithRegisteredTombstones(
-    snapshotDirectory,
-    targets,
-    true
-  )
-}
-
-/** Flush only tombstones still active for this batch, preserving their original prune time. */
-export async function finalizeWorkspaceSpaceAnalysisSnapshotPrunes(
-  snapshotDirectory: string,
-  targets: readonly WorkspaceSpaceAnalysisSnapshotPruneTarget[]
-): Promise<void> {
-  await pruneWorkspaceSpaceAnalysisSnapshotsWithRegisteredTombstones(
-    snapshotDirectory,
-    targets,
-    false
-  )
-}
+export const {
+  register: registerWorkspaceSpaceAnalysisSnapshotPruneTombstones,
+  prune: pruneWorkspaceSpaceAnalysisSnapshots,
+  finalize: finalizeWorkspaceSpaceAnalysisSnapshotPrunes
+} = createWorkspaceSnapshotPruner({
+  fileName: SNAPSHOT_FILE_NAME,
+  read: readWorkspaceSpaceAnalysisSnapshot,
+  write: writeSnapshot,
+  withoutRows: withoutWorktreeRows,
+  warning: '[workspace-space] failed to prune analysis snapshot:'
+})
 
 export async function pruneWorkspaceSpaceAnalysisSnapshot(
   snapshotDirectory: string,

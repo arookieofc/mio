@@ -6,6 +6,7 @@ import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { QUICK_OPEN_REMOTE_QUERY_MAX_CODE_UNITS } from '../../quick-open/quick-open-path-search'
 import { RUNTIME_NAVIGATION_TARGETS } from '../../remote-runtime/session-graph/runtime-navigation'
 import { FileOpen, WorktreeSelector } from './files-target-params'
+import { requiredString } from '../rpc-param-primitives'
 
 export const FilePathsExist = lazyZodSchema(() =>
   WorktreeSelector.extend({
@@ -31,10 +32,7 @@ export const ChatImageRead = lazyZodSchema(() =>
 
 export const ResolveTerminalPath = lazyZodSchema(() =>
   WorktreeSelector.extend({
-    pathText: z
-      .unknown()
-      .transform((v) => (typeof v === 'string' ? v : ''))
-      .pipe(z.string().min(1, 'Missing path text')),
+    pathText: requiredString('Missing path text'),
     terminal: z
       .unknown()
       .transform((v) => (typeof v === 'string' && v.length > 0 ? v : null))
@@ -147,10 +145,7 @@ export const DocPreviewFileReadChunk = lazyZodSchema(() =>
 
 export const FileSearch = lazyZodSchema(() =>
   WorktreeSelector.extend({
-    query: z
-      .unknown()
-      .transform((v) => (typeof v === 'string' ? v : ''))
-      .pipe(z.string().min(1, 'Missing search query')),
+    query: requiredString('Missing search query'),
     caseSensitive: z.boolean().optional(),
     wholeWord: z.boolean().optional(),
     useRegex: z.boolean().optional(),

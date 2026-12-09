@@ -171,28 +171,14 @@ export abstract class DaemonPtyDaemonRecovery extends DaemonPtyCheckpointPersist
       return
     }
 
-    const daemonLiveSessionCount = await this.getDaemonLiveSessionCount()
-    const liveSessionCount = Math.max(this.activeSessionIds.size, daemonLiveSessionCount ?? 0)
-    if (daemonLiveSessionCount === null || liveSessionCount > 0) {
-      console.warn(
-        daemonLiveSessionCount === null
-          ? '[daemon] macOS system resolver unavailable - preserving daemon because live session state could not be verified'
-          : `[daemon] macOS system resolver unavailable - preserving daemon because it owns ${liveSessionCount} live session${liveSessionCount === 1 ? '' : 's'}`
-      )
-      return
+    const respawn = this.replaceIdleDaemon(await this.getDaemonLiveSessionCount(), {
+      reason: 'unhealthy_resolver',
+      preserve: '[daemon] macOS system resolver unavailable - preserving daemon because',
+      restart: '[daemon] macOS system resolver unavailable - respawning daemon'
+    })
+    if (respawn) {
+      await respawn
     }
-
-    // Replacement has no exit fanout; notify panes before their PTYs disappear.
-    this.fanoutSyntheticExits(-1)
-    if (!this.respawnPromise) {
-      this.respawnPromise = this.doRespawn(
-        '[daemon] macOS system resolver unavailable - respawning daemon',
-        'unhealthy_resolver'
-      ).finally(() => {
-        this.respawnPromise = null
-      })
-    }
-    await this.respawnPromise
   }
 
   /** Replace a stale packaged daemon only after its live sessions drain. */
@@ -226,27 +212,14 @@ export abstract class DaemonPtyDaemonRecovery extends DaemonPtyCheckpointPersist
       return
     }
 
-    const daemonLiveSessionCount = await this.getDaemonLiveSessionCount()
-    const liveSessionCount = Math.max(this.activeSessionIds.size, daemonLiveSessionCount ?? 0)
-    if (daemonLiveSessionCount === null || liveSessionCount > 0) {
-      console.warn(
-        daemonLiveSessionCount === null
-          ? '[daemon] Packaged daemon is stale - preserving it because live session state could not be verified'
-          : `[daemon] Packaged daemon is stale - preserving it because it owns ${liveSessionCount} live session${liveSessionCount === 1 ? '' : 's'}`
-      )
-      return
+    const respawn = this.replaceIdleDaemon(await this.getDaemonLiveSessionCount(), {
+      reason: 'stale_bundle',
+      preserve: '[daemon] Packaged daemon is stale - preserving it because',
+      restart: '[daemon] Packaged daemon is stale - respawning from the current app bundle'
+    })
+    if (respawn) {
+      await respawn
     }
-
-    this.fanoutSyntheticExits(-1)
-    if (!this.respawnPromise) {
-      this.respawnPromise = this.doRespawn(
-        '[daemon] Packaged daemon is stale - respawning from the current app bundle',
-        'stale_bundle'
-      ).finally(() => {
-        this.respawnPromise = null
-      })
-    }
-    await this.respawnPromise
   }
 
   /** Replace a TCC-severed daemon only after its live sessions drain. */
@@ -266,27 +239,45 @@ export abstract class DaemonPtyDaemonRecovery extends DaemonPtyCheckpointPersist
       return
     }
 
-    const daemonLiveSessionCount = await this.getDaemonLiveSessionCount()
+    const respawn = this.replaceIdleDaemon(await this.getDaemonLiveSessionCount(), {
+      reason: 'severed_tcc_attribution',
+      preserve: '[daemon] macOS TCC attribution severed - preserving daemon because',
+      restart:
+        '[daemon] macOS TCC attribution severed - respawning daemon under the current app binary',
+      sessionAdvice: '; restart from Manage Sessions when ready'
+    })
+    if (respawn) {
+      await respawn
+    }
+  }
+
+  private replaceIdleDaemon(
+    daemonLiveSessionCount: number | null,
+    copy: {
+      reason: DaemonRespawnReason
+      preserve: string
+      restart: string
+      sessionAdvice?: string
+    }
+  ): Promise<void> | undefined {
     const liveSessionCount = Math.max(this.activeSessionIds.size, daemonLiveSessionCount ?? 0)
     if (daemonLiveSessionCount === null || liveSessionCount > 0) {
       console.warn(
         daemonLiveSessionCount === null
-          ? '[daemon] macOS TCC attribution severed - preserving daemon because live session state could not be verified'
-          : `[daemon] macOS TCC attribution severed - preserving daemon because it owns ${liveSessionCount} live session${liveSessionCount === 1 ? '' : 's'}; restart from Manage Sessions when ready`
+          ? `${copy.preserve} live session state could not be verified`
+          : `${copy.preserve} it owns ${liveSessionCount} live session${liveSessionCount === 1 ? '' : 's'}${copy.sessionAdvice ?? ''}`
       )
       return
     }
 
+    // Replacement has no exit fanout; notify panes before their PTYs disappear.
     this.fanoutSyntheticExits(-1)
     if (!this.respawnPromise) {
-      this.respawnPromise = this.doRespawn(
-        '[daemon] macOS TCC attribution severed - respawning daemon under the current app binary',
-        'severed_tcc_attribution'
-      ).finally(() => {
+      this.respawnPromise = this.doRespawn(copy.restart, copy.reason).finally(() => {
         this.respawnPromise = null
       })
     }
-    await this.respawnPromise
+    return this.respawnPromise
   }
 
   protected async getDaemonLiveSessionCount(): Promise<number | null> {

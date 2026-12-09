@@ -3,11 +3,15 @@ import type {
   TabGroup,
   TabGroupLayoutNode
 } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
+import { pruneTabGroupLayout as pruneClientTabGroupLayout } from '../../../../../shared/workspace-layout/tab-groups/tab-group-layout-tree'
+import { collectTabGroupLayoutGroupIds as collectClientLayoutGroupIds } from '../../../../../shared/workspace-layout/tab-groups/tab-group-moves'
 import {
   pickNextActiveTab,
   pushRecentTabId,
   sanitizeRecentTabIds
 } from '../../../store/slices/tabs/tab-selection-history'
+
+export { collectClientLayoutGroupIds, pruneClientTabGroupLayout }
 
 /** A snapshot tab the client has not placed yet, plus the group it should join. */
 export type ClientOwnedAdoptedTab = {
@@ -41,43 +45,6 @@ export type ClientOwnedPlacementResult = {
   groups: TabGroup[] | null
   activeGroupId: string | null
   layout: TabGroupLayoutNode | null
-}
-
-export function collectClientLayoutGroupIds(
-  layout: TabGroupLayoutNode | null | undefined
-): Set<string> {
-  const result = new Set<string>()
-  const visit = (node: TabGroupLayoutNode | null | undefined): void => {
-    if (!node) {
-      return
-    }
-    if (node.type === 'leaf') {
-      result.add(node.groupId)
-      return
-    }
-    visit(node.first)
-    visit(node.second)
-  }
-  visit(layout)
-  return result
-}
-
-export function pruneClientTabGroupLayout(
-  layout: TabGroupLayoutNode | null | undefined,
-  validGroupIds: ReadonlySet<string>
-): TabGroupLayoutNode | null {
-  if (!layout) {
-    return null
-  }
-  if (layout.type === 'leaf') {
-    return validGroupIds.has(layout.groupId) ? layout : null
-  }
-  const first = pruneClientTabGroupLayout(layout.first, validGroupIds)
-  const second = pruneClientTabGroupLayout(layout.second, validGroupIds)
-  if (first && second) {
-    return { ...layout, first, second }
-  }
-  return first ?? second
 }
 
 type WorkingGroup = {

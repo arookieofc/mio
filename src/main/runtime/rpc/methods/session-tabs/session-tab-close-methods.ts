@@ -1,7 +1,8 @@
 import { withSpan } from '../../../../observability/tracer'
 import '../../../../../shared/remote-runtime/protocol/protocol-version'
 import { SESSION_TAB_CLOSE_INTENT_RUNTIME_CAPABILITY } from '../../../../../shared/remote-runtime/protocol/session-tabs-runtime-capabilities'
-import { defineMethod } from '../../core'
+import type { RuntimeMobileSessionTabsResult } from '../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
+import { defineMethod, type RpcContext } from '../../core'
 import {
   CloseLifecycleTab,
   CloseTab
@@ -9,6 +10,26 @@ import {
 import { assertProjectedSessionTabVisible } from './session-tab-browser-placement-projection'
 import { assertAgentSessionTabDestructiveMutationSupported } from './session-tab-agent-status-projection'
 import { projectSessionTabsForClient } from './session-tabs-inventory'
+
+function assertProjectedTabCanClose(
+  raw: RuntimeMobileSessionTabsResult,
+  tabId: string,
+  context: RpcContext
+): void {
+  const visible = projectSessionTabsForClient(
+    raw,
+    context.clientKind,
+    context.clientCapabilities,
+    context.runtime
+  )
+  assertProjectedSessionTabVisible(visible, tabId)
+  assertAgentSessionTabDestructiveMutationSupported(
+    raw,
+    tabId,
+    context.clientKind,
+    context.clientCapabilities
+  )
+}
 
 export const SESSION_TAB_CLOSE_METHODS = [
   defineMethod({
@@ -22,19 +43,7 @@ export const SESSION_TAB_CLOSE_METHODS = [
           context.pairedDeviceId,
           { includeAgentSenders: false }
         )
-        const visible = projectSessionTabsForClient(
-          raw,
-          context.clientKind,
-          context.clientCapabilities,
-          context.runtime
-        )
-        assertProjectedSessionTabVisible(visible, params.tabId)
-        assertAgentSessionTabDestructiveMutationSupported(
-          raw,
-          params.tabId,
-          context.clientKind,
-          context.clientCapabilities
-        )
+        assertProjectedTabCanClose(raw, params.tabId, context)
       }
       const requiresIntent =
         context.clientKind === undefined ||
@@ -103,19 +112,7 @@ export const SESSION_TAB_CLOSE_METHODS = [
           context.pairedDeviceId,
           { includeAgentSenders: false }
         )
-        const visible = projectSessionTabsForClient(
-          raw,
-          context.clientKind,
-          context.clientCapabilities,
-          context.runtime
-        )
-        assertProjectedSessionTabVisible(visible, params.tabId)
-        assertAgentSessionTabDestructiveMutationSupported(
-          raw,
-          params.tabId,
-          context.clientKind,
-          context.clientCapabilities
-        )
+        assertProjectedTabCanClose(raw, params.tabId, context)
       }
       return withSpan(
         'runtime.session-tabs.close-lifecycle',

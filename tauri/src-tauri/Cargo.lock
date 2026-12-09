@@ -3135,7 +3135,6 @@ dependencies = [
 name = "ide-jsonrpc"
 version = "0.1.40"
 dependencies = [
- "encoding_rs",
  "futures",
  "ide-core",
  "parking_lot",

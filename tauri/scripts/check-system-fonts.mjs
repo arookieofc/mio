@@ -1,17 +1,13 @@
 import assert from 'node:assert/strict'
-import { resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
+import { assertReadyHidden, createDevelopmentRendererProbe } from './hidden-renderer-connection.mjs'
 
 // Live Windows proof for settings font parity: the renderer listFonts call
 // must return the installed families through the Rust GDI enumeration like
 // Electron main, instead of the web empty-list fallback.
-const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
-const connections = new Set()
+const { root, connections, connectRenderer } = createDevelopmentRendererProbe()
 let page
 try {
-  page = await connectDevelopmentRenderer(endpoint, connections)
+  page = await connectRenderer()
   await assertReadyHidden(page, root)
   const fonts = await page.evaluate(() => window.api.settings.listFonts())
   assert.ok(Array.isArray(fonts), 'listFonts must resolve to an array')

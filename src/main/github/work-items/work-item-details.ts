@@ -14,7 +14,7 @@ import {
   getWorkItemWithRepository,
   getWorkItemWithExactRepository
 } from '../client/fetch/get-work-item'
-import { acquire, release } from '../execution/github-operation-slots'
+import { withGitHubOperationSlot } from '../execution/github-operation-slots'
 
 import { resolveGitHubRepoExecution } from '../repositories/github-api-repository'
 import type { GitHubRepositoryIdentity as GitHubApiRepository } from '../../../shared/github/repositories/repository-identity'
@@ -39,15 +39,6 @@ import {
 
 function localGitOptionArgs(options: LocalGitExecOptions = {}): [] | [LocalGitExecOptions] {
   return Object.keys(options).length > 0 ? [options] : []
-}
-
-async function withWorkItemDetailsPermit<T>(operation: () => Promise<T>): Promise<T> {
-  await acquire()
-  try {
-    return await operation()
-  } finally {
-    release()
-  }
 }
 
 export async function getWorkItemDetails(
@@ -125,7 +116,7 @@ export async function getWorkItemDetails(
             ).ownerRepo
 
       if (item.type === 'issue') {
-        return withWorkItemDetailsPermit(async () => {
+        return withGitHubOperationSlot(async () => {
           const collapsed =
             issueDetails === undefined
               ? await getIssueDetailsViaGraphQL(
@@ -192,7 +183,7 @@ export async function getWorkItemDetails(
       }
 
       // Nested client reads own their semaphore permits, so they stay outside these permits.
-      const detailContext = withWorkItemDetailsPermit(() =>
+      const detailContext = withGitHubOperationSlot(() =>
         getPRDetailContext(repoPath, item.number, resolvedRepository, connectionId, localGitOptions)
       )
       const [context, metadata, files, comments, prTimelineItems] = await Promise.all([
@@ -200,7 +191,7 @@ export async function getWorkItemDetails(
         detailContext.then(
           ({ metadata }) =>
             metadata ??
-            withWorkItemDetailsPermit(() =>
+            withGitHubOperationSlot(() =>
               getPRMetadata(
                 repoPath,
                 item.number,
@@ -210,7 +201,7 @@ export async function getWorkItemDetails(
               )
             )
         ),
-        withWorkItemDetailsPermit(() =>
+        withGitHubOperationSlot(() =>
           getPRFiles(repoPath, item.number, resolvedRepository, connectionId, localGitOptions, {
             noCache: canonical
           })
@@ -238,7 +229,7 @@ export async function getWorkItemDetails(
       const { viewedStates, participants, commits, commitCount } = context
       const headSha = metadata.headSha ?? item.headSha
       const [mentionParticipants, { checks, summary }] = await Promise.all([
-        withWorkItemDetailsPermit(() =>
+        withGitHubOperationSlot(() =>
           getMentionParticipants(
             repoPath,
             item,

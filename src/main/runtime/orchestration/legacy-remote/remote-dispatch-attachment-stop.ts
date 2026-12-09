@@ -152,24 +152,18 @@ function findRemoteAttachmentForPane(
     .get(paneKeyMatchSuffix(paneKey)) as RemoteDispatchAttachmentRow | undefined
 }
 
-export type RemoteDispatchAttachmentStopMethods = {
-  beginRemoteAttachmentStop: typeof beginRemoteAttachmentStop
-  settleRemoteAttachmentStop: typeof settleRemoteAttachmentStop
-  markRemoteAttachmentStopUnknown: typeof markRemoteAttachmentStopUnknown
-  findActiveRemoteAttachmentForPane: typeof findActiveRemoteAttachmentForPane
-  findLatestRemoteAttachmentForPane: typeof findLatestRemoteAttachmentForPane
-  findLatestRemoteAttachmentForTerminal: typeof findLatestRemoteAttachmentForTerminal
-  findWorkingDispatchesForTerminal: typeof findWorkingDispatchesForTerminal
+const remoteDispatchAttachmentStopMethods = {
+  beginRemoteAttachmentStop,
+  settleRemoteAttachmentStop,
+  markRemoteAttachmentStopUnknown,
+  findActiveRemoteAttachmentForPane,
+  findLatestRemoteAttachmentForPane,
+  findLatestRemoteAttachmentForTerminal,
+  findWorkingDispatchesForTerminal
 }
 
+export type RemoteDispatchAttachmentStopMethods = typeof remoteDispatchAttachmentStopMethods
+
 export function attachRemoteDispatchAttachmentStop(ctor: { prototype: object }): void {
-  Object.assign(ctor.prototype, {
-    beginRemoteAttachmentStop,
-    settleRemoteAttachmentStop,
-    markRemoteAttachmentStopUnknown,
-    findActiveRemoteAttachmentForPane,
-    findLatestRemoteAttachmentForPane,
-    findLatestRemoteAttachmentForTerminal,
-    findWorkingDispatchesForTerminal
-  })
+  Object.assign(ctor.prototype, remoteDispatchAttachmentStopMethods)
 }

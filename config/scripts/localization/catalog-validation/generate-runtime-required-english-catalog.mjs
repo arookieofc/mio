@@ -4,24 +4,11 @@ import process from 'node:process'
 import { pathToFileURL } from 'node:url'
 
 import { collectLocalizationReferences } from './verify-localization-catalog.mjs'
+import { flattenCatalogEntries } from './flatten-catalog-entries.mjs'
 import { readLocalizationSurface } from './localization-surfaces.mjs'
 
 // i18next resolves CLDR plural suffixes only from catalog, never defaultValue.
 const PLURAL_SUFFIX_RE = /_(zero|one|two|few|many|other)$/
-
-function flattenCatalogEntries(value, prefix = '', entries = new Map()) {
-  if (typeof value === 'string') {
-    entries.set(prefix, value)
-    return entries
-  }
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-    return entries
-  }
-  for (const [key, child] of Object.entries(value)) {
-    flattenCatalogEntries(child, prefix ? `${prefix}.${key}` : key, entries)
-  }
-  return entries
-}
 
 // Retain catalog entries when plural-suffixed, lacking literal defaults or differing from any call-site default.
 // Catalog wins over defaults; only entries identical at every literal-default call site are redundant in the boot bundle.

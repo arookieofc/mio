@@ -31,7 +31,7 @@ export type ProjectFileMergeActionsInput = Pick<
   | 'setActionItem'
   | 'setError'
   | 'setExpandedPrFilePath'
-  | 'setGithubProjectTable'
+  | 'patchProjectRow'
   | 'tryBeginMutation'
   | 'setPrFileCommentDrafts'
   | 'setPrFileContents'
@@ -39,7 +39,6 @@ export type ProjectFileMergeActionsInput = Pick<
   | 'setProjectMutating'
   | 'setProjectRowDetail'
   | 'setProjectRowDetailError'
-  | 'setProjectRowItem'
 >
 
 export function useMobileTasksProjectFileMergeActions<Model extends ProjectFileMergeActionsInput>(
@@ -59,15 +58,14 @@ export function useMobileTasksProjectFileMergeActions<Model extends ProjectFileM
     setActionItem,
     setError,
     setExpandedPrFilePath,
-    setGithubProjectTable,
+    patchProjectRow,
     tryBeginMutation,
     setPrFileCommentDrafts,
     setPrFileContents,
     beginFileLoad,
     setProjectMutating,
     setProjectRowDetail,
-    setProjectRowDetailError,
-    setProjectRowItem
+    setProjectRowDetailError
   } = model
   const loadProjectGitHubFileContents = useCallback(
     async (row: GitHubProjectRow, file: GitHubDetailFile): Promise<void> => {
@@ -256,23 +254,10 @@ export function useMobileTasksProjectFileMergeActions<Model extends ProjectFileM
         if (result.ok === false) {
           throw new Error(result.error ?? 'Failed to merge pull request')
         }
-        setProjectRowItem((current) =>
-          current?.id === row.id
-            ? { ...current, content: { ...current.content, state: 'MERGED' } }
-            : current
-        )
-        setGithubProjectTable((table) =>
-          table
-            ? {
-                ...table,
-                rows: table.rows.map((candidate) =>
-                  candidate.id === row.id
-                    ? { ...candidate, content: { ...candidate.content, state: 'MERGED' } }
-                    : candidate
-                )
-              }
-            : table
-        )
+        patchProjectRow(row.id, (candidate) => ({
+          ...candidate,
+          content: { ...candidate.content, state: 'MERGED' }
+        }))
       } catch (err) {
         setProjectRowDetailError(
           err instanceof Error ? err.message : 'Failed to merge pull request'
@@ -281,7 +266,14 @@ export function useMobileTasksProjectFileMergeActions<Model extends ProjectFileM
         setProjectMutating(false)
       }
     },
-    [activeGitHubProjectHost, client, findProjectRowRepo, projectMutating, projectRowDetail]
+    [
+      activeGitHubProjectHost,
+      client,
+      findProjectRowRepo,
+      patchProjectRow,
+      projectMutating,
+      projectRowDetail
+    ]
   )
 
   const toggleGitHubStatus = useCallback(

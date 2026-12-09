@@ -1,45 +1,25 @@
 import assert from 'node:assert/strict'
-import { createServer } from 'node:http'
 import { mkdir, writeFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
-import { fileURLToPath } from 'node:url'
-import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
+import { assertReadyHidden, createDevelopmentRendererProbe } from './hidden-renderer-connection.mjs'
+import { createHiddenGuestProbe, invoke } from './hidden-guest-probe.mjs'
 
 // Live Windows proof for guest renderer crash reports: killing a hidden
 // guest renderer via CDP Page.crash records a pending crash report from Rust
 // (the dead renderer cannot report itself) and pairs the WebView2 Crashpad
 // dump the way Electron process-gone capture does. Refuses visible windows.
-const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
-const HOST = '127.0.0.1'
+const { root, connections, connectRenderer } = createDevelopmentRendererProbe()
 const PORT = 19239
 const PAGE_ID = `e2e-guest-crash-${Date.now().toString(36)}`
-const connections = new Set()
 
 const guestHtml = `<!doctype html><html><head><title>crash-probe</title></head><body>crash me</body></html>`
 
-function serve(handler) {
-  const server = createServer(handler)
-  const sockets = new Set()
-  server.on('connection', (socket) => {
-    sockets.add(socket)
-    socket.on('close', () => sockets.delete(socket))
-  })
-  server.destroySockets = () => {
-    for (const socket of sockets) {
-      socket.destroy()
-    }
-  }
-  return new Promise((fulfill) => server.listen(PORT, HOST, () => fulfill(server)))
-}
-
-async function invoke(page, command, args) {
-  return page.evaluate(
-    ({ command, args }) => window.__TAURI_INTERNALS__.invoke(command, { args }),
-    { command, args }
-  )
-}
+const { serve, openGuest } = createHiddenGuestProbe({
+  html: guestHtml,
+  port: PORT,
+  pageId: PAGE_ID
+})
 
 function step(message) {
   console.log(`[guest-crash-check] ${message}`)
@@ -49,29 +29,12 @@ let server
 let page
 let reportId = null
 try {
-  server = await serve((request, response) => {
-    response.writeHead(200, { 'content-type': 'text/html' })
-    response.end(guestHtml)
-  })
-  page = await connectDevelopmentRenderer(endpoint, connections)
+  server = await serve()
+  page = await connectRenderer()
   await assertReadyHidden(page, root)
   step('renderer ready and hidden')
 
-  try {
-    await invoke(page, 'mio_browser_close', { browserPageId: PAGE_ID })
-  } catch {
-    // No stale page from a previous run; create fresh below.
-  }
-  await invoke(page, 'mio_browser_create', {
-    browserPageId: PAGE_ID,
-    bounds: { x: 0, y: 0, width: 800, height: 600 },
-    visible: false
-  })
-  step('child webview created')
-  await invoke(page, 'mio_browser_navigate', {
-    browserPageId: PAGE_ID,
-    url: `http://${HOST}:${PORT}/`
-  })
+  await openGuest(page, step)
   let loaded = false
   for (let attempt = 0; attempt < 100; attempt++) {
     const reply = await invoke(page, 'mio_browser_cdp', {

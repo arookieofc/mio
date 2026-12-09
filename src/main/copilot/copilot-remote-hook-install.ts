@@ -1,15 +1,8 @@
 import type { SFTPWrapper } from 'ssh2'
 import type { AgentHookInstallStatus } from '../../shared/agent-hook-listener/configuration/agent-hook-types'
-import {
-  createManagedCommandMatcher,
-  removeManagedCommands
-} from '../agent-hooks/installation/commands/managed-hook-command-matching'
 import type { HookDefinition } from '../agent-hooks/installation/configuration/hook-config-schema'
-import {
-  readHooksJsonRemote,
-  writeHooksJsonRemote
-} from '../agent-hooks/installation/configuration/hooks-json-remote'
-import { writeManagedScriptRemote } from '../agent-hooks/installation/scripts/managed-script-write-remote'
+import { buildInstalledManagedHookEvents } from '../agent-hooks/installation/configuration/managed-hooks-json-events'
+import { installRemoteJsonHooks } from '../agent-hooks/installation/remote/remote-json-hook-install'
 import { COPILOT_EVENTS, getPosixManagedCommand } from './copilot-managed-hook-definitions'
 import { getManagedScript } from './copilot-managed-script'
 
@@ -25,64 +18,24 @@ export async function installCopilotHooksRemote(
   const remoteConfigPath = `${home}/.copilot/hooks/mio.json`
   const remoteScriptPath = `${home}/.mio/agent-hooks/copilot-hook.sh`
 
-  try {
-    const config = await readHooksJsonRemote(sftp, remoteConfigPath)
-    if (!config) {
-      return {
-        agent: 'copilot',
-        state: 'error',
-        configPath: remoteConfigPath,
-        managedHooksPresent: false,
-        detail: 'Could not parse remote Copilot hooks/mio.json'
-      }
-    }
-
-    const nextHooks = { ...config.hooks }
-    const managedEvents = new Set<string>(COPILOT_EVENTS)
-    const isManagedCommand = createManagedCommandMatcher('copilot-hook.sh')
-
-    for (const [eventName, definitions] of Object.entries(nextHooks)) {
-      if (managedEvents.has(eventName) || !Array.isArray(definitions)) {
-        continue
-      }
-      const cleaned = removeManagedCommands(definitions, isManagedCommand)
-      if (cleaned.length === 0) {
-        delete nextHooks[eventName]
-      } else {
-        nextHooks[eventName] = cleaned
-      }
-    }
-
-    for (const eventName of COPILOT_EVENTS) {
-      const current = Array.isArray(nextHooks[eventName]) ? nextHooks[eventName] : []
-      const cleaned = removeManagedCommands(current, isManagedCommand)
-      nextHooks[eventName] = [
-        ...cleaned,
-        getRemoteManagedHookDefinition(getPosixManagedCommand(remoteScriptPath, eventName))
-      ]
-    }
-
-    config.version = 1
-    delete config.disableAllHooks
-    config.hooks = nextHooks
-    // SSH uses POSIX scripts on every local OS; publish the script before config can reference it.
-    await writeManagedScriptRemote(sftp, remoteScriptPath, getManagedScript('posix'))
-    await writeHooksJsonRemote(sftp, remoteConfigPath, config)
-
-    return {
-      agent: 'copilot',
-      state: 'installed',
-      configPath: remoteConfigPath,
-      managedHooksPresent: true,
-      detail: null
-    }
-  } catch (err) {
-    return {
-      agent: 'copilot',
-      state: 'error',
-      configPath: remoteConfigPath,
-      managedHooksPresent: false,
-      detail: err instanceof Error ? err.message : String(err)
-    }
-  }
+  return installRemoteJsonHooks(sftp, {
+    agent: 'copilot',
+    configPath: remoteConfigPath,
+    scriptPath: remoteScriptPath,
+    parseFailure: 'Could not parse remote Copilot hooks/mio.json',
+    configure: (config) => {
+      const nextHooks = buildInstalledManagedHookEvents(
+        config,
+        COPILOT_EVENTS,
+        (eventName) => getPosixManagedCommand(remoteScriptPath, eventName),
+        'copilot-hook.sh',
+        (command) => getRemoteManagedHookDefinition(command)
+      )
+      config.version = 1
+      delete config.disableAllHooks
+      config.hooks = nextHooks
+      return config
+    },
+    script: () => getManagedScript('posix')
+  })
 }
