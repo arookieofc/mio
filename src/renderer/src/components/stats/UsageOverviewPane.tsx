@@ -18,6 +18,9 @@ import { DailyIntensityGrid, TokenMixBar } from './usage-overview-sections'
 import { UsageChangeSummarySection } from './UsageChangeSummarySection'
 import { UsageOverviewProvidersSection } from './UsageOverviewProvidersSection'
 import { UsageTokenBudgetSection } from './UsageTokenBudgetSection'
+import { UsageTokenFlowCard } from './UsageTokenFlowCard'
+import { UsageMultiMetricCompareCard } from './UsageMultiMetricCompareCard'
+import { buildUsageMultiMetricDays } from './usage-multi-metric-days'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { formatUpdatedAt } from './usage-formatters'
 
@@ -127,6 +130,10 @@ export function UsageOverviewPane(): React.JSX.Element {
     () => buildUsageWindow(fullOverview, input, { startDay, endDay }, today),
     [fullOverview, input, startDay, endDay, today]
   )
+  const multiMetricDays = useMemo(
+    () => buildUsageMultiMetricDays(input, { startDay, endDay }),
+    [input, startDay, endDay]
+  ).days
   const isScanning = overview.providers.some((provider) => provider.isScanning)
 
   const failures = [
@@ -335,6 +342,11 @@ export function UsageOverviewPane(): React.JSX.Element {
                 )}
               </div>
             ) : null}
+
+            <div className="mt-4 grid gap-4">
+              <UsageTokenFlowCard providers={overview.providers} />
+              <UsageMultiMetricCompareCard days={multiMetricDays} />
+            </div>
           </>
         ) : null}
       </section>

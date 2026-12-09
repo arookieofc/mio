@@ -26,7 +26,7 @@ export function StatsSegmentedSwitch<T extends string>({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className="inline-flex shrink-0 items-center rounded-lg border border-border/50 bg-muted/70 p-0.5"
+      className="inline-flex shrink-0 items-center rounded-md border border-border/50 bg-muted/70 p-0.5"
     >
       {options.map((option) => {
         const active = option.value === value

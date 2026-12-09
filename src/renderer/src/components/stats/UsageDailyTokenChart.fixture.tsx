@@ -18,6 +18,18 @@ const pickWeekBucket = (frame: HTMLElement): void => {
   frame.querySelectorAll<HTMLElement>('[role="tab"]')[1]?.click()
 }
 
+/** 21 days so the trailing 10-day window has a real, deliberately smaller preceding span. */
+const priorPeriodDaily = Array.from({ length: 21 }, (_, index) => {
+  const scale = index < 11 ? 0.6 : 1
+  return {
+    day: new Date(Date.UTC(2026, 9, 20 + index)).toISOString().slice(0, 10),
+    inputTokens: Math.round((30_000 + index * 7_000) * scale),
+    outputTokens: Math.round((90_000 + ((index * 31_000) % 150_000)) * scale),
+    cacheReadTokens: Math.round((4_800_000 + ((index * 1_600_000) % 8_000_000)) * scale),
+    cacheWriteTokens: Math.round((320_000 + ((index * 180_000) % 600_000)) * scale)
+  }
+}).filter((_, index) => index !== 4)
+
 export const allTypes = defineFixture({
   width: 720,
   render: () => <ClaudeUsageDailyChart daily={daily} />
@@ -55,6 +67,14 @@ export const dataTableOpen = defineFixture({
   render: () => <ClaudeUsageDailyChart daily={daily} />,
   interact: (frame) => {
     frame.querySelector<HTMLElement>('[data-slot="collapsible-trigger"]')?.click()
+  }
+})
+
+export const comparePrior = defineFixture({
+  width: 720,
+  render: () => <ClaudeUsageDailyChart daily={priorPeriodDaily} />,
+  interact: (frame) => {
+    frame.querySelector<HTMLElement>('[data-slot="toggle"]')?.click()
   }
 })
 

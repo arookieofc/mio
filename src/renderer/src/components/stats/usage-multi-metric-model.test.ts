@@ -1,0 +1,125 @@
+import { describe, expect, it } from 'vitest'
+import {
+  buildUsageMultiMetricProjection,
+  sumFullyReported,
+  toggleUsageMultiMetric,
+  type UsageMultiMetricDayInput
+} from './usage-multi-metric-model'
+
+const days: UsageMultiMetricDayInput[] = [
+  {
+    day: '2026-03-02',
+    totalTokens: 100,
+    cachedTokens: 40,
+    activeSessions: 2,
+    estimatedCostUsd: 1
+  },
+  {
+    day: '2026-03-01',
+    totalTokens: 300,
+    cachedTokens: 120,
+    activeSessions: 4,
+    estimatedCostUsd: 3
+  },
+  {
+    day: '2026-03-03',
+    totalTokens: 200,
+    cachedTokens: null,
+    activeSessions: null,
+    estimatedCostUsd: null
+  }
+]
+
+describe('buildUsageMultiMetricProjection', () => {
+  it('sorts days and normalizes each series independently against its own bounds', () => {
+    const projection = buildUsageMultiMetricProjection(days)
+
+    expect(projection.days).toEqual(['2026-03-01', '2026-03-02', '2026-03-03'])
+    const total = projection.series.find((series) => series.key === 'total')
+    expect(total?.min).toBe(100)
+    expect(total?.max).toBe(300)
+    expect(total?.points).toEqual([1, 0, 0.5])
+    const cached = projection.series.find((series) => series.key === 'cached')
+    expect(cached?.points).toEqual([1, 0, null])
+    expect(cached?.available).toBe(true)
+  })
+
+  it('keeps missing days as gaps instead of bridging or fabricating zeroes', () => {
+    const projection = buildUsageMultiMetricProjection(days)
+    const cached = projection.series.find((series) => series.key === 'cached')
+    const cost = projection.series.find((series) => series.key === 'cost')
+
+    expect(cached?.points[2]).toBeNull()
+    expect(cost?.points[2]).toBeNull()
+    expect(projection.points[2].raw.cached).toBeNull()
+    expect(projection.points[2].raw.total).toBe(200)
+  })
+
+  it('flattens a zero-range series to the midline rather than dividing by zero', () => {
+    const projection = buildUsageMultiMetricProjection([
+      {
+        day: '2026-03-01',
+        totalTokens: 500,
+        cachedTokens: 5,
+        activeSessions: 1,
+        estimatedCostUsd: 2
+      },
+      {
+        day: '2026-03-02',
+        totalTokens: 500,
+        cachedTokens: 5,
+        activeSessions: 1,
+        estimatedCostUsd: 2
+      }
+    ])
+
+    for (const series of projection.series) {
+      expect(series.points).toEqual([0.5, 0.5])
+      expect(series.hasNonZero).toBe(true)
+    }
+    expect(projection.isEmpty).toBe(false)
+  })
+
+  it('omits an unavailable metric and reports an empty projection without inventing a series', () => {
+    const tokensOnly = buildUsageMultiMetricProjection([
+      {
+        day: '2026-03-01',
+        totalTokens: 10,
+        cachedTokens: null,
+        activeSessions: null,
+        estimatedCostUsd: null
+      }
+    ])
+    expect(tokensOnly.series.find((series) => series.key === 'cost')?.available).toBe(false)
+    expect(tokensOnly.visibleKeys).toEqual(['total'])
+
+    expect(buildUsageMultiMetricProjection([])).toMatchObject({
+      days: [],
+      points: [],
+      visibleKeys: [],
+      isEmpty: true
+    })
+  })
+
+  it('does not hide a series when the requested visibility narrows to one real metric', () => {
+    const projection = buildUsageMultiMetricProjection(days, ['sessions'])
+
+    expect(projection.visibleKeys).toEqual(['sessions'])
+  })
+})
+
+describe('toggleUsageMultiMetric', () => {
+  it('never removes the last visible series', () => {
+    expect(toggleUsageMultiMetric(['total'], 'total')).toEqual(['total'])
+    expect(toggleUsageMultiMetric(['total', 'cost'], 'cost')).toEqual(['total'])
+    expect(toggleUsageMultiMetric(['total'], 'cached')).toEqual(['total', 'cached'])
+  })
+})
+
+describe('sumFullyReported', () => {
+  it('returns null when any provider is unpriced so a partial total is never shown', () => {
+    expect(sumFullyReported([1, 2, 3])).toBe(6)
+    expect(sumFullyReported([1, null, 3])).toBeNull()
+    expect(sumFullyReported([])).toBe(0)
+  })
+})
