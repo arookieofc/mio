@@ -30,6 +30,11 @@ import {
   type NativeChatToolCallsInspectorFilter,
   type NativeChatToolCallsInspectorSort
 } from './native-chat-tool-calls-inspector-model'
+import { NativeChatToolActivityMatrix } from './NativeChatToolActivityMatrix'
+import {
+  filterNativeChatToolActivityEntries,
+  type NativeChatToolActivityFilter
+} from './native-chat-tool-activity-model'
 
 /** A read-only index of one run's calls: what the provider reported, nothing inferred. */
 export function NativeChatToolCallsInspector({
@@ -47,12 +52,20 @@ export function NativeChatToolCallsInspector({
   const [sort, setSort] = useState<NativeChatToolCallsInspectorSort>('order')
   const [direction, setDirection] = useState<NativeChatToolCallsInspectorDirection>('asc')
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [activityFilter, setActivityFilter] = useState<NativeChatToolActivityFilter | null>(null)
   const entries = useMemo(() => buildNativeChatToolCallsInspectorEntries(blocks), [blocks])
-  const counts = useMemo(() => nativeChatToolCallsInspectorCounts(entries), [entries])
+  const activityEntries = useMemo(
+    () => filterNativeChatToolActivityEntries(entries, activityFilter),
+    [activityFilter, entries]
+  )
+  const counts = useMemo(
+    () => nativeChatToolCallsInspectorCounts(activityEntries),
+    [activityEntries]
+  )
   const visible = useMemo(() => {
-    const filtered = filterNativeChatToolCallsInspectorEntries(entries, filter, query)
+    const filtered = filterNativeChatToolCallsInspectorEntries(activityEntries, filter, query)
     return sortNativeChatToolCallsInspectorEntries(filtered, sort, direction)
-  }, [direction, entries, filter, query, sort])
+  }, [activityEntries, direction, filter, query, sort])
   // Resolve the stored selection against the current rows; a filtered-out row never stays open.
   const selectedIdInView = resolveNativeChatToolCallsInspectorSelection(selectedId, visible)
   const selected = visible.find((entry) => entry.id === selectedIdInView) ?? null
@@ -62,7 +75,7 @@ export function NativeChatToolCallsInspector({
     setSelectedId(
       resolveNativeChatToolCallsInspectorSelection(
         selectedId,
-        filterNativeChatToolCallsInspectorEntries(entries, next, query)
+        filterNativeChatToolCallsInspectorEntries(activityEntries, next, query)
       )
     )
   }
@@ -71,7 +84,21 @@ export function NativeChatToolCallsInspector({
     setSelectedId(
       resolveNativeChatToolCallsInspectorSelection(
         selectedId,
-        filterNativeChatToolCallsInspectorEntries(entries, filter, next)
+        filterNativeChatToolCallsInspectorEntries(activityEntries, filter, next)
+      )
+    )
+  }
+  const updateActivityFilter = (next: NativeChatToolActivityFilter | null): void => {
+    const resolved = next?.kind === null && next.outcome === null ? null : next
+    setActivityFilter(resolved)
+    setSelectedId(
+      resolveNativeChatToolCallsInspectorSelection(
+        selectedId,
+        filterNativeChatToolCallsInspectorEntries(
+          filterNativeChatToolActivityEntries(entries, resolved),
+          filter,
+          query
+        )
       )
     )
   }
@@ -101,6 +128,11 @@ export function NativeChatToolCallsInspector({
             )}
           </DialogDescription>
         </DialogHeader>
+        <NativeChatToolActivityMatrix
+          entries={entries}
+          filter={activityFilter}
+          onFilterChange={updateActivityFilter}
+        />
         <div className="flex flex-wrap items-center gap-1.5">
           <div
             role="group"

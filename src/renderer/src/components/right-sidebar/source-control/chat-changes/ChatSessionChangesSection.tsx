@@ -12,6 +12,7 @@ import { DiffLineCounts } from '../listing/diff-line-counts'
 import { SourceControlFilterRow, SourceControlFilterToggle } from '../panel/file-filter-controls'
 import { ChatChangeFileRow } from './ChatChangeFileRow'
 import { ChatChangesTurnSection, formatChatTurnLabel } from './ChatChangesTurnSection'
+import { ChatChangesHotspotMap } from './ChatChangesHotspotMap'
 import { ChatDiffTimeline } from './ChatDiffTimeline'
 import { buildConcurrentFileOverlap } from './concurrent-file-overlap-model'
 import { ConcurrentFileOverlapPanel } from './ConcurrentFileOverlapPanel'
@@ -276,15 +277,25 @@ export function ChatSessionChangesSection(props: Parameters<typeof useChatChange
         ) : (
           <div className="flex min-h-0 flex-1 flex-col">
             {record && record.turnOrder.length > 0 ? (
-              <ChatDiffTimeline
-                timeline={timeline}
-                rootPath={rootPath}
-                selectedTurnKey={timelineSelectedTurnKey}
-                canOpenFiles={fileLinkContext !== null}
-                onSelectTurn={handleTimelineSelect}
-                onReveal={handleReveal}
-                onOpenFile={handleOpenFile}
-              />
+              <>
+                <ChatDiffTimeline
+                  timeline={timeline}
+                  rootPath={rootPath}
+                  selectedTurnKey={timelineSelectedTurnKey}
+                  canOpenFiles={fileLinkContext !== null}
+                  onSelectTurn={handleTimelineSelect}
+                  onReveal={handleReveal}
+                  onOpenFile={handleOpenFile}
+                />
+                <ChatChangesHotspotMap
+                  record={record}
+                  filterQuery={filterQuery}
+                  rootPath={rootPath}
+                  tabId={record.tabId}
+                  canOpen={fileLinkContext !== null}
+                  onReveal={handleReveal}
+                />
+              </>
             ) : null}
             <div ref={byTurnListRef} className="divide-y divide-border/50">
               {byTurnSections.map((section) => {
