@@ -60,6 +60,7 @@ export type AgentPaneThread = {
   latestEvent: ActivityEvent | null
   events: ActivityEvent[]
   isUnreportedSession?: true
+  isRetainedClosedSession?: true
   migrationUnsupportedPtyId?: string
   unread: boolean
 }

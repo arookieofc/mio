@@ -4,6 +4,12 @@ import { activateStructuredAgentSessionTab } from '@/lib/agent-session/structure
 import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
 import { jumpToWorktreeFromSidebar } from '@/lib/workspace/activation/worktree-jump-navigation'
 import { useAppStore } from '@/store/index'
+import { openNativeChatSubagent } from '@/components/native-chat/subagents/native-chat-open-subagent'
+import { viewClaudeAgentFromRow } from '@/lib/agent-session/navigation/claude-agent-row-view'
+import { reopenRetainedProjectSession } from '@/components/sidebar/project-sessions/reopen-retained-project-session'
+import type { AgentChildRowModel } from '../../../../../shared/agent-status/presentation/agent-child-row-model'
+import { agentChildRunStateFor } from '../../../../../shared/agent-status/child-work/agent-status-child-work-display'
+import { chatPaneKeySessionId } from '../../../../../shared/agent-session/view/structured-agent-session-projection'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../shared/workspace/identity/floating-workspace-id'
 import {
   getSettingsFocusedExecutionHostId,
@@ -46,6 +52,82 @@ export function hasActivityThreadWorkspace(
   )
 }
 
+function activateThreadTarget(thread: AgentPaneThread): void {
+  if (thread.isRetainedClosedSession) {
+    void reopenRetainedProjectSession(thread.paneKey)
+    return
+  }
+  const isFloatingTerminal = thread.worktree.id === FLOATING_TERMINAL_WORKTREE_ID
+  const executionHostId = getActivityThreadExecutionHostId(
+    thread,
+    getSettingsFocusedExecutionHostId(useAppStore.getState().settings)
+  )
+  // Activate before probing residency: cold SSH tabs are revived/seeded here; probing first made remote row clicks no-ops (#16731).
+  if (
+    !isFloatingTerminal &&
+    activateAndRevealWorkspace(thread.worktree.id, {
+      executionHostId,
+      revealInSidebar: false,
+      clearSidebarFilters: false
+    }) === false
+  ) {
+    return
+  }
+  if (activateStructuredAgentSessionTab({ worktreeId: thread.worktree.id, tabId: thread.tab.id })) {
+    openNativeChatSubagent(thread.paneKey, null)
+    if (isFloatingTerminal) {
+      revealFloatingWorkspacePanel(useAppStore.getState())
+    }
+    return
+  }
+  // Read post-activation: the tab this thread points at may have only just been revived.
+  const activated = useAppStore.getState()
+  const liveTabs = activated.tabsByWorktree[thread.worktree.id] ?? []
+  if (!liveTabs.some((tab) => tab.id === thread.tab.id)) {
+    // Retained threads may outlive their tab; keep the workspace activated without focusing an unrelated sibling.
+    return
+  }
+  // Floating tabs have no catalog workspace; reveal their panel without changing the main workspace.
+  if (isFloatingTerminal) {
+    revealFloatingWorkspacePanel(activated)
+  }
+  activated.setActiveTabType('terminal', thread.worktree.id)
+  const parsed = parsePaneKey(thread.paneKey)
+  activateTabAndFocusPane(
+    thread.tab.id,
+    parsed && parsed.tabId === thread.tab.id ? parsed.leafId : null,
+    { flashFocusedPane: true, scrollToBottomIfOutputSinceLastView: true }
+  )
+}
+
+export function openInlineSubagent(parentThread: AgentPaneThread, model: AgentChildRowModel): void {
+  const subagentId = model.providerId ?? model.id
+  if (parentThread.isRetainedClosedSession) {
+    void reopenRetainedProjectSession(parentThread.paneKey, { subagentId })
+    return
+  }
+  activateThreadTarget(parentThread)
+  const parentEntry = parentThread.currentAgentEntry ?? parentThread.paneEntry
+  if (chatPaneKeySessionId(parentThread.paneKey) !== null || parentEntry?.structuredHostOwned) {
+    openNativeChatSubagent(parentThread.paneKey, subagentId)
+    return
+  }
+  if (parentThread.agentType === 'claude' && parentEntry) {
+    const runState = agentChildRunStateFor(model.displayState)
+    void viewClaudeAgentFromRow({
+      paneKey: `${parentThread.paneKey}\u0000subagent:${model.id}`,
+      entry: parentEntry,
+      tab: parentThread.tab,
+      agentType: model.agentType ?? 'unknown',
+      rowSource: 'subagent',
+      state: runState === 'monitoring' ? 'working' : runState,
+      activationPaneKey: parentThread.paneKey,
+      startedAt: model.firstObservedAt > 0 ? model.firstObservedAt : parentEntry.stateStartedAt,
+      childRow: model
+    })
+  }
+}
+
 export function createActivityThreadActions({
   getMarkAllReadThreads,
   acknowledgeAgents,
@@ -68,7 +150,9 @@ export function createActivityThreadActions({
 } {
   const markThreadsRead = (threads: readonly AgentPaneThread[]): void => {
     acknowledgeAgents(
-      threads.filter((thread) => !thread.isUnreportedSession).map((thread) => thread.paneKey),
+      threads
+        .filter((thread) => !thread.isUnreportedSession && !thread.isRetainedClosedSession)
+        .map((thread) => thread.paneKey),
       undefined,
       'explicit'
     )
@@ -76,58 +160,15 @@ export function createActivityThreadActions({
 
   const markThreadsUnread = (threads: readonly AgentPaneThread[]): void => {
     unacknowledgeAgents(
-      threads.filter((thread) => !thread.isUnreportedSession).map((thread) => thread.paneKey)
+      threads
+        .filter((thread) => !thread.isUnreportedSession && !thread.isRetainedClosedSession)
+        .map((thread) => thread.paneKey)
     )
   }
 
   const markThreadRead = (thread: AgentPaneThread): void => markThreadsRead([thread])
 
   const markThreadUnread = (thread: AgentPaneThread): void => markThreadsUnread([thread])
-
-  const activateThreadTarget = (thread: AgentPaneThread): void => {
-    const isFloatingTerminal = thread.worktree.id === FLOATING_TERMINAL_WORKTREE_ID
-    const executionHostId = getActivityThreadExecutionHostId(
-      thread,
-      getSettingsFocusedExecutionHostId(useAppStore.getState().settings)
-    )
-    // Activate before probing residency: cold SSH tabs are revived/seeded here; probing first made remote row clicks no-ops (#16731).
-    if (
-      !isFloatingTerminal &&
-      activateAndRevealWorkspace(thread.worktree.id, {
-        executionHostId,
-        revealInSidebar: false,
-        clearSidebarFilters: false
-      }) === false
-    ) {
-      return
-    }
-    if (
-      activateStructuredAgentSessionTab({ worktreeId: thread.worktree.id, tabId: thread.tab.id })
-    ) {
-      if (isFloatingTerminal) {
-        revealFloatingWorkspacePanel(useAppStore.getState())
-      }
-      return
-    }
-    // Read post-activation: the tab this thread points at may have only just been revived.
-    const activated = useAppStore.getState()
-    const liveTabs = activated.tabsByWorktree[thread.worktree.id] ?? []
-    if (!liveTabs.some((tab) => tab.id === thread.tab.id)) {
-      // Retained threads may outlive their tab; keep the workspace activated without focusing an unrelated sibling.
-      return
-    }
-    // Floating tabs have no catalog workspace; reveal their panel without changing the main workspace.
-    if (isFloatingTerminal) {
-      revealFloatingWorkspacePanel(activated)
-    }
-    activated.setActiveTabType('terminal', thread.worktree.id)
-    const parsed = parsePaneKey(thread.paneKey)
-    activateTabAndFocusPane(
-      thread.tab.id,
-      parsed && parsed.tabId === thread.tab.id ? parsed.leafId : null,
-      { flashFocusedPane: true, scrollToBottomIfOutputSinceLastView: true }
-    )
-  }
 
   const selectThread = (thread: AgentPaneThread): void => {
     setSelectedPaneKey?.(thread.paneKey)
