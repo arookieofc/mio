@@ -1,4 +1,3 @@
-import { stageCodexNiubashBundle } from '../../config/scripts/miod-distribution/prebuilds/codex-niubash/package.mjs'
 import { stageOpenIdeaServer } from '../../config/scripts/miod-distribution/prebuilds/stage-openidea-server.mjs'
 import { readFile } from 'node:fs/promises'
 import { build } from 'esbuild'
@@ -38,9 +37,6 @@ for (const name of ['miod', 'runtimes']) {
 const miodSlot = join(resourceRoot, 'miod')
 const target = (await readFile(join(miodSlot, '.server-target'), 'utf8')).trim()
 await stageOpenIdeaServer(miodSlot, target)
-if (target === 'win32-x64') {
-  await stageCodexNiubashBundle(miodSlot)
-}
 
 // Why fail loudly here: the packaged admin probe and miod CLI slot both run
 // `miod/bin/mio.exe` from the resources bundle, and a bundle without it would
