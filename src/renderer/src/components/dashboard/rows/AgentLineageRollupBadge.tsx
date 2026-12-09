@@ -1,8 +1,9 @@
 import React, { useCallback, useId, useState } from 'react'
 import { ChevronRight, Coins, Users } from 'lucide-react'
 import { AgentStateDot, agentStateLabel } from '@/components/agent/status/AgentStateDot'
+import { formatTokens } from '@/components/stats/usage-formatters'
 import { cn } from '@/lib/class-names'
-import { useTranslate, type Translate } from '@/i18n/use-translate'
+import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import {
   AGENT_ROLLUP_STATES,
   agentRollupStateCount,
@@ -17,16 +18,6 @@ const ROLLUP_STATE_DOT: Record<AgentRollupState, 'working' | 'waiting' | 'failed
   failed: 'failed',
   done: 'done',
   idle: 'waiting'
-}
-
-function formatTokens(tokens: number): string {
-  if (tokens < 1_000) {
-    return String(tokens)
-  }
-  if (tokens < 1_000_000) {
-    return `${(tokens / 1_000).toFixed(tokens < 10_000 ? 1 : 0)}k`
-  }
-  return `${(tokens / 1_000_000).toFixed(1)}M`
 }
 
 function RollupStateChip({
@@ -70,6 +61,7 @@ export function AgentLineageRollupBadge({
   onOpenChange?: (open: boolean) => void
 }): React.JSX.Element | null {
   const t = useTranslate()
+  const intlLocale = useIntlLocale()
   const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen)
   const detailId = useId()
   const rollup = rollupAgentEntries(entries)
@@ -132,7 +124,7 @@ export function AgentLineageRollupBadge({
           <span className="ml-auto inline-flex shrink-0 items-center gap-1 tabular-nums">
             <Coins aria-hidden className="size-3" />
             {t('components.dashboard.agentRollup.tokens', '{{tokens}} tok', {
-              tokens: formatTokens(recordedTotal)
+              tokens: formatTokens(recordedTotal, intlLocale)
             })}
           </span>
         ) : null}
@@ -147,7 +139,9 @@ export function AgentLineageRollupBadge({
               <AgentStateDot state={ROLLUP_STATE_DOT[entry.state]} size="sm" title={null} />
               <span className="min-w-0 flex-1 truncate">{entry.label}</span>
               {entry.observedTokens !== undefined ? (
-                <span className="shrink-0 tabular-nums">{formatTokens(entry.observedTokens)}</span>
+                <span className="shrink-0 tabular-nums">
+                  {formatTokens(entry.observedTokens, intlLocale)}
+                </span>
               ) : null}
             </li>
           ))}

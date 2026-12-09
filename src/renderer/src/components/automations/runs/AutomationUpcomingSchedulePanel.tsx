@@ -6,7 +6,7 @@ import { cn } from '@/lib/class-names'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
 import type { AutomationListRow } from '../listing/automation-list-row-identity'
-import { AutomationSegmentedSwitch } from './AutomationSegmentedSwitch'
+import { SegmentedControl } from '@/components/ui/segmented-control'
 import {
   buildAutomationUpcomingSchedule,
   type AutomationUpcomingDay,
@@ -208,10 +208,11 @@ export function AutomationUpcomingSchedulePanel({
                 'Scheduled across every enabled automation on all hosts.'
               )}
             </p>
-            <AutomationSegmentedSwitch
-              label={t('automations.upcomingSchedule.windowLabel', 'Schedule window')}
+            <SegmentedControl
+              ariaLabel={t('automations.upcomingSchedule.windowLabel', 'Schedule window')}
               value={windowDays === 5 ? '5' : '7'}
-              onChange={(value) => setWindowDays(value === '5' ? 5 : 7)}
+              onValueChange={(value) => setWindowDays(value === '5' ? 5 : 7)}
+              size="xs"
               options={[
                 { value: '5', label: t('automations.upcomingSchedule.window5', '5 days') },
                 { value: '7', label: t('automations.upcomingSchedule.window7', '7 days') }

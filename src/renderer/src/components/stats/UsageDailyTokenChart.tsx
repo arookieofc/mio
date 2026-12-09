@@ -3,7 +3,7 @@ import { HelpCircle } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { formatTokens } from './usage-formatters'
-import { StatsSegmentedSwitch } from './StatsSegmentedSwitch'
+import { SegmentedControl } from '@/components/ui/segmented-control'
 import { UsageDailyChartBars } from './UsageDailyChartBars'
 import { UsageDailyChartLegend } from './UsageDailyChartLegend'
 import { UsageDailyChartTable } from './UsageDailyChartTable'
@@ -213,10 +213,10 @@ export function UsageDailyTokenChart<T extends { day: string }>({
             available={canComparePrior}
             onPressedChange={setComparePrior}
           />
-          <StatsSegmentedSwitch
+          <SegmentedControl
             value={bucketKind}
             ariaLabel={t('auto.components.stats.UsageDailyTokenChart.bucketAriaLabel', 'Group by')}
-            onChange={setBucketKind}
+            onValueChange={setBucketKind}
             options={[
               {
                 value: 'day',

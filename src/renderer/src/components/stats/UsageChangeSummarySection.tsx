@@ -3,6 +3,7 @@ import { ChevronRight } from 'lucide-react'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../ui/collapsible'
+import { SegmentedControl } from '@/components/ui/segmented-control'
 import { formatUsageTokens } from './usage-overview-model'
 import type { UsageOverviewModel } from './usage-overview-types'
 import {
@@ -185,34 +186,16 @@ function PeriodTabs({
   onChange: (days: UsageChangeWindowDays) => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const options: { days: UsageChangeWindowDays; label: string }[] = [
-    { days: 7, label: t('components.stats.usageChangeSummary.period7d', '7d') },
-    { days: 30, label: t('components.stats.usageChangeSummary.period30d', '30d') }
-  ]
   return (
-    <div
-      role="tablist"
-      aria-label={t('components.stats.usageChangeSummary.periodLabel', 'Comparison period')}
-      className="inline-flex shrink-0 items-center rounded-lg border border-border/50 bg-muted/70 p-0.5"
-    >
-      {options.map((option) => (
-        <button
-          key={option.days}
-          type="button"
-          role="tab"
-          aria-selected={value === option.days}
-          onClick={() => onChange(option.days)}
-          className={cn(
-            'rounded-md px-2.5 py-1 text-xs transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-            value === option.days
-              ? 'bg-background font-medium text-foreground shadow-xs'
-              : 'text-muted-foreground hover:text-foreground'
-          )}
-        >
-          {option.label}
-        </button>
-      ))}
-    </div>
+    <SegmentedControl
+      value={value === 30 ? '30' : '7'}
+      ariaLabel={t('components.stats.usageChangeSummary.periodLabel', 'Comparison period')}
+      onValueChange={(next) => onChange(next === '30' ? 30 : 7)}
+      options={[
+        { value: '7', label: t('components.stats.usageChangeSummary.period7d', '7d') },
+        { value: '30', label: t('components.stats.usageChangeSummary.period30d', '30d') }
+      ]}
+    />
   )
 }
 

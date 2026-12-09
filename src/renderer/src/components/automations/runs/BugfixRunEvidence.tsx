@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   CheckCheck,
   CircleHelp,
@@ -92,6 +92,19 @@ export function BugfixRunEvidence({
       clearTimeout(timer)
     }
   }, [target, workspace, cwd, candidate, checkoutKey, revision])
+  const findings = useMemo(() => {
+    if (!gate || !('regression' in gate)) {
+      return []
+    }
+    return buildPipelineFindings({
+      graph: state.graph,
+      visits: state.visits,
+      // The regression receipt already owns the recorded outputs; the panel must not repeat them as
+      // worker reports it cannot attribute to a task row.
+      tasks: [],
+      workers: []
+    })
+  }, [gate, state.graph, state.visits])
   if (!gate || !('regression' in gate)) {
     return null
   }
@@ -110,14 +123,6 @@ export function BugfixRunEvidence({
   const stale = known && (current?.head !== candidate || current?.dirty)
   const matches = known && !stale
   const labelClass = 'text-2xs font-semibold uppercase tracking-wider text-muted-foreground'
-  const findings = buildPipelineFindings({
-    graph: state.graph,
-    visits: state.visits,
-    // The regression receipt already owns the recorded outputs; the panel must not repeat them as
-    // worker reports it cannot attribute to a task row.
-    tasks: [],
-    workers: []
-  })
   return (
     <section className="@container grid min-w-0 gap-3">
       <div className="min-w-0 overflow-hidden rounded-xl border bg-card text-card-foreground">

@@ -2,6 +2,7 @@ import React from 'react'
 import { GitBranch, GitPullRequest, Pin, PinOff, Users } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { AgentStateDot } from '@/components/agent/status/AgentStateDot'
+import { SegmentedControl } from '@/components/ui/segmented-control'
 import { useTranslate } from '@/i18n/use-translate'
 import type { WorkspaceAgentState, WorkspaceCardDetails } from './workspace-kanban-card-details'
 
@@ -124,36 +125,31 @@ export function WorkspaceKanbanCardDetails({
             <div className="divide-y divide-border/50 border-t border-border/50">
               {filterCounts.length > 0 ? (
                 <div className="flex items-center gap-1 px-1.5 py-1">
-                  <div className="flex min-w-0 flex-wrap items-center gap-0.5 rounded-md border border-border/50 bg-muted/70 p-0.5">
-                    {filterCounts.map((state) => {
-                      const selected = activeAgentFilter === state
-                      return (
-                        <button
-                          key={state}
-                          type="button"
-                          aria-pressed={selected}
-                          onClick={(event) => {
-                            event.stopPropagation()
-                            onSelectAgentFilter(selected ? undefined : state)
-                          }}
-                          className={cn(
-                            'inline-flex min-h-5 items-center gap-1 rounded-md px-1 text-2xs tabular-nums transition-colors motion-reduce:transition-none',
-                            'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                            selected
-                              ? 'bg-background text-foreground shadow-xs'
-                              : 'text-muted-foreground hover:text-foreground'
-                          )}
-                        >
-                          <AgentStateDot
-                            state={WORKSPACE_AGENT_STATE_DOT[state]}
-                            size="sm"
-                            title={null}
-                          />
-                          {details.agentCounts[state]}
-                        </button>
+                  <SegmentedControl
+                    value={activeAgentFilter}
+                    ariaLabel={t(
+                      'auto.components.skills.SkillsPage.filterProvider',
+                      'Filter by agent'
+                    )}
+                    selectionMode="toggleable"
+                    size="xs"
+                    stopPropagation
+                    onValueChange={(state) =>
+                      onSelectAgentFilter(activeAgentFilter === state ? undefined : state)
+                    }
+                    options={filterCounts.map((state) => ({
+                      value: state,
+                      label: details.agentCounts[state],
+                      icon: (
+                        <AgentStateDot
+                          state={WORKSPACE_AGENT_STATE_DOT[state]}
+                          size="sm"
+                          title={null}
+                        />
                       )
-                    })}
-                  </div>
+                    }))}
+                    className="self-start"
+                  />
                   {details.review ? (
                     <span className="ml-auto inline-flex min-w-0 items-center gap-1 text-2xs text-muted-foreground">
                       <GitPullRequest aria-hidden className="size-3 shrink-0" />

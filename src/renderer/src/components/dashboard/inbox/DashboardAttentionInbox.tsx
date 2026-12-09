@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Input } from '@/components/ui/input'
+import { SegmentedControl } from '@/components/ui/segmented-control'
 import { useTranslate } from '@/i18n/use-translate'
 import { formatUiRelativeTime } from '@/i18n/relative-time-format'
 import { cn } from '@/lib/class-names'
@@ -247,36 +248,20 @@ export function DashboardAttentionInbox({
             </Button>
           ) : null}
         </div>
-        <div
-          role="tablist"
-          aria-label={t('dashboardInbox.filters.label', 'Filter inbox')}
-          className="inline-flex flex-wrap items-center gap-0.5 self-start rounded-lg border border-border/50 bg-muted/60 p-0.5"
-        >
-          {FILTERS.map((key) => {
-            const count = key === 'all' ? total : counts[key]
-            const label =
-              key === 'all' ? t('dashboardInbox.filters.all', 'All') : attentionStatusLabel(key, t)
-            const selected = filter === key
-            return (
-              <button
-                key={key}
-                type="button"
-                role="tab"
-                aria-selected={selected}
-                onClick={() => setFilter(key)}
-                className={cn(
-                  'inline-flex h-6 items-center gap-1.5 rounded-md px-2 text-xs transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                  selected
-                    ? 'bg-background font-medium text-foreground shadow-xs'
-                    : 'text-muted-foreground hover:text-foreground'
-                )}
-              >
-                {label}
-                <span className="text-3xs tabular-nums text-muted-foreground">{count}</span>
-              </button>
-            )
-          })}
-        </div>
+        <SegmentedControl
+          value={filter}
+          ariaLabel={t('dashboardInbox.filters.label', 'Filter inbox')}
+          size="xs"
+          wrap
+          className="self-start"
+          onValueChange={setFilter}
+          options={FILTERS.map((key) => ({
+            value: key,
+            label:
+              key === 'all' ? t('dashboardInbox.filters.all', 'All') : attentionStatusLabel(key, t),
+            count: key === 'all' ? total : counts[key]
+          }))}
+        />
       </div>
       <div className="scrollbar-sleek min-h-0 flex-1 overflow-y-auto p-2">
         {visible.length === 0 ? (

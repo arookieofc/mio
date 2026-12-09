@@ -30,7 +30,15 @@ export function UsageTokenBudgetSection({ days }: UsageTokenBudgetSectionProps):
     () => days.reduce((peak, day) => Math.max(peak, day.tokens), 0),
     [days]
   )
-  const [threshold, setThreshold] = useState(() => defaultTokenBudgetThreshold(days))
+  const daysSignature = `${days.length}:${days[0]?.day ?? ''}:${days.at(-1)?.day ?? ''}:${peakTokens}`
+  const [customThreshold, setCustomThreshold] = useState<{
+    signature: string
+    value: number
+  } | null>(null)
+  const threshold =
+    customThreshold?.signature === daysSignature
+      ? customThreshold.value
+      : defaultTokenBudgetThreshold(days)
   const projection = useMemo(() => projectTokenBudget(days, threshold), [days, threshold])
   const sliderMax = Math.max(1, peakTokens > 0 ? Math.ceil(peakTokens * 1.25) : 100_000)
   const clampedThreshold = Math.min(threshold, sliderMax)
@@ -46,7 +54,10 @@ export function UsageTokenBudgetSection({ days }: UsageTokenBudgetSectionProps):
     if (!Number.isFinite(next)) {
       return
     }
-    setThreshold(Math.round(Math.min(sliderMax, Math.max(0, next))))
+    setCustomThreshold({
+      signature: daysSignature,
+      value: Math.round(Math.min(sliderMax, Math.max(0, next)))
+    })
   }
 
   return (
