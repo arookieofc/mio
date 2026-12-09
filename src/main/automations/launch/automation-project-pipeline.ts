@@ -103,7 +103,12 @@ export async function launchAutomationProjectPipeline(
         sessionId,
         automation.prompt,
         pipeline,
-        '',
+        pipeline.nodes.some(
+          ({ testGate }) =>
+            testGate && 'regression' in testGate && testGate.regression === 'from-run'
+        )
+          ? automation.prompt
+          : '',
         undefined,
         runtimeTarget
       )

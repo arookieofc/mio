@@ -43,8 +43,13 @@ export function compileWorkflowPipeline(
   if (preset.configurationError) {
     throw new Error(preset.configurationError)
   }
-  if (preset.regression) {
-    return compileBugfixPipeline(preset.regression, selection, harnessPolicy)
+  if (preset.id === 'bugfix' || preset.projectVerify || preset.regression) {
+    return compileBugfixPipeline(
+      preset.regression ?? 'from-run',
+      selection,
+      harnessPolicy,
+      preset.projectVerify
+    )
   }
   if (new Set(preset.nodes.map((node) => node.id)).size !== preset.nodes.length) {
     throw new Error('Each workflow step needs a unique ID.')

@@ -1,4 +1,5 @@
 import * as z from 'zod'
+import type { BugfixRegression } from './bugfix-regression'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import type { TuiAgent } from '../agent-launch/catalog/tui-agent'
 import { isTuiAgent } from '../agent-launch/catalog/tui-agent-config'
@@ -93,6 +94,7 @@ export type PipelineVisit = {
   next?: string[]
   rejected?: string[]
   hold?: string
+  acceptance?: BugfixRegression
   github?: GitHubWorkflowEvidence
   test?: PipelineTestEvidence
   awaitingGitHubChecks?: true

@@ -135,6 +135,10 @@ export const ORCHESTRATION_TASK_HANDLERS: Record<string, CommandHandler> = {
     if (flags.has('pr') && !flags.has('verify-github')) {
       throw new RuntimeClientError('invalid_argument', '--pr requires --verify-github.')
     }
+    if (flags.has('acceptance-file') && !flags.has('next')) {
+      throw new RuntimeClientError('invalid_argument', '--acceptance-file requires --next.')
+    }
+    const acceptance = await readTextOrFileFlag(flags, cwd, 'acceptance', false)
     if (flags.has('reason') && (flags.has('verify-github') || flags.has('hold'))) {
       throw new RuntimeClientError('invalid_argument', '--reason goes with --next or --finish.')
     }
@@ -144,6 +148,7 @@ export const ORCHESTRATION_TASK_HANDLERS: Record<string, CommandHandler> = {
         ? { hold: getRequiredStringFlag(flags, 'hold') }
         : {
             reason: getOptionalStringFlag(flags, 'reason'),
+            ...(acceptance !== undefined ? { acceptance: JSON.parse(acceptance) } : {}),
             next: flags.has('finish')
               ? []
               : getRequiredStringFlag(flags, 'next')

@@ -89,8 +89,23 @@ export async function executeRegressionGate(
     }
     receipt.baselineSha = baseline
     receipt.checkedSha = head
-    const spec = gate.regression
+    const redReceipt =
+      gate.operation === 'verify-fix' ? precedingEvidence(state, visit, 'reproduce') : undefined
+    const spec =
+      gate.regression !== 'from-run'
+        ? gate.regression
+        : gate.operation === 'reproduce'
+          ? state.visits.find(
+              (parent) => visit.parents.length === 1 && parent.taskId === visit.parents[0]
+            )?.acceptance
+          : redReceipt?.acceptance
     if (gate.operation !== 'baseline') {
+      if (!spec) {
+        throw new Error('The verified reproduction has no recorded acceptance criterion.')
+      }
+      if (gate.regression === 'from-run' && gate.operation === 'reproduce') {
+        receipt.acceptance = spec
+      }
       await git(['merge-base', '--is-ancestor', baseline, head])
       const paths = [...new Set(spec.inputs)].sort()
       const tree = await git(['--literal-pathspecs', 'ls-tree', '-z', head, '--', ...paths])
@@ -113,7 +128,8 @@ export async function executeRegressionGate(
           { command, timeoutSeconds: gate.timeoutSeconds },
           { type: 'local', cwd: workdir },
           signal,
-          gate.shell
+          gate.shell,
+          gate.regression === 'from-run' ? 'workspace-sandbox' : 'direct'
         )
       }
       if (gate.operation === 'reproduce') {
@@ -122,8 +138,8 @@ export async function executeRegressionGate(
           throw new Error('The reproduction commit changed files outside the declared test inputs.')
         }
       } else {
-        const red = precedingEvidence(state, visit, 'reproduce')
-        if (!red.checkedSha || red.checkedSha === head) {
+        const red = redReceipt
+        if (!red?.checkedSha || red.checkedSha === head) {
           throw new Error('Commit a fix after reproducing the defect.')
         }
         await git(['merge-base', '--is-ancestor', red.checkedSha, head])
@@ -172,13 +188,18 @@ export async function executeRegressionGate(
       error: null,
       headSha: head,
       regression: receipt,
-      stdout: [spec.criterion, receipt.probe?.stdout, receipt.verification?.stdout]
+      command: spec?.command ?? gate.command,
+      stdout: [spec?.criterion, receipt.probe?.stdout, receipt.verification?.stdout]
         .filter(Boolean)
         .join('\n')
         .slice(-4000)
     }
   } catch (error) {
     signal.throwIfAborted()
-    return { ...failedPrecheckResult(gate, started, errorMessage(error)), regression: receipt }
+    return {
+      ...failedPrecheckResult(gate, started, errorMessage(error)),
+      command: receipt.probe?.command ?? receipt.acceptance?.command ?? gate.command,
+      regression: receipt
+    }
   }
 }

@@ -44,6 +44,7 @@ export type BugfixRegression = z.output<typeof bugfixRegressionSchema>
 export type RegressionPhase = 'baseline' | 'reproduce' | 'verify-fix'
 export type RegressionEvidence = {
   phase: RegressionPhase
+  acceptance?: BugfixRegression
   baselineSha?: string
   checkedSha?: string
   checkHash?: string

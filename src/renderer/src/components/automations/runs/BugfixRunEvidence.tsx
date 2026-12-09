@@ -94,6 +94,10 @@ export function BugfixRunEvidence({
     return null
   }
   const baseline = receipts[0]?.regression?.baselineSha
+  const spec =
+    gate.regression === 'from-run'
+      ? state.visits.findLast((visit) => visit.acceptance)?.acceptance
+      : gate.regression
   const outstanding =
     state.visits.findLast((visit) => visit.hold && !visit.next && !visit.rejected)?.hold ??
     state.stopped ??
@@ -144,7 +148,13 @@ export function BugfixRunEvidence({
           </div>
         )}
       </header>
-      <div className="grid min-w-0 divide-y divide-border @3xl:grid-cols-[minmax(0,4fr)_minmax(0,5fr)] @3xl:divide-x @3xl:divide-y-0">
+      <div
+        className={cn(
+          'grid min-w-0',
+          spec &&
+            'divide-y divide-border @3xl:grid-cols-[minmax(0,4fr)_minmax(0,5fr)] @3xl:divide-x @3xl:divide-y-0'
+        )}
+      >
         <div className="flex min-w-0 flex-col gap-4 bg-muted/25 px-4 py-5 @xl:px-5">
           {objective && (
             <div>
@@ -161,7 +171,8 @@ export function BugfixRunEvidence({
               {t('automations.regression.criterion', 'Acceptance criterion')}
             </h4>
             <p className="mt-1.5 whitespace-pre-wrap break-words text-sm leading-relaxed">
-              {gate.regression.criterion}
+              {spec?.criterion ??
+                t('automations.regression.noCriterion', 'Acceptance criterion not yet recorded')}
             </p>
           </div>
           {baseline && (
@@ -176,12 +187,14 @@ export function BugfixRunEvidence({
             </div>
           )}
         </div>
-        <BugfixEvidenceChecks
-          spec={gate.regression}
-          red={red}
-          green={green}
-          showPending={active && !state.stopped}
-        />
+        {spec && (
+          <BugfixEvidenceChecks
+            spec={spec}
+            red={red}
+            green={green}
+            showPending={active && !state.stopped}
+          />
+        )}
       </div>
       <footer
         className={cn(
