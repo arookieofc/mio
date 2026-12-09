@@ -42,10 +42,11 @@ async function pack() {
 }
 
 async function prepareDesktopRelease() {
+  const localOnly = process.argv.includes('--local-only')
   const { version } = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'))
   const tag = process.argv[4] ?? `v${version}`
   const assets = {}
-  for (const platform of ['win32-x64', 'darwin-arm64', 'linux-x64-glibc']) {
+  for (const platform of localOnly ? [target] : ['win32-x64', 'darwin-arm64', 'linux-x64-glibc']) {
     const name = openIdeaPrebuildName(platform)
     const file = join(directory, name)
     const expected = (await readFile(`${file}.sha256`, 'utf8')).trim()
@@ -61,10 +62,12 @@ async function prepareDesktopRelease() {
   const cwd = openIdeaBuildInstall(target)
   await mkdir(cwd, { recursive: true })
   tar.extractSync({ cwd, file: join(directory, filename), strict: true }, ['bin'])
-  await writeFile(
-    join(root, 'src/main/editor/openidea/openidea-release-assets.json'),
-    `${JSON.stringify({ version, tag, assets }, null, 2)}\n`
-  )
+  if (!localOnly) {
+    await writeFile(
+      join(root, 'src/main/editor/openidea/openidea-release-assets.json'),
+      `${JSON.stringify({ version, tag, assets }, null, 2)}\n`
+    )
+  }
 }
 
 if (process.argv[2] === 'prepare-desktop') {

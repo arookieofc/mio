@@ -29,6 +29,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       tag: ${{ steps.metadata.outputs.tag }}
+      signed: ${{ steps.signing.outputs.enabled }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -65,13 +66,19 @@ jobs:
           printf 'tag=%s\n' "$tag" >> "$GITHUB_OUTPUT"
           printf 'Release candidate %s from %s\n' "$tag" "$commit"
 
-      - name: Check desktop updater signing configuration
+      - name: Select desktop build signing
+        id: signing
         if: github.event_name == 'push' || inputs.publish
         shell: bash
         env:
           SIGNING_KEY_CONFIGURED: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' }}
         run: |
-          if [[ "$SIGNING_KEY_CONFIGURED" != true ]]; then
+          if [[ "$SIGNING_KEY_CONFIGURED" == true ]]; then
+            echo 'enabled=true' >> "$GITHUB_OUTPUT"
+          elif [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            echo 'enabled=false' >> "$GITHUB_OUTPUT"
+            echo '::notice::Building unsigned installers as Actions artifacts.'
+          else
             echo "::error::Configure TAURI_SIGNING_PRIVATE_KEY in Actions secrets with the key matching Mio's updater public key."
             exit 1
           fi
@@ -142,11 +149,17 @@ jobs:
           pattern: ide-*
           path: out/openidea-release
           merge-multiple: true
-      - name: Pin IDE downloads and reuse this platform's executable
+      - name: Prepare the verified IDE service for this platform
         shell: bash
         env:
           RELEASE_TAG: ${{ needs.release-version.outputs.tag }}
-        run: node config/scripts/miod-distribution/prebuilds/package-openidea-release.mjs prepare-desktop out/openidea-release "$RELEASE_TAG"
+          SIGNED_BUILD: ${{ needs.release-version.outputs.signed }}
+        run: |
+          args=("$RELEASE_TAG")
+          if [[ "$SIGNED_BUILD" == false ]]; then
+            args+=(--local-only)
+          fi
+          node config/scripts/miod-distribution/prebuilds/package-openidea-release.mjs prepare-desktop out/openidea-release "${args[@]}"
       - uses: ./.github/actions/install-mobile-dependencies
       - if: runner.os == 'Windows'
         uses: ./.github/actions/prepare-windows-cli-launcher
@@ -158,10 +171,14 @@ jobs:
       - if: runner.os == 'Windows'
         uses: ./.github/actions/restore-codex-niubash
       - name: Build signed desktop update
+        if: needs.release-version.outputs.signed == 'true'
         run: pnpm exec tauri build --verbose --ci --config tauri/src-tauri/tauri.conf.json --config tauri/updater-release.json --bundles ${{ matrix.bundles }}
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+      - name: Build unsigned desktop installer
+        if: needs.release-version.outputs.signed == 'false'
+        run: pnpm exec tauri build --verbose --ci --config tauri/src-tauri/tauri.conf.json --bundles ${{ matrix.bundles }}
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.platform }}
@@ -174,6 +191,7 @@ jobs:
 
   publish:
     needs: [release-version, build]
+    if: needs.release-version.outputs.signed == 'true'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
