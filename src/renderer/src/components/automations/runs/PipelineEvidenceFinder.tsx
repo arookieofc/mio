@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Copy, FileDiff, Search, ShieldCheck, Wrench } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { SegmentedControl } from '@/components/ui/segmented-control'
 import {
   Select,
   SelectContent,
@@ -139,31 +140,20 @@ export function PipelineEvidenceFinder({
             }}
           />
         </div>
-        <div
-          className="inline-flex items-center rounded-lg border border-border/50 bg-muted/70 p-0.5"
-          role="group"
-          aria-label={t('automations.pipeline.evidence.kindLabel', 'Evidence kind')}
-        >
-          {(['all', 'tool-call', 'diff', 'approval'] as const).map((option) => (
-            <button
-              key={option}
-              type="button"
-              className={cn(
-                'inline-flex h-6 items-center rounded-md px-2 text-xs whitespace-nowrap transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none motion-reduce:transition-none',
-                kind === option
-                  ? 'bg-background font-medium text-foreground shadow-xs'
-                  : 'text-muted-foreground hover:text-foreground'
-              )}
-              aria-pressed={kind === option}
-              onClick={() => {
-                setKind(option)
-                setActiveId(undefined)
-              }}
-            >
-              {kindLabel(t, option)}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          value={kind}
+          ariaLabel={t('automations.pipeline.evidence.kindLabel', 'Evidence kind')}
+          selectionMode="toggleable"
+          size="xs"
+          onValueChange={(option) => {
+            setKind(option)
+            setActiveId(undefined)
+          }}
+          options={(['all', 'tool-call', 'diff', 'approval'] as const).map((option) => ({
+            value: option,
+            label: kindLabel(t, option)
+          }))}
+        />
         {statuses.length > 1 && (
           <div className="[&_[data-slot=select-trigger]]:h-7">
             <Select

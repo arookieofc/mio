@@ -2,11 +2,11 @@ import { useId, useMemo, useState } from 'react'
 import { ChevronRight, Copy, Plus, Send } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
+import { SegmentedControl } from '@/components/ui/segmented-control'
 import { copyTextWithToast } from '@/components/clipboard/copy-text-with-toast'
 import { isImeCompositionKeyDown } from '@/lib/text-input/ime/ime-composition-keyboard-event'
 import { insertNativeChatComposerDraftText } from '../../drafts/native-chat-composer-draft-insertion'
 import { nativeChatComposerScopeDestination } from '../../composer/focus/native-chat-composer-destination'
-import { cn } from '@/lib/class-names'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import {
   nativeChatPlanRevisionHasEdits,
@@ -52,29 +52,17 @@ function StepDecisionRow({
     <li className="py-2 first:pt-1 last:pb-1">
       <div className="flex items-start gap-2">
         <span className="min-w-0 flex-1 pt-0.5 text-xs text-muted-foreground">{step.text}</span>
-        <div
-          role="group"
-          aria-label={step.text}
-          className="inline-flex shrink-0 items-center rounded-md border border-border/50 bg-muted/70 p-0.5"
-        >
-          {DECISIONS.map((decision) => (
-            <button
-              key={decision}
-              type="button"
-              aria-pressed={edit.decision === decision}
-              onClick={() => onChange(decision, decision === 'keep' ? '' : edit.note)}
-              className={cn(
-                'rounded-sm px-1.5 py-0.5 text-2xs transition-colors motion-reduce:transition-none',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
-                edit.decision === decision
-                  ? 'bg-background font-medium text-foreground shadow-xs'
-                  : 'text-muted-foreground hover:text-foreground'
-              )}
-            >
-              {decisionLabel(decision, t)}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          value={edit.decision}
+          ariaLabel={step.text}
+          selectionMode="toggleable"
+          size="xs"
+          onValueChange={(decision) => onChange(decision, decision === 'keep' ? '' : edit.note)}
+          options={DECISIONS.map((decision) => ({
+            value: decision,
+            label: decisionLabel(decision, t)
+          }))}
+        />
       </div>
       {annotated ? (
         <>

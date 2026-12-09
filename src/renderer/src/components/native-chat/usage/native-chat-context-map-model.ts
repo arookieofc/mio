@@ -2,6 +2,7 @@ import {
   keyContextUsageRows,
   type NativeChatContextUsageSummary
 } from '../../../../../shared/native-chat/native-chat-context-usage-summary'
+import { buildTreemapLayout } from '../../status-bar/workspace-storage/overview/workspace-space-layout'
 
 export type NativeChatContextMapTile = {
   key: string
@@ -44,8 +45,6 @@ type WeightedRow = {
   tokens: number
 }
 
-type Bounds = { x: number; y: number; width: number; height: number }
-
 const MAP_SIZE = 100
 
 /** Providers list the window's unused room as a category; it belongs in the map's free area. */
@@ -63,82 +62,6 @@ function percentageOfWindow(tokens: number, windowTokens: number): number {
 
 function sumTokens(rows: readonly WeightedRow[]): number {
   return rows.reduce((sum, row) => sum + row.tokens, 0)
-}
-
-/** Choose the split whose running total lands closest to half the tokens. */
-function balancedSplit(rows: readonly WeightedRow[]): {
-  first: readonly WeightedRow[]
-  second: readonly WeightedRow[]
-} {
-  const total = sumTokens(rows)
-  const target = total / 2
-  let running = 0
-  let splitAt = 1
-  for (let index = 0; index < rows.length - 1 && index < 64; index += 1) {
-    const next = running + rows[index].tokens
-    splitAt = index + 1
-    if (next >= target) {
-      break
-    }
-    running = next
-  }
-  return { first: rows.slice(0, splitAt), second: rows.slice(splitAt) }
-}
-
-function layoutRows(
-  rows: readonly WeightedRow[],
-  bounds: Bounds,
-  output: NativeChatContextMapTile[],
-  windowTokens: number
-): void {
-  if (rows.length === 0 || bounds.width <= 0 || bounds.height <= 0) {
-    return
-  }
-  if (rows.length === 1) {
-    const row = rows[0]
-    output.push({
-      ...row,
-      percentage: percentageOfWindow(row.tokens, windowTokens),
-      ...bounds
-    })
-    return
-  }
-
-  const total = sumTokens(rows)
-  if (total <= 0) {
-    return
-  }
-  const { first, second } = balancedSplit(rows)
-  const firstShare = sumTokens(first) / total
-  if (bounds.width >= bounds.height) {
-    const firstWidth = bounds.width * firstShare
-    layoutRows(first, { ...bounds, width: firstWidth }, output, windowTokens)
-    layoutRows(
-      second,
-      {
-        x: bounds.x + firstWidth,
-        y: bounds.y,
-        width: bounds.width - firstWidth,
-        height: bounds.height
-      },
-      output,
-      windowTokens
-    )
-    return
-  }
-  const firstHeight = bounds.height * firstShare
-  layoutRows(first, { ...bounds, height: firstHeight }, output, windowTokens)
-  layoutRows(
-    second,
-    {
-      x: bounds.x,
-      y: bounds.y + firstHeight,
-      width: bounds.width,
-      height: bounds.height - firstHeight
-    },
-    output,
-    windowTokens
-  )
 }
 
 function deferredRows(
@@ -196,10 +119,30 @@ export function nativeChatContextMapLayout(
     ...(freeTokens > 0
       ? [{ key: 'free:window', kind: 'free' as const, name: null, tokens: freeTokens }]
       : [])
-  ].sort((left, right) => right.tokens - left.tokens || left.key.localeCompare(right.key))
+  ]
 
-  const tiles: NativeChatContextMapTile[] = []
-  layoutRows(rows, { x: 0, y: 0, width: MAP_SIZE, height: MAP_SIZE }, tiles, windowTokens)
+  const rowByKey = new Map(rows.map((row) => [row.key, row]))
+  const tiles = buildTreemapLayout(
+    rows.map((row) => ({ id: row.key, label: row.key, sizeBytes: row.tokens }))
+  ).flatMap((rect) => {
+    const row = rowByKey.get(rect.id)
+    if (!row) {
+      return []
+    }
+    return [
+      {
+        key: row.key,
+        kind: row.kind,
+        name: row.name,
+        tokens: row.tokens,
+        percentage: percentageOfWindow(row.tokens, windowTokens),
+        x: rect.x,
+        y: rect.y,
+        width: rect.width,
+        height: rect.height
+      }
+    ]
+  })
   const deferredTokenTotal = usage.rows.reduce(
     (sum, row) => sum + (row.deferred ? safeTokens(row.tokens) : 0),
     0

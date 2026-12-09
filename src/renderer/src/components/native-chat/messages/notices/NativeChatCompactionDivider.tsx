@@ -44,7 +44,7 @@ export function NativeChatCompactionDivider({
         </CollapsibleTrigger>
       </NativeChatCompactionRow>
       <CollapsibleContent animation="height">
-        <div className="mx-auto max-w-prose space-y-2 rounded-lg border border-border/60 bg-card/50 px-3 py-2.5 text-xs text-muted-foreground">
+        <div className="mx-auto mt-1.5 max-w-prose space-y-2 rounded-lg border border-border/60 bg-card/50 px-3 py-2.5 text-xs text-muted-foreground">
           {counts ? <CompressionBar counts={counts} intlLocale={intlLocale} t={t} /> : null}
           <div className="flex flex-wrap items-center gap-1.5">
             {receipt.trigger ? (

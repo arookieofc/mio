@@ -4,7 +4,7 @@ import { Collapsible, CollapsibleContent } from '../ui/collapsible'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import { StatsSegmentedSwitch } from './StatsSegmentedSwitch'
+import { SegmentedControl } from '@/components/ui/segmented-control'
 import { UsageTokenFlowDiagram } from './UsageTokenFlowDiagram'
 import { UsageTokenFlowTable } from './UsageTokenFlowTable'
 import { formatTokenFlowMetric, tokenFlowNodeLabel } from './usage-token-flow-labels'
@@ -107,10 +107,10 @@ export function UsageTokenFlowCard({
             </div>
           ) : null}
         </div>
-        <StatsSegmentedSwitch
+        <SegmentedControl
           value={activeMetric}
           ariaLabel={t('components.stats.usageTokenFlow.metricAriaLabel', 'Flow metric')}
-          onChange={setMetric}
+          onValueChange={setMetric}
           options={[
             {
               value: 'tokens',

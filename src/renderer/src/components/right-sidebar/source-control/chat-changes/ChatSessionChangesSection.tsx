@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { ChevronLeft, ChevronRight, MessageSquare } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { SegmentedControl } from '@/components/ui/segmented-control'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { motionSafeScrollBehavior } from '@/hooks/theme/usePrefersReducedMotion'
 import { useWorktreeChatTurnDiffRecords } from '@/store/native-chat/chat-turn-diffs-store'
@@ -138,33 +138,18 @@ export function ChatSessionChangesSection(props: Parameters<typeof useChatChange
           </div>
         )}
 
-        <div
-          role="tablist"
-          aria-label={t('components.rightSidebar.chatChanges.viewModeLabel', 'Chat changes view')}
-          className="grid grid-cols-3 gap-0.5 rounded-md bg-muted/60 p-0.5"
-        >
-          {modeItems.map((item) => {
-            const active = viewMode === item.id
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                data-testid={`chat-changes-mode-${item.id}`}
-                onClick={() => selectMode(item.id)}
-                className={cn(
-                  'min-w-0 cursor-pointer truncate rounded-sm px-1.5 py-0.5 text-2xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
-                  active
-                    ? 'bg-background text-foreground shadow-xs'
-                    : 'text-muted-foreground hover:text-foreground'
-                )}
-              >
-                {item.label}
-              </button>
-            )
-          })}
-        </div>
+        <SegmentedControl
+          value={viewMode}
+          ariaLabel={t('components.rightSidebar.chatChanges.viewModeLabel', 'Chat changes view')}
+          layout="grid"
+          size="xs"
+          onValueChange={selectMode}
+          options={modeItems.map((item) => ({
+            value: item.id,
+            label: item.label,
+            testId: `chat-changes-mode-${item.id}`
+          }))}
+        />
       </div>
 
       {overlap.files.length > 0 ? (

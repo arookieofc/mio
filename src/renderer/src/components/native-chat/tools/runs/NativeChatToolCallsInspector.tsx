@@ -8,6 +8,7 @@ import {
   DialogTitle
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import { SegmentedControl } from '@/components/ui/segmented-control'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import type { NativeChatBlock } from '../../../../../../shared/native-chat/native-chat-types'
@@ -134,39 +135,19 @@ export function NativeChatToolCallsInspector({
           onFilterChange={updateActivityFilter}
         />
         <div className="flex flex-wrap items-center gap-1.5">
-          <div
-            role="group"
-            aria-label={t('components.native-chat.tool.inspector.filters.label', 'Filter calls')}
-            className="inline-flex flex-wrap items-center gap-0.5 rounded-lg border border-border/50 bg-muted/70 p-0.5"
-          >
-            {(['all', 'failed', 'mcp', 'files', 'commands'] as const).map((item) => {
-              const active = filter === item
-              return (
-                <button
-                  key={item}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => updateFilter(item)}
-                  className={cn(
-                    'inline-flex h-6 items-center gap-1 rounded-md px-1.5 text-xs tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
-                    active
-                      ? 'bg-background font-medium text-foreground shadow-xs'
-                      : 'text-muted-foreground hover:text-foreground'
-                  )}
-                >
-                  {nativeChatToolCallsInspectorFilterLabel(item, t)}
-                  <span
-                    className={cn(
-                      'text-2xs',
-                      active ? 'text-muted-foreground' : 'text-muted-foreground'
-                    )}
-                  >
-                    {counts[item]}
-                  </span>
-                </button>
-              )
-            })}
-          </div>
+          <SegmentedControl
+            value={filter}
+            ariaLabel={t('components.native-chat.tool.inspector.filters.label', 'Filter calls')}
+            selectionMode="toggleable"
+            size="xs"
+            wrap
+            onValueChange={updateFilter}
+            options={(['all', 'failed', 'mcp', 'files', 'commands'] as const).map((item) => ({
+              value: item,
+              label: nativeChatToolCallsInspectorFilterLabel(item, t),
+              count: counts[item]
+            }))}
+          />
           <div className="relative ml-auto min-w-40 flex-1 @sm:flex-none">
             <Search
               className="pointer-events-none absolute left-2 top-1/2 size-3 -translate-y-1/2 text-muted-foreground"

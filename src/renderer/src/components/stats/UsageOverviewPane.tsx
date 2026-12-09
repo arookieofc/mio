@@ -134,6 +134,10 @@ export function UsageOverviewPane(): React.JSX.Element {
     () => buildUsageMultiMetricDays(input, { startDay, endDay }),
     [input, startDay, endDay]
   ).days
+  const budgetDays = useMemo(
+    () => overview.daily.map((entry) => ({ day: entry.day, tokens: entry.totalTokens })),
+    [overview.daily]
+  )
   const isScanning = overview.providers.some((provider) => provider.isScanning)
 
   const failures = [
@@ -351,11 +355,7 @@ export function UsageOverviewPane(): React.JSX.Element {
         ) : null}
       </section>
 
-      {overview.hasAnyData ? (
-        <UsageTokenBudgetSection
-          days={overview.daily.map((entry) => ({ day: entry.day, tokens: entry.totalTokens }))}
-        />
-      ) : null}
+      {overview.hasAnyData ? <UsageTokenBudgetSection days={budgetDays} /> : null}
 
       <UsageOverviewProvidersSection
         overview={overview}

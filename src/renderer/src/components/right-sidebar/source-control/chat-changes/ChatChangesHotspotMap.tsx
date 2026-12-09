@@ -1,5 +1,6 @@
 import { useId, useMemo, useState } from 'react'
 import { ChevronRight, Flame } from 'lucide-react'
+import { SegmentedControl } from '@/components/ui/segmented-control'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { requestChatDiffReveal } from '@/store/native-chat/chat-turn-diffs-focus'
@@ -209,36 +210,23 @@ export function ChatChangesHotspotMap({
         {open ? (
           <div className="flex flex-col gap-1.5 px-3 pb-2">
             <div className="flex min-w-0 items-center gap-1">
-              <div
-                role="group"
-                aria-label={t(
+              <SegmentedControl
+                value={metric}
+                ariaLabel={t(
                   'components.rightSidebar.chatChanges.hotspotMetricLabel',
                   'Hotspot size'
                 )}
-                className="inline-flex shrink-0 items-center gap-0.5 rounded-md border border-border/50 bg-muted/70 p-0.5"
-              >
-                {(['churn', 'turns'] as const).map((item) => {
-                  const active = metric === item
-                  return (
-                    <button
-                      key={item}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => setMetric(item)}
-                      className={cn(
-                        'inline-flex h-5 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-sm px-1.5 text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring motion-reduce:transition-none',
-                        active
-                          ? 'bg-background text-foreground shadow-xs'
-                          : 'text-muted-foreground hover:text-foreground'
-                      )}
-                    >
-                      {item === 'churn'
-                        ? t('components.rightSidebar.chatChanges.hotspotByChurn', 'Line churn')
-                        : t('components.rightSidebar.chatChanges.hotspotByTurns', 'Turn touches')}
-                    </button>
-                  )
-                })}
-              </div>
+                selectionMode="toggleable"
+                size="xs"
+                onValueChange={setMetric}
+                options={(['churn', 'turns'] as const).map((item) => ({
+                  value: item,
+                  label:
+                    item === 'churn'
+                      ? t('components.rightSidebar.chatChanges.hotspotByChurn', 'Line churn')
+                      : t('components.rightSidebar.chatChanges.hotspotByTurns', 'Turn touches')
+                }))}
+              />
               <span className="ml-auto hidden shrink-0 text-3xs tabular-nums text-muted-foreground @[18rem]:inline">
                 {metric === 'churn'
                   ? t(
