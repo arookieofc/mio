@@ -7,12 +7,21 @@ import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host
 import { callRuntimeRpc } from '../rpc/calls/runtime-rpc-call'
 import { parseJiraConnectionStatus } from './runtime-jira-connection-status'
 
+export type JiraHostRequestOptions = {
+  admissionSignal?: AbortSignal
+  expectedEnvironmentPairingRevision?: number
+}
+
 export async function jiraStatusForTarget(
-  target: RuntimeClientTarget
+  target: RuntimeClientTarget,
+  options?: JiraHostRequestOptions
 ): Promise<JiraConnectionStatus> {
   return parseJiraConnectionStatus(
     target.kind === 'environment'
-      ? await callRuntimeRpc<unknown>(target, 'jira.status', undefined, { timeoutMs: 15_000 })
+      ? await callRuntimeRpc<unknown>(target, 'jira.status', undefined, {
+          timeoutMs: 15_000,
+          ...options
+        })
       : await window.api.jira.status()
   )
 }
