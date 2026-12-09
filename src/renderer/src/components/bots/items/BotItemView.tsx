@@ -33,12 +33,11 @@ import { NativeChatFileLinkExistenceContext } from '../../native-chat/links/acti
 import { NativeChatLinkClickContext } from '../../native-chat/links/actions/native-chat-link-click-context'
 import { NativeChatLinkPeekProvider } from '../../native-chat/links/previews/native-chat-link-peek-context'
 import { useNativeChatLinkActions } from '../../native-chat/links/actions/use-native-chat-link-actions'
-import { BotItemActivityList } from './BotItemActivityList'
+import { BotItemActivityList, type BotItemActivityHandle } from './BotItemActivityList'
 import { useBotItemStatusNotes } from './BotItemStatusNoteDialog'
 import { BotItemClampedText } from './BotItemClampedText'
 import { BotItemCommentBox, type BotItemCommentBoxHandle } from './BotItemCommentBox'
 import { NativeChatSelectionQuote } from '../../native-chat/selection-quotes/NativeChatSelectionQuote'
-import { revealBotItemComment } from './bot-item-comment-reveal'
 import { BotItemHeader } from './BotItemHeader'
 import { setBotItemsStatus } from './use-bot-items'
 import { useBotItemSnoozing } from './BotItemSnooze'
@@ -184,6 +183,7 @@ export function BotItemBody({
   const snoozing = useBotItemSnoozing(bot)
   const pane = useRef<HTMLDivElement | null>(null)
   const ownComment = useRef<BotItemCommentBoxHandle | null>(null)
+  const activity = useRef<BotItemActivityHandle>(null)
   const comment = commentRef ?? ownComment
   // Shown on open or a step: typing then reaches the comment box without a click. Deleted, its comment box
   // goes, and focus it held comes here.
@@ -381,6 +381,7 @@ export function BotItemBody({
                           {/* From the list's row, the Activity shows once read: never a false "No comments". */}
                           {view.eventsRead && activityMounted ? (
                             <BotItemActivityList
+                              ref={activity}
                               bot={bot}
                               item={item}
                               events={view.events}
@@ -414,9 +415,7 @@ export function BotItemBody({
                 nav={nav}
                 question={waitingOn}
                 replyMark={replyMark}
-                onShowQuestion={(eventId) =>
-                  revealBotItemComment(scrollRef.current, eventId, 'flash')
-                }
+                onShowQuestion={(eventId) => activity.current?.reveal(eventId, 'flash')}
                 onSend={fromBox}
               />
             )}

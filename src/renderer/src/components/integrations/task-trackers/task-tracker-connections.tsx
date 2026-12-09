@@ -50,7 +50,13 @@ export function useTaskTrackerConnectionTests(
   return { testingId, testResultById, resetTestResults, handleTest }
 }
 
-export function TaskTrackerAccountScopeRow({ scope }: { scope: ProviderHostScope }) {
+export function TaskTrackerAccountScopeRow({
+  scope,
+  followsHostPicker = false
+}: {
+  scope: ProviderHostScope
+  followsHostPicker?: boolean
+}) {
   const t = useTranslate()
   const subordinateRowClass = useIntegrationSubordinateRowClass('text-xs')
 
@@ -61,6 +67,7 @@ export function TaskTrackerAccountScopeRow({ scope }: { scope: ProviderHostScope
         'Account scope'
       )}
       scope={scope}
+      followsHostPicker={followsHostPicker}
       className={subordinateRowClass}
     />
   )
@@ -71,6 +78,7 @@ export function TaskTrackerConnectionList(props: {
   testingId: string | null
   testResultById: Record<string, VerificationResult>
   footer: string
+  actionsDisabled?: boolean
   onTest: (id: string) => Promise<void>
   onDisconnect: (id: string) => Promise<void>
 }): React.JSX.Element {
@@ -107,7 +115,7 @@ export function TaskTrackerConnectionList(props: {
               variant="outline"
               size="sm"
               onClick={() => void props.onTest(connection.id)}
-              disabled={testing}
+              disabled={testing || props.actionsDisabled}
             >
               {testing ? (
                 <>
@@ -122,13 +130,14 @@ export function TaskTrackerConnectionList(props: {
               )}
             </Button>
             <button
+              disabled={props.actionsDisabled}
               onClick={() => void props.onDisconnect(connection.id)}
               aria-label={t(
                 'auto.components.settings.task.tracker.integration.cards.dd3529015d',
                 'Disconnect {{value0}}',
                 { value0: connection.title }
               )}
-              className="rounded-md p-1 text-muted-foreground/50 transition-colors hover:text-destructive"
+              className="rounded-md p-1 text-muted-foreground/50 transition-colors hover:text-destructive disabled:pointer-events-none disabled:opacity-40"
             >
               <Unlink className="size-3.5" />
             </button>

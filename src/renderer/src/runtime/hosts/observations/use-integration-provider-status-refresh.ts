@@ -7,7 +7,7 @@ import {
 } from '@/runtime/hosts/observations/provider-runtime-context'
 import { useAppStore } from '@/store/index'
 
-export function useIntegrationProviderStatusRefresh(): void {
+export function useIntegrationProviderStatusRefresh(scopedTaskTrackers = false): void {
   const settings = useAppStore((s) => s.settings)
   const preflightStatusChecked = useAppStore((s) => s.preflightStatusChecked)
   const preflightStatusContextKey = useAppStore((s) => s.preflightStatusContextKey)
@@ -29,10 +29,10 @@ export function useIntegrationProviderStatusRefresh(): void {
   const jiraStatusCurrent = jiraStatusContextKey === providerRuntimeContextKey
 
   useEffect(() => {
-    if (!linearStatusCurrent || !linearStatusChecked) {
+    if (!scopedTaskTrackers && (!linearStatusCurrent || !linearStatusChecked)) {
       void checkLinearConnection()
     }
-    if (!jiraStatusCurrent || !jiraStatusChecked) {
+    if (!scopedTaskTrackers && (!jiraStatusCurrent || !jiraStatusChecked)) {
       void checkJiraConnection()
     }
     if (!preflightStatusCurrent || !preflightStatusChecked) {
@@ -52,6 +52,7 @@ export function useIntegrationProviderStatusRefresh(): void {
     preflightStatusContextKey,
     preflightStatusCurrent,
     providerRuntimeContextKey,
-    refreshPreflightStatus
+    refreshPreflightStatus,
+    scopedTaskTrackers
   ])
 }

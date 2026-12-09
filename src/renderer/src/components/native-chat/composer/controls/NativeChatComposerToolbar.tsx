@@ -215,7 +215,17 @@ export function NativeChatComposerToolbar({
             side="top"
             align="start"
             className="w-72"
-            onInteractOutside={focusReturn.onInteractOutside}
+            // Why: an overflowed picker opens its own popover; a click there is not a click away.
+            onInteractOutside={(event) => {
+              if (
+                event.target instanceof Element &&
+                event.target.closest('[data-slot="popover-content"]')
+              ) {
+                event.preventDefault()
+                return
+              }
+              focusReturn.onInteractOutside(event)
+            }}
             onCloseAutoFocus={focusReturn.onCloseAutoFocus}
           >
             <div className="flex flex-col gap-2">

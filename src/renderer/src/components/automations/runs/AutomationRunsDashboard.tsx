@@ -33,6 +33,20 @@ import {
 import { AutomationRunsTable } from './AutomationRunsTable'
 import { activeWorkflowDecision } from '../../../../../shared/automations/pipeline-run-summary'
 import { WorkflowDecisionQueue } from './WorkflowDecisionQueue'
+import { AutomationUpcomingSchedulePanel } from './AutomationUpcomingSchedulePanel'
+
+const STATUS_FILTERS = [
+  'all',
+  'successful',
+  'failed',
+  'active',
+  'skipped',
+  'decision'
+] as const satisfies readonly AutomationRunsStatusFilter[]
+
+function isAutomationRunsStatusFilter(value: string): value is AutomationRunsStatusFilter {
+  return STATUS_FILTERS.some((filter) => filter === value)
+}
 
 const STATUS_LABELS: Record<AutomationRunsStatusFilter, { key: string; fallback: string }> = {
   all: { key: 'allStatuses', fallback: 'All statuses' },
@@ -171,7 +185,9 @@ export function AutomationRunsDashboard({
                   <DropdownMenuSubContent>
                     <DropdownMenuRadioGroup
                       value={status}
-                      onValueChange={(value) => setStatus(value as AutomationRunsStatusFilter)}
+                      onValueChange={(value) =>
+                        setStatus(isAutomationRunsStatusFilter(value) ? value : 'all')
+                      }
                     >
                       {Object.entries(STATUS_LABELS).map(([value, label]) => (
                         <DropdownMenuRadioItem key={value} value={value}>
@@ -257,6 +273,9 @@ export function AutomationRunsDashboard({
             label={t('auto.components.automations.AutomationRunsDashboard.failed7d', 'Failed · 7d')}
             value={counts.failed7d}
           />
+        </div>
+        <div className={cn('mb-3', RAIL_PAGE_GUTTER_X)}>
+          <AutomationUpcomingSchedulePanel rows={rows} now={now} />
         </div>
 
         {visibleFailures.length > 0 ? (

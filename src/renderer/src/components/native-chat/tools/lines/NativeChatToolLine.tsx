@@ -28,6 +28,7 @@ import {
 import { NativeChatExpandable } from '../../messages/disclosure/NativeChatExpandable'
 import { useNativeChatDisclosure } from '../../messages/disclosure/native-chat-disclosure-store'
 import { NativeChatToolOutput } from './NativeChatToolOutput'
+import { NativeChatToolInputDetail } from './NativeChatToolInputDetail'
 import { TextTooltip } from '@/components/ui/tooltip'
 
 const TARGET_CLASS =
@@ -54,6 +55,10 @@ function ToolLineDetail({
       : null
   return (
     <div className="ml-6 space-y-1.5 py-1">
+      {/* A call's arguments, unless the row already draws them as its command or diff. */}
+      {isToolCallBlock(block) && !diff && fullCommand === null ? (
+        <NativeChatToolInputDetail input={block.input} />
+      ) : null}
       {results.length > 0 ? <NativeChatSearchResults results={results} /> : null}
       {diff ? <NativeChatDiffView lines={diff} /> : null}
       {!diff && fullCommand ? (

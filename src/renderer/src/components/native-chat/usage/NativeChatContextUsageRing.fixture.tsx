@@ -30,3 +30,43 @@ export const deferredTools = defineFixture({
     frame.querySelector<HTMLButtonElement>('button[data-native-chat-context-usage]')?.click()
   }
 })
+
+export const deferredToolsMap = defineFixture({
+  width: 360,
+  render: () => (
+    <div className="flex h-[30rem] items-end justify-end bg-background p-4">
+      <NativeChatContextUsageRing usage={usage} />
+    </div>
+  ),
+  interact: async (frame) => {
+    frame.querySelector<HTMLButtonElement>('button[data-native-chat-context-usage]')?.click()
+    await new Promise((resolve) => window.requestAnimationFrame(() => resolve(undefined)))
+    frame.ownerDocument
+      .querySelector<HTMLButtonElement>('button[data-context-usage-view-option="map"]')
+      ?.click()
+  }
+})
+
+const estimatedUsage = summarizeContextUsage({
+  usedTokens: 412_000,
+  windowTokens: 1_000_000,
+  percentage: 41,
+  estimated: true,
+  categories: []
+})
+
+export const estimatedMap = defineFixture({
+  width: 360,
+  render: () => (
+    <div className="flex h-[30rem] items-end justify-end bg-background p-4">
+      <NativeChatContextUsageRing usage={estimatedUsage} />
+    </div>
+  ),
+  interact: async (frame) => {
+    frame.querySelector<HTMLButtonElement>('button[data-native-chat-context-usage]')?.click()
+    await new Promise((resolve) => window.requestAnimationFrame(() => resolve(undefined)))
+    frame.ownerDocument
+      .querySelector<HTMLButtonElement>('button[data-context-usage-view-option="map"]')
+      ?.click()
+  }
+})

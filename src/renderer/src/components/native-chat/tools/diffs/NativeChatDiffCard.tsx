@@ -17,6 +17,15 @@ import {
   type NativeChatEditLine
 } from '../../../../../../shared/native-chat/tools/native-chat-edit-model'
 import { TextTooltip } from '@/components/ui/tooltip'
+import { useHighlightedSyntax } from '@/lib/syntax-highlighting/use-highlighted-syntax'
+import type { SyntaxToken } from '@/lib/syntax-highlighting/syntax-highlighter'
+import { detectLanguage } from '../../../../../../shared/editor-language/editor-language-detect'
+import {
+  markChangedDiffWords,
+  nativeChatDiffWordRanges,
+  type NativeChatDiffWordRange
+} from '../../../../../../shared/native-chat/tools/native-chat-diff-words'
+import { renderNativeChatSyntaxToken } from '../../markdown/code/NativeChatHighlightedCode'
 
 function VerbIcon({ kind }: { kind: NativeChatEditFile['changeKind'] }): React.JSX.Element {
   const className = 'size-3.5 shrink-0 text-chat-foreground-faint'
@@ -43,7 +52,54 @@ function DiffGapRow(): React.JSX.Element {
   )
 }
 
-function DiffRow({ line, gutterWidth }: { line: NativeChatEditLine; gutterWidth: number }) {
+function diffLineContent(
+  line: NativeChatEditLine,
+  tokens: readonly SyntaxToken[] | undefined,
+  words: readonly NativeChatDiffWordRange[] | undefined
+): React.ReactNode {
+  if (!words?.length) {
+    return tokens
+      ? tokens.map((token) => renderNativeChatSyntaxToken(token, token.offset))
+      : line.text
+  }
+  const emphasis =
+    line.kind === 'add' ? 'bg-[var(--diff-added-emphasis)]' : 'bg-[var(--diff-removed-emphasis)]'
+  const segments: { text: string; token: SyntaxToken | undefined }[] = tokens?.map((token) => ({
+    text: token.content,
+    token
+  })) ?? [{ text: line.text, token: undefined }]
+  let offset = 0
+  return markChangedDiffWords(segments, words).map(({ text, token, changed }) => {
+    const key = offset
+    offset += text.length
+    if (token) {
+      return renderNativeChatSyntaxToken(
+        { ...token, content: text },
+        key,
+        changed ? emphasis : undefined
+      )
+    }
+    return changed ? (
+      <span key={key} className={emphasis}>
+        {text}
+      </span>
+    ) : (
+      text
+    )
+  })
+}
+
+function DiffRow({
+  line,
+  gutterWidth,
+  tokens,
+  words
+}: {
+  line: NativeChatEditLine
+  gutterWidth: number
+  tokens?: readonly SyntaxToken[]
+  words?: readonly NativeChatDiffWordRange[]
+}) {
   if (line.kind === 'gap') {
     return <DiffGapRow />
   }
@@ -81,21 +137,121 @@ function DiffRow({ line, gutterWidth }: { line: NativeChatEditLine; gutterWidth:
         {line.kind === 'add' ? '+' : line.kind === 'del' ? '-' : ' '}
       </span>
       <span className="min-w-0 whitespace-pre-wrap break-words pr-2 text-chat-foreground">
-        {line.text}
+        {diffLineContent(line, tokens, words)}
       </span>
     </div>
   )
 }
 
+const MAX_SYNTAX_REGIONS = 8
+const MAX_SYNTAX_CHARS_PER_SIDE = 2_000
+const MAX_SYNTAX_TOKENS_PER_SIDE = 400
+
+function useDiffSideSyntax(lines: readonly NativeChatEditLine[], old: boolean, language: string) {
+  const { source, rowOffsets } = useMemo(() => {
+    const rowOffsets = new Map<number, number>()
+    let source = ''
+    if (old && !lines.some((line) => line.kind === 'del')) {
+      return { source, rowOffsets }
+    }
+    for (const [row, line] of lines.entries()) {
+      if (line.kind === 'gap' || line.kind === (old ? 'add' : 'del')) {
+        continue
+      }
+      if (source.length + line.text.length + 1 > MAX_SYNTAX_CHARS_PER_SIDE) {
+        break
+      }
+      rowOffsets.set(row, source.length)
+      source += `${line.text}\n`
+    }
+    return { source, rowOffsets }
+  }, [lines, old])
+  const progress = useHighlightedSyntax(source, source ? language : 'plaintext')
+  return useMemo(() => {
+    const byStart = new Map(progress?.lines.map(({ start, tokens }) => [start, tokens]))
+    const byRow = new Map<number, readonly SyntaxToken[]>()
+    let remaining = MAX_SYNTAX_TOKENS_PER_SIDE
+    for (const [row, start] of rowOffsets) {
+      const tokens = byStart.get(start)
+      if ((!old || lines[row]?.kind === 'del') && tokens && tokens.length <= remaining) {
+        if (
+          tokens.reduce((length, token) => length + token.content.length, 0) !==
+          lines[row]!.text.length
+        ) {
+          continue
+        }
+        byRow.set(row, tokens)
+        remaining -= tokens.length
+      }
+    }
+    return byRow
+  }, [lines, old, progress, rowOffsets])
+}
+
+function DiffRegion({
+  lines,
+  start,
+  gutterWidth,
+  language,
+  oldLanguage,
+  words,
+  highlight
+}: {
+  lines: readonly NativeChatEditLine[]
+  start: number
+  gutterWidth: number
+  language: string
+  oldLanguage: string
+  words: ReadonlyMap<number, NativeChatDiffWordRange[]>
+  highlight: boolean
+}) {
+  const syntaxLines = highlight ? lines : NO_DIFF_LINES
+  const before = useDiffSideSyntax(syntaxLines, true, oldLanguage)
+  const after = useDiffSideSyntax(syntaxLines, false, language)
+  return lines.map((line, index) => (
+    <DiffRow
+      key={start + index}
+      line={line}
+      gutterWidth={gutterWidth}
+      tokens={(line.kind === 'del' ? before : after).get(index)}
+      words={words.get(start + index)}
+    />
+  ))
+}
+
+const NO_DIFF_LINES: readonly NativeChatEditLine[] = []
+
+function diffRegions(lines: NativeChatEditFile['lines']) {
+  const regions: { start: number; lines: NativeChatEditFile['lines'] }[] = []
+  let start = 0
+  for (const [index, line] of lines.entries()) {
+    if (line.kind === 'gap') {
+      regions.push({ start, lines: lines.slice(start, index + 1) })
+      start = index + 1
+    }
+    if (regions.length === MAX_SYNTAX_REGIONS) {
+      break
+    }
+  }
+  if (start < lines.length) {
+    regions.push({ start, lines: lines.slice(start) })
+  }
+  return regions
+}
+
 /** Mount rows separately so collapsed cards do not build their DOM. */
 function DiffCardRows({
-  lines,
+  file,
   gutterWidth
 }: {
-  lines: NativeChatEditFile['lines']
+  file: NativeChatEditFile
   gutterWidth: number
 }): React.JSX.Element {
-  const seen = new Map<string, number>()
+  const { lines, path, oldPath } = file
+  const regions = useMemo(() => diffRegions(lines), [lines])
+  const words = useMemo(() => nativeChatDiffWordRanges(lines), [lines])
+  const language = detectLanguage(path)
+  const oldLanguage = oldPath ? detectLanguage(oldPath) : language
   return (
     // Focusable so the rows can be scrolled from the keyboard.
     <div
@@ -103,12 +259,17 @@ function DiffCardRows({
       tabIndex={0}
       className="ml-6 mt-1 max-h-72 overflow-auto rounded-lg border border-chat-code-border bg-chat-code-surface py-1 font-mono text-chat-code leading-relaxed text-chat-foreground scrollbar-sleek focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
     >
-      {lines.map((line) => {
-        const signature = `${line.kind}:${line.oldLineNumber}:${line.newLineNumber}:${line.text}`
-        const occurrence = seen.get(signature) ?? 0
-        seen.set(signature, occurrence + 1)
-        return <DiffRow key={`${signature}:${occurrence}`} line={line} gutterWidth={gutterWidth} />
-      })}
+      {regions.map((region, index) => (
+        <DiffRegion
+          key={region.start}
+          {...region}
+          gutterWidth={gutterWidth}
+          language={language}
+          oldLanguage={oldLanguage}
+          words={words}
+          highlight={index < MAX_SYNTAX_REGIONS}
+        />
+      ))}
     </div>
   )
 }
@@ -207,7 +368,7 @@ export function NativeChatDiffCard({
       </div>
       {hasBody ? (
         <NativeChatExpandable open={expanded}>
-          <DiffCardRows lines={file.lines} gutterWidth={gutterWidth} />
+          <DiffCardRows file={file} gutterWidth={gutterWidth} />
         </NativeChatExpandable>
       ) : null}
     </div>

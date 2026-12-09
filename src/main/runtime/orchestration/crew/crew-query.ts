@@ -28,6 +28,7 @@ export const CrewAssignment = lazyZodSchema(() =>
     status: z.string(),
     completed_at: nullable,
     spec: z.string(),
+    handoff_result: nullable.optional(),
     task_title: nullable,
     display_name: nullable,
     task_status: z.string(),
@@ -49,6 +50,11 @@ const assignmentColumns = `+d.rowid AS ordinal, d.id, d.run_id, d.task_id,
   d.assignee_handle, d.assignee_pane_key, d.assignee_mio_session_id,
   d.creator_handle, d.creator_pane_key, d.creator_mio_session_id, d.creator_dispatch_id,
   d.status, d.completed_at, t.spec, t.task_title, t.display_name, t.status AS task_status,
+  CASE WHEN EXISTS (
+    SELECT 1 FROM attempt_observation_facts accepted
+    WHERE accepted.id = 'worker_report:' || CASE WHEN json_valid(t.result) THEN json_extract(t.result, '$.messageId') END
+    AND accepted.dispatch_id = d.id AND accepted.facet = 'worker_report'
+  ) THEN t.result END AS handoff_result,
   r.coordinator_handle, r.coordinator_pane_key,
   ${currentRunCoordinatorMioSessionIdSql('r')} AS coordinator_session,
   d.process_incarnation AS assignee_process, w.stage, json_extract(w.start_options, '$.agent') AS agent, f.environment_name AS host_label, resource.process_incarnation AS resource_incarnation,

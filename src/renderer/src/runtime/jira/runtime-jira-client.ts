@@ -3,7 +3,7 @@ import {
   JIRA_STATUS_FILTER_UPDATE_REQUIRED
 } from '../../../../shared/jira/jira-quick-filters'
 import type {
-  JiraAuthType,
+  JiraConnectArgs,
   JiraConnectionStatus,
   JiraCreateField,
   JiraIssue,
@@ -19,12 +19,20 @@ import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host
 import { searchLocalJiraIssues } from './local-jira-search-cancellation'
 import { assertRuntimeEnvironmentCapability } from '../rpc/compatibility/runtime-capability-proof'
 import { callRuntimeRpc } from '../rpc/calls/runtime-rpc-call'
+import {
+  captureRuntimeEnvironmentRequestRevision,
+  getRuntimeEnvironmentRevision
+} from '../rpc/environment-revisions/runtime-environment-revision'
 import { clearJiraImageCache } from './runtime-jira-image-cache'
 import { isRuntimeProviderSearchQueryWithinLimit } from '../issue-search/runtime-provider-search-bounds'
 import { rowLessSourceTarget } from '../hosts/selection/default-creation-host'
 import type { RowLessSource as RuntimeJiraSettings } from '../hosts/selection/default-creation-host'
 import { parseJiraConnectionStatus } from './runtime-jira-connection-status'
-import { jiraListProjectsForTarget, jiraStatusForTarget } from './runtime-jira-project-client'
+import {
+  jiraListProjectsForTarget,
+  jiraStatusForTarget,
+  type JiraHostRequestOptions
+} from './runtime-jira-project-client'
 
 import { jiraGetIssueForTarget } from './runtime-jira-detail-client'
 
@@ -38,29 +46,42 @@ export async function jiraStatus(settings: RuntimeJiraSettings): Promise<JiraCon
   return jiraStatusForTarget(rowLessSourceTarget(settings))
 }
 
-export async function jiraConnect(
-  settings: RuntimeJiraSettings,
-  args: { siteUrl: string; email: string; apiToken: string; authType?: JiraAuthType }
+export async function jiraConnectForTarget(
+  target: RuntimeClientTarget,
+  args: JiraConnectArgs,
+  options?: JiraHostRequestOptions
 ): Promise<JiraConnectResult> {
-  const target = rowLessSourceTarget(settings)
   return target.kind === 'environment'
-    ? callRuntimeRpc<JiraConnectResult>(target, 'jira.connect', args, { timeoutMs: 30_000 })
+    ? callRuntimeRpc<JiraConnectResult>(target, 'jira.connect', args, {
+        timeoutMs: 30_000,
+        ...options
+      })
     : window.api.jira.connect(args)
 }
 
-export async function jiraDisconnect(
-  settings: RuntimeJiraSettings,
-  siteId?: string | null
+export async function jiraDisconnectForTarget(
+  target: RuntimeClientTarget,
+  siteId?: string | null,
+  options?: JiraHostRequestOptions
 ): Promise<void> {
-  clearJiraImageCache()
-  const target = rowLessSourceTarget(settings)
+  const params = siteId ? { siteId } : undefined
   if (target.kind === 'environment') {
-    await callRuntimeRpc<{ ok: true }>(target, 'jira.disconnect', siteId ? { siteId } : undefined, {
-      timeoutMs: 15_000
+    const revision = captureRuntimeEnvironmentRequestRevision(
+      target.environmentId,
+      options?.expectedEnvironmentPairingRevision
+    )
+    await callRuntimeRpc<{ ok: true }>(target, 'jira.disconnect', params, {
+      timeoutMs: 15_000,
+      ...options,
+      expectedEnvironmentPairingRevision: revision
     })
+    if (getRuntimeEnvironmentRevision(target.environmentId) === revision) {
+      clearJiraImageCache(target.environmentId)
+    }
     return
   }
-  await window.api.jira.disconnect(siteId ? { siteId } : undefined)
+  await window.api.jira.disconnect(params)
+  clearJiraImageCache('local')
 }
 
 export async function jiraSelectSite(
@@ -75,17 +96,17 @@ export async function jiraSelectSite(
   )
 }
 
-export async function jiraTestConnection(
-  settings: RuntimeJiraSettings,
-  siteId?: string | null
+export async function jiraTestConnectionForTarget(
+  target: RuntimeClientTarget,
+  siteId?: string | null,
+  options?: JiraHostRequestOptions
 ): Promise<JiraConnectResult> {
-  const target = rowLessSourceTarget(settings)
   return target.kind === 'environment'
     ? callRuntimeRpc<JiraConnectResult>(
         target,
         'jira.testConnection',
         siteId ? { siteId } : undefined,
-        { timeoutMs: 30_000 }
+        { timeoutMs: 30_000, ...options }
       )
     : window.api.jira.testConnection(siteId ? { siteId } : undefined)
 }

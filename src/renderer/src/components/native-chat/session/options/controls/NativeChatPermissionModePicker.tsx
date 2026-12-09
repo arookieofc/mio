@@ -1,6 +1,6 @@
 // @protected-copy scope=file
 // The pill names the policy the agent runs under: a language pack must not reword what it says.
-import { memo } from 'react'
+import { memo, useState } from 'react'
 import { ChevronDown, PencilRuler, Settings2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -30,6 +30,8 @@ import {
   nativeChatPermissionModeLabel,
   nativeChatPermissionPickerTitle
 } from './native-chat-permission-mode-labels'
+import { NativeChatPermissionScopeSummary } from './NativeChatPermissionScopeSummary'
+import { nativeChatPermissionScope } from './native-chat-permission-scope-model'
 import { runSessionOptionSurfaceCall } from './native-chat-session-option-surface-call'
 import { PermissionChoiceRadioItem } from './PermissionChoiceRadioItem'
 
@@ -64,11 +66,12 @@ export function NativeChatPermissionModeItems({
   modes,
   agent,
   disabled,
-  onSelect
-}: Pick<
-  NativeChatPermissionModePickerProps,
-  'modes' | 'agent' | 'disabled' | 'onSelect'
->): React.JSX.Element {
+  onSelect,
+  onPreview
+}: Pick<NativeChatPermissionModePickerProps, 'modes' | 'agent' | 'disabled' | 'onSelect'> & {
+  /** Reports the hovered or focused row; absent leaves the preview on the current mode. */
+  onPreview?: (mode: AgentChatPermissionMode | null) => void
+}): React.JSX.Element {
   const t = useTranslate()
   return (
     <>
@@ -79,6 +82,7 @@ export function NativeChatPermissionModeItems({
           description={nativeChatPermissionModeDescription(mode, agent, t)}
           disabled={disabled}
           onSelect={() => onSelect(mode)}
+          onPreview={onPreview ? (active) => onPreview(active ? mode : null) : undefined}
         >
           <NativeChatPermissionModeName mode={mode} />
         </PermissionChoiceRadioItem>
@@ -120,6 +124,8 @@ function NativeChatPermissionModePickerInner({
 }: NativeChatPermissionModePickerProps): React.JSX.Element {
   const t = useTranslate()
   useUiLanguageRevision()
+  // Hovering or focusing a row previews its scope; the menu keeps the current mode otherwise.
+  const [previewed, setPreviewed] = useState<AgentChatPermissionMode | null>(null)
   const title = nativeChatPermissionPickerTitle(t)
   // Own shows the mode the agent reports when it has a translated name; until then it names the agent's settings.
   const own = current === 'own'
@@ -186,8 +192,13 @@ function NativeChatPermissionModePickerInner({
   const TriggerIcon = isAgentChatPermissionMode(shown)
     ? NATIVE_CHAT_PERMISSION_MODE_ICONS[shown]
     : Icon
+  const scope = nativeChatPermissionScope({
+    mode: previewed ?? current,
+    reported,
+    agent: agent ?? null
+  })
   return (
-    <DropdownMenu>
+    <DropdownMenu onOpenChange={(open) => (open ? undefined : setPreviewed(null))}>
       <Tooltip>
         <TooltipTrigger asChild>
           <DropdownMenuTrigger asChild disabled={disabled}>
@@ -276,8 +287,10 @@ function NativeChatPermissionModePickerInner({
             agent={agent}
             disabled={disabled}
             onSelect={onSelect}
+            onPreview={setPreviewed}
           />
         </DropdownMenuRadioGroup>
+        <NativeChatPermissionScopeSummary scope={scope} agent={agent ?? null} />
       </DropdownMenuContent>
     </DropdownMenu>
   )

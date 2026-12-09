@@ -40,6 +40,7 @@ import {
   replaceRecordEntries,
   replaceTabBuckets
 } from '../../record-transitions/keyed-record-transitions'
+import { retainClosedAgentSessionTab } from '@/components/sidebar/project-sessions/retained-project-sessions-capture'
 
 export function createTabsCloseActions(
   set: TabsSliceSet,
@@ -70,7 +71,10 @@ export function createTabsCloseActions(
         const wasLastTab =
           dedupeTabOrder(dedupedGroupOrder.filter((id) => id !== tabId)).length === 0
         // Why: unified-only hydrated tabs still own provider sessions without a legacy row, so retire every terminal close by entity id.
-        get().closeTab(tab.entityId, { recordInteraction: opts?.recordInteraction })
+        get().closeTab(tab.entityId, {
+          recordInteraction: opts?.recordInteraction,
+          ...(opts?.preserveWorktreeSelection ? { preserveWorktreeSelection: true } : {})
+        })
         return { closedTabId: tabId, wasLastTab, worktreeId }
       }
 
@@ -88,6 +92,9 @@ export function createTabsCloseActions(
         const provisional =
           shouldRetainStructuredAgentSessionLaunchTab(worktreeId, tab.entityId) ||
           hasStructuredAgentSessionLaunchCancellationTombstone(worktreeId, tab.entityId)
+        if (!provisional && !opts?.preserveWorktreeSelection) {
+          retainClosedAgentSessionTab(state, tab, worktreeId)
+        }
         const target = structuredAgentSessionTargetForTab(state, tab)
         if (!tab.executionHostId || !target) {
           retireStructuredAgentSessionReadOwner(tab.entityId, null, tab.executionHostId ?? '')

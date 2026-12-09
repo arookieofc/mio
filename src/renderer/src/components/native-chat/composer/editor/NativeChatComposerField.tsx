@@ -177,6 +177,16 @@ export function NativeChatComposerField({
   const runSteerPreview = useLatestHandler(onSteerPreview ?? noop)
   const stop = useLatestHandler(onStop ?? noop)
   const exitGoalMode = useLatestHandler(goalMode?.exit ?? noop)
+  // A template goes in as plain text at the caret, so image and file pills around it stay.
+  const insertPromptTemplate = useLatestHandler((text: string): boolean => {
+    const input = textareaRef.current
+    if (!input || input.disabled || !input.insertText || imeEnterGesture.isComposing()) {
+      return false
+    }
+    input.focus()
+    input.insertText(text)
+    return true
+  })
 
   // Browser owns the provisional value; React synchronizes drafts only between IME sessions.
   useLayoutEffect(() => {
@@ -338,6 +348,8 @@ export function NativeChatComposerField({
               <NativeChatComposerActions
                 editSession={editSession}
                 attachDisabled={attachDisabled}
+                promptLibraryDisabled={disabled}
+                onInsertPromptTemplate={insertPromptTemplate}
                 dictationDisabled={dictationDisabled}
                 sendDisabled={sendButtonDisabled}
                 sendBlockedReason={sendBlockedReason}

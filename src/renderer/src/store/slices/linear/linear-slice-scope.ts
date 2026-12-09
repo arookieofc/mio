@@ -30,6 +30,7 @@ export function normalizeListAttributeFilter(
 
 export type LinearReadScope = {
   settings: RowLessSource
+  target: RuntimeClientTarget
   contextKey: string
   runtimeContextKey: string
   cachePrefix: string | null
@@ -81,6 +82,7 @@ function buildLinearReadScope(source: RowLessSource, target: RuntimeClientTarget
   const explicitSource = source.kind !== 'default-scope'
   return {
     settings: source,
+    target,
     runtimeContextKey: runtimeKey,
     contextKey,
     cachePrefix,

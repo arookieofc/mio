@@ -1,6 +1,7 @@
 // An item's Activity on a rail: comments on one quiet surface, and between them one muted line per event
 // (worker started and finished from the worker's record, edits, links and status changes).
-import { useCallback, useRef, useState } from 'react'
+import { useImperativeHandle, useRef, useState, type Ref } from 'react'
+import { flushSync } from 'react-dom'
 import {
   AlarmClock,
   AlarmClockOff,
@@ -42,6 +43,11 @@ import {
   botItemPendingWordsBesideAnswers
 } from '../../../../../shared/bots/bot-item-sent-answers'
 import { NATIVE_CHAT_QUOTE_SOURCE_PROPS } from '../../../../../shared/native-chat/input/quotes/native-chat-quote-selection'
+import { BotCollaborationFilterBar } from '../BotCollaborationFilterBar'
+import {
+  filterBotCollaboration,
+  type BotCollaborationFilter
+} from '../bot-collaboration-filter-model'
 
 const ACTOR = 'font-medium text-foreground/80'
 // Where a linked event's refs go in its translated sentence.
@@ -254,12 +260,17 @@ function EntryIcon({
   }
 }
 
+export type BotItemActivityHandle = {
+  reveal: (eventId: string, mark: 'focus' | 'flash') => void
+}
+
 export function BotItemActivityList({
   bot,
   item,
   events,
   pending,
-  quickReplies
+  quickReplies,
+  ref
 }: {
   bot: Bot
   item: BotItem
@@ -268,31 +279,40 @@ export function BotItemActivityList({
   pending?: BotItemPendingComments
   /** What the waiting question's quick replies do; absent where the item takes no comment (deleted). */
   quickReplies?: BotItemQuickReplyActions
+  ref?: Ref<BotItemActivityHandle>
 }): React.JSX.Element {
   const t = useTranslate()
   const entries = botItemActivity(item, events)
   const waitKey = botItemWaitEntryKey(item, entries)
   const liveAskId = botItemLiveAskKey(entries)
   const list = useRef<HTMLDivElement | null>(null)
-  // A reply's quote leads to its question, focused so Tab goes on from there.
-  const jump = useCallback(
-    (eventId: string) => revealBotItemComment(list.current, eventId, 'focus'),
-    []
-  )
+  const [filter, setFilter] = useState<BotCollaborationFilter>('all')
+  const { rows, counts } = filterBotCollaboration(entries, filter, waitKey)
+  const reveal: BotItemActivityHandle['reveal'] = (eventId, mark) => {
+    if (filter !== 'all' && !rows.some((entry) => entry.key === eventId)) {
+      flushSync(() => setFilter('all'))
+    }
+    revealBotItemComment(list.current, eventId, mark)
+  }
+  useImperativeHandle(ref, () => ({ reveal }))
   // The rail runs through the event glyphs; each glyph and card sits on the panel fill over it.
   return (
     <>
+      {counts.all > 0 || filter !== 'all' ? (
+        <BotCollaborationFilterBar value={filter} counts={counts} onChange={setFilter} />
+      ) : null}
+      {filter !== 'all' && rows.length === 0 ? (
+        <p role="status" className="mb-2 text-xs text-muted-foreground">
+          {t('bots.collaboration.empty', 'No activity matches this filter.')}
+        </p>
+      ) : null}
       <div
         ref={list}
         // Comments and events quote into the item's comment box, as replies do into chat's composer.
         {...NATIVE_CHAT_QUOTE_SOURCE_PROPS}
         className="relative flex flex-col before:absolute before:inset-y-2.5 before:left-[9.5px] before:w-px before:bg-foreground/12"
       >
-        {entries.map((entry) => {
-          // An answer reads on its question's lines.
-          if (entry.kind === 'comment' && entry.onAsk) {
-            return null
-          }
+        {rows.map((entry) => {
           if (entry.kind === 'comment') {
             return (
               <BotItemCommentCard
@@ -306,15 +326,11 @@ export function BotItemActivityList({
                     ? { ...entry, waiting: false }
                     : entry
                 }
-                onJump={jump}
+                onJump={(eventId) => reveal(eventId, 'focus')}
                 liveAskId={liveAskId}
                 quickReplies={quickReplies}
               />
             )
-          }
-          // Shown last, as its card, while the item waits.
-          if (entry.key === waitKey) {
-            return null
           }
           return (
             <div

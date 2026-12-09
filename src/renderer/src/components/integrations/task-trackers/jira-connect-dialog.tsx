@@ -20,13 +20,19 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { cn } from '@/lib/class-names'
-import {
-  getProviderRuntimeContextKey,
-  isEnvironmentRuntimeContextKey
-} from '@/runtime/hosts/observations/provider-runtime-context'
+import { useEnvironmentRuntimeContextKey } from '@/runtime/hosts/observations/provider-runtime-context'
 import { preventOutsideDismissWhenDirty } from '@/lib/overlay-interaction/outside-dismiss-guard'
 import { useTranslate } from '@/i18n/use-translate'
 import { JiraConnectCredentialGuide } from './jira-connect-credential-guide'
+import type { JiraConnectArgs } from '../../../../../shared/jira/jira-types'
+import type { JiraConnectResult } from '@/runtime/jira/runtime-jira-client'
+
+export type JiraConnectDialogHost = {
+  label: string
+  remote: boolean
+  supportsScopedTokens: boolean
+  connect: (args: JiraConnectArgs) => Promise<JiraConnectResult>
+}
 
 type JiraConnectDialogProps = {
   open: boolean
@@ -34,6 +40,7 @@ type JiraConnectDialogProps = {
   onConnected?: () => void
   overlayClassName?: string
   contentClassName?: string
+  host?: JiraConnectDialogHost
 }
 
 type ConnectState = 'idle' | 'connecting' | 'error'
@@ -46,18 +53,20 @@ export function JiraConnectDialog({
   onOpenChange,
   onConnected,
   overlayClassName,
-  contentClassName
+  contentClassName,
+  host
 }: JiraConnectDialogProps): React.JSX.Element {
   const t = useTranslate()
   const connectJira = useAppStore((s) => s.connectJira)
-  const settings = useAppStore((s) => s.settings)
+  const environmentId = useAppStore((s) => s.settings?.activeRuntimeEnvironmentId?.trim() || null)
   const hostSupportsScopedTokens = useAppStore((s) => s.jiraStatus?.supportsScopedTokens === true)
   const jiraStatusContextKey = useAppStore((s) => s.jiraStatusContextKey)
-  const providerRuntimeContextKey = getProviderRuntimeContextKey(settings)
-  const remoteRuntime = isEnvironmentRuntimeContextKey(providerRuntimeContextKey)
+  const providerRuntimeContextKey = useEnvironmentRuntimeContextKey(environmentId)
+  const remoteRuntime = host?.remote ?? environmentId !== null
   const supportsScopedTokens =
-    !remoteRuntime ||
-    (jiraStatusContextKey === providerRuntimeContextKey && hostSupportsScopedTokens)
+    host?.supportsScopedTokens ??
+    (!remoteRuntime ||
+      (jiraStatusContextKey === providerRuntimeContextKey && hostSupportsScopedTokens))
   const mountedRef = useMountedRef()
   const siteUrlId = useId()
   const emailId = useId()
@@ -97,7 +106,13 @@ export function JiraConnectDialog({
     (!requiresIdentity || Boolean(email.trim())) &&
     Boolean(apiToken.trim()) &&
     connectState !== 'connecting'
-  const credentialStorageCopy = jiraCredentialStorageCopy(remoteRuntime, t)
+  const credentialStorageCopy = host?.remote
+    ? t(
+        'components.integrations.jira.tokenStorageHost',
+        'Your token is sent to {{host}} and stored there with runtime-supported encryption.',
+        { host: host.label }
+      )
+    : jiraCredentialStorageCopy(remoteRuntime, t)
 
   const clearErrorOnEdit = (): void => {
     if (connectState === 'error') {
@@ -138,7 +153,7 @@ export function JiraConnectDialog({
     setConnectState('connecting')
     setConnectError(null)
     try {
-      const result = await connectJira({
+      const result = await (host?.connect ?? connectJira)({
         siteUrl: trimmedSite,
         // PAT auth must not inherit a stale identity used to key or label the stored site.
         email: needsIdentity ? trimmedEmail : '',

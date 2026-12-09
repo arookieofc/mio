@@ -16,7 +16,11 @@ import { webRuntimeState } from '@/web/runtime/client/web-runtime-session'
 import { getTauriRuntimeEnvironmentId } from '@/web/tauri-runtime-startup'
 import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { useTranslate } from '@/i18n/use-translate'
-import { hasActivityThreadWorkspace } from '@/components/activity/thread-list/activity-thread-actions'
+import {
+  hasActivityThreadWorkspace,
+  openInlineSubagent
+} from '@/components/activity/thread-list/activity-thread-actions'
+import type { AgentChildRowModel } from '../../../../../shared/agent-status/presentation/agent-child-row-model'
 import { useActivityThreadActionBindings } from '@/components/activity/thread-list/use-activity-thread-action-bindings'
 import { ActivityThreadListPane } from '@/components/activity/thread-list/activity-thread-list-pane'
 import { useAgentPaneThreads } from '@/components/activity/threads/use-agent-pane-threads'
@@ -77,7 +81,7 @@ export default function SidebarAgentsList({
     readFilter: listProps.readFilter,
     groupBy: listProps.groupBy,
     selectedPaneKey,
-    showChildAgents: !listProps.projectSessions && showChildAgents,
+    showChildAgents: listProps.projectSessions ? true : showChildAgents,
     projectSessions: listProps.projectSessions,
     badgeOnly: !active
   })
@@ -222,6 +226,13 @@ function SidebarAgentsListBody({
     },
     [selectThread, onOpenSession]
   )
+  const handleSelectSubagent = useCallback(
+    (parentThread: AgentPaneThread, model: AgentChildRowModel) => {
+      openInlineSubagent(parentThread, model)
+      onOpenSession?.()
+    },
+    [onOpenSession]
+  )
 
   const worktreesByRepo = selectWorktreesByRepo(storeData)
   const detectedWorktreesByRepo = selectDetectedWorktreesByRepo(storeData)
@@ -294,6 +305,8 @@ function SidebarAgentsListBody({
             : visibleThreads.length
         }
         renderGroupHeader={projectSessions ? renderProjectHeader : undefined}
+        parentPaneKeyByChild={projectSessions ? threads.parentPaneKeyByChild : undefined}
+        onSelectSubagent={projectSessions ? handleSelectSubagent : undefined}
         emptyMessage={
           projectSessions
             ? query.trim()

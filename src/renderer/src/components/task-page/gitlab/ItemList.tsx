@@ -6,6 +6,33 @@ import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip
 import { Button } from '@/components/ui/button'
 import { ArrowRight, ExternalLink } from 'lucide-react'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
+import { cn } from '@/lib/class-names'
+
+const GRID_COLUMNS = 'grid-cols-[70px_minmax(0,2.4fr)_minmax(0,1.4fr)_110px_100px_50px]'
+
+function GitLabLabelChips({ labels }: { labels: string[] }): React.JSX.Element {
+  const visible = labels.filter((label) => label.trim())
+  const shown = visible.slice(0, 2)
+  const overflow = visible.length - shown.length
+  return (
+    <div className="flex min-w-0 items-center gap-1 overflow-hidden" title={visible.join(', ')}>
+      {shown.map((label) => (
+        <span
+          key={label}
+          className="min-w-0 truncate rounded-full border border-border/50 bg-muted/40 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
+        >
+          {label}
+        </span>
+      ))}
+      {overflow > 0 ? (
+        <span className="shrink-0 rounded-full border border-border/50 bg-muted/40 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+          +{overflow}
+        </span>
+      ) : null}
+    </div>
+  )
+}
+
 export function TaskPageGitLabItemList({
   model
 }: {
@@ -24,9 +51,15 @@ export function TaskPageGitLabItemList({
   } = model
   return (
     <div className="flex min-h-0 max-h-full flex-col overflow-hidden bg-background">
-      <div className="flex-none grid grid-cols-[80px_minmax(0,3fr)_120px_110px_50px] gap-3 border-b border-border/50 rail-page-row-gutter py-2 text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+      <div
+        className={cn(
+          'flex-none grid gap-3 border-b border-border/50 rail-page-row-gutter py-2 text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground',
+          GRID_COLUMNS
+        )}
+      >
         <span>{t('auto.components.TaskPage.eb10c32872', 'ID')}</span>
         <span>{t('auto.components.TaskPage.16cba35bee', 'Title')}</span>
+        <span>{t('auto.components.TaskPage.23d12b6f40', 'Labels')}</span>
         <span>{t('auto.components.TaskPage.00b7ffb952', 'Type / State')}</span>
         <span>{t('auto.components.TaskPage.f362667d55', 'Updated')}</span>
         <span />
@@ -45,11 +78,15 @@ export function TaskPageGitLabItemList({
             }).map((_, i) => (
               <div
                 key={i}
-                className="grid w-full gap-3 rail-page-row-gutter py-2 grid-cols-[80px_minmax(0,3fr)_120px_110px_50px]"
+                className={cn('grid w-full gap-3 rail-page-row-gutter py-2', GRID_COLUMNS)}
               >
                 <div className="h-4 w-16 animate-pulse rounded bg-muted/70" />
                 <div>
                   <div className="h-4 w-3/5 animate-pulse rounded bg-muted/70" />
+                </div>
+                <div className="flex gap-1">
+                  <div className="h-4 w-12 animate-pulse rounded-full bg-muted/60" />
+                  <div className="h-4 w-10 animate-pulse rounded-full bg-muted/60" />
                 </div>
                 <div className="h-3 w-20 animate-pulse rounded bg-muted/60" />
                 <div className="h-3 w-20 animate-pulse rounded bg-muted/60" />
@@ -85,7 +122,10 @@ export function TaskPageGitLabItemList({
                   openGitLabDetailPage(item)
                 }
               }}
-              className="grid w-full cursor-pointer gap-3 rail-page-row-gutter py-2 text-left grid-cols-[80px_minmax(0,3fr)_120px_110px_50px] hover:bg-muted/50"
+              className={cn(
+                'grid w-full cursor-pointer gap-3 rail-page-row-gutter py-2 text-left hover:bg-muted/50',
+                GRID_COLUMNS
+              )}
             >
               <span className="font-mono text-xs text-muted-foreground">
                 {/* Why: GitLab uses !N for MRs and #N for issues — match gitlab.com so rows map to web links. */}
@@ -93,6 +133,7 @@ export function TaskPageGitLabItemList({
                 {item.number}
               </span>
               <span className="min-w-0 truncate text-sm">{item.title}</span>
+              <GitLabLabelChips labels={item.labels} />
               <span className="text-xs text-muted-foreground">
                 {item.type === 'mr'
                   ? t('auto.components.TaskPage.e224d76876', 'MR')

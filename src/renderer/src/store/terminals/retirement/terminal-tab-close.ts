@@ -27,6 +27,7 @@ import { settleAgentLaunchPaneStart } from '@/lib/agent-session/launch/pane/agen
 import { settleAttentionRemovedBy } from '../../slices/workspace-attention/attention-removal-follow-up'
 import { runAsAutomaticDeselection } from '../../workspaces/selection/active-worktree-deselection-intent'
 import { recordDraft, tabBucketDraft } from '../../record-transitions/keyed-record-transitions'
+import { retainClosingTerminalTabById } from '@/components/sidebar/project-sessions/retained-project-sessions-capture'
 
 export function createTerminalTabCloseActions(
   set: TerminalStoreSet,
@@ -55,6 +56,9 @@ export function createTerminalTabCloseActions(
       let closingWorktreeId: string | null = null
       // Why: a parked tab has no mounted TerminalPane cleanup, so revoke its observer/candidate state before provider exit races.
       retireParkedTerminalTab(tabId)
+      if (closeReason === 'user' && opts?.preserveWorktreeSelection !== true) {
+        retainClosingTerminalTabById(get(), tabId)
+      }
       if (retiresSession) {
         startTerminalTabProviderRetirement({
           localPtyTeardownOwnedExternally: opts?.localPtyTeardownOwnedExternally === true,

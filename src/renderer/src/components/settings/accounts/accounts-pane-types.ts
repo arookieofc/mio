@@ -48,10 +48,9 @@ export type RemoveAccountTarget = {
 export type RenameAccountTarget = {
   provider: 'claude' | 'codex'
   id: string
-  email: string
-  displayName: string | null
-  runtime: ProviderAccountRuntimeView
 }
+
+export type AccountRenameSelection = RenameAccountTarget & { scopeKey: string }
 
 export type ProviderAccountVisibilityOptions = {
   remoteOwner: boolean
@@ -88,6 +87,9 @@ export type AccountsPaneSectionModel = {
   localAccountRuntime: LocalAccountRuntime
   localAccountRuntimeSentenceLabel: string
   isRemoteAccountScope: boolean
+  accountOrderRosterOwner?: { claude?: string; codex?: string }
+  accountOrderScopeKey?: string
+  reloadAccountRoster?: () => void
   remoteServerName: string | null
   remoteAccountScopeNotice: ReactNode
   accountRuntime: LocalAccountRuntime
@@ -99,7 +101,9 @@ export type AccountsPaneSectionModel = {
   visibleClaudeAccounts: ClaudeRateLimitAccountsState['accounts']
   systemClaudeActive: boolean
   setRemoveClaudeTarget: Dispatch<SetStateAction<RemoveAccountTarget | null>>
-  setRenameTarget: Dispatch<SetStateAction<RenameAccountTarget | null>>
+  renameScopeKey: string
+  renameSelection: AccountRenameSelection | null
+  setRenameSelection: Dispatch<SetStateAction<AccountRenameSelection | null>>
   renameAccount: (target: RenameAccountTarget, displayName: string) => Promise<void>
   /** `provider:id` of accounts with a rename in flight. */
   renamingAccountKeys: ReadonlySet<string>

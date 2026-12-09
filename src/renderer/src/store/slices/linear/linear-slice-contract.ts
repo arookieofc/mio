@@ -65,7 +65,7 @@ export type LinearSlice = {
     CacheEntry<LinearCollectionResult<LinearProjectSummary>>
   >
 
-  checkLinearConnection: (force?: boolean) => Promise<void>
+  checkLinearConnection: (force?: boolean, expectedRuntimeContextKey?: string) => Promise<void>
   connectLinear: (
     apiKey: string
   ) => Promise<{ ok: true; viewer: LinearViewer } | { ok: false; error: string }>

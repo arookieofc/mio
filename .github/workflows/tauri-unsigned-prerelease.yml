@@ -1,0 +1,104 @@
+name: Mio desktop unsigned prerelease
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_run_id:
+        description: Successful unsigned Mio desktop release run ID
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mio-desktop-unsigned-prerelease
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'arookieofc/mio' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verify unsigned build provenance
+        id: source
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_RUN_ID: ${{ inputs.build_run_id }}
+        run: |
+          if [[ ! "$BUILD_RUN_ID" =~ ^[1-9][0-9]*$ ]]; then
+            echo '::error::Build run ID must be a positive integer.'
+            exit 1
+          fi
+          run="repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN_ID"
+          metadata="$(gh api "$run" --jq 'select(.path == ".github/workflows/tauri-release.yml" and .event == "push" and .conclusion == "success") | [.head_branch, .head_sha] | @tsv')"
+          IFS=$'\t' read -r tag sha <<< "$metadata"
+          node --input-type=module -e 'import { DESKTOP_STABLE_TAG } from "./config/scripts/release/versioning/release-tag-patterns.mjs"; if (!DESKTOP_STABLE_TAG.test(process.argv[1])) throw new Error("Expected a stable desktop build tag")' "$tag"
+          tag_sha="$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$tag" --jq .sha)"
+          if [[ "$tag_sha" != "$sha" ]]; then
+            echo '::error::The source build does not match its current tag.'
+            exit 1
+          fi
+          unsigned="$(gh api "$run/jobs?filter=latest&per_page=100" --jq '
+            [.jobs[] | select(.name | startswith("build ("))] as $builds |
+            ($builds | length) == 3 and all($builds[];
+              .conclusion == "success" and
+              any(.steps[]; .name == "Build unsigned desktop installer" and .conclusion == "success"))
+          ')"
+          if [[ "$unsigned" != true ]]; then
+            echo '::error::Expected three successful unsigned installer jobs.'
+            exit 1
+          fi
+          printf 'tag=%s\nsha=%s\n' "$tag" "$sha" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.build_run_id }}
+          pattern: '+(windows|darwin|linux)-*'
+          path: artifacts
+
+      - name: Publish installers for manual download
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_RUN_ID: ${{ inputs.build_run_id }}
+          BUILD_TAG: ${{ steps.source.outputs.tag }}
+          BUILD_SHA: ${{ steps.source.outputs.sha }}
+        run: |
+          version="${BUILD_TAG:1}"
+          release_tag="v$version-rc.1.unsigned"
+          shopt -s globstar nullglob
+          windows=(artifacts/windows-x86_64/**/"Mio_${version}_x64-setup.exe")
+          macos=(artifacts/darwin-aarch64/**/"Mio_${version}_aarch64.dmg")
+          linux=(artifacts/linux-x86_64/**/"Mio_${version}_amd64.AppImage")
+          if [[ ${#windows[@]} != 1 || ${#macos[@]} != 1 || ${#linux[@]} != 1 ]]; then
+            echo '::error::Expected exactly one installer per desktop platform.'
+            exit 1
+          fi
+          installers=("${windows[@]}" "${macos[@]}" "${linux[@]}")
+          for installer in "${installers[@]}"; do
+            test -s "$installer"
+          done
+
+          ref="refs/tags/$release_tag"
+          existing="$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$release_tag" --jq ".[] | select(.ref == \"$ref\") | .object.sha")"
+          if [[ -z "$existing" ]]; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+              -f ref="$ref" -f sha="$BUILD_SHA" >/dev/null
+          elif [[ "$existing" != "$BUILD_SHA" ]]; then
+            echo '::error::The prerelease tag already points to a different commit.'
+            exit 1
+          fi
+          printf 'Unsigned desktop installers for manual installation.\n\nSource: `%s` (`%s`). [Build run](%s/%s/actions/runs/%s).\n' \
+            "$BUILD_TAG" "$BUILD_SHA" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$BUILD_RUN_ID" > notes.md
+          gh release create "$release_tag" "${installers[@]}" --verify-tag --prerelease --latest=false \
+            --title "Mio $BUILD_TAG (unsigned)" --notes-file notes.md

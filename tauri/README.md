@@ -277,7 +277,8 @@ first native slice covers the low-risk operations that the renderer already expe
   embedded updater public key. A new stable tag pushed to a commit on `main` also
   starts a build when the tag matches that commit's `package.json` version.
   With no updater signing key configured, a tag build makes unsigned installers
-  available in the Actions run artifacts.
+  available in the Actions run artifacts. Run **Mio desktop unsigned prerelease**
+  with that build's run ID to publish the three installers for manual download.
 - On Windows, Mio also prefers Niubash for new Claude Code, OpenClaude, OpenCode, OpenCode 2,
   Kimi CLI, Qwen Code, and Mistral Vibe sessions. This uses the Niubash installer's `bash.exe`
   alias when `niu.exe` is on PATH. Agent-specific shell choices take priority, and the

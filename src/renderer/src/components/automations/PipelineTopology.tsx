@@ -6,6 +6,8 @@ import type { MapNodeKind } from './map/PipelineMapNode'
 
 export type PipelineMapDetail = { caption: string; agent?: TuiAgent }
 
+export type PipelineTopologyTaskStatus = { id: string; status: string }
+
 export type PipelineTopologyProps = {
   graph: MapGraph
   selected?: string
@@ -18,6 +20,10 @@ export type PipelineTopologyProps = {
   agents?: ReadonlyMap<string, TuiAgent>
   kinds?: Map<string, MapNodeKind>
   visits?: PipelineVisit[]
+  /** Task statuses that explain a loop round, such as a failed worker. */
+  tasks?: readonly PipelineTopologyTaskStatus[]
+  /** Jump from a loop round chip to that round's visit. */
+  onSelectRound?: (taskId: string, nodeId: string) => void
 }
 
 const PipelineMap = lazy(() => import('./map/PipelineMap'))
