@@ -27,6 +27,7 @@ import type {
   BrowserPageTabShortcut
 } from '../../../browser/guest-lifecycle/browser-page-command-target'
 import type { BrowserPageZoomCommand } from '../../../browser/site-settings/browser-page-zoom'
+import type { OpenTasksEventPayload } from '../../../work-items/task-providers'
 import type {
   TerminalTabCloseRequest,
   TerminalTabCloseResponse
@@ -86,7 +87,7 @@ export type UiCommandEventApi = UiTerminalSessionCommandEventApi & {
   onToggleQuickCommandsMenu: (callback: () => void) => () => void
   onOpenNewWorkspace: (callback: () => void) => () => void
   onOpenWorkspaceBoard: (callback: () => void) => () => void
-  onOpenTasks: (callback: () => void) => () => void
+  onOpenTasks: (callback: (data?: OpenTasksEventPayload) => void) => () => void
   onToggleAgentDashboard: (callback: () => void) => () => void
   onJumpToWorktreeIndex: (callback: (index: number) => void) => () => void
   onJumpToTabIndex: (callback: (index: number) => void) => () => void

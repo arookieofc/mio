@@ -82,6 +82,7 @@ export function SidebarTaskNavButton(): React.JSX.Element | null {
   const landingTaskQuery = useAppStore((s) =>
     getGitHubLandingQuery(s.taskResumeState, s.settings?.defaultTaskViewPreset)
   )
+  const gitlabTodosPendingCount = useAppStore((s) => s.gitlabTodosPendingCount)
   const preferredVisibleTaskProviders = React.useMemo(
     () => normalizeVisibleTaskProviders(rawVisibleTaskProviders),
     [rawVisibleTaskProviders]
@@ -170,8 +171,20 @@ export function SidebarTaskNavButton(): React.JSX.Element | null {
               className={cn('size-4 shrink-0', !tasksActive && SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME)}
               strokeWidth={tasksActive ? 2.25 : 1.75}
             />
-            <span className="flex-1">
-              {t('auto.components.sidebar.SidebarNav.fee535205b', 'Tasks')}
+            <span className="flex min-w-0 flex-1 items-center gap-1.5">
+              <span>{t('auto.components.sidebar.SidebarNav.fee535205b', 'Tasks')}</span>
+              {gitlabTodosPendingCount > 0 && visibleTaskProviders.includes('gitlab') ? (
+                <span
+                  aria-label={t(
+                    'auto.components.sidebar.SidebarNav.gitlabTodosBadge',
+                    '{{count}} pending GitLab to-dos',
+                    { count: gitlabTodosPendingCount }
+                  )}
+                  className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-worktree-sidebar-foreground/15 px-1 text-3xs font-medium tabular-nums text-worktree-sidebar-foreground transition-opacity can-hover:group-hover:opacity-0 can-hover:group-focus-within:opacity-0"
+                >
+                  {gitlabTodosPendingCount > 99 ? '99+' : gitlabTodosPendingCount}
+                </span>
+              ) : null}
             </span>
           </button>
           <span className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1 can-hover:pointer-events-none can-hover:opacity-0 can-hover:group-hover:pointer-events-auto can-hover:group-hover:opacity-100 can-hover:group-focus-within:pointer-events-auto can-hover:group-focus-within:opacity-100">

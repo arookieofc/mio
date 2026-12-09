@@ -1,6 +1,8 @@
 import type {
   GitLabMRInvolvement,
   GitLabProjectRef,
+  GitLabTodoAction,
+  GitLabTodoState,
   GitLabWorkItem,
   MRListState
 } from '../../../../shared/gitlab/gitlab-types'
@@ -123,12 +125,21 @@ export class RuntimeGitLabQueryCommands {
     }
   }
 
-  async listGitLabRepoTodos(repoSelector: string): Promise<Awaited<ReturnType<typeof listTodos>>> {
+  async listGitLabRepoTodos(
+    repoSelector: string,
+    state?: GitLabTodoState,
+    action?: GitLabTodoAction
+  ): Promise<Awaited<ReturnType<typeof listTodos>>> {
     const repo = await this.deps.resolveRepo(repoSelector)
     return listTodos(
       repo.path,
       getRepoRoutingConnectionId(repo),
-      ...this.deps.getLocalGitArgs(repo)
+      this.deps.getLocalGitArgs(repo)[0] ?? {},
+      {
+        state,
+        action,
+        throwOnError: true
+      }
     )
   }
 

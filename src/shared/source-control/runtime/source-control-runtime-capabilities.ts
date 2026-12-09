@@ -40,6 +40,10 @@ export const GITLAB_READY_FOR_REVIEW_UPDATE_REQUIRED_MESSAGE =
 export const GITLAB_MR_INVOLVEMENT_RUNTIME_CAPABILITY = 'gitlab.listMRs.involvement.v1' as const
 export const GITLAB_MR_INVOLVEMENT_UPDATE_REQUIRED_MESSAGE =
   'Filtering merge requests by you requires a newer Mio server. Update the server and try again.'
+// Older servers ignore state/action filters on gitlab.todos and lack mark-as-done RPCs.
+export const GITLAB_TODOS_MANAGEMENT_RUNTIME_CAPABILITY = 'gitlab.todos.management.v1' as const
+export const GITLAB_TODOS_MANAGEMENT_UPDATE_REQUIRED_MESSAGE =
+  'Managing GitLab to-dos requires a newer Mio server. Update the server and try again.'
 // Still advertised so older clients send a saved Antigravity choice here, where it falls back.
 export const ANTIGRAVITY_CONFIGURED_MODEL_RUNTIME_CAPABILITY =
   'git.antigravity-configured-model.v1' as const
@@ -64,6 +68,7 @@ export const SOURCE_CONTROL_RUNTIME_CAPABILITIES = [
   MOBILE_GITHUB_MARK_PR_DRAFT_RUNTIME_CAPABILITY,
   GITLAB_READY_FOR_REVIEW_RUNTIME_CAPABILITY,
   GITLAB_MR_INVOLVEMENT_RUNTIME_CAPABILITY,
+  GITLAB_TODOS_MANAGEMENT_RUNTIME_CAPABILITY,
   BITBUCKET_CREDENTIALS_RUNTIME_CAPABILITY
 ] as const
 

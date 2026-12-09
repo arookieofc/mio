@@ -3,9 +3,15 @@ import type { ClassifiedError } from '../../../shared/errors/classified-error'
 import type {
   GitLabPagedResult,
   GitLabTodo,
+  GitLabTodoAction,
+  GitLabTodoState,
   GitLabWorkItem,
   MRListState
 } from '../../../shared/gitlab/gitlab-types'
+import {
+  normalizeGitLabTodoAction,
+  normalizeGitLabTodoState
+} from '../requests/gitlab-preload-args'
 import type { IssueSourcePreference } from '../../../shared/repository/repo-types'
 import { mapIssueToWorkItem, mapMRToWorkItem } from '../requests/gitlab-response-mapping'
 import { withGlabRequestSlot } from '../requests/glab-request-admission'
@@ -189,7 +195,12 @@ export async function fetchIssuesAsWorkItems(
 export async function listTodos(
   repoPath: string,
   connectionId?: string | null,
-  localGitOptions: LocalGitExecOptions = {}
+  localGitOptions: LocalGitExecOptions = {},
+  options: {
+    state?: GitLabTodoState
+    action?: GitLabTodoAction
+    throwOnError?: boolean
+  } = {}
 ): Promise<GitLabTodo[]> {
   const projectRef = await getProjectRef(
     repoPath,
@@ -200,6 +211,9 @@ export async function listTodos(
   if (connectionId && !projectRef) {
     return []
   }
+  const state = normalizeGitLabTodoState(options.state)
+  const action = normalizeGitLabTodoAction(options.action)
+  const actionParam = action ? `&action=${encodeURIComponent(action)}` : ''
   return withGlabRequestSlot(
     async () => {
       // Bound the cross-project snapshot to the highest-priority todos.
@@ -207,7 +221,7 @@ export async function listTodos(
         [
           'api',
           ...(projectRef ? glabHostnameArgs(projectRef, connectionId) : []),
-          'todos?state=pending&per_page=50'
+          `todos?state=${state}&per_page=50${actionParam}`
         ],
         glabRepoExecOptions(repoPath, connectionId, localGitOptions)
       )
@@ -221,26 +235,32 @@ export async function listTodos(
           web_url?: string
         } | null
         target_url?: string
+        body?: string | null
         author?: { username?: string | null; avatar_url?: string | null } | null
         project?: { path_with_namespace?: string } | null
         updated_at?: string
         state?: string
       }
       const data = JSON.parse(stdout) as RESTTodo[]
-      return data.map<GitLabTodo>((t) => ({
-        id: t.id ?? 0,
-        actionName: t.action_name ?? '',
-        targetType: t.target_type ?? '',
-        targetIid: typeof t.target?.iid === 'number' ? t.target.iid : null,
-        targetTitle: t.target?.title ?? '',
-        targetUrl: t.target_url ?? t.target?.web_url ?? '',
-        projectPath: t.project?.path_with_namespace ?? '',
-        authorUsername: t.author?.username ?? '',
-        authorAvatarUrl: t.author?.avatar_url ?? '',
-        updatedAt: t.updated_at ?? '',
-        state: t.state === 'done' ? 'done' : 'pending'
-      }))
+      return data.map<GitLabTodo>((t) => {
+        const body =
+          typeof t.body === 'string' && t.body.trim().length > 0 ? t.body.trim() : undefined
+        return {
+          id: t.id ?? 0,
+          actionName: t.action_name ?? '',
+          targetType: t.target_type ?? '',
+          targetIid: typeof t.target?.iid === 'number' ? t.target.iid : null,
+          targetTitle: t.target?.title ?? '',
+          targetUrl: t.target_url ?? t.target?.web_url ?? '',
+          ...(body ? { body } : {}),
+          projectPath: t.project?.path_with_namespace ?? '',
+          authorUsername: t.author?.username ?? '',
+          authorAvatarUrl: t.author?.avatar_url ?? '',
+          updatedAt: t.updated_at ?? '',
+          state: t.state === 'done' ? 'done' : 'pending'
+        }
+      })
     },
-    () => []
+    options.throwOnError ? undefined : () => []
   )
 }

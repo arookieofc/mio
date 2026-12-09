@@ -83,6 +83,7 @@ export type TaskPageData = {
   preselectedRepoId?: string
   prefilledName?: string
   taskSource?: TaskProvider
+  gitlabView?: 'issues' | 'mrs' | 'todos'
   openGitHubWorkItem?: GitHubWorkItem
   openGitHubSourceContext?: TaskSourceContext | null
   openGitHubInitialTab?: GitHubPullRequestTab

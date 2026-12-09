@@ -10,6 +10,8 @@ export type WebGitLabRouteKey =
   | 'listLabels'
   | 'listAssignableUsers'
   | 'todos'
+  | 'markTodoAsDone'
+  | 'markAllTodosAsDone'
   | 'workItemDetails'
   | 'closeMR'
   | 'reopenMR'
@@ -35,6 +37,8 @@ export type WebGitLabRuntimeMethod =
   | 'gitlab.listLabels'
   | 'gitlab.listAssignableUsers'
   | 'gitlab.todos'
+  | 'gitlab.markTodoAsDone'
+  | 'gitlab.markAllTodosAsDone'
   | 'gitlab.workItemDetails'
   | 'gitlab.updateMRState'
   | 'gitlab.mergeMR'
@@ -59,6 +63,8 @@ export const GITLAB_WEB_RPC_METHODS = {
   listLabels: 'gitlab.listLabels',
   listAssignableUsers: 'gitlab.listAssignableUsers',
   todos: 'gitlab.todos',
+  markTodoAsDone: 'gitlab.markTodoAsDone',
+  markAllTodosAsDone: 'gitlab.markAllTodosAsDone',
   workItemDetails: 'gitlab.workItemDetails',
   closeMR: 'gitlab.updateMRState',
   reopenMR: 'gitlab.updateMRState',

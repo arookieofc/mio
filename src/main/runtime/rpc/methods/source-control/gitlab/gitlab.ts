@@ -10,11 +10,14 @@ import {
   GitLabRateLimit,
   IssuesList,
   JobTrace,
+  MarkAllTodosAsDone,
+  MarkTodoAsDone,
   MergeMr,
   MergeRequestsList,
   RepoSelector,
   ResolveMRDiscussion,
   RetryJob,
+  TodosList,
   UpdateIssue,
   UpdateMr,
   UpdateMrReviewers,
@@ -70,8 +73,22 @@ export const GITLAB_METHODS = [
   defineMethod({
     name: 'gitlab.todos',
     permission: 'workspace',
-    params: RepoSelector,
-    handler: async (params, { runtime }) => runtime.listGitLabRepoTodos(params.repo)
+    params: TodosList,
+    handler: async (params, { runtime }) =>
+      runtime.listGitLabRepoTodos(params.repo, params.state, params.action)
+  }),
+  defineMethod({
+    name: 'gitlab.markTodoAsDone',
+    permission: 'workspace',
+    params: MarkTodoAsDone,
+    handler: async (params, { runtime }) =>
+      runtime.markGitLabRepoTodoAsDone(params.repo, params.todoId)
+  }),
+  defineMethod({
+    name: 'gitlab.markAllTodosAsDone',
+    permission: 'workspace',
+    params: MarkAllTodosAsDone,
+    handler: async (params, { runtime }) => runtime.markAllGitLabRepoTodosAsDone(params.repo)
   }),
   defineMethod({
     name: 'gitlab.diagnoseAuth',

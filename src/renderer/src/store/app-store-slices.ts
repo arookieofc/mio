@@ -9,6 +9,7 @@ import { createUISlice } from './slices/ui/create-ui-slice'
 import { createSettingsSlice } from './slices/settings/create-settings-slice'
 import { createKeybindingsSlice } from './slices/keybindings/keybindings'
 import { createGitHubSlice } from './github/github'
+import { createGitLabTodosSlice } from './slices/gitlab/gitlab-todos'
 import { createHostedReviewSlice } from './slices/hosted-review/hosted-review'
 import { createLinearSlice } from './slices/linear/linear'
 import { createPreflightSlice } from './slices/preflight/preflight'
@@ -116,6 +117,7 @@ export function createAppStoreSlices(
     ...createStructuredChatSleptAtSlice(set, get, api),
     ...createStructuredChatCompanionWritesSlice(set, get, api),
     ...createWorkspaceAttentionSlice(set, get, api),
+    ...createGitLabTodosSlice(set, get, api),
     ...createEphemeralVmLifecycleSlice(set, get, api)
   } satisfies AppState
 }

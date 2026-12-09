@@ -196,3 +196,34 @@ export const WorkItemByPath = lazyZodSchema(() =>
     type: z.enum(['issue', 'mr'])
   })
 )
+
+export const GitLabTodoStateParam = lazyZodSchema(() => z.enum(['pending', 'done']))
+
+export const GitLabTodoActionParam = lazyZodSchema(() =>
+  z.enum([
+    'assigned',
+    'mentioned',
+    'build_failed',
+    'marked',
+    'approval_required',
+    'unmergeable',
+    'directly_addressed',
+    'merge_train_removed',
+    'review_requested'
+  ])
+)
+
+export const TodosList = lazyZodSchema(() =>
+  RepoSelector.extend({
+    state: GitLabTodoStateParam.optional(),
+    action: GitLabTodoActionParam.optional()
+  })
+)
+
+export const MarkTodoAsDone = lazyZodSchema(() =>
+  RepoSelector.extend({
+    todoId: z.number().int().positive()
+  })
+)
+
+export const MarkAllTodosAsDone = lazyZodSchema(() => RepoSelector)
