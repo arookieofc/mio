@@ -1,5 +1,10 @@
-import BrowserPane from '../../browser-pane/assemble-chrome/browser-workspace-pane'
+import { Suspense } from 'react'
+import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import type { TerminalController } from './use-terminal-controller'
+
+const BrowserPane = lazyWithRetry(
+  () => import('../../browser-pane/assemble-chrome/browser-workspace-pane')
+)
 
 export function TerminalLegacyBrowserPanes({
   controller
@@ -46,7 +51,9 @@ export function TerminalLegacyBrowserPanes({
                   }`}
                 >
                   {isBrowserActive ? (
-                    <BrowserPane browserTab={browserTab} isActive={isBrowserActive} />
+                    <Suspense fallback={null}>
+                      <BrowserPane browserTab={browserTab} isActive={isBrowserActive} />
+                    </Suspense>
                   ) : null}
                 </div>
               )

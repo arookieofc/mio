@@ -25,12 +25,7 @@ import {
   normalizeLegacyPaneKeyAliasEntries
 } from './pane-alias-normalization'
 import {
-  remapAcknowledgedAgentPaneKeys,
-  remapActivityClearedAtPaneKeys,
-  remapManuallyUnreadTurnPaneKeys
-} from './pane-key-remapping'
-
-export {
+  indexLegacyPaneKeyRemaps,
   remapAcknowledgedAgentPaneKeys,
   remapActivityClearedAtPaneKeys,
   remapManuallyUnreadTurnPaneKeys
@@ -242,17 +237,20 @@ export function normalizePersistedPaneIdentityState(
     ...hostSessionLegacyPaneKeyAliasEntries
     // Filter old aliases too so preexisting cross-host tab collisions cannot preserve ambiguous routes.
   ]).filter((entry) => !crossHostTabIds.has(parsePaneKey(entry.stablePaneKey)?.tabId ?? ''))
+  const paneKeyRemaps = indexLegacyPaneKeyRemaps(
+    withoutPaneTabIds(acknowledgementLeafIdByInputLeafIdByTabId, crossHostTabIds)
+  )
   const remappedAcknowledgements = remapAcknowledgedAgentPaneKeys(
     state.ui?.acknowledgedAgentsByPaneKey,
-    withoutPaneTabIds(acknowledgementLeafIdByInputLeafIdByTabId, crossHostTabIds)
+    paneKeyRemaps
   )
   const remappedActivityCutoffs = remapActivityClearedAtPaneKeys(
     state.ui?.activityClearedAtByPaneKey,
-    withoutPaneTabIds(acknowledgementLeafIdByInputLeafIdByTabId, crossHostTabIds)
+    paneKeyRemaps
   )
   const remappedManualUnread = remapManuallyUnreadTurnPaneKeys(
     state.ui?.manuallyUnreadTurnsByPaneKey,
-    withoutPaneTabIds(acknowledgementLeafIdByInputLeafIdByTabId, crossHostTabIds)
+    paneKeyRemaps
   )
   const migrationUnsupportedChanged = !migrationUnsupportedEntriesEqual(
     state.migrationUnsupportedPtyEntries ?? [],
