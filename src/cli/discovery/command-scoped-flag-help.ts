@@ -161,6 +161,19 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
   'magpie usage': {
     period: '--period <period>      today (default), week, month, or all'
   },
+  'magpie accounts': {
+    agent: '--agent <name>         Keep only accounts for this agent'
+  },
+  'magpie account switch': {
+    agent: '--agent <agent>        Agent whose account switches; also accepted positionally',
+    target: '--target <target>      Account to activate for the agent; also accepted positionally'
+  },
+  'magpie sessions': {
+    days: '--days <n>             Days of session usage to summarize (1-90, default 7)'
+  },
+  'magpie logs': {
+    lines: '--lines <n>            Newest log lines to print (1-200, default 50)'
+  },
   'magpie agents': {
     connected: '--connected            Only agents currently connected to the gateway'
   },
