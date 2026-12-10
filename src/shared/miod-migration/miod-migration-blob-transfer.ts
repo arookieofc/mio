@@ -9,7 +9,6 @@ import {
   MiodMigrationIdentitySchema,
   decodeMiodMigrationChunk
 } from './miod-migration-scrollback'
-import { requiredRecord } from './miod-migration-dormant-value-validation'
 import { assertUniqueKeys } from './miod-migration-manifest-fields'
 import { MIOD_MIGRATION_BLOB_CHANNEL_RUNTIME_CAPABILITY } from '../remote-runtime/protocol/miod-runtime-capabilities'
 
@@ -178,22 +177,6 @@ export function sameMiodMigrationBlob(
   )
 }
 
-/** The channel plus each kind's capability; empty when nothing is sent. */
-export function requiredMigrationBlobCapabilities(
-  descriptors: readonly Pick<MiodMigrationBlobDescriptor, 'blobKind'>[]
-): string[] {
-  if (descriptors.length === 0) {
-    return []
-  }
-  const kinds = new Set(descriptors.map((entry) => entry.blobKind))
-  return [
-    MIOD_MIGRATION_BLOB_CHANNEL_RUNTIME_CAPABILITY,
-    ...MIOD_MIGRATION_BLOB_KINDS.filter((kind) => kinds.has(kind)).map(
-      (kind) => MIOD_MIGRATION_BLOB_KIND_CONTRACTS[kind].capability
-    )
-  ]
-}
-
 /** The first kind the destination cannot install, so the refusal names what would be lost. */
 export function findUnsupportedMigrationBlobKind(
   descriptors: readonly Pick<MiodMigrationBlobDescriptor, 'blobKind'>[],
@@ -217,57 +200,6 @@ export function miodMigrationBlobKindUnsupportedBlocker(kind: MiodMigrationBlobK
 
 export function decodeMiodMigrationBlobChunk(bytesBase64: string): Buffer {
   return decodeMiodMigrationChunk(bytesBase64, 'miod_migration_blob_chunk_invalid')
-}
-
-/** Absent on hosts that predate blobs or hold none staged; both mean every blob starts at 0. */
-export function parseMiodMigrationBlobUploadStates(
-  value: unknown
-): MiodMigrationBlobUploadState[] | undefined {
-  if (value === undefined) {
-    return undefined
-  }
-  if (!Array.isArray(value) || value.length > MAX_MIOD_MIGRATION_BLOBS) {
-    throw new Error('miod_migration_blob_state_invalid')
-  }
-  const uploads = value.map((entry) => {
-    // Fails closed on an unknown kind by design: only blobs this desktop staged can appear here.
-    const record = requiredRecord(entry, 'miod_migration_blob_state_invalid')
-    const descriptor = parseMiodMigrationBlobDescriptor(record)
-    if (
-      !Number.isSafeInteger(record.receivedBytes) ||
-      Number(record.receivedBytes) < 0 ||
-      Number(record.receivedBytes) > descriptor.byteLength
-    ) {
-      throw new Error('miod_migration_blob_state_invalid')
-    }
-    return { ...descriptor, receivedBytes: Number(record.receivedBytes) }
-  })
-  assertMiodMigrationBlobSet(uploads)
-  return uploads
-}
-
-export function parseMiodMigrationBlobChunkResult(
-  value: unknown,
-  request: MiodMigrationBlobChunkRequest
-): MiodMigrationBlobChunkResult {
-  const record = requiredRecord(value, 'miod_migration_blob_chunk_result_invalid')
-  const receivedBytes = request.offset + decodeMiodMigrationBlobChunk(request.bytesBase64).length
-  if (
-    record.migrationId !== request.migrationId ||
-    record.manifestSha256 !== request.manifestSha256 ||
-    record.blobKind !== request.blob.blobKind ||
-    record.key !== request.blob.key ||
-    record.receivedBytes !== receivedBytes
-  ) {
-    throw new Error('miod_migration_blob_chunk_result_invalid')
-  }
-  return {
-    migrationId: request.migrationId,
-    manifestSha256: request.manifestSha256,
-    blobKind: request.blob.blobKind,
-    key: request.blob.key,
-    receivedBytes
-  }
 }
 
 /** Kinds this build's destination accepts: installed after commit, or imported by the commit itself. */

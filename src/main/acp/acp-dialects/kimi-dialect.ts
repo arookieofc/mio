@@ -1,5 +1,6 @@
 import type { ToolCallUpdate } from '../generated/acp-protocol.generated'
 import { readAcpPermissionRequest } from '../protocol/acp-permission-requests'
+import { withAcpShellResult, withoutAcpToolText } from '../protocol/acp-tool-content'
 import { acpPermissionPresentation } from '../requests/acp-timeline-requests'
 import type { AcpDialect, AcpRequestPresentation } from './acp-dialect'
 
@@ -26,32 +27,14 @@ function shellResult(
 function normalizeToolUpdate(update: ToolCallUpdate): ToolCallUpdate {
   // A running call's text is its streamed arguments, not output.
   if (update.status === 'pending' || update.status === 'in_progress') {
-    return update.content
-      ? {
-          ...update,
-          content: update.content.filter(
-            (block) => !(block.type === 'content' && block.content.type === 'text')
-          )
-        }
-      : update
+    return update.content ? { ...update, content: withoutAcpToolText(update.content) } : update
   }
   const output = update.rawOutput
-  const shell = typeof output === 'string' ? shellResult(output, update.status) : null
-  if (!shell) {
+  if (typeof output !== 'string') {
     return update
   }
-  return {
-    ...update,
-    rawOutput: shell,
-    content: update.content?.filter(
-      (block) =>
-        !(
-          block.type === 'content' &&
-          block.content.type === 'text' &&
-          block.content.text === output
-        )
-    )
-  }
+  const shell = shellResult(output, update.status)
+  return shell ? withAcpShellResult(update, shell, output) : update
 }
 
 const APPROVAL_ACTION = /^Requesting approval to (.+)$/su

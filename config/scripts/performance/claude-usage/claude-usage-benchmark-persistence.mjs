@@ -4,24 +4,20 @@ import { readFile } from 'node:fs/promises'
 import { dirname, extname, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build, version } from 'esbuild'
-import { runProcessSync } from '@mio/process-host'
+import {
+  listBenchmarkModulePaths,
+  resolvePinnedBenchmarkSource,
+  runBenchmarkGit
+} from '../measurement/pinned-benchmark-source.mjs'
 
 const ROOT = fileURLToPath(new URL('../../../..', import.meta.url))
-const MIB = 1024 * 1024
 
 export function claudeBenchmarkSha256(value) {
   return createHash('sha256').update(value).digest('hex')
 }
 
 export function resolveClaudeBenchmarkCommit(ref) {
-  const result = runProcessSync({
-    program: 'git',
-    args: ['rev-parse', '--verify', `${ref}^{commit}`],
-    cwd: ROOT,
-    timeoutMs: 10_000,
-    maxOutputBytes: MIB,
-    env: { ...process.env, MIO_BACKGROUND_LAUNCH: '1' }
-  })
+  const result = runBenchmarkGit(ROOT, ['rev-parse', '--verify', `${ref}^{commit}`])
   assert.equal(result.code, 0, result.stderr)
   return result.stdout.trim()
 }
@@ -41,20 +37,6 @@ const PERSISTENCE_MODULE_PATHS = {
     'src/main/usage/cache/usage-source-cache-file.ts',
     'src/main/usage/usage-source-cache-file.ts'
   ]
-}
-
-function listClaudeBenchmarkModulePaths(commit, modulePaths) {
-  const listed = runProcessSync({
-    program: 'git',
-    args: ['ls-tree', '--name-only', commit, '--', ...modulePaths],
-    cwd: ROOT,
-    timeoutMs: 10_000,
-    maxOutputBytes: MIB,
-    env: { ...process.env, MIO_BACKGROUND_LAUNCH: '1' }
-  })
-  assert.equal(listed.code, 0, listed.stderr)
-  assert.equal(listed.outputTruncated, false)
-  return new Set(listed.stdout.trim().split('\n'))
 }
 
 function persistenceEntry(mode, modulePaths) {
@@ -104,9 +86,9 @@ export async function loadClaudeUsageBenchmarkPersistence(mode, commit = null, f
   const modulePaths = Object.fromEntries(
     Object.entries(PERSISTENCE_MODULE_PATHS).map(([name, paths]) => [name, paths[0]])
   )
-  const nativeModulePaths = new Map()
   if (typeof commit === 'string') {
-    const paths = listClaudeBenchmarkModulePaths(
+    const paths = listBenchmarkModulePaths(
+      ROOT,
       commit,
       Object.values(PERSISTENCE_MODULE_PATHS).flat()
     )
@@ -122,6 +104,10 @@ export async function loadClaudeUsageBenchmarkPersistence(mode, commit = null, f
     stdin: { contents: persistenceEntry(mode, modulePaths), loader: 'ts', resolveDir: ROOT },
     platform: 'node',
     format: 'esm',
+    banner: {
+      js: `import { createRequire as createBenchmarkRequire } from 'node:module';
+        const require = createBenchmarkRequire(${JSON.stringify(import.meta.filename)});`
+    },
     bundle: true,
     write: false,
     plugins: [
@@ -149,29 +135,7 @@ export async function loadClaudeUsageBenchmarkPersistence(mode, commit = null, f
               return match ? { path: match, namespace: 'inactive-lifecycle' } : undefined
             }
           )
-          bundler.onResolve({ filter: /^\./ }, (args) => {
-            if (typeof commit !== 'string') {
-              return undefined
-            }
-            const target = relative(ROOT, resolve(args.resolveDir, args.path)).split(sep).join('/')
-            if (!target.startsWith('src/')) {
-              return undefined
-            }
-            if (!nativeModulePaths.has(target)) {
-              const extensions = ['.tsx', '.ts', '.jsx', '.js', '.css', '.json']
-              const candidates = extname(target)
-                ? [target]
-                : [
-                    ...extensions.map((extension) => target + extension),
-                    ...extensions.map((extension) => `${target}/index${extension}`)
-                  ]
-              const paths = listClaudeBenchmarkModulePaths(commit, candidates)
-              const modulePath = candidates.find((path) => paths.has(path))
-              assert(modulePath, `Pinned usage source is absent: ${String(commit)}:${target}`)
-              nativeModulePaths.set(target, modulePath)
-            }
-            return { path: resolve(ROOT, nativeModulePaths.get(target)) }
-          })
+          bundler.onResolve({ filter: /^\./ }, resolvePinnedBenchmarkSource(ROOT, commit))
           bundler.onLoad({ filter: /.*/, namespace: 'inactive-lifecycle' }, (args) => {
             const contents = INACTIVE_LIFECYCLE_IMPORTS.get(args.path)
             stubFingerprints[args.path] = claudeBenchmarkSha256(contents)
@@ -184,14 +148,7 @@ export async function loadClaudeUsageBenchmarkPersistence(mode, commit = null, f
             }
             if (!frozen.has(path)) {
               if (typeof commit === 'string') {
-                const pinned = runProcessSync({
-                  program: 'git',
-                  args: ['show', `${String(commit)}:${modulePath}`],
-                  cwd: ROOT,
-                  timeoutMs: 10_000,
-                  maxOutputBytes: MIB,
-                  env: { ...process.env, MIO_BACKGROUND_LAUNCH: '1' }
-                })
+                const pinned = runBenchmarkGit(ROOT, ['show', `${String(commit)}:${modulePath}`])
                 assert.equal(pinned.code, 0, pinned.stderr)
                 assert.equal(pinned.outputTruncated, false, modulePath)
                 frozen.set(path, pinned.stdout)
@@ -211,7 +168,12 @@ export async function loadClaudeUsageBenchmarkPersistence(mode, commit = null, f
                 : extension.endsWith('ts')
                   ? 'ts'
                   : 'js'
-            return { contents, loader, resolveDir: dirname(path) }
+            const resolveDir = dirname(path)
+            // The ESM data URL has no CommonJS path globals for the native addon resolver.
+            const moduleSource = modulePath.endsWith('/windows-security-addon.ts')
+              ? `const __dirname = ${JSON.stringify(resolveDir)}; const __filename = ${JSON.stringify(path)};\n${contents}`
+              : contents
+            return { contents: moduleSource, loader, resolveDir }
           })
         }
       }

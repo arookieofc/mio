@@ -1,9 +1,11 @@
 // Explicit layout.subscribe wire projection includes terminal startup inputs and permits live pane titles/status. Persistence-only records and view selection stay private.
 
-import type { AgentType } from '../../agent-status/contracts/agent-status-types'
-import type { AiVaultSessionTitle } from '../../ai-vault/contracts/ai-vault-session-title'
 import type { ExecutionHostId } from '../../execution-host/execution-host'
-import type { TabContentType, TabGroupLayoutNode } from '../tab-groups/tab-types'
+import type { TabGroupLayoutNode } from '../tab-groups/tab-types'
+import {
+  PUBLISHED_TAB_DISPLAY_FIELDS,
+  TERMINAL_CREATION_FIELDS
+} from '../tab-groups/layout-tab-field-keys'
 import type { TerminalPaneLayoutNode } from '../terminal-tab-types'
 import { pickStoredFields } from '../persistence/stored-record-fields'
 import { collectLayoutLeafIdsInOrder } from '../terminal-topology/terminal-pane-tree'
@@ -47,29 +49,20 @@ export type PublishedTerminal = {
   /** In tree order. */
   panes: PublishedPane[]
   chatLeafId?: string
-  /** Fallback "Terminal N" title. */
-  defaultTitle?: string
-} & Pick<
-  LayoutTerminalCreation,
-  'shellOverride' | 'forceHostRuntime' | 'startupCwd' | 'launchAgent'
->
+} & LayoutTerminalCreation
 
-export type PublishedTab = {
-  id: string
-  kind: TabContentType
-  entityId: string
+export type PublishedTab = Pick<
+  LayoutTab,
+  | 'id'
+  | 'kind'
+  | 'entityId'
+  | 'createdAt'
+  | 'customTitle'
+  | 'color'
+  | (typeof PUBLISHED_TAB_DISPLAY_FIELDS)[number]
+> & {
   /** The host that runs the tab's content: an editor tab's file owner, else the partition. */
   executionHostId: ExecutionHostId
-  createdAt: number
-  customTitle: string | null
-  generatedTitle?: string | null
-  aiVaultTitle?: AiVaultSessionTitle | null
-  quickCommandLabel?: string | null
-  color: string | null
-  isPinned?: boolean
-  viewMode?: 'terminal' | 'chat'
-  isPreview?: boolean
-  agentSessionAgent?: AgentType
   terminal?: PublishedTerminal
   /** What a non-plain editor tab shows, so a window lacking its open file can rebuild it. */
   editorView?: LayoutEditorView
@@ -146,15 +139,7 @@ function publishTab(
     createdAt: tab.createdAt,
     customTitle: tab.customTitle,
     color: tab.color,
-    ...pickStoredFields(tab, [
-      'generatedTitle',
-      'aiVaultTitle',
-      'quickCommandLabel',
-      'isPinned',
-      'viewMode',
-      'isPreview',
-      'agentSessionAgent'
-    ])
+    ...pickStoredFields(tab, PUBLISHED_TAB_DISPLAY_FIELDS)
   }
   const editorView = workspace.editorViews?.[tab.id]
   if (editorView) {
@@ -172,13 +157,7 @@ function publishTab(
       root: tab.panes.root,
       panes,
       ...pickStoredFields(tab.panes, ['chatLeafId']),
-      ...pickStoredFields(tab.terminal, [
-        'defaultTitle',
-        'shellOverride',
-        'forceHostRuntime',
-        'startupCwd',
-        'launchAgent'
-      ])
+      ...pickStoredFields(tab.terminal, TERMINAL_CREATION_FIELDS)
     }
   }
   return published

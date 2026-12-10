@@ -1,3 +1,4 @@
+import { pruneExpiringMap } from '../../../shared/cache/expiring-map'
 import { readLocalGitConfigSignature } from '../../github/repositories/local-git-config-signature'
 import { runCoalescedProbe, type CoalescedProbes } from './coalesced-probe'
 import type { GitAdmissionTier } from '../../../shared/rpc-contract/source-control/git-admission-tier-params'
@@ -22,12 +23,6 @@ type CachedRemoteNames = {
 const remoteNameListingCache = new Map<string, CachedRemoteNames>()
 const remoteNameListingInFlight: CoalescedProbes<string[] | null> = new Map()
 
-/** @internal - exposed for tests only */
-export function _resetRemoteNameListingCache(): void {
-  remoteNameListingCache.clear()
-  remoteNameListingInFlight.clear()
-}
-
 function parseRemoteNames(stdout: string): string[] {
   return stdout
     .split(/\r?\n/)
@@ -43,18 +38,7 @@ function remoteNameListingCacheKey(
 }
 
 function pruneRemoteNameListingCache(now: number): void {
-  for (const [key, entry] of remoteNameListingCache) {
-    if (entry.expiresAt <= now) {
-      remoteNameListingCache.delete(key)
-    }
-  }
-  while (remoteNameListingCache.size > REMOTE_NAME_LISTING_CACHE_MAX_ENTRIES) {
-    const oldestKey = remoteNameListingCache.keys().next().value
-    if (oldestKey === undefined) {
-      return
-    }
-    remoteNameListingCache.delete(oldestKey)
-  }
+  pruneExpiringMap(remoteNameListingCache, REMOTE_NAME_LISTING_CACHE_MAX_ENTRIES, now)
 }
 
 function listingGitConfigContext(

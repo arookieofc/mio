@@ -1,3 +1,4 @@
+import { isRecord } from '../../../../shared/validation/is-record'
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
@@ -34,10 +35,6 @@ type ImportLedger = {
 
 function emptyLedger(): ImportLedger {
   return { version: 1, sources: {} }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function isImportedFolder(value: unknown): value is ImportedFolder {

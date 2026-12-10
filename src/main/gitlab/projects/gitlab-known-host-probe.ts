@@ -1,4 +1,5 @@
 import { stripAnsiEscapeSequences } from '../../../shared/terminal/protocol/escape/ansi-escape-sequences'
+import { trimBoundedCollection } from '../../../shared/collections/bounded-collection'
 import { runCoalescedProbe, type CoalescedProbes } from '../../git/remotes/coalesced-probe'
 import { extractExecError } from '../../git/command-runner/process-capture/exec-error'
 import { NEGATIVE_ENTRY_TTL_MS } from '../../git/remotes/remote-ref-probe-cache'
@@ -47,19 +48,8 @@ export function _resetGlabUnauthenticatedHosts(): void {
   unauthenticatedHostExpiries.clear()
 }
 
-/** @internal - exposed for cache-bound tests only. */
-export function _getKnownHostsCacheSize(): number {
-  return knownHostsCacheByExecutionContext.size
-}
-
 function trimKnownHostsCache(): void {
-  while (knownHostsCacheByExecutionContext.size > KNOWN_HOSTS_CACHE_MAX_ENTRIES) {
-    const oldest = knownHostsCacheByExecutionContext.keys().next()
-    if (oldest.done) {
-      break
-    }
-    knownHostsCacheByExecutionContext.delete(oldest.value)
-  }
+  trimBoundedCollection(knownHostsCacheByExecutionContext, KNOWN_HOSTS_CACHE_MAX_ENTRIES)
 }
 
 function unauthenticatedHostKey(
@@ -97,13 +87,7 @@ export function rememberGlabHostUnauthenticated(
     unauthenticatedHostKey(host, connectionId, localGitOptions),
     Date.now() + NEGATIVE_ENTRY_TTL_MS
   )
-  while (unauthenticatedHostExpiries.size > UNAUTHENTICATED_HOSTS_MAX_ENTRIES) {
-    const oldestKey = unauthenticatedHostExpiries.keys().next().value
-    if (oldestKey === undefined) {
-      return
-    }
-    unauthenticatedHostExpiries.delete(oldestKey)
-  }
+  trimBoundedCollection(unauthenticatedHostExpiries, UNAUTHENTICATED_HOSTS_MAX_ENTRIES)
 }
 
 export function rememberGlabKnownHost(
@@ -257,13 +241,7 @@ function rememberKnownHostsFailure(key: string, hosts: readonly string[]): void 
     delayMs,
     hosts: Array.from(new Set([...partial, ...hosts]))
   })
-  while (knownHostsFailureBackoff.size > KNOWN_HOSTS_CACHE_MAX_ENTRIES) {
-    const oldestKey = knownHostsFailureBackoff.keys().next().value
-    if (oldestKey === undefined) {
-      return
-    }
-    knownHostsFailureBackoff.delete(oldestKey)
-  }
+  trimBoundedCollection(knownHostsFailureBackoff, KNOWN_HOSTS_CACHE_MAX_ENTRIES)
 }
 
 export function parseGlabAuthStatusHosts(output: string): string[] {

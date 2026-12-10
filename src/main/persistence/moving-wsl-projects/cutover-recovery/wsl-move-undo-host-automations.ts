@@ -45,13 +45,6 @@ export type WslMoveHostAutomationPorts = {
   flushHere: () => Promise<void>
 }
 
-/** Every automation the move carried, whatever its state here or on the host. */
-export function wslMoveMovedAutomationIds(move: {
-  manifest: { payload: { dormantState?: { automations?: readonly { id: string }[] } } }
-}): string[] {
-  return (move.manifest.payload.dormantState?.automations ?? []).map(({ id }) => id)
-}
-
 /** The copies here whose `enabled` differs from the user's choice. */
 export function wslMoveLocalAutomationStateUpdates(
   localAutomations: readonly Pick<Automation, 'id' | 'enabled'>[],
@@ -251,23 +244,6 @@ function withUndoAutomationFields(
     ...rest,
     ...(Object.keys(intent).length > 0 ? { undoHostAutomationIntent: intent } : {}),
     ...(leftOff.length > 0 ? { hostAutomationsLeftOff: leftOff } : {})
-  }
-}
-
-/**
- * At startup no undo is running, so a recorded choice is an undo a crash interrupted: what it
- * read as on goes back on through the retry and keeps its choice for a later undo; the rest clears.
- */
-export function settleInterruptedWslMoveUndos(userDataPath: string): void {
-  for (const cutover of listWslMoveCutovers(userDataPath)) {
-    const intent = cutover.undoHostAutomationIntent
-    if (!intent) {
-      continue
-    }
-    const on = Object.entries(intent).flatMap(([id, enabled]) => (enabled ? [id] : []))
-    const left = [...new Set([...(cutover.hostAutomationsLeftOff ?? []), ...on])].sort()
-    const kept = Object.fromEntries(on.map((id) => [id, true]))
-    writeWslMoveCutover(userDataPath, withUndoAutomationFields(cutover, kept, left))
   }
 }
 

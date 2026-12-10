@@ -5,6 +5,7 @@ import { paneIdentity } from '../../terminal/identity/runtime-terminal-pane-iden
 import { MIO_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { shouldSeedWorktreePrimaryTerminal } from '../../../../shared/worktree/creation/worktree-first-surface'
 import { randomUUID } from 'node:crypto'
+import { worktreeCreationLinks } from '../../../../shared/worktree/creation/worktree-creation-links'
 import { getProjectHostSetupWorktreeMeta } from '../../../../shared/project/host-setup/project-host-setup-lookup'
 import { resolveWorktreeCreateDisplayNameRequest } from '../../../ipc/worktrees/creation/worktree-display-name'
 import type { CreateWorktreeResult } from '../../../../shared/worktree/create-types'
@@ -17,6 +18,7 @@ import {
   mergeRuntimeFolderWorkspace
 } from '../catalog/runtime-folder-workspace'
 import type { RuntimeManagedWorktreeCreateArgs } from './runtime-managed-worktree-create-types'
+import { resolvedWorktreeWithoutLineage } from '../catalog/resolved-worktree-row'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import type {
   WorktreeStartupDraftPaste,
@@ -107,33 +109,7 @@ export async function createRuntimeFolderWorktree(args: {
     ...(request.automationProvenance ? { automationProvenance: request.automationProvenance } : {}),
     ...(request.cliProvenance ? { cliProvenance: request.cliProvenance } : {}),
     creatorProvenance: request.creatorProvenance ?? { kind: 'host' },
-    ...(request.linkedIssue !== undefined ? { linkedIssue: request.linkedIssue } : {}),
-    ...(request.linkedPR !== undefined ? { linkedPR: request.linkedPR } : {}),
-    ...(request.linkedLinearIssue !== undefined
-      ? { linkedLinearIssue: request.linkedLinearIssue }
-      : {}),
-    ...(request.linkedLinearIssueWorkspaceId !== undefined
-      ? { linkedLinearIssueWorkspaceId: request.linkedLinearIssueWorkspaceId }
-      : {}),
-    ...(request.linkedLinearIssueOrganizationUrlKey !== undefined
-      ? { linkedLinearIssueOrganizationUrlKey: request.linkedLinearIssueOrganizationUrlKey }
-      : {}),
-    ...(request.linkedGitLabIssue !== undefined
-      ? { linkedGitLabIssue: request.linkedGitLabIssue }
-      : {}),
-    ...(request.linkedGitLabMR !== undefined ? { linkedGitLabMR: request.linkedGitLabMR } : {}),
-    ...(request.linkedBitbucketPR !== undefined
-      ? { linkedBitbucketPR: request.linkedBitbucketPR }
-      : {}),
-    ...(request.linkedAzureDevOpsPR !== undefined
-      ? { linkedAzureDevOpsPR: request.linkedAzureDevOpsPR }
-      : {}),
-    ...(request.linkedGiteaPR !== undefined ? { linkedGiteaPR: request.linkedGiteaPR } : {}),
-    ...(request.linkedWorkItem !== undefined ? { linkedWorkItem: request.linkedWorkItem } : {}),
-    ...(request.linkedItems !== undefined ? { linkedItems: request.linkedItems } : {}),
-    ...(request.linkedTaskSourceContext !== undefined
-      ? { linkedTaskSourceContext: request.linkedTaskSourceContext }
-      : {}),
+    ...worktreeCreationLinks(request),
     ...(args.createdWithAgent ? { createdWithAgent: args.createdWithAgent } : {}),
     ...(request.comment !== undefined ? { comment: request.comment } : {}),
     ...(request.manualOrder !== undefined ? { manualOrder: request.manualOrder } : {}),
@@ -163,7 +139,7 @@ export async function createRuntimeFolderWorktree(args: {
   const preparedSetup = isPreparedFolderSetup(setupResult) ? setupResult : undefined
   if (preparedSetup?.setup && deps.setup) {
     return {
-      worktree: folderCreateResultWorktree(worktree),
+      worktree: resolvedWorktreeWithoutLineage(worktree),
       ...(await startRuntimeFolderWorktreeSetupTerminals({
         request,
         repo,
@@ -275,7 +251,7 @@ export async function createRuntimeFolderWorktree(args: {
     )
   }
   return {
-    worktree: folderCreateResultWorktree(worktree),
+    worktree: resolvedWorktreeWithoutLineage(worktree),
     ...(startupTerminal ? { startupTerminal } : {}),
     ...(preparedSetup && request.awaitTerminalProvisioning
       ? { setupReceipt: buildRuntimeSetupReceipt(preparedSetup, false, null) }
@@ -285,23 +261,5 @@ export async function createRuntimeFolderWorktree(args: {
       ? { setupTrustMismatch: preparedSetup.setupTrustMismatch }
       : {}),
     ...(warning ? { warning } : {})
-  }
-}
-
-function folderCreateResultWorktree(
-  worktree: ReturnType<typeof mergeRuntimeFolderWorkspace>
-): CreateWorktreeResult['worktree'] {
-  return {
-    ...worktree,
-    parentWorktreeId: null,
-    childWorktreeIds: [],
-    lineage: null,
-    git: {
-      path: worktree.path,
-      head: worktree.head,
-      branch: worktree.branch,
-      isBare: worktree.isBare,
-      isMainWorktree: worktree.isMainWorktree
-    }
   }
 }

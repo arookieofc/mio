@@ -7,7 +7,7 @@ import { NATIVE_CHAT_NOTICE_COPY } from '../../../shared/native-chat/transcript/
 import { asRecord } from '../../ai-vault/parsing/session-record-fields'
 import { extractString } from '../../../shared/text/trimmed-string'
 import { parseJsonObject } from '../../ai-vault/parsing/session-json-object'
-import { timestampMs } from '../../ai-vault/parsing/session-record-time'
+import { nullableTimestampMs as parseTimestamp } from '../../ai-vault/parsing/session-record-time'
 import { claudeContentBlocks, toolResultOutput } from './transcript-record-blocks'
 import { CODEX_EVENT_TURN_ABORTED } from './transcript-turn-markers'
 
@@ -291,9 +291,4 @@ function codexSummaryText(summary: unknown): string | null {
     }
   }
   return parts.length ? parts.join('\n') : null
-}
-
-function parseTimestamp(value: unknown): number | null {
-  const parsed = timestampMs(value)
-  return Number.isFinite(parsed) ? parsed : null
 }

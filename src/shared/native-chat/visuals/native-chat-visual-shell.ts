@@ -36,10 +36,6 @@ const POLICY_WITHOUT_BASE = [
 
 export const NATIVE_CHAT_VISUAL_CSP = [...POLICY_WITHOUT_BASE, "base-uri 'none'"].join('; ')
 
-/** Mobile URL-less visual hosts must admit about: bases so inherited CSP permits the child’s about:srcdoc base.
- * The child’s own policy then rejects every other base; CSP cannot name that exact URL. */
-export const NATIVE_CHAT_VISUAL_HOST_CSP = [...POLICY_WITHOUT_BASE, 'base-uri about:'].join('; ')
-
 /** Frame names carry this prefix so the main process registers them before content runs. */
 export const NATIVE_CHAT_VISUAL_FRAME_NAME_PREFIX = 'mio-chat-visual:'
 
@@ -71,12 +67,6 @@ export type NativeChatVisualTheme = {
   tokens: Readonly<Record<string, string>>
 }
 
-export const NATIVE_CHAT_VISUAL_GUEST_THEME_PUBLISH = 'nativeChat:publishVisualGuestTheme'
-export const NATIVE_CHAT_VISUAL_GUEST_THEME_READ = 'nativeChat:readVisualGuestTheme'
-export const NATIVE_CHAT_VISUAL_GUEST_THEME_UPDATE = 'nativeChat:visualGuestThemeChanged'
-
-export type NativeChatVisualGuestTheme = { css: string; colorScheme: 'light' | 'dark' }
-
 const TOKEN_NAME_PATTERN = /^--[a-z0-9-]+$/
 
 /** Token values land inside a <style> block, so structural characters are stripped. */
@@ -102,16 +92,6 @@ function visualBaseCss(fitFrame: boolean): string {
 }
 
 const BASE_CSS = visualBaseCss(true)
-
-/** Ordinary file guests share appearance, while retaining their scrolling and navigation. */
-export function nativeChatVisualGuestTheme(
-  theme: NativeChatVisualTheme
-): NativeChatVisualGuestTheme {
-  return {
-    css: nativeChatVisualThemeCss(theme) + visualBaseCss(false),
-    colorScheme: theme.colorScheme
-  }
-}
 
 function bootstrapScript(channel: string): string {
   const constants = JSON.stringify({

@@ -4,10 +4,10 @@ import {
   getConnectionExecutionHostId,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
-import { stat } from 'node:fs/promises'
+
 import type { Store } from '../../../persistence/loading-store/store'
 import { parseWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
-import { isWslUncPath } from '../../../../shared/file-access/wsl-paths'
+
 import {
   resolveTerminalStartupCwdForWorkspace,
   type TerminalStartupCwdMissingDirFallback
@@ -167,17 +167,4 @@ function resolveSpawnFolder(store: Store, id: string, connectionId?: string | nu
     id,
     getConnectionExecutionHostId(connectionId)
   )
-}
-
-export async function localStartupCwdDirectoryExists(path: string): Promise<boolean> {
-  // Win32 9P stat can falsely report WSL-share absence; defer to WSL-aware provider validation.
-  if (isWslUncPath(path)) {
-    return true
-  }
-  // A dead network mount must not block main's event loop.
-  try {
-    return (await stat(path)).isDirectory()
-  } catch {
-    return false
-  }
 }

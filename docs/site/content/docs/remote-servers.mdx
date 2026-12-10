@@ -136,16 +136,7 @@ Use `mio serve` when the host should run without the desktop window—for exampl
 
 Install Mio and its bundled CLI on the server, then run:
 
-<Callout title="On Linux, start it with mio serve">
-  The Linux CLI is named `mio`, because GNOME Orca's screen reader already owns `/usr/bin/mio`. A
-  packaged `mio serve` does write a bare `mio` into `~/.local/bin`, but only while it is starting,
-  so that shim can never be the command that starts the server. Read `mio serve` as `mio serve`
-  throughout this page when the host is Linux. See [Install → Linux](/docs/install#linux).
-</Callout>
-
 ```bash
-mio serve --pairing-address <server-tailscale-ip-or-hostname>
-# Linux
 mio serve --pairing-address <server-tailscale-ip-or-hostname>
 ```
 

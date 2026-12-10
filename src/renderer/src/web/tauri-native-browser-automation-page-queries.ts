@@ -1,10 +1,10 @@
-import type { AutomationCommandContext } from './tauri-native-browser-automation'
 import {
+  type AutomationCommandContext,
   evaluatePageExpression,
   isRecord,
   readNumber,
   readString
-} from './tauri-native-browser-automation'
+} from './tauri-native-browser-automation-cdp'
 
 export async function evalAutomationExpression(
   context: AutomationCommandContext,

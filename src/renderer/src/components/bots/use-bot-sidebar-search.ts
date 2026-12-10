@@ -47,7 +47,8 @@ function focusIsNowhere(): boolean {
 export function useBotSidebarSearch({
   listRef,
   savedEntries,
-  onOpenBot
+  onOpenBot,
+  standalone = false
 }: {
   listRef: React.RefObject<HTMLDivElement | null>
   savedEntries: readonly (
@@ -55,6 +56,7 @@ export function useBotSidebarSearch({
     | { kind: 'group'; id: string }
   )[]
   onOpenBot: () => void
+  standalone?: boolean
 }): BotSidebarSearchState {
   const [open, setOpen] = useState(false)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -93,7 +95,7 @@ export function useBotSidebarSearch({
       const moveFocus = focusIsNowhere() || !!regionRef.current?.contains(document.activeElement)
       flushSync(() => {
         const { collapsedGroups, toggleCollapsedGroup } = useAppStore.getState()
-        if (collapsedGroups.has(BOTS_GROUP_KEY)) {
+        if (!standalone && collapsedGroups.has(BOTS_GROUP_KEY)) {
           toggleCollapsedGroup(BOTS_GROUP_KEY)
         }
         setOpen(false)
@@ -111,7 +113,7 @@ export function useBotSidebarSearch({
         getList: () => listRef.current
       })
     },
-    [listRef]
+    [listRef, standalone]
   )
 
   const select = useCallback(

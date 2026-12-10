@@ -19,7 +19,7 @@ type TauriNativePlatformInfo = Awaited<ReturnType<PlatformApi['get']>>
 type TauriNativeAppIdentity = Awaited<ReturnType<AppApi['getIdentity']>>
 
 async function readNativePlatformInfo(): Promise<TauriNativePlatformInfo> {
-  return invokeNative<TauriNativePlatformInfo>('poc_platform_info')
+  return invokeNative<TauriNativePlatformInfo>('mio_platform_info')
 }
 
 function fallbackPlatformInfo(): TauriNativePlatformInfo {
@@ -194,21 +194,21 @@ export function createTauriNativeAppApi(): Partial<AppApi> {
   const invokeRestart = (): Promise<void> =>
     prepareAndInvokeAppRestart(
       window,
-      () => invokeNative('poc_relaunch'),
+      () => invokeNative('mio_relaunch'),
       awaitBeforeUnloadCheckpoint
     )
   return {
     ...createWebAppApi().app,
-    getIdentity: () => invokeNative<TauriNativeAppIdentity>('poc_app_identity'),
+    getIdentity: () => invokeNative<TauriNativeAppIdentity>('mio_app_identity'),
     // Why native: Settings shows the same elevation row as Electron. The
     // Rust command runs the same bundled launcher probe, so the web null
     // fallback only applies off the Tauri host.
     getWindowsAdministratorStatus: () =>
-      invokeNative<boolean | null>('poc_get_windows_administrator_status'),
+      invokeNative<boolean | null>('mio_get_windows_administrator_status'),
     // Why native: the tour surface resolves tile art against this base.
     // Rust answers the same /@fs dev and file:// packaged shapes as
     // Electron, so the web / fallback only applies off the Tauri host.
-    getFeatureWallAssetBaseUrl: () => invokeNative<string>('poc_get_feature_wall_asset_base_url'),
+    getFeatureWallAssetBaseUrl: () => invokeNative<string>('mio_get_feature_wall_asset_base_url'),
     // Why miod: floating cwd, markdown directory and trust live in the owned runtime like
     // Electron main, so the web empty-string/null fallbacks only apply off the Tauri host.
     getFloatingTerminalCwd: (args) =>
@@ -260,7 +260,7 @@ export function createTauriNativeAppApi(): Partial<AppApi> {
     // off the Tauri host.
     writeTerminalRenderDesyncEvidence: (args: WriteTerminalRenderDesyncEvidenceArgs) =>
       invokeNative<WriteTerminalRenderDesyncEvidenceResult>(
-        'poc_write_terminal_render_desync_evidence',
+        'mio_write_terminal_render_desync_evidence',
         { args }
       ),
     // Tauri owns a local miod runtime through the same RPC boundary as a
@@ -282,7 +282,7 @@ export function createTauriNativeAppApi(): Partial<AppApi> {
     // Why native: the elevation helper + UAC handoff live in the Rust owner
     // like Electron main, so the web desktop-app reject only applies off the
     // Tauri host.
-    restartAsAdministrator: () => invokeNative<void>('poc_restart_as_administrator')
+    restartAsAdministrator: () => invokeNative<void>('mio_restart_as_administrator')
   }
 }
 

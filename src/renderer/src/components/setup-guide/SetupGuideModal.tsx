@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState, type JSX } from 'react'
 import {
-  FEATURE_WALL_SETUP_STEP_IDS,
   getFirstIncompleteFeatureWallSetupStepId,
-  getFeatureWallSetupSteps
+  getFeatureWallSetupSteps,
+  isFeatureWallSetupStepId
 } from '../../../../shared/feature-education/explore/feature-wall-setup-steps'
 import type { FeatureWallSetupStepId } from '../../../../shared/feature-education/explore/feature-wall-setup-steps'
 import {
@@ -13,6 +13,7 @@ import {
   DialogTitle
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useAppStore } from '@/store/index'
 import { FeatureWallSetupChecklist } from '../feature-wall/setup/FeatureWallSetupChecklist'
 import { useSetupGuideProgress } from './use-setup-guide-progress'
@@ -49,9 +50,11 @@ function SetupGuideModalContent({
   const t = useTranslate()
   const modalData = useAppStore((s) => s.modalData)
   const closeModal = useAppStore((s) => s.closeModal)
+  const setupGuideSidebarDismissed = useAppStore((s) => s.setupGuideSidebarDismissed)
   const setSetupGuideSidebarDismissed = useAppStore((s) => s.setSetupGuideSidebarDismissed)
   const setupSteps = useMemo(() => getFeatureWallSetupSteps(), [])
   const [userSelectedStep, setUserSelectedStep] = useState(false)
+  const [remainingOnly, setRemainingOnly] = useState(false)
   const [orchestrationSkillInstalled, setOrchestrationSkillInstalled] = useState(false)
   const [browserUseSkillInstalled, setBrowserUseSkillInstalled] = useState(false)
   // Keep progress inputs live through the closing fade so completed rows cannot flash incomplete.
@@ -61,9 +64,8 @@ function SetupGuideModalContent({
     orchestrationSkillInstalled,
     browserUseSkillInstalled
   )
-  const [activeStepId, setActiveStepId] = useState<FeatureWallSetupStepId>(() =>
-    getFirstIncompleteFeatureWallSetupStepId(progress.stepDone)
-  )
+  const firstIncompleteStepId = getFirstIncompleteFeatureWallSetupStepId(progress.stepDone)
+  const [activeStepId, setActiveStepId] = useState<FeatureWallSetupStepId>(firstIncompleteStepId)
   const requestedStepId = isFeatureWallSetupStepId(modalData.setupStepId)
     ? modalData.setupStepId
     : null
@@ -73,7 +75,14 @@ function SetupGuideModalContent({
       : typeof modalData.telemetrySource === 'string'
         ? modalData.telemetrySource
         : 'unknown'
-  const activeStep = setupSteps.find((step) => step.id === activeStepId) ?? setupSteps[0] ?? null
+  const filterRemaining = remainingOnly && progress.ready
+  const selectedStep = setupSteps.find((step) => step.id === activeStepId) ?? setupSteps[0] ?? null
+  const activeStep =
+    filterRemaining && selectedStep && progress.stepDone[selectedStep.id]
+      ? (setupSteps.find(
+          (step) => step.id === firstIncompleteStepId && !progress.stepDone[step.id]
+        ) ?? null)
+      : selectedStep
 
   useSetupGuideOpenCloseTelemetry({
     isOpen: open,
@@ -106,16 +115,16 @@ function SetupGuideModalContent({
       !open ||
       userSelectedStep ||
       requestedStepId === null ||
-      activeStep?.id !== requestedStepId ||
-      !progress.stepDone[activeStep.id]
+      selectedStep?.id !== requestedStepId ||
+      !progress.stepDone[selectedStep.id]
     ) {
       return
     }
     const nextUnfinishedCoreStepId = getFirstIncompleteFeatureWallSetupStepId(progress.stepDone)
-    if (nextUnfinishedCoreStepId !== activeStep.id) {
+    if (nextUnfinishedCoreStepId !== selectedStep.id) {
       setActiveStepId(nextUnfinishedCoreStepId)
     }
-  }, [activeStep, open, progress.stepDone, requestedStepId, userSelectedStep])
+  }, [selectedStep, open, progress.stepDone, requestedStepId, userSelectedStep])
 
   const handleSelectStep = (id: FeatureWallSetupStepId): void => {
     setUserSelectedStep(true)
@@ -130,7 +139,8 @@ function SetupGuideModalContent({
 
   const handleHideFromSidebar = useCallback((): void => {
     setSetupGuideSidebarDismissed(true)
-  }, [setSetupGuideSidebarDismissed])
+    closeModal()
+  }, [closeModal, setSetupGuideSidebarDismissed])
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -139,15 +149,17 @@ function SetupGuideModalContent({
         tabIndex={-1}
       >
         {/* Label Hide separately from Close; small layouts retain the sidebar’s hide control. */}
-        <Button
-          type="button"
-          variant="ghost"
-          size="xs"
-          onClick={handleHideFromSidebar}
-          className="absolute right-11 top-3.5 hidden sm:inline-flex"
-        >
-          {t('auto.components.setup.guide.SetupGuideModal.f3b5ffb2a6', 'Hide checklist')}
-        </Button>
+        {setupGuideSidebarDismissed ? null : (
+          <Button
+            type="button"
+            variant="ghost"
+            size="xs"
+            onClick={handleHideFromSidebar}
+            className="absolute right-11 top-3.5 hidden sm:inline-flex"
+          >
+            {t('auto.components.setup.guide.SetupGuideModal.f3b5ffb2a6', 'Hide checklist')}
+          </Button>
+        )}
         <DialogHeader className="gap-1 border-b border-border px-7 py-4">
           <DialogTitle className="text-lg">
             {t('auto.components.setup.guide.SetupGuideModal.48a9e5ef2d', 'Getting started')}
@@ -158,11 +170,34 @@ function SetupGuideModalContent({
               'Finish the core workflows that make Mio useful for parallel agent work.'
             )}
           </DialogDescription>
+          <ToggleGroup
+            type="single"
+            size="xs"
+            variant="segmented-filter"
+            spacing={0.5}
+            value={remainingOnly ? 'remaining' : 'all'}
+            onValueChange={(value) => {
+              if (value) {
+                setRemainingOnly(value === 'remaining')
+              }
+            }}
+            disabled={!progress.ready}
+            aria-label={t('components.setupGuide.filter.label', 'Filter setup steps')}
+            className="mt-2"
+          >
+            <ToggleGroupItem size="xs" value="all">
+              {t('components.setupGuide.filter.all', 'All steps')}
+            </ToggleGroupItem>
+            <ToggleGroupItem size="xs" value="remaining">
+              {t('components.setupGuide.filter.remaining', 'Remaining only')}
+            </ToggleGroupItem>
+          </ToggleGroup>
         </DialogHeader>
         <div className="min-h-0 overflow-hidden px-7 py-6">
           <FeatureWallSetupChecklist
             activeStep={activeStep}
             progress={progress}
+            remainingOnly={filterRemaining}
             onSelectStep={handleSelectStep}
             onOrchestrationSkillInstalledChange={setOrchestrationSkillInstalled}
             onBrowserUseSkillInstalledChange={setBrowserUseSkillInstalled}
@@ -170,12 +205,5 @@ function SetupGuideModalContent({
         </div>
       </DialogContent>
     </Dialog>
-  )
-}
-
-function isFeatureWallSetupStepId(value: unknown): value is FeatureWallSetupStepId {
-  return (
-    typeof value === 'string' &&
-    FEATURE_WALL_SETUP_STEP_IDS.includes(value as FeatureWallSetupStepId)
   )
 }

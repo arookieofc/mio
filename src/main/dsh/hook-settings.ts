@@ -7,7 +7,7 @@ import {
 import { createManagedCommandMatcher } from '../agent-hooks/installation/commands/managed-hook-command-matching'
 import { getSharedManagedScriptPath } from '../agent-hooks/installation/scripts/managed-hook-script-path'
 import { wrapPosixHookCommand } from '../agent-hooks/installation/commands/posix-hook-command'
-import { wrapWindowsBatchHookCommand } from '../agent-hooks/installation/commands/windows-direct-cmd-hook-command'
+import { wrapLocalHookCommand as getDshManagedCommand } from '../agent-hooks/installation/commands/local-hook-command'
 import { readManagedHookEventsFromJson } from '../agent-hooks/installation/configuration/managed-hooks-json-events'
 
 const DSH_SCRIPT_BASE = 'dsh-hook'
@@ -59,11 +59,7 @@ export function getDshRemoteManagedHooksPath(remoteHome: string): string {
   )
 }
 
-export function getDshManagedCommand(scriptPath: string): string {
-  return process.platform === 'win32'
-    ? wrapWindowsBatchHookCommand(scriptPath)
-    : wrapPosixHookCommand(scriptPath)
-}
+export { getDshManagedCommand }
 
 export function getDshRemoteManagedCommand(scriptPath: string): string {
   return wrapPosixHookCommand(scriptPath)

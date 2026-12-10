@@ -27,20 +27,41 @@ import {
   readLocalWebUIState
 } from './web-ui-state'
 import { callRuntimeResult } from '../../runtime/client/web-runtime-calls'
+import { callRuntimeResultField } from '../../runtime/client/web-runtime-result-field'
 import { requireActiveEnvironmentOrNull } from '../../runtime/client/web-runtime-session'
 import { UI_STORAGE_KEY, noopUnsubscribe, writeJson } from '../web-storage'
 
 /** Combines browser-local preferences with host persistence; acknowledged writes remain distinct from best-effort writes. */
 export function createWebUiApi(): NonNullable<Partial<PreloadApi>['ui']> {
   const explorerRoots = createWebExplorerRootSync()
-  /** Captures the target host and strips browser-local or unsupported fields before sending a UI update. */
-  const prepareHostUpdates = (updates: Parameters<PreloadApi['ui']['set']>[0]) => {
+  let zoomLevel = readLocalWebUIState().uiZoomLevel
+  const persistUiState = (next: ReturnType<typeof readLocalWebUIState>) => {
+    writeJson(UI_STORAGE_KEY, next)
+    zoomLevel = next.uiZoomLevel
+    return next
+  }
+  const publishHostUiState = (host: PairedUiState) => {
+    const local = readLocalWebUIState()
+    return persistUiState({
+      ...mergeHostWebUIState(local, host),
+      osc52ClipboardDefaultOnNoticePending: mergeOsc52ClipboardNoticePending(local, host),
+      featureInteractions: mergeFeatureInteractionState(
+        local.featureInteractions,
+        host.featureInteractions
+      ),
+      contextualToursSeenIds: mergeContextualTourSeenIds(
+        local.contextualToursSeenIds,
+        host.contextualToursSeenIds
+      )
+    })
+  }
+  const persistLocalAndPrepareHostUpdates = (updates: Parameters<PreloadApi['ui']['set']>[0]) => {
+    persistUiState(mergeWebUIState(readLocalWebUIState(), updates))
     const environmentId = requireActiveEnvironmentOrNull()?.id
     const hostUpdates = omitPairingLocalUiFields(updates)
     explorerRoots.prepare(environmentId, hostUpdates)
     return { environmentId, hostUpdates }
   }
-  let zoomLevel = readLocalWebUIState().uiZoomLevel
   return {
     ...createWebJiraFilterStateApi(),
     /** Hydrates from the active host after replaying pending roots, falling back to local state on failure or host changes. */
@@ -55,33 +76,15 @@ export function createWebUiApi(): NonNullable<Partial<PreloadApi>['ui']> {
         if (environmentId !== requireActiveEnvironmentOrNull()?.id) {
           return readLocalWebUIState()
         }
-        const local = readLocalWebUIState()
-        const next = {
-          ...mergeHostWebUIState(local, result.ui),
-          osc52ClipboardDefaultOnNoticePending: mergeOsc52ClipboardNoticePending(local, result.ui),
-          featureInteractions: mergeFeatureInteractionState(
-            local.featureInteractions,
-            result.ui.featureInteractions
-          ),
-          contextualToursSeenIds: mergeContextualTourSeenIds(
-            local.contextualToursSeenIds,
-            result.ui.contextualToursSeenIds
-          )
-        }
-        writeJson(UI_STORAGE_KEY, next)
-        zoomLevel = next.uiZoomLevel
-        return next
+        return publishHostUiState(result.ui)
       } catch {
         return readLocalWebUIState()
       }
     },
     /** Persists locally first and attempts the host write without propagating offline failures to fire-and-forget callers. */
     set: async (updates) => {
-      const next = mergeWebUIState(readLocalWebUIState(), updates)
-      writeJson(UI_STORAGE_KEY, next)
-      zoomLevel = next.uiZoomLevel
       // Older hosts lack stripping; sending browser runtime:web-* keys would overwrite desktop order.
-      const { environmentId, hostUpdates } = prepareHostUpdates(updates)
+      const { environmentId, hostUpdates } = persistLocalAndPrepareHostUpdates(updates)
       try {
         await callRuntimeResult('ui.set', hostUpdates, 15_000)
         explorerRoots.acknowledge(environmentId, hostUpdates)
@@ -91,10 +94,7 @@ export function createWebUiApi(): NonNullable<Partial<PreloadApi>['ui']> {
     },
     /** Rejects failed or stripped host updates so the diff writer cannot acknowledge preferences the host never received. */
     setWithAck: async (updates) => {
-      const next = mergeWebUIState(readLocalWebUIState(), updates)
-      writeJson(UI_STORAGE_KEY, next)
-      zoomLevel = next.uiZoomLevel
-      const { environmentId, hostUpdates } = prepareHostUpdates(updates)
+      const { environmentId, hostUpdates } = persistLocalAndPrepareHostUpdates(updates)
       await callRuntimeResult('ui.set', hostUpdates, 15_000)
       explorerRoots.acknowledge(environmentId, hostUpdates)
       if (
@@ -119,27 +119,13 @@ export function createWebUiApi(): NonNullable<Partial<PreloadApi>['ui']> {
       })
       writeJson(UI_STORAGE_KEY, optimistic)
       try {
-        const result = await callRuntimeResult<{ ui: PairedUiState }>(
+        const host = await callRuntimeResultField<PairedUiState>(
+          'ui',
           'ui.recordFeatureInteraction',
           id,
           15_000
         )
-        const local = readLocalWebUIState()
-        const next = {
-          ...mergeHostWebUIState(local, result.ui),
-          osc52ClipboardDefaultOnNoticePending: mergeOsc52ClipboardNoticePending(local, result.ui),
-          featureInteractions: mergeFeatureInteractionState(
-            local.featureInteractions,
-            result.ui.featureInteractions
-          ),
-          contextualToursSeenIds: mergeContextualTourSeenIds(
-            local.contextualToursSeenIds,
-            result.ui.contextualToursSeenIds
-          )
-        }
-        writeJson(UI_STORAGE_KEY, next)
-        zoomLevel = next.uiZoomLevel
-        return next
+        return publishHostUiState(host)
       } catch {
         return optimistic
       }

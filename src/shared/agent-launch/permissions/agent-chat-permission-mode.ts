@@ -1,3 +1,5 @@
+// @protected-copy scope=file
+// Permission names are security copy: a language pack must never make Full access read as Ask.
 import type { GlobalSettings } from '../../settings/global-settings-types'
 import { resolvedTuiAgentArgsBypassPermissions } from '../choices/tui-agent-launch-defaults'
 import { YOLO_TUI_AGENT_ARGS } from './tui-agent-permissions'
@@ -8,11 +10,28 @@ import {
 } from './tui-agent-permission-choice'
 import { isTuiAgent } from '../catalog/tui-agent-config'
 import type { TuiAgent } from '../catalog/tui-agent'
+import type { CopyTranslate } from '../../i18n/english-translate'
 
 /** A chat's own permission choice. Saved in chat records and settings: never rename a value. */
 export type AgentChatPermissionChoice = 'own' | AgentChatPermissionMode
 
 export type AgentChatPermissionMode = 'ask' | 'accept-edits' | 'auto' | 'full-access'
+
+export function agentChatPermissionModeLabel(
+  mode: AgentChatPermissionMode,
+  t: CopyTranslate
+): string {
+  switch (mode) {
+    case 'ask':
+      return t('components.native-chat.composer.permissionAsk', 'Ask for approval')
+    case 'accept-edits':
+      return t('components.native-chat.composer.permissionAcceptEdits', 'Accept edits')
+    case 'auto':
+      return t('components.native-chat.composer.permissionAuto', 'Approve for me')
+    case 'full-access':
+      return t('components.native-chat.composer.permissionFullAccess', 'Full access')
+  }
+}
 
 export function isAgentChatPermissionChoice(value: unknown): value is AgentChatPermissionChoice {
   return value === 'own' || isAgentChatPermissionMode(value)

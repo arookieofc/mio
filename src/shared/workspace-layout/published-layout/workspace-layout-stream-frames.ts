@@ -1,7 +1,9 @@
 // layout.subscribe frame contract shared by runtime producers and clients (2.4).
 
+import { isRecord } from '../../validation/is-record'
 import type { PublishedWorkspaceLayout } from './workspace-layout-published'
 import type { WorkspaceLayoutRecordChange } from './workspace-layout-records'
+import { isNonEmptyString as isKey } from '../../text/non-empty-string'
 
 /** Stream position after this frame; rises once per change during the host’s lifetime. layout.apply replies identify their effect’s position. Absent on older hosts. */
 type Sequenced = { seq?: number }
@@ -38,14 +40,6 @@ export type WorkspaceLayoutStreamFrame =
   | { type: 'end' }
 
 export type WorkspaceLayoutChangeFrame = Exclude<WorkspaceLayoutStreamFrame, { type: 'end' }>
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function isKey(value: unknown): value is string {
-  return typeof value === 'string' && value.length > 0
-}
 
 // Checks the top-level shape only; the fields inside are the host's published contract.
 function isPublishedWorkspaceLayout(value: unknown): value is PublishedWorkspaceLayout {

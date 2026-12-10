@@ -19,8 +19,9 @@ import {
   CodexHookTrustEntryMap,
   readHookTrustContent as readHookTrustEntriesFromContent
 } from './config-toml-hook-trust-read'
-import { upsertProjectTrustContent as upsertProjectTrustLevelInContent } from './config-toml-project-trust'
+
 import { observe } from '../../configuration/codex-path-observation'
+import { stripByteOrderMark as stripLeadingBom } from '../../../../shared/text/byte-order-mark'
 import '../../configuration/toml/config-toml-syntax'
 
 export type CodexEventLabel =
@@ -179,16 +180,6 @@ export function moveHookTrustEntries(
   )
 }
 
-export function upsertProjectTrustLevel(
-  configPath: string,
-  projectPath: string,
-  trustLevel: CodexProjectTrustLevel
-): void {
-  editTomlConfig(configPath, 'seed', (existing) =>
-    upsertProjectTrustLevelInContent(existing, projectPath, trustLevel)
-  )
-}
-
 export function removeHookTrustEntries(configPath: string, keys: readonly string[]): void {
   editLoadableHookTrustConfig(configPath, 'skip', (existing) =>
     removeHookTrustEntriesFromContent(existing, keys)
@@ -223,6 +214,4 @@ function readTomlFile(configPath: string): string {
   return stripLeadingBom(readFileSync(configPath, 'utf-8'))
 }
 
-export function stripLeadingBom(content: string): string {
-  return content.charCodeAt(0) === 0xfeff ? content.slice(1) : content
-}
+export { stripLeadingBom }

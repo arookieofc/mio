@@ -23,7 +23,6 @@ import type {
 } from '../../../git/worktrees/worktree-operation-options'
 import {
   _resetPreparationPoolForTests,
-  hasPendingPreparations,
   startPreparation,
   type PreparationEntry
 } from './worktree-create-preparation-pool'
@@ -57,10 +56,6 @@ import { toHostFilesystemPath } from '../../../filesystem/host-tree-removal'
 import type { ConsumePreparedWorktreeArgs } from './worktree-preparation-consumption'
 
 import { getRepoRoutingConnectionId } from '../../../../shared/execution-host/execution-host'
-
-export function hasPendingWorktreeCreatePreparations(): boolean {
-  return hasPendingPreparations()
-}
 
 /** Fire once in the create's outermost finally, after startup or any post-consume failure. */
 export type PreparationRearmHolder = { fire: () => void }

@@ -2,32 +2,15 @@ import type { GenerationArgument } from './generation-argument'
 import { extractLeadingEnvAssignments } from '../../../shell/launch/command-environment'
 // Share prompt wording between renderer preview/tests and main generation.
 
-const COMMIT_MESSAGE_BASE_PROMPT = `You are generating a single git commit message.
-Read the staged diff below and produce the message.
-
-Rules:
-- First line: imperative mood, <= 72 chars, no trailing period.
-- Optional body: blank line, then wrapped at 72 chars explaining WHY.
-- Output ONLY the commit message - no preamble, no code fences, no quotes.
-- Do not include "Co-authored-by" or other git trailers.
-
-Staged diff:
-\`\`\`diff
-{{DIFF}}
-\`\`\`
-`
-
-/** Append custom suffix verbatim so user style instructions can override defaults. */
-export function buildCommitPrompt(diff: string, customSuffix: string): string {
-  const base = COMMIT_MESSAGE_BASE_PROMPT.replace('{{DIFF}}', diff)
-  const trimmedSuffix = customSuffix.trim()
-  if (!trimmedSuffix) {
-    return base
-  }
-  return `${base}\n\nAdditional user prompt:\n${trimmedSuffix}`
-}
-
 export const STAGED_DIFF_BYTE_BUDGET = 200_000
+
+export function limitSection(value: string, maxChars: number): string {
+  if (value.length <= maxChars) {
+    return value
+  }
+  const omitted = value.length - maxChars
+  return `${value.slice(0, maxChars)}\n\n[truncated: ${omitted} characters omitted]`
+}
 
 /** Split at diff --git headers while retaining boundary newlines so concatenation exactly reproduces input. */
 function splitDiffIntoFileSections(diff: string): string[] {

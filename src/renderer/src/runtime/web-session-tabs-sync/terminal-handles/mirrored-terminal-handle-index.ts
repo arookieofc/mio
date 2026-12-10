@@ -3,6 +3,7 @@ import { toWebTerminalSurfaceTabId } from '../../../../../shared/workspace-layou
 import { sessionTabsFreshnessKey } from '../state'
 import { isReadyTerminalTab, isTerminalSurfaceTab } from '../tab-projection/terminal-surfaces'
 import { isWebSessionTabsWorktreeRemovalFrame } from '../tracking/session-tabs-inventory-absence'
+import { mapEntriesEqual } from '../../../../../shared/collections/map-entries-equal'
 
 type WorktreeSurfaces = {
   environmentId: string
@@ -23,18 +24,6 @@ const NO_TAB_IDS: ReadonlySet<string> = new Set()
 
 function surfaceKey(hostParentTabId: string, leafId: string): string {
   return `${hostParentTabId}\0${leafId}`
-}
-
-function sameHandles(a: ReadonlyMap<string, string>, b: ReadonlyMap<string, string>): boolean {
-  if (a.size !== b.size) {
-    return false
-  }
-  for (const [key, handle] of a) {
-    if (b.get(key) !== handle) {
-      return false
-    }
-  }
-  return true
 }
 
 // Index inside updater, notify in a microtask so listeners see committed state.
@@ -91,7 +80,7 @@ export function indexMirroredTerminalSurfaces(
     tabIds,
     handlesBySurface
   })
-  if (!sameHandles(previous?.handlesBySurface ?? new Map(), handlesBySurface)) {
+  if (!mapEntriesEqual(previous?.handlesBySurface ?? new Map(), handlesBySurface)) {
     notifyHandlesChanged(environmentId, snapshot.worktree)
   }
   return previous?.tabIds ?? NO_TAB_IDS

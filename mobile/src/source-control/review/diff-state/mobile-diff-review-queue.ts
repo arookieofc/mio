@@ -189,39 +189,57 @@ function isPlaceableStatusEntry(entry: MobileGitStatusEntry): entry is Placeable
   return entry.area !== undefined
 }
 
+function queueFile(
+  entry: Pick<MobileGitChangedFile, 'path' | 'oldPath' | 'added' | 'removed'>,
+  scope: MobileDiffReviewSection,
+  area: MobileDiffReviewQueueItem['area'],
+  status: GitStatus.GitFileStatus,
+  diffIdentity: string
+) {
+  return {
+    key: createMobileDiffReviewFileKey(scope, area, entry.path, entry.oldPath),
+    scope,
+    area,
+    filePath: entry.path,
+    oldPath: entry.oldPath,
+    status,
+    title: entry.path,
+    added: entry.added,
+    removed: entry.removed,
+    canStage: false,
+    canUnstage: false,
+    canDiscard: false,
+    isGeneratedOrLockFile: isGeneratedOrLockFile(entry.path),
+    diffIdentity
+  }
+}
+
+function withFileReviewState(
+  item: ReturnType<typeof queueFile>,
+  comments: readonly DiffComment[],
+  reviewState: MobileDiffReviewState
+): MobileDiffReviewQueueItem {
+  const reviewFileState = reviewState.files[item.key]
+  return {
+    ...item,
+    ...queueNoteCounts(item, comments),
+    reviewedAt: reviewFileState?.reviewedAt,
+    isReviewed: isMobileDiffReviewFileReviewed(reviewFileState, item.diffIdentity),
+    changedSinceReview: didMobileDiffReviewFileChangeSinceReview(reviewFileState, item.diffIdentity)
+  }
+}
+
 function statusEntryToQueueItem(
   entry: PlaceableStatusEntry,
   comments: readonly DiffComment[],
   reviewState: MobileDiffReviewState
 ): MobileDiffReviewQueueItem {
   const scope = scopeForStatusArea(entry.area)
-  const key = createMobileDiffReviewFileKey(scope, entry.area, entry.path, entry.oldPath)
-  const diffIdentity = statusEntryIdentity(entry, scope)
-  const reviewFileState = reviewState.files[key]
-  const counts = queueNoteCounts(
-    { filePath: entry.path, oldPath: entry.oldPath, scope, diffIdentity },
-    comments
-  )
-  return {
-    key,
-    scope,
-    area: entry.area,
-    filePath: entry.path,
-    oldPath: entry.oldPath,
-    status: entry.status,
-    title: entry.path,
-    added: entry.added,
-    removed: entry.removed,
-    canStage: isMobileGitStageableEntry(entry),
-    canUnstage: isMobileGitUnstageableEntry(entry),
-    canDiscard: isMobileGitDiscardableEntry(entry),
-    isGeneratedOrLockFile: isGeneratedOrLockFile(entry.path),
-    diffIdentity,
-    ...counts,
-    reviewedAt: reviewFileState?.reviewedAt,
-    isReviewed: isMobileDiffReviewFileReviewed(reviewFileState, diffIdentity),
-    changedSinceReview: didMobileDiffReviewFileChangeSinceReview(reviewFileState, diffIdentity)
-  }
+  const item = queueFile(entry, scope, entry.area, entry.status, statusEntryIdentity(entry, scope))
+  item.canStage = isMobileGitStageableEntry(entry)
+  item.canUnstage = isMobileGitUnstageableEntry(entry)
+  item.canDiscard = isMobileGitDiscardableEntry(entry)
+  return withFileReviewState(item, comments, reviewState)
 }
 
 function branchEntryToQueueItem(
@@ -229,52 +247,17 @@ function branchEntryToQueueItem(
   input: BuildMobileDiffReviewQueueInput,
   comments: readonly DiffComment[]
 ): MobileDiffReviewQueueItem {
-  const scope: DiffReviewScope = 'branch'
-  const key = createMobileDiffReviewFileKey(scope, 'branch', entry.path, entry.oldPath)
   const diffIdentity = branchEntryIdentity(entry, input.branchHeadOid, input.branchMergeBase)
-  const reviewFileState = input.reviewState.files[key]
-  const counts = queueNoteCounts(
-    { filePath: entry.path, oldPath: entry.oldPath, scope, diffIdentity },
-    comments
+  return withFileReviewState(
+    queueFile(entry, 'branch', 'branch', entry.status, diffIdentity),
+    comments,
+    input.reviewState
   )
-  return {
-    key,
-    scope,
-    area: 'branch',
-    filePath: entry.path,
-    oldPath: entry.oldPath,
-    status: entry.status,
-    title: entry.path,
-    added: entry.added,
-    removed: entry.removed,
-    canStage: false,
-    canUnstage: false,
-    canDiscard: false,
-    isGeneratedOrLockFile: isGeneratedOrLockFile(entry.path),
-    diffIdentity,
-    ...counts,
-    reviewedAt: reviewFileState?.reviewedAt,
-    isReviewed: isMobileDiffReviewFileReviewed(reviewFileState, diffIdentity),
-    changedSinceReview: didMobileDiffReviewFileChangeSinceReview(reviewFileState, diffIdentity)
-  }
 }
 
 function commitEntryToQueueItem(entry: MobileGitChangedFile): MobileDiffReviewQueueItem {
   return {
-    key: createMobileDiffReviewFileKey('commit', 'commit', entry.path, entry.oldPath),
-    scope: 'commit',
-    area: 'commit',
-    filePath: entry.path,
-    oldPath: entry.oldPath,
-    status: entry.status ?? 'modified',
-    title: entry.path,
-    added: entry.added,
-    removed: entry.removed,
-    canStage: false,
-    canUnstage: false,
-    canDiscard: false,
-    isGeneratedOrLockFile: isGeneratedOrLockFile(entry.path),
-    diffIdentity: '',
+    ...queueFile(entry, 'commit', 'commit', entry.status ?? 'modified', ''),
     noteCount: 0,
     unsentNoteCount: 0,
     staleNoteCount: 0,

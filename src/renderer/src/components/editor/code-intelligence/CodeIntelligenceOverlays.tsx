@@ -1,4 +1,8 @@
 import { SymbolHierarchyDialog } from './SymbolHierarchyDialog'
+import { ChangeSignatureDialog } from './ChangeSignatureDialog'
+import { FileHistoryDialog } from './FileHistoryDialog'
+import { TestCreationDialog } from './TestCreationDialog'
+import { RecentCodeLocationsDialog } from './RecentCodeLocationsDialog'
 import { QuickFixDialog } from './QuickFixDialog'
 import { AlertCircle, Info, X } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
@@ -9,7 +13,11 @@ import type { DebugValueInspectRequest } from '../codemirror/debug-inline-values
 import { DebugBreakpointPopover } from '../debug/DebugBreakpointPopover'
 import { DebugValueInspectPopover } from '../debug/DebugValueInspectPopover'
 import { CodeEditorContextMenu } from './CodeEditorContextMenu'
+import { EditorCommandPalette } from './EditorCommandPalette'
+import { SymbolDeleteDialog } from './SymbolDeleteDialog'
 import { CodeNavigationChooserPopover } from './CodeNavigationChooserPopover'
+import { EditorDocumentationPopover } from './EditorDocumentationPopover'
+import { SourceCodeEditPopover } from './SourceCodeEditPopover'
 import { CodeOutlinePopover } from './CodeOutlinePopover'
 import { CodeRenamePopover } from './CodeRenamePopover'
 
@@ -34,10 +42,18 @@ export function CodeIntelligenceOverlays({
 }): React.JSX.Element {
   const t = useTranslate()
   const chooser = useCodeIntelligenceStore((s) => s.chooser)
+  const documentation = useCodeIntelligenceStore((s) => s.documentationRequest)
+  const sourceCodeEdit = useCodeIntelligenceStore((s) => s.sourceCodeEditRequest)
   const outline = useCodeIntelligenceStore((s) => s.outline)
   const hierarchy = useCodeIntelligenceStore((s) => s.hierarchyRequest)
+  const fileHistory = useCodeIntelligenceStore((s) => s.fileHistoryRequest)
+  const testCreation = useCodeIntelligenceStore((s) => s.testCreationRequest)
+  const recentLocations = useCodeIntelligenceStore((s) => s.recentLocationRequest)
+  const changeSignature = useCodeIntelligenceStore((s) => s.changeSignatureRequest)
   const quickFix = useCodeIntelligenceStore((s) => s.quickFixRequest)
   const renameRequest = useCodeIntelligenceStore((s) => s.renameRequest)
+  const editorCommands = useCodeIntelligenceStore((s) => s.editorCommandRequest)
+  const symbolDelete = useCodeIntelligenceStore((s) => s.symbolDeleteRequest)
   const contextMenu = useCodeIntelligenceStore((s) => s.contextMenu)
   const statusHint = useCodeIntelligenceStore((s) => s.statusHint)
   const closeChooser = useCodeIntelligenceStore((s) => s.closeChooser)
@@ -50,17 +66,34 @@ export function CodeIntelligenceOverlays({
 
   return (
     <>
+      {editorCommands?.viewId === viewId && <EditorCommandPalette request={editorCommands} />}
+      {symbolDelete?.viewId === viewId && <SymbolDeleteDialog request={symbolDelete} />}
       {hierarchy?.viewId === viewId && (
         <SymbolHierarchyDialog key={hierarchy.mode} request={hierarchy} />
+      )}
+      {changeSignature?.viewId === viewId && <ChangeSignatureDialog request={changeSignature} />}
+      {fileHistory?.viewId === viewId && <FileHistoryDialog request={fileHistory} />}
+      {recentLocations?.viewId === viewId && (
+        <RecentCodeLocationsDialog request={recentLocations} />
+      )}
+      {testCreation?.viewId === viewId && (
+        <TestCreationDialog key={testCreation.proposal.fingerprint} request={testCreation} />
       )}
       {quickFix && quickFix.viewId === viewId && <QuickFixDialog request={quickFix} />}
       {chooser && (!chooser.viewId || chooser.viewId === viewId) ? (
         <CodeNavigationChooserPopover
+          key={chooser.definitionPreview?.id}
           chooser={chooser}
           workspaceRoot={workspaceRoot}
           onClose={closeChooser}
         />
       ) : null}
+      {sourceCodeEdit?.viewId === viewId && (
+        <SourceCodeEditPopover key={sourceCodeEdit.id} request={sourceCodeEdit} />
+      )}
+      {documentation?.viewId === viewId && (
+        <EditorDocumentationPopover key={documentation.id} request={documentation} />
+      )}
       {outline &&
       outline.filePath === filePath &&
       (!outline.viewId || outline.viewId === viewId) ? (
@@ -105,7 +138,7 @@ export function CodeIntelligenceOverlays({
           onClose={onCloseValueInspect}
         />
       ) : null}
-      {statusHint ? (
+      {statusHint && (!statusHint.viewId || statusHint.viewId === viewId) ? (
         <div
           role="status"
           className={cn(

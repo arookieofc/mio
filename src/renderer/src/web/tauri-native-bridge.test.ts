@@ -12,7 +12,7 @@ function installTauriHost(): {
   const globals = installBrowserGlobals('Windows')
   const listeners: Listener[] = []
   const invoke = vi.fn((command: string) => {
-    if (command === 'poc_is_maximized') {
+    if (command === 'mio_is_maximized') {
       return Promise.resolve(false)
     }
     return Promise.resolve(null)
@@ -68,18 +68,18 @@ describe('tauri native bridge', () => {
     ui.popupMenu?.()
 
     expect(host.invoke.mock.calls.map(([command]) => command)).toEqual([
-      'poc_minimize',
-      'poc_toggle_maximize',
-      'poc_request_close',
-      'poc_confirm_close',
-      'poc_popup_menu'
+      'mio_minimize',
+      'mio_toggle_maximize',
+      'mio_request_close',
+      'mio_confirm_close',
+      'mio_popup_menu'
     ])
   })
 
   it('routes native-chat paste restore through the Rust containment check', async () => {
     const host = installTauriHost()
     host.invoke.mockImplementation((command: string) =>
-      command === 'poc_clipboard_restore_native_chat_pastes'
+      command === 'mio_clipboard_restore_native_chat_pastes'
         ? Promise.resolve([{ path: 'C:\\pastes\\a.png', kept: true, exists: true }])
         : Promise.resolve(null)
     )
@@ -89,7 +89,7 @@ describe('tauri native bridge', () => {
     await expect(ui.restoreNativeChatPastes?.(['C:\\pastes\\a.png'])).resolves.toEqual([
       { path: 'C:\\pastes\\a.png', kept: true, exists: true }
     ])
-    expect(host.invoke).toHaveBeenCalledWith('poc_clipboard_restore_native_chat_pastes', {
+    expect(host.invoke).toHaveBeenCalledWith('mio_clipboard_restore_native_chat_pastes', {
       paths: ['C:\\pastes\\a.png']
     })
   })
@@ -136,7 +136,7 @@ describe('tauri native bridge', () => {
     await app.relaunch?.()
 
     expect(checkpoint).toHaveBeenCalledOnce()
-    expect(host.invoke).toHaveBeenCalledWith('poc_relaunch', undefined)
+    expect(host.invoke).toHaveBeenCalledWith('mio_relaunch', undefined)
   })
 
   it('refuses a native restart when the renderer checkpoint fails', async () => {
@@ -158,10 +158,10 @@ describe('tauri native bridge', () => {
   it('delivers second-instance share links and opened documents to existing UI listeners', async () => {
     const host = installTauriHost()
     host.invoke.mockImplementation((command: string) => {
-      if (command === 'poc_consume_second_instance_events') {
+      if (command === 'mio_consume_second_instance_events') {
         return Promise.resolve([{ id: 7, args: ['mio://skills/share/share-7'], cwd: 'C:\\repo' }])
       }
-      if (command === 'poc_resolve_opened_documents') {
+      if (command === 'mio_resolve_opened_documents') {
         return Promise.resolve([
           {
             filePath: 'C:\\repo\\notes.md',
@@ -295,7 +295,7 @@ describe('tauri native bridge', () => {
     ui.setZoomLevel?.(1)
 
     expect(ui.getZoomLevel?.()).toBe(1)
-    expect(host.invoke).toHaveBeenCalledWith('poc_set_zoom', {
+    expect(host.invoke).toHaveBeenCalledWith('mio_set_zoom', {
       scaleFactor: 1.2,
       zoomLevel: 1
     })
@@ -304,7 +304,7 @@ describe('tauri native bridge', () => {
   it('validates dropped paths and reports bounded failures', async () => {
     const host = installTauriHost()
     host.invoke.mockImplementation((command: string) =>
-      command === 'poc_validate_dropped_paths'
+      command === 'mio_validate_dropped_paths'
         ? Promise.resolve(['C:\\repo\\a.txt'])
         : Promise.resolve(null)
     )
@@ -319,7 +319,7 @@ describe('tauri native bridge', () => {
   it('reports relative dropped paths as rejected', async () => {
     const host = installTauriHost()
     host.invoke.mockImplementation((command: string) =>
-      command === 'poc_validate_dropped_paths'
+      command === 'mio_validate_dropped_paths'
         ? Promise.reject(new Error('invalid-path'))
         : Promise.resolve(null)
     )
@@ -359,7 +359,7 @@ describe('tauri native bridge', () => {
   it('owns local file staging and terminal drop validation in Tauri', async () => {
     const host = installTauriHost()
     host.invoke.mockImplementation((command: string) => {
-      if (command === 'poc_stage_external_paths') {
+      if (command === 'mio_stage_external_paths') {
         return Promise.resolve({
           sources: [
             {
@@ -381,7 +381,7 @@ describe('tauri native bridge', () => {
           ]
         })
       }
-      if (command === 'poc_validate_dropped_paths') {
+      if (command === 'mio_validate_dropped_paths') {
         return Promise.resolve(['C:\\repo\\note.txt'])
       }
       return Promise.resolve(null)
@@ -396,8 +396,8 @@ describe('tauri native bridge', () => {
       fs.resolveDroppedPathsForAgent?.({ paths: ['C:\\repo\\note.txt'], worktreePath: 'C:\\repo' })
     ).resolves.toEqual({ resolvedPaths: ['C:\\repo\\note.txt'], skipped: [], failed: [] })
     expect(host.invoke.mock.calls.map(([command]) => command)).toEqual([
-      'poc_stage_external_paths',
-      'poc_validate_dropped_paths'
+      'mio_stage_external_paths',
+      'mio_validate_dropped_paths'
     ])
   })
 
@@ -407,7 +407,7 @@ describe('tauri native bridge', () => {
       if (command === 'plugin:dialog|save') {
         return Promise.resolve('C:\\Downloads\\report.pdf')
       }
-      if (command === 'poc_start_downloaded_file') {
+      if (command === 'mio_start_downloaded_file') {
         return Promise.resolve({
           transferId: 'transfer-1',
           destinationPath: 'C:\\Downloads\\report.pdf'
@@ -428,16 +428,16 @@ describe('tauri native bridge', () => {
 
     expect(host.invoke.mock.calls.map(([command]) => command)).toEqual([
       'plugin:dialog|save',
-      'poc_start_downloaded_file',
-      'poc_append_downloaded_file_chunk',
-      'poc_finish_downloaded_file'
+      'mio_start_downloaded_file',
+      'mio_append_downloaded_file_chunk',
+      'mio_finish_downloaded_file'
     ])
   })
 
   it('launches the default local external editor through structured native arguments', async () => {
     const host = installTauriHost()
     host.invoke.mockImplementation((command: string) =>
-      command === 'poc_open_external_editor' ? Promise.resolve({ ok: true }) : Promise.resolve(null)
+      command === 'mio_open_external_editor' ? Promise.resolve({ ok: true }) : Promise.resolve(null)
     )
     const { createTauriNativeShellApi } = await import('./tauri-native-shell-api')
     const shell = createTauriNativeShellApi()
@@ -445,7 +445,7 @@ describe('tauri native bridge', () => {
     await expect(
       shell?.openInExternalEditor?.({ path: 'C:\\repo', ownerHostId: 'local' })
     ).resolves.toEqual({ ok: true })
-    expect(host.invoke).toHaveBeenCalledWith('poc_open_external_editor', {
+    expect(host.invoke).toHaveBeenCalledWith('mio_open_external_editor', {
       args: { path: 'C:\\repo', ownerHostId: 'local' }
     })
   })
@@ -453,7 +453,7 @@ describe('tauri native bridge', () => {
   it('passes Cursor as a structured editor name without shell text', async () => {
     const host = installTauriHost()
     host.invoke.mockImplementation((command: string) =>
-      command === 'poc_open_external_editor' ? Promise.resolve({ ok: true }) : Promise.resolve(null)
+      command === 'mio_open_external_editor' ? Promise.resolve({ ok: true }) : Promise.resolve(null)
     )
     const { createTauriNativeShellApi } = await import('./tauri-native-shell-api')
     const shell = createTauriNativeShellApi()
@@ -465,7 +465,7 @@ describe('tauri native bridge', () => {
         ownerHostId: 'local'
       })
     ).resolves.toEqual({ ok: true })
-    expect(host.invoke).toHaveBeenCalledWith('poc_open_external_editor', {
+    expect(host.invoke).toHaveBeenCalledWith('mio_open_external_editor', {
       args: { path: 'C:\\repo\\notes.md', command: 'cursor', ownerHostId: 'local' }
     })
   })
@@ -473,7 +473,7 @@ describe('tauri native bridge', () => {
   it('passes the WSL distro through to the native editor launcher', async () => {
     const host = installTauriHost()
     host.invoke.mockImplementation((command: string) =>
-      command === 'poc_open_external_editor' ? Promise.resolve({ ok: true }) : Promise.resolve(null)
+      command === 'mio_open_external_editor' ? Promise.resolve({ ok: true }) : Promise.resolve(null)
     )
     const { createTauriNativeShellApi } = await import('./tauri-native-shell-api')
     const shell = createTauriNativeShellApi()
@@ -486,7 +486,7 @@ describe('tauri native bridge', () => {
         wslDistro: 'Ubuntu'
       })
     ).resolves.toEqual({ ok: true })
-    expect(host.invoke).toHaveBeenCalledWith('poc_open_external_editor', {
+    expect(host.invoke).toHaveBeenCalledWith('mio_open_external_editor', {
       args: {
         path: '/home/ada/project',
         command: 'code',
@@ -499,7 +499,7 @@ describe('tauri native bridge', () => {
   it('keeps remote editor rejection in the native result vocabulary', async () => {
     const host = installTauriHost()
     host.invoke.mockImplementation((command: string) =>
-      command === 'poc_open_external_editor'
+      command === 'mio_open_external_editor'
         ? Promise.resolve({ ok: false, reason: 'remote-editor-unsupported' })
         : Promise.resolve(null)
     )
@@ -517,7 +517,7 @@ describe('tauri native bridge', () => {
   it('maps a native invocation failure to launch-failed', async () => {
     const host = installTauriHost()
     host.invoke.mockImplementation((command: string) =>
-      command === 'poc_open_external_editor'
+      command === 'mio_open_external_editor'
         ? Promise.reject(new Error('native command failed'))
         : Promise.resolve(null)
     )
@@ -532,7 +532,7 @@ describe('tauri native bridge', () => {
   it('maps native local log tail reads, watches, and change events', async () => {
     const host = installTauriHost()
     host.invoke.mockImplementation((command: string) =>
-      command === 'poc_read_local_log_tail'
+      command === 'mio_read_local_log_tail'
         ? Promise.resolve({
             contentBase64: 'bGluZQo=',
             nextByteOffset: 5,
@@ -556,16 +556,16 @@ describe('tauri native bridge', () => {
     await fs.stopLocalLogTail?.({ subscriptionId: 'tail-1' })
     unsubscribe?.()
     expect(host.invoke.mock.calls.map(([command]) => command)).toEqual([
-      'poc_read_local_log_tail',
-      'poc_start_local_log_tail',
-      'poc_stop_local_log_tail'
+      'mio_read_local_log_tail',
+      'mio_start_local_log_tail',
+      'mio_stop_local_log_tail'
     ])
   })
 
   it('imports local files through the native authorization boundary', async () => {
     const host = installTauriHost()
     host.invoke.mockImplementation((command: string) =>
-      command === 'poc_import_external_paths'
+      command === 'mio_import_external_paths'
         ? Promise.resolve({
             results: [
               {
@@ -590,7 +590,7 @@ describe('tauri native bridge', () => {
         access: { kind: 'document-folder', documentPath: 'C:\\repo\\note.md' }
       })
     ).resolves.toMatchObject({ results: [{ status: 'imported', renamed: false }] })
-    expect(host.invoke).toHaveBeenCalledWith('poc_import_external_paths', {
+    expect(host.invoke).toHaveBeenCalledWith('mio_import_external_paths', {
       args: {
         sourcePaths: ['C:\\outside\\shot.png'],
         destDir: 'C:\\repo',

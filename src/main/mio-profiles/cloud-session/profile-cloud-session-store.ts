@@ -1,6 +1,7 @@
 import { readFileSync, rmSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { refreshMapEntry, setBoundedMapEntry } from '../../../shared/collections/bounded-collection'
 import { getSecretStore } from '../../../shared/secure-storage/secret-store'
 import {
   MioCloudSessionStorageRefusedError,
@@ -50,15 +51,7 @@ const memorySessions = new Map<string, CachedMioCloudSession>()
 export const MAX_MEMORY_CLOUD_SESSIONS = 64
 
 function rememberMemorySession(key: string, session: CachedMioCloudSession): void {
-  memorySessions.delete(key)
-  memorySessions.set(key, session)
-  while (memorySessions.size > MAX_MEMORY_CLOUD_SESSIONS) {
-    const oldest = memorySessions.keys().next()
-    if (oldest.done || oldest.value === key) {
-      break
-    }
-    memorySessions.delete(oldest.value)
-  }
+  setBoundedMapEntry(memorySessions, key, session, MAX_MEMORY_CLOUD_SESSIONS)
 }
 
 export function mioCloudSessionKey(profileId: string, userDataPath: string): string {
@@ -179,10 +172,8 @@ export function readMioCloudSession(
   if (unsaved) {
     return { status: 'found', session: unsaved.session, persistence: 'memory-only' }
   }
-  const memorySession = memorySessions.get(cacheKey)
+  const memorySession = refreshMapEntry(memorySessions, cacheKey)
   if (memorySession) {
-    memorySessions.delete(cacheKey)
-    memorySessions.set(cacheKey, memorySession)
     return {
       status: 'found',
       session: memorySession.session,

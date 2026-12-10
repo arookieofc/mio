@@ -1,6 +1,6 @@
 import type { WorkspacePanelRequest } from '../workspace-panel/workspace-panel-state'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Play, RefreshCw } from 'lucide-react'
+import { ChartNoAxesColumn, Play, RefreshCw } from 'lucide-react'
 import { useAppStore } from '@/store'
 import { SecuritySurface } from '@/components/ui/security-surface'
 import { Button } from '@/components/ui/button'
@@ -31,6 +31,7 @@ import {
 import { projectRunClient, type ProjectRunClient } from './project-run-client'
 import { SourceTestRunControls, type SourceTestLaunch } from './SourceTestRunControls'
 import { RunTrustPrompt } from './RunTrustPrompt'
+import { ProjectCoverageImport } from './ProjectCoverageImport'
 import { ProjectRunResult } from './ProjectRunResult'
 
 export default function ProjectRunDialog() {
@@ -128,7 +129,16 @@ function RunControls({ client }: { client: ProjectRunClient }) {
         }
         if (reply.kind === 'restricted') {
           setRestricted(reply.root)
-          setCatalog(undefined)
+          setCatalog(
+            reply.coverageImportProtocol === 1
+              ? {
+                  kind: 'catalog',
+                  configs: [],
+                  runs: reply.coverageReports ?? [],
+                  coverageImportProtocol: 1
+                }
+              : undefined
+          )
         }
       })
       .catch((reason) => {
@@ -141,8 +151,10 @@ function RunControls({ client }: { client: ProjectRunClient }) {
     }
   }, [client, revision])
   const config = catalog?.configs.find((c) => c.id === selected) ?? catalog?.configs[0]
-  const handle = selectedRun || catalog?.runs[0]?.handle
-  async function start() {
+  const selectedHandle =
+    !restricted || catalog?.runs.some(({ handle }) => handle === selectedRun) ? selectedRun : ''
+  const handle = selectedHandle || catalog?.runs[0]?.handle
+  async function start(withCoverage = false) {
     if (!config || starting.current) {
       return
     }
@@ -152,7 +164,7 @@ function RunControls({ client }: { client: ProjectRunClient }) {
     const id = createNonSecureContextUuid()
     try {
       await client.call({
-        kind: 'start',
+        kind: withCoverage ? 'startCoverage' : 'start',
         handle: id,
         configId: config.id,
         revision: config.revision
@@ -172,6 +184,14 @@ function RunControls({ client }: { client: ProjectRunClient }) {
     starting.current = false
     setBusy(false)
   }
+  function selectImportedReport(handle: string) {
+    setSelectedRun(handle)
+    refresh((value) => value + 1)
+  }
+  const importReport =
+    catalog?.coverageImportProtocol === 1 ? (
+      <ProjectCoverageImport client={client} onImported={selectImportedReport} />
+    ) : null
   async function trust() {
     setBusy(true)
     setError('')
@@ -183,25 +203,45 @@ function RunControls({ client }: { client: ProjectRunClient }) {
     }
     setBusy(false)
   }
+  const historyPicker =
+    catalog && catalog.runs.length > 1 ? (
+      <Select value={handle} onValueChange={setSelectedRun}>
+        <SelectTrigger aria-label={t('projectRun.recent', 'Recent runs')}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {catalog.runs.map((run) => (
+            <SelectItem key={run.handle} value={run.handle}>
+              {run.name} · {new Date(run.startedAt).toLocaleTimeString(intlLocale)}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    ) : null
   if (restricted) {
     return (
-      <SecuritySurface>
-        <RunTrustPrompt
-          root={restricted}
-          busy={busy}
-          error={error}
-          onTrust={() => void trust()}
-          onRefresh={() => {
-            setError('')
-            refresh((value) => value + 1)
-          }}
-        />
-      </SecuritySurface>
+      <div className="space-y-3">
+        <SecuritySurface>
+          <RunTrustPrompt
+            root={restricted}
+            busy={busy}
+            error={error}
+            onTrust={() => void trust()}
+            onRefresh={() => {
+              setError('')
+              refresh((value) => value + 1)
+            }}
+          />
+        </SecuritySurface>
+        {importReport}
+        {historyPicker}
+        {handle && <ProjectRunResult key={handle} handle={handle} client={client} />}
+      </div>
     )
   }
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Select
           value={config?.id ?? ''}
           onValueChange={setSelected}
@@ -225,6 +265,12 @@ function RunControls({ client }: { client: ProjectRunClient }) {
           <Play aria-hidden="true" />
           {t('projectRun.run', 'Run')}
         </Button>
+        {catalog?.coverageProtocol === 1 && config?.canCollectCoverage && (
+          <Button size="sm" variant="outline" disabled={busy} onClick={() => void start(true)}>
+            <ChartNoAxesColumn aria-hidden="true" />
+            {t('projectCoverage.run', 'Run with coverage')}
+          </Button>
+        )}
         <Button
           size="icon-sm"
           variant="ghost"
@@ -237,6 +283,7 @@ function RunControls({ client }: { client: ProjectRunClient }) {
           <RefreshCw />
         </Button>
       </div>
+      {importReport}
       {!catalog && !error && (
         <p role="status" className="text-sm text-muted-foreground">
           {t('projectRun.discovering', 'Finding configurations…')}
@@ -252,21 +299,18 @@ function RunControls({ client }: { client: ProjectRunClient }) {
           {error}
         </p>
       )}
-      {catalog && catalog.runs.length > 1 && (
-        <Select value={handle} onValueChange={setSelectedRun}>
-          <SelectTrigger aria-label={t('projectRun.recent', 'Recent runs')}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {catalog.runs.map((r) => (
-              <SelectItem key={r.handle} value={r.handle}>
-                {r.name} · {new Date(r.startedAt).toLocaleTimeString(intlLocale)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+      {historyPicker}
+      {handle && (
+        <ProjectRunResult
+          key={handle}
+          handle={handle}
+          client={client}
+          onRunStart={(runHandle) => {
+            setSelectedRun(runHandle)
+            refresh((value) => value + 1)
+          }}
+        />
       )}
-      {handle && <ProjectRunResult key={handle} handle={handle} client={client} />}
     </div>
   )
 }

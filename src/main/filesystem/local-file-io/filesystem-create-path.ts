@@ -7,9 +7,9 @@ import { NEW_IPYNB_CONTENT } from '../../../shared/editor/notebooks/new-ipynb-co
 import { isENOENT } from './filesystem-path-containment'
 import { tryLinkInsideWslDistro } from '../../wsl/filesystem/wsl-unc-hard-link'
 
-export async function createLocalFile(filePath: string): Promise<void> {
+export async function createLocalFile(filePath: string, initialContent?: string): Promise<void> {
   const name = basename(filePath)
-  const content = name.toLowerCase().endsWith('.ipynb') ? NEW_IPYNB_CONTENT : ''
+  const content = initialContent ?? (name.toLowerCase().endsWith('.ipynb') ? NEW_IPYNB_CONTENT : '')
   await mkdir(dirname(filePath), { recursive: true })
   try {
     await writeFile(filePath, content, { encoding: 'utf-8', flag: 'wx' })

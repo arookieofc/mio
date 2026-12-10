@@ -92,25 +92,12 @@ export function markMailboxPointerWriteAttempted(
   ids: string[],
   target: MailboxPointerReservationTarget
 ): boolean {
-  return (
-    mutatePointerMessages(
-      this,
-      ids,
-      (placeholders) => ({
-        sql: `UPDATE messages
-          SET pointer_enter_pending = ?
-          WHERE read = 0 AND pointer_enter_pending = ?
-            AND pointer_pty_id = ? AND pointer_process_incarnation = ?
-            AND id IN (${placeholders})`,
-        leadingParams: [
-          MAILBOX_POINTER_WRITE_ATTEMPTED,
-          MAILBOX_POINTER_RESERVED,
-          target.ptyId,
-          target.processIncarnation
-        ]
-      }),
-      { requireAll: true }
-    ) === ids.length
+  return advanceMailboxPointerAttempt(
+    this,
+    ids,
+    target,
+    MAILBOX_POINTER_RESERVED,
+    MAILBOX_POINTER_WRITE_ATTEMPTED
   )
 }
 
@@ -119,9 +106,25 @@ export function markMailboxPointerEnterAttempted(
   ids: string[],
   target: MailboxPointerReservationTarget
 ): boolean {
+  return advanceMailboxPointerAttempt(
+    this,
+    ids,
+    target,
+    MAILBOX_POINTER_WRITE_ATTEMPTED,
+    MAILBOX_POINTER_ENTER_ATTEMPTED
+  )
+}
+
+function advanceMailboxPointerAttempt(
+  db: OrchestrationDb,
+  ids: string[],
+  target: MailboxPointerReservationTarget,
+  expectedPhase: number,
+  attemptedPhase: number
+): boolean {
   return (
     mutatePointerMessages(
-      this,
+      db,
       ids,
       (placeholders) => ({
         sql: `UPDATE messages
@@ -129,12 +132,7 @@ export function markMailboxPointerEnterAttempted(
           WHERE read = 0 AND pointer_enter_pending = ?
             AND pointer_pty_id = ? AND pointer_process_incarnation = ?
             AND id IN (${placeholders})`,
-        leadingParams: [
-          MAILBOX_POINTER_ENTER_ATTEMPTED,
-          MAILBOX_POINTER_WRITE_ATTEMPTED,
-          target.ptyId,
-          target.processIncarnation
-        ]
+        leadingParams: [attemptedPhase, expectedPhase, target.ptyId, target.processIncarnation]
       }),
       { requireAll: true }
     ) === ids.length
@@ -282,30 +280,21 @@ function mutatePointerMessages(
   }
 }
 
-export type MailboxPointerEnterStateMethods = {
-  getPendingMailboxPointerMessages: typeof getPendingMailboxPointerMessages
-  getPendingMailboxPointerHandles: typeof getPendingMailboxPointerHandles
-  getMailboxesWithPointerWork: typeof getMailboxesWithPointerWork
-  stageMailboxPointerEnter: typeof stageMailboxPointerEnter
-  markMailboxPointerWriteAttempted: typeof markMailboxPointerWriteAttempted
-  markMailboxPointerEnterAttempted: typeof markMailboxPointerEnterAttempted
-  settleMailboxPointerEnter: typeof settleMailboxPointerEnter
-  releaseMailboxPointerEnter: typeof releaseMailboxPointerEnter
-  releasePendingMailboxPointerForPty: typeof releasePendingMailboxPointerForPty
-  forgetReleasedPointerPty: typeof forgetReleasedPointerPty
+const mailboxPointerEnterStateMethods = {
+  getPendingMailboxPointerMessages,
+  getPendingMailboxPointerHandles,
+  getMailboxesWithPointerWork,
+  stageMailboxPointerEnter,
+  markMailboxPointerWriteAttempted,
+  markMailboxPointerEnterAttempted,
+  settleMailboxPointerEnter,
+  releaseMailboxPointerEnter,
+  releasePendingMailboxPointerForPty,
+  forgetReleasedPointerPty
 }
 
+export type MailboxPointerEnterStateMethods = typeof mailboxPointerEnterStateMethods
+
 export function attachMailboxPointerEnterState(ctor: { prototype: object }): void {
-  Object.assign(ctor.prototype, {
-    getPendingMailboxPointerMessages,
-    getPendingMailboxPointerHandles,
-    getMailboxesWithPointerWork,
-    stageMailboxPointerEnter,
-    markMailboxPointerWriteAttempted,
-    markMailboxPointerEnterAttempted,
-    settleMailboxPointerEnter,
-    releaseMailboxPointerEnter,
-    releasePendingMailboxPointerForPty,
-    forgetReleasedPointerPty
-  })
+  Object.assign(ctor.prototype, mailboxPointerEnterStateMethods)
 }

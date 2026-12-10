@@ -3,14 +3,11 @@ import type { AgentSessionModelOption } from '../../../../shared/agent-session/o
 import { CLAUDE_SESSION_OPTION_CATALOG } from '../../../../shared/agent-session/options/catalog-providers/agent-session-option-catalog-claude-codex'
 import type { CatalogModel } from '../../../../shared/agent-session/options/catalog-providers/agent-session-option-catalog-types'
 import { claudeListedModelLabel } from '../../../../shared/agent-session/options/model-catalog/claude-model-list-probe'
+import { asRecord as record } from '../../../../shared/records/as-record'
 
 export type ListedModel = AgentSessionModelOption & { resolvedModel: string | null }
 
-export function record(value: unknown): Record<string, unknown> | null {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : null
-}
+export { record }
 
 export function text(value: unknown): string | null {
   return typeof value === 'string' && value.trim() ? value : null
@@ -101,18 +98,6 @@ export function listedModels(value: unknown): ListedModel[] {
     ),
     ...aliases
   ]
-}
-
-export function matchListedModel(
-  models: readonly ListedModel[],
-  modelId: string
-): ListedModel | undefined {
-  return models.find(
-    (model) =>
-      model.id === modelId ||
-      model.resolvedModel === modelId ||
-      (modelId === 'default' && model.isDefault)
-  )
 }
 
 function seedEfforts(model: CatalogModel): AgentSessionOptionChoice[] {

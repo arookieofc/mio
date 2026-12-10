@@ -18,6 +18,9 @@ type CredentialRuntime = {
 
 type PendingCredential = {
   targetId: string
+  kind: SshCredentialKind
+  detail: string
+  echo?: boolean
   resolve: (value: string | null) => void
   close: () => void
 }
@@ -93,6 +96,9 @@ export function requestSshRuntimeCredential(
   timer = setTimeout(decline, SSH_CREDENTIAL_TIMEOUT_MS)
   pendingRequests.set(requestId, {
     targetId,
+    kind,
+    detail,
+    ...(echo === undefined ? {} : { echo }),
     resolve: (value) => (value === null ? decline() : finish(value, false)),
     close: () => finish(null, false)
   })
@@ -118,4 +124,16 @@ export function submitSshRuntimeCredential(requestId: string, value: string | nu
   }
   resolveRequest(requestId, value)
   return true
+}
+
+/** Open prompts for client-event snapshots; a reconnected subscriber re-shows what never timed out. */
+export function listPendingSshCredentialRequests(): SshCredentialRequest[] {
+  // Only live registrations are replayable; the runtime never sees the resolved ones.
+  return Array.from(pendingRequests.entries()).map(([requestId, pending]) => ({
+    requestId,
+    targetId: pending.targetId,
+    kind: pending.kind,
+    detail: pending.detail,
+    ...(pending.echo === undefined ? {} : { echo: pending.echo })
+  }))
 }

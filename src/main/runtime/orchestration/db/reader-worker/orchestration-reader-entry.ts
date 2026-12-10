@@ -6,6 +6,7 @@ import Database from '../../../../sqlite/sync-database'
 import { installWorkerSendLedger } from '../../../../worker-threads/worker-send-ledger'
 import { readConnectorWorkerCandidates } from '../connector-workers/connector-worker-candidates'
 import { readPipelineRunSummaries } from '../tasks/pipeline-run-summaries'
+import { readPipelineActivity } from '../tasks/pipeline-activity-store'
 import type { OrchestrationDbConnection } from '../orchestration-db'
 import type {
   OrchestrationReaderRequest,
@@ -61,6 +62,8 @@ function runRead(
       return readConnectorWorkerCandidates(connection, request.args.sessionIds, request.args.now)
     case 'pipelineRunSummaries':
       return readPipelineRunSummaries(connection, request.args)
+    case 'pipelineActivity':
+      return readPipelineActivity(connection, request.args)
   }
 }
 

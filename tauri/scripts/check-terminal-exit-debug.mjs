@@ -1,0 +1,49 @@
+import { mkdir, mkdtemp } from 'node:fs/promises'
+import { join } from 'node:path'
+import { assertReadyHidden, createDevelopmentRendererProbe } from './hidden-renderer-connection.mjs'
+const { root, connections, connectRenderer } = createDevelopmentRendererProbe()
+let page
+async function spawn(directory) {
+  const terminal = await page.evaluate(
+    (dir) =>
+      window.api.pty.spawn({
+        worktreeId: 'global-floating-terminal',
+        cwd: dir,
+        cols: 80,
+        rows: 24,
+        initiallyHidden: true,
+        shellOverride: 'powershell.exe'
+      }),
+    directory
+  )
+  return terminal.id
+}
+async function waitExit(id) {
+  return page.evaluate(
+    (pid) =>
+      new Promise((resolveExit, rejectExit) => {
+        const timer = setTimeout(() => rejectExit(new Error('timeout')), 30000)
+        const off = window.api.pty.onExit((event) => {
+          if (event.id === pid) {
+            clearTimeout(timer)
+            off()
+            resolveExit(event)
+          }
+        })
+      }),
+    id
+  )
+}
+try {
+  page = await connectRenderer()
+  await assertReadyHidden(page, root)
+  const directory = await mkdtemp(join(root, '.cache', 'tauri-exit-debug-'))
+  await mkdir(directory, { recursive: true })
+  const id = await spawn(directory)
+  const exitPromise = waitExit(id)
+  await page.evaluate((pid) => window.api.pty.writeAccepted(pid, 'exit 42\r', 'driving'), id)
+  const exit = await exitPromise
+  console.log(`RAW-EXIT-EVENT ${JSON.stringify(exit)}`)
+} finally {
+  await Promise.all([...connections].map((browser) => browser.close().catch(() => {})))
+}

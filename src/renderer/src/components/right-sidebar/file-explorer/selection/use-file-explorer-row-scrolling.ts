@@ -2,7 +2,7 @@ import type { RefObject } from 'react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useVirtualizer, type Virtualizer } from '@tanstack/react-virtual'
 import { useAppStore } from '@/store/index'
-import type { OpenFile } from '@/store/slices/editor/types/open-file'
+import { FILE_EXPLORER_ROW_HEIGHT } from '../../file-explorer-row-layout'
 import type { DirCache } from '../tree/file-explorer-types'
 import type { FileExplorerRowProjection } from '../tree/file-explorer-row-projection'
 import { useFileExplorerAutoReveal } from '../navigation/useFileExplorerAutoReveal'
@@ -25,8 +25,6 @@ type UseFileExplorerRowScrollingParams = {
   loadMoreDir?: (dirPath: string) => Promise<void>
   selectedPath: string | null
   setSelectedPath: (path: string | null) => void
-  activeFileId: string | null
-  openFiles: OpenFile[]
   hasNameFilterQuery: boolean
 }
 
@@ -56,8 +54,6 @@ export function useFileExplorerRowScrolling({
   loadMoreDir,
   selectedPath,
   setSelectedPath,
-  activeFileId,
-  openFiles,
   hasNameFilterQuery
 }: UseFileExplorerRowScrollingParams): UseFileExplorerRowScrollingResult {
   const pendingExplorerReveal = useAppStore((s) => s.pendingExplorerReveal)
@@ -72,7 +68,7 @@ export function useFileExplorerRowScrolling({
   const virtualizer = useVirtualizer({
     count: totalCount,
     getScrollElement: () => scrollRef.current,
-    estimateSize: () => 26,
+    estimateSize: () => FILE_EXPLORER_ROW_HEIGHT,
     overscan: 20,
     getItemKey: (index) => {
       if (inlineInputIndex >= 0) {
@@ -118,12 +114,10 @@ export function useFileExplorerRowScrolling({
   )
 
   useFileExplorerAutoReveal({
-    activeFileId,
     activeWorktreeId,
     worktreePath,
     displayRootPath,
     pendingExplorerReveal,
-    openFiles,
     hasNameFilterQuery,
     rowProjection,
     selectedPath,

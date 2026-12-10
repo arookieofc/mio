@@ -19,6 +19,7 @@ export type NotificationSettings = {
   agentTaskComplete: boolean
   agentNeedsInput: boolean
   terminalBell: boolean
+  gitlabTodos: boolean
   suppressWhenFocused: boolean
   customSoundId:
     | 'system'
@@ -51,7 +52,11 @@ export function usesCustomNotificationSound(soundId: string | null | undefined):
   return !!soundId && soundId !== 'system' && soundId !== 'none'
 }
 
-export type NotificationEventSource = 'agent-task-complete' | 'terminal-bell' | 'test'
+export type NotificationEventSource =
+  | 'agent-task-complete'
+  | 'terminal-bell'
+  | 'gitlab-todo'
+  | 'test'
 
 export type StructuredNotificationRead = StructuredAttentionRead & {
   paneKey: string
@@ -119,6 +124,11 @@ export type NotificationDispatchRequest = {
   structuredOrigin?: StructuredAttentionOrigin
   /** The execution host already pushed this to its paired phones, so main must not fan it out again. */
   mobileDeliveredByHost?: boolean
+  gitlabTodoTitle?: string
+  gitlabTodoBody?: string
+  gitlabTodoActionName?: string
+  gitlabTodoProjectPath?: string
+  gitlabTodoCount?: number
 }
 
 export type NotificationDispatchResult = {
@@ -153,25 +163,6 @@ export type NotificationSoundResult = {
     | 'deduped'
     | 'focus-active'
 }
-
-export type NotificationSoundDataResult =
-  | {
-      ok: true
-      data: Uint8Array
-      mimeType: string
-      path: string
-    }
-  | {
-      ok: false
-      reason: Exclude<NotificationSoundResult['reason'], 'playback-failed' | 'focus-active'>
-    }
-
-export type NotificationSoundPathResult =
-  | { ok: true; path: string }
-  | {
-      ok: false
-      reason: 'missing-path' | 'invalid-path' | 'unsupported-type' | 'focus-active'
-    }
 
 export type NotificationPermissionStatusResult = {
   supported: boolean

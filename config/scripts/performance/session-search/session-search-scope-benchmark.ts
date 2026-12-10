@@ -1,21 +1,17 @@
-import { rm, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
-import {
-  createSessionParseStats,
-  parseAgentSessionFileCached
-} from '../../../../src/main/ai-vault/parse-cache/session-scanner-parse-cache'
+import { rm } from 'node:fs/promises'
 import { resetSessionParseCacheForTests } from '../../../../src/main/ai-vault/parse-cache/session-parse-cache-store'
-import { resetTranscriptConsumersForTests } from '../../../../src/main/ai-vault/transcripts/session-transcript-consumers'
 import { SessionSearchEngine } from '../../../../src/main/ai-vault-search/query/session-search-engine'
 import type {
   SessionSearchRequest,
   SessionSearchScope
 } from '../../../../src/main/ai-vault-search/query/session-search-engine-types'
-import { registerSessionSearchIndexConsumer } from '../../../../src/main/ai-vault-search/indexing/session-search-index-consumer'
-import { SessionSearchStore } from '../../../../src/main/ai-vault-search/storage/session-search-store'
-import { sessionCandidate } from '../../../../src/main/ai-vault-search/indexing/session-search-transcript-fixtures'
 import type SyncDatabase from '../../../../src/main/sqlite/sync-database'
-import { writeToolHeavyCorpus, type ToolHeavyCorpus } from './session-search-tool-heavy-corpus'
+import { writeToolHeavyCorpus } from './session-search-tool-heavy-corpus'
+import {
+  indexSessionSearchBenchmarkCorpus,
+  reportSessionSearchBenchmark,
+  sessionSearchBenchmarkTiming as timing
+} from './session-search-benchmark'
 
 // Measure real-sized synthetic corpus only; never use real transcripts. Conversation queries filter one FTS table, so tool share determines postings discarded.
 // Query benchmark sizes route ladder; this benchmark sizes corpus.
@@ -45,45 +41,6 @@ const QUERIES = [
   'publish snapshot',
   'reattach daemon'
 ]
-
-async function indexCorpus(
-  corpus: ToolHeavyCorpus
-): Promise<{ db: SyncDatabase; release: () => void }> {
-  resetSessionParseCacheForTests()
-  const store = new SessionSearchStore(join(corpus.root, 'index.sqlite'), (error) => {
-    throw error
-  })
-  const unregister = registerSessionSearchIndexConsumer(store)
-  const stats = createSessionParseStats()
-  for (const path of corpus.files) {
-    await parseAgentSessionFileCached(
-      await sessionCandidate('claude', path),
-      process.platform,
-      stats
-    )
-  }
-  return {
-    // Composed-reader handle uses one synchronous statement per retrieval, avoiding pinned WAL snapshot.
-    db: store.connection,
-    release: () => {
-      unregister()
-      resetTranscriptConsumersForTests()
-      resetSessionParseCacheForTests()
-      store.close()
-    }
-  }
-}
-
-type Timing = { p50: number; p95: number }
-
-function timing(samples: readonly number[]): Timing {
-  const sorted = [...samples].sort((left, right) => left - right)
-  const at = (fraction: number): number => {
-    const index = Math.min(sorted.length - 1, Math.floor(sorted.length * fraction))
-    return Math.round((sorted[index] ?? 0) * 100) / 100
-  }
-  return { p50: at(0.5), p95: at(0.95) }
-}
 
 // Bucket by observed engine route rather than intended ladder rung so unexpected routing remains visible.
 function queries(): string[] {
@@ -156,7 +113,8 @@ const corpus = await writeToolHeavyCorpus({
   toolShare: Number(process.env.TOOL_SHARE ?? 0.9)
 })
 let report: string
-const indexed = await indexCorpus(corpus)
+resetSessionParseCacheForTests()
+const indexed = await indexSessionSearchBenchmarkCorpus(corpus)
 try {
   report = JSON.stringify(
     {
@@ -177,8 +135,4 @@ try {
   await rm(corpus.root, { recursive: true, force: true })
 }
 
-const out = process.env.BENCH_OUT
-if (out) {
-  await writeFile(out, `${report}\n`)
-}
-console.log(report)
+await reportSessionSearchBenchmark(report)

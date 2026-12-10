@@ -135,8 +135,12 @@ export function collectAddedLineRanges(
     runGit(root, ['ls-files', '--others', '--exclude-standard', '-z'])
   )
   const rangesByFile = new Map()
+  const introducedFiles = new Set()
 
   for (const { status, source, file, patch } of changes) {
+    if (status === 'A' || /^[RC]/.test(status)) {
+      introducedFiles.add(file)
+    }
     if (status === 'D' || !includePath(file) || !existsSync(path.join(root, file))) {
       continue
     }
@@ -163,11 +167,12 @@ export function collectAddedLineRanges(
 
   for (const file of untrackedFiles) {
     const absolutePath = path.join(root, file)
+    introducedFiles.add(file)
     if (!includePath(file) || !existsSync(absolutePath)) {
       continue
     }
     const lineCount = readFileSync(absolutePath, 'utf8').split(/\r?\n/).length
     rangesByFile.set(file, [{ start: 1, end: lineCount }])
   }
-  return { comparisonBase, rangesByFile }
+  return { comparisonBase, rangesByFile, introducedFiles: [...introducedFiles].sort() }
 }

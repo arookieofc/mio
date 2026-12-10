@@ -1,4 +1,4 @@
-import { i18n, translate } from '@/i18n/i18n'
+import { translate } from '@/i18n/i18n'
 import type { PreloadApi } from '../../../shared/desktop-api/api-types'
 import { getBrowserPlatform } from './preload-api/web-storage'
 import { invokeNative, isTauriNativeHost } from './tauri-native-host'
@@ -18,11 +18,8 @@ type WindowWithApi = Window & { api?: PreloadApi }
 
 // Mirrors Electron deferred creation (ready-to-show plus a fallback): the
 // renderer is already mounted here, so one short delay is enough.
-const TRAY_ENSURE_DELAY_MS = 1200
 
 let trayAttentionActive = false
-let trayInstalled = false
-let trayLanguageHookInstalled = false
 
 export function readTauriTrayLabels(): Omit<TauriTrayEnsureArgs, 'isDev' | 'devLabel'> {
   return {
@@ -71,7 +68,7 @@ export async function ensureTauriSystemTray(): Promise<boolean> {
     activityWaitingSuffix: labels.activityWaitingSuffix
   }
   try {
-    return await invokeNative<boolean>('poc_tray_ensure', { args })
+    return await invokeNative<boolean>('mio_tray_ensure', { args })
   } catch {
     return false
   }
@@ -83,13 +80,11 @@ export function setTauriTrayAttention(active: boolean): void {
     return
   }
   trayAttentionActive = active
-  void invokeNative<boolean>('poc_tray_set_attention', { args: { active } }).catch(() => {})
+  void invokeNative<boolean>('mio_tray_set_attention', { args: { active } }).catch(() => {})
 }
 
 export function resetTauriTrayAttentionForTest(): void {
   trayAttentionActive = false
-  trayInstalled = false
-  trayLanguageHookInstalled = false
 }
 
 export async function rebuildTauriSystemTray(): Promise<boolean> {
@@ -100,7 +95,7 @@ export async function rebuildTauriSystemTray(): Promise<boolean> {
   const labels = readTauriTrayLabels()
   const extended = getBrowserPlatform() === 'darwin'
   try {
-    return await invokeNative<boolean>('poc_tray_rebuild', {
+    return await invokeNative<boolean>('mio_tray_rebuild', {
       args: {
         isDev: identity?.isDev ?? false,
         devLabel: identity?.devLabel ?? null,
@@ -125,56 +120,8 @@ export async function setTauriTrayVisible(visible: boolean): Promise<boolean> {
     return ensureTauriSystemTray()
   }
   try {
-    return await invokeNative<boolean>('poc_tray_set_visible', { args: { visible } })
+    return await invokeNative<boolean>('mio_tray_set_visible', { args: { visible } })
   } catch {
     return false
   }
-}
-
-// Runs after settings save; mirrors main-process settings.ts rebuilding the
-// menu plus main-window-actions syncing the macOS visibility preference.
-export async function syncTauriSystemTrayAfterSettingsSaved(settings: {
-  showMenuBarIcon?: boolean
-}): Promise<void> {
-  if (!isTauriNativeHost() || !isTrayPlatform()) {
-    return
-  }
-  await rebuildTauriSystemTray().catch(() => {})
-  if (settings.showMenuBarIcon !== undefined) {
-    await setTauriTrayVisible(settings.showMenuBarIcon).catch(() => {})
-  }
-}
-
-function installTrayLanguageHook(): void {
-  if (trayLanguageHookInstalled) {
-    return
-  }
-  trayLanguageHookInstalled = true
-  try {
-    i18n.on('languageChanged', () => {
-      void rebuildTauriSystemTray()
-    })
-  } catch {
-    // An uninitialized i18n keeps English labels until the next ensure.
-  }
-}
-
-export function installTauriSystemTray(): void {
-  if (!isTauriNativeHost() || !isTrayPlatform() || trayInstalled) {
-    return
-  }
-  trayInstalled = true
-  installTrayLanguageHook()
-  // A shown window has no pending attention; focus covers restore too.
-  window.addEventListener('focus', () => {
-    setTauriTrayAttention(false)
-  })
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) {
-      setTauriTrayAttention(false)
-    }
-  })
-  window.setTimeout(() => {
-    void ensureTauriSystemTray()
-  }, TRAY_ENSURE_DELAY_MS)
 }

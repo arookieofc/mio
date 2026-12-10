@@ -86,10 +86,6 @@ export function flushActiveSink(): void {
   }
 }
 
-export function getActiveSpanContext(): SpanContext | undefined {
-  return contextStorage.getStore()
-}
-
 type SpanRecordDecision = (record: RedactableSpan) => boolean
 
 export async function withSpan<T>(

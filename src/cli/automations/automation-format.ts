@@ -6,6 +6,10 @@ import type { AutomationListItem } from '../../shared/automations/ownership/auto
 import type { AutomationOwnerPrecondition } from '../../shared/automations/ownership/automation-owner-precondition'
 import { getAutomationLegacyRepoId } from '../../shared/automations/history/automation-run-identity'
 import { formatAutomationPrecheckTimeout } from '../../shared/automations/launch/automation-precheck'
+import {
+  formatPipelineNodeOverridesSummary,
+  formatPipelineShowLines
+} from '../../shared/automations/pipeline-node-execution'
 import { formatAutomationSchedule } from '../../shared/automations/scheduling/automation-schedules'
 import { hasAutomationSchedule } from '../../shared/automation-event-triggers'
 import {
@@ -175,9 +179,7 @@ export function formatAutomationShow(result: AutomationShowPayload): string {
       ? [formatRunsInChat(automation) ?? `runs in: ${automation.bot.runsIn}`]
       : []),
     ...(automation.once ? [`once: ${formatOnce(automation)}`] : []),
-    ...(automation.pipeline
-      ? [`Pipeline: ${automation.pipeline.nodes.map((node) => node.id).join(', ')}`]
-      : []),
+    ...(automation.pipeline ? formatPipelineShowLines(automation.pipeline.nodes) : []),
     ...(hasAutomationSchedule(automation)
       ? [`schedule: ${formatAutomationSchedule(automation.rrule)}`, `rrule: ${automation.rrule}`]
       : [`schedule: none${automation.on?.length ? ' (runs on events)' : ''}`]),
@@ -274,6 +276,9 @@ export function formatAutomationRun(
     `automationId: ${result.run.automationId}`,
     `title: ${result.run.title}`,
     ...(result.run.orchestrationRunId ? [`Orchestration: ${result.run.orchestrationRunId}`] : []),
+    ...(result.run.pipelineNodeOverrides && Object.keys(result.run.pipelineNodeOverrides).length > 0
+      ? [`nodeOverrides: ${formatPipelineNodeOverridesSummary(result.run.pipelineNodeOverrides)}`]
+      : []),
     `status: ${result.run.status}`,
     `trigger: ${result.run.trigger}`,
     `scheduledFor: ${new Date(result.run.scheduledFor).toISOString()}`,

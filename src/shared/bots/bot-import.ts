@@ -31,7 +31,6 @@ export const BotImportFromSchema = lazyZodSchema(() =>
     files: z.array(path).max(50).optional()
   })
 )
-export type BotImportFrom = z.infer<typeof BotImportFromSchema>
 
 /** What a bot keeps of where it came from: enough to send its first turn again, and to find it on a re-import. */
 export const BotImportedFromSchema = lazyZodSchema(() =>

@@ -1,6 +1,10 @@
-import { inCredentialFileOrder, credentialFileExists } from '../credentials/credential-file-io'
+import {
+  credentialFileExists,
+  ensureMioDir,
+  getMioDir,
+  inCredentialFileOrder
+} from '../credentials/credential-file-io'
 import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises'
-import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { writeEncryptedCredential } from '../credentials/integration-credential-file'
 import { readCredentialFileProtection } from '../credentials/credential-file-protection'
@@ -28,10 +32,6 @@ export async function getCredentialError(siteId: string): Promise<string | undef
   return tokenFileCache.error(siteId)
 }
 
-function getMioDir(): string {
-  return join(homedir(), '.mio')
-}
-
 function getSiteFilePath(): string {
   return join(getMioDir(), 'jira-sites.json')
 }
@@ -42,13 +42,6 @@ export function getTokenDir(): string {
 
 function getTokenPath(siteId: string): string {
   return join(getTokenDir(), `${Buffer.from(siteId).toString('base64url')}.enc`)
-}
-
-async function ensureMioDir(): Promise<void> {
-  const dir = getMioDir()
-  if (!(await credentialFileExists(dir))) {
-    await mkdir(dir, { recursive: true })
-  }
 }
 
 async function ensureTokenDir(): Promise<void> {

@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 import { useAppStore } from '@/store/index'
 import { useAgentMenuObservation } from '@/components/agent/launch-menu/use-new-tab-agent-menu-rows'
 import { sourceControlRepoAgentRows } from '@/lib/source-control/ai/source-control-agent-picker'
@@ -27,9 +28,7 @@ export function useRepositoryActionPickerInputs(props: RepositorySourceControlAi
   const agentDefaultSurface = useAppStore((state) => state.settings?.agentDefaultSurface)
   const nativeChatProviders = useAppStore((state) => state.settings?.nativeChatProviders)
   const current = useRef({ props })
-  useLayoutEffect(() => {
-    current.current = { props }
-  })
+  useLatestLayoutRefEffectAlways(current, { props })
   const actions = useMemo(
     () => ({
       onActionTextModelChoice: (

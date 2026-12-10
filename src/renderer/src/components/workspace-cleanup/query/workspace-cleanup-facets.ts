@@ -168,13 +168,6 @@ export function buildWorkspaceCleanupFacets(
   return { ...facets, searchText: buildSearchText(facets, t) }
 }
 
-export function buildWorkspaceCleanupFacetList(
-  candidates: readonly WorkspaceCleanupCandidate[],
-  sources: WorkspaceCleanupFacetSources = {}
-): WorkspaceCleanupFacets[] {
-  return candidates.map((candidate) => buildWorkspaceCleanupFacets(candidate, sources))
-}
-
 export function countWorkspaceCleanupMeasuredRows(rows: readonly WorkspaceCleanupFacets[]): number {
   return rows.reduce((count, row) => count + (row.sizeBytes === null ? 0 : 1), 0)
 }

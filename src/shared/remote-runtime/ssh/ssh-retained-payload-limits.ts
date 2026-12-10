@@ -13,6 +13,4 @@ export function isSshRetainedIdentifier(value: unknown): value is string {
   )
 }
 
-export function isNonNegativeSafeInteger(value: unknown): value is number {
-  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
-}
+export { isNonNegativeSafeInteger } from '../../validation/positive-safe-integer'

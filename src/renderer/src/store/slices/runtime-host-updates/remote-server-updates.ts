@@ -2,6 +2,7 @@ import type { StateCreator } from 'zustand'
 import type { AppState } from '../../types'
 import type { RemoteServerUpdaterSnapshot } from '../../../../../shared/remote-runtime/host-catalog/remote-server-update'
 import { isListedRemoteServer } from '../../../../../shared/remote-runtime/host-catalog/runtime-environments'
+import { isTauriLocalRuntimeEnvironmentId } from '@/web/tauri-runtime-startup'
 import type { RuntimeRpcResponse } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import type { RuntimeStatus } from '../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { UpdateCheckOptions } from '../../../../../shared/updater/update-status-types'
@@ -97,7 +98,10 @@ export const createRemoteServerUpdatesSlice: StateCreator<
     })
     try {
       const listed = await window.api.runtimeEnvironments.list()
-      const environments = listed.filter(isListedRemoteServer)
+      const environments = listed.filter(
+        (environment) =>
+          isListedRemoteServer(environment) && !isTauriLocalRuntimeEnvironmentId(environment.id)
+      )
       get().setRuntimeEnvironments(listed)
       const previous = get().remoteServerUpdates
       const initial = new Map(

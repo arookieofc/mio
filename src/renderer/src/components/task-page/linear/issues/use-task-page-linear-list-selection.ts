@@ -1,5 +1,6 @@
 import { linearIssueReadError } from '@/lib/work-items/linear/linear-read-error'
 import type { TaskPageProviderMetadataModel } from '../../use-task-page-provider-metadata'
+import type { TaskPageGitLabLoadingModel } from '../../gitlab/use-task-page-gitlab-loading'
 import { useState, useMemo } from 'react'
 import { LINEAR_ISSUE_LIST_MAX } from '../../../../../../shared/linear/issue-read-limits'
 import { useTranslate } from '@/i18n/use-translate'
@@ -14,9 +15,11 @@ import {
 } from '@/components/task-page/linear/issues/task-page-linear-team-selection'
 import { useTaskPageLinearFilterSelection } from './use-task-page-linear-filter-selection'
 export type TaskPageLinearListSelectionPreludeModel = ReturnType<
-  typeof useTaskPageLinearListSelectionPrelude
+  typeof useTaskPageLinearListSelectionPrelude<TaskPageGitLabLoadingModel>
 >
-export function useTaskPageLinearListSelectionPrelude(model: TaskPageProviderMetadataModel) {
+export function useTaskPageLinearListSelectionPrelude<Model extends TaskPageProviderMetadataModel>(
+  model: Model
+) {
   const t = useTranslate()
   const {
     settings,
@@ -245,7 +248,7 @@ export function useTaskPageLinearListSelectionPrelude(model: TaskPageProviderMet
   nextModel.linearTeamOptions = linearTeamOptions
   return nextModel
 }
-export function useTaskPageLinearListSelection(model: TaskPageProviderMetadataModel) {
+export function useTaskPageLinearListSelection(model: TaskPageGitLabLoadingModel) {
   const preludeModel = useTaskPageLinearListSelectionPrelude(model)
   return useTaskPageLinearFilterSelection(preludeModel)
 }

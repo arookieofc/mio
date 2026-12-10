@@ -1,13 +1,8 @@
-import type { BrowserWebviewElement } from '../../../../../../shared/desktop-api/browser-webview-element'
-import type { Dispatch, DragEvent, MutableRefObject, RefObject, SetStateAction } from 'react'
+import type { Dispatch, DragEvent, MutableRefObject, SetStateAction } from 'react'
 import {
   normalizeBrowserNavigationUrl,
   redactKagiSessionToken
 } from '../../../../../../shared/browser/navigation/browser-url'
-import type {
-  BrowserLoadError,
-  BrowserViewportPresetId
-} from '../../../../../../shared/browser/workspaces/browser-workspace-types'
 import { ensureBrowserPageWebview } from './browser-page-webview'
 import { webviewRegistry } from '../webview-registry'
 import { isBrowserPageMountAdmitted } from '../retention/browser-page-mount-admission'
@@ -16,51 +11,22 @@ import {
   ensureBrowserPageViewport
 } from '../viewport/browser-page-viewport'
 import { seedLiveBrowserUrl } from '../../describe-page/live-browser-url-registry'
-import type { BrowserOverlayViewport } from '../../describe-page/browser-annotation-geometry'
 import { bindBrowserPageWebviewListeners } from './bind-browser-page-webview-listeners'
-import type {
-  BrowserPageRecoveryNavigationValidation,
-  BrowserPageUrlSetter,
-  BrowserTabPageState
-} from '../../describe-page/browser-page-types'
+import type { BrowserPageWebviewGuestSessionArgs } from './browser-page-webview-guest-session'
+import type { BrowserPageWebviewNavigationHandlersArgs } from './browser-page-webview-navigation-handlers'
 
-export type AttachBrowserPageWebviewArgs = {
-  browserTabId: string
-  browserTabUrl: string
-  workspaceId: string
-  worktreeId: string
-  sessionProfileId: string | null
+export type AttachBrowserPageWebviewArgs = Omit<
+  BrowserPageWebviewGuestSessionArgs &
+    Omit<BrowserPageWebviewNavigationHandlersArgs, keyof BrowserPageWebviewGuestSessionArgs>,
+  'webview'
+> & {
   webviewPartition: string
   isActive: boolean
   isPaintable: boolean
   inputLockedRef: MutableRefObject<boolean>
-  webviewRef: MutableRefObject<BrowserWebviewElement | null>
   handleInternalFileDragOverRef: MutableRefObject<(event: DragEvent<HTMLDivElement>) => void>
   handleInternalFileDropRef: MutableRefObject<(event: DragEvent<HTMLDivElement>) => void>
   dismissAddressBarSuggestionsRef: MutableRefObject<(() => void) | null>
-  isPaintableRef: MutableRefObject<boolean>
-  guestRecoveryPendingRef: MutableRefObject<boolean>
-  browserTabUrlRef: MutableRefObject<string>
-  addressBarValueRef: MutableRefObject<string>
-  activeLoadFailureRef: MutableRefObject<BrowserLoadError | null>
-  recoveryNavigationValidationRef: MutableRefObject<BrowserPageRecoveryNavigationValidation | null>
-  keepAddressBarFocusRef: MutableRefObject<boolean>
-  viewportPresetIdRef: MutableRefObject<BrowserViewportPresetId | null>
-  onUpdatePageStateRef: MutableRefObject<(tabId: string, updates: BrowserTabPageState) => void>
-  setGuestRecoveryGeneration: Dispatch<SetStateAction<number>>
-  focusAddressBarNow: () => boolean
-  syncBrowserAnnotationViewportBridge: () => void
-  faviconUrlRef: MutableRefObject<string | null>
-  addressBarInputRef: RefObject<HTMLInputElement | null>
-  lastKnownWebviewUrlRef: MutableRefObject<string | null>
-  invalidateBrowserAnnotationDocumentRef: MutableRefObject<() => void>
-  onSetUrlRef: MutableRefObject<BrowserPageUrlSetter>
-  setBrowserOverlayViewport: Dispatch<SetStateAction<BrowserOverlayViewport>>
-  setAddressBarValue: Dispatch<SetStateAction<string>>
-  addBrowserHistoryEntryRef: MutableRefObject<
-    (url: string, title: string, faviconUrl?: string | null) => void
-  >
-  annotationViewportBridgeTokenRef: MutableRefObject<string>
   initialBrowserUrlRef: MutableRefObject<string>
   validateVisibleGuestRegistrationRef: MutableRefObject<() => void>
   retryGuestRecoveryRef: MutableRefObject<() => void>

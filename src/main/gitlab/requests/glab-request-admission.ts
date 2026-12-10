@@ -54,6 +54,23 @@ export function release(): void {
   }
 }
 
+export async function withGlabRequestSlot<Result, Failure = never>(
+  run: () => Promise<Result>,
+  onError?: (error: unknown) => Failure
+): Promise<Result | Failure> {
+  await acquire()
+  try {
+    return await run()
+  } catch (error) {
+    if (!onError) {
+      throw error
+    }
+    return onError(error)
+  } finally {
+    release()
+  }
+}
+
 export async function glabApiWithHeaders(
   args: string[],
   options?: Parameters<typeof glabExecFileAsync>[1]

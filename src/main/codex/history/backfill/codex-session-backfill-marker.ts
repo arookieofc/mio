@@ -5,14 +5,9 @@ import { writeFileAtomically } from '../../../filesystem/atomic-file-publication
 import {
   isCodexSessionBackfillDate,
   mergeCodexSessionBackfillDates,
-  parseCodexSessionBackfillDates,
-  subtractCodexSessionBackfillDates
+  parseCodexSessionBackfillDates
 } from './codex-session-backfill-scan-dates'
-import type {
-  CodexSessionBackfillDate,
-  CodexSessionBackfillScanProgress,
-  CodexSessionBackfillSummary
-} from './codex-session-backfill-types'
+import type { CodexSessionBackfillDate } from './codex-session-backfill-types'
 
 const CODEX_SESSION_BACKFILL_MARKER_VERSION = 4
 // v3 certified a full walk; accept it as a baseline to avoid rescanning after upgrade.
@@ -29,10 +24,6 @@ export type CodexSessionBackfillBaseline = {
   needsScan: boolean
   /** Legacy pending dates remain inclusive lower bounds. */
   pendingScanDates: readonly CodexSessionBackfillDate[]
-}
-
-export function captureCodexSessionBackfillMarkerGeneration(): number {
-  return markerInvalidationGeneration
 }
 
 /** Certified history may still need bounded scans for pending dates. */
@@ -68,77 +59,6 @@ export function hasCompletedCodexSessionBackfillMarker(
   systemSessionsRoot: string
 ): boolean {
   return readCodexSessionBackfillBaseline(markerPath, systemSessionsRoot)?.hasBaseline === true
-}
-
-export function writeCodexSessionBackfillMarker(
-  markerPath: string,
-  systemSessionsRoot: string,
-  summary: CodexSessionBackfillSummary,
-  expectedGeneration: number,
-  options: {
-    /** Full coverage requires reaching the end of an unrestricted history traversal. */
-    coverage: 'full' | 'bounded'
-    coveredScanDates: readonly CodexSessionBackfillDate[]
-    progress: CodexSessionBackfillScanProgress
-    resumed: boolean
-    scanFrom?: CodexSessionBackfillDate
-    /** Live panes can still write into these dates, so keep them pending. */
-    retainPendingScanDates?: boolean
-  }
-): void {
-  const record = readMarkerRecord(markerPath)
-  const current = record && matchesTargetRoot(record, systemSessionsRoot) ? record : null
-  const fullCoverage = options.coverage === 'full' || current?.hasBaseline === true
-  // A racing launch can write behind the walk; preserve its pending dates.
-  const generationCurrent = expectedGeneration === markerInvalidationGeneration
-  const replayFullScan =
-    generationCurrent && options.coverage === 'full' && current?.fullScanReplayRequired === true
-  const clearCovered =
-    generationCurrent && !options.progress.truncated && options.retainPendingScanDates !== true
-  const currentPendingScanDates = current?.pendingScanDates ?? []
-  const coveredScanDates =
-    options.coverage === 'full' ? currentPendingScanDates : options.coveredScanDates
-  const pendingScanDates = clearCovered
-    ? subtractCodexSessionBackfillDates(currentPendingScanDates, coveredScanDates)
-    : mergeCodexSessionBackfillDates(currentPendingScanDates, options.coveredScanDates)
-  writeMarkerRecord(markerPath, {
-    ...current?.raw,
-    version: CODEX_SESSION_BACKFILL_MARKER_VERSION,
-    systemSessionsRoot,
-    // Records the retained full-history baseline, including after a bounded pass.
-    coverage: fullCoverage ? 'full' : 'bounded',
-    completedAt: Date.now(),
-    launchActive: !clearCovered || options.resumed || replayFullScan,
-    scanFrom:
-      generationCurrent && !options.progress.truncated
-        ? options.resumed
-          ? current?.scanCheckpoint
-          : (options.progress.recentDates.at(-1) ?? current?.scanFrom)
-        : current?.scanFrom,
-    scanCheckpoint: generationCurrent
-      ? options.progress.truncated
-        ? (current?.scanCheckpoint ?? options.progress.recentDates.at(-1))
-        : undefined
-      : current?.scanCheckpoint,
-    scanCursor: generationCurrent ? options.progress.cursor : current?.scanCursor,
-    scanCursorFrom: generationCurrent
-      ? options.progress.truncated
-        ? options.scanFrom
-        : undefined
-      : current?.scanCursorFrom,
-    fullScanReplayRequired:
-      generationCurrent && options.coverage === 'full' ? false : current?.fullScanReplayRequired,
-    // Empty bounded scans must not erase the count from the full-history baseline.
-    baselineScannedFiles:
-      options.coverage === 'full' ? summary.scannedFiles : current?.baselineScannedFiles,
-    summary,
-    // Clear full-scan demand only if no launch overtook the full walk.
-    ...describePendingScanDates(
-      pendingScanDates,
-      current?.needsFullScan === true &&
-        !(generationCurrent && options.coverage === 'full' && !replayFullScan)
-    )
-  })
 }
 
 /** Retain the full-history baseline while adding dates; returns whether a full scan is owed. */

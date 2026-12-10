@@ -1,3 +1,4 @@
+import { isRecord as isPlainObject } from '../../../../shared/validation/is-record'
 import type { JournalInputContext, JournalInputLineage } from '../input-order/journal-input-lineage'
 import type { JournalItemEcho } from '../projection/journal-item-echo'
 import type { AgentSessionFailureFact } from '../../../../shared/agent-session/failures/agent-session-failure'
@@ -231,10 +232,6 @@ function upcastRow(record: Record<string, unknown>, version: number): Record<str
     at += 1
   }
   return current
-}
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 /** Deep-check bodies before rendering; keep annotation enums open for compatible future values. */

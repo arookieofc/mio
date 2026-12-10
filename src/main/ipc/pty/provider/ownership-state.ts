@@ -1,7 +1,5 @@
-import { isPtyIncarnationId } from '../../../../shared/terminal/pty/lifecycle/pty-incarnation'
 import {
   LOCAL_EXECUTION_HOST_ID,
-  toSshExecutionHostId,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 
@@ -14,23 +12,12 @@ export function isCurrentPtyExit(payload: { id: string; incarnationId?: string }
   return !current || payload.incarnationId === current
 }
 
-export function deletePtyOwnership(id: string): void {
-  ptyOwnership.delete(id)
-}
-
 export function setPtyOwnership(id: string, hostId: ExecutionHostId): void {
   ptyOwnership.set(id, hostId)
 }
 
 export function setAdoptedPtyOwnership(id: string): void {
   ptyOwnership.set(id, ptyOwnership.get(id) ?? LOCAL_EXECUTION_HOST_ID)
-}
-
-export function restorePtyIncarnation(id: string, incarnationId: string): void {
-  if (!isPtyIncarnationId(incarnationId)) {
-    throw new Error('Invalid PTY incarnation')
-  }
-  ptyIncarnationById.set(id, incarnationId)
 }
 
 export function getPtyIdsForHost(hostId: ExecutionHostId): string[] {
@@ -41,8 +28,4 @@ export function getPtyIdsForHost(hostId: ExecutionHostId): string[] {
     }
   }
   return ids
-}
-
-export function getPtyIdsForConnection(connectionId: string): string[] {
-  return getPtyIdsForHost(toSshExecutionHostId(connectionId))
 }

@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 import { usePluginPreviewRequestStore } from '@/store/plugins/navigation/plugin-preview-request'
 import { NO_PLUGIN_LIST_FILTER, type PluginListFilter } from '../list/plugin-list-filter'
 
@@ -13,9 +14,7 @@ type PluginBrowseTargets = {
 export function usePluginBrowseRequest(targets: PluginBrowseTargets): void {
   const browseKind = usePluginPreviewRequestStore((state) => state.browseKind)
   const targetsRef = useRef(targets)
-  useLayoutEffect(() => {
-    targetsRef.current = targets
-  })
+  useLatestLayoutRefEffectAlways(targetsRef, targets)
   // Why an effect: a request can arrive while the list is already showing.
   useEffect(() => {
     if (!browseKind) {

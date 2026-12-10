@@ -1,4 +1,3 @@
-import { readdir } from 'node:fs/promises'
 import { readdirSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
@@ -18,19 +17,6 @@ export function profileStateJsonExportPaths(dataFile: string): readonly string[]
     return parseExportPaths(dataFile, readdirSync(directory))
   } catch (error) {
     if (isDefinitiveAbsence(error)) {
-      return []
-    }
-    throw error
-  }
-}
-
-export async function profileStateJsonExportPathsAsync(
-  dataFile: string
-): Promise<readonly string[]> {
-  try {
-    return parseExportPaths(dataFile, await readdir(dirname(dataFile)))
-  } catch (error) {
-    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
       return []
     }
     throw error

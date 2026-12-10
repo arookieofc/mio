@@ -7,16 +7,7 @@ export type ClientDownloadCommit = {
   workspaceRelativePath: string
   committedAt: number
 }
-
-const MAX_RECORDED = 64
 const commits: ClientDownloadCommit[] = []
-
-export function recordClientDownloadCommit(commit: ClientDownloadCommit): void {
-  commits.push(commit)
-  if (commits.length > MAX_RECORDED) {
-    commits.shift()
-  }
-}
 
 export function clientDownloadCommits(
   match: (commit: ClientDownloadCommit) => boolean

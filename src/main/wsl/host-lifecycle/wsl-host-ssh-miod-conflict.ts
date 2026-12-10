@@ -7,8 +7,7 @@ import {
   getPreferredPairingOffer,
   type KnownRuntimeEnvironment
 } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
-import type { MiodHostTransport } from '../../managed-server/install/miod-host-transport'
-import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
+
 import { wslHostAddRefusal } from './wsl-host-add-admission'
 
 /** Keeps only the `publicKeyB64` value of an miod key file on stdin; pipe into `head -n 1`. */
@@ -18,16 +17,6 @@ export const MIOD_PUBLIC_KEY_SED = `sed -n 's/.*"publicKeyB64"[[:space:]]*:[[:sp
 export function miodPublicKeyCommand(home: string): string {
   // The redirect feeds sed, never head: head would print the file's raw first line.
   return `${MIOD_PUBLIC_KEY_SED} < "${home}/.mio/${E2EE_KEYPAIR_FILENAME}" 2>/dev/null | head -n 1`
-}
-
-const READ_PUBLIC_KEY = miodPublicKeyCommand('$HOME')
-
-export async function readWslDistroMiodPublicKey(
-  transport: MiodHostTransport,
-  signal?: AbortSignal
-): Promise<string | null> {
-  const key = (await execCommand(transport, READ_PUBLIC_KEY, { signal })).trim()
-  return /^[A-Za-z0-9+/]+={0,2}$/.test(key) ? key : null
 }
 
 /** A non-WSL server this desktop pairs with that is the distro's own miod, if any. */

@@ -185,16 +185,6 @@ export function usKeyboardUsageForKey(code: string, key: string, shift: boolean)
   return Object.hasOwn(NAMED_KEY_USAGES, key) && NAMED_KEY_USAGES[key] === usage ? usage : null
 }
 
-/** Whether every character has a US keyboard key, so typing it as key events loses nothing. */
-export function isUSKeyboardText(text: string): boolean {
-  for (const char of text) {
-    if (char !== '\r' && !Object.hasOwn(ASCII_KEY_USAGES, char)) {
-      return false
-    }
-  }
-  return true
-}
-
 export function encodeServeSimKeyboardFrame(key: ServeSimKeyboardFrame): Uint8Array<ArrayBuffer> {
   const json = new TextEncoder().encode(JSON.stringify(key))
   const frame = new Uint8Array(1 + json.length)

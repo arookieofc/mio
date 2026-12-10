@@ -8,84 +8,19 @@ import type { TerminalPaneCloseController } from '../layout/close/use-terminal-p
 
 export function useTerminalPaneProcessExitActions(controller: TerminalPaneCloseController) {
   const {
-    clearCodexRestartNotice,
-    clearExitedPanePtyLayoutBinding,
-    clearRuntimePaneTitle,
-    clearTabPtyId,
     consumePendingPaneAccountRestart,
-    cwd,
-    dispatchNotification,
     executeClosePane,
-    initialLayoutRef,
-    isActiveRef,
-    isVisibleRef,
-    markTerminalBell,
-    handlePaneProcessDied,
     managerRef,
-    onAgentExitedRef,
-    onPtyErrorClearedRef,
-    onPtyErrorRef,
-    onPtyExitRef,
-    onPtyRecoveryStateRef,
-    paneKittyKeyboardModesRef,
-    paneLastThemeModeRef,
-    paneMode2031Ref,
-    panePtyBindingsRef,
     paneTransportsRef,
-    replayingPanesRef,
     savedLayout,
-    setCacheTimerStartedAt,
     setPaneProcessExitsByPaneId,
-    setRuntimePaneTitle,
-    setTerminalError,
-    setTerminalErrorsByPaneId,
-    showRestoredSessionBanner,
-    suppressPtyExit,
-    syncPanePtyLayoutBinding,
     tabId,
-    updateTabPtyId,
-    updateTabTitle,
     worktreeId
   } = controller
 
   const { buildAccountRestartStartup } = usePaneAccountRestartStartup({ tabId, worktreeId })
 
-  const { handleRestartPane } = usePaneProcessRestart({
-    clearCodexRestartNotice,
-    clearExitedPanePtyLayoutBinding,
-    clearRuntimePaneTitle,
-    clearTabPtyId,
-    cwd,
-    dispatchNotification,
-    initialLayoutRef,
-    isActiveRef,
-    isVisibleRef,
-    markTerminalBell,
-    handlePaneProcessDied,
-    managerRef,
-    onAgentExitedRef,
-    onPtyErrorClearedRef,
-    onPtyErrorRef,
-    onPtyExitRef,
-    onPtyRecoveryStateRef,
-    paneKittyKeyboardModesRef,
-    paneLastThemeModeRef,
-    paneMode2031Ref,
-    panePtyBindingsRef,
-    paneTransportsRef,
-    replayingPanesRef,
-    setCacheTimerStartedAt,
-    setRuntimePaneTitle,
-    setTerminalError,
-    setTerminalErrorsByPaneId,
-    showRestoredSessionBanner,
-    suppressPtyExit,
-    syncPanePtyLayoutBinding,
-    tabId,
-    updateTabPtyId,
-    updateTabTitle,
-    worktreeId
-  })
+  const { handleRestartPane } = usePaneProcessRestart(controller)
 
   const { handleRestartExitedPane, handleCloseExitedPane } = useExitedPaneActions({
     executeClosePane,
@@ -112,5 +47,3 @@ export function useTerminalPaneProcessExitActions(controller: TerminalPaneCloseC
 
   return { handleRestartExitedPane, handleCloseExitedPane }
 }
-
-export type TerminalPaneProcessExitController = ReturnType<typeof useTerminalPaneProcessExitActions>

@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 import { useAppStore } from '@/store'
 import {
   getTaskSourceCacheScope,
@@ -70,9 +71,7 @@ export function useJiraSourceConnection(args: {
   const loadKey = contextKey ? `${contextKey}::${revisionKey}::${connectionRevision}` : null
   const sourceContextRef = useRef(args.sourceContext)
   // Commit the context before passive reads; discarded/replayed renders must not leak ref values.
-  useLayoutEffect(() => {
-    sourceContextRef.current = args.sourceContext
-  })
+  useLatestLayoutRefEffectAlways(sourceContextRef, args.sourceContext)
   const requestedLoadKeyRef = useRef<string | null>(null)
   const [state, setState] = useState<JiraSourceConnectionState>({
     loadKey: null,

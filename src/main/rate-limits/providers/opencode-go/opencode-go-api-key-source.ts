@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises'
+import { isRecord } from '../../../../shared/validation/is-record'
 import { join } from 'node:path'
 import {
   compareOpenCodeClaimPriority,
@@ -44,10 +45,6 @@ export function getOpenCodeAuthFilePath(
   homeDirectory?: string
 ): string {
   return join(resolveOpenCodeDataDirectory(environment, homeDirectory), AUTH_FILE_NAME)
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function keyFromCredentialRecord(value: unknown, kind: string): string | null {

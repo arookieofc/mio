@@ -6,6 +6,21 @@ export function shellScreenRoute(route: BridgeInitRoute): BridgeInitRoute | null
   return BridgeInitRouteSchema.safeParse(route).success ? route : null
 }
 
+export function workspaceShellScreenRoute(
+  hostId: string,
+  screen: 'agent-history' | 'files' | 'review' | 'session' | 'source-control',
+  worktreeId: string,
+  params: NonNullable<BridgeInitRoute['params']>
+): BridgeInitRoute | null {
+  if (!hostId || !worktreeId) {
+    return null
+  }
+  return shellScreenRoute({
+    pathname: `/h/${encodeURIComponent(hostId)}/${screen}/${encodeURIComponent(worktreeId)}`,
+    ...(Object.keys(params).length > 0 ? { params } : {})
+  })
+}
+
 // Include params in remount identity so files/labels update the document; pane taps deliberately use a separate in-place init path.
 // Match the page bootstrap serializer without importing its RPC/document dependencies into native routes.
 export function shellScreenRouteKey(route: BridgeInitRoute): string {

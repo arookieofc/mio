@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises'
+import { errorMessage as describeError } from '../../../shared/errors/error-message'
 import { join } from 'node:path'
 import { startRepeatingTimer, type RepeatingTimerHandle } from '../../lib/repeating-timer'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
@@ -63,10 +64,6 @@ export type AgentStateRulesLiveUpdateDeps = {
 
 function warn(message: string): void {
   console.warn(`[agent-state-rules] ${message}`)
-}
-
-function describeError(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }
 
 function parseOrWarn(

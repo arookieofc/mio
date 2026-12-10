@@ -26,12 +26,6 @@ export class WslMoveJournalUnreadableError extends Error {
 
 const changeListeners = new Set<(userDataPath: string) => void>()
 
-/** Subscribe after durable writes/removals; returns unsubscribe. */
-export function onWslMoveJournalChange(listener: (userDataPath: string) => void): () => void {
-  changeListeners.add(listener)
-  return () => changeListeners.delete(listener)
-}
-
 const journals = createMigrationJournalDirectory({
   directoryName: 'miod-migration-cutovers-wsl',
   // Journals embed catalog/session manifests; blobs use a separate channel.

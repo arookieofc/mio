@@ -19,7 +19,7 @@ import { deserializeEnvironmentStoreError } from './runtime-environment-store-wo
 import type {
   EnvironmentStoreCommand,
   EnvironmentStoreMessage,
-  EnvironmentStoreResponse,
+  EnvironmentStoreOperations,
   EnvironmentStoreSuccess
 } from './runtime-environment-store-worker-protocol'
 import {
@@ -50,10 +50,8 @@ let finishClose: (() => void) | undefined
 let runInline: typeof runEnvironmentStoreBatch | undefined
 
 function clearIdleTimer(): void {
-  if (idleTimer !== undefined) {
-    clearTimeout(idleTimer)
-    idleTimer = undefined
-  }
+  clearTimeout(idleTimer)
+  idleTimer = undefined
 }
 
 function retireIdleWorker(): void {
@@ -64,8 +62,8 @@ function retireIdleWorker(): void {
   }
   owner = undefined
   retiring = current.worker.terminate().then(
-    () => {},
-    () => {}
+    () => undefined,
+    () => undefined
   )
   void retiring.then(() => {
     retiring = undefined
@@ -88,7 +86,6 @@ function scheduleIdleTeardown(): void {
   idleTimer.unref?.()
 }
 
-/** Parent generation survives worker restarts and invalidates derived pairing caches on uncertainty. */
 export function environmentStoreWriteCount(): number {
   return writes
 }
@@ -105,7 +102,6 @@ function fail(current: Owner, error: Error): void {
     item.reject(error)
   }
   current.active = undefined
-  // No accepted mutation is replayed: its rename may already have completed.
   retiring = (current.worker?.terminate() ?? Promise.resolve()).then(
     () => {},
     () => {}
@@ -129,19 +125,18 @@ function receive(current: Owner, message: EnvironmentStoreMessage): void {
     warnUnreadableEnvironmentState(message.message)
     return
   }
-  const response: EnvironmentStoreResponse = message
   const active = current.active
-  if (!active || active.id !== response.id || active.pending.length !== response.results.length) {
+  if (!active || active.id !== message.id || active.pending.length !== message.results.length) {
     fail(current, new Error('Invalid environment store worker response'))
     return
   }
-  if (response.writes !== current.writes) {
+  if (message.writes !== current.writes) {
     clearEnvironmentListCache()
   }
-  writes += response.writes - current.writes
-  current.writes = response.writes
+  writes += message.writes - current.writes
+  current.writes = message.writes
   current.active = undefined
-  response.results.forEach((result, i) => {
+  message.results.forEach((result, i) => {
     const item = active.pending[i]!
     if (result.ok) {
       if (readers.has(item.command.operation)) {
@@ -202,7 +197,6 @@ function dispatch(): void {
     const current = owner
     const first = queue.shift()!
     const pending = [first]
-    // Only queued readers, all admitted before this dispatch, share the subsequent observation.
     if (readers.has(first.command.operation)) {
       while (
         pending.length < 64 &&
@@ -268,39 +262,43 @@ function enqueueEnvironmentStoreCommand(
   return result
 }
 
-export function submitEnvironmentStoreCommand(
-  command: EnvironmentStoreCommand
-): Promise<EnvironmentStoreSuccess> {
+export function submitEnvironmentStoreCommand<
+  Operation extends keyof EnvironmentStoreOperations
+>(command: {
+  operation: Operation
+  args: Parameters<EnvironmentStoreOperations[Operation]>
+}): Promise<EnvironmentStoreSuccess> {
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the generic operation and argument tuple are constructed together by the typed facade.
+  const queuedCommand = command as EnvironmentStoreCommand
   if (closing) {
     return Promise.reject(new Error('Environment store is closing'))
   }
   admitEnvironmentStoreOperation(closeEnvironmentStore)
   const servingWsl = isWslHostsServing(process.env)
   const observe = captureEnvironmentStoreRead()
-  if (!readers.has(command.operation)) {
+  if (!readers.has(queuedCommand.operation)) {
     clearEnvironmentListCache()
-    return enqueueEnvironmentStoreCommand(command, servingWsl, observe)
+    return enqueueEnvironmentStoreCommand(queuedCommand, servingWsl, observe)
   }
   if (
-    isCacheableEnvironmentStoreRead(command) &&
+    isCacheableEnvironmentStoreRead(queuedCommand) &&
     queue.length === 0 &&
     !owner?.active &&
     !retiring
   ) {
     return runCachedEnvironmentStoreRead({
-      command,
+      command: queuedCommand,
       servingWsl,
       observe,
       readWrites: () => writes,
       isClosing: () => Boolean(closing),
       isIdle: () => queue.length === 0 && !owner?.active && !retiring,
-      enqueue: () => enqueueEnvironmentStoreCommand(command, servingWsl, observe)
+      enqueue: () => enqueueEnvironmentStoreCommand(queuedCommand, servingWsl, observe)
     })
   }
-  return enqueueEnvironmentStoreCommand(command, servingWsl, observe)
+  return enqueueEnvironmentStoreCommand(queuedCommand, servingWsl, observe)
 }
 
-/** Call after RPC and other producers stop, before a normal host exit. */
 export function closeEnvironmentStore(): Promise<void> {
   sealEnvironmentStorePlacement()
   if (!closing) {

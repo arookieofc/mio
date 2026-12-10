@@ -4,7 +4,7 @@ import {
   admitNativeChatPastedText,
   resolveNativeChatPastedText
 } from '../../paste/native-chat-composer-pasted-text-references'
-import { useCallback, type Dispatch, type SetStateAction } from 'react'
+import { useCallback } from 'react'
 import type { AgentType } from '../../../../../../shared/agent-status/contracts/agent-status-types'
 import type { NativeChatLaunchDraft } from '@/components/native-chat/drafts/native-chat-launch-prompt'
 import { translate } from '@/i18n/i18n'
@@ -25,40 +25,40 @@ import {
 import { isSlashCommandDraft } from '../../../../../../shared/native-chat/input/commands/native-chat-slash-commands'
 import type { NativeChatPickerState } from '../pickers/use-native-chat-picker-state'
 import type { NativeChatSendLifecycle } from '../../session/terminal/send/use-native-chat-send-lifecycle'
-import type { NativeChatPtySessionOptionsSurface } from '../../../../../../shared/native-chat/input/session-options/native-chat-pty-session-options'
 import type { NativeChatOptimisticSendOutcome } from '../../session/terminal/delivery/native-chat-optimistic-send-outcome'
-import {
-  answerNativeChatCommandInComposer,
-  type NativeChatLocalCommandAnswer
-} from '../../session/options/terminal/use-native-chat-local-command-answer'
+import { answerNativeChatCommandInComposer } from '../../session/options/terminal/use-native-chat-local-command-answer'
 
-export function useNativeChatPtyComposerSend(args: {
+export type NativeChatPtyCommandSendOptions = Omit<
+  Parameters<typeof answerNativeChatCommandInComposer>[0],
+  'draft'
+> & {
   agent: AgentType
-  draft: string
-  draftScopeKey: string
-  imageAttachments: readonly { path: string }[]
   disabled: boolean
   isDispatchingSessionOption: boolean
-  launchDraft?: NativeChatLaunchDraft | null
-  launchDraftResolved: boolean
-  readTerminalDraft?: () => string | null
   resolveTarget: () => NativeChatResolvedTarget | null
-  classifySend: NativeChatPickerState['classifySend']
-  onOptimisticSend?: (text: string, imagePaths?: string[], recovery?: boolean) => string | undefined
-  optimisticSendOutcome?: NativeChatOptimisticSendOutcome
-  onSlashCommand?: (command: string, output?: string) => void
   onCommandSent?: (command: string, delivery: NativeChatSendHandle) => void
-  answerCommandLocally?: NativeChatLocalCommandAnswer
-  onSubmitted?: () => void
-  sessionOptionsSurface: NativeChatPtySessionOptionsSurface | null
-  terminalTabId: string
   trackPendingSend: NativeChatSendLifecycle['trackPendingSend']
-  setDraft: (value: string) => void
-  setCaret: Dispatch<SetStateAction<number>>
-  clearSkillOrigin: () => void
   clearImageAttachments: () => void
-  setNotice: (notice: string | null) => void
-}): (retry?: { text: string; imagePaths?: string[] }) => boolean {
+}
+
+export function useNativeChatPtyComposerSend(
+  args: NativeChatPtyCommandSendOptions & {
+    draft: string
+    draftScopeKey: string
+    imageAttachments: readonly { path: string }[]
+    launchDraft?: NativeChatLaunchDraft | null
+    launchDraftResolved: boolean
+    readTerminalDraft?: () => string | null
+    classifySend: NativeChatPickerState['classifySend']
+    onOptimisticSend?: (
+      text: string,
+      imagePaths?: string[],
+      recovery?: boolean
+    ) => string | undefined
+    optimisticSendOutcome?: NativeChatOptimisticSendOutcome
+    terminalTabId: string
+  }
+): (retry?: { text: string; imagePaths?: string[] }) => boolean {
   return useCallback(
     (retry) => {
       let text = retry?.text ?? args.draft

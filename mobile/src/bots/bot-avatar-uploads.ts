@@ -1,3 +1,4 @@
+import { createListenerSubscription } from '../../../src/shared/events/listener-set'
 import { useEffect, useSyncExternalStore } from 'react'
 import { readHostMethodReply } from '../host-screen/sidebar-feed/host-sidebar-feed-operations'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
@@ -20,10 +21,7 @@ const listeners = new Set<() => void>()
 let trimQueued = false
 let readsInTurn: Promise<void> = Promise.resolve()
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+const subscribe = createListenerSubscription(listeners)
 
 /** Notes which host listed these bots under `key`, its whole list; nothing is read until a screen draws one. */
 export function noteListedBots(

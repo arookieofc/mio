@@ -66,12 +66,15 @@ export type TerminalState = {
     {
       /** Absent when the startup carries only spawn env, e.g. a paired viewer's plain terminal (#39852). */
       command?: string
+      /** Renderer-delivered startup input for callers that need xterm paste
+       *  semantics before the submit Enter. */
       delivery?: 'terminal-paste'
       startupCommandDelivery?: StartupCommandDelivery
       env?: Record<string, string>
       envToDelete?: string[]
       launchConfig?: SleepingAgentLaunchConfig
       resumeProviderSession?: AgentProviderSessionMetadata
+      /** `saved`: a resume built from saved facts, which the host refuses for a chat's conversation. */
       resumeOrigin?: 'saved'
       resumeSource?: SavedResumeStartupSource
       launchToken?: string
@@ -80,14 +83,18 @@ export type TerminalState = {
       /** The agent launch the pane's own spawn starts, instead of `command`. */
       agentLaunch?: AgentPaneLaunchRequest
       freshAgentLaunch?: FreshWorkspaceAgentLaunch
+      /** Explicit CLI override for host-owned agent launches; omission uses host settings. */
       agentArgsOverride?: string | null
       draftPrompt?: string
       sessionOptions?: Record<string, SessionOptionValue>
+      /** Initial prompt-start status for agents that lack native prompt hooks. */
       initialAgentStatus?: {
         agent: TuiAgent
         prompt: string
       }
+      /** Show the restored-session banner when this startup command mounts. */
       showSessionRestoredBanner?: boolean
+      /** Main emits agent_started only after successful spawn. */
       telemetry?: AgentStartedTelemetry
     }
   >

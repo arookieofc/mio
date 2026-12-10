@@ -10,8 +10,6 @@ import type {
 import {
   BROWSER_IDENTITY_MODE_VERSION,
   browserIdentityModeRecordPath,
-  readBrowserIdentityModeRecord,
-  type BrowserIdentityModeReadResult,
   type BrowserIdentityModeRecord
 } from './browser-identity-mode-record'
 
@@ -24,8 +22,6 @@ type BrowserIdentityModeStore = {
 
 let modeStore: BrowserIdentityModeStore | null = null
 const snapshotListeners = new Set<(snapshot: BrowserIdentityModeSnapshot) => void>()
-let migrationNoticeDegraded = false
-let launchMigrationNoticePending = false
 let modeWriteChain: Promise<unknown> = Promise.resolve()
 
 function enqueueModeWrite<T>(task: () => Promise<T>): Promise<T> {
@@ -35,10 +31,6 @@ function enqueueModeWrite<T>(task: () => Promise<T>): Promise<T> {
     () => undefined
   )
   return next
-}
-
-function snapshotForRead(result: BrowserIdentityModeReadResult): BrowserIdentityModeSnapshot {
-  return { ...result, restartRequired: false }
 }
 
 function writeRecord(userDataPath: string, record: BrowserIdentityModeRecord): void {
@@ -70,17 +62,6 @@ export function isBrowserIdentityModeStoreInitialized(): boolean {
   return modeStore !== null
 }
 
-export function initializeBrowserIdentityModeStore(
-  userDataPath: string
-): BrowserIdentityModeSnapshot {
-  if (modeStore) {
-    throw new Error('Browser identity mode store was already initialized')
-  }
-  const snapshot = snapshotForRead(readBrowserIdentityModeRecord(userDataPath))
-  modeStore = { userDataPath, snapshot }
-  return snapshot
-}
-
 function requireModeStore(): BrowserIdentityModeStore {
   if (!modeStore) {
     throw new Error('Browser identity mode store is not initialized')
@@ -94,9 +75,7 @@ export function getBrowserIdentityModeSnapshot(): BrowserIdentityModeSnapshot {
 
 export function getBrowserIdentityMigrationNotice(): { degraded: boolean } | null {
   const snapshot = requireModeStore().snapshot
-  return launchMigrationNoticePending || snapshot.migrationNoticePending === true
-    ? { degraded: migrationNoticeDegraded }
-    : null
+  return snapshot.migrationNoticePending === true ? { degraded: false } : null
 }
 
 export function getBrowserIdentityModeStatus(): BrowserIdentityModeStatus {
@@ -180,66 +159,7 @@ export function setBrowserIdentityMode(
     restartRequired: mode !== current.appliedMode
   }
   store.snapshot = identity
-  launchMigrationNoticePending = false
-  migrationNoticeDegraded = false
   notifySnapshotListeners(identity)
   return { ok: true, identity }
   })
-}
-
-/** Notice persistence is best-effort and must not block session startup. */
-export function markBrowserIdentityMigrationNoticePending(
-  userDataPath: string,
-  degraded: boolean
-): Promise<boolean> {
-  return enqueueModeWrite(async () => {
-  if (!modeStore) {
-    initializeBrowserIdentityModeStore(userDataPath)
-  }
-  const store = requireModeStore()
-  if (store.userDataPath !== userDataPath) {
-    throw new Error('Browser identity mode store userData path changed')
-  }
-  const current = store.snapshot
-  // Retained per-profile records recur every launch; an explicit choice retires the notice.
-  if (current.explicitSelection === true) {
-    return false
-  }
-  // Show the notice even if the record cannot be updated.
-  launchMigrationNoticePending = true
-  migrationNoticeDegraded ||= degraded
-  if (current.configuredMode === null) {
-    return false
-  }
-  const record: BrowserIdentityModeRecord = {
-    version: BROWSER_IDENTITY_MODE_VERSION,
-    mode: current.configuredMode,
-    explicitSelection: current.explicitSelection,
-    migrationNoticePending: true
-  }
-  try {
-    writeRecord(userDataPath, record)
-  } catch (error) {
-    console.error('[browser-identity] Could not persist retired profile notice:', error)
-    return false
-  }
-  store.snapshot = {
-    state: 'valid',
-    appliedMode: current.appliedMode,
-    configuredMode: current.configuredMode,
-    explicitSelection: current.explicitSelection,
-    migrationNoticePending: true,
-    restartRequired: current.restartRequired
-  }
-  notifySnapshotListeners(store.snapshot)
-  return true
-  })
-}
-
-export function resetBrowserIdentityModeStoreForTests(): void {
-  modeStore = null
-  snapshotListeners.clear()
-  migrationNoticeDegraded = false
-  launchMigrationNoticePending = false
-  modeWriteChain = Promise.resolve()
 }

@@ -4,7 +4,6 @@ import type { BrowserScreencastFrame } from '../../browser/screencast/browser-sc
 import type { RpcEnvelopeFields } from '../../transport/rpc/rpc-envelope-fields'
 import type { ConnectionState } from '../../transport/connection/connection-state'
 import type { RpcResponse } from '../../transport/rpc/rpc-wire-types'
-import { BRIDGE_PROTOCOL_VERSION } from '../bridge/protocol/bridge-frame-fields'
 
 export type SentRequest = {
   method: string
@@ -105,10 +104,6 @@ export function createFakeRpcClient(getters: ClientGetters = {}): FakeRpcClient 
 
 export function bridgeId(index: number): string {
   return index.toString(36).padStart(22, 'a')
-}
-
-export function clientFrame(fields: Record<string, unknown>): string {
-  return JSON.stringify({ v: BRIDGE_PROTOCOL_VERSION, ...fields })
 }
 
 export function rpcSuccess(id: string, result: unknown): RpcResponse {

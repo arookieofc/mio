@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { isHighSurrogate } from '../../../../src/shared/text/surrogate-safe-text-slice'
 import type { TextInputInstance, TextInputKeyPressEvent } from 'react-native'
 import { reportedLiveInputComposing } from '../../platform/text-input/live-input-composing-range'
 import { useTerminalTextFieldSubmitBinding } from '../../terminal/live-input/use-terminal-text-field-submit-binding'
@@ -56,10 +57,6 @@ export function liveTypingSteps(previous: string, next: string): PageInputStep[]
     steps.push({ text: typed })
   }
   return steps
-}
-
-function isHighSurrogate(code: number): boolean {
-  return code >= 0xd800 && code <= 0xdbff
 }
 
 type LiveTypingArgs = {

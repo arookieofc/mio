@@ -62,26 +62,3 @@ export type CrewSubscriptionAttemptCallbacks = {
   onError?: (error: { code: string; message: string }) => void
   onClose?: () => void
 }
-
-export function isCrewSetupFact(value: unknown): value is CrewSetupFact {
-  if (typeof value !== 'object' || value === null || !('kind' in value)) {
-    return false
-  }
-  switch (value.kind) {
-    case 'cancelled':
-    case 'source-retired':
-    case 'manual-disconnect':
-    case 'input':
-    case 'host-unsupported':
-      return true
-    case 'remote':
-      return 'code' in value && typeof value.code === 'string'
-    case 'operation':
-      return (
-        'operation' in value &&
-        (value.operation === 'environment-resolution' || value.operation === 'subscription')
-      )
-    default:
-      return false
-  }
-}

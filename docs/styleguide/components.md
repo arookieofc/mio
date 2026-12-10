@@ -6,7 +6,7 @@ Per-primitive detail behind [`docs/STYLEGUIDE.md`](../STYLEGUIDE.md#components).
 
 The shadcn-style wrappers in `src/renderer/src/components/ui/` follow a consistent pattern:
 
-- Most carry a `data-slot="<name>"` attribute on their root for CSS targeting — do not strip it. The non-shadcn helpers in this folder (`sonner`, `repo-multi-combobox`) don't follow this pattern and shouldn't be modeled when adding new primitives that should.
+- Most carry a `data-slot="<name>"` attribute on their root for CSS targeting — do not strip it. The non-shadcn helper in this folder (`sonner`) doesn't follow this pattern and shouldn't be modeled when adding new primitives that should.
 - Use `cn()` for class merging. Pass user `className` last so callers can override.
 - Use `class-variance-authority` (CVA) for variants when there are multiple.
 - Most wrap a Radix UI primitive. Exceptions are `command` (wraps `cmdk`), `sonner` (wraps `sonner`), and the visual-only wrappers (`badge`, `button-group`, `card`, `input`), which apply tokens and Tailwind utilities directly. Never reimplement headless behavior; extend the existing wrapper.
@@ -30,20 +30,20 @@ Buttons inside `DialogFooter` get an outline on hover, a solid `ring` outline on
 
 ## Picking the right primitive
 
-| You want…                                                    | Reach for                                  | Don't use                             |
-| ------------------------------------------------------------ | ------------------------------------------ | ------------------------------------- |
-| Hover-only label on an icon-only button                      | `Tooltip`                                  | `HoverCard` (too heavy), title attr   |
-| Hover preview of richer content (avatar + summary)           | `HoverCard`                                | `Tooltip` (no rich content)           |
-| Click-revealed menu with actions                             | `DropdownMenu`                             | `Popover` with hand-rolled list       |
-| Right-click contextual actions                               | `ContextMenu`                              | `DropdownMenu` (different invocation) |
-| Click-revealed surface with arbitrary content (form, picker) | `Popover`                                  | `Dialog` (it traps focus and dims)    |
-| Modal that demands a decision before you continue            | `Dialog`                                   | `Popover`, inline overlay             |
-| Drawer / panel sliding in from an edge                       | `Sheet`                                    | `Dialog` centered                     |
-| Single choice from a known list                              | `Select`                                   | Custom listbox                        |
-| Single choice with search / fuzzy filtering                  | `Command` inside `Popover`                 | `Select` (no search)                  |
-| Multi-select with search                                     | `repo-multi-combobox` (mirror its pattern) | Roll a new one                        |
-| Transient confirmation ("Saved", "Copied")                   | `sonner` toast                             | `Dialog`, inline banner               |
-| Persistent inline status ("3 errors")                        | inline text + `Badge`                      | toast (toasts disappear)              |
+| You want…                                                    | Reach for                  | Don't use                             |
+| ------------------------------------------------------------ | -------------------------- | ------------------------------------- |
+| Hover-only label on an icon-only button                      | `Tooltip`                  | `HoverCard` (too heavy), title attr   |
+| Hover preview of richer content (avatar + summary)           | `HoverCard`                | `Tooltip` (no rich content)           |
+| Click-revealed menu with actions                             | `DropdownMenu`             | `Popover` with hand-rolled list       |
+| Right-click contextual actions                               | `ContextMenu`              | `DropdownMenu` (different invocation) |
+| Click-revealed surface with arbitrary content (form, picker) | `Popover`                  | `Dialog` (it traps focus and dims)    |
+| Modal that demands a decision before you continue            | `Dialog`                   | `Popover`, inline overlay             |
+| Drawer / panel sliding in from an edge                       | `Sheet`                    | `Dialog` centered                     |
+| Single choice from a known list                              | `Select`                   | Custom listbox                        |
+| Single choice with search / fuzzy filtering                  | `Command` inside `Popover` | `Select` (no search)                  |
+| Multi-select with search                                     | `Command` inside `Popover` | Roll a new listbox                    |
+| Transient confirmation ("Saved", "Copied")                   | `sonner` toast             | `Dialog`, inline banner               |
+| Persistent inline status ("3 errors")                        | inline text + `Badge`      | toast (toasts disappear)              |
 
 If you find yourself styling around a primitive (`<Popover>` to act like a `<Dialog>`, or vice versa), stop and reconsider — the focus-management semantics differ and a future contributor will be misled by the mismatch.
 

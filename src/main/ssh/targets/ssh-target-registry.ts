@@ -1,18 +1,15 @@
 import type { SshConnectionStore } from './ssh-connection-store'
 import type { SshConnectionManager } from '../connection/ssh-connection-manager'
-import type { SshPortForwardManager } from '../port-forwarding/ssh-port-forward'
 import type {
   SshConnectionState,
   SshTarget,
-  SshConfigImportResult,
   SshTargetAddResult,
   SshTargetCreateInput,
   SshTargetUpdateInput
 } from '../../../shared/remote-runtime/ssh/ssh-types'
 
-/** Keep runtime SSH access free of Electron imports from ipc/ssh.ts. Resolve callbacks on each call because handler registration may replace the manager. */
+/** Register or query the host's active SSH store, connection handlers, and mutations cleanly without Electron imports. */
 
-/** miod has no SSH stack yet still advertises ssh.target-management.v1 (D3), so clients show this. */
 export const SSH_TARGET_MANAGEMENT_UNSERVED_MESSAGE =
   "This Mio server runs without the desktop app, so it can't manage SSH hosts yet."
 
@@ -39,37 +36,6 @@ export function setSshTargetRegistryStore(store: SshConnectionStore | null): voi
 
 export function getSshTargetRegistryStore(): SshConnectionStore | null {
   return sshStore
-}
-
-const sshTestProbeTargets = new Set<string>()
-
-export function markSshTestProbe(targetId: string): void {
-  sshTestProbeTargets.add(targetId)
-}
-
-export function unmarkSshTestProbe(targetId: string): void {
-  sshTestProbeTargets.delete(targetId)
-}
-
-export function isSshTestProbe(targetId: string): boolean {
-  return sshTestProbeTargets.has(targetId)
-}
-
-/** SSH config aliases explicitly removed by the user; passive imports must keep them suppressed. */
-export function listRegisteredSuppressedSshConfigAliases(): string[] {
-  return sshStore?.listSuppressedSshConfigAliases() ?? []
-}
-
-/** Import the host-owned OpenSSH config without exposing the profile store to RPC code. */
-export async function importRegisteredSshConfig(options?: {
-  reAdopt?: boolean
-}): Promise<SshConfigImportResult> {
-  if (!sshStore) {
-    throw new Error('ssh_handlers_not_registered')
-  }
-  const { targets, repoReadoptions } = await sshStore.importFromSshConfig(options)
-  sshStore.lastRepoReadoptions = []
-  return { targets, repoReadoptions }
 }
 
 export function setSshTargetRegistryHandlers(handlers: {
@@ -100,7 +66,7 @@ export function getRegisteredSshState(targetId: string): SshConnectionState | un
 
 export async function disconnectRegisteredSshTarget(targetId: string): Promise<void> {
   if (!registeredDisconnectSshTarget) {
-    throw new Error('ssh_handlers_not_registered')
+    throw new SshTargetManagementUnservedError()
   }
   await registeredDisconnectSshTarget(targetId)
 }
@@ -145,16 +111,4 @@ export function setSshConnectionManagerResolver(
 /** Null means no registered SSH stack, never a connection exit (docs/reference/ssh-execution-boundary.md). Resolve each call because handlers may replace the manager. */
 export function getSshConnectionManager(): SshConnectionManager | null {
   return registeredGetSshConnectionManager?.() ?? null
-}
-
-let registeredGetSshPortForwardManager: (() => SshPortForwardManager | null) | null = null
-
-export function setSshPortForwardManagerResolver(
-  resolve: (() => SshPortForwardManager | null) | null
-): void {
-  registeredGetSshPortForwardManager = resolve
-}
-
-export function getSshPortForwardManager(): SshPortForwardManager | null {
-  return registeredGetSshPortForwardManager?.() ?? null
 }

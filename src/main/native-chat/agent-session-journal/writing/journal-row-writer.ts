@@ -1,8 +1,7 @@
 import type { JournalReducerState } from '../projection/journal-reducer'
-import type { JournalTransactionalDatabase } from '../database/journal-host-database'
-import type { AgentJournalCursor } from '../../../../shared/agent-session/journal/agent-session-journal-identity'
+
 import type { JournalRow } from '../durable-rows/journal-row-schema'
-import type { JournalWriteBody } from '../journal-store-contracts'
+
 import type Database from '../../../sqlite/sync-database'
 import type { JournalWriterEffect, JournalWriterEffectResult } from '../journal-writer-effects'
 
@@ -26,10 +25,6 @@ export type JournalStagedReceipt = {
   adopt?: (results: readonly JournalWriterEffectResult[] | undefined) => void
   settle: (results: readonly JournalWriterEffectResult[] | undefined) => void
 }
-
-export type JournalReceiptPreparation =
-  | JournalOperationReceipt
-  | ((rows: readonly JournalRow[]) => JournalOperationReceipt | undefined)
 
 export function composeJournalOperationReceipts(
   ...receipts: JournalOperationReceipt[]
@@ -130,47 +125,4 @@ export function onJournalReceiptCommitted(
         }
       : {})
   }
-}
-
-export type JournalRowWriterDeps = {
-  sessionId: string
-  now: () => number
-  serialize: <T>(run: JournalWriteBody<T>) => Promise<T>
-  database: () => JournalTransactionalDatabase
-  readOnly: () => boolean
-  highestFence: () => number
-  nextSequence: () => number
-  project?: (rows: readonly JournalRow[]) => JournalRow[]
-  prepare?: (
-    db: Database.Database,
-    rows: readonly JournalRow[],
-    savedAt: number,
-    finishFold?: (draft: JournalReducerState) => void
-  ) => () => void
-  commit: (rows: readonly JournalRow[], savedAt: number, inputChanged?: boolean) => void
-  outputRevision?: (row: JournalRow) => boolean
-}
-
-export type JournalRowWriter = {
-  enqueue(
-    build: (seq: number, ts: number) => JournalRow,
-    prepareReceipt?: JournalReceiptPreparation
-  ): Promise<JournalRow>
-  /** Plan on the write lane and commit all rows atomically; receiptRow identifies the receipt target. */
-  enqueueRows(
-    plan: () => readonly ((seq: number, ts: number) => JournalRow)[],
-    receipt?: JournalReceiptPreparation,
-    receiptRow?: (rows: readonly JournalRow[]) => JournalRow | undefined
-  ): Promise<JournalRow[]>
-  /** Caller must already own the write lane. */
-  writeRows(
-    plan: () => readonly ((seq: number, ts: number) => JournalRow)[],
-    prepareReceipt?: JournalReceiptPreparation,
-    receiptRow?: (rows: readonly JournalRow[]) => JournalRow | undefined
-  ): JournalRow[]
-  /** Serialize sequence assignment, durable write and replay-equivalent folding. */
-  append(
-    build: (seq: number, ts: number) => JournalRow,
-    receipt?: JournalOperationReceipt
-  ): Promise<AgentJournalCursor>
 }

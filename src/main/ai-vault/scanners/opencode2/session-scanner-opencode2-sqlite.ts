@@ -25,6 +25,8 @@ import {
   parseOpenCode2MessageRow
 } from './session-scanner-opencode2-message'
 import SyncDatabase from '../../../sqlite/sync-database'
+import { canReadOpenCodeSessions } from '../opencode/sqlite/session-scanner-opencode-sqlite-schema'
+import { openCodeSqliteSessionTime } from '../opencode/sqlite/session-scanner-opencode-sqlite-metadata'
 import { columnExists, tableExists } from '../../../opencode-usage/schema-helpers'
 import { withOpenCode2SessionParts } from '../../../native-chat/transcript-history/opencode/opencode2-session-parts'
 import { OPENCODE_TRANSCRIPT_MAX_ROW_BYTES } from '../../../native-chat/transcript-history/opencode/transcript-opencode-part-blocks'
@@ -71,14 +73,6 @@ function openReadonlyDatabase(dbPath: string): SyncDatabase {
   const db = new SyncDatabase(dbPath, { readonly: true, fileMustExist: true })
   db.pragma('query_only = ON')
   return db
-}
-
-function canReadOpenCode2Sessions(db: SyncDatabase): boolean {
-  return (
-    tableExists(db, OPENCODE2_SESSION_TABLE) &&
-    columnExists(db, OPENCODE2_SESSION_TABLE, 'time_created') &&
-    columnExists(db, OPENCODE2_SESSION_TABLE, 'time_updated')
-  )
 }
 
 function sessionColumnSelect(db: SyncDatabase, columnName: string): string {
@@ -248,7 +242,7 @@ export async function parseOpenCode2SqliteSession(args: {
   let db: SyncDatabase | null = null
   try {
     db = openReadonlyDatabase(dbPath)
-    if (!canReadOpenCode2Sessions(db)) {
+    if (!canReadOpenCodeSessions(db, OPENCODE2_SESSION_TABLE)) {
       return null
     }
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Runtime validation or the local test fixture establishes the asserted shape.
@@ -257,16 +251,11 @@ export async function parseOpenCode2SqliteSession(args: {
       return null
     }
 
-    const mtimeMs =
-      typeof row.time_updated === 'number' && row.time_updated > 0
-        ? row.time_updated
-        : row.time_created
     const accumulator = createAccumulator({
       agent: 'opencode2',
       file: {
         path: dbPath,
-        mtimeMs,
-        modifiedAt: new Date(mtimeMs).toISOString()
+        ...openCodeSqliteSessionTime(row)
       },
       sessionId,
       messages: args.messages

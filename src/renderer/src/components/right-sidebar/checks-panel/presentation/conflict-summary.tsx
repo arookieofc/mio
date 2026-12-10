@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react'
+import React, { useCallback } from 'react'
 import { Check, Copy, Files } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type {
@@ -7,6 +7,7 @@ import type {
   PRMergeableState
 } from '../../../../../../shared/github/pull-requests/pull-request-types'
 import { useTranslate } from '@/i18n/use-translate'
+import { useClipboardCopyFeedbackState } from '@/hooks/clipboard/use-clipboard-copy-feedback-state'
 
 export type ConflictReview = {
   checksSummary?: ProviderCheckSummary
@@ -114,45 +115,16 @@ function MergeabilityRecalculationCommandBox({
   commands: string
 }): React.JSX.Element {
   const t = useTranslate()
-  const [copied, setCopied] = useState(false)
-  const copiedResetTimerRef = useRef<number | null>(null)
-  const isMountedRef = useRef(false)
-
-  const clearCopiedResetTimer = useCallback((): void => {
-    if (copiedResetTimerRef.current !== null) {
-      window.clearTimeout(copiedResetTimerRef.current)
-      copiedResetTimerRef.current = null
-    }
-  }, [])
-
-  const setCopyButtonRef = useCallback(
-    (node: HTMLButtonElement | null) => {
-      isMountedRef.current = node !== null
-      if (node === null) {
-        clearCopiedResetTimer()
-      }
-    },
-    [clearCopiedResetTimer]
-  )
+  const { copied, setCopyButtonRef, showCopied } = useClipboardCopyFeedbackState()
 
   const copyCommands = useCallback((): void => {
     void window.api.ui
       .writeClipboardText(commands)
-      .then(() => {
-        if (!isMountedRef.current) {
-          return
-        }
-        clearCopiedResetTimer()
-        setCopied(true)
-        copiedResetTimerRef.current = window.setTimeout(() => {
-          copiedResetTimerRef.current = null
-          setCopied(false)
-        }, 1500)
-      })
+      .then(showCopied)
       .catch(() => {
         /* Clipboard failure leaves copying available for retry. */
       })
-  }, [clearCopiedResetTimer, commands])
+  }, [commands, showCopied])
 
   return (
     <div className="mt-3 rounded-md border border-border bg-accent/20 p-2.5">

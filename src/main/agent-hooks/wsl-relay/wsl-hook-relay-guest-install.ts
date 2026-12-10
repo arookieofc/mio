@@ -2,7 +2,7 @@ import {
   WSL_HOOK_FS_METHODS,
   wslHookRelayEndpointFilePath
 } from '../../../shared/agent-hook-listener/transport/wsl-hook-relay-contract'
-import type { WslRelayDistroState } from './wsl-hook-relay-state'
+import type { WslRelayDistroState, WslRelayGuestInstallState } from './wsl-hook-relay-state'
 import type { ManagedHookDetectionSettings } from '../installation/managed-hook-detection-commands'
 import type { installRemoteManagedAgentHooks } from '../installation/remote-managed-hook-installers'
 import { requestGuestOpenCodeOverlayDir } from './wsl-guest-plugin-install'
@@ -20,27 +20,7 @@ type GuestInstallDeps = {
   warn: (message: string) => void
 }
 
-type GuestInstallState = {
-  distro: string
-  mux?: SshChannelMultiplexer
-  guestHome?: string
-  codexHomePath?: string
-  claudeAgentViewDir?: string
-  claudeConfigDir?: string
-  opencodeOverlayDir?: string
-  opencode2OverlayDir?: string
-  piAgentDir?: string
-  ompStatusExtension?: string
-  lastInstallAt?: number
-  lastOpenCodeSettings?: string
-  // Failed attempts throttle retries without claiming the guest accepted those settings.
-  lastAttemptOpenCodeSettings?: string
-  lastInstallMux?: SshChannelMultiplexer
-  launchKinds?: Set<'pi' | 'omp'>
-  installation?: Promise<void>
-}
-
-function* requestedKinds(state: GuestInstallState): Generator<'pi' | 'omp' | undefined> {
+function* requestedKinds(state: WslRelayGuestInstallState): Generator<'pi' | 'omp' | undefined> {
   if (!state.launchKinds?.size) {
     yield undefined
   }
@@ -51,7 +31,7 @@ function* requestedKinds(state: GuestInstallState): Generator<'pi' | 'omp' | und
 
 export async function runWslRelayGuestInstall(
   deps: GuestInstallDeps,
-  state: GuestInstallState,
+  state: WslRelayGuestInstallState,
   mux: SshChannelMultiplexer,
   guestHome: string
 ): Promise<void> {
@@ -74,7 +54,7 @@ export async function runWslRelayGuestInstall(
 
 async function installGuestHooksAndPlugins(
   deps: GuestInstallDeps,
-  state: GuestInstallState,
+  state: WslRelayGuestInstallState,
   mux: SshChannelMultiplexer,
   guestHome: string
 ): Promise<void> {
@@ -136,7 +116,7 @@ async function installGuestHooksAndPlugins(
 
 export async function maybeRerunWslRelayGuestInstall(
   deps: GuestInstallDeps,
-  state: GuestInstallState
+  state: WslRelayGuestInstallState
 ): Promise<void> {
   let waited = false
   // Every settled pass can expose newer settings or another waiter's task.

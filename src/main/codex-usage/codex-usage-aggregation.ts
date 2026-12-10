@@ -1,7 +1,5 @@
 import { createUsageEventAggregation } from '../usage/rollups/usage-event-aggregation'
-import type { CodexLongContextTokens, CodexUsageAttributedEvent } from './types'
-
-type CodexUsageMetric = { hasInferredPricing: boolean } & CodexLongContextTokens
+import type { CodexUsageAttributedEvent, CodexUsageMetric } from './types'
 
 export const codexUsageAggregation = createUsageEventAggregation<
   CodexUsageAttributedEvent,

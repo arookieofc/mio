@@ -28,20 +28,8 @@ function defaultHeapLimit(role: WorkerThreadRole): { maxOldGenerationSizeMb?: nu
   return UNCAPPED_MAIN_ROLES.has(role) ? {} : { maxOldGenerationSizeMb: MAIN_WORKER_HEAP_LIMIT_MB }
 }
 
-export type WorkerThreadObserver = {
-  /** Runs before construction: a worker copies environment data when it is created. */
-  beforeSpawn: () => void
-  spawned: (worker: Worker, role: WorkerThreadRole) => void
-}
-
-let observer: WorkerThreadObserver | undefined
 /** Thread id per spawned worker; owners may strip every listener (removeAllListeners). */
 const spawned = new Map<Worker, number>()
-
-/** Main-process diagnostics watch every worker without this module importing them. */
-export function observeWorkerThreads(next: WorkerThreadObserver): void {
-  observer = next
-}
 
 /** Node sets threadId to -1 once the thread is gone, whatever listeners remain. */
 function releaseExitedWorkers(): void {
@@ -59,11 +47,6 @@ export function spawnWorkerThread(
 ): Worker {
   releaseExitedWorkers()
   ensureWorkerSendLedger()
-  try {
-    observer?.beforeSpawn()
-  } catch {
-    // Diagnostics never fail a spawn.
-  }
   const worker = new Worker(filename, {
     ...options,
     resourceLimits: {
@@ -74,12 +57,6 @@ export function spawnWorkerThread(
     }
   })
   spawned.set(worker, worker.threadId)
-  try {
-    observer?.spawned(worker, options.name)
-  } catch {
-    // Diagnostics never fail a spawn.
-  }
-  // After the observer's listeners, so a failure report still reads this worker's ledger entry.
   worker.once('exit', releaseExitedWorkers)
   return worker
 }

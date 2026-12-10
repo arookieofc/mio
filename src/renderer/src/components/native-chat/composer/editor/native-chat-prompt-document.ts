@@ -1,3 +1,4 @@
+import { NativeChatWorkflowReference, type WorkflowMention } from './native-chat-workflow-reference'
 import type { OrchestrationAgentReference } from '../../../../../../shared/orchestration/mailbox/orchestration-agent-reference'
 import { NativeChatFileReferencePill } from './NativeChatFileReferencePill'
 import { NativeChatSkillPill, skillLabel } from './NativeChatSkillPill'
@@ -15,6 +16,9 @@ import {
 } from './native-chat-prompt-document-text'
 import { ReactNodeViewRenderer, Node, type Editor, type JSONContent } from '@tiptap/react'
 import { closeHistory } from '@tiptap/pm/history'
+import { Slice } from '@tiptap/pm/model'
+import { TextSelection } from '@tiptap/pm/state'
+import type { MarkdownTextEdit } from '../../../../../../shared/native-chat/input/composer/native-chat-markdown-line-edits'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import type { AgentJournalSkillRef } from '../../../../../../shared/agent-session/journal/agent-session-journal-types'
 import { agentSessionInteractionCommand } from '../../../../../../shared/agent-session/options/permissions/agent-session-interaction-mode'
@@ -100,6 +104,7 @@ export const nativeChatPromptPills = [
   NativeChatFileReference,
   NativeChatImageReference,
   NativeChatBotMention,
+  NativeChatWorkflowReference,
   NativeChatPromptPillKeys
 ]
 
@@ -110,7 +115,7 @@ export function insertPromptMention(
   from: number,
   to: number,
   token: string,
-  agent?: OrchestrationAgentReference
+  agent?: OrchestrationAgentReference | WorkflowMention
 ): void {
   // Mid-IME the composition owns the field: editing under it garbles the composed text. The
   // composer drops a pick made then, as it always has (its own write also defers to the IME).
@@ -122,15 +127,17 @@ export function insertPromptMention(
   const [line] = promptTextContent(`${token} `).content ?? []
   const content = agent
     ? [
-        {
-          type: 'nativeChatAgentReference',
-          attrs: {
-            label: agent.label,
-            address: agent.address,
-            hostKey: agent.hostKey,
-            agentType: agent.agentType ?? ''
-          }
-        },
+        'workflowId' in agent
+          ? { type: NativeChatWorkflowReference.name, attrs: agent }
+          : {
+              type: 'nativeChatAgentReference',
+              attrs: {
+                label: agent.label,
+                address: agent.address,
+                hostKey: agent.hostKey,
+                agentType: agent.agentType ?? ''
+              }
+            },
         { type: 'text', text: ' ' }
       ]
     : (line?.content ?? [])
@@ -234,4 +241,80 @@ export function promptTextPosition(
     blockStart += block.nodeSize
   }
   return end
+}
+
+/** promptTextPosition for ascending offsets, in one walk of the document. */
+function promptTextPositions(
+  doc: ProseMirrorNode,
+  offsets: readonly number[],
+  side: 'before' | 'after'
+): number[] {
+  const positions: number[] = []
+  let next = 0
+  let base = 0
+  let end = 1
+  const take = (position: (remaining: number) => number, below: number): void => {
+    while (next < offsets.length && offsets[next] < below) {
+      positions.push(position(offsets[next++] - base))
+    }
+  }
+  for (let index = 0, blockStart = 0; index < doc.childCount && next < offsets.length; index++) {
+    const block = doc.child(index)
+    if (index > 0) {
+      take(() => end, base + 1)
+      base++
+    }
+    let start = blockStart + 1
+    for (let child = 0; child < block.childCount; child++) {
+      const node = block.child(child)
+      const length = (node.text ?? promptLeafText(node)).length
+      take(() => start, base + 1)
+      take(
+        (remaining) =>
+          node.isText ? start + remaining : side === 'before' ? start : start + node.nodeSize,
+        base + length
+      )
+      base += length
+      start += node.nodeSize
+    }
+    end = start
+    blockStart += block.nodeSize
+  }
+  take(() => end, Infinity)
+  return positions
+}
+
+/** Replaces prompt-text ranges and sets the selection as one undo step. False, changing nothing,
+ *  when a range edge falls inside a pill's text. */
+export function applyPromptTextChanges(
+  editor: Editor,
+  { changes, selection }: MarkdownTextEdit
+): boolean {
+  const { doc } = editor.state
+  const edges = changes.flatMap((change) => [change.from, change.to])
+  const before = promptTextPositions(doc, edges, 'before')
+  const after = promptTextPositions(doc, edges, 'after')
+  // An offset inside a pill's token resolves to different sides of it.
+  if (before.some((position, index) => position !== after[index])) {
+    return false
+  }
+  const tr = closeHistory(editor.state.tr)
+  // Last first, so the earlier positions still hold; small steps keep tracked positions mapped.
+  for (let index = changes.length - 1; index >= 0; index--) {
+    const { text } = changes[index]
+    const [from, to] = [before[index * 2], before[index * 2 + 1]]
+    // Markers, numbers and indents within a line need no slice fitting, which dominates long lists.
+    if (!text.includes('\n')) {
+      tr.insertText(text, from, to)
+    } else {
+      const content = editor.schema.nodeFromJSON(promptTextContent(text))
+      tr.replaceRange(from, to, new Slice(content.content, 1, 1))
+    }
+  }
+  const [start, end] = promptTextPositions(tr.doc, [selection.start, selection.end], 'before')
+  // A selection made upward keeps its moving end at the top.
+  const backward = editor.state.selection.anchor > editor.state.selection.head
+  const next = TextSelection.create(tr.doc, backward ? end : start, backward ? start : end)
+  editor.view.dispatch(tr.setSelection(next).scrollIntoView())
+  return true
 }

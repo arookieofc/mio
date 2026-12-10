@@ -23,9 +23,13 @@ export function isInterpreterProcessName(normalized: string): boolean {
   return STATIC_INTERPRETER_PROCESS_NAMES.has(normalized) || PYTHON_PROCESS_RE.test(normalized)
 }
 
-export function tokenizeCommandLine(commandLine: string): string[] {
-  const tokens: string[] = []
+export function forEachCommandLineToken(
+  commandLine: string,
+  visit: (value: string, startsQuoted: boolean) => void
+): void {
   let current = ''
+  let inToken = false
+  let startsQuoted = false
   let quote: '"' | "'" | null = null
   let escaped = false
   for (let index = 0; index < commandLine.length; index += 1) {
@@ -39,11 +43,14 @@ export function tokenizeCommandLine(commandLine: string): string[] {
       const next = commandLine[index + 1]
       if (next && (/\s/.test(next) || next === '"' || next === "'" || next === '\\')) {
         escaped = true
+        inToken = true
         continue
       }
     }
     if ((char === '"' || char === "'") && quote === null) {
+      startsQuoted ||= !inToken
       quote = char
+      inToken = true
       continue
     }
     if (quote === char) {
@@ -51,17 +58,29 @@ export function tokenizeCommandLine(commandLine: string): string[] {
       continue
     }
     if (/\s/.test(char) && quote === null) {
-      if (current) {
-        tokens.push(current)
+      if (inToken) {
+        visit(current, startsQuoted)
         current = ''
+        startsQuoted = false
+        inToken = false
       }
       continue
     }
     current += char
+    inToken = true
   }
-  if (current) {
-    tokens.push(current)
+  if (inToken) {
+    visit(current, startsQuoted)
   }
+}
+
+export function tokenizeCommandLine(commandLine: string): string[] {
+  const tokens: string[] = []
+  forEachCommandLineToken(commandLine, (value) => {
+    if (value) {
+      tokens.push(value)
+    }
+  })
   return tokens
 }
 

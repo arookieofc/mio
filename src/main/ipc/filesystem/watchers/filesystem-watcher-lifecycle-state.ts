@@ -16,15 +16,8 @@ export type LocalWatcherCapacityRetry = {
   listeners: Map<number, WatcherWebContents>
   cancelWait: () => void
 }
-
-// Cache failed roots to suppress repeated creation attempts and error spam on switches.
-export const UNWATCHABLE_ROOT_CACHE_MAX = 256
-// Windows watcher setup can cost 500ms+; retain a grace window for rapid switches.
-export const WATCHER_TEARDOWN_GRACE_MS = 30_000
-
 // Cancelled-install waiters need separate ownership while absent from listener maps.
 export type CancelledInstallWaiter = { token: symbol; sender: WatcherWebContents }
-export type CancelledInstallWaiters = Map<string, Map<number, CancelledInstallWaiter>>
 
 export const watcherLifecycleState = {
   watchedRoots: new Map<string, WatchedRoot>(),

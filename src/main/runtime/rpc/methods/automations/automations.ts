@@ -1,3 +1,5 @@
+import { EVENT_ONLY_SCHEDULE } from '../../../../../shared/automation-event-triggers'
+import { canonicalAgentSessionDigest } from '../../../../../shared/agent-session/lifecycle/operations/agent-session-mutation-envelope'
 import '../../../../../shared/remote-runtime/protocol/protocol-version'
 import { AUTOMATION_OWNER_FENCING_RUNTIME_CAPABILITY } from '../../../../../shared/automations/automation-runtime-capabilities'
 import type { AutomationOwnerPrecondition } from '../../../../../shared/automations/ownership/automation-owner-precondition'
@@ -10,7 +12,9 @@ import {
   AutomationId,
   AutomationList,
   AutomationRunIssue,
+  AutomationRunNow,
   AutomationRuns,
+  AutomationStartProjectWorkflow,
   AutomationUpdate
 } from '../../../../../shared/rpc-contract/automations/automation-params'
 import { recordAutomationSavedCard } from '../../../automation-saved-card'
@@ -161,13 +165,40 @@ export const AUTOMATION_METHODS = [
       )
   }),
   defineMethod({
+    name: 'automation.startProjectWorkflow',
+    permission: 'workspace',
+    params: AutomationStartProjectWorkflow,
+    handler: async ({ requestId, ...input }, context) => {
+      const { runtime } = context
+      const automation = await runtime.createAutomation({
+        ...input,
+        ...EVENT_ONLY_SCHEDULE,
+        launchSetupPatch: { ...input.launchSetupPatch, surface: 'chat' },
+        creationKey: `workbench:${requestId}:${canonicalAgentSessionDigest(input)}`,
+        enabled: false,
+        workspaceMode: 'existing'
+      })
+      return {
+        run: await runtime.runAutomationNow(
+          automation.id,
+          runtime.automationOwnerPrecondition(automation.id) ?? undefined,
+          undefined,
+          undefined,
+          true
+        )
+      }
+    }
+  }),
+  defineMethod({
     name: 'automation.runNow',
     permission: 'workspace',
-    params: AutomationId,
+    params: AutomationRunNow,
     handler: async (params, context) => ({
       run: await context.runtime.runAutomationNow(
         params.id,
-        mutationOwner(params.id, params.expectedOwner, context)
+        mutationOwner(params.id, params.expectedOwner, context),
+        undefined,
+        params.nodeOverrides
       )
     })
   }),
@@ -184,7 +215,8 @@ export const AUTOMATION_METHODS = [
         run: await context.runtime.runAutomationNow(
           params.id,
           mutationOwner(params.id, params.expectedOwner, context),
-          issue
+          issue,
+          params.nodeOverrides
         )
       }
     }

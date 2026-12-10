@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mio-read-external-file-chunk"
+description = "Enables the mio_read_external_file_chunk command without any pre-configured scope."
+commands.allow = ["mio_read_external_file_chunk"]
+
+[[permission]]
+identifier = "deny-mio-read-external-file-chunk"
+description = "Denies the mio_read_external_file_chunk command without any pre-configured scope."
+commands.deny = ["mio_read_external_file_chunk"]

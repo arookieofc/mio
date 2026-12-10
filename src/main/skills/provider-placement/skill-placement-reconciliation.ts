@@ -1,7 +1,8 @@
 import { createNativeSkillAlias } from '../filesystem/skill-native-alias'
 
 import { lstat, realpath } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
+import { normalizedNativeSkillPath as normalizedPath } from '../../../shared/skills/paths/skill-path-containment'
 import type { SkillPlacementResult } from '../../../shared/skills/installation/skill-install-contract'
 import type { SkillInstallReceiptV1 } from '../transaction-state/skill-install-provenance'
 import type { SkillProviderDestination } from '../providers/skill-provider-destinations'
@@ -17,11 +18,6 @@ import {
 import { startSkillPhaseOperation } from '../observability/skill-operation-observability'
 
 type PlacementObservation = { copyFallback: boolean }
-
-function normalizedPath(path: string): string {
-  const normalized = resolve(path)
-  return process.platform === 'win32' ? normalized.toLocaleLowerCase('en-US') : normalized
-}
 
 function placementFailure(code: string, retryable = false) {
   return {

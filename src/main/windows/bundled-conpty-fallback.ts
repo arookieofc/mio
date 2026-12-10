@@ -1,4 +1,5 @@
 import type { IPty } from 'node-pty'
+import { errorMessage } from '../../shared/errors/error-message'
 import { recordConptySpawnStartedAt } from './conpty-spawn-time'
 
 // Failures specific to Mio's bundled conpty.dll path; pipe-creation failures are transient and stay out.
@@ -26,10 +27,6 @@ function memoActive(memo: BundledConptyMemo): boolean {
     Date.now() - memo.at < BUNDLED_CONPTY_RETRY_AFTER_MS &&
     memo.systemSpawns < BUNDLED_CONPTY_RETRY_AFTER_SPAWNS
   )
-}
-
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }
 
 export function isBundledConptyFailure(error: unknown): boolean {

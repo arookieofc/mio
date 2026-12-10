@@ -1,14 +1,22 @@
 import { useAppStore } from '@/store/index'
 import { getRelativePathInsideRoot, joinPath } from '@/lib/path'
 import type { DirEntry } from '../../../../../../shared/file-listing/directory-entry'
-import { sortDirEntries } from '../../../../../../shared/file-listing/file-name-sort'
+import {
+  DEFAULT_DIR_ENTRY_ORDER,
+  dirEntryOrderUsesModifiedTime,
+  normalizeDirEntryOrder,
+  sortDirEntries,
+  type DirEntryOrder
+} from '../../../../../../shared/file-listing/file-name-sort'
 import {
   readRuntimeDirectoryPage,
+  runtimeDirectoryOrderSupported,
   runtimeDirectoryPagesSupported
 } from '@/runtime/files/reads/runtime-directory-page-client'
 import { readUserOpenedDirectory } from '@/lib/files/access/user-opened-local-path'
 import {
   FILE_READ_DIR_MAX_PAGE_ENTRIES,
+  dirEntryCursor,
   isDirListingTooLargeForRemoteError,
   type DirEntryCursor
 } from '../../../../../../shared/file-listing/file-dir-page'
@@ -34,6 +42,8 @@ export type FileExplorerDirectoryListing = {
   operationOwner: FileExplorerOperationOwner
   more?: FileExplorerDirMore
   paged?: true
+  order?: DirEntryOrder
+  orderFallback?: DirCache['orderFallback']
   /** Listed through a folder link that leads out of the project. */
   outsideProject?: true
 }
@@ -53,6 +63,7 @@ export function fileExplorerEntriesToTreeNodes(
       path,
       relativePath: getRelativePathInsideRoot(path, worktreePath) ?? entry.name,
       isDirectory: entry.isDirectory,
+      ...(entry.modifiedAtMs === undefined ? {} : { modifiedAtMs: entry.modifiedAtMs }),
       isSymlink: entry.isSymlink,
       depth: depth + 1,
       operationOwner,
@@ -170,6 +181,7 @@ export async function readFileExplorerDirectory(
     paged?: boolean
     after?: DirEntryCursor
     minEntries?: number
+    order?: DirEntryOrder
     followProjectFolderLink?: boolean
   } = {}
 ): Promise<FileExplorerDirectoryListing> {
@@ -184,22 +196,34 @@ export async function readFileExplorerDirectory(
     worktreePath,
     connectionId: route.connectionId
   }
+  const { settings } = useAppStore.getState()
+  const requestedOrder = options.order ?? normalizeDirEntryOrder(settings?.fileExplorerOrder)
+  const supportsOrder =
+    requestedOrder === DEFAULT_DIR_ENTRY_ORDER ||
+    !!options.after ||
+    runtimeDirectoryOrderSupported(context, dirPath, requestedOrder)
+  const requestedModifiedTime = dirEntryOrderUsesModifiedTime(requestedOrder)
+  const includeModifiedTime = supportsOrder && requestedModifiedTime
   const readOptions = {
-    ...(useAppStore.getState().settings?.followSymlinkedDirectories
-      ? { followSymlinks: true }
-      : {}),
+    ...(settings?.followSymlinkedDirectories ? { followSymlinks: true } : {}),
+    ...(includeModifiedTime ? { includeModifiedTime: true } : {}),
     ...(options.wakeWslDistro === undefined ? {} : { wakeWslDistro: options.wakeWslDistro })
   }
-  if (!options.paged && !options.after) {
+  const pageModifiedTime = includeModifiedTime && runtimeDirectoryPagesSupported(context, dirPath)
+  if (!options.paged && !options.after && !pageModifiedTime) {
     try {
       // Older remote hosts may return lexical order; adaptive sorting keeps already-sorted local listings cheap.
       const whole = await readUserOpenedDirectory(context, dirPath, {
         ...readOptions,
         ...(options.followProjectFolderLink ? { followProjectFolderLink: true } : {})
       })
+      const order =
+        requestedModifiedTime && !supportsOrder ? DEFAULT_DIR_ENTRY_ORDER : requestedOrder
       return {
-        entries: sortDirEntries(whole.entries),
+        entries: sortDirEntries(whole.entries, order),
         operationOwner,
+        ...(order === DEFAULT_DIR_ENTRY_ORDER ? {} : { order }),
+        ...(order !== requestedOrder ? { orderFallback: 'modified-time' as const } : {}),
         ...(whole.escapesWorktree ? { outsideProject: true as const } : {})
       }
     } catch (error) {
@@ -211,6 +235,7 @@ export async function readFileExplorerDirectory(
       }
     }
   }
+  const order = supportsOrder ? requestedOrder : DEFAULT_DIR_ENTRY_ORDER
   const wanted = Math.max(options.minEntries ?? 0, FILE_EXPLORER_DIR_PAGE_ENTRIES)
   let entries: DirEntry[] = []
   let after = options.after
@@ -219,18 +244,26 @@ export async function readFileExplorerDirectory(
     const page = await readRuntimeDirectoryPage(
       context,
       dirPath,
-      { ...(after ? { after } : {}), limit: FILE_EXPLORER_DIR_PAGE_ENTRIES },
+      { ...(after ? { after } : {}), limit: FILE_EXPLORER_DIR_PAGE_ENTRIES, order },
       readOptions
     )
     entries = entries.length === 0 ? page.entries : entries.concat(page.entries)
     const last = page.entries.at(-1)
     hasMore = page.hasMore && last !== undefined
-    after = last ? { name: last.name, isDirectory: last.isDirectory } : after
+    after = last ? dirEntryCursor(last) : after
   } while (hasMore && entries.length < wanted)
   return {
-    entries: sortDirEntries(entries),
+    entries: sortDirEntries(entries, order),
     operationOwner,
     paged: true,
+    ...(order === DEFAULT_DIR_ENTRY_ORDER ? {} : { order }),
+    ...(order !== requestedOrder
+      ? {
+          orderFallback: requestedModifiedTime
+            ? ('modified-time' as const)
+            : ('pagination' as const)
+        }
+      : {}),
     ...(hasMore && after ? { more: { after } } : {})
   }
 }

@@ -1,4 +1,9 @@
-import { sliceAtCodeUnitLimit } from '../../../shared/text/surrogate-safe-text-slice'
+import {
+  isHighSurrogate,
+  isLowSurrogate,
+  sliceAtCodeUnitLimit
+} from '../../../shared/text/surrogate-safe-text-slice'
+import { isEcmaWhitespace as isWhitespaceCode } from '../../../shared/text/ecma-whitespace'
 import { withoutNativeChatVisualDirectiveLines } from '../../../shared/native-chat/visuals/native-chat-visual-directive'
 
 const SESSION_TITLE_TEXT_LIMIT = 96
@@ -298,31 +303,7 @@ function isWordCode(code: number): boolean {
   )
 }
 
-function isWhitespaceCode(code: number): boolean {
-  return (
-    code === 32 ||
-    (code >= 9 && code <= 13) ||
-    code === 160 ||
-    code === 5760 ||
-    (code >= 8192 && code <= 8202) ||
-    code === 8232 ||
-    code === 8233 ||
-    code === 8239 ||
-    code === 8287 ||
-    code === 12288 ||
-    code === 65279
-  )
-}
-
 function codePointLength(value: string, index: number): number {
   const code = value.charCodeAt(index)
   return isHighSurrogate(code) && isLowSurrogate(value.charCodeAt(index + 1)) ? 2 : 1
-}
-
-function isHighSurrogate(code: number): boolean {
-  return code >= 0xd800 && code <= 0xdbff
-}
-
-function isLowSurrogate(code: number): boolean {
-  return code >= 0xdc00 && code <= 0xdfff
 }

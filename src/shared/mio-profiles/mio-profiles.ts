@@ -6,10 +6,6 @@ import type { MioCloudCapabilities } from './mio-cloud-capabilities'
 export const MIO_PROFILE_INDEX_SCHEMA_VERSION = 1
 export const DEFAULT_LOCAL_MIO_PROFILE_ID = 'local-default'
 export const DEFAULT_LOCAL_MIO_PROFILE_NAME = 'Personal'
-/** Main -> renderer push when the stored auth status changed without the renderer asking. */
-export const MIO_PROFILE_AUTH_STATUS_CHANGED_CHANNEL = 'mioProfiles:authStatusChanged'
-export const MIO_PROFILE_SIGN_IN_PROGRESS_CHANGED_CHANNEL = 'mioProfiles:signInProgressChanged'
-const LEGACY_MIO_BROWSER_SESSION_PARTITION_PREFIX = 'persist:mio-browser-session-'
 
 export type MioProfileAvatar = {
   kind: 'initials'
@@ -335,16 +331,4 @@ export function getMioProfileBrowserDefaultPartition(profileId: string): string 
     return MIO_BROWSER_PARTITION
   }
   return `persist:mio-profile-${getMioProfileBrowserPartitionSegment(profileId)}-browser-default`
-}
-
-export function getMioProfileBrowserSessionPartition(
-  profileId: string,
-  browserSessionProfileId: string
-): string {
-  if (profileId === DEFAULT_LOCAL_MIO_PROFILE_ID) {
-    return `${LEGACY_MIO_BROWSER_SESSION_PARTITION_PREFIX}${browserSessionProfileId}`
-  }
-  return `persist:mio-profile-${getMioProfileBrowserPartitionSegment(
-    profileId
-  )}-browser-session-${browserSessionProfileId}`
 }

@@ -1,4 +1,4 @@
-// Mirror main's host-fixable MiodHostUnavailableReason values; each names what to change on the host.
+// Each host-fixable unavailable reason names what to change on the host.
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 

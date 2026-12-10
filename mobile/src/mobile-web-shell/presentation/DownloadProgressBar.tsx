@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useLatestRef } from '../../hooks/use-latest-ref'
 import { Animated, Easing, Platform, StyleSheet, View } from 'react-native'
 import type { Translate } from '../../i18n/mobile-i18n'
 import { useReducedMotionEnabled } from '../../platform/accessibility/use-reduced-motion'
@@ -55,10 +56,7 @@ export function DownloadProgressBar({
   const [fill] = useState(() => new Animated.Value(feed.current()))
   // Default unread motion preference to allowed; read via ref so its delayed commit cannot resubscribe mid-download.
   const reducedMotion = useReducedMotionEnabled() === true
-  const reducedMotionRef = useRef(reducedMotion)
-  useEffect(() => {
-    reducedMotionRef.current = reducedMotion
-  }, [reducedMotion])
+  const reducedMotionRef = useLatestRef(reducedMotion)
   // oxlint-disable-next-line react-doctor/effect-needs-cleanup -- Cleanup clears the trailing timer the listener arms.
   useEffect(() => {
     let easing: Animated.CompositeAnimation | null = null

@@ -23,3 +23,16 @@ it('creates a new notebook as nbformat 4 JSON without clobbering an existing one
   )
   expect(await readFile(notebookPath, 'utf8')).toBe('user content')
 })
+
+it('publishes only one scaffold when the destination is claimed concurrently', async () => {
+  root = await mkdtemp(join(tmpdir(), 'mio-create-scaffold-'))
+  const destination = join(root, 'tests', 'feature.test.js')
+  const contents = ['test.todo("first")\n', 'test.todo("second")\n']
+  const results = await Promise.allSettled(
+    contents.map((content) => createLocalFile(destination, content))
+  )
+  expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(1)
+  expect(await readFile(destination, 'utf8')).toBe(
+    results[0].status === 'fulfilled' ? contents[0] : contents[1]
+  )
+})

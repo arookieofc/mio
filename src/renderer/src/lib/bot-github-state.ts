@@ -11,7 +11,6 @@ import { botGitHubCalls } from './bot-connector-host-calls'
 import { connectorReturnUrl } from './browser-return-watch'
 import {
   type AwaitConnectorOptions,
-  type ConnectorAwait,
   type ConnectorWait,
   createConnectorHostState
 } from './connector-host-state'
@@ -22,8 +21,6 @@ export type BotGitHubView =
   | { status: 'off' }
   | { status: 'ready'; github: ConnectorGitHubState }
   | { status: 'failed'; error: string }
-
-export type GitHubAwait = ConnectorAwait
 export type GitHubWait = ConnectorWait
 export type AwaitGitHubOptions = AwaitConnectorOptions
 

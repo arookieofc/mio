@@ -98,17 +98,33 @@ export function isPaletteTabQueryRejected(query: string): boolean {
   return preparePaletteQuery(query).state === 'invalid'
 }
 
-export type PaletteTabRankInputs = {
-  rank: PaletteDocumentRank
+type PaletteTabRankInputs = {
+  rank: PaletteDocumentRank | null
   /** Existing positional score: current tab, current worktree, then list order. */
-  positionScore: number
-  identity: string
+  score: number
+  paletteIdentity: string
   activity: PaletteActivityRank
 }
 
-export function comparePaletteTabResults(a: PaletteTabRankInputs, b: PaletteTabRankInputs): number {
-  return comparePaletteEntityRanks(
-    { rank: a.rank, activity: a.activity, position: a.positionScore, identity: a.identity },
-    { rank: b.rank, activity: b.activity, position: b.positionScore, identity: b.identity }
-  )
+export function comparePaletteTabResults<Result extends PaletteTabRankInputs>(
+  left: Result,
+  right: Result,
+  compareUnranked: (left: Result, right: Result) => number
+): number {
+  if (!left.rank || !right.rank) {
+    return compareUnranked(left, right)
+  }
+  const leftRank = {
+    rank: left.rank,
+    position: left.score,
+    identity: left.paletteIdentity,
+    activity: left.activity
+  }
+  const rightRank = {
+    rank: right.rank,
+    position: right.score,
+    identity: right.paletteIdentity,
+    activity: right.activity
+  }
+  return comparePaletteEntityRanks(leftRank, rightRank)
 }

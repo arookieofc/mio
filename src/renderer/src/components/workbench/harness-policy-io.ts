@@ -142,12 +142,15 @@ export async function runCommitNodeHarnessCheck(
 
 export async function loadHarnessPolicy(
   rootPath: string | null,
-  connectionId?: string
+  connectionId?: string,
+  read?: (path: string) => Promise<{ content: string; isBinary: boolean }>
 ): Promise<HarnessPolicy> {
   if (rootPath) {
     const filePath = `${rootPath.replace(/[\\/]+$/, '')}/${HARNESS_POLICY_REL_PATH}`
     try {
-      const file = await window.api.fs.readFile({ filePath, connectionId })
+      const file = await (read
+        ? read(filePath)
+        : window.api.fs.readFile({ filePath, connectionId }))
       if (!file.isBinary && file.content.trim()) {
         return parseHarnessPolicyYaml(file.content)
       }

@@ -8,8 +8,9 @@ import type {
 } from '../../shared/agent-hook-listener/configuration/agent-hook-types'
 import {
   createManagedCommandMatcher,
-  removeManagedCommands
+  removeManagedHooksFromConfig
 } from '../agent-hooks/installation/commands/managed-hook-command-matching'
+import { buildInstalledManagedHookEvents } from '../agent-hooks/installation/configuration/managed-hooks-json-events'
 import { readHooksJson } from '../agent-hooks/installation/configuration/hooks-json-read'
 import { writeHooksJson } from '../agent-hooks/installation/configuration/hooks-json-write'
 import { writeManagedScript } from '../agent-hooks/installation/scripts/managed-hook-script-write'
@@ -18,7 +19,6 @@ import {
   COPILOT_EVENTS,
   definitionHasCurrentCommand,
   definitionHasStaleManagedCommand,
-  definitionsChanged,
   getManagedCommand,
   getManagedHookDefinition
 } from './copilot-managed-hook-definitions'
@@ -124,30 +124,13 @@ export class CopilotHookService {
       }
     }
 
-    const nextHooks = { ...config.hooks }
-    const managedEvents = new Set<string>(COPILOT_EVENTS)
-    const isManagedCommand = createManagedCommandMatcher(getManagedScriptFileName())
-
-    for (const [eventName, definitions] of Object.entries(nextHooks)) {
-      if (managedEvents.has(eventName) || !Array.isArray(definitions)) {
-        continue
-      }
-      const cleaned = removeManagedCommands(definitions, isManagedCommand)
-      if (cleaned.length === 0) {
-        delete nextHooks[eventName]
-      } else {
-        nextHooks[eventName] = cleaned
-      }
-    }
-
-    for (const eventName of COPILOT_EVENTS) {
-      const current = Array.isArray(nextHooks[eventName]) ? nextHooks[eventName] : []
-      const cleaned = removeManagedCommands(current, isManagedCommand)
-      nextHooks[eventName] = [
-        ...cleaned,
-        getManagedHookDefinition(getManagedCommand(scriptPath, eventName))
-      ]
-    }
+    const nextHooks = buildInstalledManagedHookEvents(
+      config,
+      COPILOT_EVENTS,
+      (eventName) => getManagedCommand(scriptPath, eventName),
+      getManagedScriptFileName(),
+      (command) => getManagedHookDefinition(command)
+    )
 
     config.version = 1
     delete config.disableAllHooks
@@ -181,25 +164,14 @@ export class CopilotHookService {
       }
     }
 
-    const nextHooks = { ...config.hooks }
-    const isManagedCommand = createManagedCommandMatcher(getManagedScriptFileName())
-    let changed = false
-    for (const [eventName, definitions] of Object.entries(nextHooks)) {
-      if (!Array.isArray(definitions)) {
-        continue
-      }
-      const cleaned = removeManagedCommands(definitions, isManagedCommand)
-      changed = changed || definitionsChanged(definitions, cleaned)
-      if (cleaned.length === 0) {
-        delete nextHooks[eventName]
-      } else {
-        nextHooks[eventName] = cleaned
-      }
-    }
+    const { config: cleaned, changed } = removeManagedHooksFromConfig(
+      config,
+      getManagedScriptFileName()
+    )
     if (!changed) {
       return this.getStatus()
     }
-    config.hooks = nextHooks
+    config.hooks = cleaned.hooks
     writeHooksJson(configPath, config)
     return this.getStatus()
   }

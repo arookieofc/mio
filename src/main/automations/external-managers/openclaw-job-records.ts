@@ -1,3 +1,4 @@
+import { isRecord } from '../../../shared/validation/is-record'
 import type {
   ExternalAutomationJob,
   ExternalAutomationProvider,
@@ -9,10 +10,6 @@ type ExternalJobRecord = Record<string, unknown>
 
 function asString(value: unknown): string | null {
   return typeof value === 'string' && value.trim() ? value : null
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function asNumber(value: unknown): number | null {

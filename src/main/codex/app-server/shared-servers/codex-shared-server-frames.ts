@@ -1,6 +1,7 @@
 import { isProviderRecord } from '../../../provider-process/provider-json-record'
 import type { CodexAppServerServerRequest } from '../codex-app-server-connection-types'
 import { readCodexSubagentAnnouncements } from '../../structured/background-work/codex-subagent-activity'
+import { nonEmptyString as stringOrNull } from '../../../../shared/text/non-empty-string'
 
 export type CodexSharedServerFrame =
   | { kind: 'notification'; method: string; params: unknown }
@@ -17,10 +18,6 @@ export function field(value: unknown, ...path: readonly string[]): unknown {
     current = current[key]
   }
   return current
-}
-
-function stringOrNull(value: unknown): string | null {
-  return typeof value === 'string' && value.length > 0 ? value : null
 }
 
 export function codexSharedFrameParams(frame: CodexSharedServerFrame): unknown {

@@ -167,18 +167,15 @@ export function routeAllUnreadDirectMessagesToRunMailbox(
   return Number(moved.changes)
 }
 
-export type RunCoordinatorMailRoutingMethods = {
-  rememberRunCoordinatorHandle: typeof rememberRunCoordinatorHandle
-  rememberCurrentRunCoordinatorHandles: typeof rememberCurrentRunCoordinatorHandles
-  createCoordinatorMailRoutingTrigger: typeof createCoordinatorMailRoutingTrigger
-  routeAllUnreadDirectMessagesToRunMailbox: typeof routeAllUnreadDirectMessagesToRunMailbox
+const runCoordinatorMailRoutingMethods = {
+  rememberRunCoordinatorHandle,
+  rememberCurrentRunCoordinatorHandles,
+  createCoordinatorMailRoutingTrigger,
+  routeAllUnreadDirectMessagesToRunMailbox
 }
 
+export type RunCoordinatorMailRoutingMethods = typeof runCoordinatorMailRoutingMethods
+
 export function attachRunCoordinatorMailRouting(ctor: { prototype: object }): void {
-  Object.assign(ctor.prototype, {
-    rememberRunCoordinatorHandle,
-    rememberCurrentRunCoordinatorHandles,
-    createCoordinatorMailRoutingTrigger,
-    routeAllUnreadDirectMessagesToRunMailbox
-  })
+  Object.assign(ctor.prototype, runCoordinatorMailRoutingMethods)
 }

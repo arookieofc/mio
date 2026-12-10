@@ -1,3 +1,4 @@
+import { isRecord } from '../../../../shared/validation/is-record'
 import type {
   ExtraUsageBalance,
   RateLimitWindow
@@ -12,10 +13,6 @@ export type OpenCodeGoUsageWindows = {
   session: RateLimitWindow
   weekly: RateLimitWindow
   monthly: RateLimitWindow | null
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function parseMicroCents(value: unknown): number | null {

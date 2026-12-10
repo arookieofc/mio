@@ -34,16 +34,3 @@ export type AntigravityAccountUsageRecorder = {
     limits: ProviderRateLimits
   ): Promise<AntigravityUsageReadFinish>
 }
-
-// The Antigravity meter reads the host's agy; a per-runtime meter passes its own target.
-export const ANTIGRAVITY_USAGE_HOST_TARGET: RateLimitRuntimeTarget = {
-  runtime: 'host',
-  wslDistro: null
-}
-
-export function isSameRuntimeTarget(
-  left: RateLimitRuntimeTarget,
-  right: RateLimitRuntimeTarget
-): boolean {
-  return left.runtime === right.runtime && (left.wslDistro ?? null) === (right.wslDistro ?? null)
-}

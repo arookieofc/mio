@@ -6,8 +6,8 @@ import {
 import { useLocalSearchParams } from 'expo-router'
 import { firstParam } from '../../../../src/navigation/route-param-reader'
 import {
-  shellScreenRoute,
-  shellScreenRouteKey
+  shellScreenRouteKey,
+  workspaceShellScreenRoute
 } from '../../../../src/mobile-web-shell/routing/shell-screen-route'
 import { MobileWebShellScreen } from '../../../../src/mobile-web-shell/MobileWebShellScreen'
 import { PageRouteUnavailableScreen } from '../../../../src/mobile-web-shell/presentation/PageRouteUnavailableScreen'
@@ -36,13 +36,7 @@ export default withWorkspaceRoute(function MobileSourceControlScreen() {
     ...(tab === '' ? {} : { tab }),
     ...workspaceRouteParams(executionHost)
   }
-  const route =
-    hostId && worktreeId
-      ? shellScreenRoute({
-          pathname: `/h/${encodeURIComponent(hostId)}/source-control/${encodeURIComponent(worktreeId)}`,
-          ...(Object.keys(routeParams).length === 0 ? {} : { params: routeParams })
-        })
-      : null
+  const route = workspaceShellScreenRoute(hostId, 'source-control', worktreeId, routeParams)
 
   if (route === null) {
     return <PageRouteUnavailableScreen hostId={hostId} />

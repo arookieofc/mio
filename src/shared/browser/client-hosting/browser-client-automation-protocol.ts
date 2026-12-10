@@ -154,12 +154,6 @@ export const BrowserClientAutomationResult = lazyZodSchema(() =>
 )
 export type BrowserClientAutomationResult = z.infer<typeof BrowserClientAutomationResult>
 
-export function truncateBrowserClientAutomationErrorMessage(message: string): string | undefined {
-  return message.length > 0
-    ? message.slice(0, BROWSER_CLIENT_AUTOMATION_ERROR_MESSAGE_MAX_LENGTH)
-    : undefined
-}
-
 function enforceJsonByteBudget(
   value: unknown,
   maxBytes: number,

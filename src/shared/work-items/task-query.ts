@@ -53,10 +53,6 @@ function tokenizeSearchQueryWithRaw(rawQuery: string): SearchQueryToken[] {
   return tokens
 }
 
-export function tokenizeSearchQuery(rawQuery: string): string[] {
-  return tokenizeSearchQueryWithRaw(rawQuery).map((token) => token.value)
-}
-
 export function hasExplicitTaskScope(rawQuery: string): boolean {
   return tokenizeSearchQueryWithRaw(rawQuery).some(
     ({ value, raw }) => /^is:/i.test(raw) && /^is:(?:issue|pr|pull-request)$/i.test(value)

@@ -1,6 +1,8 @@
 import {
-  inCredentialFileOrder,
   credentialFileExists,
+  ensureMioDir,
+  getMioDir,
+  inCredentialFileOrder,
   stageCredentialFile
 } from '../credentials/credential-file-io'
 import { getSecretStore } from '../../shared/secure-storage/secret-store'
@@ -9,8 +11,7 @@ import {
   classifyUnenvelopedCredential,
   type SecretAtRestProtection
 } from '../../shared/secure-storage/secret-at-rest-protection'
-import { mkdir, readFile, rm } from 'node:fs/promises'
-import { homedir } from 'node:os'
+import { readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 
 type StoredOpenAiKey = {
@@ -19,17 +20,6 @@ type StoredOpenAiKey = {
 
 const OPENAI_SPEECH_TOKEN_FILE = 'openai-speech-token.enc'
 let cachedOpenAiSpeechApiKey: string | null = null
-
-function getMioDir(): string {
-  return join(homedir(), '.mio')
-}
-
-async function ensureMioDir(): Promise<void> {
-  const dir = getMioDir()
-  if (!(await credentialFileExists(dir))) {
-    await mkdir(dir, { recursive: true })
-  }
-}
 
 export function getOpenAiKeyPath(): string {
   return join(getMioDir(), OPENAI_SPEECH_TOKEN_FILE)

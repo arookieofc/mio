@@ -1,5 +1,22 @@
 export const REQUIRED_TEST_INPUTS_ENV = 'MIO_REQUIRED_TEST_INPUTS'
 
+// These PTY modules also have native-host inputs the traced test graph cannot see.
+export const NODE_SERVER_PTY_PROCESS_PATHS = Object.freeze([
+  'src/main/daemon/pty-subprocess/conpty-startup-input-reader.ts',
+  'src/main/daemon/pty-subprocess/daemon-pty-physical-owner.ts',
+  'src/main/daemon/pty-subprocess/foreground-fallback-process.ts',
+  'src/main/daemon/pty-subprocess/foreground-process-tracker.ts',
+  'src/main/daemon/pty-subprocess/native-pty-spawn.ts',
+  'src/main/daemon/pty-subprocess/pre-listener-events.ts',
+  'src/main/daemon/pty-subprocess/pty-shell-foreground-confirmation.ts',
+  'src/main/daemon/pty-subprocess/shell-launch-plan.ts',
+  'src/main/daemon/pty-subprocess/spawn-environment.ts',
+  'src/main/daemon/pty-subprocess/spawn-file-child-processes.ts',
+  'src/main/daemon/pty-subprocess/spawn-file-foreground-process.ts',
+  'src/main/daemon/pty-subprocess/spawn-preflight.ts',
+  'src/main/daemon/pty-subprocess/subprocess-handle.ts'
+])
+
 export function nodeServerTestPaths() {
   return [
     'src/main/persistence/profile-state',
@@ -7,19 +24,6 @@ export function nodeServerTestPaths() {
     'src/main/sqlite',
     // The miod server's identity and stop path, which Windows SSH hosts rely on (W2).
     'src/main/miod/instance-lock/miod-instance-lock.test.ts',
-    // The directory, not a prefix: its siblings are POSIX-host unit tests pr.yml already runs.
-    'src/main/daemon/pty-subprocess/conpty-startup-input-reader.ts',
-    'src/main/daemon/pty-subprocess/daemon-pty-physical-owner.ts',
-    'src/main/daemon/pty-subprocess/foreground-fallback-process.ts',
-    'src/main/daemon/pty-subprocess/foreground-process-tracker.ts',
-    'src/main/daemon/pty-subprocess/native-pty-spawn.ts',
-    'src/main/daemon/pty-subprocess/pre-listener-events.ts',
-    'src/main/daemon/pty-subprocess/pty-shell-foreground-confirmation.ts',
-    'src/main/daemon/pty-subprocess/shell-launch-plan.ts',
-    'src/main/daemon/pty-subprocess/spawn-environment.ts',
-    'src/main/daemon/pty-subprocess/spawn-file-child-processes.ts',
-    'src/main/daemon/pty-subprocess/spawn-file-foreground-process.ts',
-    'src/main/daemon/pty-subprocess/spawn-preflight.ts',
-    'src/main/daemon/pty-subprocess/subprocess-handle.ts'
+    ...NODE_SERVER_PTY_PROCESS_PATHS
   ]
 }

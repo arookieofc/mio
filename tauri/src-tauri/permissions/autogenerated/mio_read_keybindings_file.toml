@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mio-read-keybindings-file"
+description = "Enables the mio_read_keybindings_file command without any pre-configured scope."
+commands.allow = ["mio_read_keybindings_file"]
+
+[[permission]]
+identifier = "deny-mio-read-keybindings-file"
+description = "Denies the mio_read_keybindings_file command without any pre-configured scope."
+commands.deny = ["mio_read_keybindings_file"]

@@ -427,5 +427,3 @@ function ParentWorktreeCandidateList({
 
 /** Stable props let memo stop per-keystroke composer renders before the popover subtree. */
 export const ComposerParentWorktreePicker = React.memo(ComposerParentWorktreePickerImpl)
-
-export default ComposerParentWorktreePicker

@@ -1,7 +1,6 @@
-import { constants } from 'node:fs'
-import { access, stat } from 'node:fs/promises'
 import { posix, win32 } from 'node:path'
 import { isNiubashShell } from '../shared/niubash-shell'
+import { isRunnableCommandAsync } from '../shared/shell/command-resolution/cli-fs-reads'
 
 type NiubashPathOptions = {
   platform?: NodeJS.Platform
@@ -18,20 +17,7 @@ export async function resolveNiubashPath(options: NiubashPathOptions = {}): Prom
     platform === 'win32' ? key.toLowerCase() === 'path' : key === 'PATH'
   )?.[1]
   const isExecutable =
-    options.isExecutable ??
-    (async (candidate: string): Promise<boolean> => {
-      try {
-        if (!(await stat(candidate)).isFile()) {
-          return false
-        }
-        if (platform !== 'win32') {
-          await access(candidate, constants.X_OK)
-        }
-        return true
-      } catch {
-        return false
-      }
-    })
+    options.isExecutable ?? ((candidate: string) => isRunnableCommandAsync(platform, candidate))
   for (const entry of pathValue?.split(path.delimiter) ?? []) {
     const directory = entry.trim().replace(/^"(.*)"$/, '$1')
     if (!path.isAbsolute(directory)) {

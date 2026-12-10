@@ -1,4 +1,7 @@
 import { MAX_CODEX_ITEM_STREAM_PENDING_PATCH_BYTES } from './codex-structured-item-stream-bounds'
+import { readNonEmptyStringField as readCodexItemStreamString } from '../../../../shared/records/as-record'
+
+export { readCodexItemStreamString }
 
 export const CODEX_ITEM_STREAM_TYPES = {
   'item/agentMessage/delta': 'agentMessage',
@@ -15,14 +18,6 @@ export const TERMINAL_INTERACTION_METHOD = 'item/commandExecution/terminalIntera
 
 export function readCodexItemStreamRecord(value: unknown): Record<string, unknown> {
   return typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {}
-}
-
-export function readCodexItemStreamString(
-  source: Record<string, unknown>,
-  key: string
-): string | null {
-  const value = source[key]
-  return typeof value === 'string' && value.length > 0 ? value : null
 }
 
 export function codexPatchChangeBytes(changes: readonly unknown[]): number {

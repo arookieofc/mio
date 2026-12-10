@@ -5,6 +5,7 @@ import {
   clipboardImageThumbnailSize,
   type ClipboardImageThumbnail
 } from '../../../shared/clipboard/clipboard-image'
+import { decodeBase64Bytes as decodeBase64 } from '../lib/base64-bytes'
 import { invokePlugin } from './tauri-native-host'
 
 type ClipboardImagePixels = {
@@ -93,15 +94,6 @@ function imageDataUrl(
   sourceContext.putImageData(imageData, 0, 0)
   context.drawImage(source, 0, 0, size.width, size.height)
   return canvas.toDataURL('image/png')
-}
-
-function decodeBase64(value: string): Uint8Array {
-  const binary = atob(value)
-  const bytes = new Uint8Array(binary.length)
-  for (let index = 0; index < binary.length; index += 1) {
-    bytes[index] = binary.charCodeAt(index)
-  }
-  return bytes
 }
 
 export async function readTauriClipboardImagePngBase64(): Promise<string | null> {

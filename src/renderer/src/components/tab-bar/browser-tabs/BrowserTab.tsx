@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { useSortable } from '@dnd-kit/sortable'
 import { X, Volume2, VolumeX } from 'lucide-react'
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
@@ -8,7 +8,11 @@ import { TabHoverCard } from '../strip/TabHoverCard'
 import '../../../../../shared/mio-profiles/constants'
 import { redactKagiSessionToken } from '../../../../../shared/browser/navigation/browser-url'
 import type { BrowserWorkspace } from '../../../../../shared/browser/workspaces/browser-workspace-types'
-import { CLOSE_ALL_CONTEXT_MENUS_EVENT } from '@/lib/overlay-interaction/close-all-context-menus'
+import {
+  CLOSE_ALL_CONTEXT_MENUS_EVENT,
+  useCloseAllContextMenus,
+  useDismissContextMenuOnBlur
+} from '@/lib/overlay-interaction/close-all-context-menus'
 import type { TabDragItemData } from '../../tab-group/drag/tab-drag-data'
 import {
   ACTIVE_TAB_INDICATOR_CLASSES,
@@ -101,21 +105,8 @@ export default function BrowserTab({
     ? t('browserTab.controlledByHost', 'Controlled by {{host}}', { host: controllerHost })
     : t('browserTab.agentDriving', 'An agent is using this page')
 
-  useEffect(() => {
-    const closeMenu = (): void => setMenuOpen(false)
-    window.addEventListener(CLOSE_ALL_CONTEXT_MENUS_EVENT, closeMenu)
-    return () => window.removeEventListener(CLOSE_ALL_CONTEXT_MENUS_EVENT, closeMenu)
-  }, [])
-
-  // Webview clicks bypass renderer pointerdown, so window blur dismisses menus Radix cannot detect as outside clicks.
-  useEffect(() => {
-    if (!menuOpen) {
-      return
-    }
-    const dismiss = (): void => setMenuOpen(false)
-    window.addEventListener('blur', dismiss)
-    return () => window.removeEventListener('blur', dismiss)
-  }, [menuOpen])
+  useCloseAllContextMenus(setMenuOpen)
+  useDismissContextMenuOnBlur(setMenuOpen, menuOpen)
 
   // Activate on pointer-up so drag gestures cannot switch tabs mid-drag.
   const { onPointerDown: onTabPointerDown, retirePendingActivation } = useTabStripPointerActivation(

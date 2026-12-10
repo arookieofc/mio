@@ -49,6 +49,10 @@ export type LinearCreateProjectResult =
 export type LinearMutationResult = { ok: true } | { ok: false; error: string }
 export type LinearCommentResult = { ok: true; id: string } | { ok: false; error: string }
 export type LinearReadOptions = { force?: boolean }
+type LinearConnectionOptions = {
+  admissionSignal?: AbortSignal
+  expectedEnvironmentPairingRevision?: number
+}
 
 export function linearReadForce(options?: LinearReadOptions): { force: true } | {} {
   return options?.force ? { force: true } : {}
@@ -85,63 +89,63 @@ export async function linearStatus(
 }
 
 export async function linearStatusForTarget(
-  target: RuntimeClientTarget
+  target: RuntimeClientTarget,
+  options?: LinearConnectionOptions
 ): Promise<LinearConnectionStatus> {
   return target.kind === 'environment'
     ? callRuntimeRpc<LinearConnectionStatus>(target, 'linear.status', undefined, {
-        timeoutMs: 15_000
+        timeoutMs: 15_000,
+        ...options
       })
     : window.api.linear.status()
 }
 
-export async function linearTestConnection(
-  settings: RuntimeLinearSettings,
-  workspaceId?: string | null
+export async function linearTestConnectionForTarget(
+  target: RuntimeClientTarget,
+  workspaceId?: string | null,
+  options?: LinearConnectionOptions
 ): Promise<LinearConnectResult> {
-  const target = getLinearRuntimeTarget(settings)
   return target.kind === 'environment'
     ? callRuntimeRpc<LinearConnectResult>(
         target,
         'linear.testConnection',
         workspaceId ? { workspaceId } : undefined,
         {
-          timeoutMs: 30_000
+          timeoutMs: 30_000,
+          ...options
         }
       )
     : window.api.linear.testConnection(workspaceId ? { workspaceId } : undefined)
 }
 
-export async function linearConnect(
-  settings: RuntimeLinearSettings,
-  apiKey: string
+export async function linearConnectForTarget(
+  target: RuntimeClientTarget,
+  apiKey: string,
+  options?: LinearConnectionOptions
 ): Promise<LinearConnectResult> {
-  const target = getLinearRuntimeTarget(settings)
   return target.kind === 'environment'
     ? callRuntimeRpc<LinearConnectResult>(
         target,
         'linear.connect',
         { apiKey },
-        { timeoutMs: 30_000 }
+        { timeoutMs: 30_000, ...options }
       )
     : window.api.linear.connect({ apiKey })
 }
 
-export async function linearDisconnect(settings: RuntimeLinearSettings): Promise<void> {
-  return linearDisconnectWorkspace(settings)
-}
-
-export async function linearDisconnectWorkspace(
-  settings: RuntimeLinearSettings,
-  workspaceId?: string | null
+export async function linearDisconnectWorkspaceForTarget(
+  target: RuntimeClientTarget,
+  workspaceId?: string | null,
+  options?: LinearConnectionOptions
 ): Promise<void> {
-  const target = getLinearRuntimeTarget(settings)
   if (target.kind === 'environment') {
     await callRuntimeRpc<{ ok: true }>(
       target,
       'linear.disconnect',
       workspaceId ? { workspaceId } : undefined,
       {
-        timeoutMs: 15_000
+        timeoutMs: 15_000,
+        ...options
       }
     )
     return

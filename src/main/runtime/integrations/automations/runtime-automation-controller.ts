@@ -290,7 +290,9 @@ export class RuntimeAutomationController {
   async runNow(
     id: string,
     expectedOwner?: AutomationOwnerPrecondition,
-    issue?: AutomationRun['manualGitHubIssue']
+    issue?: AutomationRun['manualGitHubIssue'],
+    nodeOverrides?: AutomationRun['pipelineNodeOverrides'],
+    initialOnly?: boolean
   ): Promise<AutomationRun> {
     if (!this.service) {
       throw new Error('runtime_unavailable')
@@ -298,6 +300,8 @@ export class RuntimeAutomationController {
     return await runAutomationNowFenced({
       automationId: id,
       issue,
+      nodeOverrides,
+      initialOnly,
       service: this.service,
       fence: () => this.assertOwner(id, expectedOwner, 'execute')
     })

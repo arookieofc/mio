@@ -18,7 +18,6 @@
 1 src/main/bots/bot-look-around-store.ts
 3 src/main/bots/bot-tool-credentials.ts
 2 src/main/browser-passwords/browser-password-vault-file.ts
-1 src/main/browser/identity/mode/browser-identity-mode-record.ts
 2 src/main/claude-accounts/profiles/claude-profile-homes.ts
 7 src/main/claude-accounts/profiles/claude-profile-paths.ts
 1 src/main/claude-accounts/profiles/routing/claude-observed-config-dirs.ts
@@ -72,7 +71,6 @@
 1 src/main/codex/trust/identity/codex-trust-identity.ts
 1 src/main/codex/trust/toml/config-toml-project-trust.ts
 1 src/main/connector-cloud/connector-turn-outbox-file.ts
-4 src/main/crash-reporting/capture/appimage-crashpad-handler-exit.ts
 2 src/main/daemon/admission/automatic-work-run-marker-store.ts
 5 src/main/daemon/admission/host-terminal-ledger.ts
 1 src/main/daemon/admission/legacy-restore-records.ts
@@ -100,7 +98,7 @@
 3 src/main/filesystem/file-content-observation.ts # Existing reads/existence checks relocated from observed callers; no new synchronous I/O.
 2 src/main/filesystem/local-file-io/filesystem-path-containment.ts
 2 src/main/filesystem/rolling-file-backup.ts # +1 Windows-only chmod inside the existing sync backup copy: clears the read-only attribute so a later rename over the backup cannot fail (STA-16113)
-4 src/main/git/repositories/discovery/repo-detection.ts
+3 src/main/git/repositories/discovery/repo-detection.ts
 13 src/main/git/repositories/discovery/repo-git-marker-scan.ts
 1 src/main/github/client/check/check-job-log-cache-retention-child.mjs
 3 src/main/google/google-setup-runs.ts
@@ -115,8 +113,6 @@
 1 src/main/ipc/filesystem/watcher-process/supervision/parcel-watcher-supervisor-subscribe.ts
 1 src/main/ipc/pty/host-env/spawn-pane-env.ts
 1 src/main/ipc/worktrees/floating-workspace-directory.ts
-5 src/main/keybindings/keybinding-file-parser.ts
-1 src/main/keybindings/keybinding-file.ts
 1 src/main/kiro/standalone-hooks.ts
 3 src/main/lib/hidden-probe-cwd.ts
 5 src/main/managed-data-accounts/service.ts
@@ -127,9 +123,7 @@
 1 src/main/mio-profiles/cloud-auth/profile-cloud-index.ts
 3 src/main/mio-profiles/cloud-session/profile-cloud-session-store.ts # superseded-session unlink on a rare memory-only sign-in or rotation stays ordered with the sync saves, sign-out and quit flush (#44285)
 10 src/main/mio-profiles/profile-index-store.ts
-4 src/main/mio-profiles/project-transfer/profile-project-move-intent.ts
 2 src/main/mio-profiles/project-transfer/profile-project-move-record.ts
-3 src/main/mio-profiles/project-transfer/profile-project-state-file.ts
 2 src/main/mio-profiles/storage/new-profile-state.ts
 5 src/main/mio-profiles/storage/profile-legacy-state-import.ts
 1 src/main/miod/credentials/miod-plaintext-credential-migration.ts
@@ -161,7 +155,6 @@
 2 src/main/opencode/status-hooks/opencode-overlay-manifest.ts
 1 src/main/opencode/status-hooks/opencode-plugin-config-writer.ts
 6 src/main/persistence/atomic-snapshot-writer.ts
-5 src/main/persistence/loading-store/user-data-path.ts
 4 src/main/persistence/migrating-miod-catalog/blob-transfer/miod-migration-blob-installers.ts
 3 src/main/persistence/migrating-miod-catalog/blob-transfer/miod-migration-blob-staging.ts
 17 src/main/persistence/migrating-miod-catalog/blob-transfer/miod-migration-staged-file.ts
@@ -170,7 +163,6 @@
 11 src/main/persistence/migrating-miod-catalog/terminal-history/miod-shell-history-installer.ts
 7 src/main/persistence/migrating-miod-catalog/terminal-history/miod-terminal-history-installer.ts
 1 src/main/persistence/migrating-miod-catalog/terminal-history/miod-terminal-restore-hint-store.ts
-1 src/main/persistence/moving-wsl-projects/desktop-state/wsl-move-orchestration-history-rewrite.ts
 2 src/main/persistence/moving-wsl-projects/orchestration/wsl-move-orchestrator-store.ts # one read per load (retried on a wake only while unreadable) and one rename setting an unparseable file aside (#49980)
 5 src/main/persistence/preferences/active-view-preference.ts
 5 src/main/persistence/profile-state/access/profile-state-access-identity.ts
@@ -188,7 +180,7 @@
 8 src/main/persistence/profile-state/legacy-json/profile-state-recovery.ts
 6 src/main/persistence/profile-state/legacy-json/profile-state-versioned-export.ts
 2 src/main/persistence/profile-state/offline-access/profile-state-active-location.ts
-3 src/main/persistence/profile-state/offline-access/profile-state-offline-settings.ts
+4 src/main/persistence/profile-state/offline-access/profile-state-offline-settings.ts
 2 src/main/persistence/profile-state/profile-state-sqlite-authority.ts
 5 src/main/persistence/profile-state/recovery/profile-state-database-quarantine.ts
 9 src/main/persistence/profile-state/recovery/profile-state-database-recovery.ts
@@ -226,12 +218,11 @@
 1 src/main/qwen-code/workspace-trust.ts # Qwen fresh-launch trust (#43989): sync read-modify-write like qoder/workspace-trust.ts so concurrent launches and the sync Qwen hook install cannot lose entries
 1 src/main/rate-limits/providers/grok/grok-auth.ts
 1 src/main/rate-limits/providers/zcode/zcode-usage-credentials.ts
-2 src/main/ripgrep/bundled-ripgrep-path.ts
+1 src/main/ripgrep/bundled-ripgrep-path.ts
 1 src/main/runtime/agent-session/installation/structured-agent-session-attachment-wiring.ts
 8 src/main/runtime/agent-session/ownership/agent-session-claim-identity.ts
 1 src/main/runtime/agent-session/records/agent-session-record-store-slot.ts
 3 src/main/runtime/agent-session/records/agent-session-runtime-end-record.ts
-1 src/main/runtime/client/navigation/desktop-chat-creation-history.ts
 9 src/main/runtime/host-instance-identity.ts
 1 src/main/runtime/mobile-cloud-relay/pairing/relay-revoke-outbox.ts
 1 src/main/runtime/orchestration/db/runtime-orchestration-database-access.ts
@@ -242,7 +233,7 @@
 2 src/main/runtime/rpc/server/pairing/device-registry-disk-merge.ts
 1 src/main/runtime/rpc/server/pairing/device-registry-file-read.ts
 2 src/main/runtime/rpc/server/pairing/e2ee-keypair.ts
-2 src/main/runtime/rpc/server/runtime-metadata.ts
+1 src/main/runtime/rpc/server/runtime-metadata.ts
 1 src/main/runtime/workspaces/persisted-surfaces/crew-operations.ts
 1 src/main/speech/model-manager.ts
 2 src/main/speech/stt-gpu-failure-marker.ts
@@ -267,7 +258,6 @@
 2 src/main/worker-threads/forked-child-entry-path.ts
 3 src/main/worker-threads/worker-large-send-log.ts
 2 src/main/workspace-hooks/hooks.ts
-3 src/main/workspaces/execution-host/project-runtime-git-router.ts
 1 src/main/wsl/execution/wsl-executable-path.ts
 1 src/main/wsl/execution/wsl-interop-spawn-directory.ts
 3 src/main/wsl/filesystem/wsl-drive-project-new-default.ts
@@ -290,7 +280,6 @@
 2 src/shared/file-access/real-path-sync.ts
 6 src/shared/file-content/node-bounded-file-reader.ts
 5 src/shared/file-content/node-file-content-equality.ts
-6 src/shared/file-content/node-source-copy-content-equality.ts
 3 src/shared/file-write/windows-retry-file-operations.ts # removeFileWithWindowsRetry: the rmSync moved here from rolling-file-backup.ts, which dropped one
 1 src/shared/file-write/windows-transient-lock-removal.ts
 2 src/shared/open-directory.ts # opendirSync/readdirSync moved from history-reader.ts and agent-hook-endpoint-temp-cleanup.ts (each dropped by 1); Windows lists with readdir (#50997)
@@ -307,7 +296,6 @@
 5 src/shared/shell/command-resolution/cli-fs-reads.ts
 3 src/shared/shell/launch/cli-runtime-pairing-inputs.ts
 1 src/shared/shell/launch/startup-command-staging.ts
-3 src/shared/source-scan/source-tree-scan.ts
 2 src/shared/speech/native-recognizer/speech-recognizer-package.ts
 1 src/shared/terminal/pty/native-process/pty-process-ceiling-state.ts
 1 src/shared/web-client/bundled-web-client-manifest.ts

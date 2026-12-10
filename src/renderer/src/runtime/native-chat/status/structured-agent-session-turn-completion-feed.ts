@@ -6,6 +6,7 @@ import { AGENT_SESSION_TURN_COMPLETION_RUNTIME_CAPABILITY } from '../../../../..
 import { runtimeEnvironmentSupportsCapability } from '../../rpc/compatibility/runtime-capability-proof'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { subscribeStructuredAgentSessionTurnCompletions } from '../requests/structured-agent-session-subscriptions'
+import { createStructuredAgentSessionFeedConnection } from './structured-agent-session-feed-connection'
 
 export type StructuredAgentSessionTurnCompletionListener = (edge: AgentSessionAttentionEdge) => void
 
@@ -13,8 +14,6 @@ export type StructuredAgentSessionTurnCompletionFeedOwner = {
   activate: () => () => void
   subscribe: (listener: StructuredAgentSessionTurnCompletionListener) => () => void
 }
-
-const RECONNECT_MAX_DELAY_MS = 5_000
 
 /** `stop` is the map's own teardown, not part of the owner contract callers hold. */
 type OwnedTurnCompletionFeed = StructuredAgentSessionTurnCompletionFeedOwner & { stop: () => void }
@@ -31,10 +30,6 @@ function createOwner(target: RuntimeClientTarget, key: string): OwnedTurnComplet
   // Pending probes, opens and retries belong to this epoch until deferred stop runs.
   let live = false
   let pendingFlush = false
-  let generation = 0
-  let handle: { unsubscribe: () => void } | null = null
-  let reconnectTimer: ReturnType<typeof setTimeout> | null = null
-  let reconnectAttempt = 0
 
   const deliver = (edge: AgentSessionAttentionEdge): void => {
     // A copy, so a listener that unsubscribes mid-fanout does not skip its neighbour.
@@ -46,83 +41,23 @@ function createOwner(target: RuntimeClientTarget, key: string): OwnedTurnComplet
       }
     }
   }
-  const active = (candidate: number): boolean => live && candidate === generation
-  const clearReconnect = (): void => {
-    if (reconnectTimer) {
-      clearTimeout(reconnectTimer)
-      reconnectTimer = null
-    }
-  }
-  const dropHandle = (): void => {
-    handle?.unsubscribe()
-    handle = null
-  }
-  let open = (): void => {}
-  const scheduleReconnect = (candidate: number): void => {
-    if (!active(candidate) || reconnectTimer) {
-      return
-    }
-    const delay = Math.min(250 * 2 ** reconnectAttempt, RECONNECT_MAX_DELAY_MS)
-    reconnectAttempt += 1
-    reconnectTimer = setTimeout(() => {
-      reconnectTimer = null
-      if (active(candidate)) {
-        open()
+  const connection = createStructuredAgentSessionFeedConnection(target, {
+    isLive: () => live,
+    open,
+    subscribe: subscribeStructuredAgentSessionTurnCompletions,
+    onEvent: (event: AgentSessionTurnCompletionEvent) => {
+      connection.resetBackoff()
+      // An arm this build cannot name is dropped, not handed on half-read.
+      if (activations.size > 0 && (event.type === 'completion' || event.type === 'prompt')) {
+        deliver(event)
       }
-    }, delay)
-  }
-  // Reconnect starts empty; host retains no missed-edge history to request.
-  const loseConnection = (candidate: number): void => {
-    if (!active(candidate)) {
-      return
     }
-    generation += 1
-    dropHandle()
-    scheduleReconnect(generation)
-  }
-  const subscribeToHost = (candidate: number): void => {
-    void subscribeStructuredAgentSessionTurnCompletions(
-      target,
-      (event: AgentSessionTurnCompletionEvent) => {
-        if (!active(candidate)) {
-          return
-        }
-        if (event.type === 'end') {
-          loseConnection(candidate)
-          return
-        }
-        reconnectAttempt = 0
-        // An arm this build cannot name is dropped, not handed on half-read.
-        if (activations.size > 0 && (event.type === 'completion' || event.type === 'prompt')) {
-          deliver(event)
-        }
-      },
-      () => {
-        if (active(candidate)) {
-          loseConnection(candidate)
-        }
-      },
-      () => {
-        if (active(candidate)) {
-          loseConnection(candidate)
-        }
-      }
-    )
-      .then((opened) => {
-        if (active(candidate)) {
-          handle = opened
-        } else {
-          opened.unsubscribe()
-        }
-      })
-      .catch(() => loseConnection(candidate))
-  }
-  open = (): void => {
-    const candidate = ++generation
-    dropHandle()
+  })
+  function open(): void {
+    const candidate = connection.begin()
     if (target.kind !== 'environment') {
       // A local host is this build; only a remote one can predate the method.
-      subscribeToHost(candidate)
+      connection.subscribe(candidate)
       return
     }
     const environmentId = target.environmentId
@@ -131,12 +66,12 @@ function createOwner(target: RuntimeClientTarget, key: string): OwnedTurnComplet
       AGENT_SESSION_TURN_COMPLETION_RUNTIME_CAPABILITY
     )
       .then((supported) => {
-        if (!active(candidate)) {
+        if (!connection.active(candidate)) {
           return
         }
         // Unsupported methods stop permanently; failed probes remain retryable to avoid endless relay probing.
         if (supported) {
-          subscribeToHost(candidate)
+          connection.subscribe(candidate)
           return
         }
         console.warn(
@@ -144,14 +79,11 @@ function createOwner(target: RuntimeClientTarget, key: string): OwnedTurnComplet
           environmentId
         )
       })
-      .catch(() => loseConnection(candidate))
+      .catch(() => connection.lose(candidate))
   }
   const stop = (): void => {
     live = false
-    generation += 1
-    clearReconnect()
-    dropHandle()
-    reconnectAttempt = 0
+    connection.stop()
   }
 
   const flush = (): void => {
@@ -223,12 +155,4 @@ export function getStructuredAgentSessionTurnCompletionFeed(
     activate: () => acquire().activate(),
     subscribe: (listener) => acquire().subscribe(listener)
   }
-}
-
-export function resetStructuredAgentSessionTurnCompletionFeedsForTests(): void {
-  // Stop subscription/reconnect before dropping map or unheld streams leak into the next test.
-  for (const owner of owners.values()) {
-    owner.stop()
-  }
-  owners.clear()
 }

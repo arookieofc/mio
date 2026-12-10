@@ -1,7 +1,8 @@
-import { access, stat } from 'node:fs/promises'
+import { stat } from 'node:fs/promises'
 import * as path from 'node:path'
 import { BoundedMap } from '../../../../shared/collections/bounded-map'
 import { delayUnlessAborted } from '../../../../shared/concurrency/abort-aware-delay'
+import { pathExists } from '../../../filesystem/path-exists'
 import type { GitRuntimeOptions } from '../../command-runner/git-runtime-options'
 import { resolveGitDir } from '../resolve-git-dir'
 
@@ -46,15 +47,6 @@ export async function waitForIndexLockRelease(
     }
   } catch {
     // Deferral is an optimization; any probe failure reads status immediately.
-  }
-}
-
-async function pathExists(filePath: string): Promise<boolean> {
-  try {
-    await access(filePath)
-    return true
-  } catch {
-    return false
   }
 }
 

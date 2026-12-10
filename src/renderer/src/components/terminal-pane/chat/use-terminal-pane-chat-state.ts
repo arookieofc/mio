@@ -1,5 +1,6 @@
 import { useTerminalPaneTabState } from '../controller/use-terminal-pane-tab-state'
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect } from 'react'
+import { useLatestRef } from '@/hooks/useLatestRef'
 import { useAppStore } from '../../../store/index'
 import { resolveNativeChatLeafTitleAgent } from './native-chat-leaf-title-agent'
 import { useTerminalPaneStoreActions } from '../controller/use-terminal-pane-store-actions'
@@ -61,10 +62,7 @@ export function useTerminalPaneChatState(controller: TerminalPaneTitleController
     const leafIds = getNativeChatLeafIds()
     return leafIds.length === 1 ? leafIds[0] : null
   }, [getNativeChatLeafIds, tabWideAgentHintLeafId])
-  const getTabWideAgentHintLeafIdRef = useRef(getTabWideAgentHintLeafId)
-  useEffect(() => {
-    getTabWideAgentHintLeafIdRef.current = getTabWideAgentHintLeafId
-  }, [getTabWideAgentHintLeafId])
+  const getTabWideAgentHintLeafIdRef = useLatestRef(getTabWideAgentHintLeafId)
   useEffect(() => {
     if (tabWideAgentHintLeafId !== undefined) {
       return

@@ -6,7 +6,7 @@ import {
   shouldOfferLinearIssueFetchMore
 } from './task-page-linear-issue-empty-state'
 import { Button } from '@/components/ui/button'
-import { LinearIcon } from '@/components/task-page/task-page-localized-options'
+import { LinearIcon } from '@/components/icons/LinearIcon'
 import { isIntegrationCredentialDecryptionError } from '../../../../../../shared/secure-storage/integration-credential-errors'
 import {
   clampLinearIssueListLimit,

@@ -1,15 +1,10 @@
+import { isRecord } from '../../../../validation/is-record'
+import { isNonEmptyString as hasText } from '../../../../text/non-empty-string'
+
 type ClaudeToolUseContent = Record<string, unknown> &
   ({ type: 'tool_use' } | { id: string; name: string; input: unknown })
 type ClaudeToolResultContent = Record<string, unknown> &
   ({ type: 'tool_result' } | { tool_use_id: string })
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function hasText(value: unknown): value is string {
-  return typeof value === 'string' && value.length > 0
-}
 
 export function isClaudeToolUseContent(value: unknown): value is ClaudeToolUseContent {
   return (

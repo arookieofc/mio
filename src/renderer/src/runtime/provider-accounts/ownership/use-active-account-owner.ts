@@ -12,7 +12,7 @@ import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/h
 import { visibleAccountHostId } from '@/lib/workspace/ownership/visible-account-surface'
 import { runtimeRpcTargetForAuthorityKey } from '../../rpc/targets/runtime-client-target'
 
-/** Who owns the focused workspace's provider accounts (see {@link resolveAccountOwner}). */
+/** Who owns the focused workspace's provider accounts. */
 export function useActiveAccountOwner(fallback: RuntimeClientTarget): AccountOwner | null {
   const hostId = useAppStore(visibleAccountHostId)
   const target =

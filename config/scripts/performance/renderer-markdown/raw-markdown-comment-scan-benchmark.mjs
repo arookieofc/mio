@@ -2,9 +2,8 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
-import { performance } from 'node:perf_hooks'
 import { build } from 'esbuild'
-import { buildCounterbalancedSchedule } from '../measurement/counterbalanced-benchmark-schedule.mjs'
+import { measureMarkdownCommentScan } from './markdown-comment-scan-measurement.mjs'
 
 const baseline = process.argv[2] ?? '20ab9950654'
 const historicalFile = 'src/renderer/src/components/editor/raw-markdown-html.ts'
@@ -102,40 +101,7 @@ for (const [name, input] of [
       arms[arm].encodeRawMarkdownHtmlForRichEditor(input, codecs[arm], options)
     assert.equal(invoke('after'), invoke('before'))
     const iterations = name.includes('8000') || name.includes('1000') ? 2 : 100
-    function run(arm) {
-      global.gc?.()
-      const start = performance.now()
-      const cpuStart = process.cpuUsage()
-      for (let i = 0; i < iterations; i++) {
-        invoke(arm)
-      }
-      const cpu = process.cpuUsage(cpuStart)
-      return {
-        ms: (performance.now() - start) / iterations,
-        cpuMs: (cpu.user + cpu.system) / 1000 / iterations
-      }
-    }
-    run('before')
-    run('after')
-    const samples = { before: [], after: [] }
-    for (const pair of buildCounterbalancedSchedule(10, 'before', 'after')) {
-      for (const arm of pair) {
-        samples[arm].push(run(arm))
-      }
-    }
-    const median = (values) => {
-      const sorted = [...values].sort((a, b) => a - b)
-      return (sorted[4] + sorted[5]) / 2
-    }
-    results.push({
-      name,
-      htmlSuperscriptLinks,
-      beforeCpuMs: median(samples.before.map((s) => s.cpuMs)),
-      afterCpuMs: median(samples.after.map((s) => s.cpuMs)),
-      beforeMs: median(samples.before.map((s) => s.ms)),
-      afterMs: median(samples.after.map((s) => s.ms)),
-      samples
-    })
+    results.push({ name, htmlSuperscriptLinks, ...measureMarkdownCommentScan(invoke, iterations) })
   }
 }
 console.log(

@@ -54,7 +54,7 @@ async function inspectStaged(input: {
   }
 }
 
-/** Downloads one exact commit once; install publishes that same tree like `installPluginFromGit`. */
+/** Downloads one exact commit once; install publishes that same tree after approval. */
 export async function stagePluginGitInstall(input: {
   pluginsDir: string
   url: string
@@ -72,7 +72,7 @@ export async function stagePluginGitInstall(input: {
       destination: stagingDir,
       workingDirectory: tmpdir()
     })
-    // Why the same order as installPluginFromGit: a reinstall keeps the key its data is stored under.
+    // Reusing the existing publisher keeps the key under which its data is stored.
     const publisher =
       (await installedPublisherFor(
         input.pluginsDir,

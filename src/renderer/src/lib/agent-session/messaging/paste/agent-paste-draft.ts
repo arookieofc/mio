@@ -146,26 +146,6 @@ export async function pasteDraftToAgentPtyWhenReady(args: {
   })
 }
 
-export async function submitPromptToAgentPty(args: {
-  tabId: string
-  ptyId: string
-  content: string
-}): Promise<boolean> {
-  return await sendBracketedPasteToAgent({
-    ptyId: args.ptyId,
-    content: args.content,
-    submit: true,
-    inputKind: 'driving'
-  })
-}
-
-export async function sendBracketedPasteToRunningAgent(args: {
-  ptyId: string
-  content: string
-}): Promise<boolean> {
-  return await sendBracketedPasteToAgent({ ...args, submit: true, inputKind: 'driving' })
-}
-
 async function sendBracketedPasteToAgent(args: {
   ptyId: string
   content: string

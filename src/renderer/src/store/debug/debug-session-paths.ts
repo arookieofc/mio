@@ -3,6 +3,7 @@ import { useAppStore } from '@/store/index'
 import { findWorktreeById } from '@/store/github/refresh/worktree-refresh'
 import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
 import { parseWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
+import { isOpenIdeaLibraryPath } from '../../../../shared/editor/openidea-library-path'
 import type { DebugAdapterId, DebugBreakpoint, DebugWatchEntry } from './debug-session-types'
 
 const BREAKPOINTS_STORAGE_KEY = 'mio.debug.breakpoints.v1'
@@ -96,7 +97,9 @@ export function resolveWorkspaceRootForFile(
   relativePath: string,
   worktreeId?: string
 ): string | null {
-  return resolveWorkspaceRoot(worktreeId, filePath, relativePath)
+  return isOpenIdeaLibraryPath(filePath)
+    ? null
+    : resolveWorkspaceRoot(worktreeId, filePath, relativePath)
 }
 
 function relativePathInRoot(root: string, filePath: string): string | null {

@@ -1,10 +1,8 @@
 import type { KnownRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import { resolveEnvironment } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
-import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
-import type { SshConnection } from '../../ssh/connection/ssh-connection'
+
 import { probeManagedMiodTunnel } from './miod-managed-tunnel-resume'
-import { ensureManagedMiodServing, forgetManagedMiodServingVerdict } from './miod-managed-serving'
-import { getManagedMiodCrashLoopBrake } from './miod-managed-crash-loop'
+import { ensureManagedMiodServing } from './miod-managed-serving'
 import { MiodManagedTunnelManager } from './miod-managed-tunnel-manager'
 import { buildOnBindableLocalPort } from './miod-managed-tunnel-local-port'
 import { getRemoteRuntimeSharedControlAnsweredAt } from '../../ipc/runtime-environments/connections/runtime-environment-shared-control-answers'
@@ -12,14 +10,10 @@ import {
   getSshConnectionManager,
   getSshTargetRegistryStore
 } from '../../ssh/targets/ssh-target-registry'
-import {
-  MANAGED_MIOD_TUNNEL_TARGETING,
-  type MiodTunnelStartChecks
-} from './miod-managed-tunnel-target'
+import { MANAGED_MIOD_TUNNEL_TARGETING } from './miod-managed-tunnel-target'
 import {
   liveManagedMiodPairingRepairDeps,
-  ManagedMiodPairingRepairs,
-  pairingRevisionOf
+  ManagedMiodPairingRepairs
 } from './miod-managed-pairing-repair'
 import {
   buildWithPairingRepair,
@@ -89,38 +83,6 @@ export async function rebuildMiodManagedTunnel(
   )
 }
 
-/** Reprove pinned-server refusal before repair; foreign servers must fail identity validation. */
-export function recoverRefusedManagedMiodPairing(
-  userDataPath: string,
-  environmentId: string
-): Promise<'built' | 'repaired'> {
-  return rebuildMiodManagedTunnel(userDataPath, environmentId)
-}
-
-/** Ignore failures belonging to older pairing revisions. */
-export async function managedMiodPairingFailureStands(
-  userDataPath: string,
-  environmentId: string
-): Promise<boolean> {
-  const environment = await resolveEnvironmentOrNull(userDataPath, environmentId)
-  return (
-    environment !== null &&
-    (pairingRepairs
-      .get(userDataPath)
-      ?.standingFailure(environmentId, pairingRevisionOf(environment)) ?? null) !== null
-  )
-}
-
-/** Explicit connect clears recent repair failures and re-arms automatic starts. */
-export function forgetManagedMiodAutomaticFailures(
-  userDataPath: string,
-  environmentId: string
-): void {
-  pairingRepairs.get(userDataPath)?.forgetFailures(environmentId)
-  getManagedMiodCrashLoopBrake().forget(environmentId)
-  forgetManagedMiodServingVerdict(environmentId)
-}
-
 async function resolveEnvironmentOrNull(userDataPath: string, id: string) {
   try {
     return await resolveEnvironment(userDataPath, id)
@@ -131,42 +93,4 @@ async function resolveEnvironmentOrNull(userDataPath: string, id: string) {
 
 export function verifyManagedTunnelServing(environment: KnownRuntimeEnvironment) {
   return managedTunnels.verifyServing(environment)
-}
-
-export function disposeMiodManagedTunnels(): void {
-  managedTunnels.dispose()
-}
-
-// System SSH forwards have independent processes and can outlive Mio.
-export function shutdownMiodManagedTunnels(): Promise<void> {
-  return managedTunnels.shutdown()
-}
-
-export function recoverMiodManagedTunnelsAfterHostResume(
-  userDataPath: string,
-  options: { attempts: number; timeoutMs: number }
-): Promise<void> {
-  return managedTunnels.recoverAfterHostResume({
-    ...options,
-    resolveEnvironment: async (environmentId) =>
-      await resolveEnvironmentOrNull(userDataPath, environmentId)
-  })
-}
-
-export function startMiodManagedTunnel(
-  environmentId: string,
-  target: SshTarget,
-  connection: SshConnection,
-  remotePort: number,
-  checks?: MiodTunnelStartChecks
-): Promise<number> {
-  return managedTunnels.start(environmentId, target, connection, remotePort, checks)
-}
-
-export function closeMiodManagedTunnel(environmentId: string): Promise<void> {
-  return managedTunnels.close(environmentId)
-}
-
-export function closeMiodManagedTunnelsForTarget(targetId: string): Promise<void> {
-  return managedTunnels.closeTarget(targetId)
 }

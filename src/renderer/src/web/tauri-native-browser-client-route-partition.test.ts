@@ -28,7 +28,7 @@ describe('Tauri client-route partition resolution', () => {
       'persist:tauri-browser-v1-default-0123456789abcdef'
     )
     expect(native.invoke).toHaveBeenCalledWith(
-      'poc_browser_client_route_resolve_partition',
+      'mio_browser_client_route_resolve_partition',
       expect.objectContaining({
         args: { environmentId: 'env-1', profileId: 'default', executionHostKey: 'native:1' }
       })
@@ -60,14 +60,14 @@ describe('Tauri client-route authority reporting', () => {
   it('notes and clears the host-owned lease without blocking', () => {
     noteTauriBrowserClientRouteAuthority('env-1', authority, 'native:1')
     expect(native.invoke).toHaveBeenCalledWith(
-      'poc_browser_client_route_note_authority',
+      'mio_browser_client_route_note_authority',
       expect.objectContaining({
         args: expect.objectContaining({ environmentId: 'env-1', executionHostKey: 'native:1' })
       })
     )
     clearTauriBrowserClientRouteAuthority('env-1')
     expect(native.invoke).toHaveBeenCalledWith(
-      'poc_browser_client_route_close_authority',
+      'mio_browser_client_route_close_authority',
       expect.objectContaining({ args: { environmentId: 'env-1' } })
     )
   })

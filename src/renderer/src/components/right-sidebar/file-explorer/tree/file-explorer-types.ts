@@ -2,6 +2,7 @@ import type { Dispatch, SetStateAction } from 'react'
 import type { UserOpenedPathStat } from '@/lib/files/access/user-opened-local-path'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import type { DirEntryCursor } from '../../../../../../shared/file-listing/file-dir-page'
+import type { DirEntryOrder } from '../../../../../../shared/file-listing/file-name-sort'
 
 export type FileExplorerOperationOwner =
   | { kind: 'local' }
@@ -14,10 +15,13 @@ export type TreeNode = {
   path: string
   relativePath: string
   isDirectory: boolean
+  modifiedAtMs?: number
   isSymlink?: boolean
   /** Inferred from an opened link, not the parent's latest host listing. */
   isDirectoryFromOpenedLink?: boolean
   depth: number
+  projectedDepth?: number
+  compactFolderLabel?: string
   /** Listed through a folder link that leads out of the project, so it opens by absolute path. */
   outsideProject?: true
   /** Host snapshot that produced this node. Destructive actions fail closed without it. */
@@ -36,6 +40,8 @@ export type DirCache = {
   more?: FileExplorerDirMore
   /** Listed in pages because it is too big for one remote reply; a refresh pages straight away. */
   paged?: true
+  order?: DirEntryOrder
+  orderFallback?: 'pagination' | 'modified-time'
   /** Listed through a project folder link that leads out of the project. */
   outsideProject?: true
 }
@@ -67,5 +73,5 @@ export type UseFileExplorerTreeResult = {
   loadMoreDir: (dirPath: string) => Promise<void>
   /** True while a dir's cached listing predates the last full refresh that skipped it. */
   isDirStale: (dirPath: string) => boolean
-  resetAndLoad: (options?: { wakeWslDistro?: boolean }) => void
+  resetAndLoad: (options?: { wakeWslDistro?: boolean; reloadExpanded?: boolean }) => void
 }

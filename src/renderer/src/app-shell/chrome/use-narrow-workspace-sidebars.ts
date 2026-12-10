@@ -21,12 +21,14 @@ export function useNarrowWorkspaceSidebars(
       if (!state.sidebarOpen || !state.rightSidebarOpen) {
         return
       }
+      const appRailWidth = selectAppRailWidth(state)
+      const standaloneRightRail =
+        appRailWidth === 0 && Object.values(state.activityBarSideById).includes('right')
       const rail =
         state.activityBarPosition === 'side'
-          ? RIGHT_SIDEBAR_SIDE_ACTIVITY_BAR_WIDTH *
-            (Object.values(state.activityBarSideById).includes('right') ? 2 : 1)
+          ? RIGHT_SIDEBAR_SIDE_ACTIVITY_BAR_WIDTH * (standaloneRightRail ? 2 : 1)
           : 0
-      const available = shell.clientWidth - selectAppRailWidth(state) - state.sidebarWidth - rail
+      const available = shell.clientWidth - appRailWidth - state.sidebarWidth - rail
       if (available < RIGHT_SIDEBAR_MIN_WIDTH) {
         if (preferTools) {
           state.setSidebarOpen(false)

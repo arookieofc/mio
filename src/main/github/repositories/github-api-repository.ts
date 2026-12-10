@@ -228,3 +228,29 @@ export async function resolveGitHubRepoExecution(
     expectedGhAccount
   )
 }
+
+export function resolveIssueGitHubRepoExecution(
+  repoPath: string,
+  preference?: IssueSourcePreference,
+  connectionId?: string | null,
+  localGitOptions: LocalGitExecOptions = {},
+  repositoryOverride?: GitHubApiRepository | null,
+  expectedGhAccount?: GhAccountBinding | null
+): Promise<GitHubRepoExecution> {
+  return resolveGitHubRepoExecution(
+    repoPath,
+    repositoryOverride ??
+      (async () =>
+        (
+          await resolveIssueGitHubApiRepositorySource(
+            repoPath,
+            preference,
+            connectionId,
+            localGitOptions
+          )
+        ).source),
+    connectionId,
+    localGitOptions,
+    expectedGhAccount
+  )
+}

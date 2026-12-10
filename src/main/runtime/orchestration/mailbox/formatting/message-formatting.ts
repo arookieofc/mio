@@ -204,16 +204,6 @@ export function formatMessageBannerWithContent(
   }
 }
 
-// One wrapper marks the message block boundary while leaving each banner independently parseable.
-export function formatMessagesForInjection(messages: MessageRow[]): string {
-  if (messages.length === 0) {
-    return ''
-  }
-
-  const banners = messages.map(formatMessageBanner).join('\n\n')
-  return `\n--- Orchestration Messages (${messages.length}) ---\n${banners}\n---\n`
-}
-
 /** A Run mailbox's `check` must name its Run: a plain check reads only the terminal's newest Run. */
 export function orchestrationCheckRunFlag(mailboxHandle: string | undefined): string {
   return mailboxHandle?.startsWith('run:') ? ` --run ${mailboxHandle.slice('run:'.length)}` : ''

@@ -12,7 +12,7 @@ import { admitSelfInitiatedTreeKill } from '../../pty/process-retirement/own-chr
 import { errorMessage } from '../../../shared/errors/error-message'
 import { decodeWindowsShellOutput } from '../../windows/windows-shell-output-decoding'
 
-type AutomationPrecheckExecutionTarget =
+export type AutomationPrecheckExecutionTarget =
   | {
       type: 'local'
       cwd: string
@@ -231,7 +231,7 @@ function runLocalPrecheck(
   })
 }
 
-function runSshChannelPrecheck(args: {
+export function runSshChannelPrecheck(args: {
   precheck: AutomationPrecheck
   channel: ClientChannel
   startedAt: number

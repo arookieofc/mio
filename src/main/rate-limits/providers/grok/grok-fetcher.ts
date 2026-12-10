@@ -6,6 +6,7 @@ import type {
 } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import { abortSignalWithTimeout } from '../../../lib/abort-signal-with-timeout'
 import { classifyThrownUsageRequestError } from '../usage-request-failure-kind'
+import { parseResetDescription } from '../reset-description'
 import {
   isGrokAccessTokenFresh,
   readGrokAuthSession,
@@ -62,20 +63,6 @@ function result(
     status,
     ...(usageMetadata ? { usageMetadata } : {})
   }
-}
-
-function parseResetDescription(isoString: string | undefined): string | null {
-  if (!isoString) {
-    return null
-  }
-  const date = new Date(isoString)
-  if (Number.isNaN(date.getTime())) {
-    return null
-  }
-  const isToday = date.toDateString() === new Date().toDateString()
-  return isToday
-    ? date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
-    : date.toLocaleDateString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' })
 }
 
 function timestampsMatch(left: string | undefined, right: string | undefined): boolean {

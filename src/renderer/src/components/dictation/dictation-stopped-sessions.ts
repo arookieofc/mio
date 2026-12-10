@@ -1,5 +1,6 @@
-type RefLike<T> = { current: T }
+import { addBoundedSetEntry } from '../../../../shared/collections/bounded-collection'
 
+type RefLike<T> = { current: T }
 const STOPPED_SESSION_WAIT_MS = 1000
 const MAX_EARLY_STOPPED_SESSION_IDS = 16
 
@@ -16,15 +17,7 @@ export function recordStoppedSession(
   }
 
   // Abandoned startups may never await their stopped event; bound cached early IDs across sessions.
-  stoppedSessionIdsRef.current.delete(sessionId)
-  stoppedSessionIdsRef.current.add(sessionId)
-  while (stoppedSessionIdsRef.current.size > MAX_EARLY_STOPPED_SESSION_IDS) {
-    const oldest = stoppedSessionIdsRef.current.values().next().value
-    if (!oldest) {
-      break
-    }
-    stoppedSessionIdsRef.current.delete(oldest)
-  }
+  addBoundedSetEntry(stoppedSessionIdsRef.current, sessionId, MAX_EARLY_STOPPED_SESSION_IDS)
 }
 
 export function waitForStoppedSession(

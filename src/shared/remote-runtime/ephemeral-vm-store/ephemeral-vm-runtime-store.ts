@@ -91,38 +91,6 @@ export function upsertEphemeralVmRuntime(
   return parsed
 }
 
-export function upsertEphemeralVmRuntimeRollbackRecovery(
-  userDataPath: string,
-  record: EphemeralVmRuntimeRecord
-): void {
-  const parsed = EphemeralVmRuntimeRecordSchema.parse(record)
-  const loaded = readEphemeralVmRuntimeStore(userDataPath)
-  const path = getEphemeralVmRuntimeStorePath(userDataPath)
-  try {
-    writeSecureJsonFileWithinLimit(
-      path,
-      RollbackEphemeralVmRuntimeStoreSchema.parse({
-        version: 1,
-        runtimes: partitionRuntimesForRollback(
-          [...loaded.store.runtimes.filter((entry) => entry.id !== parsed.id), parsed].sort(
-            compareRuntimeRecords
-          )
-        ).rollback
-      }),
-      MAX_EPHEMERAL_VM_RUNTIME_STORE_FILE_BYTES,
-      { durable: true }
-    )
-  } catch (error) {
-    if (error instanceof JsonStringifyByteLimitError) {
-      throw new EphemeralVmRuntimeStoreError(
-        'runtime_error',
-        `Could not write Mio ephemeral VM runtimes at ${path}; the store exceeds its durable capacity.`
-      )
-    }
-    throw error
-  }
-}
-
 export function updateEphemeralVmRuntimeStatus(
   userDataPath: string,
   id: string,
@@ -179,29 +147,6 @@ export function updateEphemeralVmRuntimeStatus(
     loaded.features
   )
   return next
-}
-
-export function removeEphemeralVmRuntime(
-  userDataPath: string,
-  id: string
-): EphemeralVmRuntimeRecord {
-  const loaded = readEphemeralVmRuntimeStore(userDataPath)
-  const existing = loaded.store.runtimes.find((entry) => entry.id === id)
-  if (!existing) {
-    throw new EphemeralVmRuntimeStoreError(
-      'invalid_argument',
-      `Unknown ephemeral VM runtime: ${id}`
-    )
-  }
-  writeEphemeralVmRuntimeStore(
-    userDataPath,
-    {
-      version: 1,
-      runtimes: loaded.store.runtimes.filter((entry) => entry.id !== id)
-    },
-    loaded.features
-  )
-  return existing
 }
 
 type LoadedEphemeralVmRuntimeStore = {

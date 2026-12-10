@@ -1,3 +1,5 @@
+import { trimBoundedCollection } from '../../../../../shared/collections/bounded-collection'
+
 export const MAX_RETAINED_SESSIONS = 512
 
 /** Keeps each session's latest ephemeral value, dropping the least recently set past the cap. */
@@ -15,11 +17,5 @@ export function rememberLatestPerSession<T>(
     return
   }
   bySession.set(sessionId, value)
-  while (bySession.size > MAX_RETAINED_SESSIONS) {
-    const oldest = bySession.keys().next()
-    if (oldest.done || oldest.value === sessionId) {
-      break
-    }
-    bySession.delete(oldest.value)
-  }
+  trimBoundedCollection(bySession, MAX_RETAINED_SESSIONS, sessionId)
 }

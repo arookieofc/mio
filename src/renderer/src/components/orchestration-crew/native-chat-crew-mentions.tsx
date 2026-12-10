@@ -12,11 +12,6 @@ import { crewPartyStatus } from './crew-party-status'
 
 const AGENT_VALUE = 'crew-agent:'
 
-/** An `@` menu value that names a crew agent rather than a bot or a file. */
-export function isCrewAgentMentionValue(value: string): boolean {
-  return value.startsWith(AGENT_VALUE)
-}
-
 /** The row's recorded state, as the host joined it. */
 export function crewRowStatus(row: OrchestrationCrewRow) {
   return crewPartyStatus({

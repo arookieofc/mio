@@ -4,7 +4,14 @@ import type {
   CodexUsageSessionRow
 } from '../../shared/agent-usage/analytics/codex-usage-types'
 import type { CodexUsagePersistedState } from './types'
-import { getFilteredSessions, getScopedSessionPrimaryModel } from './codex-usage-scope-filters'
+import { getScopedSessionPrimaryModel } from './codex-usage-scope-filters'
+import { filterUsageSessions } from '../usage/reporting/range-query/usage-scope-filters'
+import {
+  addUsageTotals,
+  emptyUsageTotals,
+  usageSessionDurationMinutes,
+  usageSessionRowLocations
+} from '../usage/rollups/usage-token-rollups'
 
 export function buildRecentSessions(
   state: CodexUsagePersistedState,
@@ -12,46 +19,27 @@ export function buildRecentSessions(
   range: CodexUsageRange,
   limit = 12
 ): CodexUsageSessionRow[] {
-  return getFilteredSessions(state, scope, range)
+  return filterUsageSessions(state.sessions, scope, range)
     .slice(0, limit)
     .map((session) => {
-      const matchingLocations = session.locationBreakdown.filter((entry) =>
-        scope === 'all' ? true : entry.worktreeId !== null
-      )
-      const scopedLocations =
-        matchingLocations.length > 0 ? matchingLocations : session.locationBreakdown
+      const scopedLocations = usageSessionRowLocations(session.locationBreakdown, scope)
       const totals = scopedLocations.reduce(
         (acc, entry) => {
           acc.events += entry.eventCount
-          acc.inputTokens += entry.inputTokens
-          acc.cachedInputTokens += entry.cachedInputTokens
-          acc.outputTokens += entry.outputTokens
-          acc.reasoningOutputTokens += entry.reasoningOutputTokens
-          acc.totalTokens += entry.totalTokens
+          addUsageTotals(acc, entry)
           acc.hasInferredPricing ||= entry.hasInferredPricing
           return acc
         },
         {
           events: 0,
-          inputTokens: 0,
-          cachedInputTokens: 0,
-          outputTokens: 0,
-          reasoningOutputTokens: 0,
-          totalTokens: 0,
+          ...emptyUsageTotals(),
           hasInferredPricing: false
         }
-      )
-      const durationMinutes = Math.max(
-        0,
-        Math.round(
-          (new Date(session.lastTimestamp).getTime() - new Date(session.firstTimestamp).getTime()) /
-            60_000
-        )
       )
       return {
         sessionId: session.sessionId,
         lastActiveAt: session.lastTimestamp,
-        durationMinutes,
+        durationMinutes: usageSessionDurationMinutes(session),
         projectLabel:
           scopedLocations.length > 1
             ? 'Multiple locations'

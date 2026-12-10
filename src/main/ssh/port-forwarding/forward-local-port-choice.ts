@@ -60,11 +60,6 @@ async function waitForLoopbackListener(
 
 const portHolders = new Set<() => readonly number[]>()
 
-/** A forward manager besides SSH's names the local ports its forwards hold or are binding. */
-export function registerForwardPortHolder(holder: () => readonly number[]): void {
-  portHolders.add(holder)
-}
-
 /** Taken without probing: connecting to a forward's own listener would open its remote stream. */
 function heldByForwardHere(port: number): boolean {
   return (

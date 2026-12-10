@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect } from 'react'
+import { useLatestLayoutRef } from '../../hooks/use-latest-ref'
 import { AppState, Platform } from 'react-native'
 
 /**
@@ -11,10 +12,7 @@ import { AppState, Platform } from 'react-native'
  * already did), so rows streamed in while the sheet was open wait for the next save.
  */
 export function useAppLeavesForeground(onLeave: () => void): void {
-  const onLeaveRef = useRef(onLeave)
-  useLayoutEffect(() => {
-    onLeaveRef.current = onLeave
-  }, [onLeave])
+  const onLeaveRef = useLatestLayoutRef(onLeave)
   useEffect(() => {
     let away = AppState.currentState !== 'active'
     const leave = (): void => {

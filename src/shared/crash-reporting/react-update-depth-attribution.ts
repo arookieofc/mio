@@ -9,10 +9,6 @@ export type CrashReportAttribution = typeof UNRELIABLE_BOUNDARY_ATTRIBUTION
 export const CRASH_REPORT_ATTRIBUTION_DETAIL_KEY = 'attribution'
 export const CRASH_REPORT_ATTRIBUTION_NOTE_DETAIL_KEY = 'attribution_note'
 
-// Keep under the 240-char detail cap so the note is never truncated mid-sentence.
-export const UNRELIABLE_BOUNDARY_ATTRIBUTION_NOTE =
-  'React #185: the throw lands on whichever component called setState next after a root-global counter tripped, so boundary_id and component_stack name a bystander. Do not cluster these reports by boundary_id.'
-
 // #185 only: require a non-digit after 185 so #1850+ and #18 never match.
 const REACT_UPDATE_DEPTH_ERROR =
   /Minified React error #185(?!\d)|errors\/185(?!\d)|invariant=185(?!\d)|Maximum update depth exceeded/

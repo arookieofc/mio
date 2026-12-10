@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mio-debug-evaluate"
+description = "Enables the mio_debug_evaluate command without any pre-configured scope."
+commands.allow = ["mio_debug_evaluate"]
+
+[[permission]]
+identifier = "deny-mio-debug-evaluate"
+description = "Denies the mio_debug_evaluate command without any pre-configured scope."
+commands.deny = ["mio_debug_evaluate"]

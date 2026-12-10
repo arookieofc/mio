@@ -1,4 +1,5 @@
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { toggleSetValue } from '../../../../../shared/collections/toggle-set-value'
 import {
   defaultRangeExtractor,
   measureElement as measureVirtualElementSize,
@@ -28,6 +29,9 @@ import {
 } from './activity-thread-virtual-items'
 import { ActivityThreadCollapseContext } from './activity-thread-collapse-context'
 import { useActivityThreadSelection } from './use-activity-thread-selection'
+import { useActivityScrollMemory } from './use-activity-scroll-memory'
+import { buildProjectSessionVirtualItems } from '../../sidebar/project-sessions/project-session-tree'
+import type { AgentChildRowModel } from '../../../../../shared/agent-status/presentation/agent-child-row-model'
 import type {
   ActivityGroupBy,
   ThreadReadFilter
@@ -39,9 +43,6 @@ const observeActivityListRect: typeof observeElementRect = (instance, cb) =>
   observeElementRect(instance, (rect) => {
     cb(rect.height > 0 ? rect : ZERO_RECT_FALLBACK_VIEWPORT)
   })
-
-// Allow briefly undersized content to hydrate before restoring scroll; abandon stale offsets before later growth can yank the viewport.
-const DEFERRED_SCROLL_RESTORE_WINDOW_MS = 3000
 
 export function ActivityThreadListPane({
   threadListRef,
@@ -81,6 +82,8 @@ export function ActivityThreadListPane({
   collapsedGroupKeys,
   onToggleGroupCollapse,
   renderGroupHeader,
+  parentPaneKeyByChild,
+  onSelectSubagent,
   emptyMessage,
   scrollTopRef
 }: {
@@ -121,6 +124,8 @@ export function ActivityThreadListPane({
   collapsedGroupKeys?: ReadonlySet<string>
   onToggleGroupCollapse?: (groupKey: string) => void
   renderGroupHeader?: ActivityGroupHeaderRenderer
+  parentPaneKeyByChild?: ReadonlyMap<string, string>
+  onSelectSubagent?: (parentThread: AgentPaneThread, model: AgentChildRowModel) => void
   emptyMessage?: string
   /** Optional view-local scroll memory; updated without triggering React renders. */
   scrollTopRef?: React.MutableRefObject<number>
@@ -140,43 +145,38 @@ export function ActivityThreadListPane({
     : (contextCollapse?.onToggleGroupCollapse ??
       ((groupKey: string) => {
         setInternalCollapsedGroupKeys((prev) => {
-          const next = new Set(prev)
-          if (next.has(groupKey)) {
-            next.delete(groupKey)
-          } else {
-            next.add(groupKey)
-          }
-          return next
+          return toggleSetValue(prev, groupKey)
         })
       }))
 
   const scrollContainerRef = useRef<HTMLDivElement | null>(null)
-  const hasRestoredScrollRef = useRef(false)
-  const handleScroll = useCallback(
-    (event: React.UIEvent<HTMLDivElement>) => {
-      if (!scrollTopRef) {
-        return
-      }
-      const scrollTop = event.currentTarget.scrollTop
-      // A clamp-to-0 fired before the deferred restore must not wipe the saved offset.
-      if (!hasRestoredScrollRef.current) {
-        if (scrollTop === 0) {
-          return
-        }
-        hasRestoredScrollRef.current = true
-      }
-      scrollTopRef.current = scrollTop
-    },
-    [scrollTopRef]
-  )
+  const [collapsedSessionKeys, setCollapsedSessionKeys] = useState<Set<string>>(() => new Set())
+  const handleToggleSessionChildren = useCallback((key: string) => {
+    setCollapsedSessionKeys((prev) => toggleSetValue(prev, key))
+  }, [])
+
   const virtualItems = useMemo(
     () =>
-      buildActivityVirtualItems({
-        groups: visibleThreadGroups,
-        groupBy,
-        collapsedGroupKeys: effectiveCollapsedGroupKeys
-      }),
-    [visibleThreadGroups, groupBy, effectiveCollapsedGroupKeys]
+      renderGroupHeader && parentPaneKeyByChild
+        ? buildProjectSessionVirtualItems({
+            groups: visibleThreadGroups,
+            collapsedGroupKeys: effectiveCollapsedGroupKeys,
+            parentPaneKeyByChild,
+            collapsedSessionKeys
+          })
+        : buildActivityVirtualItems({
+            groups: visibleThreadGroups,
+            groupBy,
+            collapsedGroupKeys: effectiveCollapsedGroupKeys
+          }),
+    [
+      renderGroupHeader,
+      parentPaneKeyByChild,
+      visibleThreadGroups,
+      effectiveCollapsedGroupKeys,
+      collapsedSessionKeys,
+      groupBy
+    ]
   )
   const headerItemIndexes = useMemo(
     () => getActivityHeaderItemIndexes(virtualItems),
@@ -190,6 +190,7 @@ export function ActivityThreadListPane({
   const canMarkThreadUnread = useCallback(
     (thread: AgentPaneThread) =>
       !thread.isUnreportedSession &&
+      !thread.isRetainedClosedSession &&
       (allowMarkUnreadWhenSelected || thread.paneKey !== selectedPaneKey),
     [allowMarkUnreadWhenSelected, selectedPaneKey]
   )
@@ -261,33 +262,12 @@ export function ActivityThreadListPane({
     virtualizer.measure()
   }, [virtualizer, compactMode])
 
-  // Wait for content to contain the saved offset; pre-hydration clamping would consume the one restore.
   const totalSize = virtualizer.getTotalSize()
-  const restoreArmedAtRef = useRef<number | null>(null)
-  useEffect(() => {
-    if (!scrollTopRef || hasRestoredScrollRef.current) {
-      return
-    }
-    if (restoreArmedAtRef.current === null) {
-      restoreArmedAtRef.current = Date.now()
-    } else if (Date.now() - restoreArmedAtRef.current > DEFERRED_SCROLL_RESTORE_WINDOW_MS) {
-      // Abandon offsets the shrunken list cannot hold before later growth can yank the viewport.
-      hasRestoredScrollRef.current = true
-      scrollTopRef.current = 0
-      return
-    }
-    const scrollContainer = scrollContainerRef.current
-    if (!scrollContainer) {
-      return
-    }
-    // Use max scroll offset, not content height, or a taller viewport clamps to zero and consumes the restore.
-    const maxScrollTop = Math.max(0, totalSize - scrollContainer.clientHeight)
-    if (scrollTopRef.current > maxScrollTop) {
-      return
-    }
-    scrollContainer.scrollTop = scrollTopRef.current
-    hasRestoredScrollRef.current = true
-  }, [scrollTopRef, totalSize])
+  const handleScroll = useActivityScrollMemory({
+    scrollContainerRef,
+    totalSize,
+    scrollTopRef
+  })
 
   const scrollOffset = virtualizer.scrollOffset ?? 0
   const activeStickyHeaderIndex =
@@ -391,6 +371,8 @@ export function ActivityThreadListPane({
                     showJumpAction={showJumpAction}
                     groupBy={groupBy}
                     renderGroupHeader={renderGroupHeader}
+                    onToggleSessionChildren={handleToggleSessionChildren}
+                    onSelectSubagent={onSelectSubagent}
                   />
                 </div>
               )

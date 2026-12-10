@@ -1,4 +1,5 @@
 import type { AutomationUsageClient } from '../../shared/backend/backend-service-contract'
+import { trimBoundedCollection } from '../../shared/collections/bounded-collection'
 import { readAutomationRunReceipt } from './launch/automation-run-receipt'
 import { tuiAgentDisplayName } from '../../shared/agent-launch/catalog/tui-agent-display-names'
 import type { Store } from '../persistence/loading-store/store'
@@ -80,7 +81,7 @@ export function createRuntimeAutomationService(input: {
             // A run that sends its own prompt has no launch receipt: its prompt's chat is its receipt.
             const receipt =
               readAutomationRunReceipt(records, run) ??
-              (bot
+              (bot || run.orchestrationRunId
                 ? await (
                     await import('./observation/self-sent-run-restart-recovery')
                   ).selfSentRunReceipt(runtime, run)
@@ -127,8 +128,8 @@ export function createRuntimeAutomationService(input: {
           }
           if (run.sessionKind === 'chat') {
             try {
-              // A bot automation sends its own prompt; any other chat run is launched with a receipt.
               const sentByRun = Boolean(
+                run.orchestrationRunId ||
                 store.listAutomations().find((entry) => entry.id === run?.automationId)?.bot
               )
               const { observeAutomationChatRun } =
@@ -187,7 +188,8 @@ export function createRuntimeAutomationService(input: {
                       reason: 'run',
                       ...(selector ? { selector } : {})
                     })
-                  }
+                  },
+                  runtime
                 )
               }
               return await observeAutomationChatRun(runtime, run, options.signal, sentByRun)
@@ -238,18 +240,18 @@ export function createRuntimeAutomationService(input: {
       })
       const launch = {
         ...launched,
-        ...(await automationRunSetupSkip(
-          runtime,
-          request.automation,
-          request.target.repo,
-          launched.workspaceId
-        ))
+        ...('repo' in request.target
+          ? await automationRunSetupSkip(
+              runtime,
+              request.automation,
+              request.target.repo,
+              launched.workspaceId
+            )
+          : {})
       }
       if (launch.terminalPaneKey && terminalHandle) {
         launchedHandles.set(launch.terminalPaneKey, terminalHandle)
-        if (launchedHandles.size > MAX_REMEMBERED_LAUNCHES) {
-          launchedHandles.delete(launchedHandles.keys().next().value ?? '')
-        }
+        trimBoundedCollection(launchedHandles, MAX_REMEMBERED_LAUNCHES)
       }
       return launch
     },
@@ -274,9 +276,7 @@ export function createRuntimeAutomationService(input: {
         }
         if (launch.terminalPaneKey) {
           launchedHandles.set(launch.terminalPaneKey, terminalHandle)
-          if (launchedHandles.size > MAX_REMEMBERED_LAUNCHES) {
-            launchedHandles.delete(launchedHandles.keys().next().value ?? '')
-          }
+          trimBoundedCollection(launchedHandles, MAX_REMEMBERED_LAUNCHES)
         }
         // Let the watcher retry wait timeouts until completion or its observation deadline.
         return launch

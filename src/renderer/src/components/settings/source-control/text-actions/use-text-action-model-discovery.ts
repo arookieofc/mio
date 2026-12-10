@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
+import { useMountedEffect } from '@/hooks/useMountedRef'
 import { useAppStore } from '@/store/index'
 import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import { discoverRuntimeCommitMessageModels } from '@/runtime/source-control/git/runtime-git-generation-client'
@@ -72,12 +73,7 @@ export function useTextActionModelDiscovery(
 ): { listing: TuiAgent | null; discover: (agent: TuiAgent) => void } {
   const [listing, setListing] = useState<TuiAgent | null>(null)
   const mounted = useRef(true)
-  useEffect(() => {
-    mounted.current = true
-    return () => {
-      mounted.current = false
-    }
-  }, [])
+  useMountedEffect(mounted)
   const discover = useCallback(
     (agent: TuiAgent) => {
       if (

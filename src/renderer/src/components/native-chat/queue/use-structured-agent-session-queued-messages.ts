@@ -5,7 +5,8 @@ import {
 } from './use-structured-agent-session-queued-reorder'
 // Host owns durable queued drafts; this pane routes card/header actions and holds only open-edit typing.
 
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useCallback, useMemo, useRef } from 'react'
+import { useLatestRefEffect } from '@/hooks/useLatestRef'
 import { useNativeChatViewGuard } from '../pane/ownership/native-chat-view-memory'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
@@ -166,9 +167,7 @@ export function useStructuredAgentSessionQueuedMessages(args: {
   )
   // Clear all takes every message the host holds, waiting agent mail included, as it did as cards.
   const heldRef = useRef(allCards)
-  useEffect(() => {
-    heldRef.current = allCards
-  }, [allCards])
+  useLatestRefEffect(heldRef, allCards)
 
   // Kept with the chat tab: a view released mid-request returns still excluding what that request holds.
   // Read synchronously, so same-frame double clicks and chords are refused before disabled state renders.

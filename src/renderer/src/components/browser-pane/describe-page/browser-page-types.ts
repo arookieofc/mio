@@ -115,12 +115,10 @@ export type BrowserPageFailLoadEvent = {
   isMainFrame?: boolean
 }
 
-export type BrowserPageAnnotationTrayProps = {
+export type BrowserPageAnnotationDelivery = {
   browserAnnotations: BrowserPageAnnotation[]
-  currentUrl?: string
   annotationTraySendOpen: boolean
   handleAnnotationTraySendOpenChange: (open: boolean) => void
-  worktreeId: string
   activeGroupId: string | undefined
   browserAnnotationsPrompt: string
   includePageDetails: boolean
@@ -137,6 +135,11 @@ export type BrowserPageAnnotationTrayProps = {
     intent: BrowserAnnotationIntent,
     imagePaths: string[]
   ) => void
+}
+
+export type BrowserPageAnnotationTrayProps = BrowserPageAnnotationDelivery & {
+  currentUrl?: string
+  worktreeId: string
 }
 
 export type BrowserPagePaneProps = {

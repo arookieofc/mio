@@ -175,7 +175,6 @@ function toWire(
 }
 
 export {
-  getMioServerSignIn,
   installMioServerSignIn,
   mioAccountRuntimeCapabilities,
   resolveMioServerSignIn

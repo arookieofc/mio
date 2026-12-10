@@ -261,23 +261,14 @@ async function resolvePastedItem(args: {
   }
 }
 
-async function runSmartSearch(args: {
-  client: RpcClient
-  mode: SmartNameMode
-  query: string
-  repoId: string | null
-  githubAvailable: boolean
-  gitlabAvailable: boolean
-  linearAvailable: boolean
-  jiraAvailable: boolean
-  mrStateFilter: MrStateFilter
-  linearWorkspaceId: string | null | undefined
-  jiraSiteId: JiraSiteSelection | null | undefined
-  jiraSites: readonly JiraSite[]
-  repos: readonly PasteRepoCandidate[]
-  dismissedPasteRef: { current: string }
-  repoSlugCache: Map<string, { owner: string; repo: string; host?: string } | null>
-}): Promise<{
+async function runSmartSearch(
+  args: Parameters<typeof fanOutSmartSearch>[0] & {
+    jiraSites: readonly JiraSite[]
+    repos: readonly PasteRepoCandidate[]
+    dismissedPasteRef: { current: string }
+    repoSlugCache: Map<string, { owner: string; repo: string; host?: string } | null>
+  }
+): Promise<{
   fan: SmartFanOutResult
   paste: PasteResolved
   crossRepoPrompt: SmartCrossRepoPrompt | null

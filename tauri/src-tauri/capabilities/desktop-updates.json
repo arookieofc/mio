@@ -1,0 +1,15 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "desktop-updates",
+  "windows": ["main"],
+  "permissions": [
+    "allow-mio-updater-check",
+    "allow-mio-updater-dismiss-available-update",
+    "allow-mio-updater-dismiss-nudge",
+    "allow-mio-updater-download",
+    "allow-mio-updater-get-status",
+    "allow-mio-updater-get-version",
+    "allow-mio-updater-list-builds",
+    "allow-mio-updater-quit-and-install"
+  ]
+}

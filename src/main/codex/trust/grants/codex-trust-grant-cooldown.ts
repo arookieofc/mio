@@ -1,4 +1,5 @@
 import type { CodexAppServerHostKey } from '../../app-server/codex-app-server-capability-cache'
+import { setBoundedMapEntry } from '../../../../shared/collections/bounded-collection'
 
 // Use legacy trust during the host cooldown so a hung server cannot delay every pane.
 export const CODEX_TRUST_GRANT_TRANSIENT_RETRY_INTERVAL_MS = 5 * 60_000
@@ -19,25 +20,14 @@ export function isCodexTrustGrantCoolingDown(hostKey: CodexAppServerHostKey): bo
 }
 
 export function startCodexTrustGrantCooldown(hostKey: CodexAppServerHostKey): void {
-  retryAfterByHost.delete(hostKey)
-  retryAfterByHost.set(hostKey, Date.now() + CODEX_TRUST_GRANT_TRANSIENT_RETRY_INTERVAL_MS)
-  while (retryAfterByHost.size > MAX_TRANSIENT_TRUST_COOLDOWNS) {
-    const oldest = retryAfterByHost.keys().next().value
-    if (oldest === undefined) {
-      break
-    }
-    retryAfterByHost.delete(oldest)
-  }
+  setBoundedMapEntry(
+    retryAfterByHost,
+    hostKey,
+    Date.now() + CODEX_TRUST_GRANT_TRANSIENT_RETRY_INTERVAL_MS,
+    MAX_TRANSIENT_TRUST_COOLDOWNS
+  )
 }
 
 export function clearCodexTrustGrantCooldown(hostKey: CodexAppServerHostKey): void {
   retryAfterByHost.delete(hostKey)
-}
-
-export function resetCodexTrustGrantCooldowns(): void {
-  retryAfterByHost.clear()
-}
-
-export function countCodexTrustGrantCooldowns(): number {
-  return retryAfterByHost.size
 }

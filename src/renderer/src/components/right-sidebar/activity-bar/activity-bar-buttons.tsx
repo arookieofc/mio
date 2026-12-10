@@ -27,7 +27,7 @@ const LazyTopActivityOverflowMenuContent = lazyWithRetry(
 export type ActivityBarItem = {
   id: ActiveRightSidebarTab
   pluginKey?: string
-  icon: React.ComponentType<{ size?: number; className?: string }>
+  icon: React.ComponentType<{ size?: number; strokeWidth?: number; className?: string }>
   title: string
   accessibleTitle?: string
   shortcut: string
@@ -86,13 +86,15 @@ export function TopActivityOverflowMenu({
   activityBarPosition,
   onChangeActivityBarPosition,
   isBotPage,
-  stripItemIds
+  stripItemIds,
+  inAppRail = false
 }: {
   arrangementItems: ActivityBarItem[]
   activityBarPosition: ActivityBarPosition
   onChangeActivityBarPosition: (position: ActivityBarPosition) => void
   isBotPage?: boolean
   stripItemIds?: ReadonlySet<string>
+  inAppRail?: boolean
   items: ActivityBarItem[]
   activeTab: ActiveRightSidebarTab
   onSelect: (tab: ActiveRightSidebarTab, fromKeyboard: boolean) => void
@@ -138,8 +140,18 @@ export function TopActivityOverflowMenu({
           data-activity-overflow-trigger=""
           data-holds-active-tab={holdsActiveTab ? '' : undefined}
           className={cn(
-            'relative flex h-[36px] w-8 shrink-0 items-center justify-center transition-colors hover:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
-            holdsActiveTab ? 'text-foreground' : 'text-muted-foreground/60',
+            'relative flex shrink-0 items-center justify-center transition-colors',
+            inAppRail
+              ? cn(
+                  'size-7 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-muted-foreground focus-visible:ring-offset-1 focus-visible:ring-offset-worktree-sidebar',
+                  holdsActiveTab
+                    ? 'bg-worktree-sidebar-foreground/10 text-foreground'
+                    : 'text-muted-foreground hover:bg-worktree-sidebar-foreground/6 hover:text-foreground'
+                )
+              : cn(
+                  'h-[36px] w-8 hover:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                  holdsActiveTab ? 'text-foreground' : 'text-muted-foreground/60'
+                ),
             RIGHT_SIDEBAR_HEADER_NO_DRAG_CLASS_NAME
           )}
           aria-label={
@@ -150,11 +162,14 @@ export function TopActivityOverflowMenu({
                 : moreTabsLabel
           }
         >
-          <MoreHorizontal size={16} />
+          <MoreHorizontal size={16} strokeWidth={inAppRail ? 1.75 : undefined} />
           {hiddenItemStatus && (
             <div
               className={cn(
-                'absolute top-[8px] right-[4px] size-[7px] rounded-full ring-1 ring-sidebar',
+                'absolute size-[7px] rounded-full ring-1',
+                inAppRail
+                  ? 'top-0.5 right-0.5 ring-worktree-sidebar'
+                  : 'top-[8px] right-[4px] ring-sidebar',
                 ACTIVITY_BAR_STATUS_DOT_COLOR[hiddenItemStatus]
               )}
             />
@@ -199,6 +214,7 @@ export function ActivityBarButton({
   onClick,
   layout,
   side = 'right',
+  inAppRail = false,
   statusIndicator,
   compact = false,
   buttonProps
@@ -208,6 +224,7 @@ export function ActivityBarButton({
   onClick: (fromKeyboard: boolean) => void
   layout: 'top' | 'side'
   side?: 'left' | 'right'
+  inAppRail?: boolean
   statusIndicator?: CheckStatus | null
   /** A labeled tab that isn't open shows its icon alone, for a bar too narrow for every title. */
   compact?: boolean
@@ -245,13 +262,20 @@ export function ActivityBarButton({
                 ? 'bg-foreground/10 text-foreground'
                 : 'text-muted-foreground hover:bg-foreground/5 hover:text-foreground'
             )
-          : cn(
-              'shrink-0 [&>svg]:transition-opacity',
-              isTop ? 'h-[36px] w-9' : 'w-10 h-10',
-              active
-                ? 'text-foreground'
-                : 'text-muted-foreground [&>svg]:opacity-60 hover:[&>svg]:opacity-100 forced-colors:[&>svg]:opacity-100'
-            )
+          : inAppRail
+            ? cn(
+                'size-7 shrink-0 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-muted-foreground focus-visible:ring-offset-1 focus-visible:ring-offset-worktree-sidebar [&>svg]:transition-opacity',
+                active
+                  ? 'bg-worktree-sidebar-foreground/10 text-foreground'
+                  : 'text-muted-foreground hover:bg-worktree-sidebar-foreground/6 [&>svg]:opacity-70 hover:[&>svg]:opacity-100 forced-colors:[&>svg]:opacity-100'
+              )
+            : cn(
+                'shrink-0 [&>svg]:transition-opacity',
+                isTop ? 'h-[36px] w-9' : 'w-10 h-10',
+                active
+                  ? 'text-foreground'
+                  : 'text-muted-foreground [&>svg]:opacity-60 hover:[&>svg]:opacity-100 forced-colors:[&>svg]:opacity-100'
+              )
       )}
       // Enter and Space fire click with detail 0.
       onClick={(event) => onClick(event.detail === 0)}
@@ -270,14 +294,18 @@ export function ActivityBarButton({
           {item.count ? <ActivityCount count={item.count} /> : null}
         </>
       ) : (
-        <Icon size={isPill ? 14 : isTop ? 16 : 18} />
+        <Icon
+          size={isPill ? 14 : isTop || inAppRail ? 16 : 18}
+          strokeWidth={inAppRail ? 1.75 : undefined}
+        />
       )}
 
       {effectiveStatus && effectiveStatus !== 'neutral' && (
         <div
           className={cn(
-            'absolute rounded-full size-[7px] ring-1 ring-sidebar',
-            isPill
+            'absolute rounded-full size-[7px] ring-1',
+            inAppRail ? 'ring-worktree-sidebar' : 'ring-sidebar',
+            isPill || inAppRail
               ? 'top-0.5 right-0.5'
               : isTop
                 ? 'top-[8px] right-[5px]'
@@ -293,7 +321,7 @@ export function ActivityBarButton({
           className={cn(
             'absolute flex h-3.5 min-w-3.5 items-center justify-center rounded-full border border-border bg-background px-0.5 text-3xs leading-none text-foreground tabular-nums',
             // Inside the pill's height and 2px gap, so the badge never depends on the strip's clip.
-            isPill ? '-right-0.5 top-0' : 'right-0.5 top-1.5'
+            isPill ? '-right-0.5 top-0' : inAppRail ? '-right-1 -top-0.5' : 'right-0.5 top-1.5'
           )}
         >
           {item.count}
@@ -303,7 +331,7 @@ export function ActivityBarButton({
       {active && isTop && !isPill && (
         <div className="absolute bottom-0 left-[25%] right-[25%] h-[2px] bg-activity-bar-indicator rounded-t" />
       )}
-      {active && !isTop && (
+      {active && !isTop && !inAppRail && (
         <div
           className={cn(
             'absolute top-[25%] bottom-[25%] w-[2px] bg-activity-bar-indicator',

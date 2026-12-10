@@ -2,9 +2,6 @@ import React from 'react'
 import { Minus, Plus, Undo2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
-import type { GitStatusEntry } from '../../../../../../shared/git/status/git-status-types'
-import type { ConflictResolution } from '../../../../../../shared/source-control/listing/source-control-entry-actions'
-import type { SourceControlViewMode } from '../../../../../../shared/ui-chrome/ui-chrome-types'
 import {
   getDiscardAllPaths,
   getUnstageAllPaths,
@@ -26,7 +23,6 @@ import type {
   RenderableSourceControlNode,
   RenderableSubmoduleListItem
 } from './submodule-expansion'
-import type { SourceControlRowOpenEvent } from './split-open'
 
 const SECTION_LABELS: Record<SourceControlDisplaySectionArea, { key: string; fallback: string }> = {
   staged: {
@@ -43,53 +39,33 @@ const CONFLICTS_SECTION_LABEL = {
   fallback: 'Conflicts'
 }
 
-export function SourceControlUncommittedSections(props: {
-  displaySections: SourceControlDisplaySection[]
-  unfilteredDisplaySectionsById: ReadonlyMap<
-    SourceControlDisplaySectionId,
-    SourceControlDisplaySection
-  >
-  normalizedFilter: string
-  collapsedSections: Set<string>
-  toggleSection: (id: string) => void
-  onViewSection: (action: SourceControlSectionViewAction) => void
-  isExecutingBulk: boolean
-  requestDiscardAllInArea: (area: DiscardAllArea, paths?: readonly string[]) => void
-  handleStageAllPaths: (paths: readonly string[]) => Promise<void>
-  /** Stages a section header's set; a capped listing defers "all" to the host. */
-  handleStageSectionPaths: (
-    sectionId: SourceControlDisplaySectionId,
-    paths: readonly string[]
-  ) => Promise<void>
-  handleUnstagePaths: (paths: readonly string[]) => Promise<void>
-  sourceControlViewMode: SourceControlViewMode
-  visibleTreeRowsBySection: Partial<
-    Record<SourceControlDisplaySectionId, RenderableSourceControlNode[]>
-  >
-  visibleListRowsBySection: Partial<
-    Record<SourceControlDisplaySectionId, RenderableSubmoduleListItem[]>
-  >
-  fileListScrollElement: HTMLDivElement | null
-  collapsedTreeDirs: Set<string>
-  toggleTreeDir: (key: string) => void
-  requestDiscardPaths: (area: DiscardAllArea, paths: readonly string[]) => void
-  expandedSubmoduleKeys: Set<string>
-  toggleSubmodule: (entry: Pick<GitStatusEntry, 'area' | 'path'>) => void
-  currentWorktreeId: string
-  worktreePath: string
-  selectedKeySet: ReadonlySet<string>
-  activeOpenRowKeys: ReadonlySet<string>
-  handleSelect: (event: React.MouseEvent, key: string, entry: GitStatusEntry) => void
-  handleContextMenu: (key: string) => void
-  revealInExplorer: (worktreeId: string, absolutePath: string) => void
-  activeConnectionId: string | null
-  handleOpenDiff: (entry: GitStatusEntry, event?: SourceControlRowOpenEvent) => void
-  handleStage: (path: string) => Promise<void>
-  handleResolveConflict: (entry: GitStatusEntry, resolution: ConflictResolution) => Promise<void>
-  handleUnstage: (path: string, oldPath?: string) => Promise<void>
-  requestDiscardEntry: (entry: GitStatusEntry) => void
-  diffCommentCountByPath: Map<string, number>
-}): React.JSX.Element {
+export function SourceControlUncommittedSections(
+  props: Omit<
+    React.ComponentProps<typeof SourceControlSectionFileList>,
+    'treeRows' | 'listRows'
+  > & {
+    displaySections: SourceControlDisplaySection[]
+    unfilteredDisplaySectionsById: ReadonlyMap<
+      SourceControlDisplaySectionId,
+      SourceControlDisplaySection
+    >
+    collapsedSections: Set<string>
+    toggleSection: (id: string) => void
+    onViewSection: (action: SourceControlSectionViewAction) => void
+    requestDiscardAllInArea: (area: DiscardAllArea, paths?: readonly string[]) => void
+    /** Stages a section header's set; a capped listing defers "all" to the host. */
+    handleStageSectionPaths: (
+      sectionId: SourceControlDisplaySectionId,
+      paths: readonly string[]
+    ) => Promise<void>
+    visibleTreeRowsBySection: Partial<
+      Record<SourceControlDisplaySectionId, RenderableSourceControlNode[]>
+    >
+    visibleListRowsBySection: Partial<
+      Record<SourceControlDisplaySectionId, RenderableSubmoduleListItem[]>
+    >
+  }
+): React.JSX.Element {
   const embedded = useSourceControlScope() !== null
   const t = useTranslate()
   return (

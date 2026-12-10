@@ -1,9 +1,7 @@
-import type { PluginBlockNotice } from '../../../shared/plugins/catalog/plugin-kill-list'
+import type { PluginMarketplaceHostInstallPreview } from '../../../shared/desktop-api/api/plugins/plugin-host-api'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { PluginManifest } from '../../../shared/plugins/manifest/plugin-manifest'
-import type { PluginHostImages } from '../../../shared/plugins/images/plugin-image-url'
 import type { PluginImageCache } from '../media/plugin-image-cache'
 import { cachePluginPreviewImages } from './plugin-marketplace-preview-images'
 import { readPluginVmRecipeIdentities } from '../contributions/plugin-vm-recipe-identities'
@@ -39,27 +37,13 @@ import {
   type PluginInstallTrigger
 } from '../../telemetry/plugin-install-telemetry'
 
-export type PluginMarketplaceInstallPreview = {
-  marketplaceSourceId: string
-  marketplaceName: string
-  marketplaceOwner: string
-  marketplaceCommit: string
-  pluginKey: string
+export type PluginMarketplaceInstallPreview = Omit<
+  PluginMarketplaceHostInstallPreview,
+  'accessGrowth' | 'source'
+> & {
   source: PluginMarketplaceListing['source']
-  resolvedCommit: string
-  contentHash: string
-  consentFingerprint: string
-  manifest: PluginManifest
-  official: boolean
-  managedByTeams?: string[]
-  bundled: boolean
-  blockedByKillList?: PluginBlockNotice
-  /** The manifest's images, verified at preview and cached by hash. */
-  images?: PluginHostImages
   /** What each recipe file can run, read before the staging tree is deleted; null if unreadable. */
   vmRecipeIdentities?: PluginVmRecipeIdentities
-  /** The catalog now points at a different repository than the installed copy came from. */
-  repositoryMoved?: true
 }
 
 /** `repositoryMoved`: this replaced an install that came from a different repository. */

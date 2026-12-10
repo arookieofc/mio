@@ -1,5 +1,8 @@
 import type { ClassifiedError } from '../../../shared/errors/classified-error'
-import { classifiedCodeHostError as classified } from '../../../shared/source-control/code-host-failure-copy'
+import {
+  classifiedCodeHostError as classified,
+  classifiedFailure
+} from '../../../shared/source-control/code-host-failure-copy'
 import { GlabNonListResponseError } from './glab-api-response'
 
 export function classifyGlabError(stderr: string): ClassifiedError {
@@ -26,6 +29,12 @@ export function classifyGlabError(stderr: string): ClassifiedError {
     return classified('network_error', 'networkError')
   }
   return classified('unknown', 'issueUpdateFailed', trimmed)
+}
+
+export function glabMutationFailure(error: unknown): ReturnType<typeof classifiedFailure> {
+  return classifiedFailure(
+    classifyGlabError(error instanceof Error ? error.message : String(error))
+  )
 }
 
 const LIST_READ_FAILURE = 'Failed to load issues'

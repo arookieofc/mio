@@ -40,11 +40,6 @@ export type NativeChatSubscriptionFrame =
       lifecycle?: NativeChatTurnLifecycle
     }
 
-export type NativeChatAppendedPayload = {
-  subscriptionId: string
-  frame: NativeChatSubscriptionFrame
-}
-
 export type NativeChatSubscribeArgs = {
   /** Unique per caller to isolate live panes sharing a renderer. */
   subscriptionId: string

@@ -1,4 +1,6 @@
 import type { IPtyProvider } from '../../../providers/pty/provider-contract'
+export { errorMessage as describeError } from '../../../../shared/errors/error-message'
+import { errorMessage as describeError } from '../../../../shared/errors/error-message'
 import type { MioRuntimeService } from '../../mio-runtime'
 
 type UnstoppedPtyRuntime = Pick<MioRuntimeService, 'getPtyLivenessVerdict'>
@@ -99,8 +101,4 @@ export function describeUnstoppedPtys(
 /** Keep the provider error inside the recognizable unstopped-PTY shape so the force-removal escape hatch is offered (#11960). */
 export function describeFailedPtySweep(worktreeId: string, error: unknown): string {
   return `${UNSTOPPED_PTY_REMOVAL_PREFIX} ${worktreeId}${UNSTOPPED_PTY_DETAIL_SEPARATOR}the terminal sweep failed: ${describeError(error)}`
-}
-
-export function describeError(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }

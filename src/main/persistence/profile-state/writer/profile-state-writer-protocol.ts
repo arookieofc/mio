@@ -1,6 +1,9 @@
 import type { ProfileStateDomainReplacement } from '../../loading-store/profile-writing/profile-state-authority'
 import { isRecord } from '../documents/profile-state-document-validation'
 import type { ProfileStateDomainPatch } from '../documents/profile-state-domain-patches'
+import { isNonNegativeSafeInteger as isProfileStateRevision } from '../../../../shared/validation/positive-safe-integer'
+
+export { isProfileStateRevision }
 
 export type ProfileStateWriterInitialization = {
   databasePath: string
@@ -47,10 +50,6 @@ export type ProfileStateWriterErrorData = {
 export type ProfileStateWriterResponse =
   | { id: number; ok: true; revision: number; exportedRevision?: number | null }
   | { id: number; ok: false; error: ProfileStateWriterErrorData }
-
-export function isProfileStateRevision(value: unknown): value is number {
-  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
-}
 
 export function isProfileStateWriterInitialization(
   value: unknown

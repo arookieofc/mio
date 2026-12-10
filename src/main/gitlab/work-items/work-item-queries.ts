@@ -1,13 +1,20 @@
+import { gitLabProjectReader } from '../projects/gitlab-project-resource'
 import type { ClassifiedError } from '../../../shared/errors/classified-error'
 import type {
   GitLabPagedResult,
   GitLabTodo,
+  GitLabTodoAction,
+  GitLabTodoState,
   GitLabWorkItem,
   MRListState
 } from '../../../shared/gitlab/gitlab-types'
+import {
+  normalizeGitLabTodoAction,
+  normalizeGitLabTodoState
+} from '../requests/gitlab-preload-args'
 import type { IssueSourcePreference } from '../../../shared/repository/repo-types'
 import { mapIssueToWorkItem, mapMRToWorkItem } from '../requests/gitlab-response-mapping'
-import { acquire, release } from '../requests/glab-request-admission'
+import { withGlabRequestSlot } from '../requests/glab-request-admission'
 import { classifyListFetchError } from '../requests/glab-error-classification'
 import { getGlabKnownHosts, type LocalGitExecOptions } from '../projects/gitlab-known-host-probe'
 import {
@@ -31,28 +38,26 @@ export async function getWorkItemByProjectRef(
   connectionId?: string | null,
   localGitOptions: LocalGitExecOptions = {}
 ): Promise<GitLabWorkItem | null> {
-  await acquire()
-  try {
-    const resource = type === 'mr' ? 'merge_requests' : 'issues'
-    const { stdout } = await glabExecFileAsync(
-      [
-        'api',
-        // Pasted hosts are authoritative; cwd remotes must not redirect them.
-        ...(projectRef.host ? ['--hostname', projectRef.host] : []),
-        `projects/${encodedProject(projectRef.path)}/${resource}/${iid}`
-      ],
-      glabRepoExecOptions(repoPath, connectionId, localGitOptions)
-    )
-    const data = JSON.parse(stdout)
-    if (type === 'mr') {
-      return mapMRToWorkItem(data, projectRef.path, projectRef)
-    }
-    return mapIssueToWorkItem(data, projectRef.path, projectRef)
-  } catch {
-    return null
-  } finally {
-    release()
-  }
+  return withGlabRequestSlot(
+    async () => {
+      const resource = type === 'mr' ? 'merge_requests' : 'issues'
+      const { stdout } = await glabExecFileAsync(
+        [
+          'api',
+          // Pasted hosts are authoritative; cwd remotes must not redirect them.
+          ...(projectRef.host ? ['--hostname', projectRef.host] : []),
+          `projects/${encodedProject(projectRef.path)}/${resource}/${iid}`
+        ],
+        glabRepoExecOptions(repoPath, connectionId, localGitOptions)
+      )
+      const data = JSON.parse(stdout)
+      if (type === 'mr') {
+        return mapMRToWorkItem(data, projectRef.path, projectRef)
+      }
+      return mapIssueToWorkItem(data, projectRef.path, projectRef)
+    },
+    () => null
+  )
 }
 
 function mrStateToIssueState(state: MRListState): IssueListState | null {
@@ -165,38 +170,37 @@ export async function fetchIssuesAsWorkItems(
   connectionId?: string | null,
   localGitOptions: LocalGitExecOptions = {}
 ): Promise<{ items: GitLabWorkItem[]; error: ClassifiedError | undefined }> {
-  await acquire()
-  try {
-    const stateParam = state === 'all' ? '' : `&state=${state}`
-    const searchParam = issueSearchParam(query)
-    const { stdout } = await glabExecFileAsync(
-      [
-        'api',
-        ...glabHostnameArgs(projectRef, connectionId),
-        `projects/${encodedProject(projectRef.path)}/issues?page=${page}&per_page=${perPage}&order_by=updated_at&sort=desc${stateParam}${searchParam}`
-      ],
-      glabRepoExecOptions(repoPath, connectionId, localGitOptions)
-    )
-    const data = parseGlabJsonList<Parameters<typeof mapIssueToWorkItem>[0]>(stdout)
-    return {
-      items: data.map((d) => mapIssueToWorkItem(d, projectRef.path, projectRef)),
-      error: undefined
-    }
-  } catch (err) {
-    return {
+  return withGlabRequestSlot(
+    async () => {
+      const stateParam = state === 'all' ? '' : `&state=${state}`
+      const searchParam = issueSearchParam(query)
+      const read = gitLabProjectReader(repoPath, projectRef, connectionId, localGitOptions)
+      const { stdout } = await read(
+        `/issues?page=${page}&per_page=${perPage}&order_by=updated_at&sort=desc${stateParam}${searchParam}`
+      )
+      const data = parseGlabJsonList<Parameters<typeof mapIssueToWorkItem>[0]>(stdout)
+      return {
+        items: data.map((d) => mapIssueToWorkItem(d, projectRef.path, projectRef)),
+        error: undefined
+      }
+    },
+    (err) => ({
       items: [],
       error: classifyListFetchError(err)
-    }
-  } finally {
-    release()
-  }
+    })
+  )
 }
 
 /** Todos are user-scoped; repoPath satisfies IPC validation rather than selecting their project. */
 export async function listTodos(
   repoPath: string,
   connectionId?: string | null,
-  localGitOptions: LocalGitExecOptions = {}
+  localGitOptions: LocalGitExecOptions = {},
+  options: {
+    state?: GitLabTodoState
+    action?: GitLabTodoAction
+    throwOnError?: boolean
+  } = {}
 ): Promise<GitLabTodo[]> {
   const projectRef = await getProjectRef(
     repoPath,
@@ -207,50 +211,56 @@ export async function listTodos(
   if (connectionId && !projectRef) {
     return []
   }
-  await acquire()
-  try {
-    // Bound the cross-project snapshot to the highest-priority todos.
-    const { stdout } = await glabExecFileAsync(
-      [
-        'api',
-        ...(projectRef ? glabHostnameArgs(projectRef, connectionId) : []),
-        'todos?state=pending&per_page=50'
-      ],
-      glabRepoExecOptions(repoPath, connectionId, localGitOptions)
-    )
-    type RESTTodo = {
-      id?: number
-      action_name?: string
-      target_type?: string
-      target?: {
-        iid?: number
-        title?: string
-        web_url?: string
-      } | null
-      target_url?: string
-      author?: { username?: string | null; avatar_url?: string | null } | null
-      project?: { path_with_namespace?: string } | null
-      updated_at?: string
-      state?: string
-    }
-    const data = JSON.parse(stdout) as RESTTodo[]
-    return data.map<GitLabTodo>((t) => ({
-      id: t.id ?? 0,
-      actionName: t.action_name ?? '',
-      targetType: t.target_type ?? '',
-      targetIid: typeof t.target?.iid === 'number' ? t.target.iid : null,
-      targetTitle: t.target?.title ?? '',
-      targetUrl: t.target_url ?? t.target?.web_url ?? '',
-      projectPath: t.project?.path_with_namespace ?? '',
-      authorUsername: t.author?.username ?? '',
-      authorAvatarUrl: t.author?.avatar_url ?? '',
-      updatedAt: t.updated_at ?? '',
-      state: t.state === 'done' ? 'done' : 'pending'
-    }))
-  } catch {
-    // Compatibility behavior returns []; callers own connectivity presentation.
-    return []
-  } finally {
-    release()
-  }
+  const state = normalizeGitLabTodoState(options.state)
+  const action = normalizeGitLabTodoAction(options.action)
+  const actionParam = action ? `&action=${encodeURIComponent(action)}` : ''
+  return withGlabRequestSlot(
+    async () => {
+      // Bound the cross-project snapshot to the highest-priority todos.
+      const { stdout } = await glabExecFileAsync(
+        [
+          'api',
+          ...(projectRef ? glabHostnameArgs(projectRef, connectionId) : []),
+          `todos?state=${state}&per_page=50${actionParam}`
+        ],
+        glabRepoExecOptions(repoPath, connectionId, localGitOptions)
+      )
+      type RESTTodo = {
+        id?: number
+        action_name?: string
+        target_type?: string
+        target?: {
+          iid?: number
+          title?: string
+          web_url?: string
+        } | null
+        target_url?: string
+        body?: string | null
+        author?: { username?: string | null; avatar_url?: string | null } | null
+        project?: { path_with_namespace?: string } | null
+        updated_at?: string
+        state?: string
+      }
+      const data = JSON.parse(stdout) as RESTTodo[]
+      return data.map<GitLabTodo>((t) => {
+        const body =
+          typeof t.body === 'string' && t.body.trim().length > 0 ? t.body.trim() : undefined
+        return {
+          id: t.id ?? 0,
+          actionName: t.action_name ?? '',
+          targetType: t.target_type ?? '',
+          targetIid: typeof t.target?.iid === 'number' ? t.target.iid : null,
+          targetTitle: t.target?.title ?? '',
+          targetUrl: t.target_url ?? t.target?.web_url ?? '',
+          ...(body ? { body } : {}),
+          projectPath: t.project?.path_with_namespace ?? '',
+          authorUsername: t.author?.username ?? '',
+          authorAvatarUrl: t.author?.avatar_url ?? '',
+          updatedAt: t.updated_at ?? '',
+          state: t.state === 'done' ? 'done' : 'pending'
+        }
+      })
+    },
+    options.throwOnError ? undefined : () => []
+  )
 }

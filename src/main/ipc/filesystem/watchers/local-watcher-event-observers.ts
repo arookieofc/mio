@@ -19,18 +19,6 @@ export function observeLocalWatcherEvents(observer: LocalWatcherEventObserver): 
   return () => observers.delete(observer)
 }
 
-export function notifyLocalWatcherEvents(root: WatchedRoot, events: readonly WatcherEvent[]): void {
-  for (const observer of observers) {
-    observer.onEvents(root, events)
-  }
-}
-
-export function notifyLocalWatcherInterrupted(root: WatchedRoot): void {
-  for (const observer of observers) {
-    observer.onInterrupted(root)
-  }
-}
-
 export function findCoveringLocalWatchRoot(targetPath: string): WatchedRoot | null {
   if (watcherLifecycleState.watchedRoots.size === 0) {
     return null

@@ -1,16 +1,11 @@
 import { normalizeOptionalField } from '../../../../shared/agent-status/contracts/agent-status-field-normalization'
 import { formatNativeChatDuration } from '../../../../shared/native-chat/transcript/turns/native-chat-turn-status'
+import { asRecord as record } from '../../../../shared/records/as-record'
 
 export const MAX_PROVIDER_ACTIVITY_LENGTH = 160
 export const PROVIDER_COMPACTING_ACTIVITY = 'Compacting the conversation'
 
 type ActivityText = string | null | undefined
-
-function record(value: unknown): Record<string, unknown> | null {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : null
-}
 
 function stringField(source: Record<string, unknown> | null, key: string): string | null {
   const value = source?.[key]

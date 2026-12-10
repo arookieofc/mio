@@ -1,6 +1,5 @@
 import type * as Monaco from 'monaco-editor'
-
-type MonacoModule = typeof Monaco
+import { createMonarchLanguageRegistration } from './monarch-language-registration'
 
 export const JSONL_LANGUAGE_ID = 'jsonl'
 
@@ -52,19 +51,12 @@ export const jsonlMonarchLanguage: Monaco.languages.IMonarchLanguage = {
   }
 }
 
-export function registerJsonlLanguage(monaco: MonacoModule): void {
-  const languageAlreadyRegistered = monaco.languages
-    .getLanguages()
-    .some((language) => language.id === JSONL_LANGUAGE_ID)
-  if (languageAlreadyRegistered) {
-    return
-  }
-
-  monaco.languages.register({
+export const registerJsonlLanguage = createMonarchLanguageRegistration(
+  {
     id: JSONL_LANGUAGE_ID,
     extensions: ['.jsonl'],
     aliases: ['JSON Lines', 'jsonl', 'ndjson']
-  })
-  monaco.languages.setLanguageConfiguration(JSONL_LANGUAGE_ID, jsonlLanguageConfiguration)
-  monaco.languages.setMonarchTokensProvider(JSONL_LANGUAGE_ID, jsonlMonarchLanguage)
-}
+  },
+  jsonlLanguageConfiguration,
+  jsonlMonarchLanguage
+)

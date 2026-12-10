@@ -80,6 +80,18 @@ export const MODEL_PRICING: Record<string, CodexModelPricing> = {
     output: 10,
     longContext: { input: 4, cachedInput: 0.2, output: 15 }
   },
+  'gpt-6.2-astra': {
+    input: 8,
+    cachedInput: 0.4,
+    output: 40,
+    longContext: { input: 16, cachedInput: 0.8, output: 60 }
+  },
+  'gpt-6.2-sol': {
+    input: 2,
+    cachedInput: 0.1,
+    output: 10,
+    longContext: { input: 4, cachedInput: 0.2, output: 15 }
+  },
   'gpt-6-luna': {
     input: 0.1,
     cachedInput: 0.01,
@@ -116,6 +128,31 @@ function stripDashReasoningTiers(model: string): string {
   return current
 }
 
+const MODEL_PRICING_PREFIXES = [
+  'gpt-5.1-codex-max',
+  'gpt-5.1-codex',
+  'gpt-5.1',
+  'gpt-5.2-pro',
+  'gpt-5.2-codex',
+  'gpt-5.2',
+  'gpt-5.3-codex-spark',
+  'gpt-5.3-codex',
+  'gpt-5.3',
+  'gpt-5.4-mini',
+  'gpt-5.4-nano',
+  'gpt-5.4-pro',
+  'gpt-5.4',
+  'gpt-5.5-pro',
+  'gpt-5.5',
+  'gpt-5.6-sol',
+  'gpt-5.6-terra',
+  'gpt-5.6-luna',
+  'gpt-6-astra',
+  'gpt-6-sol',
+  'gpt-6.1-sol',
+  'gpt-6-luna'
+]
+
 export function normalizeModelForPricing(model: string | null): string | null {
   if (!model) {
     return null
@@ -130,71 +167,13 @@ export function normalizeModelForPricing(model: string | null): string | null {
   if (normalized === 'gpt-5' || normalized === 'gpt-5-codex') {
     return 'gpt-5'
   }
-  if (normalized === 'gpt-5.1-codex-max' || normalized.startsWith('gpt-5.1-codex-max-')) {
-    return 'gpt-5.1-codex-max'
+  if (normalized === 'gpt-6.2-astra' || normalized === 'gpt-6.2-sol') {
+    return normalized
   }
-  if (normalized === 'gpt-5.1-codex' || normalized.startsWith('gpt-5.1-codex-')) {
-    return 'gpt-5.1-codex'
-  }
-  if (normalized === 'gpt-5.1' || normalized.startsWith('gpt-5.1-')) {
-    return 'gpt-5.1'
-  }
-  if (normalized === 'gpt-5.2-pro' || normalized.startsWith('gpt-5.2-pro-')) {
-    return 'gpt-5.2-pro'
-  }
-  if (normalized === 'gpt-5.2-codex' || normalized.startsWith('gpt-5.2-codex-')) {
-    return 'gpt-5.2-codex'
-  }
-  if (normalized === 'gpt-5.2' || normalized.startsWith('gpt-5.2-')) {
-    return 'gpt-5.2'
-  }
-  if (normalized === 'gpt-5.3-codex-spark' || normalized.startsWith('gpt-5.3-codex-spark-')) {
-    return 'gpt-5.3-codex-spark'
-  }
-  if (normalized === 'gpt-5.3-codex' || normalized.startsWith('gpt-5.3-codex-')) {
-    return 'gpt-5.3-codex'
-  }
-  if (normalized === 'gpt-5.3' || normalized.startsWith('gpt-5.3-')) {
-    return 'gpt-5.3'
-  }
-  if (normalized === 'gpt-5.4-mini' || normalized.startsWith('gpt-5.4-mini-')) {
-    return 'gpt-5.4-mini'
-  }
-  if (normalized === 'gpt-5.4-nano' || normalized.startsWith('gpt-5.4-nano-')) {
-    return 'gpt-5.4-nano'
-  }
-  if (normalized === 'gpt-5.4-pro' || normalized.startsWith('gpt-5.4-pro-')) {
-    return 'gpt-5.4-pro'
-  }
-  if (normalized === 'gpt-5.4' || normalized.startsWith('gpt-5.4-')) {
-    return 'gpt-5.4'
-  }
-  if (normalized === 'gpt-5.5-pro' || normalized.startsWith('gpt-5.5-pro-')) {
-    return 'gpt-5.5-pro'
-  }
-  if (normalized === 'gpt-5.5' || normalized.startsWith('gpt-5.5-')) {
-    return 'gpt-5.5'
-  }
-  if (normalized === 'gpt-5.6-sol' || normalized.startsWith('gpt-5.6-sol-')) {
-    return 'gpt-5.6-sol'
-  }
-  if (normalized === 'gpt-5.6-terra' || normalized.startsWith('gpt-5.6-terra-')) {
-    return 'gpt-5.6-terra'
-  }
-  if (normalized === 'gpt-5.6-luna' || normalized.startsWith('gpt-5.6-luna-')) {
-    return 'gpt-5.6-luna'
-  }
-  if (normalized === 'gpt-6-astra' || normalized.startsWith('gpt-6-astra-')) {
-    return 'gpt-6-astra'
-  }
-  if (normalized === 'gpt-6-sol' || normalized.startsWith('gpt-6-sol-')) {
-    return 'gpt-6-sol'
-  }
-  if (normalized === 'gpt-6.1-sol' || normalized.startsWith('gpt-6.1-sol-')) {
-    return 'gpt-6.1-sol'
-  }
-  if (normalized === 'gpt-6-luna' || normalized.startsWith('gpt-6-luna-')) {
-    return 'gpt-6-luna'
+  for (const prefix of MODEL_PRICING_PREFIXES) {
+    if (normalized === prefix || normalized.startsWith(`${prefix}-`)) {
+      return prefix
+    }
   }
   // Exact alias match avoids assigning Sol rates to future cheaper variants.
   if (normalized === 'gpt-5.6') {

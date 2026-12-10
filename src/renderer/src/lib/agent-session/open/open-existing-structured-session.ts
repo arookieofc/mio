@@ -24,7 +24,6 @@ import {
   callStructuredSessionParty,
   refreshStructuredSessionTabs,
   revealStructuredSession,
-  STRUCTURED_SESSION_RESTORE_TIMEOUT_MS,
   type StructuredSessionRevealOutcome,
   withStructuredSessionRestoreTimeout
 } from './structured-session-restore'
@@ -37,7 +36,15 @@ export type StructuredSessionOpenAdapterDeps = {
     target: { sessionId: string; worktreeId: string },
     owner: RuntimeClientTarget
   ) => readonly StructuredSessionOpenTab[]
-  refresh: (target: StructuredSessionOpenTarget, owner: RuntimeClientTarget) => Promise<void>
+  refresh: (
+    target: StructuredSessionOpenTarget,
+    owner: RuntimeClientTarget,
+    options?: {
+      minimumReceivedFrame?: number
+      signal?: AbortSignal
+      current?: () => boolean
+    }
+  ) => Promise<void>
   reveal: (target: {
     worktreeId: string
     sessionId: string
@@ -57,8 +64,11 @@ const defaultDeps: StructuredSessionOpenAdapterDeps = {
     })
     return tab ? [{ id: tab.id, sessionId: tab.entityId, agent: tab.agentSessionAgent }] : []
   },
-  refresh: async (target, owner) => {
-    await refreshStructuredSessionTabs(target.worktreeId, owner)
+  refresh: async (target, owner, options) => {
+    await refreshStructuredSessionTabs(target.worktreeId, owner, {
+      sessionId: target.sessionId,
+      ...options
+    })
   },
   reveal: revealStructuredSession
 }
@@ -82,34 +92,27 @@ export function pairedBotThreadOpenDeps(
     activate,
     locate: recovery?.locate,
     reveal: recovery?.reveal ?? ((target) => revealStructuredSession({ ...target, signal })),
-    refresh: async ({ worktreeId, sessionId }, owner) => {
+    refresh: async ({ worktreeId, sessionId }, owner, options) => {
       if (await recovery?.resumePending()) {
         return
       }
       if (!current()) {
         return
       }
-      if (owner.kind === 'environment' && worktreeId === linkedWorkspaceId) {
-        const timeout = new AbortController()
-        const requestSignal = AbortSignal.any([signal, timeout.signal])
-        await withStructuredSessionRestoreTimeout(
-          import('@/runtime/web-session-tabs-sync/inventory/paired-chat-tab-reply').then(
-            ({ readPairedChatTab }) =>
-              readPairedChatTab({
-                environmentId: owner.environmentId,
-                worktreeId,
-                sessionId,
-                timeoutMs: STRUCTURED_SESSION_RESTORE_TIMEOUT_MS,
-                minimumReceivedFrame: recovery?.minimumInventoryFrame(),
-                signal: requestSignal,
-                current
-              })
-          ),
-          { onTimeout: () => timeout.abort() }
-        )
-      } else {
-        await defaultDeps.refresh({ worktreeId, sessionId }, owner)
-      }
+      const recoveryMinFrame =
+        owner.kind === 'environment' && worktreeId === linkedWorkspaceId
+          ? recovery?.minimumInventoryFrame()
+          : undefined
+      const minimumReceivedFrame =
+        recoveryMinFrame !== undefined && options?.minimumReceivedFrame !== undefined
+          ? Math.max(recoveryMinFrame, options.minimumReceivedFrame)
+          : (recoveryMinFrame ?? options?.minimumReceivedFrame)
+      await refreshStructuredSessionTabs(worktreeId, owner, {
+        sessionId,
+        minimumReceivedFrame,
+        signal: options?.signal ?? signal,
+        current: options?.current ?? current
+      })
     }
   }
 }
@@ -244,6 +247,7 @@ async function executeDesktopStructuredSession(
         return structuredSessionOpenFailure(error)
       }
     }
+  let minimumReceivedFrame: number | undefined
   return openStructuredAgentSession(source, {
     current: deps.current,
     locate: locate ?? deps.locate ?? party('orchestration.partyLocation'),
@@ -254,9 +258,19 @@ async function executeDesktopStructuredSession(
         .tabs(target, owner)
         .some((row) => row.id === tab.id && row.sessionId === target.sessionId) &&
       deps.activate({ ...target, target: owner }),
-    refresh: (target) => deps.refresh(target, owner),
+    refresh: (target) =>
+      deps.refresh(target, owner, {
+        ...(minimumReceivedFrame !== undefined ? { minimumReceivedFrame } : {}),
+        ...(deps.signal ? { signal: deps.signal } : {}),
+        ...(deps.current ? { current: deps.current } : {})
+      }),
     reveal: async (target) => {
       const outcome = await deps.reveal({ ...target, target: owner })
+      if (owner.kind === 'environment' && typeof outcome === 'object' && 'sessionId' in outcome) {
+        const { nextReceivedSessionTabsFrame } =
+          await import('@/runtime/web-session-tabs-sync/state')
+        minimumReceivedFrame = nextReceivedSessionTabsFrame()
+      }
       return typeof outcome === 'object'
         ? outcome
         : {

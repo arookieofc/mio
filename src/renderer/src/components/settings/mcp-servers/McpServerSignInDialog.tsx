@@ -1,6 +1,7 @@
 // Mio's own sign-in to a host server: "Finish in your browser" while the host waits for it. On this
 // computer the browser comes back to the host's listener; on a server, its address is pasted back.
 import React, { useEffect, useRef, useState } from 'react'
+import { useLatestRef } from '@/hooks/useLatestRef'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
@@ -68,10 +69,7 @@ function SignInFlow({
   const [phase, setPhase] = useState<Phase>({ kind: 'starting' })
   const flowRef = useRef<string | null>(null)
   // A newer onClose from the parent must not restart the sign-in.
-  const closeRef = useRef(onClose)
-  useEffect(() => {
-    closeRef.current = onClose
-  }, [onClose])
+  const closeRef = useLatestRef(onClose)
   const serverId = server.id
   useEffect(() => {
     let live = true

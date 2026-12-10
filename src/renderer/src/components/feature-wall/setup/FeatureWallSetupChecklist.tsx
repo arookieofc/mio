@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo } from 'react'
 import { Check } from 'lucide-react'
+import { FeatureWallSetupSection } from './FeatureWallSetupSection'
 import type {
   FeatureWallSetupStep,
   FeatureWallSetupStepId
@@ -34,9 +35,8 @@ import { useAppStore } from '@/store/index'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import {
   getProviderRuntimeContextKey,
-  useProviderRuntimeSessionGeneration
+  useProviderRuntimeSessionValue
 } from '@/runtime/hosts/observations/provider-runtime-context'
-import { recomputeOn } from '@/lib/recompute-on'
 import { useTranslate } from '@/i18n/use-translate'
 
 import { getLocalizedFeatureWallSetupChecklistCopy } from './feature-wall-setup-checklist-localized-copy'
@@ -51,91 +51,7 @@ type FeatureWallSetupChecklistProps = {
   onBrowserUseSkillInstalledChange: (installed: boolean) => void
   /** Modal keeps a compact rail; embedded (settings pane) gets more column breathing room. */
   layout?: FeatureWallSetupChecklistLayout
-}
-
-function SetupStepRow(props: {
-  step: FeatureWallSetupStep
-  done: boolean
-  active: boolean
-  ordinal: number
-  onSelect: () => void
-}): React.JSX.Element {
-  const { step, done, active, ordinal, onSelect } = props
-  const localizedStepCopy = getLocalizedFeatureWallSetupChecklistCopy(step)
-  return (
-    <button
-      type="button"
-      onClick={onSelect}
-      aria-current={active ? 'step' : undefined}
-      className={cn(
-        'flex w-full items-center gap-3 rounded-md px-2.5 py-2 text-left transition-colors',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-        active ? 'bg-accent' : 'hover:bg-accent/60'
-      )}
-    >
-      <span
-        className={cn(
-          'flex size-5 shrink-0 items-center justify-center rounded-full border',
-          done
-            ? 'border-foreground bg-foreground text-background'
-            : 'border-border text-muted-foreground'
-        )}
-      >
-        {done ? (
-          <Check className="size-3" strokeWidth={3} />
-        ) : (
-          <span className="text-[11px] tabular-nums">{ordinal}</span>
-        )}
-      </span>
-      <span
-        className={cn(
-          'min-w-0 flex-1 text-sm leading-snug',
-          active
-            ? 'font-medium text-foreground'
-            : done
-              ? 'text-muted-foreground'
-              : 'text-foreground'
-        )}
-      >
-        {localizedStepCopy.name}
-      </span>
-    </button>
-  )
-}
-
-function SetupSection(props: {
-  title: string
-  steps: readonly FeatureWallSetupStep[]
-  startOrdinal: number
-  activeStepId: FeatureWallSetupStepId | null
-  progress: FeatureWallSetupProgress
-  onSelectStep: (id: FeatureWallSetupStepId) => void
-}): React.JSX.Element {
-  const doneCount = props.steps.filter((step) => props.progress.stepDone[step.id]).length
-  return (
-    <section className="space-y-2">
-      <div className="flex items-center justify-between gap-3">
-        <h4 className="text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">
-          {props.title}
-        </h4>
-        <span className="text-[11px] tabular-nums text-muted-foreground">
-          {doneCount}/{props.steps.length}
-        </span>
-      </div>
-      <div className="space-y-0.5">
-        {props.steps.map((step, index) => (
-          <SetupStepRow
-            key={step.id}
-            step={step}
-            done={props.progress.stepDone[step.id]}
-            active={props.activeStepId === step.id}
-            ordinal={props.startOrdinal + index}
-            onSelect={() => props.onSelectStep(step.id)}
-          />
-        ))}
-      </div>
-    </section>
-  )
+  remainingOnly?: boolean
 }
 
 function SelectedStepAction(props: FeatureWallSetupChecklistProps): React.JSX.Element | null {
@@ -271,8 +187,7 @@ function TaskSourcesAction(): React.JSX.Element {
   const checkJiraConnection = useAppStore((s) => s.checkJiraConnection)
   const checkLinearConnection = useAppStore((s) => s.checkLinearConnection)
   const settings = useAppStore((s) => s.settings)
-  const providerRuntimeSessionGeneration = useProviderRuntimeSessionGeneration()
-  const providerRuntimeContextKey = recomputeOn([providerRuntimeSessionGeneration], () =>
+  const providerRuntimeContextKey = useProviderRuntimeSessionValue(() =>
     getProviderRuntimeContextKey(settings)
   )
 
@@ -331,15 +246,16 @@ export function FeatureWallSetupChecklist(
           isEmbedded ? 'pr-4' : 'max-h-[min(18rem,40vh)] pr-1 md:max-h-none'
         )}
       >
-        <SetupSection
+        <FeatureWallSetupSection
           title={t('auto.components.feature.wall.FeatureWallSetupChecklist.1a6a7d6c80', 'Setup')}
           steps={setupSteps}
           startOrdinal={1}
           activeStepId={activeStep?.id ?? null}
           progress={progress}
           onSelectStep={onSelectStep}
+          remainingOnly={props.remainingOnly}
         />
-        <SetupSection
+        <FeatureWallSetupSection
           title={t(
             'auto.components.feature.wall.FeatureWallSetupChecklist.713cc529a5',
             'Milestones'
@@ -349,6 +265,7 @@ export function FeatureWallSetupChecklist(
           activeStepId={activeStep?.id ?? null}
           progress={progress}
           onSelectStep={onSelectStep}
+          remainingOnly={props.remainingOnly}
         />
       </div>
 
@@ -404,6 +321,10 @@ export function FeatureWallSetupChecklist(
               </div>
               <SelectedStepFooter stepId={activeStep.id} />
             </div>
+          ) : props.remainingOnly ? (
+            <p role="status" className="text-sm text-muted-foreground">
+              {t('components.setupGuide.filter.complete', 'All setup steps are complete.')}
+            </p>
           ) : null}
         </div>
       </section>

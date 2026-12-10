@@ -1,6 +1,12 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import {
+  PIPELINE_NODE_ID_PATTERN,
+  PipelineNodeAgentSchema,
+  PipelineNodeEffortSchema,
+  PipelineNodeModelSchema
+} from '../../automations/pipeline-node-execution'
+import {
   OptionalBoolean,
   OptionalFiniteNumber,
   OptionalString,
@@ -113,6 +119,45 @@ export const TaskListParams = lazyZodSchema(() =>
     run: OptionalString,
     callerTerminalHandle: OptionalString
   })
+)
+
+export const PipelineActivityParams = lazyZodSchema(() =>
+  z.object({
+    run: requiredString('Missing workflow run id'),
+    before: z.number().int().positive().optional(),
+    callerTerminalHandle: OptionalString
+  })
+)
+
+export const PipelineOverrideParams = lazyZodSchema(() =>
+  z
+    .object({
+      node: z
+        .string()
+        .regex(PIPELINE_NODE_ID_PATTERN, 'Invalid --node id.')
+        .min(1, 'Missing --node'),
+      agent: PipelineNodeAgentSchema.nullable().optional(),
+      model: PipelineNodeModelSchema.nullable().optional(),
+      effort: PipelineNodeEffortSchema.nullable().optional(),
+      clear: OptionalBoolean,
+      run: OptionalString,
+      callerTerminalHandle: OptionalString
+    })
+    .superRefine((params, ctx) => {
+      const hasFields =
+        params.agent !== undefined || params.model !== undefined || params.effort !== undefined
+      if (params.clear && hasFields) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: '--clear cannot be combined with --agent, --model, or --effort.'
+        })
+      } else if (!params.clear && !hasFields) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Specify at least one of --agent, --model, --effort, or --clear.'
+        })
+      }
+    })
 )
 
 export const DispatchParams = lazyZodSchema(() =>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useLatestRef } from '../../../hooks/use-latest-ref'
 import {
   FlatList,
   Platform,
@@ -253,10 +254,7 @@ export function MobileDiffReviewLines({
     })
   // A tap picks one line, and a tap inside the pick clears it. Through a ref, so a drag step
   // re-renders only the rows whose highlight changed.
-  const selectedRef = useRef(selectedRange)
-  useEffect(() => {
-    selectedRef.current = selectedRange
-  }, [selectedRange])
+  const selectedRef = useLatestRef(selectedRange)
   const pickOneLine = useCallback(
     (line: number) => {
       if (pickConsumedTapRef.current) {

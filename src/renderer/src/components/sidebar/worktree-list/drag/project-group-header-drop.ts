@@ -1,24 +1,10 @@
-import { measureSidebarHeaderDragRect } from './sidebar-header-drag-geometry'
-import {
-  computeWorktreeSidebarHeaderDropPreview,
-  type WorktreeSidebarHeaderDropPreview
-} from './worktree-sidebar-header-drop-preview'
 import type { Row } from '../../../../../../shared/sidebar-list/row-types'
 import type { ProjectGroup } from '../../../../../../shared/project/groups/project-group-types'
+import { mapSidebarProjectHeaderDropIndexToSiblingInsertIndex } from './project-header-drop'
+
+export { mapSidebarProjectHeaderDropIndexToSiblingInsertIndex as mapSidebarProjectGroupDropIndexToSiblingInsertIndex } from './project-header-drop'
 
 export type ProjectGroupHeaderDragBucketKey = string
-
-export type ProjectGroupHeaderDragRect = {
-  groupId: string
-  bucketKey: ProjectGroupHeaderDragBucketKey
-  // Index among sibling Project Group headers in the row model, not mounted DOM.
-  headerIndex: number
-  top: number
-  bottom: number
-  sectionBottom?: number
-}
-
-export type ProjectGroupHeaderDropPreview = WorktreeSidebarHeaderDropPreview
 
 /** What the drag reads of a header: its bucket and its order. The Bots section's rows reuse it. */
 export type ProjectGroupHeaderDragItem = Pick<ProjectGroup, 'parentGroupId' | 'tabOrder'>
@@ -74,19 +60,6 @@ export function getSidebarOrderedProjectGroupHeaderIdsByBucket(
   return buckets
 }
 
-export function mapSidebarProjectGroupDropIndexToSiblingInsertIndex(args: {
-  sidebarDropIndex: number
-  sourceIndex: number
-  siblingCount: number
-}): number {
-  // Convert the row-model insertion slot to the sibling list with the dragged header removed.
-  const adjustedDropIndex =
-    args.sourceIndex >= 0 && args.sidebarDropIndex > args.sourceIndex
-      ? args.sidebarDropIndex - 1
-      : args.sidebarDropIndex
-  return Math.max(0, Math.min(args.siblingCount, adjustedDropIndex))
-}
-
 export function getProjectGroupTabOrderUpdatesForSidebarDrop(args: {
   sidebarProjectGroupHeaderIds: readonly string[]
   draggedGroupId: string
@@ -100,7 +73,7 @@ export function getProjectGroupTabOrderUpdatesForSidebarDrop(args: {
   const siblingIds = args.sidebarProjectGroupHeaderIds.filter(
     (groupId) => groupId !== args.draggedGroupId
   )
-  const siblingDropIndex = mapSidebarProjectGroupDropIndexToSiblingInsertIndex({
+  const siblingDropIndex = mapSidebarProjectHeaderDropIndexToSiblingInsertIndex({
     sidebarDropIndex: args.sidebarDropIndex,
     sourceIndex,
     siblingCount: siblingIds.length
@@ -125,57 +98,4 @@ export function getProjectGroupTabOrderUpdatesForSidebarDrop(args: {
     }
   }
   return updates
-}
-
-export function measureProjectGroupHeaderDragRects(
-  container: HTMLElement,
-  bucketKey?: ProjectGroupHeaderDragBucketKey
-): ProjectGroupHeaderDragRect[] {
-  const containerRect = container.getBoundingClientRect()
-  const rects: ProjectGroupHeaderDragRect[] = []
-  container.querySelectorAll<HTMLElement>('[data-project-group-header-id]').forEach((element) => {
-    const groupId = element.getAttribute('data-project-group-header-id')
-    const elementBucketKey = element.getAttribute('data-project-group-header-bucket')
-    const rawHeaderIndex = element.getAttribute('data-project-group-header-index')
-    const headerIndex = rawHeaderIndex === null ? Number.NaN : Number(rawHeaderIndex)
-    if (!groupId || !elementBucketKey || !Number.isFinite(headerIndex)) {
-      return
-    }
-    if (bucketKey !== undefined && elementBucketKey !== bucketKey) {
-      return
-    }
-    rects.push({
-      groupId,
-      bucketKey: elementBucketKey,
-      headerIndex,
-      ...measureSidebarHeaderDragRect(
-        element,
-        container,
-        containerRect,
-        'data-project-group-header-section-end'
-      )
-    })
-  })
-  rects.sort((left, right) => left.top - right.top)
-  return rects
-}
-
-export function computeProjectGroupHeaderDropPreview(args: {
-  pointerY: number
-  containerTop: number
-  scrollTop: number
-  rects: readonly ProjectGroupHeaderDragRect[]
-  sidebarProjectGroupHeaderIds: readonly string[]
-  contentBottom?: number
-}): ProjectGroupHeaderDropPreview | null {
-  const { rects, sidebarProjectGroupHeaderIds } = args
-  return computeWorktreeSidebarHeaderDropPreview({
-    pointerY: args.pointerY,
-    containerTop: args.containerTop,
-    scrollTop: args.scrollTop,
-    rects,
-    headerCount: sidebarProjectGroupHeaderIds.length,
-    getId: (rect) => rect.groupId,
-    contentBottom: args.contentBottom
-  })
 }

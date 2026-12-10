@@ -8,6 +8,9 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { TextTooltip } from '@/components/ui/tooltip'
+import { DiffCommentContextDisclosure } from './DiffCommentContextDisclosure'
+import { InlineDiffSuggestionBlock } from './InlineDiffSuggestionBlock'
+import { parseInlineDiffSuggestions, suggestionBeforeLines } from './inline-diff-suggestion-parser'
 
 // Render note cards in per-zone React roots; keep persisted DiffComment names while UI says Note to distinguish PR review comments.
 
@@ -143,6 +146,8 @@ export function DiffCommentCard({
   const canSubmit = !submitting && trimmedDraft.length > 0 && trimmedDraft !== body
   const lineLabel =
     label === undefined ? getDiffCommentLineMetaLabel({ lineNumber, startLine }, t) : label
+  const bodySegments = parseInlineDiffSuggestions(body)
+  const suggestionBefore = suggestionBeforeLines(quote)
   const metaText = [
     status === 'pending'
       ? t('auto.components.PullRequestPage.reviewerStatusPending', 'Pending')
@@ -274,11 +279,13 @@ export function DiffCommentCard({
           )}
         </div>
 
-        {/* Quote Block */}
+        {/* Code context */}
         {quote ? (
-          <div className="mio-diff-comment-quote">
-            <div className="mio-diff-comment-quote-text">{quote}</div>
-          </div>
+          <DiffCommentContextDisclosure
+            context={quote}
+            label={t('diffComments.context.commentedCode', 'Commented code')}
+            onOpenChange={() => onContentResizeRef.current?.()}
+          />
         ) : null}
 
         {/* Body or Edit Mode */}
@@ -331,7 +338,20 @@ export function DiffCommentCard({
             </div>
           </div>
         ) : (
-          <div className="mio-diff-comment-body">{body}</div>
+          <div className="mio-diff-comment-body">
+            {bodySegments.map((segment) =>
+              segment.kind === 'markdown' ? (
+                <span key={segment.id}>{segment.text}</span>
+              ) : (
+                <InlineDiffSuggestionBlock
+                  key={segment.id}
+                  suggestion={segment.suggestion}
+                  before={suggestionBefore}
+                  onLayoutChange={() => onContentResizeRef.current?.()}
+                />
+              )
+            )}
+          </div>
         )}
       </div>
     </div>

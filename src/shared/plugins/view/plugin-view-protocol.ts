@@ -8,9 +8,6 @@ import type { PluginDeclarativeNode } from '../declarative/plugin-declarative-ca
 import type { PluginShotAct, PluginShotActResult } from './plugin-shot-acts'
 import type { PluginCommandAliasActionId } from '../contributions/plugin-command-actions'
 
-export const PLUGIN_VIEW_REQUEST_CHANNEL = 'plugins:viewRequest'
-export const PLUGIN_VIEW_REPLY_CHANNEL = 'plugins:viewReply'
-
 export type PluginViewColorScheme = 'light' | 'dark'
 
 /** Mio's chrome a plugin draws into: the status bar, or the whole window. */

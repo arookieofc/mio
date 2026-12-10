@@ -2,13 +2,11 @@ import type Database from '../../sqlite/sync-database'
 import { invalidateJournalDomainQueue } from './journal-domain-queue-revision'
 import type {
   AgentJournalRenderItem,
-  AgentJournalSubmission,
-  AgentJournalStatusItem
+  AgentJournalSubmission
 } from '../../../shared/agent-session/journal/agent-session-journal-types'
 import { agentJournalSubmissionKey } from '../../../shared/agent-session/journal/agent-session-journal-item-key'
 import { readAgentJournalTurn } from '../../../shared/agent-session/lifecycle/records/agent-session-turn-record'
-import { readCodexErrorWillRetry } from '../../codex/app-server/codex-structured-thread-facts'
-import type { JournalInputEnd } from './input-order/journal-input-obligations'
+import { providerAttemptEnded, type JournalInputEnd } from './input-order/journal-input-obligations'
 import type { JournalDomainSubmissionStoredFacts } from './journal-domain-submission-records'
 import type { JournalItemRow, JournalStopEvent } from './durable-rows/journal-row-schema'
 import { readJournalStoredItem } from './journal-stored-output-rows'
@@ -70,21 +68,6 @@ function ended(db: Database.Database, target: Target, messageId: string) {
     .run(target.sessionId, target.epoch, messageId)
   if (changed.changes > 0) {
     invalidateJournalDomainQueue(db, target)
-  }
-}
-
-function providerAttemptEnded(frame: AgentJournalStatusItem['providerFrame']) {
-  if (
-    frame?.provider !== 'codex' ||
-    frame.kind !== 'notification:error' ||
-    frame.payload.truncated
-  ) {
-    return false
-  }
-  try {
-    return !readCodexErrorWillRetry(JSON.parse(frame.payload.head))
-  } catch {
-    return false
   }
 }
 

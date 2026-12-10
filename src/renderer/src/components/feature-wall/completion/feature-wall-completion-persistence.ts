@@ -19,278 +19,178 @@ const PERSISTED_REVIEW_STEP_IDS = new Set<ReviewStepId>(['notes', 'pr-view', 'sh
 const VISITED_REVIEW_STEPS_STORAGE_KEY = 'mio.featureWall.visitedReviewSteps.v1'
 const COMPLETED_REVIEW_STEPS_STORAGE_KEY = 'mio.featureWall.completedReviewSteps.v1'
 
-export function normalizeFeatureWallVisitedWorkflows(value: unknown): FeatureWallWorkflowId[] {
+function normalizePersistedIds<T extends string>(value: unknown, persisted: Set<T>): T[] {
   if (!Array.isArray(value)) {
     return []
   }
-  const seen = new Set<FeatureWallWorkflowId>()
+  const candidates = [...persisted]
+  const seen = new Set<T>()
   for (const item of value) {
-    if (typeof item === 'string' && PERSISTED_WORKFLOW_IDS.has(item as FeatureWallWorkflowId)) {
-      seen.add(item as FeatureWallWorkflowId)
+    const persistedId = typeof item === 'string' ? candidates.find((id) => id === item) : undefined
+    if (persistedId !== undefined) {
+      seen.add(persistedId)
     }
   }
   return [...seen]
+}
+
+function readPersistedIds<T extends string>(
+  storageKey: string,
+  normalize: (value: unknown) => T[]
+): Set<T> {
+  if (typeof localStorage === 'undefined') {
+    return new Set()
+  }
+  try {
+    return new Set(normalize(JSON.parse(localStorage.getItem(storageKey) ?? '[]')))
+  } catch {
+    return new Set()
+  }
+}
+
+function persistId<T extends string>(
+  id: T,
+  persisted: Set<T>,
+  storageKey: string,
+  read: () => Set<T>
+): void {
+  if (!persisted.has(id) || typeof localStorage === 'undefined') {
+    return
+  }
+  try {
+    const next = read()
+    next.add(id)
+    localStorage.setItem(storageKey, JSON.stringify([...next]))
+  } catch {
+    // Storage may be blocked; React state still preserves progress in the open modal.
+  }
+}
+
+export function normalizeFeatureWallVisitedWorkflows(value: unknown): FeatureWallWorkflowId[] {
+  return normalizePersistedIds(value, PERSISTED_WORKFLOW_IDS)
 }
 
 export function normalizeFeatureWallVisitedAgentSteps(value: unknown): AgentsStepId[] {
-  if (!Array.isArray(value)) {
-    return []
-  }
-  const seen = new Set<AgentsStepId>()
-  for (const item of value) {
-    if (typeof item === 'string' && PERSISTED_AGENT_STEP_IDS.has(item as AgentsStepId)) {
-      seen.add(item as AgentsStepId)
-    }
-  }
-  return [...seen]
+  return normalizePersistedIds(value, PERSISTED_AGENT_STEP_IDS)
 }
 
 export function normalizeFeatureWallVisitedWorkbenchSteps(value: unknown): WorkbenchStepId[] {
-  if (!Array.isArray(value)) {
-    return []
-  }
-  const seen = new Set<WorkbenchStepId>()
-  for (const item of value) {
-    if (typeof item === 'string' && PERSISTED_WORKBENCH_STEP_IDS.has(item as WorkbenchStepId)) {
-      seen.add(item as WorkbenchStepId)
-    }
-  }
-  return [...seen]
+  return normalizePersistedIds(value, PERSISTED_WORKBENCH_STEP_IDS)
 }
 
 export function normalizeFeatureWallVisitedReviewSteps(value: unknown): ReviewStepId[] {
-  if (!Array.isArray(value)) {
-    return []
-  }
-  const seen = new Set<ReviewStepId>()
-  for (const item of value) {
-    if (typeof item === 'string' && PERSISTED_REVIEW_STEP_IDS.has(item as ReviewStepId)) {
-      seen.add(item as ReviewStepId)
-    }
-  }
-  return [...seen]
+  return normalizePersistedIds(value, PERSISTED_REVIEW_STEP_IDS)
 }
 
 export function readPersistedVisitedWorkflows(): Set<FeatureWallWorkflowId> {
-  if (typeof localStorage === 'undefined') {
-    return new Set()
-  }
-  try {
-    return new Set(
-      normalizeFeatureWallVisitedWorkflows(
-        JSON.parse(localStorage.getItem(VISITED_WORKFLOWS_STORAGE_KEY) ?? '[]')
-      )
-    )
-  } catch {
-    return new Set()
-  }
+  return readPersistedIds(VISITED_WORKFLOWS_STORAGE_KEY, normalizeFeatureWallVisitedWorkflows)
 }
 
 export function readPersistedCompletedWorkflows(): Set<FeatureWallWorkflowId> {
-  if (typeof localStorage === 'undefined') {
-    return new Set()
-  }
-  try {
-    return new Set(
-      normalizeFeatureWallVisitedWorkflows(
-        JSON.parse(localStorage.getItem(COMPLETED_WORKFLOWS_STORAGE_KEY) ?? '[]')
-      )
-    )
-  } catch {
-    return new Set()
-  }
+  return readPersistedIds(COMPLETED_WORKFLOWS_STORAGE_KEY, normalizeFeatureWallVisitedWorkflows)
 }
 
 export function readPersistedVisitedAgentSteps(): Set<AgentsStepId> {
-  if (typeof localStorage === 'undefined') {
-    return new Set()
-  }
-  try {
-    return new Set(
-      normalizeFeatureWallVisitedAgentSteps(
-        JSON.parse(localStorage.getItem(VISITED_AGENT_STEPS_STORAGE_KEY) ?? '[]')
-      )
-    )
-  } catch {
-    return new Set()
-  }
+  return readPersistedIds(VISITED_AGENT_STEPS_STORAGE_KEY, normalizeFeatureWallVisitedAgentSteps)
 }
 
 export function readPersistedCompletedAgentSteps(): Set<AgentsStepId> {
-  if (typeof localStorage === 'undefined') {
-    return new Set()
-  }
-  try {
-    return new Set(
-      normalizeFeatureWallVisitedAgentSteps(
-        JSON.parse(localStorage.getItem(COMPLETED_AGENT_STEPS_STORAGE_KEY) ?? '[]')
-      )
-    )
-  } catch {
-    return new Set()
-  }
+  return readPersistedIds(COMPLETED_AGENT_STEPS_STORAGE_KEY, normalizeFeatureWallVisitedAgentSteps)
 }
 
 export function readPersistedVisitedWorkbenchSteps(): Set<WorkbenchStepId> {
-  if (typeof localStorage === 'undefined') {
-    return new Set()
-  }
-  try {
-    return new Set(
-      normalizeFeatureWallVisitedWorkbenchSteps(
-        JSON.parse(localStorage.getItem(VISITED_WORKBENCH_STEPS_STORAGE_KEY) ?? '[]')
-      )
-    )
-  } catch {
-    return new Set()
-  }
+  return readPersistedIds(
+    VISITED_WORKBENCH_STEPS_STORAGE_KEY,
+    normalizeFeatureWallVisitedWorkbenchSteps
+  )
 }
 
 export function readPersistedCompletedWorkbenchSteps(): Set<WorkbenchStepId> {
-  if (typeof localStorage === 'undefined') {
-    return new Set()
-  }
-  try {
-    return new Set(
-      normalizeFeatureWallVisitedWorkbenchSteps(
-        JSON.parse(localStorage.getItem(COMPLETED_WORKBENCH_STEPS_STORAGE_KEY) ?? '[]')
-      )
-    )
-  } catch {
-    return new Set()
-  }
+  return readPersistedIds(
+    COMPLETED_WORKBENCH_STEPS_STORAGE_KEY,
+    normalizeFeatureWallVisitedWorkbenchSteps
+  )
 }
 
 export function readPersistedVisitedReviewSteps(): Set<ReviewStepId> {
-  if (typeof localStorage === 'undefined') {
-    return new Set()
-  }
-  try {
-    return new Set(
-      normalizeFeatureWallVisitedReviewSteps(
-        JSON.parse(localStorage.getItem(VISITED_REVIEW_STEPS_STORAGE_KEY) ?? '[]')
-      )
-    )
-  } catch {
-    return new Set()
-  }
+  return readPersistedIds(VISITED_REVIEW_STEPS_STORAGE_KEY, normalizeFeatureWallVisitedReviewSteps)
 }
 
 export function readPersistedCompletedReviewSteps(): Set<ReviewStepId> {
-  if (typeof localStorage === 'undefined') {
-    return new Set()
-  }
-  try {
-    return new Set(
-      normalizeFeatureWallVisitedReviewSteps(
-        JSON.parse(localStorage.getItem(COMPLETED_REVIEW_STEPS_STORAGE_KEY) ?? '[]')
-      )
-    )
-  } catch {
-    return new Set()
-  }
+  return readPersistedIds(
+    COMPLETED_REVIEW_STEPS_STORAGE_KEY,
+    normalizeFeatureWallVisitedReviewSteps
+  )
 }
 
 export function persistVisitedWorkflow(id: FeatureWallWorkflowId): void {
-  if (!PERSISTED_WORKFLOW_IDS.has(id) || typeof localStorage === 'undefined') {
-    return
-  }
-  try {
-    const next = readPersistedVisitedWorkflows()
-    next.add(id)
-    localStorage.setItem(VISITED_WORKFLOWS_STORAGE_KEY, JSON.stringify([...next]))
-  } catch {
-    // Storage may be blocked; React state still preserves progress in the open modal.
-  }
+  persistId(
+    id,
+    PERSISTED_WORKFLOW_IDS,
+    VISITED_WORKFLOWS_STORAGE_KEY,
+    readPersistedVisitedWorkflows
+  )
 }
 
 export function persistCompletedWorkflow(id: FeatureWallWorkflowId): void {
-  if (!PERSISTED_WORKFLOW_IDS.has(id) || typeof localStorage === 'undefined') {
-    return
-  }
-  try {
-    const next = readPersistedCompletedWorkflows()
-    next.add(id)
-    localStorage.setItem(COMPLETED_WORKFLOWS_STORAGE_KEY, JSON.stringify([...next]))
-  } catch {
-    // Storage may be blocked; React state still preserves progress in the open modal.
-  }
+  persistId(
+    id,
+    PERSISTED_WORKFLOW_IDS,
+    COMPLETED_WORKFLOWS_STORAGE_KEY,
+    readPersistedCompletedWorkflows
+  )
 }
 
 export function persistVisitedAgentStep(id: AgentsStepId): void {
-  if (!PERSISTED_AGENT_STEP_IDS.has(id) || typeof localStorage === 'undefined') {
-    return
-  }
-  try {
-    const next = readPersistedVisitedAgentSteps()
-    next.add(id)
-    localStorage.setItem(VISITED_AGENT_STEPS_STORAGE_KEY, JSON.stringify([...next]))
-  } catch {
-    // Storage may be blocked; React state still preserves progress in the open modal.
-  }
+  persistId(
+    id,
+    PERSISTED_AGENT_STEP_IDS,
+    VISITED_AGENT_STEPS_STORAGE_KEY,
+    readPersistedVisitedAgentSteps
+  )
 }
 
 export function persistCompletedAgentStep(id: AgentsStepId): void {
-  if (!PERSISTED_AGENT_STEP_IDS.has(id) || typeof localStorage === 'undefined') {
-    return
-  }
-  try {
-    const next = readPersistedCompletedAgentSteps()
-    next.add(id)
-    localStorage.setItem(COMPLETED_AGENT_STEPS_STORAGE_KEY, JSON.stringify([...next]))
-  } catch {
-    // Storage may be blocked; React state still preserves progress in the open modal.
-  }
+  persistId(
+    id,
+    PERSISTED_AGENT_STEP_IDS,
+    COMPLETED_AGENT_STEPS_STORAGE_KEY,
+    readPersistedCompletedAgentSteps
+  )
 }
 
 export function persistVisitedWorkbenchStep(id: WorkbenchStepId): void {
-  if (!PERSISTED_WORKBENCH_STEP_IDS.has(id) || typeof localStorage === 'undefined') {
-    return
-  }
-  try {
-    const next = readPersistedVisitedWorkbenchSteps()
-    next.add(id)
-    localStorage.setItem(VISITED_WORKBENCH_STEPS_STORAGE_KEY, JSON.stringify([...next]))
-  } catch {
-    // Storage may be blocked; React state still preserves progress in the open modal.
-  }
+  persistId(
+    id,
+    PERSISTED_WORKBENCH_STEP_IDS,
+    VISITED_WORKBENCH_STEPS_STORAGE_KEY,
+    readPersistedVisitedWorkbenchSteps
+  )
 }
 
 export function persistCompletedWorkbenchStep(id: WorkbenchStepId): void {
-  if (!PERSISTED_WORKBENCH_STEP_IDS.has(id) || typeof localStorage === 'undefined') {
-    return
-  }
-  try {
-    const next = readPersistedCompletedWorkbenchSteps()
-    next.add(id)
-    localStorage.setItem(COMPLETED_WORKBENCH_STEPS_STORAGE_KEY, JSON.stringify([...next]))
-  } catch {
-    // Storage may be blocked; React state still preserves progress in the open modal.
-  }
+  persistId(
+    id,
+    PERSISTED_WORKBENCH_STEP_IDS,
+    COMPLETED_WORKBENCH_STEPS_STORAGE_KEY,
+    readPersistedCompletedWorkbenchSteps
+  )
 }
 
 export function persistVisitedReviewStep(id: ReviewStepId): void {
-  if (!PERSISTED_REVIEW_STEP_IDS.has(id) || typeof localStorage === 'undefined') {
-    return
-  }
-  try {
-    const next = readPersistedVisitedReviewSteps()
-    next.add(id)
-    localStorage.setItem(VISITED_REVIEW_STEPS_STORAGE_KEY, JSON.stringify([...next]))
-  } catch {
-    // Storage may be blocked; React state still preserves progress in the open modal.
-  }
+  persistId(
+    id,
+    PERSISTED_REVIEW_STEP_IDS,
+    VISITED_REVIEW_STEPS_STORAGE_KEY,
+    readPersistedVisitedReviewSteps
+  )
 }
 
 export function persistCompletedReviewStep(id: ReviewStepId): void {
-  if (!PERSISTED_REVIEW_STEP_IDS.has(id) || typeof localStorage === 'undefined') {
-    return
-  }
-  try {
-    const next = readPersistedCompletedReviewSteps()
-    next.add(id)
-    localStorage.setItem(COMPLETED_REVIEW_STEPS_STORAGE_KEY, JSON.stringify([...next]))
-  } catch {
-    // Storage may be blocked; React state still preserves progress in the open modal.
-  }
+  persistId(
+    id,
+    PERSISTED_REVIEW_STEP_IDS,
+    COMPLETED_REVIEW_STEPS_STORAGE_KEY,
+    readPersistedCompletedReviewSteps
+  )
 }

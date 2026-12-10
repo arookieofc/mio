@@ -48,12 +48,6 @@ export function handOffRenamedEditorModels(
   }
 }
 
-export function takeRenamedBufferLineEnding(viewId: string): BufferLineEndingSnapshot | undefined {
-  const snapshot = renamedLineEndingByViewId.get(viewId)
-  renamedLineEndingByViewId.delete(viewId)
-  return snapshot
-}
-
 /** A closed tab's snapshot must never reach a later tab that reuses its id. */
 export function dropRenamedBufferLineEnding(viewId: string): void {
   renamedLineEndingByViewId.delete(viewId)

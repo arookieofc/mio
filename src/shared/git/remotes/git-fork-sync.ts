@@ -1,4 +1,5 @@
 import { getProcessOutputFields } from '../../process-observation/process-output-field-scanner'
+import { iterateTextLines as iterateGitOutputLines } from '../../text/text-lines'
 
 export type ForkSyncMode = 'ask' | 'safe-auto' | 'off'
 
@@ -47,27 +48,6 @@ function parseAheadBehind(stdout: string): { ahead: number; behind: number } {
   return {
     ahead: Number.parseInt(aheadRaw ?? '0', 10) || 0,
     behind: Number.parseInt(behindRaw ?? '0', 10) || 0
-  }
-}
-
-function* iterateGitOutputLines(output: string): Generator<string> {
-  let lineStart = 0
-
-  for (let index = 0; index < output.length; index++) {
-    const code = output.charCodeAt(index)
-    if (code !== 10 && code !== 13) {
-      continue
-    }
-
-    yield output.slice(lineStart, index)
-    if (code === 13 && output.charCodeAt(index + 1) === 10) {
-      index++
-    }
-    lineStart = index + 1
-  }
-
-  if (lineStart <= output.length) {
-    yield output.slice(lineStart)
   }
 }
 

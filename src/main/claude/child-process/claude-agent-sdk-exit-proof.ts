@@ -11,10 +11,6 @@ import { terminateWindowsProcessTree } from '../../pty/process-retirement/window
 import { mergeClaudeDescendantSnapshots } from './claude-child-tree-snapshot'
 import { terminateClaudeRoot } from './claude-child-root-termination'
 import { killProviderWriter } from '../../provider-process/provider-process-teardown'
-import {
-  proveClaudeChildExitWithReaper,
-  type ClaudeChildExitProofInput
-} from './claude-child-exit-proof-ladder'
 
 // Preserve observed exits and live descendants across later unreadable tables.
 const TREE_VERDICT_TRUST: Record<DescendantTreeVerdict, number> = {
@@ -286,14 +282,4 @@ export function createClaudeChildTreeReaper(
       return forcedReapAttempted
     }
   }
-}
-
-/** Prove root exit plus descendant exit; Windows also accepts voluntary exit before any forced reap. */
-export function proveClaudeChildExit(input: ClaudeChildExitProofInput): Promise<boolean> {
-  return proveClaudeChildExitWithReaper(input, () =>
-    createClaudeChildTreeReaper(input.managed.child, {
-      site: 'claude-structured-child-close',
-      exited: () => input.managed.rootVerdict === 'exited'
-    })
-  )
 }

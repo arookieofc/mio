@@ -6,9 +6,6 @@ export const BROWSER_HEADLESS_RUNTIME_CAPABILITY = 'browser.headless.v1' as cons
 export const BROWSER_IDENTITY_RUNTIME_CAPABILITY = 'browser.identity.v1' as const
 export const BROWSER_SCREENCAST_RUNTIME_CAPABILITY = 'browser.screencast.v1' as const
 export const BROWSER_CERTIFICATE_TRUST_RUNTIME_CAPABILITY = 'browser.certificate-trust.v1' as const
-// The element picker for streamed pages; only hosts that render pages can run it.
-// v2: captureSelection requires selectionId and pickedPresent exists; v1 peers lack both, so neither side offers Grab to them.
-export const BROWSER_GRAB_RUNTIME_CAPABILITY = 'browser.grab.v2' as const
 // Older hosts drop tabCreate.page; trust preallocated IDs only when advertised.
 export const BROWSER_TAB_CREATE_KNOWN_ID_RUNTIME_CAPABILITY =
   'browser.tab-create-known-id.v1' as const
@@ -38,29 +35,13 @@ export const BROWSER_EXPECT_URL_RUNTIME_CAPABILITY = 'browser.expect-url.v1' as 
 // Older hosts publish server tabs with canGoBack/canGoForward hardcoded false, so clients keep both arrows enabled without this.
 export const BROWSER_TAB_HISTORY_STATE_RUNTIME_CAPABILITY = 'browser.tab-history-state.v1' as const
 
-// Older hosts have no browser.zoom, so streamed panes keep zoom chords on Mio's own zoom.
-export const BROWSER_PAGE_ZOOM_RUNTIME_CAPABILITY = 'browser.page-zoom.v1' as const
-
-// Older hosts have no browser.siteDisplay or browser.setSiteColorScheme, so streamed panes hide the zoom row, zoom chip and Appearance.
-export const BROWSER_SITE_DISPLAY_RUNTIME_CAPABILITY = 'browser.site-display.v1' as const
-
 // Older hosts have no browser.stop and drop browser.reload's ignoreCache, so streamed panes offer only plain reload.
 export const BROWSER_STOP_HARD_RELOAD_RUNTIME_CAPABILITY = 'browser.stop-hard-reload.v1' as const
 // Older hosts refuse browser.stop from a phone, so the phone keeps Reload while a page loads.
 export const BROWSER_MOBILE_STOP_RUNTIME_CAPABILITY = 'browser.mobile-stop.v1' as const
 
-// Older hosts have no browser.findInPage, so streamed panes answer Cmd+F with a notice instead of the find bar.
-export const BROWSER_FIND_IN_PAGE_RUNTIME_CAPABILITY = 'browser.find-in-page.v1' as const
-
-// Headless hosts that rebuild a page in place for browser.tabSetProfile; streamed panes show ⋯ › Profile only with this.
-export const BROWSER_TAB_PROFILE_SWITCH_RUNTIME_CAPABILITY =
-  'browser.tab-profile-switch.v1' as const
-
 // Older hosts publish no audible state and have no browser.setAudioMuted, so streamed tabs never show the speaker.
 export const BROWSER_AUDIO_MUTE_RUNTIME_CAPABILITY = 'browser.audio-mute.v1' as const
-
-// Older hosts have no browser.dropFiles, so streamed panes refuse files dragged in from the desktop.
-export const BROWSER_DROP_FILES_RUNTIME_CAPABILITY = 'browser.drop-files.v1' as const
 
 // Older hosts neither stream page prompts nor relay browser.pagePromptAnswer, so phones don't ask for them without this.
 export const BROWSER_PAGE_PROMPTS_RUNTIME_CAPABILITY = 'browser.page-prompts.v1' as const

@@ -52,7 +52,7 @@ export async function validateCodexResetCreditScope(
   validation: CodexResetCreditScopeValidation,
   dependencies: CodexResetCreditScopeDependencies
 ): Promise<{ managedHomePath: string; rateLimits: RateLimitState }> {
-  const rateLimitState = await dependencies.rateLimits.getState()
+  const rateLimitState = dependencies.rateLimits.getState()
   if (!sameTarget(rateLimitState.codexTarget, expectedScope.target)) {
     throw new CodexResetCreditScopeRejection(
       'targetChanged',

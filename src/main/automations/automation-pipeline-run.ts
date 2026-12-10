@@ -3,7 +3,18 @@ import { automationRunMemoryLabel } from '../bots/bot-turn-source'
 import { randomUUID } from 'node:crypto'
 import { githubWorkflowIssueFromUrl } from '../../shared/automations/github-workflow-gate'
 import { runtimePipelineNode } from '../../shared/automations/pipeline-runtime'
-import { pipelineWorkerFailureStops } from '../../shared/automations/automation-pipeline'
+import {
+  pipelineWorkerFailureStops,
+  type AutomationPipeline
+} from '../../shared/automations/automation-pipeline'
+import {
+  formatPipelineNodeExecution,
+  formatPipelineWorkerStartFlags,
+  pipelineExecutionDefaultsFromBot,
+  resolvePipelineNodeExecution,
+  type PipelineExecutionDefaults,
+  type PipelineNodeOverrides
+} from '../../shared/automations/pipeline-node-execution'
 import { summarizePipelineRun } from '../../shared/automations/pipeline-run-summary'
 import { githubWorkflowIssueUrl } from '../../shared/automations/workflow-issue-selection'
 import { createMioSessionId } from '../../shared/agent-session/identity/mio-session-address'
@@ -21,7 +32,58 @@ import {
 import { automationRunOperationId } from './launch/automation-run-operation'
 import type { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import type { AutomationRunCompletionObservation } from './observation/run-completion-watcher'
+import type { ProjectWorkflowRuntime } from './observation/workflow-git-target'
 import { observeManagedPipeline } from './observation/observe-managed-pipeline'
+
+export function buildPipelineCoordinatorInstructions(args: {
+  automationPrompt: string
+  runId: string
+  pipeline: AutomationPipeline
+  defaults: PipelineExecutionDefaults
+  overrides?: PipelineNodeOverrides
+  githubIssue: boolean
+  eventContext: string
+}): string {
+  const { automationPrompt, runId, pipeline, defaults, overrides, githubIssue, eventContext } = args
+  const hasRuntimeSteps = pipeline.nodes.some(runtimePipelineNode)
+  const hasManualGitHubGates = pipeline.nodes.some(
+    (node) => node.githubGate && !node.githubGate.automatic
+  )
+  const defaultFlags = formatPipelineWorkerStartFlags(defaults).join(' ')
+  const customNodeSummaries = pipeline.nodes
+    .filter((node) => !runtimePipelineNode(node))
+    .flatMap((node) => {
+      const hasCustom =
+        node.agent !== undefined ||
+        node.model !== undefined ||
+        node.effort !== undefined ||
+        overrides?.[node.id] !== undefined
+      if (!hasCustom) {
+        return []
+      }
+      const resolved = resolvePipelineNodeExecution(defaults, node, overrides?.[node.id])
+      return resolved ? [`${node.id}: ${formatPipelineNodeExecution(resolved)}`] : []
+    })
+  return [
+    automationPrompt,
+    `You coordinate workflow ${runId}. Each visit gets a new Task and worker chat. Use the orchestration skill and honor the user's latest instructions in this chat, including requests to pause, redirect, or change a node's agent, model, or effort. The graph snapshot, resolved node configs (resolvedNodes), active overrides, and all visits are in mio orchestration task-list --run ${runId} --graph --brief --full --json.`,
+    `Start ready visits using each visit's resolved execution from task-list --graph: mio orchestration worker-start --run ${runId} --task <taskId> --agent <execution.agent> [--model <execution.model> [--effort <execution.effort>]] --worktree current --keep-open (omit --effort whenever no model is set; default flags: ${defaultFlags}; use the user's requested workspace). Use these existing Tasks. End your turn after dispatch and resume on worker mail.`,
+    `To change a node's agent, model, or effort mid-run (for ready, upcoming, looped, or retried visits, including when the user asks in chat), run mio orchestration pipeline-override --run ${runId} --node <nodeId> [--agent <agent|default>] [--model <id|none>] [--effort <level|none>] [--clear] before dispatching the visit, then read task-list --graph again.`,
+    customNodeSummaries.length > 0
+      ? `Initial per-node worker execution overrides: ${customNodeSummaries.join('; ')}. Always check task-list --graph for the latest resolved execution.`
+      : undefined,
+    `After a completed visit, read its report and outgoing edges. For matching edges run mio orchestration task-route --run ${runId} --id <completedTaskId> --next <targetNodeId[,targetNodeId...]> --reason "<evidence for the route>" once. A back edge starts a fresh round. Use --finish to end that branch early or --hold "<question>" to wait for a user's decision before routing. A leaf ends automatically. Read ready Tasks again after routing. Report a failure or step limit and summarize when finished.`,
+    hasRuntimeSteps
+      ? 'Mio executes testGate and automatic githubGate visits and routes them from recorded evidence. Leave those visits to Mio and start only agent visits.'
+      : undefined,
+    githubIssue && hasManualGitHubGates
+      ? 'On a node with githubGate, use mio orchestration task-route --verify-github --run <runId> --id <taskId>. On the first checks visit include --pr <number> from the worker report. Mio routes from verified GitHub results. If the gate is waiting, verify again after the checks or user action. Leave merging to the user.'
+      : undefined,
+    eventContext
+  ]
+    .filter(Boolean)
+    .join('\n\n')
+}
 
 export function pipelineDispatcher(
   sessions: BotAutomationSessions,
@@ -35,9 +97,6 @@ export function pipelineDispatcher(
     }
     const hasGitHubGates = pipeline.nodes.some((node) => node.githubGate)
     const hasRuntimeSteps = pipeline.nodes.some(runtimePipelineNode)
-    const hasManualGitHubGates = pipeline.nodes.some(
-      (node) => node.githubGate && !node.githubGate.automatic
-    )
     const githubIssue =
       run.manualGitHubIssue ??
       (hasGitHubGates && run.event?.source === 'github'
@@ -46,6 +105,8 @@ export function pipelineDispatcher(
     if (hasGitHubGates && !githubIssue) {
       throw new Error('GitHub workflow gates require a GitHub issue event.')
     }
+    const defaults = pipelineExecutionDefaultsFromBot(target.bot)
+    const overrides = run.pipelineNodeOverrides
     const sessionId = createMioSessionId(randomUUID)
     const asker = run.event ? automationEventAsker(run.event, target.bot.members) : null
     const eventContext = run.manualGitHubIssue
@@ -54,21 +115,15 @@ export function pipelineDispatcher(
           ? automationDeadlinePrompt('', automation.once.by, Boolean(automation.on?.length))
           : automationRunPrompt('', run.event, asker)
         ).trimStart()
-    const instructions = [
-      automation.prompt,
-      `You coordinate workflow ${runId}. Each visit gets a new Task and worker chat. Use the orchestration skill and honor the user's latest instructions in this chat, including requests to pause or redirect. The graph snapshot and all visits are in mio orchestration task-list --run ${runId} --graph --brief --full --json.`,
-      `Start ready visits with mio orchestration worker-start --run ${runId} --task <taskId> --agent ${target.bot.agent} --worktree current --keep-open (use the user's requested workspace). Use these existing Tasks. End your turn after dispatch and resume on worker mail.`,
-      `After a completed visit, read its report and outgoing edges. For matching edges run mio orchestration task-route --run ${runId} --id <completedTaskId> --next <targetNodeId[,targetNodeId...]> once. A back edge starts a fresh round. Use --finish to end that branch early or --hold "<question>" to wait for a user's decision before routing. A leaf ends automatically. Read ready Tasks again after routing. Report a failure or step limit and summarize when finished.`,
-      hasRuntimeSteps
-        ? 'Mio executes testGate and automatic githubGate visits and routes them from recorded evidence. Leave those visits to Mio and start only agent visits.'
-        : undefined,
-      githubIssue && hasManualGitHubGates
-        ? 'On a node with githubGate, use mio orchestration task-route --verify-github --run <runId> --id <taskId>. On the first checks visit include --pr <number> from the worker report. Mio routes from verified GitHub results. If the gate is waiting, verify again after the checks or user action. Leave merging to the user.'
-        : undefined,
+    const instructions = buildPipelineCoordinatorInstructions({
+      automationPrompt: automation.prompt,
+      runId,
+      pipeline,
+      defaults,
+      overrides,
+      githubIssue: Boolean(githubIssue),
       eventContext
-    ]
-      .filter(Boolean)
-      .join('\n\n')
+    })
     const automationRun = captureAutomationRunMessage(automation, run, instructions, asker)
     const send = await sessions.startConversation(target.bot, {
       sessionId,
@@ -95,7 +150,9 @@ export function pipelineDispatcher(
           githubIssue ?? undefined,
           hasRuntimeSteps
             ? { cwd: target.cwd, connectionId: target.connectionId ?? undefined }
-            : undefined
+            : undefined,
+          defaults,
+          overrides
         )
     })
     return {
@@ -172,7 +229,8 @@ export async function observePipeline(
   runId: string,
   signal: AbortSignal,
   onAdvance: () => Promise<void> = async () => {},
-  onSummaryChange?: () => void
+  onSummaryChange?: () => void,
+  runtime?: ProjectWorkflowRuntime
 ): Promise<AutomationRunCompletionObservation> {
   signal.throwIfAborted()
   let dirty = false
@@ -201,12 +259,22 @@ export async function observePipeline(
     }
   }
   const stop = db.crewChanges.subscribe((change) => {
+    if (onSummaryChange && change.has('traffic') && change.trafficAddresses?.has(`run:${runId}`)) {
+      onSummaryChange()
+    }
     if (!dirty && change.has('topology')) {
       dirty = true
       queueMicrotask(read)
     }
   })
-  const stopManaged = observeManagedPipeline({ db, runId, signal, onAdvance, onError: reject })
+  const stopManaged = observeManagedPipeline({
+    db,
+    runId,
+    signal,
+    onAdvance,
+    onError: reject,
+    runtime
+  })
   const abort = () => reject(new Error('Pipeline observation stopped.'))
   const removeClose = db.onClose(abort)
   signal.addEventListener('abort', abort, { once: true })

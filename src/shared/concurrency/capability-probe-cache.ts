@@ -1,3 +1,5 @@
+import { trimBoundedCollection } from '../collections/bounded-collection'
+
 /** Deduplicate optimistic probes; remember unsupported evidence for a bounded retry window and let concurrent callers await the same probe. */
 export type CapabilityProbeOutcome = 'supported' | 'unsupported' | 'unknown'
 
@@ -93,20 +95,8 @@ export class CapabilityProbeCache<TCapability> {
   }
 
   private trimSettledEntries(): void {
-    while (this.supportedCapabilities.size > this.maxEntries) {
-      const oldest = this.supportedCapabilities.values().next()
-      if (oldest.done) {
-        break
-      }
-      this.supportedCapabilities.delete(oldest.value)
-    }
-    while (this.retryAfterByCapability.size > this.maxEntries) {
-      const oldest = this.retryAfterByCapability.keys().next()
-      if (oldest.done) {
-        break
-      }
-      this.retryAfterByCapability.delete(oldest.value)
-    }
+    trimBoundedCollection(this.supportedCapabilities, this.maxEntries)
+    trimBoundedCollection(this.retryAfterByCapability, this.maxEntries)
   }
 
   private async runPreferredOrFallback<T>(

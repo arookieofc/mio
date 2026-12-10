@@ -1,6 +1,7 @@
 // Mark the first row that arrived or kept growing while the reader was away.
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 import { stageBesideStreamedText } from '../../../../../../shared/agent-session/view/structured-agent-session-streamed-text-rows'
 import {
   KEPT_TRANSCRIPTS_PER_TAB,
@@ -221,9 +222,7 @@ export function useNativeChatNewRowsMarker(
   // With marking off nothing is tracked, so nothing is kept.
   useEffect(() => keep(enabled ? seen : undefined), [enabled, keep, seen])
   const latest = useRef({ enabled, seen, slots, waitingSlots })
-  useLayoutEffect(() => {
-    latest.current = { enabled, seen, slots, waitingSlots }
-  })
+  useLatestLayoutRefEffectAlways(latest, { enabled, seen, slots, waitingSlots })
   // Why: a hidden view runs no effects, so where the reader left is kept as it hides, before a release. Layout, so
   // a key change keeps the old transcript's own place: this cleanup runs before `latest` takes the new one.
   useLayoutEffect(

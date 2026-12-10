@@ -8,18 +8,13 @@ import {
   runPluginHook
 } from '../../plugins/hooks/plugin-hook-dispatch'
 import { readAgentToolCall, type AgentToolCallOwner } from './agent-tool-call-reader'
+import { copyRecord as record } from '../../../shared/records/as-record'
 
 /** Sent by hook scripts that print Mio's answer as Claude Code's PreToolUse decision. */
 export const AGENT_TOOL_DECISION_HEADER = 'x-mio-hook-decision'
 export const CLAUDE_PRE_TOOL_USE_DECISION = 'claude-pre-tool-use-v1'
 // Why 6 s: the script waits 8 s at most, so Mio answers (or passes) before it gives up.
 const DECISION_BUDGET_MS = 6_000
-
-function record(value: unknown): Record<string, unknown> | null {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? Object.fromEntries(Object.entries(value))
-    : null
-}
 
 function claudePreToolUse(fields: Record<string, unknown>): string {
   return JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', ...fields } })

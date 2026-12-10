@@ -1,5 +1,6 @@
 import { getTaskSourceCacheScope } from '../../../../../shared/work-items/task-source-context'
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useMemo, useState } from 'react'
+import { useClearBodyPointerEvents } from '@/hooks/use-clear-body-pointer-events'
 import {
   CircleDot,
   GitMerge,
@@ -13,12 +14,7 @@ import { useAllWorktrees } from '@/store/slices/worktrees/listing/use-worktree-c
 import { findGithubPrWorkspaceAttachment } from '@/lib/work-items/github/github-work-item-workspace-attachment'
 import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-activation'
 import { getWorktreeAttachmentLabel } from '@/lib/workspace/display/worktree-attachment-label'
-import {
-  clearGitHubLinkCopied,
-  createGitHubLinkCopyState,
-  markGitHubLinkCopied,
-  resolveGitHubLinkCopyState
-} from '@/components/github/github-link-copy-state'
+import { useGitHubWorkItemLinkCopy } from '@/components/github/use-github-work-item-link-copy'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import type { GitHubWorkItem } from '../../../../../shared/github/work-items/work-item-types'
@@ -62,13 +58,6 @@ function PullRequestPageItem({
   const workItemId = workItem?.id
   const [localState, setLocalState] = useState<GitHubWorkItem['state']>(workItem?.state ?? 'open')
   const [localLabels, setLocalLabels] = useState<string[]>(workItem?.labels ?? [])
-  const [linkCopyState, setLinkCopyState] = useState(() => createGitHubLinkCopyState(workItemId))
-  const resolvedLinkCopyState = resolveGitHubLinkCopyState(linkCopyState, workItemId)
-  if (resolvedLinkCopyState !== linkCopyState) {
-    // Why: reconcile before paint so switching items doesn't flash the previous item's copied indicator.
-    setLinkCopyState(resolvedLinkCopyState)
-  }
-  const linkCopied = resolvedLinkCopyState.copied
   const workItemState = workItem?.state
   const workItemLabels = workItem?.labels
   const effectiveRepoId = repoId ?? workItem?.repoId ?? null
@@ -185,34 +174,7 @@ function PullRequestPageItem({
     }
   }, [effectiveRepoId, handleUseWorkItem, workItem])
 
-  // Why: Radix can leave `pointer-events: none` on <body> when opening right after another overlay closes, killing header clicks; poll a few frames to clear it.
-  useEffect(() => {
-    if (!workItem) {
-      return
-    }
-    let cancelled = false
-    let count = 0
-    let frameId: number | null = null
-    const tick = (): void => {
-      frameId = null
-      if (cancelled) {
-        return
-      }
-      if (document.body.style.pointerEvents === 'none') {
-        document.body.style.pointerEvents = ''
-      }
-      if (count++ < 5) {
-        frameId = requestAnimationFrame(tick)
-      }
-    }
-    tick()
-    return () => {
-      cancelled = true
-      if (frameId !== null) {
-        cancelAnimationFrame(frameId)
-      }
-    }
-  }, [workItem])
+  useClearBodyPointerEvents(workItem)
 
   const Icon =
     workItem?.type === 'pr'
@@ -229,50 +191,13 @@ function PullRequestPageItem({
   const files = details?.files ?? []
   const filesUnavailable = details?.filesUnavailable ?? false
   const checks = details?.checks ?? []
-  // Why: clipboard IPC can resolve after unmount; skip copied-state feedback rather than start a reset timer on a stale surface.
-  const linkCopyMountedRef = useRef(false)
-  const linkCopiedResetTimerRef = useRef<number | null>(null)
-  const clearLinkCopiedResetTimer = useCallback((): void => {
-    if (linkCopiedResetTimerRef.current === null) {
-      return
+  const { linkCopied, setLinkCopyButtonRef, handleCopyWorkItemLink } = useGitHubWorkItemLinkCopy(
+    workItem,
+    {
+      success: t('auto.components.PullRequestPage.992e799227', 'GitHub link copied'),
+      failure: t('auto.components.PullRequestPage.e0b15c793f', 'Failed to copy GitHub link')
     }
-    window.clearTimeout(linkCopiedResetTimerRef.current)
-    linkCopiedResetTimerRef.current = null
-  }, [])
-  const setLinkCopyButtonRef = useCallback(
-    (node: HTMLButtonElement | null) => {
-      linkCopyMountedRef.current = node !== null
-      if (node === null) {
-        clearLinkCopiedResetTimer()
-      }
-    },
-    [clearLinkCopiedResetTimer]
   )
-
-  const handleCopyWorkItemLink = useCallback(async (): Promise<void> => {
-    if (!workItem) {
-      return
-    }
-    try {
-      // Why: Electron clipboard IPC works even when browser clipboard APIs lose focus/activation in nested overlays.
-      await window.api.ui.writeClipboardText(workItem.url)
-      if (!linkCopyMountedRef.current) {
-        return
-      }
-      clearLinkCopiedResetTimer()
-      const copiedWorkItemId = workItem.id
-      setLinkCopyState(markGitHubLinkCopied(copiedWorkItemId))
-      linkCopiedResetTimerRef.current = window.setTimeout(() => {
-        linkCopiedResetTimerRef.current = null
-        setLinkCopyState((current) => clearGitHubLinkCopied(current, copiedWorkItemId))
-      }, 1500)
-      toast.success(translate('auto.components.PullRequestPage.992e799227', 'GitHub link copied'))
-    } catch {
-      toast.error(
-        translate('auto.components.PullRequestPage.e0b15c793f', 'Failed to copy GitHub link')
-      )
-    }
-  }, [clearLinkCopiedResetTimer, workItem])
 
   const content = workItem ? (
     <div className="flex h-full min-h-0 flex-col">

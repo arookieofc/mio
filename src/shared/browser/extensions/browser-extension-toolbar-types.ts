@@ -35,15 +35,6 @@ export type BrowserExtensionAnchorRect = {
   height: number
 }
 
-/** Main → renderer: some action in this profile changed; toolbars showing it refetch. */
-export const BROWSER_EXTENSION_TOOLBAR_CHANGED_CHANNEL = 'browserExtensions:toolbarChanged'
-
-/**
- * Main → renderer: action.openPopup or the _execute_action command wants this extension's popup
- * under its button on the active page; the toolbar answers with an anchored open.
- */
-export const BROWSER_EXTENSION_POPUP_REQUEST_CHANNEL = 'browserExtensions:popupRequested'
-
 export type BrowserExtensionPopupRequest = {
   browserPageId: string
   extensionId: string

@@ -28,7 +28,7 @@ describe('tauri native updater menu check', () => {
     await Promise.resolve()
     await Promise.resolve()
 
-    expect(invoke).toHaveBeenCalledWith('poc_updater_check', {
+    expect(invoke).toHaveBeenCalledWith('mio_updater_check', {
       args: {
         userInitiated: true,
         includePrerelease: undefined,
@@ -65,7 +65,7 @@ describe('tauri native updater menu check', () => {
     await Promise.resolve()
     await Promise.resolve()
 
-    expect(invoke).toHaveBeenCalledWith('poc_updater_check', {
+    expect(invoke).toHaveBeenCalledWith('mio_updater_check', {
       args: {
         userInitiated: true,
         includePrerelease: true,
@@ -92,7 +92,7 @@ describe('tauri native updater menu check', () => {
     const api = createTauriNativeUpdaterApi()
     await api?.check({ channel: 'rc', targetTag: 'v1.4.220-rc.1' })
 
-    expect(invoke).toHaveBeenCalledWith('poc_updater_check', {
+    expect(invoke).toHaveBeenCalledWith('mio_updater_check', {
       args: {
         userInitiated: true,
         includePrerelease: undefined,

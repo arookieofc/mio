@@ -493,7 +493,12 @@ Remote runtime environments:
 mio environment add --name work-laptop --pairing-code "mio://pair?code=..." --json
 mio environment list --json
 mio environment rm --environment <selector> --json
+mio environment prune --dry-run --json
 ```
+
+`environment rm` also clears the cached state that server left on this machine: its relayed-phone record, chat-creation history, unreferenced E2EE pins, and — when this machine's runtime is running — its in-memory `runtime:<environment-id>` partition.
+
+`environment prune` clears the same cached state for servers that were removed while this machine's runtime kept running, which otherwise linger until the next launch. It only touches `runtime:<environment-id>` hosts whose server is no longer saved, connected, or a recipe VM; local, SSH targets, and saved servers are never removed. Use `--dry-run` to see what it would clear.
 
 Agent status hooks:
 

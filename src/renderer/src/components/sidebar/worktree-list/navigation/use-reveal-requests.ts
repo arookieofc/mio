@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 import { useConfirmationDialog } from '@/components/dismiss/confirmation/confirmation-dialog-context'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
@@ -64,9 +65,7 @@ export function useSidebarRevealRequests(args: {
   const confirm = useConfirmationDialog()
   const confirmationPending = useRef(false)
   const latestArgs = useRef(args)
-  useLayoutEffect(() => {
-    latestArgs.current = args
-  })
+  useLatestLayoutRefEffectAlways(latestArgs, args)
 
   useEffect(() => {
     if (

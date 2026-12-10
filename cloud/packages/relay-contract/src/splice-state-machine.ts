@@ -12,8 +12,11 @@ export const SPLICE_STATE = {
 
 export type SpliceState = (typeof SPLICE_STATE)[keyof typeof SPLICE_STATE]
 
-export const SPLICE_FORWARD_TRANSITIONS: Readonly<Record<SpliceState, readonly SpliceState[]>> = {
-  [SPLICE_STATE.PRE_AUTH_ADMITTED]: [SPLICE_STATE.CREDENTIAL_LEASE_RESERVED, SPLICE_STATE.TEARDOWN],
+export const SPLICE_STATE_TRANSITIONS: Readonly<Record<SpliceState, readonly SpliceState[]>> = {
+  [SPLICE_STATE.PRE_AUTH_ADMITTED]: [
+    SPLICE_STATE.CREDENTIAL_LEASE_RESERVED,
+    SPLICE_STATE.TEARDOWN
+  ],
   [SPLICE_STATE.CREDENTIAL_LEASE_RESERVED]: [SPLICE_STATE.HOST_NOTIFIED, SPLICE_STATE.TEARDOWN],
   [SPLICE_STATE.HOST_NOTIFIED]: [SPLICE_STATE.ATTACH_PENDING, SPLICE_STATE.TEARDOWN],
   [SPLICE_STATE.ATTACH_PENDING]: [SPLICE_STATE.HOST_ATTACHED, SPLICE_STATE.TEARDOWN],
@@ -24,11 +27,12 @@ export const SPLICE_FORWARD_TRANSITIONS: Readonly<Record<SpliceState, readonly S
   [SPLICE_STATE.TEARDOWN]: []
 }
 
-export function canAdvanceSplice(from: SpliceState, to: SpliceState): boolean {
-  return SPLICE_FORWARD_TRANSITIONS[from].includes(to)
+export function canTransitionSpliceState(from: SpliceState, to: SpliceState): boolean {
+  return SPLICE_STATE_TRANSITIONS[from].includes(to)
 }
 
-export function mayAcknowledgeClient(state: SpliceState, forwardingHandlersInstalled: boolean): boolean {
-  // Why: success before both forwarding handlers exist can strand a client on a fake splice.
-  return state === SPLICE_STATE.HOST_ATTACHED && forwardingHandlersInstalled
+export function assertSpliceStateTransition(from: SpliceState, to: SpliceState): void {
+  if (!canTransitionSpliceState(from, to)) {
+    throw new Error(`Invalid splice state transition: ${from} -> ${to}`)
+  }
 }

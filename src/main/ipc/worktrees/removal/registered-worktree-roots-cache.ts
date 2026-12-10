@@ -1,4 +1,3 @@
-import { resolve } from 'node:path'
 import {
   findRegisteredWorktreeRoot,
   hasDirtyRegisteredOwner,
@@ -30,7 +29,6 @@ type RepoSource = Pick<Store, 'getRepos'>
 const registeredWorktreeRoots = new Set<string>()
 const registeredOwners = new Map<string, RegisteredOwner>()
 const registeredWorktreeRootsRevisionByRepo = new Map<string, number>()
-const CREATED_WORKTREE_ROOTS_MAX = 64
 let revisionSequence = 0
 let baseRevision = 0
 let invalidationGeneration = 0
@@ -180,30 +178,6 @@ export function registerWorktreeRootsForRepo(
   registeredWorktreeRootsDirty = hasDirtyRegisteredOwner(registeredOwners.values())
 }
 
-/** Preserve directly confirmed creates when an unavailable listing cannot name them. */
-export function registerCreatedWorktreeRoot(
-  store: Store,
-  repo: Repo | string,
-  worktreeRoot: string
-): void {
-  const owner = resolveOwnerForRepo(store, repo)
-  if (!owner) {
-    return
-  }
-  const root = resolve(worktreeRoot)
-  if (!owner.recovered.has(root) && owner.recovered.size >= CREATED_WORKTREE_ROOTS_MAX) {
-    console.warn(
-      `[filesystem-auth] recovered-root layer full for repo ${owner.repoId}; not authorizing ${root}`
-    )
-    return
-  }
-  owner.recovered.add(root)
-  owner.dirty = true
-  advanceOwner(owner)
-  refreshRegisteredWorktreeRoots()
-  registeredWorktreeRootsDirty = true
-}
-
 export function getRegisteredWorktreeRootsRevision(repoId: string): number {
   return registeredWorktreeRootsRevisionByRepo.get(repoId) ?? baseRevision
 }
@@ -227,33 +201,6 @@ export async function ensureAuthorizedRootsCache(store: Store): Promise<void> {
     }
     await registeredWorktreeRootsRefresh
   }
-}
-
-export async function resolveRegisteredWorktreePath(
-  worktreePath: string,
-  store: Store
-): Promise<string> {
-  if (!worktreePath || worktreePath.includes('\0')) {
-    throw new Error('Access denied: invalid worktree path')
-  }
-  synchronizeOwners(store)
-  const resolvedTarget = resolve(worktreePath)
-  if (
-    registeredWorktreeRoots.has(resolvedTarget) ||
-    [...currentOwners.values()].some((repo) => resolve(repo.path) === resolvedTarget)
-  ) {
-    return resolvedTarget
-  }
-  await ensureAuthorizedRootsCache(store)
-  if (registeredWorktreeRoots.has(resolvedTarget)) {
-    return resolvedTarget
-  }
-  const normalizedTarget = await normalizeExistingPath(resolvedTarget)
-  synchronizeOwners(store)
-  if (registeredWorktreeRoots.has(normalizedTarget)) {
-    return normalizedTarget
-  }
-  throw new Error('Access denied: unknown repository or worktree path')
 }
 
 function refreshRegisteredWorktreeRoots(): void {

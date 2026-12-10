@@ -3,8 +3,7 @@ import {
   type ParsedAgentStatusPayload
 } from '../../../agent-status/contracts/agent-status-types'
 import type { HookListenerState } from '../../listener-state'
-import { resolvePrompt, resolveToolState } from '../../prompt-fields'
-import { extractToolFields, isNewTurnEvent } from '../../provider-event-routing'
+import { resolveProviderTurnFields } from '../../provider-event-routing'
 
 export function normalizeCommandCodeEvent(
   state: HookListenerState,
@@ -23,23 +22,16 @@ export function normalizeCommandCodeEvent(
     return null
   }
 
-  const snapshot = resolveToolState(
-    state,
-    paneKey,
-    extractToolFields('command-code', eventName, hookPayload),
-    { resetOnNewTurn: isNewTurnEvent('command-code', eventName) }
-  )
-
   return normalizeAgentStatusPayload({
     state: stateName,
-    prompt: resolvePrompt(state, paneKey, promptText, {
-      resetOnNewTurn: isNewTurnEvent('command-code', eventName)
-    }),
-    agentType: 'command-code',
-    toolName: snapshot.toolName,
-    toolInput: snapshot.toolInput,
-    interactivePrompt: snapshot.interactivePrompt,
-    lastAssistantMessage: snapshot.lastAssistantMessage,
-    lastAssistantMessageIsToolOutput: snapshot.lastAssistantMessageIsToolOutput
+    ...resolveProviderTurnFields(
+      'command-code',
+      state,
+      paneKey,
+      eventName,
+      promptText,
+      hookPayload
+    ),
+    agentType: 'command-code'
   })
 }

@@ -1,37 +1,7 @@
-import {
-  getForkedChildEntryPath,
-  resolveForkedChildEntryPath,
-  resolveForkedChildEntryPathWithoutApp
-} from '../../worker-threads/forked-child-entry-path'
+import { getForkedChildEntryPath } from '../../worker-threads/forked-child-entry-path'
 
 // miod resolves this literal beside miod.js; build-miod.mjs emits it from MIOD_CHILD_ENTRY_POINTS.
 export const AI_VAULT_SERVICE_ENTRY_FILENAME = 'session-scanner-service-entry.js'
-
-export function resolveAiVaultServiceEntryPath(
-  appPath: string,
-  isPackaged: boolean,
-  pathExists?: (candidate: string) => boolean
-): string {
-  return resolveForkedChildEntryPath(
-    AI_VAULT_SERVICE_ENTRY_FILENAME,
-    appPath,
-    isPackaged,
-    pathExists
-  )
-}
-
-export function resolveAiVaultServiceEntryPathWithoutApp(
-  cwd: string,
-  resourcesPath: string | undefined,
-  pathExists?: (candidate: string) => boolean
-): string {
-  return resolveForkedChildEntryPathWithoutApp(
-    AI_VAULT_SERVICE_ENTRY_FILENAME,
-    cwd,
-    resourcesPath,
-    pathExists
-  )
-}
 
 export function getAiVaultServiceEntryPath(): string {
   return getForkedChildEntryPath(AI_VAULT_SERVICE_ENTRY_FILENAME)

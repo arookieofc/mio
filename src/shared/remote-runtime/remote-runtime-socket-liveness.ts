@@ -29,17 +29,6 @@ export type RemoteRuntimeSocketLivenessMonitor = {
 
 const activeMonitors = new Set<RemoteRuntimeSocketLivenessMonitor>()
 
-/** Probe every live remote-runtime socket in this process, e.g. on OS resume or network change. */
-export function probeAllRemoteRuntimeSocketsNow(
-  deadlineMs = REMOTE_RUNTIME_SOCKET_RESUME_PROBE_DEADLINE_MS
-): number {
-  const monitors = Array.from(activeMonitors)
-  for (const monitor of monitors) {
-    monitor.probeNow(deadlineMs)
-  }
-  return monitors.length
-}
-
 export function startRemoteRuntimeSocketLiveness(args: {
   /** Returns false when nothing was sent, e.g. the socket is still connecting. */
   ping: () => boolean

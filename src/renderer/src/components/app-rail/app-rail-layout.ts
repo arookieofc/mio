@@ -1,4 +1,6 @@
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
+import { selectBotsEnabled } from '@/lib/bot-feature-policy'
+import type { AppState } from '@/store/types'
 import type { UISlice } from '@/store/slices/ui/ui-slice-contract'
 
 /** Matches the right sidebar's side activity bar. */
@@ -15,6 +17,12 @@ export function selectAppRailVisible(state: AppRailSettingsState): boolean {
 
 export function selectAppRailWidth(state: AppRailSettingsState): number {
   return selectAppRailVisible(state) ? APP_RAIL_WIDTH : 0
+}
+
+export function selectBotsRailPanel(
+  state: Pick<AppState, 'settings' | 'mioProfileAuthStatus' | 'sidebarBotsSelected'>
+): boolean {
+  return state.sidebarBotsSelected && selectAppRailVisible(state) && selectBotsEnabled(state)
 }
 
 /** Pages that live on the rail below Workspaces, in this order. With the rail on, each fills the page and hides the list. */

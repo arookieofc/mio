@@ -1,4 +1,5 @@
 import type { GitHubProjectOwnerType } from '../../../shared/github/projects/project-types'
+import { setBoundedMapEntry } from '../../../shared/collections/bounded-collection'
 import { githubProjectHost } from '../../../shared/github/projects/project-identity'
 
 export const PROJECT_VIEW_OWNER_CACHE_MAX_ENTRIES = 512
@@ -9,17 +10,7 @@ function rememberProjectViewCacheEntry<K, V>(
   value: V,
   maxEntries = PROJECT_VIEW_OWNER_CACHE_MAX_ENTRIES
 ): void {
-  if (cache.has(key)) {
-    cache.delete(key)
-  }
-  cache.set(key, value)
-  while (cache.size > maxEntries) {
-    const oldest = cache.keys().next()
-    if (oldest.done) {
-      break
-    }
-    cache.delete(oldest.value)
-  }
+  setBoundedMapEntry(cache, key, value, maxEntries)
 }
 
 function getProjectViewCacheEntry<K, V>(cache: Map<K, V>, key: K): V | undefined {

@@ -1,10 +1,7 @@
+import { isRecord } from '../../../shared/validation/is-record'
 import type { ProviderRelayAckFloor } from '../../provider-relay/relayed-provider-output'
 import { AcpRelayAckFloor, type AcpInheritedCut } from './acp-relay-ack-floor'
 import { AcpRelayItemContinuation } from './acp-relay-item-continuation'
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 /**
  * A relayed ACP agent's prompt turns, as the app sends, adopts and settles its prompts, read by

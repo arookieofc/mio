@@ -4,9 +4,17 @@ import path from 'node:path'
 import process from 'node:process'
 import { pathToFileURL } from 'node:url'
 
+import { flattenCatalogEntries as flattenCatalog } from '../catalog-validation/flatten-catalog-entries.mjs'
 import { collectSourceFiles } from '../catalog-validation/verify-localization-catalog.mjs'
 
 const EN_CATALOG_PATH = path.join('src', 'renderer', 'src', 'i18n', 'locales', 'en.json')
+const MOBILE_EN_CATALOG_PATH = path.join('mobile', 'src', 'i18n', 'locales', 'en.json')
+const KO_OVERRIDES_PATH = path.join(
+  'config',
+  'scripts',
+  'locale-catalog',
+  'locale-ko-key-overrides.json'
+)
 const PLACEHOLDER_RE = /\{\{[^}]+\}\}/g
 // Extraction misses keys held in data structures or passed as variables, so any literal naming a key keeps it.
 // Scoped to src/ so only changes that trigger this check can change its verdict.
@@ -15,21 +23,8 @@ const KEY_LITERAL_RE = /['"`]([A-Za-z][\w-]*(?:\.[\w-]+)+)['"`]/g
 const DYNAMIC_KEY_HEAD_RE =
   /\b(?:t|translate\w*)\(\s*(?:`([A-Za-z][\w-]*\.[\w.-]*)\$\{|['"]([A-Za-z][\w-]*\.[\w.-]*)['"]\s*\+)/g
 // i18next resolves `key_one` etc. from the base key at runtime.
-const PLURAL_SUFFIX_RE = /_(?:zero|one|two|few|many|other)$/
-
-function flattenCatalog(value, prefix = '', entries = new Map()) {
-  if (typeof value === 'string') {
-    entries.set(prefix, value)
-    return entries
-  }
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-    return entries
-  }
-  for (const [key, child] of Object.entries(value)) {
-    flattenCatalog(child, prefix ? `${prefix}.${key}` : key, entries)
-  }
-  return entries
-}
+const PLURAL_SUFFIXES = ['zero', 'one', 'two', 'few', 'many', 'other']
+const PLURAL_SUFFIX_RE = new RegExp(`_(?:${PLURAL_SUFFIXES.join('|')})$`)
 
 function placeholders(value) {
   return [...(value.match(PLACEHOLDER_RE) ?? [])].sort().join('|')
@@ -131,6 +126,85 @@ export function findUnreferencedKeys(orphans, extracted, { literals, dynamicPref
   })
 }
 
+function catalogIncludesKey(catalog, key) {
+  return (
+    catalog.has(key) ||
+    catalog.has(key.replace(PLURAL_SUFFIX_RE, '')) ||
+    PLURAL_SUFFIXES.some((suffix) => catalog.has(`${key}_${suffix}`))
+  )
+}
+
+export async function pruneStaleKoreanKeyOverrides(root, english, fix = false) {
+  const overridesPath = path.join(root, KO_OVERRIDES_PATH)
+  const [overrides, mobileEnglishCatalog] = await Promise.all([
+    fs.readFile(overridesPath, 'utf8').then(JSON.parse),
+    fs.readFile(path.join(root, MOBILE_EN_CATALOG_PATH), 'utf8').then(JSON.parse)
+  ])
+  const mobileEnglish = flattenCatalog(mobileEnglishCatalog)
+  const explicit = overrides.overrides ?? overrides
+  const staleDerived = (overrides.derivedKeys ?? []).filter(
+    (key) => !catalogIncludesKey(english, key) && !catalogIncludesKey(mobileEnglish, key)
+  )
+  const staleExplicit = Object.keys(explicit).filter(
+    (key) => !catalogIncludesKey(english, key) && !catalogIncludesKey(mobileEnglish, key)
+  )
+  const stale = [...staleDerived, ...staleExplicit]
+  if (fix && stale.length > 0) {
+    if (overrides.derivedKeys) {
+      overrides.derivedKeys = overrides.derivedKeys.filter((key) => !staleDerived.includes(key))
+    }
+    for (const key of staleExplicit) {
+      delete explicit[key]
+    }
+    await fs.writeFile(overridesPath, `${JSON.stringify(overrides, null, 2)}\n`, 'utf8')
+    console.log(`Removed ${stale.length} stale Korean key overrides.`)
+  }
+  return stale
+}
+
+export async function deduplicateKoreanKeyOverrides(root, english) {
+  const overridesPath = path.join(root, KO_OVERRIDES_PATH)
+  const relativePaths = [
+    'src/renderer/src/i18n/locales/ko.json',
+    'mobile/src/i18n/locales/ko.json',
+    'mobile/src/i18n/locales/en.json'
+  ]
+  const [overrides, desktopKorean, mobileKorean, mobileEnglishCatalog] = await Promise.all([
+    fs.readFile(overridesPath, 'utf8').then(JSON.parse),
+    ...relativePaths.map((filePath) =>
+      fs.readFile(path.join(root, filePath), 'utf8').then(JSON.parse)
+    )
+  ])
+  const koreanCatalogs = [desktopKorean, mobileKorean].map((catalog) => flattenCatalog(catalog))
+  const englishCatalogs = [english, flattenCatalog(mobileEnglishCatalog)]
+  const explicit = overrides.overrides ?? overrides
+  const derived = []
+  for (const [key, entry] of Object.entries(explicit)) {
+    const localized = koreanCatalogs.map((catalog) => catalog.get(key))
+    const existing = localized.filter((value) => typeof value === 'string')
+    const fallback = englishCatalogs.map((catalog) => catalog.get(key))
+    const englishValues = fallback.filter((value) => typeof value === 'string')
+    if (
+      (existing.length > 0 && existing.every((value) => value === entry.ko)) ||
+      (existing.length === 0 &&
+        englishValues.length > 0 &&
+        englishValues.every((value) => value === entry.ko))
+    ) {
+      derived.push(key)
+      delete explicit[key]
+    }
+  }
+  if (derived.length > 0) {
+    const next = {
+      derivedKeys: [...new Set([...(overrides.derivedKeys ?? []), ...derived])],
+      overrides: explicit
+    }
+    await fs.writeFile(overridesPath, `${JSON.stringify(next, null, 2)}\n`, 'utf8')
+    console.log(`Derived ${derived.length} Korean key overrides from existing catalogs.`)
+  }
+  return derived
+}
+
 function printKeys(label, keys) {
   if (keys.length === 0) {
     return
@@ -218,6 +292,18 @@ export async function main(root = process.cwd()) {
       printKeys(
         'Catalog keys no source references. Delete them from every locale catalog and config/scripts/locale-*-overrides.*, then run `pnpm sync:localization-runtime-catalog`',
         unreferenced
+      )
+      failed = true
+    }
+    const fix = process.argv.includes('--fix')
+    const staleOverrides = await pruneStaleKoreanKeyOverrides(root, result.english, fix)
+    if (fix) {
+      await deduplicateKoreanKeyOverrides(root, result.english)
+    }
+    if (staleOverrides.length > 0 && !fix) {
+      printKeys(
+        'Stale Korean key overrides; run this check with --fix to remove them',
+        staleOverrides
       )
       failed = true
     }

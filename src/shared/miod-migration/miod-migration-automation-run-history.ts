@@ -26,14 +26,6 @@ export function miodMigrationAutomationRunHistoryBlob(
   return { blobKind: 'automation-run-history', key: 'migration', ...ref }
 }
 
-/** Blobs the manifest itself names; its commit is refused until they are staged. */
-export function miodMigrationManifestBlobs(
-  manifest: Pick<MiodMigrationManifest, 'payload'>
-): MiodMigrationBlobDescriptor[] {
-  const ref = manifest.payload.dormantState?.automationRunHistory
-  return ref ? [miodMigrationAutomationRunHistoryBlob(ref)] : []
-}
-
 /** The manifest with its runs inline, validated against its own catalog as inline runs would be. */
 export function withMiodMigrationAutomationRunHistory<
   T extends Pick<MiodMigrationManifest, 'payload'>

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useState } from 'react'
+import { useLatestRef } from '../../hooks/use-latest-ref'
 import { canOpenExternalLink, openExternalLink } from '../../platform/external-links/external-link'
 import { translate } from '../../i18n/mobile-i18n'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
@@ -59,10 +60,7 @@ export function useMobileBrowserPagePrompts(args: {
   const { client, onToast } = args
   const [prompt, setPrompt] = useState<MobileBrowserPagePromptState | null>(null)
   // Read at event time, so the stream that calls handlePageEvent never restarts for a new toast callback.
-  const onToastRef = useRef(onToast)
-  useEffect(() => {
-    onToastRef.current = onToast
-  }, [onToast])
+  const onToastRef = useLatestRef(onToast)
 
   /** True when the event was one of this hook's. */
   const handlePageEvent = useCallback((payload: unknown): boolean => {

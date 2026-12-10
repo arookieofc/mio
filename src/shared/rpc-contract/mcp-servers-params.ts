@@ -146,5 +146,3 @@ export const McpServerSetSharedProcess = lazyZodSchema(() =>
 
 // Sessions still on an older list: how many, and how many Mio can restart in place.
 export const McpServerSessions = lazyZodSchema(() => z.object({}))
-
-export type McpServerAddParams = z.infer<typeof McpServerAdd>

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { toggleSetValue } from '../../../../../../shared/collections/toggle-set-value'
 import { useAppStore } from '@/store/index'
 import { useActiveWorktree } from '@/store/workspaces/selection/use-selected-worktree'
 import type { GitLabProjectRef } from '../../../../../../shared/gitlab/gitlab-types'
@@ -289,13 +290,7 @@ export function useChecksListState({
     (row: { check: PRCheckDetail; key: string }) => {
       const willExpand = !expandedCheckKeys.has(row.key)
       setExpandedCheckKeys((current) => {
-        const next = new Set(current)
-        if (next.has(row.key)) {
-          next.delete(row.key)
-        } else {
-          next.add(row.key)
-        }
-        return next
+        return toggleSetValue(current, row.key)
       })
       if (willExpand) {
         requestCheckDetails(row)

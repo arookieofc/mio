@@ -1,3 +1,4 @@
+import { createListenerSubscription } from '../../../../../shared/events/listener-set'
 import { invalidateTerminalParkingInputs } from '../../terminal-pane/parking/terminal-parking-input-events'
 import type { TerminalTab } from '../../../../../shared/workspace-layout/terminal-tab-types'
 
@@ -69,10 +70,7 @@ export function getHeldTerminalPrewarmWorktrees(): ReadonlySet<string> {
   return heldWorktreeIds
 }
 
-export function subscribeTerminalPrewarmWorktrees(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+export const subscribeTerminalPrewarmWorktrees = createListenerSubscription(listeners)
 
 export type TerminalPrewarmTabMountPlan = {
   allowedTabIds: Set<string>

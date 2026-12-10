@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  AlertCircle,
-  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
@@ -16,34 +14,26 @@ import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '../../ui/button'
 import { cn } from '@/lib/class-names'
 import { useCodeIntelligenceStore } from '@/store/code-intelligence/use-code-intelligence-store'
-import { normalizeDebugPathKey } from '@/store/debug/debug-session-paths'
+import { FileProblemControls } from './FileProblemControls'
 import { TextTooltip } from '@/components/ui/tooltip'
 
-const EMPTY_DIAGNOSTICS: never[] = []
-
 export function EditorLspStatusControls({
-  filePath,
+  viewId,
   context,
   language,
   onOpenOutline
 }: {
-  filePath: string
+  viewId: string
   context: OpenIdeaEditorContext
   language: string
   onOpenOutline: () => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const fileKey = normalizeDebugPathKey(filePath)
 
   const canGoBack = useCodeIntelligenceStore((s) => s.canGoBack)
   const canGoForward = useCodeIntelligenceStore((s) => s.canGoForward)
   const navigateBack = useCodeIntelligenceStore((s) => s.navigateBack)
   const navigateForward = useCodeIntelligenceStore((s) => s.navigateForward)
-  const diagnostics = useCodeIntelligenceStore(
-    (s) => s.diagnosticsByFile[fileKey] ?? EMPTY_DIAGNOSTICS
-  )
-  const errors = diagnostics.filter((d) => d.severity === 'error').length
-  const warnings = diagnostics.filter((d) => d.severity === 'warning').length
   return (
     <div className="relative flex items-center gap-1">
       <Button
@@ -85,22 +75,7 @@ export function EditorLspStatusControls({
         <ListTree className="size-3.5" />
       </Button>
 
-      {errors > 0 ? (
-        <TextTooltip text={t('auto.components.editor.codeIntelligence.errorsTitle', 'Errors')}>
-          <span className="flex items-center gap-0.5 text-[11px] text-destructive">
-            <AlertCircle className="size-3" />
-            {errors}
-          </span>
-        </TextTooltip>
-      ) : null}
-      {warnings > 0 ? (
-        <TextTooltip text={t('auto.components.editor.codeIntelligence.warningsTitle', 'Warnings')}>
-          <span className="flex items-center gap-0.5 text-[11px] text-status-warning">
-            <AlertTriangle className="size-3" />
-            {warnings}
-          </span>
-        </TextTooltip>
-      ) : null}
+      <FileProblemControls viewId={viewId} />
 
       <WorkspaceToolEntry context={context} kind="languageServer" language={language}>
         <NativeLanguageServers workspaceRoot={context.workspaceRoot} language={language} />

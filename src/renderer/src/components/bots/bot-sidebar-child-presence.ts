@@ -1,3 +1,4 @@
+import { createListenerSubscription } from '../../../../shared/events/listener-set'
 import { useSyncExternalStore } from 'react'
 
 type Children = { workspaces: boolean; chats: boolean; available: boolean }
@@ -44,10 +45,7 @@ export function pruneBotSidebarChildren(liveKeys: ReadonlySet<string>): void {
   }
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+const subscribe = createListenerSubscription(listeners)
 
 export function useBotSidebarChildren(): typeof botSidebarHasChildren {
   return useSyncExternalStore(subscribe, () => snapshot)

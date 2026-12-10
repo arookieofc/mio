@@ -1,4 +1,8 @@
 import { isSettledBackgroundTaskState } from '../../../shared/native-chat/input/task-lists/native-chat-background-task-row'
+import {
+  addBoundedSetEntry,
+  setBoundedMapEntry
+} from '../../../shared/collections/bounded-collection'
 import type { ClaudeBackgroundTaskRow } from './claude-background-task-row-lifecycle'
 
 const MAX_GENERATION_ENTRIES = 512
@@ -38,35 +42,6 @@ class ClaudeBackgroundTaskGenerationLedger {
     this.entries.clear()
     this.nextUniqueGeneration = 1
     this.evicted = false
-  }
-}
-
-function rememberBoundedClaudeTaskSet(ids: Set<string>, id: string, maxSize: number): void {
-  ids.delete(id)
-  ids.add(id)
-  while (ids.size > maxSize) {
-    const oldest = ids.values().next()
-    if (oldest.done || oldest.value === id) {
-      break
-    }
-    ids.delete(oldest.value)
-  }
-}
-
-function rememberBoundedClaudeTaskMap<T>(
-  entries: Map<string, T>,
-  id: string,
-  value: T,
-  maxSize: number
-): void {
-  entries.delete(id)
-  entries.set(id, value)
-  while (entries.size > maxSize) {
-    const oldest = entries.keys().next()
-    if (oldest.done || oldest.value === id) {
-      break
-    }
-    entries.delete(oldest.value)
   }
 }
 
@@ -128,11 +103,11 @@ export class ClaudeBackgroundTaskLedgers {
   readonly terminalToolUseIds = new Map<string, string | undefined>()
 
   rememberForeign(id: string, owner: ForeignOwner): void {
-    rememberBoundedClaudeTaskMap(this.foreign, id, owner, MAX_FOREIGN_TASK_ROWS)
+    setBoundedMapEntry(this.foreign, id, owner, MAX_FOREIGN_TASK_ROWS)
   }
 
   rememberFallback(id: string): void {
-    rememberBoundedClaudeTaskSet(this.fallbackTaskIds, id, MAX_FALLBACK_TASK_IDS)
+    addBoundedSetEntry(this.fallbackTaskIds, id, MAX_FALLBACK_TASK_IDS)
   }
 
   rememberTerminal(

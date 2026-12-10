@@ -24,6 +24,18 @@ import {
   JS_PLUGIN_DISABLE_PATTERN,
   SECONDARY_SCAN_DISABLE_PATTERN
 } from './secondary-scan-directive-pattern.mjs'
+import {
+  findBackgroundLaunchViolations,
+  findTestFocusStealViolations,
+  findVagueModuleNames,
+  overlapsAddedLines
+} from './changed-code-policy-checks.mjs'
+export {
+  findBackgroundLaunchViolations,
+  findTestFocusStealViolations,
+  findVagueModuleNames,
+  overlapsAddedLines
+} from './changed-code-policy-checks.mjs'
 
 const CASTING_RULE = 'typescript/consistent-type-assertions'
 const CASTING_DISABLE_PATTERN =
@@ -66,6 +78,11 @@ export const OXLINT_SCANS = [
     args: ['--type-aware', '--config', 'config/oxlint-code-quality-type-aware.json']
   },
   {
+    // Gate added lines against unhandled/misused promises without blocking on legacy debt.
+    label: 'async promise safety',
+    args: ['--type-aware', '--config', 'config/oxlint-code-quality-async-safety.json']
+  },
+  {
     label: 'React Doctor',
     args: [
       '--config',
@@ -103,10 +120,6 @@ const SUPPRESSED_REACT_DOCTOR_DIAGNOSTICS = new Map([
     new Set(['mobile/src/session/use-mobile-session-startup.ts'])
   ]
 ])
-
-export function overlapsAddedLines(startLine, endLine, ranges) {
-  return ranges.some((range) => startLine <= range.end && endLine >= range.start)
-}
 
 function parseOxlintOutput(stdout, label) {
   const start = stdout.indexOf('{')
@@ -488,9 +501,19 @@ export function main(
   root = process.cwd(),
   requestedBase = process.argv.slice(2).find((argument) => argument !== '--')
 ) {
-  const { comparisonBase, rangesByFile } = collectAddedLineRanges(root, requestedBase)
+  const { comparisonBase, rangesByFile, introducedFiles } = collectAddedLineRanges(
+    root,
+    requestedBase
+  )
   const files = [...rangesByFile.keys()]
+  const moduleNameFindings = findVagueModuleNames(introducedFiles)
   if (files.length === 0) {
+    for (const diagnostic of moduleNameFindings) {
+      printDiagnostic(diagnostic, root)
+    }
+    if (moduleNameFindings.length > 0) {
+      return 1
+    }
     console.log(
       `Changed-code quality gate: no changed JavaScript or TypeScript since ${comparisonBase.slice(0, 12)}.`
     )
@@ -551,6 +574,15 @@ export function main(
   console.log(
     `casting SAFETY: rationale: ${missingSafety.length} new finding(s) across ${files.length} changed file(s).`
   )
+
+  for (const diagnostic of [
+    ...moduleNameFindings,
+    ...findBackgroundLaunchViolations(root, rangesByFile),
+    ...findTestFocusStealViolations(root, rangesByFile)
+  ]) {
+    printDiagnostic(diagnostic, root)
+    failures += 1
+  }
 
   if (failures > 0) {
     console.error(

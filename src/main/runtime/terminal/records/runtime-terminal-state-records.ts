@@ -8,6 +8,7 @@ import type { PtyIncarnationId } from '../../../../shared/terminal/pty/lifecycle
 import type { RuntimeSyncedLeaf } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { RuntimeTerminalRowMetadata } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
 import type { TerminalOscLinkRange } from '../../../../shared/terminal/links/terminal-osc-link-ranges'
+import type { TerminalBufferSnapshot } from '../../../../shared/terminal/replay/terminal-buffer-snapshot'
 import type { TerminalSideEffectFact } from '../../../../shared/terminal/output/terminal-side-effect-facts'
 import type { TerminalTitleTracker } from '../../../../shared/terminal/output/terminal-output-side-effects'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
@@ -220,21 +221,7 @@ export type ProviderBufferAcquisition = {
   timedOut: boolean
 }
 
-export type RuntimeTerminalBufferSnapshot = {
-  data: string
-  frameRestoreAnsi?: string
-  cols: number
-  rows: number
-  seq?: number
-  cwd?: string | null
-  lastTitle?: string
-  source?: 'headless' | 'renderer'
-  oscLinks?: TerminalOscLinkRange[]
-  alternateScreen?: boolean
-  scrollbackAnsi?: string
-  pendingEscapeTailAnsi?: string
-  kittyKeyboardFlags?: number
-}
+export type RuntimeTerminalBufferSnapshot = Omit<TerminalBufferSnapshot, 'terminalOwner'>
 
 export type HeadlessSeedMetadata = {
   cwd?: string | null

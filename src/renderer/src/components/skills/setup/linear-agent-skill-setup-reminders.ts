@@ -1,3 +1,5 @@
+import { refreshMapEntry } from '../../../../../shared/collections/bounded-collection'
+
 export const LINEAR_AGENT_SKILL_SETUP_TOAST_LIMIT = 3
 export const MAX_LINEAR_AGENT_SKILL_SETUP_REMINDER_RUNTIME_KEYS = 256
 
@@ -38,10 +40,8 @@ export function createLinearAgentSkillSetupActivationId(): string {
 export function getLinearAgentSkillSetupReminderState(
   localDismissStorageKey: string
 ): LinearAgentSkillSetupReminderState {
-  const existing = reminderStateByRuntimeKey.get(localDismissStorageKey)
+  const existing = refreshMapEntry(reminderStateByRuntimeKey, localDismissStorageKey)
   if (existing) {
-    reminderStateByRuntimeKey.delete(localDismissStorageKey)
-    reminderStateByRuntimeKey.set(localDismissStorageKey, existing)
     return existing
   }
   const nextState: LinearAgentSkillSetupReminderState = {
@@ -59,9 +59,4 @@ export function getExistingLinearAgentSkillSetupReminderState(
   localDismissStorageKey: string
 ): LinearAgentSkillSetupReminderState | undefined {
   return reminderStateByRuntimeKey.get(localDismissStorageKey)
-}
-
-export function resetLinearAgentSkillSetupReminderState(): void {
-  reminderStateByRuntimeKey.clear()
-  nextActivationId = 0
 }

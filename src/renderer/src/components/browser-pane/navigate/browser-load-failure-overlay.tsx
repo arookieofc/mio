@@ -3,8 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
-import { translate } from '@/i18n/i18n'
-import { useTranslate, type Translate } from '@/i18n/use-translate'
+import { useTranslate } from '@/i18n/use-translate'
 import type {
   BrowserCertificateFailure,
   BrowserCertificateProceedFailureReason,
@@ -13,7 +12,7 @@ import type {
 } from '../../../../../shared/browser/workspaces/browser-workspace-types'
 import {
   browserCertificatePresentationLoadError,
-  browserCertificateProceedFailureKind,
+  formatBrowserCertificateProceedFailure,
   matchBrowserCertificateFailure
 } from '../../../../../shared/browser/certificate-trust/browser-certificate-failure-match'
 import {
@@ -54,35 +53,6 @@ type CertificateProceedAttempt = {
   state: 'submitting' | 'failed'
   showConnecting: boolean
   reason?: BrowserCertificateProceedFailureReason | 'request-failed'
-}
-
-function formatCertificateProceedFailure(
-  reason: BrowserCertificateProceedFailureReason | 'request-failed',
-  t: Translate = translate
-): string {
-  const kind = browserCertificateProceedFailureKind(reason)
-  if (kind === 'expired') {
-    return t(
-      'browser.loadFailure.certificateChallengeExpired',
-      'This certificate approval expired. Retry the page to request a new one.'
-    )
-  }
-  if (kind === 'changed') {
-    return t(
-      'browser.loadFailure.certificateChallengeChanged',
-      'The certificate request changed. Retry the page and review the new warning.'
-    )
-  }
-  if (kind === 'request-failed') {
-    return t(
-      'browser.loadFailure.certificateProceedFailed',
-      'Mio could not approve this certificate request. Retry the page and try again.'
-    )
-  }
-  return t(
-    'browser.loadFailure.certificateChallengeUnavailable',
-    'This certificate request is no longer available. Retry the page to request a new one.'
-  )
 }
 
 export function BrowserLoadFailureOverlay({
@@ -236,7 +206,7 @@ export function BrowserLoadFailureOverlay({
             ) : null}
             {activeProceedAttempt?.state === 'failed' && activeProceedAttempt.reason ? (
               <p role="alert" className="mt-3 text-sm text-destructive">
-                {formatCertificateProceedFailure(activeProceedAttempt.reason, t)}
+                {formatBrowserCertificateProceedFailure(activeProceedAttempt.reason, t)}
               </p>
             ) : null}
             <div className="mt-6 flex flex-wrap items-center gap-2">

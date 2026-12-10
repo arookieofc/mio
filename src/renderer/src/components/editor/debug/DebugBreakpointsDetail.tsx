@@ -1,5 +1,9 @@
 import { navigateToDebugSource } from '@/store/debug/debug-file-owner'
 import { useState } from 'react'
+import {
+  DebugBreakpointConditionFields,
+  useDebugBreakpointConditions
+} from './DebugBreakpointConditionFields'
 import { DebugTemporaryBreakpointToggle } from './DebugTemporaryBreakpointToggle'
 import { Button } from '../../ui/button'
 import { useTranslate } from '@/i18n/use-translate'
@@ -30,24 +34,13 @@ export function LineBreakpointDetailEditor({
   const updateBreakpoint = useDebugSessionStore((s) => s.updateBreakpoint)
   const removeBreakpoint = useDebugSessionStore((s) => s.removeBreakpoint)
 
-  const [condition, setCondition] = useState(bp.condition ?? '')
-  const [hitCondition, setHitCondition] = useState(bp.hitCondition ?? '')
-  const [logMessage, setLogMessage] = useState(bp.logMessage ?? '')
+  const draft = useDebugBreakpointConditions(bp)
 
   const fileName = filePath.split(/[\\/]/).at(-1) || filePath
   const isActive = status === 'starting' || status === 'running' || status === 'stopped'
 
   const commit = (): void => {
-    void updateBreakpoint(
-      filePath,
-      bp.line,
-      {
-        condition: condition.trim() || null,
-        hitCondition: hitCondition.trim() || null,
-        logMessage: logMessage.trim() || null
-      },
-      fileKey
-    )
+    void updateBreakpoint(filePath, bp.line, draft.readPatch(), fileKey)
   }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>): void => {
@@ -124,59 +117,7 @@ export function LineBreakpointDetailEditor({
         onToggle={(temporary) => void updateBreakpoint(filePath, bp.line, { temporary }, fileKey)}
       />
 
-      <label className="block space-y-1">
-        <span className="block text-[11px] text-muted-foreground">
-          {t('auto.components.editor.debug.breakpointConditionLabel', 'Condition')}
-        </span>
-        <input
-          type="text"
-          value={condition}
-          onChange={(e) => setCondition(e.target.value)}
-          onBlur={commit}
-          onKeyDown={handleKeyDown}
-          placeholder={t(
-            'auto.components.editor.debug.breakpointConditionPlaceholder',
-            'e.g. count > 10'
-          )}
-          className="h-7 w-full rounded border border-border/70 bg-background px-2 font-mono text-[11px] text-foreground outline-none focus:border-primary"
-        />
-      </label>
-
-      <label className="block space-y-1">
-        <span className="block text-[11px] text-muted-foreground">
-          {t('auto.components.editor.debug.breakpointHitCountLabel', 'Hit Count')}
-        </span>
-        <input
-          type="text"
-          value={hitCondition}
-          onChange={(e) => setHitCondition(e.target.value)}
-          onBlur={commit}
-          onKeyDown={handleKeyDown}
-          placeholder={t(
-            'auto.components.editor.debug.breakpointHitCountPlaceholder',
-            'e.g. 5 or >= 3'
-          )}
-          className="h-7 w-full rounded border border-border/70 bg-background px-2 font-mono text-[11px] text-foreground outline-none focus:border-primary"
-        />
-      </label>
-
-      <label className="block space-y-1">
-        <span className="block text-[11px] text-muted-foreground">
-          {t('auto.components.editor.debug.breakpointLogMessageLabel', 'Log Message')}
-        </span>
-        <input
-          type="text"
-          value={logMessage}
-          onChange={(e) => setLogMessage(e.target.value)}
-          onBlur={commit}
-          onKeyDown={handleKeyDown}
-          placeholder={t(
-            'auto.components.editor.debug.breakpointLogMessagePlaceholder',
-            'e.g. Value: {x}'
-          )}
-          className="h-7 w-full rounded border border-border/70 bg-background px-2 font-mono text-[11px] text-foreground outline-none focus:border-primary"
-        />
-      </label>
+      <DebugBreakpointConditionFields draft={draft} onBlur={commit} onKeyDown={handleKeyDown} />
     </div>
   )
 }
@@ -193,16 +134,12 @@ export function FunctionBreakpointDetailEditor({
   const removeFunctionBreakpoint = useDebugSessionStore((s) => s.removeFunctionBreakpoint)
 
   const [name, setName] = useState(bp.name)
-  const [condition, setCondition] = useState(bp.condition ?? '')
-  const [hitCondition, setHitCondition] = useState(bp.hitCondition ?? '')
+  const draft = useDebugBreakpointConditions(bp)
 
   const commit = (): void => {
     const nextName = name.trim() || bp.name
-    void updateFunctionBreakpoint(index, {
-      name: nextName,
-      condition: condition.trim() || null,
-      hitCondition: hitCondition.trim() || null
-    })
+    const { condition, hitCondition } = draft.readPatch()
+    void updateFunctionBreakpoint(index, { name: nextName, condition, hitCondition })
   }
 
   return (
@@ -246,39 +183,7 @@ export function FunctionBreakpointDetailEditor({
         />
       </label>
 
-      <label className="block space-y-1">
-        <span className="block text-[11px] text-muted-foreground">
-          {t('auto.components.editor.debug.breakpointConditionLabel', 'Condition')}
-        </span>
-        <input
-          type="text"
-          value={condition}
-          onChange={(e) => setCondition(e.target.value)}
-          onBlur={commit}
-          placeholder={t(
-            'auto.components.editor.debug.breakpointConditionPlaceholder',
-            'e.g. count > 10'
-          )}
-          className="h-7 w-full rounded border border-border/70 bg-background px-2 font-mono text-[11px] text-foreground outline-none focus:border-primary"
-        />
-      </label>
-
-      <label className="block space-y-1">
-        <span className="block text-[11px] text-muted-foreground">
-          {t('auto.components.editor.debug.breakpointHitCountLabel', 'Hit Count')}
-        </span>
-        <input
-          type="text"
-          value={hitCondition}
-          onChange={(e) => setHitCondition(e.target.value)}
-          onBlur={commit}
-          placeholder={t(
-            'auto.components.editor.debug.breakpointHitCountPlaceholder',
-            'e.g. 5 or >= 3'
-          )}
-          className="h-7 w-full rounded border border-border/70 bg-background px-2 font-mono text-[11px] text-foreground outline-none focus:border-primary"
-        />
-      </label>
+      <DebugBreakpointConditionFields draft={draft} onBlur={commit} showLog={false} />
     </div>
   )
 }

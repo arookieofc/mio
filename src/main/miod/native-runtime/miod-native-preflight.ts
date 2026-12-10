@@ -19,12 +19,7 @@ type NativePreflightHooks = {
   exit?: (code: number) => never
 }
 
-/** Abort proven load failures before native require; inconclusive probes may still boot. */
-export async function runMiodNativePreflight(hooks: NativePreflightHooks = {}): Promise<boolean> {
-  return (await runMiodNativePreflightVerdict(hooks)) !== 'blocked'
-}
-
-/** As runMiodNativePreflight, reporting the verdict: only an 'ok' may qualify the slot. */
+/** Abort proven load failures before native require; only an 'ok' verdict may qualify the slot. */
 export async function runMiodNativePreflightVerdict(
   hooks: NativePreflightHooks = {}
 ): Promise<NodePtyPreconditionVerdict['status']> {

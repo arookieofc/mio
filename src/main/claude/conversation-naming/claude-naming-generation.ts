@@ -1,3 +1,4 @@
+import { createListenerSubscription } from '../../../shared/events/listener-set'
 import type { ClaudeStreamJsonConnection } from '../claude-stream-json-connection'
 import type { ClaudeStructuredLaunch } from '../structured/launch/claude-structured-launch-resolution'
 import { claudeNamingLaunchInputs, type ClaudeNamingInputs } from './claude-naming-invocation'
@@ -40,10 +41,7 @@ export function createClaudeNamingGeneration(
     connection: undefined,
     phase: 'acquiring',
     closing: undefined,
-    subscribe(listener: () => void) {
-      listeners.add(listener)
-      return () => listeners.delete(listener)
-    },
+    subscribe: createListenerSubscription(listeners),
     launch(launch: ClaudeStructuredLaunch) {
       generation.nativeId = launch.providerSessionId
       generation.inputs = claudeNamingLaunchInputs(launch)

@@ -1,5 +1,6 @@
 // Shared catalogs keep the renderer, resume state, and RPC schema aligned.
 
+import { isRecord as isPlainObject } from '../validation/is-record'
 import {
   boundLinearIssueAttributeFilter,
   canonicalizeLinearIssueAttributeFilter,
@@ -43,10 +44,6 @@ export type LinearIssueViewResumeState = {
 
 export type LinearIssueViewSelection = Omit<LinearIssueViewResumeState, 'displayProperties'> & {
   displayProperties: Iterable<LinearDisplayProperty>
-}
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function isMember<T extends string>(catalog: readonly T[], value: unknown): value is T {

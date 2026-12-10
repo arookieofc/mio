@@ -11,6 +11,7 @@ import {
   routePipelineVisit as routeVisit
 } from '../runtime/orchestration/db/pipeline-writer/pipeline-mutations'
 import type { PipelineRoute } from '../runtime/orchestration/db/pipeline-writer/pipeline-writer-protocol'
+import { readPipelineActivity } from '../runtime/orchestration/db/tasks/pipeline-activity-store'
 import { readPipelineExecution } from '../runtime/orchestration/db/tasks/pipeline-execution'
 import { pendingCoordinatorVisits } from './observation/restore-pipeline-coordinator'
 import { observePipeline, pipelineOutcome } from './automation-pipeline-run'
@@ -69,18 +70,38 @@ it('restores held and active loop visits from SQLite and routes each report exac
     routePipelineVisit(db, run, code, { next: ['review'] })
     const review = complete(1, '56c58522-4c49-49d6-9444-17cf323a0989', 'Missing validation')
     routePipelineVisit(db, run, review, { hold: 'Approve another round?' })
+    routePipelineVisit(db, run, review, { hold: 'Approve another round?' })
     expect(pipelineOutcome(db, run)).toBeNull()
     db.close()
     db = new OrchestrationDb(path)
     expect(pendingCoordinatorVisits(db, run)).toEqual([])
     expect(visits()[1]?.hold).toBe('Approve another round?')
-    routePipelineVisit(db, run, review, { next: ['code'] })
+    routePipelineVisit(db, run, review, {
+      next: ['code'],
+      reason: 'Review found missing validation'
+    })
     db.close()
     db = new OrchestrationDb(path)
     routePipelineVisit(db, run, review, { next: ['code'] })
     expect(() => routePipelineVisit(db, run, review, { next: ['merge'] })).toThrow(
       'different route'
     )
+    const { events } = readPipelineActivity(db, { runId: run })
+    expect(
+      events.filter((event) => event.kind === 'route' && event.taskId === review)
+    ).toMatchObject([
+      {
+        action: 'advance',
+        by: 'coordinator',
+        reason: 'Review found missing validation',
+        next: ['code']
+      },
+      { action: 'wait', by: 'coordinator', reason: 'Approve another round?' }
+    ])
+    expect(events.filter((event) => event.kind === 'task' && event.taskId === code)).toMatchObject([
+      { status: 'completed', dispatchId: db.getDispatchContext(code)?.id },
+      { status: 'dispatched', dispatchId: db.getDispatchContext(code)?.id }
+    ])
     expect(visits().map(({ nodeId, round }) => [nodeId, round])).toEqual([
       ['code', 1],
       ['review', 1],

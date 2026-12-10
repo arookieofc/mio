@@ -7,6 +7,7 @@ import { persistMirrored, subscribeMirroredKey } from '../../../storage/mirrored
 import { typography } from '../../../theme/mobile-theme'
 import { serifFontFamily } from '../../../theme/mobile-serif-font'
 import { CHAT_PROSE_SCALE } from '../transcript/messages/mobile-native-chat-message-styles'
+import { createVoidListenerSubscription } from '../../../../../src/shared/events/listener-set'
 
 export const NATIVE_CHAT_TEXT_KEY = 'mio:nativeChatText'
 // Builds from the serif-default change honor a saved `font: 'system'` only with this mark, so saves keep it.
@@ -26,7 +27,7 @@ export type NativeChatTextSettings = {
 }
 
 export const NATIVE_CHAT_TEXT_SIZE_MIN = 11
-export const NATIVE_CHAT_TEXT_SIZE_MAX = 24
+export const NATIVE_CHAT_TEXT_SIZE_MAX = 28
 const BASE_TEXT_SIZE = 14
 const DEFAULT_FONT: NativeChatFont = 'system'
 const TABLET_TEXT_SIZE = 16
@@ -211,12 +212,7 @@ export function resetNativeChatTextSettings(): Promise<void> {
   return persist(null, null)
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => {
-    listeners.delete(listener)
-  }
-}
+const subscribe = createVoidListenerSubscription(listeners)
 
 /** The settings, and whether any are saved (Reset has nothing to do otherwise). */
 export function useNativeChatTextSettingsSnapshot(): Snapshot {

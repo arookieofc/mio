@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import type {
   BranchAutoRenameOutcome,
@@ -65,9 +66,7 @@ export function useBranchAutoRenameRetry(args: {
   const counters = useRef({ click: 0, observation: 0 })
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const callbacks = useRef(args)
-  useLayoutEffect(() => {
-    callbacks.current = args
-  })
+  useLatestLayoutRefEffectAlways(callbacks, args)
 
   const setFollow = useCallback((next: Follow | null) => {
     follow.current = next

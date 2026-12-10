@@ -121,7 +121,14 @@ export function updateAgentHookSettingsFromProfileState(
   if (classification === 'json-only' || classification === 'neither') {
     assertProfileStateCanInitialize(location)
     assertOfflineProfileStateMutationRuntime()
-    const rawJson = readOptionalUtf8FileSync(location.dataFile)
+    let rawJson: string | undefined
+    try {
+      rawJson = readFileSync(location.dataFile, 'utf8')
+    } catch (error) {
+      if (!isDefinitiveAbsence(error)) {
+        throw error
+      }
+    }
     const migrated = migrateProfileStateToSqlite({
       ...location,
       expectedLegacyJson: rawJson,
@@ -187,19 +194,15 @@ function assertAcceptedLegacyJson(
   }
 }
 
-function readOptionalUtf8FileSync(filePath: string): string | undefined {
-  try {
-    return readFileSync(filePath, 'utf8')
-  } catch (error) {
-    if (isDefinitiveAbsence(error)) {
-      return undefined
-    }
-    throw error
-  }
-}
-
 function readAgentHookSettingsFromJson(dataFile: string): AgentHookSettings {
-  const rawJson = readOptionalUtf8FileSync(dataFile)
+  let rawJson: string | undefined
+  try {
+    rawJson = readFileSync(dataFile, 'utf8')
+  } catch (error) {
+    if (!isDefinitiveAbsence(error)) {
+      throw error
+    }
+  }
   const settings =
     rawJson !== undefined
       ? parseProfileStateRoot(rawJson).settings

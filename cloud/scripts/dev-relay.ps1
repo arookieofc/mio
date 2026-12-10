@@ -91,7 +91,7 @@ $env:MIO_CLOUD_CLIENT_ID = 'mio-desktop-dev'
 $env:MIO_RELAY_URL = $publicUrl
 $env:MIO_CLOUD_ALLOW_PLAINTEXT_SESSION = '1'
 $env:MIO_UNPACKAGED = '1'
-# Why: the Tauri PoC launches miod on loopback by default; pairing offers need the
+# Why: the Tauri desktop app launches miod on loopback by default; pairing offers need the
 # WS listener reachable on the Tailnet, so bind to all interfaces for this stack.
 $env:MIO_RUNTIME_BIND_HOST = '0.0.0.0'
 # Unset so the dev window shows normally instead of staying hidden.

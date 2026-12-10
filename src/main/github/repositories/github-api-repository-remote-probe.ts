@@ -1,3 +1,4 @@
+import { pruneExpiringMap } from '../../../shared/cache/expiring-map'
 import {
   withGitHubRepoExecution,
   getOwnerRepoForRemote,
@@ -31,18 +32,7 @@ export function _resetOriginGitHubApiRepositoryCache(): void {
 }
 
 function pruneOriginRepoCache(now: number): void {
-  for (const [key, entry] of originRepoCache) {
-    if (entry.expiresAt <= now) {
-      originRepoCache.delete(key)
-    }
-  }
-  while (originRepoCache.size > ORIGIN_REPO_CACHE_MAX_ENTRIES) {
-    const oldestKey = originRepoCache.keys().next().value
-    if (oldestKey === undefined) {
-      return
-    }
-    originRepoCache.delete(oldestKey)
-  }
+  pruneExpiringMap(originRepoCache, ORIGIN_REPO_CACHE_MAX_ENTRIES, now)
 }
 
 /** Resolve this remote exactly; auth-gate Enterprise hosts so other forges cannot route to GitHub. */

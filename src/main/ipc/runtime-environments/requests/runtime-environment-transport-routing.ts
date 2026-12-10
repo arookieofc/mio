@@ -181,5 +181,3 @@ export async function callRuntimeEnvironment(
     throw error
   }
 }
-
-export { subscribeRuntimeEnvironment } from './runtime-environment-subscription-routing'

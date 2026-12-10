@@ -1,11 +1,12 @@
-import type { AutomationCommandContext, TauriCdpSender } from './tauri-native-browser-automation'
-import { withTauriAgentBrowserInput } from './tauri-native-browser-agent-input'
 import {
+  type AutomationCommandContext,
+  type TauriCdpSender,
   evaluatePageExpression,
   isRecord,
   resolveAutomationRef,
   resolveElementObjectId
-} from './tauri-native-browser-automation'
+} from './tauri-native-browser-automation-cdp'
+import { withTauriAgentBrowserInput } from './tauri-native-browser-agent-input'
 import {
   pageCoordinatesForAutomationEntry,
   senderForAutomationEntry

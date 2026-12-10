@@ -1,87 +1,150 @@
-import { taskProviderErrorMessage } from '@/lib/work-items/task-provider-error-copy'
 import { UnsealedCredentialNotice } from '../../provider-accounts/UnsealedCredentialNotice'
 import { useState } from 'react'
-import { AlertCircle, CheckCircle2, LoaderCircle, Unlink } from 'lucide-react'
 import { LinearIcon } from '@/components/icons/LinearIcon'
-import { LinearApiKeyDialog } from '@/components/integrations/task-trackers/linear-api-key-dialog'
+import { LinearApiKeyDialog, type LinearApiKeyDialogHost } from './linear-api-key-dialog'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { useMountedRef } from '@/hooks/useMountedRef'
 import {
   getProviderRuntimeContextKey,
-  useProviderRuntimeSessionGeneration
+  useEnvironmentRuntimeContextKey,
+  useProviderRuntimeSessionValue
 } from '@/runtime/hosts/observations/provider-runtime-context'
-import { recomputeOn } from '@/lib/recompute-on'
+import { runtimeTargetEnvironmentId } from '@/runtime/rpc/targets/runtime-client-target'
+import { getRuntimeEnvironmentRevision } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
 import { defaultScopeHost } from '@/runtime/hosts/selection/default-creation-host'
 import { useAppStore } from '@/store/index'
 import {
   IntegrationCardDetails,
   IntegrationCardShell
 } from '../presentation/integration-card-shell'
-import { useIntegrationSubordinateRowClass } from '../presentation/integration-card-presentation'
 import { LinearAgentSkillInstallCta } from '../../skills/setup/linear-agent-skill-install-cta'
-import type { ProviderHostScope } from '../../provider-accounts/provider-account-scope'
 import { useProviderAccountScope } from '../../provider-accounts/use-provider-host-scope'
-import { ProviderHostScopeControl } from '../../provider-accounts/ProviderHostScopeControl'
 import { LINEAR_INTEGRATION_SECTION_ID } from './task-provider-integration-section-ids'
 import { useTranslate } from '@/i18n/use-translate'
+import { useMountedRef } from '@/hooks/useMountedRef'
+import type { SettingsHostScope } from '../../settings/host-scope/settings-host-scope'
+import type { ProviderHostScope } from '../../provider-accounts/provider-account-scope'
+import type { LinearConnectionStatus } from '../../../../../shared/linear/workspace-types'
+import { errorMessage } from '../../../../../shared/errors/error-message'
+import { useHostLinearConnection } from './use-host-linear-connection'
+import {
+  TaskTrackerAccountScopeRow,
+  TaskTrackerConnectionList,
+  useTaskTrackerConnectionTests
+} from './task-tracker-connections'
 
-type VerificationResult = { state: 'ok' | 'error'; error?: string }
+type LinearCardConnection = Omit<ReturnType<typeof useHostLinearConnection>, 'host'> & {
+  host?: LinearApiKeyDialogHost
+}
 
-export function LinearIntegrationCard(): React.JSX.Element {
+export function LinearIntegrationCard({
+  hostScope
+}: {
+  hostScope?: SettingsHostScope
+}): React.JSX.Element {
+  return hostScope ? <PickedHostLinearCard scope={hostScope} /> : <DefaultHostLinearCard />
+}
+
+function PickedHostLinearCard({ scope }: { scope: SettingsHostScope }): React.JSX.Element {
+  const environmentId = runtimeTargetEnvironmentId(scope.target)
+  const hostContextKey = useEnvironmentRuntimeContextKey(environmentId)
+  const revision = environmentId ? getRuntimeEnvironmentRevision(environmentId) : undefined
+  return (
+    <PickedHostLinearCardVisit
+      key={`${hostContextKey}:${revision}:${scope.available}`}
+      scope={scope}
+      environmentId={environmentId}
+    />
+  )
+}
+
+function PickedHostLinearCardVisit({
+  scope,
+  environmentId
+}: {
+  scope: SettingsHostScope
+  environmentId: string | null
+}): React.JSX.Element {
   const t = useTranslate()
+  const connection = useHostLinearConnection(environmentId, scope.available)
+  const accountScope = useProviderAccountScope(scope.target)
+  return (
+    <LinearIntegrationCardView
+      connection={connection}
+      scope={{
+        label: accountScope.label,
+        description: t(
+          'components.integrations.linear.settingsHostScope',
+          'This host stores its own Linear credentials.'
+        )
+      }}
+    />
+  )
+}
+
+function DefaultHostLinearCard(): React.JSX.Element {
   const linearStatus = useAppStore((s) => s.linearStatus)
   const linearStatusChecked = useAppStore((s) => s.linearStatusChecked)
   const linearStatusContextKey = useAppStore((s) => s.linearStatusContextKey)
-  const disconnectLinear = useAppStore((s) => s.disconnectLinear)
   const disconnectLinearWorkspace = useAppStore((s) => s.disconnectLinearWorkspace)
   const checkLinearConnection = useAppStore((s) => s.checkLinearConnection)
   const testLinearConnection = useAppStore((s) => s.testLinearConnection)
   const settings = useAppStore((s) => s.settings)
-  const mountedRef = useMountedRef()
 
-  const [dialogOpen, setDialogOpen] = useState(false)
-  const [testingWorkspaceId, setTestingWorkspaceId] = useState<string | null>(null)
-  const [testResultByWorkspace, setTestResultByWorkspace] = useState<
-    Record<string, VerificationResult>
-  >({})
-
-  const providerRuntimeSessionGeneration = useProviderRuntimeSessionGeneration()
-  const providerRuntimeContextKey = recomputeOn([providerRuntimeSessionGeneration], () =>
+  const providerRuntimeContextKey = useProviderRuntimeSessionValue(() =>
     getProviderRuntimeContextKey(settings)
   )
   const contextMatches = linearStatusContextKey === providerRuntimeContextKey
-  const checking = !contextMatches || !linearStatusChecked
-  const connected = contextMatches && linearStatus.connected
-  const workspaces = linearStatus.workspaces ?? []
   const accountScope = useProviderAccountScope(defaultScopeHost(settings))
-  const subordinateRowClass = useIntegrationSubordinateRowClass('flex items-center gap-3')
 
-  const handleDisconnect = async (workspaceId?: string): Promise<void> => {
-    await (workspaceId ? disconnectLinearWorkspace(workspaceId) : disconnectLinear())
-    if (mountedRef.current) {
-      setTestResultByWorkspace({})
-    }
-  }
+  return (
+    <LinearIntegrationCardView
+      key={providerRuntimeContextKey}
+      scope={accountScope}
+      connection={{
+        status: contextMatches ? linearStatus : null,
+        checking: !contextMatches || !linearStatusChecked,
+        busy: false,
+        unreachableNote: null,
+        writeBlockedNote: null,
+        recheck: () => void checkLinearConnection(true),
+        test: testLinearConnection,
+        disconnect: disconnectLinearWorkspace
+      }}
+    />
+  )
+}
 
-  // Decrypt Linear keys only on explicit verification to avoid surprise keychain prompts.
-  const handleTest = async (workspaceId: string): Promise<void> => {
-    setTestingWorkspaceId(workspaceId)
-    setTestResultByWorkspace((prev) => {
-      const next = { ...prev }
-      delete next[workspaceId]
-      return next
-    })
-    const result = await testLinearConnection(workspaceId)
-    if (!mountedRef.current) {
-      return
+function LinearIntegrationCardView({
+  connection,
+  scope
+}: {
+  connection: LinearCardConnection
+  scope: ProviderHostScope
+}): React.JSX.Element {
+  const t = useTranslate()
+  const mounted = useMountedRef()
+  const settings = useAppStore((state) => state.settings)
+  const [dialogOpen, setDialogOpen] = useState(false)
+  const { testingId, testResultById, resetTestResults, handleTest } = useTaskTrackerConnectionTests(
+    connection.test
+  )
+  const { checking, busy, unreachableNote, writeBlockedNote, status } = connection
+  const connected = status?.connected === true
+  const workspaces: NonNullable<LinearConnectionStatus['workspaces']> = status?.workspaces ?? []
+
+  const handleDisconnect = async (workspaceId: string): Promise<void> => {
+    try {
+      await connection.disconnect(workspaceId)
+      resetTestResults()
+    } catch (error) {
+      if (mounted.current) {
+        toast.error(
+          t('components.integrations.linear.disconnectFailed', "Couldn't disconnect Linear."),
+          { description: errorMessage(error) }
+        )
+      }
     }
-    setTestResultByWorkspace((prev) => ({
-      ...prev,
-      [workspaceId]: result.ok
-        ? { state: 'ok' }
-        : { state: 'error', error: taskProviderErrorMessage(result) }
-    }))
-    setTestingWorkspaceId(null)
   }
 
   return (
@@ -100,15 +163,16 @@ export function LinearIntegrationCard(): React.JSX.Element {
                 : '{{count}} workspaces connected',
               { count: workspaces.length }
             )
-          : checking
-            ? t(
-                'auto.components.settings.task.tracker.integration.cards.fe9231215b',
-                'Checking Linear access before showing setup actions.'
-              )
-            : t(
-                'auto.components.settings.task.tracker.integration.cards.eae4a9f16b',
-                'Add Linear access to browse and link issues.'
-              )
+          : (unreachableNote ??
+            (checking
+              ? t(
+                  'auto.components.settings.task.tracker.integration.cards.fe9231215b',
+                  'Checking Linear access before showing setup actions.'
+                )
+              : t(
+                  'auto.components.settings.task.tracker.integration.cards.eae4a9f16b',
+                  'Add Linear access to browse and link issues.'
+                )))
       }
       checking={checking}
       statusTone={connected ? 'connected' : 'attention'}
@@ -118,16 +182,19 @@ export function LinearIntegrationCard(): React.JSX.Element {
               'auto.components.settings.task.tracker.integration.cards.statusConnected',
               'Connected'
             )
-          : t(
-              'auto.components.settings.task.tracker.integration.cards.statusNotConnected',
-              'Not connected'
-            )
+          : unreachableNote
+            ? t('components.integrations.statusUnavailable', 'Unavailable')
+            : t(
+                'auto.components.settings.task.tracker.integration.cards.statusNotConnected',
+                'Not connected'
+              )
       }
       actions={
-        !checking ? (
+        !checking && !unreachableNote ? (
           <Button
             variant={connected ? 'outline' : 'default'}
             size="sm"
+            disabled={busy || writeBlockedNote !== null}
             onClick={() => setDialogOpen(true)}
           >
             {connected
@@ -144,127 +211,66 @@ export function LinearIntegrationCard(): React.JSX.Element {
       }
     >
       <IntegrationCardDetails>
-        <ProviderAccountScopeRow scope={accountScope} />
+        <TaskTrackerAccountScopeRow
+          scope={scope}
+          followsHostPicker={connection.host !== undefined}
+        />
+        {writeBlockedNote ? (
+          <p className="text-xs text-muted-foreground">{writeBlockedNote}</p>
+        ) : null}
         <UnsealedCredentialNotice
-          protection={linearStatus.credentialProtection ?? null}
+          protection={status?.credentialProtection ?? null}
           credentialName={t(
             'auto.components.settings.task.tracker.integration.cards.linearTokenName',
             'Your Linear API token'
           )}
         />
         {connected ? (
-          <div className="space-y-2">
-            {workspaces.map((workspace) => {
-              const testResult = testResultByWorkspace[workspace.id]
-              const testing = testingWorkspaceId === workspace.id
-              return (
-                <div key={workspace.id} className={subordinateRowClass}>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-foreground">
-                      {workspace.organizationName}
-                    </p>
-                    <p className="truncate text-xs text-muted-foreground">
-                      {workspace.displayName}
-                      {workspace.email ? ` · ${workspace.email}` : ''}
-                    </p>
-                  </div>
-                  {testResult?.state === 'ok' ? (
-                    <span className="flex shrink-0 items-center gap-1 text-xs text-status-success">
-                      <CheckCircle2 className="size-3.5" />
-                      {t(
-                        'auto.components.settings.task.tracker.integration.cards.a2c0015fb8',
-                        'Verified'
-                      )}
-                    </span>
-                  ) : null}
-                  {testResult?.state === 'error' ? (
-                    <span className="flex min-w-0 max-w-[220px] shrink items-center gap-1 truncate text-xs text-destructive">
-                      <AlertCircle className="size-3.5 shrink-0" />
-                      <span className="truncate">{testResult.error}</span>
-                    </span>
-                  ) : null}
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => void handleTest(workspace.id)}
-                    disabled={testing}
-                  >
-                    {testing ? (
-                      <>
-                        <LoaderCircle className="size-3.5 mr-1.5 animate-spin" />
-                        {t(
-                          'auto.components.settings.task.tracker.integration.cards.3e7c10d286',
-                          'Testing...'
-                        )}
-                      </>
-                    ) : (
-                      t(
-                        'auto.components.settings.task.tracker.integration.cards.c24e56c532',
-                        'Test'
-                      )
-                    )}
-                  </Button>
-                  <button
-                    onClick={() => void handleDisconnect(workspace.id)}
-                    aria-label={t(
-                      'auto.components.settings.task.tracker.integration.cards.dd3529015d',
-                      'Disconnect {{value0}}',
-                      { value0: workspace.organizationName }
-                    )}
-                    className="rounded-md p-1 text-muted-foreground/50 transition-colors hover:text-destructive"
-                  >
-                    <Unlink className="size-3.5" />
-                  </button>
-                </div>
-              )
-            })}
-            <p className="text-[11px] text-muted-foreground/70">
-              {t(
-                'auto.components.settings.task.tracker.integration.cards.6224fe9d34',
-                'Each connected Linear workspace has one key stored by the active runtime. Full-access keys can cover all teams the key owner can access; restricted keys can be replaced any time.'
-              )}
-            </p>
-          </div>
+          <TaskTrackerConnectionList
+            connections={workspaces.map((workspace) => ({
+              id: workspace.id,
+              title: workspace.organizationName,
+              subtitle: `${workspace.displayName}${workspace.email ? ` · ${workspace.email}` : ''}`
+            }))}
+            testingId={testingId}
+            testResultById={testResultById}
+            onTest={handleTest}
+            onDisconnect={handleDisconnect}
+            actionsDisabled={busy || writeBlockedNote !== null}
+            footer={t(
+              'auto.components.settings.task.tracker.integration.cards.6224fe9d34',
+              'Each connected Linear workspace has one key stored by the active runtime. Full-access keys can cover all teams the key owner can access; restricted keys can be replaced any time.'
+            )}
+          />
         ) : !checking ? (
           <>
-            <p className="text-xs text-muted-foreground">
-              {t(
-                'auto.components.settings.task.tracker.integration.cards.cef18762a2',
-                'Add access with a Personal API key from your Linear settings. Full-access keys can see every team the key owner can reach.'
-              )}
-            </p>
-            <Button variant="ghost" size="sm" onClick={() => void checkLinearConnection(true)}>
-              {t('auto.components.settings.task.tracker.integration.cards.c90f2ef419', 'Re-check')}
-            </Button>
+            {unreachableNote ? null : (
+              <p className="text-xs text-muted-foreground">
+                {t(
+                  'auto.components.settings.task.tracker.integration.cards.cef18762a2',
+                  'Add access with a Personal API key from your Linear settings. Full-access keys can see every team the key owner can reach.'
+                )}
+              </p>
+            )}
           </>
+        ) : null}
+        {!checking && connection.recheck && (!connected || connection.host !== undefined) ? (
+          <Button variant="ghost" size="sm" disabled={busy} onClick={connection.recheck}>
+            {t('auto.components.settings.task.tracker.integration.cards.c90f2ef419', 'Re-check')}
+          </Button>
         ) : null}
         <LinearAgentSkillInstallCta settings={settings} />
       </IntegrationCardDetails>
 
       <LinearApiKeyDialog
-        open={dialogOpen}
+        open={dialogOpen && !unreachableNote && !writeBlockedNote}
         onOpenChange={setDialogOpen}
         connectLabel="Add Linear access"
-        onConnected={() => setTestResultByWorkspace({})}
+        onConnected={resetTestResults}
         overlayClassName="z-[110]"
         contentClassName="z-[120]"
+        host={connection.host}
       />
     </IntegrationCardShell>
-  )
-}
-
-function ProviderAccountScopeRow({ scope }: { scope: ProviderHostScope }) {
-  const t = useTranslate()
-  const subordinateRowClass = useIntegrationSubordinateRowClass('text-xs')
-
-  return (
-    <ProviderHostScopeControl
-      labelPrefix={t(
-        'auto.components.settings.task.tracker.integration.cards.account_scope_prefix',
-        'Account scope'
-      )}
-      scope={scope}
-      className={subordinateRowClass}
-    />
   )
 }

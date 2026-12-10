@@ -50,12 +50,25 @@ describe('Tauri owned runtime startup', () => {
     await initializeTauriRuntime()
     invoke.mockResolvedValue(pairing('ws://127.0.0.1:6882'))
     await initializeTauriRuntime()
-    expect(invoke).toHaveBeenCalledWith('poc_runtime_pairing', undefined)
+    expect(invoke).toHaveBeenCalledWith('mio_runtime_pairing', undefined)
     expect(JSON.stringify(readStoredWebRuntimeEnvironment())).toContain('ws://127.0.0.1:6882')
     expect(JSON.stringify(readStoredWebRuntimeEnvironment())).not.toContain('ws://127.0.0.1:6881')
     expect(getStoredSettings().activeRuntimeEnvironmentId).toBe(
       readStoredWebRuntimeEnvironment()?.id
     )
+  })
+
+  it('preserves an explicit remote-server activeRuntimeEnvironmentId across Tauri restarts', async () => {
+    const globals = installBrowserGlobals('Windows')
+    globals.storage.setItem(
+      'mio.web.settings.v1',
+      JSON.stringify({ activeRuntimeEnvironmentId: 'env-remote-prod' })
+    )
+    const { initializeTauriRuntime, getStoredSettings } = await loadRuntimeStartup()
+    const invoke = vi.fn().mockResolvedValue(pairing('ws://127.0.0.1:6881'))
+    Object.assign(globals.window, { __TAURI_INTERNALS__: { invoke } })
+    await initializeTauriRuntime()
+    expect(getStoredSettings().activeRuntimeEnvironmentId).toBe('env-remote-prod')
   })
 
   it('fails closed for a mobile offer instead of using stored runtime credentials', async () => {
@@ -78,7 +91,7 @@ describe('Tauri owned runtime startup', () => {
       Object.assign(globals.window, {
         __TAURI_INTERNALS__: {
           invoke: vi.fn((command: string) =>
-            command === 'poc_browser_identity_set_renderer_user_agent'
+            command === 'mio_browser_identity_set_renderer_user_agent'
               ? Promise.resolve(true)
               : Promise.reject(new Error('runtime unavailable'))
           )

@@ -1,5 +1,6 @@
 import { rm } from 'node:fs/promises'
-import { basename, resolve } from 'node:path'
+import { basename } from 'node:path'
+import { normalizedNativeSkillPath as normalizedPath } from '../../../shared/skills/paths/skill-path-containment'
 import type { SkillPlacementResult } from '../../../shared/skills/installation/skill-install-contract'
 import {
   nativeSkillInstallFilesystem,
@@ -25,11 +26,6 @@ import {
   placementPathExists,
   settleDesiredPlacementArtifacts
 } from './skill-placement-artifact-recovery'
-
-function normalizedPath(path: string): string {
-  const normalized = resolve(path)
-  return process.platform === 'win32' ? normalized.toLocaleLowerCase('en-US') : normalized
-}
 
 async function settleDeselectedAction(
   journal: SkillPlacementJournalV1,

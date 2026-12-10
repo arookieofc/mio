@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, type RefObject } from 'react'
+import { useLayoutEffect, type RefObject } from 'react'
+import { useLatestLayoutRef } from '@/hooks/useLatestRef'
 import { createTabGroupScopedState } from '@/lib/workspace/tabs/tab-group-scoped-state'
 
 /** A parked workspace unmounts its tab strips; each group's offset survives so returning shows the same tabs. */
@@ -12,10 +13,7 @@ export function useTabStripScrollMemory(
   tabStripRef: RefObject<HTMLElement | null>,
   activeTabId: string | null
 ): void {
-  const activeTabIdRef = useRef(activeTabId)
-  useLayoutEffect(() => {
-    activeTabIdRef.current = activeTabId
-  }, [activeTabId])
+  const activeTabIdRef = useLatestLayoutRef(activeTabId)
   useLayoutEffect(() => {
     const strip = tabStripRef.current
     if (!key || !strip) {

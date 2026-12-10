@@ -7,7 +7,12 @@ import {
 import { parseMioSessionAddress } from '../../../../shared/agent-session/identity/mio-session-address'
 import { isPublicOrchestrationAddress } from '../../../../shared/orchestration/mailbox/orchestration-agent-reference'
 import { createLineageRunningSessionResolver } from '../addressing/session-lineage/structured-session-lineage'
-import { crewDisplayName, crewTaskDisplay } from './crew-rules'
+import {
+  crewAssignmentHandoff,
+  crewDisplayName,
+  crewMessagePreview,
+  crewTaskDisplay
+} from './crew-rules'
 import type { CrewAssignmentRow } from './crew-query'
 
 import type { Party } from './crew-parties'
@@ -25,17 +30,6 @@ import { workerReportRefusal } from '../workers/reports/worker-report-admission'
 import { isEquivalentPaneKey } from '../db/pane-key-match'
 import type { CrewReadDependencies } from './crew-read-dependencies'
 import type { CrewRelevance } from './crew-changes'
-
-function preview(body: string): string {
-  // One extra UTF-16 unit distinguishes a full ASCII preview from a longer body.
-  const bytes = Buffer.from(body.slice(0, 1025))
-  return bytes.length <= 1024
-    ? body
-    : `${bytes
-        .subarray(0, 1021)
-        .toString('utf8')
-        .replace(/\uFFFD$/, '')}…`
-}
 
 export function buildCrewSnapshot(
   address: string,
@@ -203,6 +197,7 @@ export function buildCrewSnapshot(
             : 'done'
           : 'unknown'),
       ...(title && assignment ? { task: { title, state: assignment.task_status } } : {}),
+      ...(assignment && role === 'worker' ? { handoff: crewAssignmentHandoff(assignment) } : {}),
       ...(assignment?.stage && !['accepted', 'ready'].includes(assignment.stage)
         ? { progress: assignment.stage.replaceAll('_', ' ') }
         : {}),
@@ -269,7 +264,7 @@ export function buildCrewSnapshot(
       snapshot.sections.talkingWith.push(row)
     }
     const line = {
-      preview: preview(message.body),
+      preview: crewMessagePreview(message.body),
       at: message.created_at,
       sequence: message.sequence
     }
@@ -286,7 +281,7 @@ export function buildCrewSnapshot(
       row = decorate(target, 'peer', undefined, target.address)
       snapshot.sections.talkingWith.push(row)
     }
-    row.pendingQuestion = { preview: preview(question.body), at: question.created_at }
+    row.pendingQuestion = { preview: crewMessagePreview(question.body), at: question.created_at }
   }
   const available = crewRecipientAvailability(
     host,

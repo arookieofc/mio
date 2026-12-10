@@ -11,8 +11,7 @@ import {
   type BotMemoryFact,
   botMemorySourceLink,
   countBotMemoryLines,
-  findBotMemoryFact,
-  parseBotMemoryFacts
+  findBotMemoryFact
 } from '../../../../../shared/bot-memory-lines'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { toast } from 'sonner'
@@ -33,15 +32,15 @@ function FactSource({ source }: { source: string }): React.JSX.Element {
   const { text, url } = botMemorySourceLink(source)
   const label = t('settings.bots.memorySource', 'From {{source}}', { source: text })
   if (!url) {
-    return <span className="truncate">{label}</span>
+    return <span className="min-w-0 [overflow-wrap:anywhere]">{label}</span>
   }
   return (
     <button
       type="button"
-      className="inline-flex min-w-0 items-center gap-0.5 truncate rounded-sm hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="inline-flex min-w-0 items-baseline gap-0.5 rounded-sm text-left hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       onClick={(event) => openAppHttpLink(url, { event })}
     >
-      <span className="truncate">{label}</span>
+      <span className="[overflow-wrap:anywhere]">{label}</span>
       <ArrowUpRight className="size-2.5 shrink-0 opacity-75" />
     </button>
   )
@@ -59,11 +58,15 @@ export type BotMemoryEdits = {
 export function BotMemoryList({
   file,
   edits,
-  onOpenAsFile
+  onOpenAsFile,
+  facts,
+  showEmpty
 }: {
   file: Pick<BotHomeFile, 'refresh'> & { disk: string }
   edits: BotMemoryEdits
   onOpenAsFile?: () => void
+  facts: readonly BotMemoryFact[]
+  showEmpty: boolean
 }): React.JSX.Element {
   const t = useTranslate()
   const [quickAdd, setQuickAdd] = useState('')
@@ -71,12 +74,11 @@ export function BotMemoryList({
   const [editing, setEditing] = useState<BotMemoryFact | null>(null)
   const [draft, setDraft] = useState('')
   const [saving, setSaving] = useState(false)
-  const facts = parseBotMemoryFacts(file.disk)
   const lines = countBotMemoryLines(file.disk)
   const pct = Math.min(100, (lines / BOT_MEMORY_INDEX_LINE_CAP) * 100)
   // An edited fact the bot removed is saved as a new one, shown at the top of the list.
   const edited = editing ? findBotMemoryFact(file.disk, editing) : undefined
-  const editorOnTop = editing !== null && edited === undefined
+  const editorOnTop = editing !== null && !facts.some((fact) => fact.line === edited?.line)
 
   // Applied by fact on the host, so a line the bot moved meanwhile is still the one edited; a
   // failure keeps the editor open with the draft.
@@ -212,103 +214,107 @@ export function BotMemoryList({
         ) : null}
       </div>
 
-      <SettingsInsetGroup
-        title={
-          <span className="inline-flex items-center gap-1">
-            <span className="font-mono text-2xs">MEMORY.md</span>
-            {onOpenAsFile ? (
-              <Tooltip>
-                <TooltipTrigger asChild>
+      {facts.length > 0 || showEmpty || editing ? (
+        <SettingsInsetGroup
+          title={
+            <span className="inline-flex items-center gap-1">
+              <span className="font-mono text-2xs">MEMORY.md</span>
+              {onOpenAsFile ? (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="muted-field-icon"
+                      size="icon-xs"
+                      aria-label={openAsFileLabel}
+                      onClick={onOpenAsFile}
+                    >
+                      <ExternalLink className="size-3" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="top" sideOffset={4}>
+                    {openAsFileLabel}
+                  </TooltipContent>
+                </Tooltip>
+              ) : null}
+            </span>
+          }
+          action={
+            <div className="flex items-center gap-2 text-2xs text-muted-foreground">
+              <span className="tabular-nums">
+                {t('settings.bots.memoryLines', '{{count}} / {{cap}} lines', {
+                  count: lines,
+                  cap: BOT_MEMORY_INDEX_LINE_CAP
+                })}
+              </span>
+              <div className="h-1 w-10 overflow-hidden rounded-full bg-foreground/10">
+                <div
+                  className="h-full rounded-full bg-foreground/60 transition-[width]"
+                  style={{ width: `${pct}%` }}
+                />
+              </div>
+            </div>
+          }
+        >
+          {editorOnTop ? editor : null}
+          {facts.length === 0 && !editorOnTop ? (
+            <p className="px-3 py-3 text-xs text-muted-foreground">
+              {t('settings.bots.memoryEmpty', 'No facts saved yet.')}
+            </p>
+          ) : null}
+          {facts.map((fact) =>
+            edited?.line === fact.line ? (
+              <div key={fact.line}>{editor}</div>
+            ) : (
+              <div
+                key={fact.line}
+                className="group relative px-3 py-2 transition-colors hover:bg-accent/50"
+              >
+                <button
+                  type="button"
+                  className="block w-full rounded-sm text-left text-[13px] leading-[18.5px] text-foreground [overflow-wrap:anywhere] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  onClick={() => openEdit(fact)}
+                >
+                  {fact.text}
+                </button>
+                <div className="mt-1 flex min-w-0 items-center gap-1.5 text-2xs text-muted-foreground">
+                  {fact.date ? (
+                    <span className="shrink-0 tabular-nums">{shortDate(fact.date)}</span>
+                  ) : null}
+                  {fact.date ? <span aria-hidden>·</span> : null}
+                  {fact.source ? (
+                    <FactSource source={fact.source} />
+                  ) : (
+                    t('settings.bots.memoryFilter.noRecordedSource', 'No recorded source')
+                  )}
+                </div>
+                <div className="pointer-events-none absolute top-1.5 right-2 flex items-center gap-0.5 rounded-md bg-sidebar/90 pl-1.5 opacity-0 backdrop-blur-xs transition-opacity group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100">
                   <Button
                     type="button"
                     variant="muted-field-icon"
                     size="icon-xs"
-                    aria-label={openAsFileLabel}
-                    onClick={onOpenAsFile}
+                    aria-label={editLabel}
+                    title={editLabel}
+                    onClick={() => openEdit(fact)}
                   >
-                    <ExternalLink className="size-3" />
+                    <Pencil className="size-3" />
                   </Button>
-                </TooltipTrigger>
-                <TooltipContent side="top" sideOffset={4}>
-                  {openAsFileLabel}
-                </TooltipContent>
-              </Tooltip>
-            ) : null}
-          </span>
-        }
-        action={
-          <div className="flex items-center gap-2 text-2xs text-muted-foreground">
-            <span className="tabular-nums">
-              {t('settings.bots.memoryLines', '{{count}} / {{cap}} lines', {
-                count: lines,
-                cap: BOT_MEMORY_INDEX_LINE_CAP
-              })}
-            </span>
-            <div className="h-1 w-10 overflow-hidden rounded-full bg-foreground/10">
-              <div
-                className="h-full rounded-full bg-foreground/60 transition-[width]"
-                style={{ width: `${pct}%` }}
-              />
-            </div>
-          </div>
-        }
-      >
-        {editorOnTop ? editor : null}
-        {facts.length === 0 && !editorOnTop ? (
-          <p className="px-3 py-3 text-xs text-muted-foreground">
-            {t('settings.bots.memoryEmpty', 'No facts saved yet.')}
-          </p>
-        ) : null}
-        {facts.map((fact) =>
-          edited?.line === fact.line ? (
-            <div key={fact.line}>{editor}</div>
-          ) : (
-            <div
-              key={fact.line}
-              className="group relative px-3 py-2 transition-colors hover:bg-accent/50"
-            >
-              <button
-                type="button"
-                className="block w-full text-left text-[13px] leading-[18.5px] text-foreground focus-visible:outline-none"
-                onClick={() => openEdit(fact)}
-              >
-                {fact.text}
-              </button>
-              {fact.date || fact.source ? (
-                <div className="mt-1 flex items-center gap-1.5 text-2xs text-muted-foreground">
-                  {fact.date ? (
-                    <span className="shrink-0 tabular-nums">{shortDate(fact.date)}</span>
-                  ) : null}
-                  {fact.date && fact.source ? <span aria-hidden>·</span> : null}
-                  {fact.source ? <FactSource source={fact.source} /> : null}
+                  <Button
+                    type="button"
+                    variant="ghost-destructive"
+                    size="icon-xs"
+                    aria-label={forgetLabel}
+                    title={forgetLabel}
+                    onClick={() => void run(() => edits.forget(fact.text))}
+                  >
+                    <Trash2 className="size-3" />
+                  </Button>
                 </div>
-              ) : null}
-              <div className="pointer-events-none absolute top-1.5 right-2 flex items-center gap-0.5 rounded-md bg-sidebar/90 pl-1.5 opacity-0 backdrop-blur-xs transition-opacity group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100">
-                <Button
-                  type="button"
-                  variant="muted-field-icon"
-                  size="icon-xs"
-                  aria-label={editLabel}
-                  title={editLabel}
-                  onClick={() => openEdit(fact)}
-                >
-                  <Pencil className="size-3" />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost-destructive"
-                  size="icon-xs"
-                  aria-label={forgetLabel}
-                  title={forgetLabel}
-                  onClick={() => void run(() => edits.forget(fact.text))}
-                >
-                  <Trash2 className="size-3" />
-                </Button>
               </div>
-            </div>
-          )
-        )}
-      </SettingsInsetGroup>
+            )
+          )}
+        </SettingsInsetGroup>
+      ) : null}
     </div>
   )
 }

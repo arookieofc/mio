@@ -1,7 +1,8 @@
 // Next and previous item on the item page, as the desktop's stepper walks: through the section the item
 // was opened from, fixed at open. Stepping onto a Closed item not read yet reads the next page first; the
 // current item stays up meanwhile. An item opened from elsewhere (a link, Needs you) has no walk.
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
+import { useLatestRefAlways } from '../../hooks/use-latest-ref'
 import type { BotItem } from '../../../../src/shared/bots/bot-items'
 import {
   botItemWalkExtend,
@@ -50,10 +51,7 @@ export function usePhoneBotItemWalk({
     setLastOpened(opened)
     setOpen(null)
   }
-  const shown = useRef(open)
-  useEffect(() => {
-    shown.current = open
-  })
+  const shown = useLatestRefAlways(open)
 
   const readFailed = () =>
     showToast(t('bots.items.readFailedClosedPage', 'Couldn’t read more closed items.'))

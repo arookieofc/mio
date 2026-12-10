@@ -1,12 +1,5 @@
 import type { EditorDiscardGeneration } from '../../save/flush/editor-discard-epoch'
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type MutableRefObject
-} from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { registerPendingEditorFlush } from '../../save/flush/editor-pending-flush'
 import {
   focusLeftView,
@@ -26,36 +19,15 @@ import {
   rebaseIpynbSourceDrafts,
   type IpynbSourceDraftBase
 } from './ipynb-source-drafts'
+import {
+  cancelTrackedAnimationFrames as cancelStructuralFrames,
+  requestTrackedAnimationFrame as requestStructuralFrame
+} from '../../../../lib/animation/tracked-animation-frames'
 
 const NOTEBOOK_SOURCE_COMMIT_DELAY_MS = 400
 
 export function hasIpynbSourceDraft(drafts: Record<string, string>, key: string): boolean {
   return Object.hasOwn(drafts, key)
-}
-
-function cancelStructuralFrames(frameIds: MutableRefObject<number[]>): void {
-  for (const frameId of frameIds.current) {
-    cancelAnimationFrame(frameId)
-  }
-  frameIds.current = []
-}
-
-function requestStructuralFrame(
-  frameIds: MutableRefObject<number[]>,
-  callback: FrameRequestCallback
-): void {
-  let completed = false
-  let frameId: number | undefined
-  frameId = requestAnimationFrame((timestamp) => {
-    completed = true
-    if (frameId !== undefined) {
-      frameIds.current = frameIds.current.filter((pendingFrameId) => pendingFrameId !== frameId)
-    }
-    callback(timestamp)
-  })
-  if (!completed) {
-    frameIds.current.push(frameId)
-  }
 }
 
 type UseIpynbDocumentEditingArgs = {

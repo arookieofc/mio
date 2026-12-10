@@ -14,6 +14,7 @@ import {
   PTY_SESSION_ID_SEPARATOR,
   WORKTREE_ID_SEPARATOR
 } from '../../../shared/terminal/pty/lifecycle/pty-session-id-format'
+import { isEmptyValue } from '../../../shared/validation/is-empty-value'
 import { parseWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
 import { getRepoIdFromWorktreeId } from '../../../shared/worktree/id'
 import {
@@ -220,16 +221,6 @@ export function mergeWslDriveUncKeyedEntries(
     return existing
   }
   throw new WslDriveUncKeyCollisionError(key)
-}
-
-function isEmptyValue(value: unknown): boolean {
-  if (value === null || value === undefined) {
-    return true
-  }
-  if (Array.isArray(value)) {
-    return value.length === 0
-  }
-  return typeof value === 'object' && Object.keys(value).length === 0
 }
 
 function safeDecode(value: string): string | null {

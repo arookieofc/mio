@@ -28,14 +28,6 @@ export type PosixPtyProcessGroupSignalDeps = PosixPtyGroupSignalDeps & {
   ownsRoot?: () => boolean
 }
 
-export function isPosixPtyRootStopped(output: string, rootPid: number): boolean {
-  return (
-    parseProcessRows(output)
-      .find((row) => row.pid === rootPid)
-      ?.state?.startsWith('T') === true
-  )
-}
-
 export function getPosixPtyProcessGroups(
   output: string,
   rootPid: number,

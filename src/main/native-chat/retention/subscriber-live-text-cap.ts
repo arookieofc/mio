@@ -42,11 +42,6 @@ export function heldBytesOf(payload: readonly AgentJournalRenderItem[]): number 
 
 let capped = 0
 
-/** Streams ended at their live-text cap since launch. */
-export function liveTextCapReachedCount(): number {
-  return capped
-}
-
 export function noteLiveTextCapReached(): void {
   capped += 1
 }

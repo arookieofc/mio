@@ -1,5 +1,6 @@
 import { open, readFile, stat } from 'node:fs/promises'
 import path from 'node:path'
+import { setBoundedMapEntry } from '../collections/bounded-collection'
 import {
   normalizeAgentProviderSession,
   type AgentProviderSessionMetadata
@@ -87,15 +88,7 @@ export class ClaudeSessionContinuationTracker {
 }
 
 function remember<V>(map: Map<string, V>, key: string, value: V): void {
-  map.delete(key)
-  map.set(key, value)
-  while (map.size > MAX_REMEMBERED_ENTRIES) {
-    const oldest = map.keys().next().value
-    if (oldest === undefined) {
-      break
-    }
-    map.delete(oldest)
-  }
+  setBoundedMapEntry(map, key, value, MAX_REMEMBERED_ENTRIES)
 }
 
 /** The fork a pane's Claude row should now point at. A fork another pane reports belongs to that

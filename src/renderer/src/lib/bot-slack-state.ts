@@ -1,3 +1,5 @@
+import { createListenerSubscription } from '../../../shared/events/listener-set'
+
 // Each bot's Slack app as Mio Cloud reports it, read on demand and shared by every Slack surface.
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import {
@@ -103,10 +105,7 @@ async function askBotSlack(
   return readBotSlack(bot)
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+const subscribe = createListenerSubscription(listeners)
 
 // One sequential poll per bot however many surfaces follow it, so slow answers are never all superseded.
 const polls = new Map<string, { followers: number }>()

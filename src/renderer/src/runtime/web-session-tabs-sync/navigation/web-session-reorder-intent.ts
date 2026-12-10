@@ -10,6 +10,7 @@ import {
   webSessionIntentOwnerKey,
   type WebSessionIntentOwner
 } from '../identity/web-session-intent-owner'
+import { trimBoundedCollection } from '../../../../../shared/collections/bounded-collection'
 
 const pendingReorderByOwnerAndWorktree = new Map<string, Map<string, ReorderIntent>>()
 
@@ -47,22 +48,14 @@ export function recordWebSessionReorderIntent(
   }
   byGroup.delete(groupId)
   byGroup.set(groupId, { order: [...order], recordedAt: now })
-  while (byGroup.size > MAX_REORDER_INTENTS_PER_PARTITION) {
-    const oldest = byGroup.keys().next()
-    if (oldest.done || oldest.value === groupId) {
-      break
-    }
-    byGroup.delete(oldest.value)
-  }
+  trimBoundedCollection(byGroup, MAX_REORDER_INTENTS_PER_PARTITION, groupId)
   pendingReorderByOwnerAndWorktree.delete(partitionKey)
   pendingReorderByOwnerAndWorktree.set(partitionKey, byGroup)
-  while (pendingReorderByOwnerAndWorktree.size > MAX_REORDER_INTENT_PARTITIONS) {
-    const oldest = pendingReorderByOwnerAndWorktree.keys().next()
-    if (oldest.done || oldest.value === partitionKey) {
-      break
-    }
-    pendingReorderByOwnerAndWorktree.delete(oldest.value)
-  }
+  trimBoundedCollection(
+    pendingReorderByOwnerAndWorktree,
+    MAX_REORDER_INTENT_PARTITIONS,
+    partitionKey
+  )
 }
 
 /** Pending order wins only while membership matches; confirmation, membership changes or expiry release the intent. */

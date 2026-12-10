@@ -10,134 +10,55 @@ type Values = {
   count: (name: string) => number | null
 }
 
-// null = required values missing; caller shows the host's English `reason`.
-const COPY: Record<BrowserCookieImportFailureCode, (values: Values) => string | null> = {
-  notAuthorized: () => translate('browser.cookieImport.errors.notAuthorized', EN.notAuthorized),
-  profileNotFound: () =>
-    translate('browser.cookieImport.errors.profileNotFound', EN.profileNotFound),
-  invalidBrowserProfile: () =>
-    translate('browser.cookieImport.errors.invalidBrowserProfile', EN.invalidBrowserProfile),
-  browserNotFound: () =>
-    translate('browser.cookieImport.errors.browserNotFound', EN.browserNotFound),
-  browserProfileDatabaseMissing: ({ text }) => {
-    const profile = text('profile')
-    return profile === null
-      ? null
-      : translate(
-          'browser.cookieImport.errors.browserProfileDatabaseMissing',
-          EN.browserProfileDatabaseMissing,
-          { profile }
-        )
-  },
-  fileUnreadable: () => translate('browser.cookieImport.errors.fileUnreadable', EN.fileUnreadable),
-  fileInvalidJson: () =>
-    translate('browser.cookieImport.errors.fileInvalidJson', EN.fileInvalidJson),
-  fileNotArray: () => translate('browser.cookieImport.errors.fileNotArray', EN.fileNotArray),
-  fileEmpty: () => translate('browser.cookieImport.errors.fileEmpty', EN.fileEmpty),
-  fileNoValidCookies: ({ count: readCount }) => {
-    const count = readCount('count')
-    return count === null
-      ? null
-      : translate('browser.cookieImport.errors.fileNoValidCookies', EN.fileNoValidCookies.other, {
-          count,
-          defaultValue_one: EN.fileNoValidCookies.one
-        })
-  },
-  databaseNotFound: ({ text }) => {
-    const browser = text('browser')
-    return browser === null
-      ? null
-      : translate('browser.cookieImport.errors.databaseNotFound', EN.databaseNotFound, { browser })
-  },
-  databaseCopyFailed: ({ text }) => {
-    const browser = text('browser')
-    return browser === null
-      ? null
-      : translate('browser.cookieImport.errors.databaseCopyFailed', EN.databaseCopyFailed, {
-          browser
-        })
-  },
-  noCookies: ({ text }) => {
-    const browser = text('browser')
-    return browser === null
-      ? null
-      : translate('browser.cookieImport.errors.noCookies', EN.noCookies, { browser })
-  },
-  noValidCookies: ({ text }) => {
-    const browser = text('browser')
-    return browser === null
-      ? null
-      : translate('browser.cookieImport.errors.noValidCookies', EN.noValidCookies, { browser })
-  },
-  allCookiesExpired: ({ text }) => {
-    const browser = text('browser')
-    return browser === null
-      ? null
-      : translate('browser.cookieImport.errors.allCookiesExpired', EN.allCookiesExpired, {
-          browser
-        })
-  },
-  encryptionKeyDenied: ({ text }) => {
-    const browser = text('browser')
-    return browser === null
-      ? null
-      : translate('browser.cookieImport.errors.encryptionKeyDenied', EN.encryptionKeyDenied, {
-          browser
-        })
-  },
-  readFailed: ({ text }) => {
-    const browser = text('browser')
-    return browser === null
-      ? null
-      : translate('browser.cookieImport.errors.readFailed', EN.readFailed, { browser })
-  },
-  importFailed: ({ text }) => {
-    const browser = text('browser')
-    return browser === null
-      ? null
-      : translate('browser.cookieImport.errors.importFailed', EN.importFailed, { browser })
-  },
-  importFailedTryClosing: ({ text }) => {
-    const browser = text('browser')
-    return browser === null
-      ? null
-      : translate('browser.cookieImport.errors.importFailedTryClosing', EN.importFailedTryClosing, {
-          browser
-        })
-  },
-  importFailedWithLog: ({ text }) => {
-    const browser = text('browser')
-    const detail = text('detail')
-    const logPath = text('logPath')
-    return browser === null || detail === null || logPath === null
-      ? null
-      : translate('browser.cookieImport.errors.importFailedWithLog', EN.importFailedWithLog, {
-          browser,
-          detail,
-          logPath
-        })
-  },
-  safariFullDiskAccess: () =>
-    translate('browser.cookieImport.errors.safariFullDiskAccess', EN.safariFullDiskAccess),
-  macFullDiskAccess: ({ text }) => {
-    const browser = text('browser')
-    return browser === null
-      ? null
-      : translate('browser.cookieImport.errors.macFullDiskAccess', EN.macFullDiskAccess, {
-          browser
-        })
-  },
-  connectionEnded: () =>
-    translate('browser.cookieImport.errors.connectionEnded', EN.connectionEnded),
-  serverRepaired: () => translate('browser.cookieImport.errors.serverRepaired', EN.serverRepaired),
-  sshHostDisconnected: () =>
-    translate('browser.cookieImport.errors.sshHostDisconnected', EN.sshHostDisconnected),
-  pageChanged: () => translate('browser.cookieImport.errors.pageChanged', EN.pageChanged)
+function isBrowserCookieImportFailureCode(code: unknown): code is BrowserCookieImportFailureCode {
+  return typeof code === 'string' && Object.hasOwn(EN, code)
 }
 
-function isBrowserCookieImportFailureCode(code: unknown): code is BrowserCookieImportFailureCode {
-  return typeof code === 'string' && Object.hasOwn(COPY, code)
+type Copy = Record<BrowserCookieImportFailureCode, (values: Values) => string | null>
+
+function isCopy(copy: Record<string, Copy[BrowserCookieImportFailureCode]>): copy is Copy {
+  return Object.keys(EN).every((code) => typeof copy[code] === 'function')
 }
+
+// null = required values missing; caller shows the host's English `reason`.
+const copy = Object.fromEntries(
+  Object.keys(EN)
+    .filter(isBrowserCookieImportFailureCode)
+    .map((code) => [
+      code,
+      (values: Values) => {
+        if (code === 'fileNoValidCookies') {
+          const count = values.count('count')
+          return count === null
+            ? null
+            : translate(`browser.cookieImport.errors.${code}`, EN[code].other, {
+                count,
+                defaultValue_one: EN[code].one
+              })
+        }
+        const fallback = EN[code]
+        const names = [...fallback.matchAll(/\{\{(\w+)\}\}/g)].map((match) => match[1])
+        if (names.length === 0) {
+          return translate(`browser.cookieImport.errors.${code}`, fallback)
+        }
+        const params: Record<string, string> = {}
+        for (const name of names) {
+          const value = values.text(name)
+          if (value === null) {
+            return null
+          }
+          params[name] = value
+        }
+        return translate(`browser.cookieImport.errors.${code}`, fallback, params)
+      }
+    ])
+)
+
+if (!isCopy(copy)) {
+  throw new Error('Browser cookie import error copy is incomplete.')
+}
+
+const COPY: Copy = copy
 
 /** Unknown codes (newer host) and uncoded failures (older host) show the host's English reason. */
 export function browserCookieImportFailureText(

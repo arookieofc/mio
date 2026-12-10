@@ -54,6 +54,7 @@ import type { NativeChatMessageListHandle } from '../../messages/actions/use-nat
 import type { NativeChatRewindSurface } from '../../messages/actions/use-native-chat-rewind-host'
 import { useNativeChatStandaloneMenu } from './use-native-chat-standalone-menu'
 import type { NativeChatSessionMenuSource } from './use-native-chat-session-context-actions'
+import type { PaneContextMenuActions } from '@/components/terminal-pane/context-menu/terminal-pane-context-menu-types'
 
 type NativeChatContextMenuState = {
   open: boolean
@@ -91,27 +92,8 @@ export type NativeChatContextMenuTargetArgs = {
   onFind?: (returnFocusTo: Element | null) => void
 }
 
-export type NativeChatContextMenuActions = {
-  onPaste: () => void
-  onSplitRight: () => void
-  onSplitDown: () => void
-  canEqualizePaneSizes: boolean
-  onEqualizePaneSizes: () => void
-  canExpandPane: boolean
+export type NativeChatContextMenuActions = PaneContextMenuActions & {
   isPaneExpanded: boolean
-  onToggleExpand: () => void
-  canContinueAgentSessionInNewSession: boolean
-  onContinueAgentSessionInNewSession: () => void
-  onCopyAgentSessionContext: () => void
-  onSetTitle: () => void
-  canClearPaneTitle: boolean
-  onClearPaneTitle: () => void
-  onCopyTerminalId: () => void
-  onCopyPaneId: () => void
-  canCopyAgentSessionId: boolean
-  onCopyAgentSessionId: () => void
-  canClosePane: boolean
-  onClosePane: () => void
 }
 
 export const emptyNativeChatContextMenuActions: Omit<NativeChatContextMenuActions, 'onPaste'> = {

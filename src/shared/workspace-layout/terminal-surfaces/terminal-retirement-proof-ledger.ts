@@ -1,4 +1,5 @@
 import type { RuntimeMobileSessionRetiredTerminalSurface } from '../../remote-runtime/session-graph/runtime-session-contracts'
+import { trimBoundedCollection } from '../../collections/bounded-collection'
 
 /** Bound shared by the host's stored list and a client's retained copy of it. */
 export const MAX_RETIRED_TERMINAL_SURFACE_PROOFS = 64
@@ -36,12 +37,6 @@ export function appendRetiredTerminalSurfaceProofs(
     next.delete(key)
     next.set(key, evidence)
   }
-  while (next.size > MAX_RETIRED_TERMINAL_SURFACE_PROOFS) {
-    const oldest = next.keys().next().value
-    if (typeof oldest !== 'string') {
-      break
-    }
-    next.delete(oldest)
-  }
+  trimBoundedCollection(next, MAX_RETIRED_TERMINAL_SURFACE_PROOFS)
   return [...next.values()]
 }

@@ -1,6 +1,6 @@
 import { removeGroupLayoutLeaf } from '../tab-groups/tab-group-layout-tree'
 import { withoutKey } from '../persistence/stored-record-fields'
-import { layoutContainsLeafId, removeLayoutLeaf } from '../terminal-topology/terminal-pane-tree'
+import { removeLayoutLeaf } from '../terminal-topology/terminal-pane-tree'
 import type {
   LayoutTerminalTab,
   WorkspaceLayout,
@@ -8,20 +8,6 @@ import type {
 } from '../workspace-layout-model'
 
 export type TerminalTabLocation = { workspaceKey: string; tab: LayoutTerminalTab }
-
-export function findTerminalTab(
-  model: WorkspaceLayoutModel,
-  terminalTabId: string
-): TerminalTabLocation | null {
-  for (const [workspaceKey, workspace] of Object.entries(model.workspaces)) {
-    for (const tab of workspace.tabs) {
-      if (tab.kind === 'terminal' && tab.entityId === terminalTabId) {
-        return { workspaceKey, tab }
-      }
-    }
-  }
-  return null
-}
 
 /** Close emptied groups, including the last, to match persisted layout. */
 export function removeTabFromWorkspace(workspace: WorkspaceLayout, tabId: string): WorkspaceLayout {
@@ -86,44 +72,4 @@ export function retireTerminalPane(
     ...nextWorkspace,
     leaves: withoutKey(nextWorkspace.leaves, leafId)
   })
-}
-
-export type ExitedSurface = {
-  worktreeId: string
-  terminalTabId: string
-  leafId: string
-  ptyId: string
-  incarnationId?: string
-}
-
-/** Find the exited terminal’s pane; gone means removed, replaced means a different terminal/incarnation now owns it. */
-export function locateExitedSurface(
-  model: WorkspaceLayoutModel,
-  surface: ExitedSurface
-): TerminalTabLocation | 'gone' | 'replaced' {
-  const location = findTerminalTab(model, surface.terminalTabId)
-  if (!location || !layoutContainsLeafId(location.tab.panes.root, surface.leafId)) {
-    return 'gone'
-  }
-  const leaf = model.workspaces[location.workspaceKey]!.leaves?.[surface.leafId]
-  if (
-    surface.incarnationId &&
-    leaf?.incarnationId &&
-    leaf.incarnationId !== surface.incarnationId
-  ) {
-    return 'replaced'
-  }
-  return leaf?.ptyId && leaf.ptyId !== surface.ptyId ? 'replaced' : location
-}
-
-/** Retire the pane unless its terminal/incarnation was replaced; an already-removed pane is a no-op. */
-export function retireExitedSurface(
-  model: WorkspaceLayoutModel,
-  surface: ExitedSurface
-): WorkspaceLayoutModel | null {
-  const location = locateExitedSurface(model, surface)
-  if (location === 'gone') {
-    return model
-  }
-  return location === 'replaced' ? null : retireTerminalPane(model, location, surface.leafId)
 }

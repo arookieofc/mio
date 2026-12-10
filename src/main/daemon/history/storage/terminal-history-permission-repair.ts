@@ -3,6 +3,7 @@
 import type { Dirent } from 'node:fs'
 import { access, chmod, readdir, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
+import { addBoundedSetEntry } from '../../../../shared/collections/bounded-collection'
 import {
   PRIVATE_DIR_MODE,
   PRIVATE_FILE_MODE,
@@ -104,14 +105,7 @@ export function scheduleTerminalHistoryPermissionRepair(basePath: string): Promi
   if (scheduledBasePaths.has(key)) {
     return null
   }
-  scheduledBasePaths.add(key)
-  while (scheduledBasePaths.size > MAX_SCHEDULED_BASE_PATHS) {
-    const oldest = scheduledBasePaths.values().next()
-    if (oldest.done) {
-      break
-    }
-    scheduledBasePaths.delete(oldest.value)
-  }
+  addBoundedSetEntry(scheduledBasePaths, key, MAX_SCHEDULED_BASE_PATHS)
   let settle!: (repaired: boolean) => void
   const promise = new Promise<boolean>((resolve) => {
     settle = resolve

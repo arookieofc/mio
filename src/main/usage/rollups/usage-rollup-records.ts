@@ -1,6 +1,8 @@
 /** Event providers share token rollups but keep their extra metric generic: Codex pricing and OpenCode cost need no nullable union. */
 
-export type UsageAttributedEventFields = {
+import type { AgentUsageTokenTotals } from '../../../shared/agent-usage/analytics/usage-analytics-types'
+
+export type UsageAttributedEventFields = AgentUsageTokenTotals & {
   sessionId: string
   timestamp: string
   model: string | null
@@ -9,49 +11,29 @@ export type UsageAttributedEventFields = {
   projectLabel: string
   repoId: string | null
   worktreeId: string | null
-  inputTokens: number
-  cachedInputTokens: number
-  outputTokens: number
-  reasoningOutputTokens: number
-  totalTokens: number
 }
 
-export type UsageLocationBreakdown<TMetric> = {
+export type UsageLocationBreakdown<TMetric> = AgentUsageTokenTotals & {
   locationKey: string
   projectLabel: string
   repoId: string | null
   worktreeId: string | null
   eventCount: number
-  inputTokens: number
-  cachedInputTokens: number
-  outputTokens: number
-  reasoningOutputTokens: number
-  totalTokens: number
 } & TMetric
 
-export type UsageModelBreakdown<TMetric> = {
+export type UsageModelBreakdown<TMetric> = AgentUsageTokenTotals & {
   modelKey: string
   modelLabel: string
   eventCount: number
-  inputTokens: number
-  cachedInputTokens: number
-  outputTokens: number
-  reasoningOutputTokens: number
-  totalTokens: number
 } & TMetric
 
-export type UsageLocationModelBreakdown<TMetric> = {
+export type UsageLocationModelBreakdown<TMetric> = AgentUsageTokenTotals & {
   locationKey: string
   modelKey: string
   modelLabel: string
   repoId: string | null
   worktreeId: string | null
   eventCount: number
-  inputTokens: number
-  cachedInputTokens: number
-  outputTokens: number
-  reasoningOutputTokens: number
-  totalTokens: number
 } & TMetric
 
 export type UsageSession<TMetric> = {
@@ -75,7 +57,7 @@ export type UsageSession<TMetric> = {
   locationModelBreakdown: UsageLocationModelBreakdown<TMetric>[]
 } & TMetric
 
-export type UsageDailyAggregate<TMetric> = {
+export type UsageDailyAggregate<TMetric> = AgentUsageTokenTotals & {
   day: string
   model: string | null
   projectKey: string
@@ -83,11 +65,6 @@ export type UsageDailyAggregate<TMetric> = {
   repoId: string | null
   worktreeId: string | null
   eventCount: number
-  inputTokens: number
-  cachedInputTokens: number
-  outputTokens: number
-  reasoningOutputTokens: number
-  totalTokens: number
 } & TMetric
 
 /** How a provider seeds, reads, and combines its one extra metric. */

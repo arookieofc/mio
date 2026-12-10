@@ -105,10 +105,42 @@ export const VERIFY_CHECKS = [
     inputs: ['src/main/acp/generated/', 'config/scripts/acp/']
   },
   {
+    name: 'plugin authoring skill references',
+    args: [
+      'config/scripts/skills/bundle-generation/generate-plugin-authoring-skill-references.mjs',
+      '--check'
+    ],
+    inputs: [
+      'skill-guides/mio-plugin-authoring/references/',
+      'resources/plugins/declarative/',
+      'resources/plugins/types/',
+      'src/shared/plugins/',
+      'src/cli/specs/plugin',
+      'config/scripts/plugin-authoring/generated-contracts/'
+    ]
+  },
+  {
+    name: 'plugin schemas',
+    args: [
+      'config/scripts/plugin-authoring/generated-contracts/generate-plugin-schemas.mjs',
+      '--check'
+    ],
+    inputs: [
+      'docs/schemas/plugins/',
+      'docs/reference/plugin-',
+      'src/shared/plugins/',
+      'config/scripts/plugin-authoring/generated-contracts/'
+    ]
+  },
+  {
     name: 'bundled skill guides',
     args: ['config/scripts/skills/bundle-generation/generate-bundled-skill-guides.mjs', '--check'],
     inputs: [
       'skills/',
+      'skill-guides/',
+      'skill-stubs/',
+      'src/shared/skills/bundled/bundled-skill-renames.json',
+      'src/cli/skills/bundled-skill-guides.ts',
       'config/scripts/skill-stub-composition',
       'config/scripts/skills/bundle-generation/skill-stub-composition'
     ]
@@ -116,7 +148,13 @@ export const VERIFY_CHECKS = [
   {
     name: 'skill bundle manifest',
     args: ['config/scripts/skills/bundle-generation/generate-skill-bundle-manifest.mjs'],
-    inputs: ['skills/', 'resources/skills/']
+    inputs: [
+      'skills/',
+      'skill-stubs/',
+      'resources/skills/',
+      'src/shared/skills/bundled/bundled-skill-renames.json',
+      'src/main/skills/bundled-skill-install/bundled-skill-sources.ts'
+    ]
   },
   {
     name: 'localization catalogs',
@@ -264,7 +302,14 @@ export const VERIFY_CHECKS = [
   {
     name: 'readme local links',
     args: ['config/scripts/static-analysis/repository-layout/check-readme-local-links.mjs'],
-    inputs: ['README.md', 'docs/readme/']
+    inputs: [
+      'README.md',
+      'AGENTS.md',
+      'docs/readme/',
+      'docs/STYLEGUIDE.md',
+      'docs/agents-md-refs/',
+      'docs/styleguide/'
+    ]
   },
   {
     // Compiles Tailwind (~1.5s), so it runs only for inputs that can change the emitted CSS.
@@ -284,6 +329,11 @@ export const VERIFY_CHECKS = [
     name: 'dead design-system classes',
     oxlint: ['--config', 'config/oxlint-dead-classes.json', 'src/renderer'],
     inputs: ['src/renderer/', 'config/oxlint-dead-classes.json']
+  },
+  {
+    name: 'cloud lint',
+    oxlint: ['--config', 'cloud/.oxlintrc.json', 'cloud/apps', 'cloud/packages'],
+    inputs: ['cloud/apps/', 'cloud/packages/', 'cloud/.oxlintrc.json']
   }
 ]
 
@@ -354,6 +404,10 @@ const TYPECHECK_INPUTS = [
   {
     config: 'config/tsconfig.tc.bot-evals.json',
     inputs: ['src/cli/', 'src/shared/', 'src/main/', 'cloud/packages/connector-contract/']
+  },
+  {
+    config: 'config/tsconfig.tests.json',
+    inputs: ['tests/component-fixtures/', 'tests/e2e/']
   },
   {
     config: 'src/packages/process-host/tsconfig.test.json',

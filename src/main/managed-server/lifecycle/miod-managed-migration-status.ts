@@ -2,10 +2,7 @@ import {
   isRetainedMiodMigrationSourceCutover,
   type MiodMigrationSourceCutover
 } from '../../../shared/miod-migration/miod-migration-source-cutover'
-import {
-  getMiodSshDeployment,
-  type KnownRuntimeEnvironment
-} from '../../../shared/remote-runtime/host-catalog/runtime-environments'
+
 import { listMiodMigrationSourceCutovers } from '../../persistence/migrating-miod-catalog/cutover-journals/miod-migration-cutover-journal'
 
 type MiodManagedPendingMigration = {
@@ -47,18 +44,5 @@ export function findIncompleteManagedMiodMigration(
     listPendingManagedMiodMigrations(userDataPath).find(
       (migration) => migration.environmentId === environmentId
     ) ?? null
-  )
-}
-
-export function environmentMatchesManagedMiodCutover(
-  environment: KnownRuntimeEnvironment,
-  cutover: MiodMigrationSourceCutover
-): boolean {
-  const deployment = getMiodSshDeployment(environment)
-  return (
-    environment.id === cutover.destinationEnvironmentId &&
-    environment.name === cutover.destinationName &&
-    deployment?.sshTargetId === cutover.sshTargetId &&
-    deployment.sshTargetGeneration === cutover.sshTargetGeneration
   )
 }

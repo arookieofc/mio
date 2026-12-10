@@ -1,4 +1,5 @@
 import type { Repo } from '../../../../shared/repository/repo-types'
+import { trimBoundedCollection } from '../../../../shared/collections/bounded-collection'
 import { syncRuntimeGitForkDefaultBranch } from '../../runtime/source-control/git/runtime-git-sync-client'
 import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { getRepoMainWorktreeId } from '../../../../shared/worktree/id'
@@ -18,13 +19,7 @@ function pruneSafeAutoForkSyncAttempts(now: number): void {
       safeAutoForkSyncAttempts.delete(key)
     }
   }
-  while (safeAutoForkSyncAttempts.size > MAX_SAFE_AUTO_FORK_SYNC_ATTEMPTS) {
-    const oldest = safeAutoForkSyncAttempts.keys().next()
-    if (oldest.done) {
-      return
-    }
-    safeAutoForkSyncAttempts.delete(oldest.value)
-  }
+  trimBoundedCollection(safeAutoForkSyncAttempts, MAX_SAFE_AUTO_FORK_SYNC_ATTEMPTS)
 }
 
 export function getSafeAutoForkSyncKey(repo: Repo): string {

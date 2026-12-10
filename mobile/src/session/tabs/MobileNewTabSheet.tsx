@@ -21,6 +21,7 @@ import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import type { MobileNewTabAgentOption } from '../agent-launch/mobile-new-tab-agent-options'
 import type { NewTabAgentSurfaceChoice } from '../agent-launch/use-mobile-new-tab-agent-options'
 import { MobileSegmentedControl } from '../../components/controls/MobileSegmentedControl'
+import { WINDOWS_NIUBASH_SHELL } from '../../../../src/shared/niubash-shell'
 import {
   WINDOWS_GIT_BASH_SHELL,
   type BuiltInWindowsTerminalShell
@@ -70,6 +71,8 @@ function windowsShellLabel(
       return t('session.sheets.shellCmd', 'CMD Prompt')
     case WINDOWS_GIT_BASH_SHELL:
       return t('session.sheets.shellGitBash', 'Git Bash')
+    case WINDOWS_NIUBASH_SHELL:
+      return 'Niubash'
     case 'wsl.exe':
       return t('session.sheets.shellWsl', 'WSL')
   }

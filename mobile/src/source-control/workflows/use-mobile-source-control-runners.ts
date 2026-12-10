@@ -1,4 +1,4 @@
-import { useCallback, type Dispatch, type MutableRefObject, type SetStateAction } from 'react'
+import { useCallback } from 'react'
 import { translate } from '../../i18n/mobile-i18n'
 import type { RouteHandoff } from '../../navigation/route-handoff'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
@@ -10,40 +10,25 @@ import { useMobileStageAllRunner } from './use-mobile-stage-all-runner'
 import { useMobileConflictRunners } from '../conflicts/use-mobile-conflict-runners'
 import type { RuntimeGitLocalBranches } from '../../../../src/shared/worktree/catalog/runtime-worktree-contracts'
 import type { MobileGitStatusHostPayload as MobileGitStatusResult } from '../git/git-status-reply-schema'
-import type { LoadStatusOptions } from '../changes/mobile-source-control-screen-state'
-import type {
-  MobileCommitFailureRecovery,
-  RecordMobileCommitFailure
-} from '../commits/mobile-commit-failure-recovery'
 
 type GitStep = { method: string; params?: Record<string, unknown> }
-type SendGitRequest = <T>(method: string, params?: Record<string, unknown>) => Promise<T>
 
-type Params = {
+type Params = Omit<
+  Parameters<typeof useMobileSourceControlCommitRunners>[0],
+  'cancelGenerateCommitMessage' | 'runGitWorkflow'
+> & {
   client: RpcClient | null
   hostId: string
   worktreeId: string
   status: MobileGitStatusResult | null
-  commitMessage: string
-  stagedEntries: MobileCommitFailureRecovery['stagedEntries']
   generatingMessage: boolean
   stageablePaths: string[]
   unstageablePaths: string[]
   router: RouteHandoff
-  sendGitRequest: SendGitRequest
-  sendCommitRequest: (message: string) => Promise<unknown>
-  runGitSyncSteps: () => Promise<void>
-  loadStatus: (options?: LoadStatusOptions) => Promise<boolean>
-  mountedRef: MutableRefObject<boolean>
-  busyActionRef: MutableRefObject<string | null>
-  setBusyAction: (next: string | null) => void
-  setActionError: (next: string | null) => void
-  setCommitMessage: Dispatch<SetStateAction<string>>
   setGeneratingMessage: (next: boolean) => void
   setShowActionSheet: (next: boolean) => void
   setLocalBranches: (next: RuntimeGitLocalBranches | null) => void
   setShowBranchPicker: (next: boolean) => void
-  recordCommitFailure: RecordMobileCommitFailure
   onOpenHistory?: () => void
   /** Every Create PR entry opens the one Create PR sheet. */
   onCreatePr?: () => void

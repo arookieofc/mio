@@ -1,5 +1,6 @@
 import type { Tab } from '../../../../../../shared/workspace-layout/tab-groups/tab-types'
 import type { OpenFile } from '../types/open-file'
+import { isOpenIdeaLibraryPath } from '../../../../../../shared/editor/openidea-library-path'
 
 export type EditorTabContentType = Extract<
   Tab['contentType'],
@@ -19,8 +20,14 @@ export function isEditorTabContentType(
 }
 
 /** Editor tabs with no file behind them: their path is a synthetic id, never a workspace path. */
-export function isVirtualEditorFile(file: Pick<OpenFile, 'mode'>): boolean {
-  return file.mode === 'check-details' || file.mode === 'git-graph'
+export function isVirtualEditorFile(
+  file: Pick<OpenFile, 'mode'> & Partial<Pick<OpenFile, 'filePath'>>
+): boolean {
+  return (
+    file.mode === 'check-details' ||
+    file.mode === 'git-graph' ||
+    (file.filePath !== undefined && isOpenIdeaLibraryPath(file.filePath))
+  )
 }
 
 export function editorTabContentTypeForMode(mode: OpenFile['mode']): EditorTabContentType {

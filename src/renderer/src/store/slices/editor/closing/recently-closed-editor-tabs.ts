@@ -27,6 +27,11 @@ import {
 } from '@/runtime/workspace-layout/intents/layout-owner-pending-tabs'
 import type { AppState } from '../../../types'
 
+function selectEditorRecords(ids: ReadonlySet<string>) {
+  return <T>(record: Record<string, T>): Record<string, T> =>
+    Object.fromEntries(Object.entries(record).filter(([id]) => ids.has(id)))
+}
+
 export function createRecentlyClosedEditorTabs(
   set: EditorSet,
   get: EditorGet
@@ -101,8 +106,7 @@ export function createRecentlyClosedEditorTabs(
         set((s) => {
           const records = recorded ?? s
           if (!activeWorktreeId) {
-            const keptOnly = <T>(record: Record<string, T>): Record<string, T> =>
-              Object.fromEntries(Object.entries(record).filter(([id]) => kept.has(id)))
+            const keptOnly = selectEditorRecords(kept)
             return {
               openFiles: s.openFiles.filter((f) => kept.has(f.id)),
               editorDrafts: keptOnly(s.editorDrafts),
@@ -128,33 +132,14 @@ export function createRecentlyClosedEditorTabs(
               hasPendingEntityTab(null, f.id)
           )
           const remainingFileIds = new Set(newFiles.map((f) => f.id))
-          const newEditorDrafts = Object.fromEntries(
-            Object.entries(s.editorDrafts).filter(([fileId]) => remainingFileIds.has(fileId))
-          )
-          const newMarkdownViewMode = Object.fromEntries(
-            Object.entries(s.markdownViewMode).filter(([fileId]) => remainingFileIds.has(fileId))
-          )
-          const newMarkdownRichModeSizeOverride = Object.fromEntries(
-            Object.entries(s.markdownRichModeSizeOverride).filter(([fileId]) =>
-              remainingFileIds.has(fileId)
-            )
-          )
-          const newEditorViewMode = Object.fromEntries(
-            Object.entries(s.editorViewMode).filter(([fileId]) => remainingFileIds.has(fileId))
-          )
-          const newMarkdownFrontmatterVisible = Object.fromEntries(
-            Object.entries(s.markdownFrontmatterVisible).filter(([fileId]) =>
-              remainingFileIds.has(fileId)
-            )
-          )
-          const newMarkdownTableOfContentsVisible = Object.fromEntries(
-            Object.entries(s.markdownTableOfContentsVisible).filter(([fileId]) =>
-              remainingFileIds.has(fileId)
-            )
-          )
-          const newEditorCursorLine = Object.fromEntries(
-            Object.entries(s.editorCursorLine).filter(([fileId]) => remainingFileIds.has(fileId))
-          )
+          const remainingOnly = selectEditorRecords(remainingFileIds)
+          const newEditorDrafts = remainingOnly(s.editorDrafts)
+          const newMarkdownViewMode = remainingOnly(s.markdownViewMode)
+          const newMarkdownRichModeSizeOverride = remainingOnly(s.markdownRichModeSizeOverride)
+          const newEditorViewMode = remainingOnly(s.editorViewMode)
+          const newMarkdownFrontmatterVisible = remainingOnly(s.markdownFrontmatterVisible)
+          const newMarkdownTableOfContentsVisible = remainingOnly(s.markdownTableOfContentsVisible)
+          const newEditorCursorLine = remainingOnly(s.editorCursorLine)
           const newActiveFileIdByWorktree = { ...s.activeFileIdByWorktree }
           delete newActiveFileIdByWorktree[activeWorktreeId]
           const newActiveTabTypeByWorktree = { ...s.activeTabTypeByWorktree }

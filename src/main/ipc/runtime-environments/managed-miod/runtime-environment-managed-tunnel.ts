@@ -21,7 +21,6 @@ import {
 } from '../../../managed-server/lifecycle/miod-managed-crash-loop'
 import {
   MANAGED_MIOD_NOT_ACTIVATED_DETAIL,
-  setManagedMiodStartListener,
   type MiodManagedServing
 } from '../../../managed-server/lifecycle/miod-managed-serving'
 import {
@@ -246,67 +245,12 @@ function publishRestoreUpdate(
   )
 }
 
-export function installManagedMiodStartStatus(): void {
-  setManagedMiodStartListener({
-    starting: (target) =>
-      publishHostServerStatus(target.id, { kind: 'setting-up', phase: 'starting' }),
-    settled: (target, environmentId, serving) => {
-      if (serving.state === 'started') {
-        void forgetLaunchSessionVerdictLazily(target.id).catch(() => {})
-      }
-      publishHostServerStatus(target.id, {
-        kind: 'managed',
-        environmentId,
-        ...(serving.state === 'unverifiable' ? { serving } : {})
-      })
-    }
-  })
-}
-
-export function publishResolvedChangedHostStatus(
-  target: SshTarget,
-  environmentId: string,
-  automationsLeftDisabled = 0
-): void {
-  setSshHostServerStatus(target.id, {
-    kind: 'managed',
-    environmentId,
-    ...(automationsLeftDisabled > 0 ? { automationsLeftDisabled } : {})
-  })
-  // Moves release the relay session; publish even when its stale status line is disconnected.
-  broadcastSshState(
-    target.id,
-    connectionManager?.getState(target.id) ?? {
-      targetId: target.id,
-      status: 'disconnected',
-      error: null,
-      reconnectAttempt: 0
-    }
-  )
-}
-
 export function publishHostServerStatus(targetId: string, status: SshManagedServerStatus): void {
   setSshHostServerStatus(targetId, status)
   // Only a host with a connection state has a status line to refresh.
   const state = connectionManager?.getState(targetId)
   if (state) {
     broadcastSshState(targetId, { ...state, managedServer: status })
-  }
-}
-
-/** Clear update/serving notes for this verified server while preserving other host routes. */
-export function clearManagedServerNotes(targetId: string, environmentId: string): void {
-  const current = getSshHostServerStatus(targetId)
-  if (current?.kind !== 'managed' || current.environmentId !== environmentId) {
-    return
-  }
-  if (current.update || current.serving) {
-    // Updates can preserve the daemon; clearing its warning requires a verified restart.
-    publishHostServerStatus(targetId, {
-      kind: 'managed',
-      environmentId,
-      ...(current.launchSessionEnded ? { launchSessionEnded: true as const } : {})
-    })
   }
 }
 

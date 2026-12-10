@@ -1,4 +1,6 @@
 import { basename } from 'node:path'
+export { errorMessage as toWorkspaceCleanupErrorMessage } from '../../../shared/errors/error-message'
+import { errorMessage as toWorkspaceCleanupErrorMessage } from '../../../shared/errors/error-message'
 import { getRepoExecutionHostId } from '../../../shared/execution-host/execution-host'
 import type { Repo } from '../../../shared/repository/repo-types'
 import type { WorkspaceCleanupScanError } from '../../../shared/workspace-cleanup/workspace-cleanup'
@@ -78,10 +80,6 @@ export async function withWorkspaceCleanupTimeout<T>(
       parentSignal?.removeEventListener('abort', onParentAbort)
     }
   }
-}
-
-export function toWorkspaceCleanupErrorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }
 
 export function createWorkspaceCleanupScanError(

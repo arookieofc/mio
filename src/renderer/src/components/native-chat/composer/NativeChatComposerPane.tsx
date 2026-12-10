@@ -1,3 +1,4 @@
+import { useNativeChatComposerPickers } from './pickers/use-native-chat-composer-pickers'
 import { useNativeChatComposerEditSession } from '../queue/editing/use-native-chat-composer-edit-session'
 import { useNativeChatComposerNotice } from './controls/use-native-chat-composer-notice'
 import { useNativeChatMobileHoldNotice } from '../host-access/use-native-chat-mobile-hold-notice'
@@ -8,7 +9,6 @@ import { useNativeChatDraft } from '../drafts/use-native-chat-draft'
 import { useNativeChatDraftEvents } from './editor/use-native-chat-draft-events'
 import { useNativeChatComposerRecall } from '../drafts/use-native-chat-composer-recall'
 import { useNativeChatLaunchDraftAdoption } from '../drafts/use-native-chat-launch-draft-adoption'
-import { useNativeChatComposerMentions } from '../native-chat-composer-room'
 import { useNativeChatRoomSend } from '../native-chat-room-send'
 import { NativeChatComposerRoomProvider } from '../NativeChatComposerRoomProvider'
 import { NativeChatComposerWorkspace } from './controls/NativeChatComposerWorkspace'
@@ -30,12 +30,11 @@ import { useNativeChatStructuredComposerSend } from './submit/use-native-chat-st
 import { useImeEnterGestureOwnership } from '@/lib/text-input/ime/ime-composition-keyboard-event'
 import { useNativeChatComposerAppMenuSelection } from './focus/use-native-chat-composer-app-menu-selection'
 import { useNativeChatComposerSubmit } from './submit/use-native-chat-composer-submit'
-import { useNativeChatComposerCommandPicker } from './pickers/use-native-chat-composer-command-picker'
 import type * as C from './native-chat-composer-types'
 
 type ComposerHandle = C.NativeChatComposerHandle
 
-/** Send through the chat’s structured transport or verified PTY route, with agent-aware autocomplete and image handling. */
+/** Send through the chat鈥檚 structured transport or verified PTY route, with agent-aware autocomplete and image handling. */
 export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatComposerProps>(
   function NativeChatComposerPane(
     {
@@ -85,11 +84,14 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       setCaret
     })
     const [activeSuggestion, setActiveSuggestion] = useState(0)
-    const holdNotice = useNativeChatMobileHoldNotice(
-      structuredTransport ? null : targetPtyId,
-      canSend
+    const holdPtyId = structuredTransport ? null : targetPtyId
+    const holdNotice = useNativeChatMobileHoldNotice(holdPtyId, canSend)
+    const { notices, setNotice } = useNativeChatComposerNotice(
+      chatNotices,
+      holdNotice,
+      draftScopeKey,
+      draft
     )
-    const { notices, setNotice } = useNativeChatComposerNotice(chatNotices, holdNotice)
     const { textareaRef } = useNativeChatComposerAppMenuSelection(imeEnterGesture.isComposing)
     const recall = useNativeChatComposerRecall({
       draft,
@@ -112,29 +114,28 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       disabled ||
       (structuredTransport?.runtime === 'remote' && structuredTransport.sessionPending === true)
 
-    const { picker, mioCommands, sideChat } = useNativeChatComposerCommandPicker({
-      mode: editSession ? 'edit' : launchPrompt || pending ? 'launch' : undefined,
-      agent,
-      terminalTabId,
-      draftScopeKey: paneKey,
-      draft,
-      caret,
-      recalledFromHistory: recall.active,
-      disabled,
-      isComposing: imeEnterGesture.isComposing,
-      room,
-      structuredTransport,
-      editor: { textareaRef, setDraft, setCaret, setActiveSuggestion },
-      setNotice
-    })
+    const { picker, mioCommands, sideChat, workflowDisabled, workflowSend, mentions } =
+      useNativeChatComposerPickers(
+        {
+          mode: editSession ? 'edit' : launchPrompt || pending ? 'launch' : undefined,
+          agent,
+          terminalTabId,
+          draftScopeKey: paneKey,
+          draft,
+          caret,
+          recalledFromHistory: recall.active,
+          disabled,
+          isComposing: imeEnterGesture.isComposing,
+          room,
+          structuredTransport,
+          editor: { textareaRef, setDraft, setCaret, setActiveSuggestion },
+          setNotice
+        },
+        draftScopeKey,
+        notices
+      )
     const { classifySend, clearSkillOrigin, completeItem, dismiss, handleDraftMioretChange } =
       picker
-    const mentions = useNativeChatComposerMentions(room, draft, picker, {
-      terminalTabId,
-      structuredWorktreeId: structuredTransport?.worktreeId,
-      caret,
-      notices
-    })
     const { autocomplete } = mentions
 
     const resolveTarget = useCallback(
@@ -271,6 +272,8 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       imageAttachments,
       disabled,
       held: mentions.sendHeld,
+      workflowDisabled,
+      consumeWorkflow: workflowSend.consume,
       sendPty,
       sendStructured,
       submitEmpty: launchPrompt?.onEmptySubmit,
@@ -322,6 +325,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
     })
 
     const handleKeyDown = useNativeChatComposerKeyDown({
+      inputRef: textareaRef,
       autocomplete: autocomplete,
       mentionFiles: mentions.mentionFiles,
       completeMention: mentions.chooseMention,

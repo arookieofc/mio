@@ -1,3 +1,5 @@
+import { isRecord } from '../../validation/is-record'
+
 export type PipelineStageStatus = 'idle' | 'active' | 'pass' | 'attention'
 
 export type PipelineTransition = {
@@ -46,10 +48,6 @@ export const DEFAULT_PIPELINE_CONFIG: PipelineConfig = {
     },
     { id: 'merge', on: { merged: { goto: null } } }
   ]
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 export function validatePipelineConfig(value: unknown): string[] {

@@ -99,7 +99,7 @@ export async function syncLocalePluralForms(catalogPath, catalog, fix) {
     )
     return { ok: false }
   }
-  await fs.writeFile(catalogPath, `${JSON.stringify(plural.catalog, null, 2)}\n`, 'utf8')
+  await fs.writeFile(catalogPath, `${JSON.stringify(plural.catalog)}\n`, 'utf8')
   console.log(`Added ${plural.added.length} plural form(s) to ${fileName} from \`_other\`.`)
   return { ok: true, catalog: plural.catalog }
 }

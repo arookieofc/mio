@@ -15,9 +15,11 @@ import {
 } from './linear-issue-query-documents'
 import {
   LinearWriteFailure,
-  confirmLinearWrite,
+  confirmCreatedLinearWrite,
+  confirmPresentLinearWrite,
   mapRawAttachmentWriteRecord,
   mapRawCommentWriteRecord,
+  requireLinearWriteEntry,
   runLinearWrite,
   type LinearAttachmentWriteRecord,
   type LinearCommentWriteRecord
@@ -73,10 +75,7 @@ export async function addIssueCommentForAgent(
   workspaceId: string,
   options: { id: string; parentId?: string | null; signal?: AbortSignal; beforeInvoke?: () => void }
 ): Promise<LinearCommentWriteRecord> {
-  const entry = (await getClients(workspaceId))[0]
-  if (!entry) {
-    throw new LinearWriteFailure('failed', 'Not connected to Linear')
-  }
+  const entry = await requireLinearWriteEntry(workspaceId)
 
   return runLinearWrite(
     entry,
@@ -92,27 +91,11 @@ export async function addIssueCommentForAgent(
         throw new LinearWriteFailure('failed', 'Failed to create comment')
       }
       options.signal?.throwIfAborted()
-      const comment = await confirmLinearWrite(
+      return confirmCreatedLinearWrite(
         'Comment was created but could not be retrieved',
-        async () => result.comment
+        async () => result.comment,
+        (id) => readCommentWriteRecord(client, id, options.signal)
       )
-      if (!comment?.id) {
-        throw new LinearWriteFailure(
-          'unconfirmed',
-          'Comment was created but could not be retrieved'
-        )
-      }
-      const record = await confirmLinearWrite(
-        'Comment was created but could not be retrieved',
-        () => readCommentWriteRecord(client, comment.id, options.signal)
-      )
-      if (!record) {
-        throw new LinearWriteFailure(
-          'unconfirmed',
-          'Comment was created but could not be retrieved'
-        )
-      }
-      return record
     },
     options.beforeInvoke
   )
@@ -124,10 +107,7 @@ export async function updateIssueCommentForAgent(
   workspaceId: string,
   options: { signal?: AbortSignal; beforeInvoke?: () => void } = {}
 ): Promise<LinearCommentWriteRecord> {
-  const entry = (await getClients(workspaceId))[0]
-  if (!entry) {
-    throw new LinearWriteFailure('failed', 'Not connected to Linear')
-  }
+  const entry = await requireLinearWriteEntry(workspaceId)
 
   return runLinearWrite(
     entry,
@@ -137,13 +117,9 @@ export async function updateIssueCommentForAgent(
       if (!result.success) {
         throw new LinearWriteFailure('failed', 'Failed to edit comment')
       }
-      const record = await confirmLinearWrite('Comment was edited but could not be retrieved', () =>
+      return confirmPresentLinearWrite('Comment was edited but could not be retrieved', () =>
         readCommentWriteRecord(client, commentId, options.signal)
       )
-      if (!record) {
-        throw new LinearWriteFailure('unconfirmed', 'Comment was edited but could not be retrieved')
-      }
-      return record
     },
     options.beforeInvoke
   )
@@ -154,10 +130,7 @@ export async function deleteIssueCommentForAgent(
   workspaceId: string,
   options: { signal?: AbortSignal; beforeInvoke?: () => void } = {}
 ): Promise<void> {
-  const entry = (await getClients(workspaceId))[0]
-  if (!entry) {
-    throw new LinearWriteFailure('failed', 'Not connected to Linear')
-  }
+  const entry = await requireLinearWriteEntry(workspaceId)
 
   await runLinearWrite(
     entry,
@@ -178,10 +151,7 @@ export async function createIssueAttachment(
   workspaceId: string,
   options: { signal?: AbortSignal; beforeInvoke?: () => void } = {}
 ): Promise<LinearAttachmentWriteRecord> {
-  const entry = (await getClients(workspaceId))[0]
-  if (!entry) {
-    throw new LinearWriteFailure('failed', 'Not connected to Linear')
-  }
+  const entry = await requireLinearWriteEntry(workspaceId)
 
   return runLinearWrite(
     entry,
@@ -197,27 +167,11 @@ export async function createIssueAttachment(
         throw new LinearWriteFailure('failed', 'Failed to create attachment')
       }
       options.signal?.throwIfAborted()
-      const attachment = await confirmLinearWrite(
+      return confirmCreatedLinearWrite(
         'Attachment was created but could not be retrieved',
-        async () => result.attachment
+        async () => result.attachment,
+        (id) => readAttachmentWriteRecord(client, id, options.signal)
       )
-      if (!attachment?.id) {
-        throw new LinearWriteFailure(
-          'unconfirmed',
-          'Attachment was created but could not be retrieved'
-        )
-      }
-      const record = await confirmLinearWrite(
-        'Attachment was created but could not be retrieved',
-        () => readAttachmentWriteRecord(client, attachment.id, options.signal)
-      )
-      if (!record) {
-        throw new LinearWriteFailure(
-          'unconfirmed',
-          'Attachment was created but could not be retrieved'
-        )
-      }
-      return record
     },
     options.beforeInvoke
   )

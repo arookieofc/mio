@@ -1,5 +1,9 @@
 import type { MioSessionId } from '../../../../../shared/agent-session/identity/mio-session-address'
 import {
+  bindRunRegressionAcceptance,
+  declinedDefectReason
+} from '../../../../automations/observation/run-regression-acceptance'
+import {
   AutomationPipelineSchema,
   pipelineGraph,
   pipelineWorkerFailureStops,
@@ -11,7 +15,12 @@ import type {
   GitHubWorkflowEvidence,
   GitHubWorkflowIssue
 } from '../../../../../shared/automations/github-workflow-gate'
-import { OrchestrationError } from '../../orchestration-error'
+import {
+  normalizePipelineExecutionDefaults,
+  validatePipelineExecution,
+  type PipelineExecutionDefaults,
+  type PipelineNodeOverrides
+} from '../../../../../shared/automations/pipeline-node-execution'
 import { runLifecycleWriteTransaction } from '../lifecycle-write-transaction-runner'
 import { transitionLifecycleWithDb } from '../lifecycle-transition'
 import {
@@ -19,20 +28,25 @@ import {
   type PipelineRuntimeTarget
 } from '../../../../../shared/automations/pipeline-runtime'
 import { readPipelineExecution } from '../tasks/pipeline-execution'
+import { appendPipelineActivity } from '../tasks/pipeline-activity-store'
+import { recordPipelineRouteActivity } from './pipeline-route-activity'
 import type {
   PipelineCoordinator,
   PipelineRoute,
   PipelineRouteResult,
   PipelineRuntimeReport
 } from './pipeline-writer-protocol'
-
+import { assertPipelineCoordinatorFence } from './pipeline-node-override'
 import {
   eventContext,
+  assertRecordedRoute,
   retryFailedWorker,
   saveVisits,
   startVisit,
   type PipelineWriteStore
 } from './pipeline-visit-store'
+
+export { overridePipelineNode } from './pipeline-node-override'
 
 export function createPipelineTasks(
   db: PipelineWriteStore,
@@ -43,7 +57,9 @@ export function createPipelineTasks(
   context: string,
   assertOpen: () => void = () => {},
   githubIssue?: GitHubWorkflowIssue,
-  runtimeTarget?: PipelineRuntimeTarget
+  runtimeTarget?: PipelineRuntimeTarget,
+  defaults?: PipelineExecutionDefaults,
+  overrides?: PipelineNodeOverrides
 ): void {
   runLifecycleWriteTransaction(db.db, 'create_pipeline', () => {
     assertOpen()
@@ -51,10 +67,17 @@ export function createPipelineTasks(
     if (existing?.coordinator_mio_session_id === sessionId) {
       return
     }
+    const parsed = AutomationPipelineSchema.parse(pipeline)
+    const normalizedDefaults = defaults ? normalizePipelineExecutionDefaults(defaults) : undefined
+    const normalizedOverrides =
+      overrides && Object.keys(overrides).length > 0 ? overrides : undefined
+    validatePipelineExecution(parsed.nodes, normalizedDefaults, normalizedOverrides)
     const graph = {
-      ...pipelineGraph(AutomationPipelineSchema.parse(pipeline)),
+      ...pipelineGraph(parsed),
       ...(githubIssue ? { githubIssue } : {}),
-      ...(runtimeTarget ? { runtimeTarget } : {})
+      ...(runtimeTarget ? { runtimeTarget } : {}),
+      ...(normalizedDefaults ? { defaults: normalizedDefaults } : {}),
+      ...(normalizedOverrides ? { overrides: normalizedOverrides } : {})
     }
     if (!githubIssue && graph.nodes.some((node) => node.githubGate)) {
       throw new Error('GitHub workflow gates require a GitHub issue event.')
@@ -119,20 +142,7 @@ export function routePipelineVisit(
   const runId = run.id
   return runLifecycleWriteTransaction(db.db, 'route_pipeline', () => {
     assertOpen()
-    const current = db.getRunRaw(runId)
-    if (
-      !current ||
-      current.legacy !== 0 ||
-      current.consumer_generation !== run.consumer_generation ||
-      current.coordinator_mio_session_id !== run.coordinator_mio_session_id ||
-      current.coordinator_mio_session_id_generation !== run.coordinator_mio_session_id_generation ||
-      current.coordinator_handle !== run.coordinator_handle ||
-      current.coordinator_pane_key !== run.coordinator_pane_key
-    ) {
-      throw new OrchestrationError('consumer_fenced', 'The workflow coordinator changed.', {
-        effectsApplied: false
-      })
-    }
+    assertPipelineCoordinatorFence(db, run)
     const state = readPipelineExecution(db, runId)
     const visit = state?.visits.find((entry) => entry.taskId === taskId)
     const task = db.getTask(taskId)
@@ -145,25 +155,55 @@ export function routePipelineVisit(
       return { task, stopped: state.stopped }
     }
     const node = state.graph.nodes.find((entry) => entry.id === visit.nodeId)
+    if ('startTest' in decision) {
+      if (
+        !node?.testGate ||
+        visit.next ||
+        visit.rejected ||
+        state.stopped ||
+        task.status !== 'ready' ||
+        ('workingTree' in node.testGate &&
+          node.testGate.replay === 'never' &&
+          visit.testStartedAt !== undefined)
+      ) {
+        throw new Error('This workflow test is not ready to start.')
+      }
+      visit.testStartedAt = Date.now()
+      appendPipelineActivity(db, runId, taskId, visit.testStartedAt, { kind: 'test-started' })
+      saveVisits(db, runId, state)
+      assertOpen()
+      return { task, stopped: state.stopped }
+    }
     if (runtimePipelineNode(node) !== Boolean(automatic)) {
       throw new Error('This workflow visit is managed by Mio.')
     }
     const next = 'next' in decision ? [...decision.next].sort() : undefined
     const recorded = visit.rejected ?? visit.next
     if (recorded) {
-      if (JSON.stringify(recorded) !== JSON.stringify(next)) {
-        throw new Error('This visit already has a different route.')
-      }
+      assertRecordedRoute(visit, recorded, next, decision)
       return { task, stopped: state.stopped, github: visit.github }
     }
     if (state.stopped) {
       throw new Error(state.stopped)
     }
+    if (
+      'hold' in decision &&
+      !automatic &&
+      !github &&
+      visit.hold === decision.hold &&
+      visit.routeEvidence?.by === 'coordinator'
+    ) {
+      return { task, stopped: state.stopped, hold: visit.hold, github: visit.github }
+    }
     if (task.status !== 'completed' && !(automatic && task.status === 'ready')) {
       throw new Error('Route a visit after its worker completes.')
     }
     const outgoing = state.graph.edges.filter((edge) => edge.from === visit.nodeId)
-    if (!outgoing.length) {
+    const workingTreeTest = node?.testGate && 'workingTree' in node.testGate
+    if ('stopTest' in decision && (!workingTreeTest || !automatic?.test)) {
+      throw new Error('Only a managed workspace test can stop here.')
+    }
+    if (!outgoing.length && !workingTreeTest) {
       throw new Error('This visit ends its branch automatically.')
     }
     if (
@@ -205,7 +245,15 @@ export function routePipelineVisit(
     }
     visit.routeEvidence = { by: automatic || github ? 'mio' : 'coordinator', at: Date.now() }
     delete visit.awaitingGitHubChecks
-    if ('hold' in decision) {
+    const stop =
+      'stopTest' in decision
+        ? decision.stopTest
+        : !automatic && 'next' in decision && declinedDefectReason(state, visit, decision)
+    if (stop) {
+      visit.rejected = []
+      state.stopped = stop
+      delete visit.hold
+    } else if ('hold' in decision) {
       visit.hold = decision.hold
       if (github?.kind === 'checks' && github.state === 'pending') {
         visit.awaitingGitHubChecks = true
@@ -217,6 +265,10 @@ export function routePipelineVisit(
       ) {
         throw new Error('Choose distinct targets of outgoing edges.')
       }
+      if (!automatic && 'next' in decision) {
+        bindRunRegressionAcceptance(state, visit, next, decision.acceptance, task.result)
+      }
+      const question = visit.hold
       visit.next = next
       delete visit.hold
       const starts = next.flatMap((id) => {
@@ -228,12 +280,19 @@ export function routePipelineVisit(
         visit.rejected = next
         state.stopped = `The requested route would exceed the workflow limit of ${state.graph.maxSteps} visits. No visits were added.`
       } else if (starts.length) {
-        const context = eventContext(db, runId)
+        const context = eventContext(db, runId, question, decision)
         for (const { id, parents } of starts) {
           startVisit(db, runId, state, context, id, parents)
         }
       }
     }
+    recordPipelineRouteActivity(
+      db,
+      runId,
+      state,
+      visit,
+      'next' in decision ? decision.reason : undefined
+    )
     saveVisits(db, runId, state)
     assertOpen()
     return {

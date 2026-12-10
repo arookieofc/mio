@@ -1,5 +1,6 @@
 import { isAgentSettingsRowId } from '../agents/agent-settings-navigation'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 import type { SourceControlAiSettingsPatch } from '../../../../../shared/source-control/ai/settings/source-control-ai-settings-types'
 import { useAppStore } from '../../../store/index'
 import { translate } from '@/i18n/i18n'
@@ -270,9 +271,7 @@ export function useSettingsInteractionController(model: SettingsInteractionModel
   // Lets rail navigation outside Settings ask the same discard question before leaving: one registration per
   // mount, always calling the latest committed check so drafts dirtied after mount are still asked about.
   const latestConfirmLeaveRef = useRef(confirmDiscardSourceControlAiPromptChanges)
-  useLayoutEffect(() => {
-    latestConfirmLeaveRef.current = confirmDiscardSourceControlAiPromptChanges
-  })
+  useLatestLayoutRefEffectAlways(latestConfirmLeaveRef, confirmDiscardSourceControlAiPromptChanges)
   useLayoutEffect(
     () => registerSettingsLeaveGuard((signal) => latestConfirmLeaveRef.current(signal)),
     []

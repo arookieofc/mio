@@ -1,9 +1,6 @@
 import { link, symlink } from 'node:fs/promises'
 import { linkCodexRolloutUnlessHeld } from './codex-rollout-deletion-guard'
-
-function errorCode(error: unknown): unknown {
-  return typeof error === 'object' && error !== null && 'code' in error ? error.code : undefined
-}
+import { errorCode } from '../../../../shared/errors/errno-code'
 
 /** Async form for background passes; `existing` means another writer created the target first. */
 export async function linkCodexSessionFileAsync(

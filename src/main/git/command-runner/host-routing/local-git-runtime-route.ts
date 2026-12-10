@@ -25,11 +25,6 @@ export function setLocalGitRuntimeRouter(next: LocalGitRuntimeRouter | null): vo
   router = next
 }
 
-/** Background Git on a WSL `C:\` project waits for its distro instead of booting it. */
-export function setBackgroundWslGitGate(next: ((distro: string) => Promise<boolean>) | null): void {
-  isDistroRunning = next
-}
-
 /** True with the D1c router on, so callers can pick routing-aware paths only then. */
 export function isLocalGitRuntimeRouterInstalled(): boolean {
   return router !== null

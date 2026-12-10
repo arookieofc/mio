@@ -74,18 +74,6 @@ export function mcpHostListAtEpoch(folder: string, epoch: number): Promise<BotTo
   return read.snapshot
 }
 
-/**
- * The servers a new session of `agent` gets: those on for the agent and on in the workspace with
- * `key` (null for none). A bot's session (`'any'`) takes them whichever workspaces they're on in.
- */
-export async function mcpServersForLaunch(
-  agent: string,
-  workspace: LaunchWorkspace,
-  folder = mcpHostListFolder()
-): Promise<McpLaunchServers> {
-  return launchServersIn(await launchEntries(agent, workspace, folder))
-}
-
 function launchServersIn({ all, on }: LaunchEntries): McpLaunchServers {
   const names = new Set(on.map(({ server }) => server.name))
   const shared = [...sharedIds(all)].filter(([name]) => names.has(name))
@@ -93,7 +81,7 @@ function launchServersIn({ all, on }: LaunchEntries): McpLaunchServers {
 }
 
 /**
- * As `mcpServersForLaunch`, with each server's digest by name: it changes only when that server or
+ * The servers for a launch, with each server's digest by name: it changes only when that server or
  * its saved values or sign-in do (not when a token refreshes), so a running session can tell which
  * of its servers an edit touched.
  */
@@ -176,7 +164,7 @@ async function launchEntries(
 /** A server a launch gets, with its id (null for an entry edited outside Mio that has none yet). */
 export type McpLaunchEntry = { id: string | null; server: BotToolServer }
 
-/** `mcpServersForLaunch` with each server's id: a repeated id names its first entry, as
+/** A launch's servers with their ids: a repeated id names its first entry, as
  *  `mcpServerForLaunch` finds it. */
 export async function mcpServerEntriesForLaunch(
   agent: string,

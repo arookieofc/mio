@@ -5,7 +5,8 @@ import {
   automationRunEventSourceKey,
   sayAutomationRunEnglish
 } from '../../../src/shared/automations/automation-run-row-words'
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useLatestLayoutRef } from '../hooks/use-latest-ref'
 import { ScrollView, Text, View, type HostInstance } from 'react-native'
 import { Copy, Ellipsis, SquareTerminal } from 'lucide-react-native'
 import type { ExecutionHostId } from '../../../src/shared/execution-host/execution-host'
@@ -34,6 +35,11 @@ import type { AutomationRunObservation } from './use-automation-runs'
 import { useFullAutomationRun } from './use-full-automation-run'
 import { automationStylesSheet as stylesSheet } from './automation-styles'
 import { useThemedStyles } from '../theme/themed-styles'
+import {
+  nativeChatFontScale,
+  useNativeChatTextSettingsFollowingShell
+} from '../session/native-chat/preferences/native-chat-text-settings'
+import { scaledType } from '../session/native-chat/transcript/messages/mobile-native-chat-message-styles'
 
 export function AutomationRunDetails(props: {
   run: MobileAutomationRun
@@ -51,6 +57,7 @@ export function AutomationRunDetails(props: {
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   const intlLocale = intlLocaleFor(useMobileUiLocale())
+  const outputFontScale = nativeChatFontScale(useNativeChatTextSettingsFollowingShell().size)
   useBackClaim(() => {
     props.onBack()
     return true
@@ -70,10 +77,7 @@ export function AutomationRunDetails(props: {
   const router = useRouteHandoff()
   const mounted = useRef(false)
   const epoch = useRef(0)
-  const latest = useRef(props)
-  useLayoutEffect(() => {
-    latest.current = props
-  }, [props])
+  const latest = useLatestLayoutRef(props)
   useEffect(() => {
     mounted.current = true
     const changed = () => {
@@ -217,7 +221,7 @@ export function AutomationRunDetails(props: {
           <>
             <SectionHeader title={t('automations.mobile.output', 'Output')} />
             <ListGroup>
-              <Text selectable style={styles.output}>
+              <Text selectable style={[styles.output, scaledType(13, outputFontScale, 6)]}>
                 {output}
               </Text>
             </ListGroup>

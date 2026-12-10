@@ -1,11 +1,5 @@
 import type * as Monaco from 'monaco-editor'
-
-type DotenvMonaco = {
-  languages: Pick<
-    typeof Monaco.languages,
-    'getLanguages' | 'register' | 'setLanguageConfiguration' | 'setMonarchTokensProvider'
-  >
-}
+import { createMonarchLanguageRegistration } from './monarch-language-registration'
 
 export const DOTENV_LANGUAGE_ID = 'dotenv'
 
@@ -76,20 +70,13 @@ export const dotenvMonarchLanguage: Monaco.languages.IMonarchLanguage = {
   }
 }
 
-export function registerDotenvLanguage(monaco: DotenvMonaco): void {
-  const languageAlreadyRegistered = monaco.languages
-    .getLanguages()
-    .some((language) => language.id === DOTENV_LANGUAGE_ID)
-  if (languageAlreadyRegistered) {
-    return
-  }
-
-  monaco.languages.register({
+export const registerDotenvLanguage = createMonarchLanguageRegistration(
+  {
     id: DOTENV_LANGUAGE_ID,
     extensions: ['.env'],
     filenames: ['.env'],
     aliases: ['Dotenv', 'dotenv', 'env']
-  })
-  monaco.languages.setLanguageConfiguration(DOTENV_LANGUAGE_ID, dotenvLanguageConfiguration)
-  monaco.languages.setMonarchTokensProvider(DOTENV_LANGUAGE_ID, dotenvMonarchLanguage)
-}
+  },
+  dotenvLanguageConfiguration,
+  dotenvMonarchLanguage
+)

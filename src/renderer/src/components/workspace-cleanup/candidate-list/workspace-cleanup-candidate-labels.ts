@@ -162,10 +162,6 @@ export function getUncommittedChangesLabel(t: Translate = translate): string {
   )
 }
 
-export function getGitStatusUnknownLabel(t: Translate = translate): string {
-  return t('auto.components.workspace.cleanup.candidateRow.gitStatusUnknown', 'Git status unknown')
-}
-
 export function formatWorkspaceCleanupContextDetail(
   kind: ContextDetailKind,
   count: number,

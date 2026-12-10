@@ -1,3 +1,4 @@
+import { isRecord } from '../../../../shared/validation/is-record'
 import {
   readZcodeUsageCredentials,
   resolveUsageCredentials,
@@ -25,10 +26,6 @@ type QuotaLimit = {
   remaining?: unknown
   percentage?: unknown
   nextResetTime?: unknown
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function readRecord(value: unknown): Record<string, unknown> | null {

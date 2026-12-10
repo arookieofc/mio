@@ -219,7 +219,19 @@ function adoptCurrentDatabase(
     )
     invalidateActiveProfileMarker(userDataPath, result.profileId)
     // Unaccepted retained JSON would fail the compatibility export fence.
-    const divergedJson = readOptionalFileBuffer(result.dataFile)
+    let divergedJson: Buffer | undefined
+    try {
+      divergedJson = readFileSync(result.dataFile)
+    } catch (error) {
+      if (
+        typeof error !== 'object' ||
+        error === null ||
+        !('code' in error) ||
+        (error.code !== 'ENOENT' && error.code !== 'ENOTDIR')
+      ) {
+        throw error
+      }
+    }
     rmSync(result.dataFile, { force: true })
     let revision: number
     try {
@@ -285,22 +297,6 @@ function syncHttp1CompatibilityMarkerAfterRollback(
 function invalidateActiveProfileMarker(userDataPath: string, profileId: string): void {
   if (getActiveProfileStateLocation(userDataPath)?.profileId === profileId) {
     invalidateHttp1CompatibilityMarker(userDataPath)
-  }
-}
-
-function readOptionalFileBuffer(filePath: string): Buffer | undefined {
-  try {
-    return readFileSync(filePath)
-  } catch (error) {
-    if (
-      typeof error === 'object' &&
-      error !== null &&
-      'code' in error &&
-      (error.code === 'ENOENT' || error.code === 'ENOTDIR')
-    ) {
-      return undefined
-    }
-    throw error
   }
 }
 

@@ -1,8 +1,4 @@
 import type { CustomPet, SpriteAnimation } from './pet-types'
-
-/** Mirror Codex CLI tui/src/pets so main import defaults and renderer legacy-upgrade fingerprints agree. */
-
-export const CODEX_PET_SPRITESHEET_PATH = 'spritesheet.webp'
 export const CODEX_PET_FRAME = { width: 192, height: 208 } as const
 export const CODEX_PET_DEFAULT_ANIMATION = 'idle'
 export const CODEX_PET_DEFAULT_FPS = 8
@@ -24,17 +20,6 @@ export const CODEX_PET_ANIMATIONS: Record<string, SpriteAnimation> = {
   waiting: { row: 6, frames: 6, frameDurationsMs: appStateDurations(6, 150, 260) },
   running: { row: 7, frames: 6, frameDurationsMs: appStateDurations(6, 120, 220) },
   review: { row: 8, frames: 6, frameDurationsMs: appStateDurations(6, 150, 280) }
-}
-
-/** Bake explicit fps as durations (preferred by SpriteFrame), honoring uniform timing while distinguishing these bundles from legacy no-duration fingerprints. */
-export function codexAnimationsAtUniformFps(fps: number): Record<string, SpriteAnimation> {
-  const frameMs = 1000 / fps
-  return Object.fromEntries(
-    Object.entries(CODEX_PET_ANIMATIONS).map(([name, { row, frames }]) => [
-      name,
-      { row, frames, frameDurationsMs: Array.from({ length: frames }, () => frameMs) }
-    ])
-  )
 }
 
 export type CustomPetSprite = NonNullable<CustomPet['sprite']>

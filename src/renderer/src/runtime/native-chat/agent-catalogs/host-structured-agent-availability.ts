@@ -5,6 +5,7 @@ import {
 } from '../../../../../shared/agent-session/agent-discovery/agent-session-agent-availability'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { subscribeRuntimeRpc } from '../../rpc/subscriptions/runtime-rpc-subscribe'
+import { createVoidListenerSubscription } from '../../../../../shared/events/listener-set'
 
 /** One agent-health projection per host/runtime/pairing serves all workspace menus. Restart/re-pair needs a new answer; reconnect/lost readers retain received snapshots. Initial failure has no roster and differs from a received empty frame. */
 export type HostStructuredAgentAvailability =
@@ -143,12 +144,7 @@ export function readHostStructuredAgentAvailability(
         NOT_READY)
 }
 
-export function subscribeHostStructuredAgentAvailability(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => {
-    listeners.delete(listener)
-  }
-}
+export const subscribeHostStructuredAgentAvailability = createVoidListenerSubscription(listeners)
 
 /** Settlement belongs to this open, even while an older snapshot is retained. */
 export function firstHostStructuredAgentAvailability(

@@ -1,6 +1,7 @@
 import type { TerminalOutputCadence } from '../../../../../shared/terminal/stream/terminal-multiplex-flow-control'
 import type { FreshWorkspaceAgentLaunch } from '@/lib/workspace/creation/worktree-startup-payload'
 import type { TerminalAttachmentLaunchResult } from '../../../../../shared/terminal/pty/lifecycle/terminal-attachment-launch-result'
+import type { PtySessionConnectResult } from '../../../../../shared/terminal/pty/lifecycle/pty-session-connect-result'
 import type { AgentIdleEdgeMeta } from '../../../../../shared/terminal/output/terminal-output-side-effects'
 import type {
   RestoreSpawnIntent,
@@ -8,7 +9,6 @@ import type {
 } from '../../../../../shared/terminal/pty/admission/spawn-admission-contract'
 import type { ParsedAgentStatusPayload } from '../../../../../shared/agent-status/contracts/agent-status-types'
 import type {
-  TerminalLaunchResult,
   AgentProviderSessionMetadata,
   SleepingAgentLaunchConfig
 } from '../../../../../shared/agent-session/lifecycle/agent-session-resume'
@@ -34,32 +34,16 @@ import type {
   PtyPreconnectInputEntry
 } from './input/pty-preconnect-input-buffer'
 import type { AgentPaneLaunchRequest } from '../../../../../shared/agent-launch/contracts/agent-pane-launch-request'
+import type { TerminalBufferSnapshot } from '../../../../../shared/terminal/replay/terminal-buffer-snapshot'
 
-export type PtyBufferSnapshot = {
-  data: string
-  /** Live state that can be restored without an alternate-screen frame. */
-  frameRestoreAnsi?: string
-  cols: number
-  rows: number
-  seq?: number
+export type PtyBufferSnapshot = Omit<TerminalBufferSnapshot, 'cwd' | 'oscLinks'> & {
   /** Start of main’s pending delivery window; once-only ordered delivery makes earlier post-restore chunks new seq domains rather than snapshot duplicates. */
   pendingDeliveryStartSeq?: number
-  source?: 'headless' | 'renderer'
   /** Alternate-screen image: preserve normal scrollback during replay rather than clearing it with the TUI frame. */
   alternateScreen?: boolean
-  /** Authoritative normal buffer paired with an alternate-screen frame. */
-  scrollbackAnsi?: string
   /** `data` starts on the normal buffer and enters alt itself (remote images fold
    *  their normal buffer in rather than splitting it into `scrollbackAnsi`). */
   carriesNormalBuffer?: boolean
-  /** Write incomplete escapes last after reset, before live continuation, so split sequences complete instead of printing literally (#7329). */
-  pendingEscapeTailAnsi?: string
-  /** Effective kitty flags the owner of this image proved at `seq`. Absent
-   *  means unknown; never rewrite that silence into a known `0`. */
-  kittyKeyboardFlags?: number
-  terminalOwner?: 'shell'
-  /** The host's tracked title when this image was taken; absent from older hosts. */
-  lastTitle?: string
 }
 
 /** Metadata for one authoritative replay payload. */
@@ -91,43 +75,10 @@ export type LocalPtySessionMetadata = {
   shellOverride?: string
 }
 
-export type PtyConnectResult = TerminalLaunchResult & {
-  id: string
-  /** Host-owned PTY incarnation used to fence remote identity observations. */
-  incarnationId?: string
+export type PtyConnectResult = PtySessionConnectResult & {
   /** The requested session exited while it had no primary pane handler. Its
    *  buffered final data/exit were delivered, so callers must not fresh-spawn. */
   exitedBeforeAttach?: boolean
-  /** The provider adopted an existing session rather than creating a fresh one.
-   *  Startup commands may be ignored; recovery still requires separate ownership evidence. */
-  isReattach?: boolean
-  launchAgent?: TuiAgent
-  launchConfig?: SleepingAgentLaunchConfig
-  snapshot?: string
-  snapshotCols?: number
-  snapshotRows?: number
-  /** Normal-buffer history and mode preamble before an alternate-screen frame. */
-  snapshotPrefixAnsi?: string
-  /** Visual alternate-screen frame. Both fields are absent on older hosts. */
-  snapshotFrameAnsi?: string
-  /** Live state to append when omitting `snapshotFrameAnsi`. */
-  snapshotFrameRestoreAnsi?: string
-  /** Owner-proven Kitty flags at main’s reconciled renderer snapshotSeq; older-host omission remains unknown. */
-  snapshotKittyKeyboardFlags?: number
-  snapshotTerminalOwner?: 'shell'
-  snapshotSeq?: number
-  isAlternateScreen?: boolean
-  sessionExpired?: boolean
-  coldRestore?: { scrollback: string; cwd: string; cols?: number; rows?: number }
-  replay?: string
-  startupCwdFallback?: { kind: 'worktree'; cwd: string }
-  /** Main declined an unverifiable provider-session resume and launched fresh. */
-  agentResumeUnavailable?: true
-  /** Main refused the resume and started the plain shell: a native chat is the conversation's home
-   *  or may be writing it, or no record could be checked (the saved session is kept to retry). */
-  agentResumeRefused?: 'chat-home' | 'chat-writing' | 'unverifiable'
-  /** Write daemon’s trailing partial escape after reset so racing live bytes can complete it (#7329). */
-  pendingEscapeTailAnsi?: string
 }
 
 type PtyCallbacks = {

@@ -30,31 +30,32 @@ export function normalizeListAttributeFilter(
 
 export type LinearReadScope = {
   settings: RowLessSource
+  target: RuntimeClientTarget
   contextKey: string
   runtimeContextKey: string
   cachePrefix: string | null
   explicitSource: boolean
+  canWrite: (
+    generation: number,
+    mutationGeneration: number,
+    settings: AppState['settings']
+  ) => boolean
   isCurrentRuntime: () => boolean
 }
 
+export type ResolveLinearReadScope = (sourceContext?: TaskSourceContext | null) => LinearReadScope
+
 export function isCurrentLinearRuntimeContext(
   contextKey: string,
-  settings: AppState['settings']
-): boolean {
-  return getProviderRuntimeContextKey(settings) === contextKey
-}
-
-export function canWriteLinearReadResult(
-  contextKey: string,
-  generation: number,
-  mutationGeneration: number,
   settings: AppState['settings'],
+  generation?: number,
+  mutationGeneration?: number,
   explicitSource = false
 ): boolean {
   return (
-    generation === getLinearCacheGeneration() &&
-    mutationGeneration === getLinearMutationGeneration() &&
-    (explicitSource || isCurrentLinearRuntimeContext(contextKey, settings))
+    (generation === undefined || generation === getLinearCacheGeneration()) &&
+    (mutationGeneration === undefined || mutationGeneration === getLinearMutationGeneration()) &&
+    (explicitSource || getProviderRuntimeContextKey(settings) === contextKey)
   )
 }
 
@@ -77,12 +78,23 @@ function buildLinearReadScope(source: RowLessSource, target: RuntimeClientTarget
   const environmentId = target.kind === 'environment' ? target.environmentId : null
   const runtimeKey = getEnvironmentRuntimeContextKey(environmentId)
   const cachePrefix = source.kind === 'task-source' ? getTaskSourceCacheScope(source) : null
+  const contextKey = cachePrefix ? `${runtimeKey}::${cachePrefix}` : runtimeKey
+  const explicitSource = source.kind !== 'default-scope'
   return {
     settings: source,
+    target,
     runtimeContextKey: runtimeKey,
-    contextKey: cachePrefix ? `${runtimeKey}::${cachePrefix}` : runtimeKey,
+    contextKey,
     cachePrefix,
-    explicitSource: source.kind !== 'default-scope',
+    explicitSource,
+    canWrite: (generation, mutationGeneration, settings) =>
+      isCurrentLinearRuntimeContext(
+        contextKey,
+        settings,
+        generation,
+        mutationGeneration,
+        explicitSource
+      ),
     isCurrentRuntime: () => getEnvironmentRuntimeContextKey(environmentId) === runtimeKey
   }
 }

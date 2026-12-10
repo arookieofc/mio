@@ -8,7 +8,6 @@ export const PLUGIN_GIT_LS_REMOTE_TEMP_PREFIX = 'mio-plugin-ls-remote-'
 const PLUGIN_GIT_TEMP_NAME = /^mio-plugin-(?:git|ls-remote)-[A-Za-z0-9]{6}$/
 // Why an hour: far past any live run (120 s per git call), so another Mio's fetch is never touched.
 const PLUGIN_GIT_TEMP_MAX_AGE_MS = 60 * 60 * 1000
-const SWEEP_STARTUP_DELAY_MS = 30_000
 
 /** Removes plugin Git temp folders a killed or quit Mio left behind; best effort. */
 export async function sweepStalePluginGitTempDirs(
@@ -32,14 +31,4 @@ export async function sweepStalePluginGitTempDirs(
     }
   }
   return removed
-}
-
-/** A quit or crash mid-fetch skips a clone's own cleanup; this clears what earlier runs left. */
-export function scheduleStalePluginGitTempSweep(): void {
-  // Why delayed: deleting gigabytes must not compete with startup disk work.
-  setTimeout(() => {
-    void sweepStalePluginGitTempDirs().catch((error) =>
-      console.warn('[plugins] failed to sweep stale plugin Git temp folders:', error)
-    )
-  }, SWEEP_STARTUP_DELAY_MS).unref?.()
 }

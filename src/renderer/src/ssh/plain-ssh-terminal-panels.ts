@@ -1,3 +1,5 @@
+import { createListenerSubscription } from '../../../shared/events/listener-set'
+
 // Keep one plain SSH window per host outside store/session; never persist, restore or sync it.
 import { useSyncExternalStore } from 'react'
 
@@ -32,10 +34,7 @@ export function removePlainSshPanel(targetId: string): void {
   publish(panels.filter((panel) => panel.targetId !== targetId))
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+const subscribe = createListenerSubscription(listeners)
 
 export function usePlainSshPanels(): readonly PlainSshPanel[] {
   return useSyncExternalStore(subscribe, () => panels)

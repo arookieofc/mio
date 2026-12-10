@@ -43,10 +43,6 @@ export type ManagedRuntimeInstallationDeps = {
 type Run = { id: string; controller: AbortController; committed: boolean } & AutomaticRunFlags
 
 let releasesRevision = 0
-/** Rises whenever an install or removal settles, so answers that read Mio's copies retire. */
-export function managedRuntimeReleasesRevision(): number {
-  return releasesRevision
-}
 
 const releaseChangeListeners = new Set<() => void>()
 export function onManagedRuntimeReleasesChanged(listener: () => void): () => void {

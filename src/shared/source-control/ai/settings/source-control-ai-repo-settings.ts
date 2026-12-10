@@ -1,3 +1,4 @@
+import { isRecord } from '../../../validation/is-record'
 import type { TuiAgent } from '../../../agent-launch/catalog/tui-agent'
 import {
   SOURCE_CONTROL_ACTION_IDS,
@@ -25,10 +26,6 @@ const PR_CREATION_DEFAULT_KEYS = [
   'generateDetailsOnOpen',
   'openAfterCreate'
 ] as const
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 function isSafeRecordKey(key: string): boolean {
   return key !== '' && key !== '__proto__' && key !== 'constructor' && key !== 'prototype'

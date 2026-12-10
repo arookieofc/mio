@@ -14,6 +14,7 @@ import {
 } from '@/lib/list-interaction/windowed-command-navigation'
 import { useWindowedCommandVirtualizer } from '@/lib/list-interaction/use-windowed-command-virtualizer'
 import type { SkillInstallWorkspaceChoice } from './skill-install-workspace-choices'
+import { useCancelAnimationFrame } from '@/hooks/use-cancel-animation-frame'
 
 // Why: `py-2` around a 20px text line; fixed so rows never need measuring.
 const CHOICE_OPTION_HEIGHT = 36
@@ -253,12 +254,7 @@ export function SkillInstallWorkspaceCombobox({
     [choices, value]
   )
 
-  const cancelFocusFrame = useCallback((): void => {
-    if (focusFrameRef.current !== null) {
-      cancelAnimationFrame(focusFrameRef.current)
-      focusFrameRef.current = null
-    }
-  }, [])
+  const cancelFocusFrame = useCancelAnimationFrame(focusFrameRef)
 
   const setInputNode = useCallback(
     (node: HTMLInputElement | null): void => {

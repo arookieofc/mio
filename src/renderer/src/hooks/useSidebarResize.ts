@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 
 type UseSidebarResizeOptions<T extends HTMLElement> = {
   isOpen: boolean
@@ -185,9 +186,7 @@ export function useSidebarResize<T extends HTMLElement>({
 
   // Stable listeners read the latest handlers, so a re-render mid-drag neither tears the gesture down nor leaves it on stale props.
   const dragHandlersRef = useRef({ move: handleMouseMove, stop: stopResize })
-  useLayoutEffect(() => {
-    dragHandlersRef.current = { move: handleMouseMove, stop: stopResize }
-  })
+  useLatestLayoutRefEffectAlways(dragHandlersRef, { move: handleMouseMove, stop: stopResize })
 
   useEffect(() => {
     const onWindowMouseMove = (event: MouseEvent): void => dragHandlersRef.current.move(event)

@@ -13,11 +13,6 @@ export const browserGuestActivity = new Map<string, BrowserGuestActivity>()
 const listeners = new Set<(pageId: string) => void>()
 let visibilityGeneration = 0
 
-export function onBrowserGuestActivity(listener: (pageId: string) => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
-
 export function invalidateBrowserGuestActivity(pageId: string): void {
   const entry = browserGuestActivity.get(pageId)
   if (!entry) {

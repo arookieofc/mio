@@ -1,27 +1,33 @@
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
+import { activeWorkflowDecision } from '../../../../../shared/automations/pipeline-run-summary'
 import type { AutomationRunsDashboardEntry } from './automation-runs-dashboard-model'
 
 export function WorkflowDecisionQueue({
   entries,
+  now,
   onOpenRun,
   showAll
 }: {
   entries: readonly AutomationRunsDashboardEntry[]
+  now: number
   onOpenRun(entry: AutomationRunsDashboardEntry): void
   showAll(): void
 }) {
   const t = useTranslate()
-  const queue = entries.filter((entry) => entry.run.workflowSummary?.decision)
-  const first =
-    queue.findLast((entry) => entry.run.workflowSummary?.decision?.kind !== 'stopped') ?? queue[0]
-  const decision = first?.run.workflowSummary?.decision
-  if (!first || !decision) {
+  const queue = entries.flatMap((entry) => {
+    const decision = activeWorkflowDecision(entry.run.workflowSummary, now)
+    return decision ? [{ entry, decision }] : []
+  })
+  const first = queue.findLast(({ decision }) => decision.kind !== 'stopped') ?? queue[0]
+  if (!first) {
     return null
   }
+  const { entry, decision } = first
   const labels = {
     review: t('automations.pipeline.queue.review', 'Review the pull request'),
     'ready-pr': t('automations.pipeline.queue.readyPr', 'Mark the pull request ready'),
+    approval: t('automations.pipeline.current.approval', 'Approval requested'),
     input: t('automations.pipeline.queue.input', 'Answer the coordinator'),
     stopped: t('automations.pipeline.queue.stopped', 'Review the stopped run')
   }
@@ -30,7 +36,7 @@ export function WorkflowDecisionQueue({
       <div className="min-w-0 space-y-1">
         <h3 className="text-sm font-semibold">{labels[decision.kind]}</h3>
         <p className="break-words text-xs text-muted-foreground">
-          {first.run.title}
+          {entry.run.title}
           {decision.node && ` · ${decision.node}`}
         </p>
       </div>
@@ -42,7 +48,7 @@ export function WorkflowDecisionQueue({
             })}
           </Button>
         )}
-        <Button variant="outline" size="sm" onClick={() => onOpenRun(first)}>
+        <Button variant="outline" size="sm" onClick={() => onOpenRun(entry)}>
           {t('auto.components.sidebar.WorktreeCardMeta.openAutomationRun', 'Open run')}
         </Button>
       </div>

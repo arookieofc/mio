@@ -1,31 +1,11 @@
 #!/usr/bin/env node
 // Compares legacy, slice-run, and production-adaptive control stripping.
-import { spawnSync } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
-import nodeModule from 'node:module'
+import { readFileSync } from 'node:fs'
 import { performance } from 'node:perf_hooks'
-import { fileURLToPath } from 'node:url'
+import { medianBenchmarkSamples as median } from '../measurement/benchmark-sample-summary.mjs'
+import { registerBenchmarkTypeScriptImports } from '../measurement/benchmark-typescript-imports.mjs'
 
-if (!process.execArgv.includes('--experimental-transform-types')) {
-  const result = spawnSync(
-    process.execPath,
-    ['--experimental-transform-types', '--no-warnings', import.meta.filename],
-    { stdio: 'inherit' }
-  )
-  process.exit(result.status ?? 1)
-}
-
-nodeModule.registerHooks({
-  resolve(specifier, context, nextResolve) {
-    if (specifier.startsWith('.') && !/\.[cm]?[jt]s$/.test(specifier) && context.parentURL) {
-      const candidate = new URL(`${specifier}.ts`, context.parentURL)
-      if (existsSync(fileURLToPath(candidate))) {
-        return { url: candidate.href, shortCircuit: true }
-      }
-    }
-    return nextResolve(specifier, context)
-  }
-})
+registerBenchmarkTypeScriptImports(import.meta.filename)
 
 const PRODUCTION_SOURCE = readFileSync(
   new URL(
@@ -193,12 +173,6 @@ function makeDenseFixture(length, sampleId, strippedControl) {
   const bodyLength = length - prefix.length - suffix.length
   const body = `x${strippedControl}`.repeat(Math.floor(bodyLength / 2))
   return `${prefix}${body}${bodyLength % 2 === 0 ? '' : 'x'}${suffix}`
-}
-
-function median(samples) {
-  const sorted = [...samples].sort((a, b) => a - b)
-  const middle = Math.floor(sorted.length / 2)
-  return sorted.length % 2 === 0 ? (sorted[middle - 1] + sorted[middle]) / 2 : sorted[middle]
 }
 
 function measure(strip, fixture) {

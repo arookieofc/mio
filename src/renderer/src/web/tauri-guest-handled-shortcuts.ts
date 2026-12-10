@@ -1,11 +1,8 @@
-import { useEffect, useRef } from 'react'
 import { KEYBINDING_DEFINITIONS } from '../../../shared/keybindings/definitions'
 import { getEffectiveKeybindingsForDefinition } from '../../../shared/keybindings/effective'
 import { platformModifiers } from '../../../shared/keybindings/matching-key'
 import { parseKeybinding } from '../../../shared/keybindings/parser'
 import type { KeybindingOverrides } from '../../../shared/keybindings/types'
-import { useAppStore } from '../store'
-import { shortcutPlatform } from '../app-shell/chrome/app-window-chrome'
 import { emitNative, invokeNative, isTauriNativeHost } from './tauri-native-host'
 
 // Why: the guest init script suppresses its own default handling only for
@@ -80,28 +77,6 @@ export async function publishTauriGuestHandledShortcuts(chords: string[]): Promi
   if (!isTauriNativeHost()) {
     return
   }
-  await invokeNative('poc_browser_set_handled_shortcuts', { args: { chords } })
+  await invokeNative('mio_browser_set_handled_shortcuts', { args: { chords } })
   await emitNative(EVENT_BROWSER_HANDLED_SHORTCUTS, { chords })
-}
-
-// Why: guests pull the current set on init, so publishing only on registry
-// changes keeps every live guest suppression in sync without polling.
-export function useTauriGuestHandledShortcuts(): void {
-  const keybindings = useAppStore((s) => s.keybindings)
-  const lastPublished = useRef<string | null>(null)
-  useEffect(() => {
-    if (!isTauriNativeHost()) {
-      return
-    }
-    const chords = computeTauriGuestHandledShortcuts({
-      platform: shortcutPlatform,
-      overrides: keybindings
-    })
-    const fingerprint = chords.join('\n')
-    if (lastPublished.current === fingerprint) {
-      return
-    }
-    lastPublished.current = fingerprint
-    void publishTauriGuestHandledShortcuts(chords).catch(() => {})
-  }, [keybindings])
 }

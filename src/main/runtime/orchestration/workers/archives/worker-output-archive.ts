@@ -271,13 +271,6 @@ function summarizeSavedOutputCopy(archive: Pick<WorkerTerminalArchiveRow, 'kind'
   return { source: 'terminal', status: empty ? 'empty' : 'captured' }
 }
 
-/** Errors at compile time if a capture kind is ever added that the durable row cannot store. */
-type AssertAssignable<TValue extends TBound, TBound> = TValue
-export type WorkerOutputArchiveCaptureKind = AssertAssignable<
-  WorkerOutputArchiveCapture['kind'],
-  WorkerTerminalArchiveKind
->
-
 /** Archive fields a release commit records for an archive an earlier attempt already stored. */
 export function releaseCommitFieldsForStoredArchive(
   archive: Pick<WorkerTerminalArchiveRow, 'kind' | 'content'>

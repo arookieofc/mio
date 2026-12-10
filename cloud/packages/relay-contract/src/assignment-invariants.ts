@@ -41,16 +41,3 @@ export function mayNormallyReassign(
 ): boolean {
   return !hasAssignmentActivity(record) && now >= record.lastActivityAt + ASSIGNMENT_LIMITS.dormantTtlMs
 }
-
-export const EvacuationCommitSchema = z
-  .object({
-    relayHostId: RelayHostIdSchema,
-    sourceCellId: OpaqueIdSchema,
-    targetCellId: OpaqueIdSchema,
-    previousEpoch: GenerationSchema,
-    assignmentEpoch: GenerationSchema,
-    targetCapacityReserved: z.literal(true)
-  })
-  .strict()
-  .refine((move) => move.sourceCellId !== move.targetCellId, 'target cell must differ')
-  .refine((move) => move.assignmentEpoch === move.previousEpoch + 1, 'epoch must increment exactly once')

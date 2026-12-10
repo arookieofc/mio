@@ -1,6 +1,7 @@
 // Provider failures affect only their owner/provider cache entry, never Mio storage health.
 
 import type { ExternalAutomationManager } from '../../../shared/automations/external/external-automation'
+import { trimBoundedCollection } from '../../../shared/collections/bounded-collection'
 import { isExternalAutomationProbeCancelled } from './external-automation-probe-scheduler'
 
 export type ExternalAutomationManagerCacheKey = {
@@ -106,13 +107,7 @@ export class ExternalAutomationManagerCache {
     const cacheKey = externalAutomationManagerCacheKey(key)
     this.entries.delete(cacheKey)
     this.entries.set(cacheKey, entry)
-    while (this.entries.size > MAX_EXTERNAL_AUTOMATION_MANAGER_CACHE_ENTRIES) {
-      const oldest = this.entries.keys().next()
-      if (oldest.done || oldest.value === cacheKey) {
-        break
-      }
-      this.entries.delete(oldest.value)
-    }
+    trimBoundedCollection(this.entries, MAX_EXTERNAL_AUTOMATION_MANAGER_CACHE_ENTRIES, cacheKey)
     return entry
   }
 

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { XIcon } from 'lucide-react'
+import { Inbox, XIcon } from 'lucide-react'
 import {
   DASHBOARD_BUCKET_ORDER,
+  dashboardBucketLabel,
   type DashboardBucket,
   type DashboardCard,
   type DashboardSnapshot,
@@ -10,17 +11,26 @@ import {
 import type { RepoIcon } from '../../../../../shared/repository/appearance/repo-icon'
 import { cn } from '@/lib/class-names'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { AgentKanbanLaneCardList } from './AgentKanbanLaneCardList'
 import { AgentDashboardToolbar } from './AgentDashboardToolbar'
 import { AgentTerminalDialog } from '../terminal-preview/AgentTerminalDialog'
 import { EMPTY_DASHBOARD_FILTERS, type DashboardFilters } from './agent-board-filtering'
 import './agent-board-transitions.css'
-import { translate } from '@/i18n/i18n'
-import { useTranslate, type Translate } from '@/i18n/use-translate'
+import { useTranslate } from '@/i18n/use-translate'
 import type { AgentSubjectReadIntent } from '@/attention/agent-subject-read-actions'
 import { createDashboardBoardProjection, type DashboardLane } from './agent-board-projection'
 import { dashboardCardIndex } from '../snapshot/dashboard-card-changes'
+import { DashboardAttentionInbox } from '../inbox/DashboardAttentionInbox'
+import { DashboardAwaySummaryBanner } from '../inbox/DashboardAwaySummaryBanner'
+import {
+  awaySummaryGroupsAreEmpty,
+  buildAttentionInboxItems,
+  buildAwaySummaryGroups,
+  type AttentionInboxItem
+} from '../inbox/attention-inbox-projection'
+import { readAwaySeenAt, writeAwaySeenAt } from '../inbox/attention-inbox-seen-cursor'
 
 /** Relay acknowledgments to the main renderer; optional calls tolerate dev-HMR preload skew until restart. */
 function ackAgentViaPopoutRelay(paneKey: string, intent: AgentSubjectReadIntent): void {
@@ -30,19 +40,6 @@ function ackAgentViaPopoutRelay(paneKey: string, intent: AgentSubjectReadIntent)
 /** Reveal via main-window IPC; optional calls tolerate the same dev-HMR preload skew as acknowledgments. */
 function revealAgentViaPopoutRelay(args: AgentRevealArgs): void {
   void window.api.dashboard.revealAgent?.(args)
-}
-
-function bucketLabel(bucket: DashboardBucket, t: Translate = translate): string {
-  switch (bucket) {
-    case 'attention':
-      return t('dashboardPopout.bucket.attention', 'Needs You')
-    case 'working':
-      return t('dashboardPopout.bucket.working', 'Working')
-    case 'done':
-      return t('dashboardPopout.bucket.done', 'Done')
-    case 'idle':
-      return t('dashboardPopout.bucket.idle', 'Idle')
-  }
 }
 
 function KanbanColumn({
@@ -63,7 +60,7 @@ function KanbanColumn({
   onOpenTerminal: (card: DashboardCard) => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const label = bucketLabel(bucket, t)
+  const label = dashboardBucketLabel(bucket, t)
   // State, not a ref: the list's virtualizer must re-render once the parent scroller attaches.
   const [scrollElement, setScrollElement] = useState<HTMLDivElement | null>(null)
 
@@ -116,7 +113,7 @@ type AgentKanbanBoardProps = {
   /** In-window hosts provide a close control; pop-outs use native window controls. */
   onClose?: () => void
   onBrowserForeground?: () => void
-  /** In-window settings controls; the pop-out renderer has no store to drive them. */
+  /** Board settings controls; the pop-out's store writes them through settings IPC. */
   headerActions?: React.ReactNode
 }
 
@@ -139,6 +136,9 @@ export function AgentKanbanBoard({
   const [query, setQuery] = useState('')
   const searchInputRef = useRef<HTMLInputElement>(null)
   const [filters, setFilters] = useState<DashboardFilters>(EMPTY_DASHBOARD_FILTERS)
+  const [view, setView] = useState<'board' | 'inbox'>('board')
+  // Read once per mount; writes happen only on explicit acknowledgment.
+  const [awaySeenAt, setAwaySeenAt] = useState(() => readAwaySeenAt('dashboard'))
   const [projectBoard] = useState(createDashboardBoardProjection)
   const { lanes, visibleCards, hasRelativeTimestamps } = projectBoard(
     snapshot.cards,
@@ -208,6 +208,43 @@ export function AgentKanbanBoard({
     },
     [onAckAgent]
   )
+  const inboxItems = useMemo(() => buildAttentionInboxItems(snapshot.cards), [snapshot.cards])
+  const awayGroups = useMemo(
+    () => buildAwaySummaryGroups(inboxItems, awaySeenAt),
+    [inboxItems, awaySeenAt]
+  )
+  const markAwaySeen = useCallback(() => {
+    const seenAt = Date.now()
+    setAwaySeenAt(seenAt)
+    writeAwaySeenAt('dashboard', seenAt)
+  }, [])
+  const handleInboxOpen = useCallback(
+    (item: AttentionInboxItem) => {
+      // Prefer the originating host so identical pane keys never open another host's agent.
+      const card =
+        snapshot.cards.find(
+          (candidate) =>
+            candidate.paneKey === item.paneKey &&
+            (item.executionHostId === undefined ||
+              candidate.executionHostId === undefined ||
+              candidate.executionHostId === item.executionHostId)
+        ) ?? snapshot.cards[dashboardCardIndex(snapshot.cards, item.paneKey)]
+      if (card) {
+        handleOpenTerminal(card)
+      }
+    },
+    [handleOpenTerminal, snapshot.cards]
+  )
+  const handleInboxMarkRead = useCallback(
+    (item: AttentionInboxItem) => onAckAgent(item.paneKey, 'explicit'),
+    [onAckAgent]
+  )
+  const handleInboxMarkAllRead = useCallback(() => {
+    for (const item of inboxItems) {
+      onAckAgent(item.paneKey, 'explicit')
+    }
+    markAwaySeen()
+  }, [inboxItems, markAwaySeen, onAckAgent])
   // Acknowledge state changes while watched so open-dialog cards do not become unseen again.
   useEffect(() => {
     // The click already read the state it opened on; only later changes are watched.
@@ -231,11 +268,37 @@ export function AgentKanbanBoard({
       >
         <div className="flex shrink-0 items-center gap-2 border-b border-border px-4 py-2.5">
           <h1 className="text-[13px] font-semibold">{t('dashboardPopout.title', 'Agents')}</h1>
-          <span className="text-[11px] text-muted-foreground">
+          <span className="text-[11px] tabular-nums text-muted-foreground">
             {t('dashboardPopout.total', '{{count}} total', {
               count: visibleCards.length
             })}
           </span>
+          <ToggleGroup
+            type="single"
+            value={view}
+            onValueChange={(next) => {
+              if (next === 'board' || next === 'inbox') {
+                setView(next)
+              }
+            }}
+            variant="segmented"
+            size="xs"
+            density="compact"
+            aria-label={t('dashboardPopout.views.label', 'Dashboard view')}
+          >
+            <ToggleGroupItem value="board">
+              {t('dashboardPopout.views.board', 'Board')}
+            </ToggleGroupItem>
+            <ToggleGroupItem value="inbox">
+              <Inbox className="size-3" aria-hidden />
+              {t('dashboardPopout.views.inbox', 'Inbox')}
+              {inboxItems.length > 0 ? (
+                <span className="tabular-nums text-3xs text-muted-foreground">
+                  {inboxItems.length}
+                </span>
+              ) : null}
+            </ToggleGroupItem>
+          </ToggleGroup>
           {headerActions || onClose ? (
             <div className="ml-auto flex items-center gap-1">
               {headerActions}
@@ -252,36 +315,59 @@ export function AgentKanbanBoard({
             </div>
           ) : null}
         </div>
-        <AgentDashboardToolbar
-          cards={visibleCards}
-          filterOptions={snapshot.filterOptions}
-          filteredCount={visibleBuckets.reduce(
-            (count, bucket) => count + lanes[bucket].indexes.length,
-            0
-          )}
-          query={query}
-          onQueryChange={setQuery}
-          filters={filters}
-          onFiltersChange={setFilters}
-          searchInputRef={searchInputRef}
-        />
-        <div className="scrollbar-sleek flex min-h-0 flex-1 overflow-x-auto p-3">
-          {/* Auto margins center the capped board and collapse during horizontal overflow. */}
-          <div className="mx-auto flex w-full max-w-[1280px] gap-3">
-            {visibleBuckets.map((bucket) => (
-              <KanbanColumn
-                key={bucket}
-                bucket={bucket}
-                cards={snapshot.cards}
-                lane={lanes[bucket]}
-                repoIconsByRepoId={snapshot.repoIconsByRepoId}
-                now={now}
-                dialogPaneKey={openedCard?.paneKey ?? null}
-                onOpenTerminal={handleOpenTerminal}
-              />
-            ))}
-          </div>
-        </div>
+        {view === 'board' ? (
+          <>
+            {awaySummaryGroupsAreEmpty(awayGroups) ? null : (
+              <div className="shrink-0 px-3 pt-2">
+                <DashboardAwaySummaryBanner
+                  groups={awayGroups}
+                  seenAt={awaySeenAt}
+                  now={now}
+                  onOpen={handleInboxOpen}
+                  onMarkSeen={markAwaySeen}
+                />
+              </div>
+            )}
+            <AgentDashboardToolbar
+              cards={visibleCards}
+              filterOptions={snapshot.filterOptions}
+              filteredCount={visibleBuckets.reduce(
+                (count, bucket) => count + lanes[bucket].indexes.length,
+                0
+              )}
+              query={query}
+              onQueryChange={setQuery}
+              filters={filters}
+              onFiltersChange={setFilters}
+              searchInputRef={searchInputRef}
+            />
+            <div className="scrollbar-sleek flex min-h-0 flex-1 overflow-x-auto p-3">
+              {/* Auto margins center the capped board and collapse during horizontal overflow. */}
+              <div className="mx-auto flex w-full max-w-[1280px] gap-3">
+                {visibleBuckets.map((bucket) => (
+                  <KanbanColumn
+                    key={bucket}
+                    bucket={bucket}
+                    cards={snapshot.cards}
+                    lane={lanes[bucket]}
+                    repoIconsByRepoId={snapshot.repoIconsByRepoId}
+                    now={now}
+                    dialogPaneKey={openedCard?.paneKey ?? null}
+                    onOpenTerminal={handleOpenTerminal}
+                  />
+                ))}
+              </div>
+            </div>
+          </>
+        ) : (
+          <DashboardAttentionInbox
+            items={inboxItems}
+            now={now}
+            onOpen={handleInboxOpen}
+            onMarkRead={handleInboxMarkRead}
+            onMarkAllRead={handleInboxMarkAllRead}
+          />
+        )}
         <AgentTerminalDialog
           card={dialogCard}
           onOpenChange={handleDialogOpenChange}

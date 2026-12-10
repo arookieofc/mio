@@ -28,7 +28,11 @@ const SORT_DESCRIPTIONS: Partial<Record<BotSidebarSortBy, (t: Translate) => stri
 }
 
 /** The Bots header's options: how the section orders its bots and what it leaves out. */
-export function BotSidebarOptionsMenu(): React.JSX.Element {
+export function BotSidebarOptionsMenu({
+  onMenuOpenChange
+}: {
+  onMenuOpenChange?: (open: boolean) => void
+}): React.JSX.Element {
   const t = useTranslate()
   const view = useAppStore((s) => s.botSidebarView)
   const setView = useAppStore((s) => s.setBotSidebarView)
@@ -51,6 +55,7 @@ export function BotSidebarOptionsMenu(): React.JSX.Element {
       }
       tooltip={title}
       activeFilterCount={activeFilterCount}
+      onMenuOpenChange={onMenuOpenChange}
     >
       <DropdownMenuLabel>{title}</DropdownMenuLabel>
       <OptionChoiceSubmenu

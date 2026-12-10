@@ -201,22 +201,17 @@ export function getBotRequest(this: OrchestrationDb, messageId: string): BotRequ
     | undefined
 }
 
-export type BotRequestStoreMethods = {
-  admitBotRequest: typeof admitBotRequest
-  reserveBotRequest: typeof reserveBotRequest
-  admitReservedBotRequest: typeof admitReservedBotRequest
-  releaseBotRequest: typeof releaseBotRequest
-  botRequestBlocked: typeof botRequestBlocked
-  getBotRequest: typeof getBotRequest
+const botRequestStoreMethods = {
+  admitBotRequest,
+  reserveBotRequest,
+  admitReservedBotRequest,
+  releaseBotRequest,
+  botRequestBlocked,
+  getBotRequest
 }
 
+export type BotRequestStoreMethods = typeof botRequestStoreMethods
+
 export function attachBotRequestStore(ctor: { prototype: object }): void {
-  Object.assign(ctor.prototype, {
-    admitBotRequest,
-    reserveBotRequest,
-    admitReservedBotRequest,
-    releaseBotRequest,
-    botRequestBlocked,
-    getBotRequest
-  })
+  Object.assign(ctor.prototype, botRequestStoreMethods)
 }

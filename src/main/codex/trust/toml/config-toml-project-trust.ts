@@ -11,8 +11,10 @@ import {
   findNextTomlTableHeader,
   parseProjectTomlHeaderPath
 } from '../../configuration/toml/config-toml-syntax'
+import { isLoadableToml } from '../../../agent-hooks/installation/configuration/loadable-toml'
 import { findProjectTrustLevelEntries } from './config-toml-project-trust-level'
 import { repairMioDuplicateTrustTables } from './config-toml-project-duplicate-repair'
+import { stripByteOrderMark as stripLeadingBom } from '../../../../shared/text/byte-order-mark'
 
 export function upsertProjectTrustContent(
   existingContent: string,
@@ -28,7 +30,10 @@ export function upsertProjectTrustContent(
   const eol = existing.includes('\r\n') ? '\r\n' : '\n'
   const trustLine = `trust_level = "${trustLevel}"`
   if (headerLineEnd === null) {
-    return appendProjectTrustBlock(existing, trustedProjectPath, trustLine, eol)
+    const appended = appendProjectTrustBlock(existing, trustedProjectPath, trustLine, eol)
+    // Why: pre-0.24 Codex wrote inline project entries; a table beside an inline or dotted entry
+    // breaks the file and Codex loads nothing. Codex reads that entry, or prompts, on its own.
+    return isLoadableToml(appended) || !isLoadableToml(existing) ? appended : existing
   }
   const nextHeaderOffset = findNextTomlTableHeader(existing.slice(headerLineEnd))
   const blockEnd = nextHeaderOffset === -1 ? existing.length : headerLineEnd + nextHeaderOffset
@@ -130,8 +135,4 @@ function findProjectHeaderLineEnd(content: string, projectPath: string): number 
     cursor = newlineIndex + 1
   }
   return null
-}
-
-function stripLeadingBom(content: string): string {
-  return content.charCodeAt(0) === 0xfeff ? content.slice(1) : content
 }

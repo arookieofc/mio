@@ -1,10 +1,4 @@
-export const CONTROL_GENERATION_STATE = {
-  ACTIVE: 'active',
-  ORPHANED: 'orphaned',
-  DRAIN_ONLY: 'drain-only',
-  FENCED: 'fenced',
-  CLOSED: 'closed'
-} as const
+
 
 export const CONTROL_CONTINUITY_LIMITS = {
   orphanGraceMs: 30 * 1000,
@@ -22,22 +16,9 @@ export function controlLossDisposition(input: {
   return 'orphan-grace'
 }
 
-export function mayStartNewRelayWork(state: string, authExpired: boolean): boolean {
-  return state === CONTROL_GENERATION_STATE.ACTIVE && !authExpired
-}
-
 export interface RelayAuthIdentity {
   sub: string
   prof: string
   org?: string
   relayHostId: string
-}
-
-export function preservesRelayAuthIdentity(previous: RelayAuthIdentity, refreshed: RelayAuthIdentity): boolean {
-  return (
-    previous.sub === refreshed.sub &&
-    previous.prof === refreshed.prof &&
-    previous.org === refreshed.org &&
-    previous.relayHostId === refreshed.relayHostId
-  )
 }

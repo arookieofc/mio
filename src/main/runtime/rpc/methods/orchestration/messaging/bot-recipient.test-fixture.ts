@@ -5,11 +5,8 @@ import { vi, type Mock } from 'vitest'
 import type { AgentJournalRenderItem } from '../../../../../../shared/agent-session/journal/agent-session-journal-types'
 import { latestStructuredAgentSessionUserItem } from '../../../../../../shared/agent-session/requests/structured-agent-session-latest-request'
 import type { Bot } from '../../../../../../shared/bot-types'
-import type { RpcContext } from '../../../core'
 import type { MioRuntimeService } from '../../../../mio-runtime'
 import type { OrchestrationSessionCaller } from '../../../../orchestration/addressing/orchestration-caller-identity'
-import type { createOrchestrationRpcHarness } from '../rpc-test-harness'
-import { makeTestBot } from '../../../../../bots/bot.test-fixture'
 import type * as RecipientRouting from './recipient-routing'
 
 export const RANGER_THREAD = '11111111-1111-4111-8111-111111111111'
@@ -129,74 +126,5 @@ export function caller(sessionId: string): OrchestrationSessionCaller {
     mioSessionId: id,
     sessionId: id,
     workspaceId: 'w'
-  }
-}
-
-/** Ranger and Docs on one host; Dana may ask Docs. Call in beforeEach. */
-export function setupBotMail(h: ReturnType<typeof createOrchestrationRpcHarness>) {
-  const { db, runtime } = h.setup(false)
-  const bots = [
-    makeTestBot({ id: 'ranger', name: 'Ranger', slack: { appId: 'A1', teamId: 'T1' } }),
-    makeTestBot({
-      id: 'docs',
-      name: 'Docs',
-      slack: { appId: 'A2', teamId: 'T1' },
-      members: [{ id: 'U_DANA', name: 'Dana', source: 'slack', workspaceId: 'T1' }]
-    })
-  ]
-  vi.spyOn(runtime.bots, 'list').mockImplementation(() => bots)
-  vi.spyOn(runtime.bots, 'enabled').mockReturnValue(true)
-  vi.spyOn(runtime, 'ensureStructuredAgentSessionHost').mockResolvedValue(undefined)
-  vi.spyOn(runtime, 'listAutomationRuns').mockReturnValue([])
-  const seam = {
-    replyTarget: () => ({
-      key: { source: 'slack', externalId: 'T1:C1:1712.1:UBOT' },
-      turnId: 1,
-      worktreeId: 'w'
-    }),
-    conversationTurn: vi.fn((_chats: unknown, _sessionId: string) => false)
-  }
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the bot path reads only replyTarget and conversationTurn from the seam.
-  const seamStub = seam as unknown as ReturnType<MioRuntimeService['getExternalConversationSeam']>
-  vi.spyOn(runtime, 'getExternalConversationSeam').mockReturnValue(seamStub)
-  vi.spyOn(runtime, 'notifyMessageArrived').mockImplementation(() => {})
-  // A `--chat new` chat's tab, shown in the bot's home.
-  const publishTab = vi.spyOn(runtime, 'publishStructuredAgentSessionTab').mockResolvedValue()
-  startBotSession.mockClear()
-  closeBotSession.mockClear()
-  setUserConversationName.mockClear()
-  notes.length = 0
-  noteChats.length = 0
-  failureHeldChats.clear()
-  cards.length = 0
-  withChat.mockReset()
-  withChat.mockImplementation((_botId: string, work: (sessionId: string) => unknown) =>
-    work(DOCS_CHAT)
-  )
-  for (const key of Object.keys(journals)) {
-    delete journals[key]
-  }
-  const context = (from: string) =>
-    ({ runtime, orchestrationCaller: caller(from) }) satisfies RpcContext
-  const send = (from: string, params: Record<string, unknown>) =>
-    h.call(
-      'orchestration.send',
-      { subject: 'update the install docs', from: `mio_session_id:${from}`, ...params },
-      context(from)
-    )
-  // A receipt as JSON, so its fields read without a cast.
-  const sent = async (from: string, params: Record<string, unknown>) =>
-    JSON.parse(JSON.stringify(await send(from, params)))
-  const reply = (from: string, params: Record<string, unknown>) =>
-    h.call('orchestration.reply', params, context(from))
-  return {
-    db,
-    runtime,
-    bots,
-    send,
-    sent,
-    reply,
-    publishTab,
-    conversationTurn: seam.conversationTurn
   }
 }

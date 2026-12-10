@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { normalizeRuntimePathForComparison } from '../../../shared/file-access/cross-platform-path'
+import { isRecord } from '../../../shared/validation/is-record'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { CodexAccountSelectionTarget } from '../../../shared/agent-accounts/codex/codex-selection-lane'
 
@@ -228,10 +229,6 @@ function hasChatGptTokenMaterial(tokens: unknown): boolean {
 
 function hasAgentIdentityMaterial(value: unknown): boolean {
   return isNonEmptyString(value) || (isRecord(value) && Object.values(value).some(isNonEmptyString))
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
 
 function delay(ms: number): Promise<void> {

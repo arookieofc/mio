@@ -1,30 +1,35 @@
-import { useState } from 'react'
-import { Toggle } from '../ui/toggle'
+import { useMemo, useState } from 'react'
+import { HelpCircle } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip'
-import { useIntlLocale } from '@/i18n/use-translate'
+import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { formatTokens } from './usage-formatters'
-
-type UsageDailyTokenSeries<T> = {
-  key: string
-  label: string
-  className: string
-  value: (entry: T) => number
-  // Defaults to `value`; lets a segment drawn as a part still report its provider total.
-  tooltipValue?: (entry: T) => number
-}
+import { SegmentedControl } from '@/components/ui/segmented-control'
+import { UsageDailyChartBars } from './UsageDailyChartBars'
+import { UsageDailyChartLegend } from './UsageDailyChartLegend'
+import { UsageDailyChartTable } from './UsageDailyChartTable'
+import { UsageDailyComparePriorToggle } from './UsageDailyComparePriorToggle'
+import { buildPriorBucketValues } from './usage-daily-prior-period'
+import {
+  bucketUsageDays,
+  type UsageChartBucket,
+  type UsageChartBucketKind
+} from './usage-daily-chart-projection'
+import type { UsageDailyTokenSeries } from './usage-daily-token-series'
 
 type UsageDailyTokenChartProps<T extends { day: string }> = {
   title: string
   description: string
   tokensLabel: string
   daily: T[]
-  // Listed in legend order.
+  /** Listed in legend order. */
   series: UsageDailyTokenSeries<T>[]
-  // Where the first series sits in each bar; keeps each provider's established stack order.
+  /** Where the first series sits in each bar; keeps each provider's stack order. */
   firstSeriesAt: 'bottom' | 'top'
-  // Provider-reported day total, shown while every series is visible.
+  /** Provider-reported day total, shown while every series is visible. */
   total: (entry: T) => number
 }
+
+const BUCKET_LIMIT = 10
 
 export function UsageDailyTokenChart<T extends { day: string }>({
   title,
@@ -35,16 +40,82 @@ export function UsageDailyTokenChart<T extends { day: string }>({
   firstSeriesAt,
   total
 }: UsageDailyTokenChartProps<T>): React.JSX.Element {
+  const t = useTranslate()
   const intlLocale = useIntlLocale()
   const [hiddenKeys, setHiddenKeys] = useState<ReadonlySet<string>>(() => new Set())
-  const visibleSeries = series.filter((item) => !hiddenKeys.has(item.key))
-  const getStackHeight = (entry: T): number =>
-    visibleSeries.reduce((sum, item) => sum + item.value(entry), 0)
-  const getDayTotal = (entry: T): number =>
-    hiddenKeys.size === 0 ? total(entry) : getStackHeight(entry)
+  const [bucketKind, setBucketKind] = useState<UsageChartBucketKind>('day')
+  const [comparePrior, setComparePrior] = useState(false)
 
-  const shownDays = daily.slice(-10)
-  const maxDailyTotal = Math.max(1, ...shownDays.map(getStackHeight))
+  const buckets = useMemo(
+    () => bucketUsageDays(daily, bucketKind).slice(-BUCKET_LIMIT),
+    [daily, bucketKind]
+  )
+  const allBuckets = useMemo(() => bucketUsageDays(daily, bucketKind), [daily, bucketKind])
+  const visibleSeries = series.filter((item) => !hiddenKeys.has(item.key))
+  const isFiltered = hiddenKeys.size > 0
+  const seriesIndex = useMemo(
+    () => new Map(series.map((item, index) => [item.key, index])),
+    [series]
+  )
+  const priorByKey = useMemo(
+    () =>
+      buildPriorBucketValues(
+        allBuckets,
+        buckets,
+        (entry) => series.map((item) => Math.max(0, item.value(entry))),
+        (entry) => series.map((item) => item.tooltipValue?.(entry) ?? item.value(entry))
+      ),
+    [allBuckets, buckets, series]
+  )
+  const priorTotals = useMemo(
+    () => new Map([...priorByKey].map(([key, prior]) => [key, prior.total])),
+    [priorByKey]
+  )
+  const canComparePrior = priorByKey.size > 0
+  const isComparing = comparePrior && canComparePrior
+  const priorDaysMissing = buckets.length - priorByKey.size
+
+  const getVisibleTotal = (bucket: UsageChartBucket<T>): number =>
+    bucket.entries.reduce(
+      (sum, entry) =>
+        sum + visibleSeries.reduce((acc, item) => acc + Math.max(0, item.value(entry)), 0),
+      0
+    )
+  const getFullTotal = (bucket: UsageChartBucket<T>): number =>
+    bucket.entries.reduce((sum, entry) => {
+      const dayTotal = total(entry)
+      return sum + (Number.isFinite(dayTotal) && dayTotal > 0 ? dayTotal : 0)
+    }, 0)
+  const visibleTotal = buckets.reduce((sum, bucket) => sum + getVisibleTotal(bucket), 0)
+  const fullTotal = buckets.reduce((sum, bucket) => sum + getFullTotal(bucket), 0)
+  const seriesTotals = useMemo(
+    () =>
+      new Map<string, number>(
+        series.map((item) => [
+          item.key,
+          buckets.reduce(
+            (sum, bucket) =>
+              sum + bucket.entries.reduce((acc, entry) => acc + Math.max(0, item.value(entry)), 0),
+            0
+          )
+        ])
+      ),
+    [buckets, series]
+  )
+  const priorVisibleTotal = [...priorByKey.values()].reduce(
+    (sum, prior) =>
+      sum +
+      visibleSeries.reduce(
+        (acc, item) => acc + (prior.values[seriesIndex.get(item.key) ?? -1] ?? 0),
+        0
+      ),
+    0
+  )
+  const maxScale = Math.max(
+    1,
+    ...buckets.map(getVisibleTotal),
+    ...(isComparing ? [...priorTotals.values()] : [])
+  )
 
   const toggleSeries = (key: string): void => {
     setHiddenKeys((current) => {
@@ -56,78 +127,151 @@ export function UsageDailyTokenChart<T extends { day: string }>({
     })
   }
 
+  const isolateSeries = (key: string): void => {
+    setHiddenKeys((current) => {
+      const isSolo = current.size === series.length - 1 && !current.has(key)
+      if (isSolo) {
+        return new Set()
+      }
+      return new Set(series.filter((item) => item.key !== key).map((item) => item.key))
+    })
+  }
+
   return (
     <section className="rounded-lg border border-border/60 bg-card/40 p-4">
-      <div className="mb-3">
-        <h4 className="text-sm font-semibold text-foreground">{title}</h4>
-        <p className="text-xs text-muted-foreground">{description}</p>
-      </div>
-      <div className="grid h-56 grid-cols-10 items-end gap-3">
-        {shownDays.map((entry) => (
-          <div key={entry.day} className="flex h-full min-w-0 flex-col justify-end gap-2">
-            <span className="text-center text-[11px] text-muted-foreground">
-              {formatTokens(getDayTotal(entry), intlLocale)}
-            </span>
-            <div className="flex min-h-0 flex-1 items-end justify-center">
-              <div className="flex h-full w-full max-w-12 overflow-hidden rounded-t-sm bg-muted/60">
-                <div
-                  className={`flex h-full w-full ${firstSeriesAt === 'bottom' ? 'flex-col-reverse' : 'flex-col justify-end'}`}
-                >
-                  {visibleSeries.map((item) => {
-                    const value = item.value(entry)
-                    const tooltipValue = item.tooltipValue?.(entry) ?? value
-                    return value > 0 ? (
-                      <TooltipProvider key={item.key}>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <div
-                              className={item.className}
-                              style={{ height: `${(value / maxDailyTotal) * 100}%` }}
-                            />
-                          </TooltipTrigger>
-                          <TooltipContent side="top" sideOffset={8}>
-                            <div className="text-xs">
-                              <div>{entry.day}</div>
-                              <div>
-                                {item.label}: {tooltipValue.toLocaleString(intlLocale)}{' '}
-                                {tokensLabel}
-                              </div>
-                            </div>
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-                    ) : null
-                  })}
-                </div>
-              </div>
-            </div>
-            <span className="text-center text-[11px] text-muted-foreground">
-              {entry.day.slice(5)}
-            </span>
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5">
+            <h4 className="text-2xs font-semibold tracking-wider text-muted-foreground uppercase">
+              {title}
+            </h4>
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label={description}
+                    className="inline-flex size-4 shrink-0 cursor-help items-center justify-center rounded-full text-muted-foreground/80 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+                  >
+                    <HelpCircle className="size-3" aria-hidden />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="top" sideOffset={4}>
+                  {description}
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
           </div>
-        ))}
+          <div className="mt-1 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+            <span className="font-mono text-2xl font-semibold tracking-tight text-foreground tabular-nums">
+              {formatTokens(visibleTotal, intlLocale)}
+            </span>
+            <p className="text-2xs text-muted-foreground" data-testid="usage-chart-total">
+              {isFiltered
+                ? t(
+                    'auto.components.stats.UsageDailyTokenChart.filteredTotal',
+                    '{{shown}} shown from {{full}}; other series are hidden.',
+                    {
+                      shown: formatTokens(visibleTotal, intlLocale),
+                      full: formatTokens(fullTotal, intlLocale)
+                    }
+                  )
+                : t(
+                    'auto.components.stats.UsageDailyTokenChart.fullTotal',
+                    '{{shown}} total across all series.',
+                    { shown: formatTokens(visibleTotal, intlLocale) }
+                  )}
+            </p>
+            {isFiltered ? (
+              <button
+                type="button"
+                className="rounded text-2xs font-medium text-foreground underline decoration-border underline-offset-2 outline-none hover:decoration-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                onClick={() => setHiddenKeys(new Set())}
+              >
+                {t('auto.components.stats.UsageDailyTokenChart.showAllSeries', 'Show all')}
+              </button>
+            ) : null}
+            {isComparing ? (
+              <span className="rounded-full border border-border/60 bg-muted/50 px-2 py-0.5 text-3xs text-muted-foreground tabular-nums">
+                {t('components.stats.usageDailyChart.priorTotalLabel', 'Prior period: {{value}}', {
+                  value: formatTokens(priorVisibleTotal, intlLocale)
+                })}
+                {priorDaysMissing > 0
+                  ? t(
+                      'components.stats.usageDailyChart.priorGaps',
+                      ' · {{count}} displayed days have no earlier record',
+                      { count: priorDaysMissing }
+                    )
+                  : ''}
+              </span>
+            ) : null}
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <UsageDailyComparePriorToggle
+            pressed={isComparing}
+            available={canComparePrior}
+            onPressedChange={setComparePrior}
+          />
+          <SegmentedControl
+            value={bucketKind}
+            ariaLabel={t('auto.components.stats.UsageDailyTokenChart.bucketAriaLabel', 'Group by')}
+            onValueChange={setBucketKind}
+            options={[
+              {
+                value: 'day',
+                label: t('auto.components.stats.UsageDailyTokenChart.byDay', 'Day')
+              },
+              {
+                value: 'week',
+                label: t('auto.components.stats.UsageDailyTokenChart.byWeek', 'Week')
+              }
+            ]}
+          />
+        </div>
       </div>
-      <div className="mt-3 flex flex-wrap gap-2">
-        {series.map((item) => {
-          const isHidden = hiddenKeys.has(item.key)
-          return (
-            <Toggle
-              key={item.key}
-              variant="chip"
-              size="xs"
-              pressed={!isHidden}
-              // Keep at least one type shown so the chart never collapses to empty 0 bars.
-              disabled={!isHidden && visibleSeries.length === 1}
-              onPressedChange={() => toggleSeries(item.key)}
-            >
-              <span
-                className={`size-2 rounded-full ${item.className} ${isHidden ? 'opacity-30' : ''}`}
-              />
-              {item.label}
-            </Toggle>
-          )
-        })}
+
+      <div className="mt-3 mb-3">
+        <UsageDailyChartLegend
+          series={series}
+          seriesTotals={seriesTotals}
+          hiddenKeys={hiddenKeys}
+          visibleCount={visibleSeries.length}
+          onToggle={toggleSeries}
+          onIsolate={isolateSeries}
+        />
       </div>
+
+      {buckets.length === 0 ? (
+        <div className="flex h-32 items-center justify-center rounded-md border border-dashed border-border/60 text-sm text-muted-foreground">
+          {t('auto.components.stats.UsageDailyTokenChart.empty', 'No daily totals in this range.')}
+        </div>
+      ) : (
+        <UsageDailyChartBars
+          buckets={buckets}
+          visibleSeries={visibleSeries}
+          seriesIndex={seriesIndex}
+          firstSeriesAt={firstSeriesAt}
+          tokensLabel={tokensLabel}
+          maxScale={maxScale}
+          comparePrior={isComparing}
+          priorByKey={priorByKey}
+          priorTotals={priorTotals}
+          partialLabel={t('auto.components.stats.UsageDailyTokenChart.partial', 'partial')}
+        />
+      )}
+
+      {buckets.length > 0 ? (
+        <div className="mt-3 border-t border-border/60 pt-2">
+          <UsageDailyChartTable
+            buckets={buckets}
+            visibleSeries={visibleSeries}
+            comparePrior={isComparing}
+            priorByKey={priorByKey}
+            priorTotals={priorTotals}
+          />
+        </div>
+      ) : null}
     </section>
   )
 }

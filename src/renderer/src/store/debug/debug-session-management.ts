@@ -231,7 +231,7 @@ export function createDebugManagementActions(
       }
       try {
         const adapterStatuses = await invokeNative<DebugAdapterStatus[]>(
-          'poc_debug_adapter_statuses',
+          'mio_debug_adapter_statuses',
           { cwd: cwd ?? null }
         )
         set({ adapterStatuses })
@@ -247,7 +247,7 @@ export function createDebugManagementActions(
       const offer = get().missingAdapterOffer
       set({ installingAdapterId: adapter, lastError: null })
       try {
-        const updated = await invokeNative<DebugAdapterStatus>('poc_debug_install_adapter', {
+        const updated = await invokeNative<DebugAdapterStatus>('mio_debug_install_adapter', {
           adapter
         })
         const retry =

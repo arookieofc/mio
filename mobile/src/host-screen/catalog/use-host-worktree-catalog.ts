@@ -337,5 +337,3 @@ export function useHostWorktreeCatalog(args: {
     readAt: catalog.data ? catalog.dataUpdatedAt : null
   }
 }
-
-export type HostWorktreeCatalog = ReturnType<typeof useHostWorktreeCatalog>

@@ -213,26 +213,19 @@ export function getLiveWorkerTerminalAutoReleaseAt(
   return liveWorkerTerminalAutoReleaseAt(this.getWorkerTerminalResourceByOwner(dispatchId))
 }
 
-export type WorkerTerminalAutoReleaseMethods = {
-  getLiveWorkerTerminalAutoReleaseAt: typeof getLiveWorkerTerminalAutoReleaseAt
-  armWorkerTerminalAutoReleaseStatement: typeof armWorkerTerminalAutoReleaseStatement
-  suspendWorkerTerminalAutoRelease: typeof suspendWorkerTerminalAutoRelease
-  restartWorkerTerminalAutoRelease: typeof restartWorkerTerminalAutoRelease
-  deferWorkerTerminalAutoRelease: typeof deferWorkerTerminalAutoRelease
-  claimDueWorkerTerminalAutoReleases: typeof claimDueWorkerTerminalAutoReleases
-  admitWorkerChatReleaseClose: typeof admitWorkerChatReleaseClose
-  nextWorkerTerminalAutoReleaseAtMs: typeof nextWorkerTerminalAutoReleaseAtMs
+const workerTerminalAutoReleaseMethods = {
+  getLiveWorkerTerminalAutoReleaseAt,
+  armWorkerTerminalAutoReleaseStatement,
+  suspendWorkerTerminalAutoRelease,
+  restartWorkerTerminalAutoRelease,
+  deferWorkerTerminalAutoRelease,
+  claimDueWorkerTerminalAutoReleases,
+  admitWorkerChatReleaseClose,
+  nextWorkerTerminalAutoReleaseAtMs
 }
 
+export type WorkerTerminalAutoReleaseMethods = typeof workerTerminalAutoReleaseMethods
+
 export function attachWorkerTerminalAutoRelease(ctor: { prototype: object }): void {
-  Object.assign(ctor.prototype, {
-    getLiveWorkerTerminalAutoReleaseAt,
-    armWorkerTerminalAutoReleaseStatement,
-    suspendWorkerTerminalAutoRelease,
-    restartWorkerTerminalAutoRelease,
-    deferWorkerTerminalAutoRelease,
-    claimDueWorkerTerminalAutoReleases,
-    admitWorkerChatReleaseClose,
-    nextWorkerTerminalAutoReleaseAtMs
-  })
+  Object.assign(ctor.prototype, workerTerminalAutoReleaseMethods)
 }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useLatestRefEffectAlways } from '@/hooks/useLatestRef'
 import type React from 'react'
 
 // The pointer must rest this long on a row before its details card opens.
@@ -52,9 +53,7 @@ export function useActivityThreadHoverCardIntent({
   const detachScrollWatchRef = useRef<(() => void) | null>(null)
   const closedByScrollRef = useRef(false)
   const latestRef = useRef({ open, onOpenChange, openDelay, pointerOpenMode, enabled })
-  useEffect(() => {
-    latestRef.current = { open, onOpenChange, openDelay, pointerOpenMode, enabled }
-  })
+  useLatestRefEffectAlways(latestRef, { open, onOpenChange, openDelay, pointerOpenMode, enabled })
 
   const clearOpenTimers = useCallback(() => {
     const timers = openTimersRef.current

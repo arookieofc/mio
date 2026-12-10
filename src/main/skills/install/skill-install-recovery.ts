@@ -1,6 +1,6 @@
 import { lstat, rm } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
-import { readNodeFileWithinLimit } from '../../../shared/file-content/node-bounded-file-reader'
+import { readSkillRecoveryJournal } from '../transaction-state/read-skill-recovery-journal'
 import {
   skillInstallStateKey,
   writeSkillInstallReceipt,
@@ -82,25 +82,12 @@ export async function readSkillInstallRecoveryJournal(
   stateDirectory: string,
   canonicalPath: string
 ): Promise<SkillInstallJournalV1 | null> {
-  try {
-    const value: unknown = JSON.parse(
-      (
-        await readNodeFileWithinLimit(
-          skillInstallJournalPath(stateDirectory, canonicalPath),
-          SKILL_TRANSACTION_JOURNAL_MAX_BYTES
-        )
-      ).buffer.toString('utf8')
-    )
-    if (!isInstallJournal(value, canonicalPath)) {
-      throw new Error('skill-install-journal-invalid')
-    }
-    return value
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
-      return null
-    }
-    throw error
-  }
+  return readSkillRecoveryJournal(
+    skillInstallJournalPath(stateDirectory, canonicalPath),
+    SKILL_TRANSACTION_JOURNAL_MAX_BYTES,
+    (value): value is SkillInstallJournalV1 => isInstallJournal(value, canonicalPath),
+    'skill-install-journal-invalid'
+  )
 }
 
 export async function skillInstallDestinationMatches(

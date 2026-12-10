@@ -1,3 +1,4 @@
+import { createListenerSubscription } from '../../../../../shared/events/listener-set'
 import {
   diffCommentOwnerKey,
   type DiffCommentOwner
@@ -62,10 +63,7 @@ export function isNoteInFlight(key: unknown): boolean {
   return holds.has(key)
 }
 
-export function subscribeToNotesInFlight(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+export const subscribeToNotesInFlight = createListenerSubscription(listeners)
 
 export function getNotesInFlightVersion(): number {
   return version

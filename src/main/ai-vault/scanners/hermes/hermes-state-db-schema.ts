@@ -1,5 +1,6 @@
 import type SyncDatabase from '../../../sqlite/sync-database'
 import { tableExists } from '../../../opencode-usage/schema-helpers'
+import { setBoundedMapEntry } from '../../../../shared/collections/bounded-collection'
 
 // What a Hermes state.db holds: columns differ across releases, so every read asks this first.
 
@@ -66,11 +67,7 @@ export function readHermesSchema(db: SyncDatabase, dbPath: string): HermesSchema
     return cached.schema
   }
   const schema = probeHermesSchema(db)
-  schemaCache.delete(dbPath)
-  schemaCache.set(dbPath, { version, schema })
-  if (schemaCache.size > 32) {
-    schemaCache.delete(schemaCache.keys().next().value!)
-  }
+  setBoundedMapEntry(schemaCache, dbPath, { version, schema }, 32)
   return schema
 }
 

@@ -209,7 +209,7 @@ export async function main(root = process.cwd(), locale = parseLocaleArg(process
     }
   }
 
-  await fs.writeFile(localePath, `${JSON.stringify(localeCatalog, null, 2)}\n`, 'utf8')
+  await fs.writeFile(localePath, `${JSON.stringify(localeCatalog)}\n`, 'utf8')
   console.log(`Wrote ${localePath}`)
   return 0
 }

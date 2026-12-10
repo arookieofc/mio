@@ -82,24 +82,6 @@ function readNativeBytesWith(
   return bytes
 }
 
-export async function readAntigravityWindowsCredentialContents(
-  target = nativeTarget
-): Promise<string | null> {
-  const bytes = readNativeBytes(target)
-  try {
-    return bytes === null
-      ? null
-      : new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes)
-  } catch {
-    throw new Error('The Antigravity Windows credential store could not be read.')
-  }
-}
-
-export async function readAntigravityWindowsCredential(target = nativeTarget) {
-  const bytes = readNativeBytes(target)
-  return bytes === null ? null : projectAntigravityWindowsToken(bytes)
-}
-
 function writeNative(contents: string, target: string) {
   const bytes = Buffer.from(contents, 'utf8')
   if (bytes.length > 2560) {
@@ -109,14 +91,6 @@ function writeNative(contents: string, target: string) {
     security().writeGenericCredential(target, 'antigravity', bytes)
   } catch {
     throw new Error('The Antigravity Windows credential store could not be updated.')
-  }
-}
-
-export async function writeAntigravityWindowsCredential(contents: string, target = nativeTarget) {
-  parseAntigravityWindowsSnapshot(contents)
-  writeNative(contents, target)
-  if ((await readAntigravityWindowsCredential(target))?.contents !== contents) {
-    throw new Error('The Antigravity Windows credential update could not be verified.')
   }
 }
 

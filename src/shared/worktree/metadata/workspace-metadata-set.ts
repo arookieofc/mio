@@ -1,3 +1,4 @@
+import { isRecord } from '../../validation/is-record'
 import { normalizeExecutionHostId, type ExecutionHostId } from '../../execution-host/execution-host'
 import { normalizeStoredTaskSourceContext } from '../../work-items/task-source-context'
 import { normalizeWorkspaceAttachments } from '../../workspace-attachments/workspace-attachment-normalization'
@@ -37,10 +38,6 @@ export function workspaceMetadataSetRow(meta: WorktreeMeta): WorkspaceMetadataSe
     linkedIssue: meta.linkedIssue,
     linkedTaskSourceContext: meta.linkedTaskSourceContext
   }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 /** A well-formed record, or null when an older or malformed producer sent something else. */

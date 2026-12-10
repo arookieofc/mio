@@ -12,13 +12,6 @@ export function setWorkspaceCleanupRunner(
   runners.set(runtime, runner)
 }
 
-export function registerWorkspaceCleanupRunnerLoader(
-  runtime: MioRuntimeService,
-  loader: () => Promise<WorkspaceCleanupRunner | null>
-): void {
-  runnerLoaders.set(runtime, loader)
-}
-
 export function getWorkspaceCleanupRunner(
   runtime: MioRuntimeService
 ): WorkspaceCleanupRunner | undefined {

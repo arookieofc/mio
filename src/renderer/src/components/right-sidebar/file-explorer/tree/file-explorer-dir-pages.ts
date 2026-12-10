@@ -1,5 +1,8 @@
 import type { Dispatch, SetStateAction } from 'react'
-import { sortDirEntries } from '../../../../../../shared/file-listing/file-name-sort'
+import {
+  DEFAULT_DIR_ENTRY_ORDER,
+  sortDirEntries
+} from '../../../../../../shared/file-listing/file-name-sort'
 import type { DirCache } from './file-explorer-types'
 import type { FileExplorerDirLoadTracker } from './file-explorer-dir-load-tracker'
 import {
@@ -8,7 +11,7 @@ import {
   type FileExplorerDirectoryListing
 } from './file-explorer-directory-listing'
 import { splitPathSegments } from '../../../../../../shared/file-access/cross-platform-path'
-import { dirname } from '@/lib/path'
+import { dirname, getRelativePathInsideRoot } from '@/lib/path'
 import type { FileExplorerRowProjection } from './file-explorer-row-projection'
 import { describeFileExplorerReadError } from '../panel/file-explorer-read-error'
 import {
@@ -18,9 +21,8 @@ import {
 } from './file-explorer-dir-load-state'
 
 export function fileExplorerDirDepth(worktreePath: string | null, dirPath: string): number {
-  return !worktreePath || dirPath === worktreePath
-    ? -1
-    : splitPathSegments(dirPath.slice(worktreePath.length + 1)).length - 1
+  const relative = getRelativePathInsideRoot(dirPath, worktreePath)
+  return relative ? splitPathSegments(relative, worktreePath).length - 1 : -1
 }
 
 export function fileExplorerListingToDirCache(
@@ -41,6 +43,8 @@ export function fileExplorerListingToDirCache(
     operationOwner: listing.operationOwner,
     ...(listing.more ? { more: listing.more } : {}),
     ...(listing.paged ? { paged: true } : {}),
+    ...(listing.order ? { order: listing.order } : {}),
+    ...(listing.orderFallback ? { orderFallback: listing.orderFallback } : {}),
     ...(listing.outsideProject ? { outsideProject: true } : {})
   }
 }
@@ -55,7 +59,10 @@ export function appendFileExplorerDirPage(
 ): DirCache {
   const { more: _listedMore, ...listed } = cache
   // A page from another host than the rows above it cannot extend them.
-  if (JSON.stringify(cache.operationOwner) !== JSON.stringify(page.operationOwner)) {
+  if (
+    cache.order !== page.order ||
+    JSON.stringify(cache.operationOwner) !== JSON.stringify(page.operationOwner)
+  ) {
     return listed
   }
   const known = new Set(cache.children.map((child) => child.path))
@@ -64,7 +71,7 @@ export function appendFileExplorerDirPage(
   )
   return {
     ...listed,
-    children: sortDirEntries([...cache.children, ...added]),
+    children: sortDirEntries([...cache.children, ...added], cache.order),
     ...(page.more ? { more: page.more } : {})
   }
 }
@@ -75,12 +82,17 @@ export function fileExplorerRevealDirToReadOn(
   rowProjection: Pick<FileExplorerRowProjection, 'hasPath'>,
   revealPaths: readonly string[]
 ): string | null {
-  const unlisted = revealPaths.find((path) => !rowProjection.hasPath(path))
-  if (unlisted === undefined) {
-    return null
+  for (const path of revealPaths) {
+    if (rowProjection.hasPath(path)) {
+      continue
+    }
+    const parentPath = dirname(path)
+    const parent = dirCache[parentPath]
+    if (!parent?.children.some((child) => child.path === path)) {
+      return parent?.more && parent.error === undefined ? parentPath : null
+    }
   }
-  const parent = dirCache[dirname(unlisted)]
-  return parent?.more && parent.error === undefined ? dirname(unlisted) : null
+  return null
 }
 
 export type LoadMoreFileExplorerDirParams = {
@@ -105,8 +117,9 @@ export async function loadMoreFileExplorerDir({
   setDirCache,
   updateLoadingDirPaths
 }: LoadMoreFileExplorerDirParams): Promise<void> {
-  const more = dirCache[dirPath]?.more
-  if (!more || dirCache[dirPath]?.error !== undefined || loadingDirPaths.has(dirPath)) {
+  const listing = dirCache[dirPath]
+  const more = listing?.more
+  if (!more || listing.error !== undefined || loadingDirPaths.has(dirPath)) {
     return
   }
   const loadToken = dirLoadTracker.begin(dirPath)
@@ -114,7 +127,8 @@ export async function loadMoreFileExplorerDir({
   try {
     const page = await readFileExplorerDirectory(activeWorktreeId, worktreePath, dirPath, {
       paged: true,
-      after: more.after
+      after: more.after,
+      order: listing.order ?? DEFAULT_DIR_ENTRY_ORDER
     })
     if (!dirLoadTracker.isCurrent(loadToken)) {
       return

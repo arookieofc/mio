@@ -152,30 +152,14 @@ export class RuntimeGitHubRepositoryQueryCommands {
     expectedGhAccount?: GhAccountBinding | null
   ): Promise<Awaited<ReturnType<typeof listLabels>>> {
     const repo = await this.deps.resolveRepo(repoSelector)
-    if (expectedGhAccount !== undefined) {
-      return listLabels(
-        repo.path,
-        repo.issueSourcePreference,
-        getRepoRoutingConnectionId(repo),
-        this.deps.getLocalGitArgs(repo)[0] ?? {},
-        ownerRepo,
-        expectedGhAccount
-      )
-    }
-    return ownerRepo
-      ? listLabels(
-          repo.path,
-          repo.issueSourcePreference,
-          getRepoRoutingConnectionId(repo),
-          this.deps.getLocalGitArgs(repo)[0] ?? {},
-          ownerRepo
-        )
-      : listLabels(
-          repo.path,
-          repo.issueSourcePreference,
-          getRepoRoutingConnectionId(repo),
-          ...this.deps.getLocalGitArgs(repo)
-        )
+    return listLabels(
+      repo.path,
+      repo.issueSourcePreference,
+      getRepoRoutingConnectionId(repo),
+      this.deps.getLocalGitArgs(repo)[0] ?? {},
+      ownerRepo,
+      expectedGhAccount
+    )
   }
 
   async listRepoAssignableUsers(
@@ -184,30 +168,14 @@ export class RuntimeGitHubRepositoryQueryCommands {
     expectedGhAccount?: GhAccountBinding | null
   ): Promise<Awaited<ReturnType<typeof listAssignableUsers>>> {
     const repo = await this.deps.resolveRepo(repoSelector)
-    if (expectedGhAccount !== undefined) {
-      return listAssignableUsers(
-        repo.path,
-        repo.issueSourcePreference,
-        getRepoRoutingConnectionId(repo),
-        this.deps.getLocalGitArgs(repo)[0] ?? {},
-        ownerRepo,
-        expectedGhAccount
-      )
-    }
-    return ownerRepo
-      ? listAssignableUsers(
-          repo.path,
-          repo.issueSourcePreference,
-          getRepoRoutingConnectionId(repo),
-          this.deps.getLocalGitArgs(repo)[0] ?? {},
-          ownerRepo
-        )
-      : listAssignableUsers(
-          repo.path,
-          repo.issueSourcePreference,
-          getRepoRoutingConnectionId(repo),
-          ...this.deps.getLocalGitArgs(repo)
-        )
+    return listAssignableUsers(
+      repo.path,
+      repo.issueSourcePreference,
+      getRepoRoutingConnectionId(repo),
+      this.deps.getLocalGitArgs(repo)[0] ?? {},
+      ownerRepo,
+      expectedGhAccount
+    )
   }
 
   getGitHubRateLimit(options?: {

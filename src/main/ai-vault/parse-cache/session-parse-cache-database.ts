@@ -1,3 +1,4 @@
+import { isRecord } from '../../../shared/validation/is-record'
 import { startSpan } from '../../observability/tracer'
 // Scanner-owned per-transcript rows persist changes without rewriting or capping the full working set.
 import { isSqliteCorruption } from '../../sqlite/sqlite-read-failure'
@@ -326,8 +327,4 @@ export function parsePersistedSessionParseCacheRow(
       ...(sidecar === undefined ? {} : { sidecar })
     }
   ]
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }

@@ -23,6 +23,7 @@ import {
   syncDirectoryDurablySync,
   writeFileDurableSync
 } from '../../../filesystem/durable-file-write'
+import { isMissingPathError as isMissing } from '../../../../shared/filesystem/missing-path-error'
 import { resolveUnixPaneShellPath } from '../../../daemon/shell-readiness/shell-ready'
 import { resolveUnixShellPath } from '../../../providers/local-pty/local-pty-executable-spawn'
 import { readHistoryMeta, resolveShellKind } from '../../../pty/history/terminal-history'
@@ -219,10 +220,6 @@ function readExisting(path: string): Buffer | null {
     }
     throw error
   }
-}
-
-function isMissing(error: unknown): boolean {
-  return error instanceof Error && 'code' in error && error.code === 'ENOENT'
 }
 
 function removeReceived(path: string): void {

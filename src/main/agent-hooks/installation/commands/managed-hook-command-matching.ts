@@ -1,7 +1,11 @@
 import { getWindowsNativeHookAgent } from './windows-native-hook-executable'
 import { isOwnedManagedHookCommand, NATIVE_EXE_SUFFIX } from './managed-hook-command-ownership'
 
-import type { HookCommandConfig, HookDefinition } from '../configuration/hook-config-schema'
+import type {
+  HookCommandConfig,
+  HookDefinition,
+  HooksConfig
+} from '../configuration/hook-config-schema'
 import { isPlainObject } from '../configuration/hooks-json-read'
 
 const POSIX_SIMPLE_SHELL_EXECUTABLE = /^(?:\/bin\/sh|sh|bash|cmd|cmd\.exe)$/i
@@ -72,6 +76,32 @@ export function removeManagedCommands(
 
     return [nextDefinition]
   })
+}
+
+export function removeManagedHooksFromConfig(
+  config: HooksConfig,
+  scriptFileName: string
+): { config: HooksConfig; changed: boolean } {
+  const nextHooks = { ...config.hooks }
+  const isManagedCommand = createManagedCommandMatcher(scriptFileName)
+  let changed = false
+
+  for (const [eventName, definitions] of Object.entries(nextHooks)) {
+    if (!Array.isArray(definitions)) {
+      continue
+    }
+    const cleaned = removeManagedCommands(definitions, isManagedCommand)
+    if (JSON.stringify(cleaned) !== JSON.stringify(definitions)) {
+      changed = true
+    }
+    if (cleaned.length === 0) {
+      delete nextHooks[eventName]
+    } else {
+      nextHooks[eventName] = cleaned
+    }
+  }
+
+  return { config: { ...config, hooks: nextHooks }, changed }
 }
 
 function hookHasManagedCommand(hook: HookCommandConfig, matches: (value?: string) => boolean) {

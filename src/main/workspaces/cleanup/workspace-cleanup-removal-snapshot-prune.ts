@@ -1,7 +1,4 @@
-import type {
-  WorkspaceCleanupSnapshotPruneBatchArgs,
-  WorkspaceCleanupSnapshotPruneRecordArgs
-} from '../../../shared/workspace-cleanup/workspace-cleanup'
+import type { WorkspaceCleanupSnapshotPruneRecordArgs } from '../../../shared/workspace-cleanup/workspace-cleanup'
 import {
   finalizeWorkspaceCleanupScanSnapshotPrunes,
   pruneWorkspaceCleanupScanSnapshots,
@@ -71,24 +68,6 @@ async function finalizeBatch(snapshotDirectory: string, batch: SnapshotPruneBatc
   ])
 }
 
-export function beginWorkspaceCleanupRemovalSnapshotPruneBatch(
-  snapshotDirectory: string,
-  args: WorkspaceCleanupSnapshotPruneBatchArgs
-): void {
-  const key = batchKey(snapshotDirectory, args.batchId)
-  const existing = batches.get(key)
-  if (existing) {
-    if (existing.expirationTimer) {
-      clearTimeout(existing.expirationTimer)
-    }
-    existing.expirationTimer = scheduleBatchExpiration(snapshotDirectory, args.batchId, existing)
-    return
-  }
-  const batch: SnapshotPruneBatch = { targets: new Map() }
-  batch.expirationTimer = scheduleBatchExpiration(snapshotDirectory, args.batchId, batch)
-  batches.set(key, batch)
-}
-
 /** Tombstone now; defer the two durable sidecar rewrites until the batch closes. */
 export function recordWorkspaceCleanupRemovalSnapshotPrune(
   snapshotDirectory: string,
@@ -115,15 +94,4 @@ export function recordWorkspaceCleanupRemovalSnapshotPrune(
     clearTimeout(batch.expirationTimer)
   }
   batch.expirationTimer = scheduleBatchExpiration(snapshotDirectory, args.batchId, batch)
-}
-
-export async function finishWorkspaceCleanupRemovalSnapshotPruneBatch(
-  snapshotDirectory: string,
-  args: WorkspaceCleanupSnapshotPruneBatchArgs
-): Promise<void> {
-  const batch = takeBatch(snapshotDirectory, args.batchId)
-  if (!batch) {
-    return
-  }
-  await finalizeBatch(snapshotDirectory, batch)
 }

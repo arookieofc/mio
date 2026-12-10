@@ -3,16 +3,6 @@ import {
   normalizeWorktreeCardProperties,
   getWorktreeCardModeProperties
 } from '../../../../../shared/worktree/row-display/card-properties'
-import {
-  normalizeContextualTourIds,
-  type ContextualTourId
-} from '../../../../../shared/feature-education/contextual-tours/contextual-tours'
-
-import {
-  normalizeFeatureInteractions,
-  type FeatureInteractionState
-} from '../../../../../shared/feature-education/interactions/feature-interactions'
-import type { FeatureInteractionId } from '../../../../../shared/feature-education/interactions/feature-interaction-catalog'
 import type {
   PairedUiState,
   PairingLocalUiField
@@ -26,6 +16,9 @@ import { getDefaultUIState } from '../../../../../shared/mio-profiles/constants'
 import { pinnedBotUiState } from './paired-bot-ui-state'
 import { getStoredSettings } from './web-preferences-store'
 import { UI_STORAGE_KEY, readJson } from '../web-storage'
+
+export { mergeFeatureInteractionState } from '../../../../../shared/feature-education/interactions/feature-interactions'
+export { mergeContextualTourSeenIds } from '../../../../../shared/feature-education/contextual-tours/contextual-tours'
 
 export function mergeWebUIState(
   base: PersistedUIState,
@@ -102,43 +95,6 @@ export function mergeHostWebUIState(
     // Old hosts omit this field; a cached arm must not make their strict ui.set reject mode changes.
     statusBarCompactChangeNoticeDismissed: incoming.statusBarCompactChangeNoticeDismissed !== false
   }
-}
-
-export function mergeFeatureInteractionState(
-  current: PersistedUIState['featureInteractions'],
-  incoming: PersistedUIState['featureInteractions']
-): FeatureInteractionState {
-  const currentNormalized = normalizeFeatureInteractions(current)
-  const incomingNormalized = normalizeFeatureInteractions(incoming)
-  const merged: FeatureInteractionState = { ...currentNormalized }
-  for (const [id, incomingRecord] of Object.entries(incomingNormalized)) {
-    const featureId = id as FeatureInteractionId
-    const currentRecord = currentNormalized[featureId]
-    merged[featureId] = currentRecord
-      ? {
-          firstInteractedAt: Math.min(
-            currentRecord.firstInteractedAt,
-            incomingRecord.firstInteractedAt
-          ),
-          interactionCount: Math.max(
-            currentRecord.interactionCount,
-            incomingRecord.interactionCount
-          )
-        }
-      : incomingRecord
-  }
-  return merged
-}
-
-export function mergeContextualTourSeenIds(
-  current: PersistedUIState['contextualToursSeenIds'],
-  incoming: PersistedUIState['contextualToursSeenIds']
-): ContextualTourId[] {
-  const merged = new Set<ContextualTourId>(normalizeContextualTourIds(current))
-  for (const id of normalizeContextualTourIds(incoming)) {
-    merged.add(id)
-  }
-  return [...merged]
 }
 
 export function mergeOsc52ClipboardNoticePending(

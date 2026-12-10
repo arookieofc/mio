@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 import { AttachmentTextViewport } from '../../../../../../shared/attachment-text/attachment-text-viewport'
 import type {
   AttachmentTextSource,
@@ -149,9 +150,7 @@ function TextViewport({
     }
   }, [source, demand, block, row, rows, fraction, tail])
   const model = useRef({ layout, position })
-  useLayoutEffect(() => {
-    model.current = { layout, position }
-  })
+  useLatestLayoutRefEffectAlways(model, { layout, position })
   useEffect(() => {
     const node = scroll.current
     if (!node) {

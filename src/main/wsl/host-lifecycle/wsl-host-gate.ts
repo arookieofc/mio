@@ -1,19 +1,10 @@
 import {
-  formatWslHostsPolicyBlockedArgument,
-  formatWslHostsServeOnlyArgument,
   isWslHostsInternalGateOpen,
-  noteWslHostsPolicyBlocked,
-  noteWslHostsServeOnly,
-  publishWslHostsGateState,
   resolveWslHostsGateState,
   type WslHostsGateState
 } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-internal-gate'
 import type { MiodDeploymentLink } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import { wslHostRunRefusal, WSL_HOST_REMOVING_MESSAGE } from './wsl-host-add-admission'
-import type {
-  WslHostsMovedProjects,
-  WslHostsPolicyState
-} from '../../../shared/remote-runtime/wsl-hosts/wsl-hosts-policy'
 
 export const WSL_HOSTS_GATED_OFF_MESSAGE = 'WSL hosts are turned off for this launch of Mio.'
 
@@ -21,72 +12,6 @@ export const WSL_HOSTS_GATED_OFF_MESSAGE = 'WSL hosts are turned off for this la
 let promoted: { hasSavedWslHost: boolean; hasWslMoveCutover: boolean } | null = null
 // Also fixed for the run: a mid-run flip could pull a live host or an in-flight move from under the user.
 let policyBlocked = false
-// The cached remote policy this launch read; null when the internal gate was closed, so none was read.
-let policyState: WslHostsPolicyState | null = null
-// What a block asks for already-moved projects; `keep` whenever nothing blocks.
-let movedProjects: WslHostsMovedProjects = 'keep'
-
-// Unreadable state counts as absent: today's closed behavior.
-async function readFact(fact: () => boolean | Promise<boolean>): Promise<boolean> {
-  try {
-    return await fact()
-  } catch {
-    return false
-  }
-}
-
-// An unreadable policy is missing, which blocks nothing.
-function readPolicy(read: (() => WslHostsPolicyState) | undefined): WslHostsPolicyState | null {
-  if (!isWslHostsInternalGateOpen(process.env)) {
-    return null
-  }
-  try {
-    return read?.() ?? 'missing'
-  } catch {
-    return 'missing'
-  }
-}
-
-function notePolicy(
-  state: WslHostsPolicyState | null,
-  moved: (() => WslHostsMovedProjects) | undefined
-): void {
-  policyState = state
-  policyBlocked = state === 'block'
-  noteWslHostsPolicyBlocked(policyBlocked)
-  movedProjects = 'keep'
-  if (policyBlocked && moved) {
-    try {
-      movedProjects = moved()
-    } catch {
-      // Unreadable: moved projects stay served, which is what a block alone does.
-    }
-  }
-}
-
-/**
- * Startup, before any gate check. A cached remote policy block closes an open internal gate, and a
- * closed gate with saved WSL work becomes `serve-only`, so blocking never strands a moved project.
- */
-export async function configureWslHostsGate(facts: {
-  hasSavedWslHost: () => boolean | Promise<boolean>
-  hasWslMoveCutover: () => boolean | Promise<boolean>
-  policy?: () => WslHostsPolicyState
-  /** Read only when the policy blocks. */
-  movedProjects?: () => WslHostsMovedProjects
-}): Promise<void> {
-  notePolicy(readPolicy(facts.policy), facts.movedProjects)
-  promoted = wslHostsGateOpen()
-    ? null
-    : {
-        hasSavedWslHost: await readFact(facts.hasSavedWslHost),
-        hasWslMoveCutover: await readFact(facts.hasWslMoveCutover)
-      }
-  const state = wslHostsGateState()
-  noteWslHostsServeOnly(state === 'serve-only')
-  // Children inherit MIO_INTERNAL_WSL_HOSTS even when a block closed it; this tells them the truth.
-  publishWslHostsGateState(process.env, state)
-}
 
 export function wslHostsGateState(): WslHostsGateState {
   return resolveWslHostsGateState({
@@ -94,14 +19,6 @@ export function wslHostsGateState(): WslHostsGateState {
     hasSavedWslHost: promoted?.hasSavedWslHost ?? false,
     hasWslMoveCutover: promoted?.hasWslMoveCutover ?? false
   })
-}
-
-/** Argv for any window on the shared preload, which cannot read the disk to learn serve-only. */
-export function wslHostsWindowArguments(): string[] {
-  return [
-    ...(policyBlocked ? [formatWslHostsPolicyBlockedArgument()] : []),
-    ...(wslHostsGateState() === 'serve-only' ? [formatWslHostsServeOnlyArgument()] : [])
-  ]
 }
 
 /**
@@ -123,47 +40,10 @@ export function wslHostsGateOpen(): boolean {
 // A block the live policy fetch cached during this run. It stops new work at once; the gate
 // itself (and so what is served) changes only at the next launch, so nothing is stranded.
 let liveBlockNoted = false
-const newWorkListeners = new Set<() => void>()
-
-/** The live policy fetch cached a block this run; one-way until the next launch re-reads the cache. */
-export function noteWslHostsLivePolicyBlock(): void {
-  if (liveBlockNoted || !wslHostsGateOpen()) {
-    return
-  }
-  liveBlockNoted = true
-  for (const listener of newWorkListeners) {
-    listener()
-  }
-}
-
-export function onWslHostsNewWorkChanged(listener: () => void): () => void {
-  newWorkListeners.add(listener)
-  return () => newWorkListeners.delete(listener)
-}
 
 /** Adding hosts and starting moves: the gate open at launch, less a block learned since. */
 export function wslHostsAcceptNewWork(): boolean {
   return wslHostsGateOpen() && !liveBlockNoted
-}
-
-/** The launch environment opened the gate, but the cached remote policy closed it for this run. */
-export function wslHostsPolicyBlocked(): boolean {
-  return policyBlocked
-}
-
-/** The cached remote policy this launch applied; null when the internal gate was closed. */
-export function wslHostsAppliedPolicyState(): WslHostsPolicyState | null {
-  return policyState
-}
-
-/** This run's block asks for already-moved projects to come back to this computer. */
-export function wslHostsBringBackMovedProjects(): boolean {
-  return movedProjects === 'bring-back'
-}
-
-/** What this run's block asks for moved projects; null when nothing blocks. */
-export function wslHostsAppliedMovedProjects(): WslHostsMovedProjects | null {
-  return policyBlocked ? movedProjects : null
 }
 
 /** Saved hosts and moved projects stay reachable: `open` or `serve-only`. */

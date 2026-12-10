@@ -1,3 +1,4 @@
+import type { BugfixRegression } from '../../../../shared/automations/bugfix-regression'
 export { useWorkflowSelectionStore } from './workflow-selection-store'
 
 export type WorkflowNodeKind = 'analyze' | 'implement' | 'verify' | 'accept' | 'commit' | 'cli'
@@ -18,6 +19,9 @@ export type WorkflowNodeDef = {
 }
 
 export type WorkflowPreset = {
+  configurationError?: string
+  regression?: BugfixRegression
+  projectVerify?: string
   id: string
   custom?: boolean
   filePath?: string
@@ -47,13 +51,6 @@ export function resolveNodeLabel(
   t: (key: string, defaultValue: string) => string
 ): string {
   return n.labelKey ? t(n.labelKey, n.defaultLabel) : n.defaultLabel
-}
-
-export function resolveNodeDescription(
-  n: WorkflowNodeDef,
-  t: (key: string, defaultValue: string) => string
-): string {
-  return n.descriptionKey ? t(n.descriptionKey, n.defaultDescription) : n.defaultDescription
 }
 
 export const WORKFLOW_PRESETS: readonly WorkflowPreset[] = [

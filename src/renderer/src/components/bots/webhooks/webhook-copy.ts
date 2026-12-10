@@ -1,7 +1,6 @@
 // Every word the card and the Webhooks row show about a hook. Host outcomes use the run history's own labels.
 import type { IntegrationCardStatusTone } from '@/components/integrations/presentation/integration-card-shell'
 import { translate } from '@/i18n/i18n'
-import { botResultsPlace } from '../../../../../shared/automation-bot-target'
 import { formatUiRelativeTime } from '@/i18n/relative-time-format'
 import type { WebhookAdapterId } from '../../../../../shared/connector-webhook-contract'
 import type { AutomationBotResultsTo } from '../../../../../shared/automations/automation-definition'
@@ -11,27 +10,20 @@ import { readMioCloudSignedOut } from '../mio-cloud-signed-out'
 import { getRuntimeTargetHostId } from '@/runtime/rpc/targets/runtime-client-target'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import {
-  webhookAdapterGeneratesSecret,
   webhookAdapterName,
   webhookHostReady,
   webhookStatusFact,
   type WebhookStatusFact
 } from '../../../../../shared/bots/webhook-card-view'
+import {
+  webhookChecks as shareWebhookChecks,
+  webhookHostLine as shareWebhookHostLine,
+  webhookResultsTo as shareWebhookResultsTo
+} from '../../../../../shared/bots/webhook-copy'
 
 /** "results to Chat": where the automation sends its results, never assumed. */
 export function webhookResultsTo(resultsTo: AutomationBotResultsTo): string {
-  if (resultsTo === 'chat') {
-    return translate('bots.webhooks.resultsToChat', 'results to Chat')
-  }
-  if (resultsTo === 'thread') {
-    return translate('bots.webhooks.resultsToThread', "results to the event's thread")
-  }
-  if (resultsTo === 'none') {
-    return translate('bots.webhooks.resultsNowhere', 'results not sent')
-  }
-  return translate('bots.webhooks.resultsToPlace', 'results to {{place}}', {
-    place: botResultsPlace(resultsTo)
-  })
+  return shareWebhookResultsTo(resultsTo, translate)
 }
 
 /** “Investigate Sentry alert” · results to Chat */
@@ -92,19 +84,7 @@ export function webhookHostLine(
   host: WebhookSummary['host'] | WebhookErrorCode,
   botName: string
 ): string | null {
-  if (host === 'offline' || host === 'host_offline') {
-    return translate('bots.webhooks.hostOffline', '{{bot}}’s computer is offline', {
-      bot: botName
-    })
-  }
-  if (host === 'host_needs_update') {
-    return translate(
-      'bots.webhooks.hostNeedsUpdate',
-      'Your Mio needs an update before {{bot}} can do this.',
-      { bot: botName }
-    )
-  }
-  return null
+  return shareWebhookHostLine(host, botName, translate)
 }
 
 /** A bot name for copy that has none: the hook's bot isn't on this computer's list. */
@@ -173,18 +153,5 @@ export function webhookErrorMessage(
 
 /** "Checks": what a call must carry to be accepted. */
 export function webhookChecks(adapter: WebhookAdapterId | null): string {
-  if (!adapter) {
-    return translate('bots.webhooks.checks.key', 'The key in the URL or header')
-  }
-  return webhookAdapterGeneratesSecret(adapter)
-    ? translate('bots.webhooks.checks.generated', '{{sender}} signature, with its signing secret', {
-        sender: webhookAdapterName(adapter)
-      })
-    : translate(
-        'bots.webhooks.checks.pasted',
-        '{{sender}} signature, with your {{sender}} secret',
-        {
-          sender: webhookAdapterName(adapter)
-        }
-      )
+  return shareWebhookChecks(adapter, translate)
 }

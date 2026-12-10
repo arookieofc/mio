@@ -1,4 +1,5 @@
 import type { GestureResponderEvent } from 'react-native'
+import { setBoundedMapEntry } from '../../../../src/shared/collections/bounded-collection'
 import type { BrowserScreencastFrameMetadata } from './browser-screencast-protocol'
 import {
   clampBrowserZoomState,
@@ -63,15 +64,7 @@ export function cacheBrowserFrame(cacheKey: string | null, entry: BrowserFrameCa
   if (!cacheKey) {
     return
   }
-  browserFrameCache.delete(cacheKey)
-  browserFrameCache.set(cacheKey, entry)
-  while (browserFrameCache.size > BROWSER_FRAME_CACHE_LIMIT) {
-    const oldestKey = browserFrameCache.keys().next().value
-    if (typeof oldestKey !== 'string') {
-      break
-    }
-    browserFrameCache.delete(oldestKey)
-  }
+  setBoundedMapEntry(browserFrameCache, cacheKey, entry, BROWSER_FRAME_CACHE_LIMIT)
 }
 
 export function browserFrameMetadataEqual(

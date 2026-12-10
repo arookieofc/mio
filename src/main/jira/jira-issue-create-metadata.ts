@@ -225,17 +225,3 @@ export async function listAssignableUsers(
 ): Promise<JiraUser[]> {
   return searchAssignableUsers({ issueKey: key }, query, siteId, 'listAssignableUsers', strict)
 }
-
-// Before creation, assignability is project-scoped because no issue key exists.
-export async function listAssignableUsersForProject(
-  projectIdOrKey: string,
-  query?: string,
-  siteId?: string | null
-): Promise<JiraUser[]> {
-  return searchAssignableUsers(
-    { project: projectIdOrKey },
-    query,
-    siteId,
-    'listAssignableUsersForProject'
-  )
-}

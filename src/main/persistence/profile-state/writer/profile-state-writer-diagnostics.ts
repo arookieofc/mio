@@ -53,13 +53,3 @@ export function recordProfileStateWriterFault(
     powerState: getSystemPowerState()
   })
 }
-
-export function recordProfileStateWriteFailureReport(
-  error: unknown,
-  presentation: 'dialog' | 'deferred' | 'suppressed' | 'duplicate'
-): void {
-  recordDurableCrashBreadcrumb('profile_state_write_failure_reported', {
-    ...errorFields(error),
-    presentation
-  })
-}

@@ -1,11 +1,11 @@
-import type { AutomationCommandContext } from './tauri-native-browser-automation'
 import {
+  type AutomationCommandContext,
   isRecord,
   readBoolean,
   readNumber,
   readString,
   requireString
-} from './tauri-native-browser-automation'
+} from './tauri-native-browser-automation-cdp'
 
 export async function viewportAutomationSet(
   context: AutomationCommandContext,

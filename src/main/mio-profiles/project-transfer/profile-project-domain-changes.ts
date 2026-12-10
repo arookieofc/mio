@@ -1,12 +1,11 @@
 import '../../persistence/profile-state/documents/profile-state-documents'
 import {
   hashProfileStatePayload as hashProfileStateJson,
-  isRecord,
-  type ProfileStateParsedDocument
+  isRecord
 } from '../../persistence/profile-state/documents/profile-state-document-validation'
 import { prepareProfileStateDomainMutation } from '../../persistence/profile-state/documents/profile-state-domain-write-validation'
 import type { ProfileStateDomainMutation } from '../../persistence/profile-state/documents/profile-state-domain-writes'
-import type { PersistedState } from '../../../shared/mio-profiles/persisted-state-types'
+import { isNonEmptyString as isDomain } from '../../../shared/text/non-empty-string'
 
 export type ProfileProjectDomainDigest = { domain: string; hash: string }
 
@@ -23,48 +22,6 @@ export function profileProjectDomainFingerprint(
   const pairs = domains.map(({ domain, hash }) => [domain, hash])
   pairs.sort(([left = ''], [right = '']) => (left < right ? -1 : left > right ? 1 : 0))
   return hashProfileStateJson(`mio-profile-move-domains-v2:${JSON.stringify(pairs)}`)
-}
-
-export function profileProjectDomainDigests(
-  documents: readonly ProfileStateParsedDocument[]
-): ProfileProjectDomainDigest[] {
-  return documents.map(({ domain, contentHash }) => ({ domain, hash: contentHash }))
-}
-
-export function prepareProfileProjectDomainChanges(
-  revision: number,
-  documents: readonly ProfileStateParsedDocument[],
-  state: PersistedState | Readonly<Record<string, unknown>>
-): ProfileProjectDomainChanges {
-  const originals = new Map(documents.map((document) => [document.domain, document]))
-  const replacements: ProfileProjectDomainChanges['replacements'] = []
-  for (const [domain, value] of Object.entries(state)) {
-    const original = originals.get(domain)
-    // Transfer projections retain unchanged values; do not serialize unrelated history/output.
-    if (original && Object.is(original.value, value)) {
-      continue
-    }
-    const payload = JSON.stringify(value) ?? null
-    if (
-      payload === null
-        ? original !== undefined
-        : hashProfileStateJson(payload) !== original?.contentHash
-    ) {
-      replacements.push({ domain, payload })
-    }
-  }
-  for (const domain of originals.keys()) {
-    if (!Object.hasOwn(state, domain)) {
-      replacements.push({ domain, payload: null })
-    }
-  }
-  const before = profileProjectDomainDigests(documents)
-  return {
-    expectedRevision: revision,
-    before,
-    afterHash: profileProjectDomainFingerprint(applyDomainDigests(before, replacements)),
-    replacements
-  }
 }
 
 function applyDomainDigests(
@@ -134,10 +91,6 @@ export function validateProfileProjectDomainChanges(
   ) {
     throw new Error('Profile move domain changes do not match their fingerprint')
   }
-}
-
-function isDomain(value: unknown): value is string {
-  return typeof value === 'string' && value.length > 0
 }
 
 function isHash(value: unknown): value is string {

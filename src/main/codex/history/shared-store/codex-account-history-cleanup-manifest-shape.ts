@@ -1,12 +1,9 @@
+import { isNonNullObject as isRecord } from '../../../../shared/validation/is-record'
 import type { CodexHistoryCleanupManifest } from './codex-account-history-cleanup-manifest'
 
 export const MANIFEST_VERSION = 1
 
 // Older builds' cleanup deletes on these fields, so a manifest missing or mistyping any is rebuilt.
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
-}
-
 function isFileFacts(value: unknown): boolean {
   return (
     isRecord(value) &&

@@ -1,3 +1,5 @@
+import { createListenerSubscription } from '../../../../../shared/events/listener-set'
+import { createVoidListeners } from '../../../../../shared/events/void-listeners'
 import type {
   ClaudeRateLimitAccountsState,
   CodexRateLimitAccountsState
@@ -45,16 +47,10 @@ type Attempt = {
 }
 
 const attempts = new Map<string, Attempt>()
-const listeners = new Set<() => void>()
+const { listeners, notify } = createVoidListeners()
 
 const keyOf = (owner: EnvironmentTarget, provider: HostAccountSignInProvider): string =>
   `${owner.environmentId}\u0000${provider}`
-
-function notify(): void {
-  for (const listener of listeners) {
-    listener()
-  }
-}
 
 function transportFor(
   owner: EnvironmentTarget,
@@ -187,10 +183,7 @@ export function hasHostAccountSignIn(
   return owner.kind === 'environment' && attempts.has(keyOf(owner, provider))
 }
 
-export function subscribeHostAccountSignIns(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+export const subscribeHostAccountSignIns = createListenerSubscription(listeners)
 
 export function readHostAccountSignIn(
   owner: RuntimeClientTarget,

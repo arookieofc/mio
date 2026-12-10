@@ -1,3 +1,4 @@
+import { isRecord as isSessionRecord } from '../../../shared/validation/is-record'
 import type { PersistedState } from '../../../shared/mio-profiles/persisted-state-types'
 import type { WorkspaceSessionState } from '../../../shared/workspace-session/workspace-session-state-types'
 import {
@@ -195,8 +196,4 @@ export function sessionRowWorktreeId(row: unknown): string | undefined {
     typeof row.worktreeId === 'string'
     ? row.worktreeId
     : undefined
-}
-
-function isSessionRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }

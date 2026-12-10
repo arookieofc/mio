@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { normalizeRuntimePathForComparison } from '../../../shared/file-access/cross-platform-path'
+import { trimBoundedCollection } from '../../../shared/collections/bounded-collection'
 import {
   readStoredCodexCredentialState,
   type StoredCodexCredentialState
@@ -36,13 +37,7 @@ export class CodexCredentialAbsenceGrace {
     const firstAbsenceAt = this.firstAbsenceAtByPath.get(key)
     if (firstAbsenceAt === undefined) {
       this.firstAbsenceAtByPath.set(key, now)
-      while (this.firstAbsenceAtByPath.size > CODEX_CREDENTIAL_ABSENCE_MAX_TRACKED_PATHS) {
-        const oldest = this.firstAbsenceAtByPath.keys().next()
-        if (oldest.done) {
-          break
-        }
-        this.firstAbsenceAtByPath.delete(oldest.value)
-      }
+      trimBoundedCollection(this.firstAbsenceAtByPath, CODEX_CREDENTIAL_ABSENCE_MAX_TRACKED_PATHS)
       return { state, durable: false }
     }
     return { state, durable: now - firstAbsenceAt >= this.graceMs }

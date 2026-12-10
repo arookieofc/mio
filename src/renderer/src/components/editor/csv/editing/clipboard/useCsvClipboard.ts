@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, type ClipboardEvent } from 'react'
+import { useMountedEffect } from '@/hooks/useMountedRef'
 import { APP_MENU_PASTE_EVENT } from '@/lib/clipboard/menu/app-menu-paste'
 import { copyCsvSelection, pasteCsvSelection } from './csv-cell-clipboard'
 import type { CsvCellSelection } from '../../grid/csv-cell-selection'
@@ -38,12 +39,7 @@ export function useCsvClipboard({
     selection?.focus.row,
     selection?.focus.column
   ])
-  useEffect(() => {
-    mounted.current = true
-    return () => {
-      mounted.current = false
-    }
-  }, [])
+  useMountedEffect(mounted)
   const pasteText = (text: string): void => {
     if (!document || !selection) {
       return

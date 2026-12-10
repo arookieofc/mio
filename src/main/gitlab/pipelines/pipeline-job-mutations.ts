@@ -4,10 +4,10 @@ import type {
   GitLabRetryJobResult
 } from '../../../shared/gitlab/gitlab-types'
 import type { IssueSourcePreference } from '../../../shared/repository/repo-types'
-import { acquire, release } from '../requests/glab-request-admission'
+import { withGlabRequestSlot } from '../requests/glab-request-admission'
 import {
-  classifyGlabError,
   classifyJobLogError,
+  glabMutationFailure,
   isMissingJobLogError
 } from '../requests/glab-error-classification'
 import { glabHostnameArgs, glabRepoExecOptions } from '../projects/gitlab-project-ref-resolution'
@@ -69,30 +69,30 @@ export async function getJobTrace(
     connectionId,
     projectRef,
     async (projectRef) => {
-      await acquire()
-      try {
-        const { stdout } = await glabExecFileAsync(
-          [
-            'api',
-            ...glabHostnameArgs(projectRef, connectionId),
-            `projects/${encodedProject(projectRef.path)}/jobs/${jobId}/trace`
-          ],
-          {
-            ...glabRepoExecOptions(repoPath, connectionId, localGitOptions),
-            timeout: JOB_TRACE_EXEC_TIMEOUT_MS
+      return withGlabRequestSlot(
+        async () => {
+          const { stdout } = await glabExecFileAsync(
+            [
+              'api',
+              ...glabHostnameArgs(projectRef, connectionId),
+              `projects/${encodedProject(projectRef.path)}/jobs/${jobId}/trace`
+            ],
+            {
+              ...glabRepoExecOptions(repoPath, connectionId, localGitOptions),
+              timeout: JOB_TRACE_EXEC_TIMEOUT_MS
+            }
+          )
+          return { ok: true, trace: stdout }
+        },
+        (err) => {
+          const msg = err instanceof Error ? err.message : String(err)
+          // Jobs canceled before starting can 404 with no trace; present an empty log.
+          if (isMissingJobLogError(msg)) {
+            return { ok: true, trace: '' }
           }
-        )
-        return { ok: true, trace: stdout }
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err)
-        // Jobs canceled before starting can 404 with no trace; present an empty log.
-        if (isMissingJobLogError(msg)) {
-          return { ok: true, trace: '' }
+          return classifiedFailure(classifyJobLogError(msg))
         }
-        return classifiedFailure(classifyJobLogError(msg))
-      } finally {
-        release()
-      }
+      )
     },
     codeHostFailure('gitlab.projectUnresolved'),
     localGitOptions
@@ -113,8 +113,7 @@ export async function retryJob(
     connectionId,
     projectRef,
     async (projectRef) => {
-      await acquire()
-      try {
+      return withGlabRequestSlot(async () => {
         const { stdout } = await glabExecFileAsync(
           [
             'api',
@@ -130,12 +129,7 @@ export async function retryJob(
           ok: true,
           ...(trimmed ? { job: mapRetriedPipelineJob(JSON.parse(trimmed), jobId, projectRef) } : {})
         }
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err)
-        return classifiedFailure(classifyGlabError(msg))
-      } finally {
-        release()
-      }
+      }, glabMutationFailure)
     },
     codeHostFailure('gitlab.projectUnresolved'),
     localGitOptions

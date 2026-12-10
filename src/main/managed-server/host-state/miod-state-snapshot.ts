@@ -119,11 +119,6 @@ export function miodSnapshotDirName(fullVersion: string, takenAtMs: number): str
   return `pre-${fullVersion}-${takenAtMs}`
 }
 
-/** Preserve incumbent state so interrupted rollback can restore it. */
-export function miodRollbackRescueDirName(fullVersion: string, takenAtMs: number): string {
-  return `rollback-rescue-${fullVersion}-${takenAtMs}`
-}
-
 /** Report EMPTY without fabricating a restorable archive; publish complete captures and remove failed partials before retry. */
 export function captureMiodStateSnapshotCommand(
   host: RemoteHostPlatform,
@@ -175,30 +170,6 @@ export function parseMiodSnapshotCapture(output: string): MiodSnapshotCapture {
     return 'captured'
   }
   return value === 'EMPTY' ? 'empty' : 'failed'
-}
-
-export function probeMiodStateSnapshotCommand(
-  host: RemoteHostPlatform,
-  snapshotDir: string,
-  baseDir: string
-): string {
-  const windows = windowsStateCommand(host, baseDir, 'snapshot-probe', [snapshotDir])
-  if (windows) {
-    return windows
-  }
-  const archive = quotePosixShell(joinRemotePath(host, snapshotDir, 'state.tar'))
-  return `test -f ${archive} && echo PRESENT || echo ABSENT`
-}
-
-type MiodSnapshotPresence = 'present' | 'absent' | 'unverifiable'
-
-/** Missing probe evidence is unverifiable rather than absent. */
-export function parseMiodSnapshotPresence(output: string): MiodSnapshotPresence {
-  const value = lastVerdict(output, ['PRESENT', 'ABSENT', 'UNKNOWN'])
-  if (value === 'PRESENT') {
-    return 'present'
-  }
-  return value === 'ABSENT' ? 'absent' : 'unverifiable'
 }
 
 /** Caller must stop miod first; stage/extract before replacing only snapshot members, leaving daemon state untouched. */

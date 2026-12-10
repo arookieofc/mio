@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mio-browser-client-route-resolve-partition"
+description = "Enables the mio_browser_client_route_resolve_partition command without any pre-configured scope."
+commands.allow = ["mio_browser_client_route_resolve_partition"]
+
+[[permission]]
+identifier = "deny-mio-browser-client-route-resolve-partition"
+description = "Denies the mio_browser_client_route_resolve_partition command without any pre-configured scope."
+commands.deny = ["mio_browser_client_route_resolve_partition"]

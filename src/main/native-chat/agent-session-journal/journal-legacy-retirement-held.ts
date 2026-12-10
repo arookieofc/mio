@@ -1,3 +1,4 @@
+import { isRecord } from '../../../shared/validation/is-record'
 import {
   readJournalLegacySourceReceipt,
   sameJournalLegacySource
@@ -178,10 +179,6 @@ export function provenOutcome(
     sourceBytes: sourceBytes(observation),
     activeMs
   }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 /**

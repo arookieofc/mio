@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mio-diagnostics-discard-bundle-preview"
+description = "Enables the mio_diagnostics_discard_bundle_preview command without any pre-configured scope."
+commands.allow = ["mio_diagnostics_discard_bundle_preview"]
+
+[[permission]]
+identifier = "deny-mio-diagnostics-discard-bundle-preview"
+description = "Denies the mio_diagnostics_discard_bundle_preview command without any pre-configured scope."
+commands.deny = ["mio_diagnostics_discard_bundle_preview"]

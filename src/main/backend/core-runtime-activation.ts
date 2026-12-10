@@ -10,6 +10,7 @@ import {
   resolveMiodBindHost
 } from '../../shared/remote-runtime/miod-lifecycle/miod-bind-address'
 import {
+  desktopLauncherChannel,
   startMiodAgentSessionRecordStoreOpen,
   stopMiodStructuredAgentSessions
 } from '../miod/host-lifecycle/miod-lifecycle'
@@ -256,6 +257,16 @@ export async function activateBackendRuntime(
   // Stop RPC before cleanup can tear down writers and runtime state.
   registerCleanup(() => rpc.stop())
   await timed('rpc', () => rpc.start())
+  let localDesktopDeviceId: string | null = null
+  if (desktopLauncherChannel) {
+    const { installMiodDesktopMobilePairing } =
+      await import('../miod/host-runtime/miod-desktop-mobile-pairing')
+    registerCleanup(
+      installMiodDesktopMobilePairing(rpc, {
+        getLocalDesktopDeviceId: () => localDesktopDeviceId
+      })
+    )
+  }
   worktreeRemovalLifetime.resume(() => runtime.finishInterruptedWorktreeRemovals())
   startMiodSchedulers(runtime, profileStore, usageClients, registerCleanup)
   connector.connect()
@@ -274,6 +285,9 @@ export async function activateBackendRuntime(
         idleExitStartup.previousIdleStop
       )
   })
+  if (desktopLauncherChannel && readiness.pairing.available) {
+    localDesktopDeviceId = readiness.pairing.deviceId
+  }
 
   await new ServeReadinessPublisher().publish(readiness, await servePublishMode(options))
   // Background chat-journal maintenance, CI-line watches and runtime release reclaim start once this host is serving.

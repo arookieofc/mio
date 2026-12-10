@@ -40,10 +40,14 @@ import {
 } from '../../../../shared/agent-status/lifecycle/agent-main-agent-verdict'
 import { agentToolDisplayName } from '../../../../shared/agent-status/presentation/agent-tool-preview'
 import { agentVerdictStatusLine } from '../../../../shared/agent-status/presentation/agent-verdict-status-line'
-import type { DashboardAgentRow as DashboardAgentRowData } from './rows/dashboard-agent-row'
+import type {
+  AgentRowProps,
+  DashboardAgentRow as DashboardAgentRowData
+} from './rows/dashboard-agent-row'
 import { getAgentRowPrimaryText } from '../../../../shared/agent-status/presentation/agent-row-primary-text'
 import { useAgentRowConversationName } from './rows/use-agent-row-conversation-name'
 import { lastEnteredDoneAt } from './rows/agent-finished-timestamp'
+import { AgentLineageParentRollup } from './rows/AgentLineageParentRollup'
 import {
   agentChildRowMessageLine,
   agentChildRowNoUpdateLabel
@@ -81,35 +85,13 @@ function stateDotTooltipLabel(
   return dotState === 'unverifiable' ? rowNoUpdateLabel(agent, now) : agentStateLabel(dotState)
 }
 
-type Props = {
-  showModel?: boolean
-  agent: DashboardAgentRowData
+type Props = AgentRowProps & {
   onDismiss: (paneKey: string) => void
-  /** Navigate to this agent's tab; paneKey lets the caller mark-visit the exact clicked row. */
-  onActivate: (tabId: string, paneKey: string) => void
-  /** Why: injected from a parent so one shared tick re-renders every row's "Xm ago" (see hooks/use-now.ts), not a per-row interval. */
-  now: number
-  /** Why: bold prompt rides on the card's unvisited signal (shared with the workspace name), not per-agent state. */
-  isUnvisited?: boolean
   /** Why: inline variant passes 'sm' so the dot isn't mistaken for the adjacent ~12px agent icon. */
   stateDotSize?: 'sm' | 'md'
-  /** Why: inline-in-card variant drops the redundant chevron and identity glyph in its tighter layout. */
-  hideIdentityIcon?: boolean
   hideExpand?: boolean
-  /** Reuse the row's hover tint to show the focused terminal pane's agent. */
-  isFocusedPane?: boolean
-  // Why: inline-card orchestration rows can fold their child agents.
-  childAgentCount?: number
-  childAgentsExpanded?: boolean
-  // Shown beside the collapsed count so hidden child work stays visible.
-  collapsedChildAgentsState?: AgentDotState
-  onToggleChildAgents?: () => void
   // Why: chevron indentation replaces fixed-offset lineage connector art.
   hideLineageConnectors?: boolean
-  // Why: send-popover target mode makes row clicks send/no-op instead of navigating.
-  sendTargetStatus?: 'eligible' | 'disabled' | 'sending'
-  sendTargetDisabledReason?: string
-  onSendTargetClick?: (paneKey: string) => void
 }
 
 const DashboardAgentRow = React.memo(function DashboardAgentRow({
@@ -401,6 +383,13 @@ const DashboardAgentRow = React.memo(function DashboardAgentRow({
           stoppedByUser={agentMainAgentVerdict(agent.entry) === 'cancellation'}
           lastAssistantMessage={lastAssistantMessage}
         />
+        {lineageChildCount > 0 && !childAgentsExpanded ? (
+          <AgentLineageParentRollup
+            parentPaneKey={agent.paneKey}
+            worktreeId={agent.tab.worktreeId}
+            className="pl-5.5"
+          />
+        ) : null}
       </div>
     </TextTooltip>
   )

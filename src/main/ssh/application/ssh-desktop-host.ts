@@ -22,10 +22,6 @@ const detachedHost: SshDesktopHost = {
 
 let installedHost: SshDesktopHost = detachedHost
 
-export function setSshDesktopHost(host: SshDesktopHost | null): void {
-  installedHost = host ?? detachedHost
-}
-
 export function sshDesktopHost(): SshDesktopHost {
   return installedHost
 }

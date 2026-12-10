@@ -1,144 +1,42 @@
 import { translate } from '@/i18n/i18n'
 import {
-  REMOTE_SERVER_PAIRING_FAILURE_COPY,
+  REMOTE_SERVER_PAIRING_FAILURE_COPY as EN,
   type RemoteServerPairingFailureCode
 } from '../../../../shared/remote-runtime/pairing/remote-server-pairing-failure-copy'
 
-// null = required server name missing; caller shows the host's English `message`.
-const COPY: Record<RemoteServerPairingFailureCode, (name: string | null) => string | null> = {
-  invalidPairingCode: () =>
-    translate(
-      'runtime.remoteServerPairingErrors.invalidPairingCode',
-      REMOTE_SERVER_PAIRING_FAILURE_COPY.invalidPairingCode
-    ),
-  selfPairingCode: () =>
-    translate(
-      'runtime.remoteServerPairingErrors.selfPairingCode',
-      REMOTE_SERVER_PAIRING_FAILURE_COPY.selfPairingCode
-    ),
-  managedDeployment: () =>
-    translate(
-      'runtime.remoteServerPairingErrors.managedDeployment',
-      REMOTE_SERVER_PAIRING_FAILURE_COPY.managedDeployment
-    ),
-  wslHostDeployment: () =>
-    translate(
-      'runtime.remoteServerPairingErrors.wslHostDeployment',
-      REMOTE_SERVER_PAIRING_FAILURE_COPY.wslHostDeployment
-    ),
-  sshAccessChangePending: () =>
-    translate(
-      'runtime.remoteServerPairingErrors.sshAccessChangePending',
-      REMOTE_SERVER_PAIRING_FAILURE_COPY.sshAccessChangePending
-    ),
-  sshAccessLinked: () =>
-    translate(
-      'runtime.remoteServerPairingErrors.sshAccessLinked',
-      REMOTE_SERVER_PAIRING_FAILURE_COPY.sshAccessLinked
-    ),
-  alreadyPairedCloudWorkspace: (name) =>
-    name === null
-      ? null
-      : translate(
-          'runtime.remoteServerPairingErrors.alreadyPairedCloudWorkspace',
-          REMOTE_SERVER_PAIRING_FAILURE_COPY.alreadyPairedCloudWorkspace,
-          { name }
-        ),
-  alreadyPairedCloudIdentity: (name) =>
-    name === null
-      ? null
-      : translate(
-          'runtime.remoteServerPairingErrors.alreadyPairedCloudIdentity',
-          REMOTE_SERVER_PAIRING_FAILURE_COPY.alreadyPairedCloudIdentity,
-          { name }
-        ),
-  alreadyPairedWslHost: (name) =>
-    name === null
-      ? null
-      : translate(
-          'runtime.remoteServerPairingErrors.alreadyPairedWslHost',
-          REMOTE_SERVER_PAIRING_FAILURE_COPY.alreadyPairedWslHost,
-          {
-            name
-          }
-        ),
-  alreadyPairedManagedDeployment: (name) =>
-    name === null
-      ? null
-      : translate(
-          'runtime.remoteServerPairingErrors.alreadyPairedManagedDeployment',
-          REMOTE_SERVER_PAIRING_FAILURE_COPY.alreadyPairedManagedDeployment,
-          { name }
-        ),
-  alreadyPairedSshAccessChangePending: (name) =>
-    name === null
-      ? null
-      : translate(
-          'runtime.remoteServerPairingErrors.alreadyPairedSshAccessChangePending',
-          REMOTE_SERVER_PAIRING_FAILURE_COPY.alreadyPairedSshAccessChangePending,
-          { name }
-        ),
-  alreadyPairedSshAccessLinked: (name) =>
-    name === null
-      ? null
-      : translate(
-          'runtime.remoteServerPairingErrors.alreadyPairedSshAccessLinked',
-          REMOTE_SERVER_PAIRING_FAILURE_COPY.alreadyPairedSshAccessLinked,
-          { name }
-        ),
-  alreadyPairedAddAgain: (name) =>
-    name === null
-      ? null
-      : translate(
-          'runtime.remoteServerPairingErrors.alreadyPairedAddAgain',
-          REMOTE_SERVER_PAIRING_FAILURE_COPY.alreadyPairedAddAgain,
-          {
-            name
-          }
-        ),
-  alreadyPairedUnreadable: (name) =>
-    name === null
-      ? null
-      : translate(
-          'runtime.remoteServerPairingErrors.alreadyPairedUnreadable',
-          REMOTE_SERVER_PAIRING_FAILURE_COPY.alreadyPairedUnreadable,
-          { name }
-        ),
-  nameTaken: (name) =>
-    name === null
-      ? null
-      : translate(
-          'runtime.remoteServerPairingErrors.nameTaken',
-          REMOTE_SERVER_PAIRING_FAILURE_COPY.nameTaken,
-          {
-            name
-          }
-        ),
-  idNeedsNewerMio: () =>
-    translate(
-      'runtime.remoteServerPairingErrors.idNeedsNewerMio',
-      REMOTE_SERVER_PAIRING_FAILURE_COPY.idNeedsNewerMio
-    ),
-  hostSaveFailed: () =>
-    translate(
-      'runtime.remoteServerPairingErrors.hostSaveFailed',
-      REMOTE_SERVER_PAIRING_FAILURE_COPY.hostSaveFailed
-    ),
-  repairSaveFailed: () =>
-    translate(
-      'runtime.remoteServerPairingErrors.repairSaveFailed',
-      REMOTE_SERVER_PAIRING_FAILURE_COPY.repairSaveFailed
-    ),
-  repairCloudWorkspace: () =>
-    translate(
-      'runtime.remoteServerPairingErrors.repairCloudWorkspace',
-      REMOTE_SERVER_PAIRING_FAILURE_COPY.repairCloudWorkspace
-    )
+function isRemoteServerPairingFailureCode(code: unknown): code is RemoteServerPairingFailureCode {
+  return typeof code === 'string' && Object.hasOwn(EN, code)
 }
 
-function isRemoteServerPairingFailureCode(code: unknown): code is RemoteServerPairingFailureCode {
-  return typeof code === 'string' && Object.hasOwn(COPY, code)
+type Copy = Record<RemoteServerPairingFailureCode, (name: string | null) => string | null>
+
+function isCopy(copy: Record<string, Copy[RemoteServerPairingFailureCode]>): copy is Copy {
+  return Object.keys(EN).every((code) => typeof copy[code] === 'function')
 }
+
+// null = required server name missing; caller shows the host's English `message`.
+const copy = Object.fromEntries(
+  Object.keys(EN)
+    .filter(isRemoteServerPairingFailureCode)
+    .map((code) => [
+      code,
+      (name: string | null) => {
+        const fallback = EN[code]
+        if (!fallback.includes('{{name}}')) {
+          return translate(`runtime.remoteServerPairingErrors.${code}`, fallback)
+        }
+        return name === null
+          ? null
+          : translate(`runtime.remoteServerPairingErrors.${code}`, fallback, { name })
+      }
+    ])
+)
+
+if (!isCopy(copy)) {
+  throw new Error('Remote server pairing error copy is incomplete.')
+}
+
+const COPY: Copy = copy
 
 /** A pairing save failure in the UI language; uncoded (older host) or unknown codes show the English `message`. */
 export function remoteServerPairingFailureMessage(failure: {

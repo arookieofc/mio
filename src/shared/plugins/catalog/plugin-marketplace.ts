@@ -232,19 +232,6 @@ export const pluginMarketplaceListingSchema = lazyZodSchema(() =>
     .superRefine(rejectDuplicatePluginIds)
 )
 
-/** Host-derived trust metadata. Marketplace JSON cannot self-award either bit. */
-export const pluginMarketplaceTrustMetadataSchema = lazyZodSchema(() =>
-  z
-    .strictObject({
-      official: z.boolean(),
-      bundled: z.boolean()
-    })
-    .refine((metadata) => !metadata.bundled || metadata.official, {
-      message: 'bundled plugins must be official',
-      path: ['bundled']
-    })
-)
-
 export type PluginMarketplace = z.infer<typeof pluginMarketplaceListingSchema>
 export type PluginMarketplaceEntry = z.infer<typeof pluginMarketplaceListingEntrySchema>
 export type PluginMarketplaceGitSource = z.infer<typeof pluginMarketplaceGitSourceSchema>

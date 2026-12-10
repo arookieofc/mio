@@ -3,6 +3,7 @@
 // hands each match to the same event path the cloud's Slack, GitHub and Linear deliveries take, which
 // drops repeats.
 import type { AutomationRunEvent } from '../../shared/automation-event-triggers'
+import { trimBoundedCollection } from '../../shared/collections/bounded-collection'
 import type { Automation } from '../../shared/automations/automation-definition'
 import type { Bot } from '../../shared/bot-types'
 import { GoogleToolError, type GoogleApi } from './google-api-client'
@@ -268,10 +269,8 @@ export class GoogleTriggerChecker {
     if (saved.syncToken || now - (this.seedFailedAt.get(key) ?? -Infinity) >= SEED_RETRY_MS) {
       const synced = await calendarChangedSince(api, calendarId, saved.syncToken)
       changed = synced.changed
-      if (synced.syncToken) {
-        saved.syncToken = synced.syncToken
-      } else {
-        delete saved.syncToken
+      saved.syncToken = synced.syncToken
+      if (!synced.syncToken) {
         this.seedFailedAt.set(key, now)
       }
     }
@@ -279,6 +278,8 @@ export class GoogleTriggerChecker {
     if (built && !changed && now - built.builtAt < SCHEDULE_MAX_AGE_MS) {
       return built.events
     }
+    // A failed refresh must not make the old schedule reusable with the advanced sync token.
+    this.schedules.delete(key)
     const events = await upcomingEvents(api, calendarId, now)
     this.schedules.set(key, { builtAt: now, events })
     return events
@@ -319,9 +320,7 @@ export class GoogleTriggerChecker {
       return true
     }
     this.fired.add(id)
-    if (this.fired.size > MAX_REMEMBERED_FIRES) {
-      this.fired.delete(this.fired.values().next().value ?? '')
-    }
+    trimBoundedCollection(this.fired, MAX_REMEMBERED_FIRES)
     try {
       await this.deps.runForEvent(target.automationId, event)
       return true

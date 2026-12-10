@@ -1,5 +1,10 @@
 // Top-level calls gate task-row admission; child-owned calls identify grandchildren's parents.
 
+import {
+  addBoundedSetEntry,
+  setBoundedMapEntry
+} from '../../../shared/collections/bounded-collection'
+
 /** Bound stores independently so child traffic cannot evict top-level spawn evidence. */
 const MAX_TOP_LEVEL_TOOL_IDS = 512
 const MAX_CHILD_TOOL_ORIGINS = 512
@@ -12,15 +17,7 @@ export class ClaudeToolOriginRegistry {
     if (toolUseId.length === 0) {
       return
     }
-    this.topLevel.delete(toolUseId)
-    this.topLevel.add(toolUseId)
-    while (this.topLevel.size > MAX_TOP_LEVEL_TOOL_IDS) {
-      const oldest = this.topLevel.values().next()
-      if (oldest.done || oldest.value === toolUseId) {
-        break
-      }
-      this.topLevel.delete(oldest.value)
-    }
+    addBoundedSetEntry(this.topLevel, toolUseId, MAX_TOP_LEVEL_TOOL_IDS)
   }
 
   /** Retain the owner reference so provisional child identity can resolve when stamping rows. */
@@ -28,15 +25,7 @@ export class ClaudeToolOriginRegistry {
     if (toolUseId.length === 0 || ownerRef.length === 0) {
       return
     }
-    this.childOwnerRefs.delete(toolUseId)
-    this.childOwnerRefs.set(toolUseId, ownerRef)
-    while (this.childOwnerRefs.size > MAX_CHILD_TOOL_ORIGINS) {
-      const oldest = this.childOwnerRefs.keys().next()
-      if (oldest.done || oldest.value === toolUseId) {
-        break
-      }
-      this.childOwnerRefs.delete(oldest.value)
-    }
+    setBoundedMapEntry(this.childOwnerRefs, toolUseId, ownerRef, MAX_CHILD_TOOL_ORIGINS)
   }
 
   has(toolUseId: string): boolean {

@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { useLatestRefAlways } from '../../hooks/use-latest-ref'
+import { useMountedEffect } from '../../hooks/use-mounted-ref'
 import { ClockFading, CloudOff } from 'lucide-react-native'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { isHostRouteUnreachableError, type HostMutationPhase } from '../../query/host-mutation'
@@ -74,10 +76,7 @@ export function useDraftRenameSheet({
   // The slot is written when the target closes or the sheet unmounts, however the drawer was dismissed.
   const unsaved = notice !== null && value.trim() !== currentName ? value : null
   // Keyed, so a late success for one target never clears another target's text.
-  const unsavedRef = useRef({ key: shownKey, text: unsaved })
-  useEffect(() => {
-    unsavedRef.current = { key: shownKey, text: unsaved }
-  })
+  const unsavedRef = useLatestRefAlways({ key: shownKey, text: unsaved })
   useEffect(
     () => () => {
       if (shownKey && unsavedRef.current.key === shownKey) {
@@ -87,12 +86,7 @@ export function useDraftRenameSheet({
     [shownKey]
   )
   const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
+  useMountedEffect(mountedRef)
 
   async function submit(name: string) {
     if (!draftKey) {

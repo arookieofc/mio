@@ -50,7 +50,9 @@ export async function prepareEditorRename(
           handle: pins.handle,
           version: pins.version,
           pos,
-          newName
+          newName,
+          resourcePreview:
+            route.quickFixProtocol >= 3 ? 'directories' : route.quickFixProtocol ? true : undefined
         })
         if (preview.kind !== 'renamePreview') {
           throw new Error(changed)

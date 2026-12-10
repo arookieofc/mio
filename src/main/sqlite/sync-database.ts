@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs'
 import { basename } from 'node:path'
 import type { backup, BackupOptions, DatabaseSync, SQLInputValue } from 'node:sqlite'
+import { refreshMapEntry } from '../../shared/collections/bounded-collection'
 import { hasNodeSqliteReaderApi } from './node-sqlite-reader-api'
 import { NodeSqliteStatement } from './node-sqlite-statement'
 import type { SqliteStatement } from './sqlite-statement'
@@ -113,10 +114,8 @@ class SyncDatabase {
     if (sql === this.lastPreparedSql && this.lastPreparedStmt !== undefined) {
       return this.lastPreparedStmt
     }
-    const cached = this.statementCache.get(sql)
+    const cached = refreshMapEntry(this.statementCache, sql)
     if (cached) {
-      this.statementCache.delete(sql)
-      this.statementCache.set(sql, cached)
       this.lastPreparedSql = sql
       this.lastPreparedStmt = cached
       return cached

@@ -1,5 +1,8 @@
 import { MioRuntimeWithCreatePtyHeadlessTerminalState } from './headless-terminal-state'
-import type { TerminalOscLinkRange } from '../../../../shared/terminal/links/terminal-osc-link-ranges'
+import type {
+  RendererTerminalBufferSnapshot,
+  TerminalBufferSnapshot
+} from '../../../../shared/terminal/replay/terminal-buffer-snapshot'
 import type {
   PtyProviderBufferSnapshot,
   PtyProviderBufferSnapshotOptions
@@ -18,21 +21,7 @@ export abstract class MioRuntimeWithSerializeTerminalBufferFromAvailableState ex
   protected async serializeTerminalBufferFromAvailableState(
     ptyId: string,
     opts: { scrollbackRows?: number } = {}
-  ): Promise<{
-    data: string
-    frameRestoreAnsi?: string
-    cols: number
-    rows: number
-    cwd?: string | null
-    lastTitle?: string
-    seq?: number
-    source?: 'headless' | 'renderer'
-    oscLinks?: TerminalOscLinkRange[]
-    alternateScreen?: boolean
-    pendingEscapeTailAnsi?: string
-    kittyKeyboardFlags?: number
-    terminalOwner?: 'shell'
-  } | null> {
+  ): Promise<Omit<TerminalBufferSnapshot, 'scrollbackAnsi'> | null> {
     const restoredSnapshot = await this.serializePreferredRestoredTerminalBuffer(ptyId, opts)
     if (restoredSnapshot) {
       return restoredSnapshot
@@ -82,33 +71,14 @@ export abstract class MioRuntimeWithSerializeTerminalBufferFromAvailableState ex
   async serializeRendererTerminalBuffer(
     ptyId: string,
     opts: { scrollbackRows?: number } = {}
-  ): Promise<{
-    data: string
-    frameRestoreAnsi?: string
-    cols: number
-    rows: number
-    seq?: number
-    cwd?: string | null
-    lastTitle?: string
-    source?: 'renderer'
-    oscLinks?: TerminalOscLinkRange[]
-    pendingEscapeTailAnsi?: string
-    kittyKeyboardFlags?: number
-  } | null> {
+  ): Promise<RendererTerminalBufferSnapshot | null> {
     if (this.ptyController?.hasRendererSerializer?.(ptyId) === false) {
       return null
     }
-    let rendererSnapshot: {
-      data: string
-      cols: number
-      rows: number
-      seq?: number
-      cwd?: string | null
-      lastTitle?: string
-      oscLinks?: TerminalOscLinkRange[]
-      pendingEscapeTailAnsi?: string
-      kittyKeyboardFlags?: number
-    } | null = null
+    let rendererSnapshot: Omit<
+      RendererTerminalBufferSnapshot,
+      'source' | 'frameRestoreAnsi'
+    > | null = null
     try {
       rendererSnapshot = await (this.ptyController?.serializeBuffer?.(ptyId, {
         scrollbackRows: opts.scrollbackRows

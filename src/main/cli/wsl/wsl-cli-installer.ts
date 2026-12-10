@@ -310,10 +310,3 @@ async function runWslCommand(
   }
   return result.stdout
 }
-
-export const _internals = {
-  buildWslBridgeScript,
-  buildWslLauncher,
-  getBridgePathFromCommandPath,
-  parseManagedLauncherTarget
-}

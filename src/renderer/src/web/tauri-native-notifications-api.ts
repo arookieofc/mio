@@ -44,7 +44,7 @@ export function createTauriNativeNotificationsApi(): PreloadApi['notifications']
   installNotificationActionListener()
   return {
     getDesktopAwayState: async () => {
-      const { away } = await invokeNative<{ away: boolean | null }>('poc_desktop_away_state').catch(
+      const { away } = await invokeNative<{ away: boolean | null }>('mio_desktop_away_state').catch(
         () => ({ away: null })
       )
       return away ?? undefined
@@ -149,7 +149,7 @@ export function createTauriNativeNotificationsApi(): PreloadApi['notifications']
         reason?: NotificationSoundResult['reason']
       }
       try {
-        resolved = await invokeNative('poc_notification_sound_path', {
+        resolved = await invokeNative('mio_notification_sound_path', {
           args: { path: configuredPath }
         })
       } catch {
@@ -207,7 +207,14 @@ function installNotificationActionListener(): void {
 async function routeNotificationTarget(
   target: Parameters<PreloadApi['notifications']['dispatch']>[0]
 ): Promise<void> {
-  await invokeNative('poc_reveal_window').catch(() => {})
+  await invokeNative('mio_reveal_window').catch(() => {})
+  if (target.source === 'gitlab-todo') {
+    emitTauriNativeUiEvent('openTasks', {
+      taskSource: 'gitlab',
+      gitlabView: 'todos'
+    })
+    return
+  }
   const worktreeId = target.worktreeId
   if (!worktreeId) {
     return

@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 import type { NativeChatDiffTarget } from '../../../../../../shared/native-chat/tools/native-chat-turn-diffs'
 import {
   dispatchSubagentDiffReveal,
@@ -16,9 +17,7 @@ export function useChatDiffReveal(
   toggleExpandedTurn: (key: string) => void
 ) {
   const expandedTurnIdsRef = useRef(expandedTurnIds)
-  useLayoutEffect(() => {
-    expandedTurnIdsRef.current = expandedTurnIds
-  })
+  useLatestLayoutRefEffectAlways(expandedTurnIdsRef, expandedTurnIds)
   useEffect(() => {
     if (!isVisible) {
       return undefined

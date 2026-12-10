@@ -1,28 +1,17 @@
-import type {
-  AiVaultListResult,
-  AiVaultSubagentListResult,
-  AiVaultFirstUserPromptResult as ReadAiVaultFirstUserPromptResult
-} from '../../../shared/ai-vault/contracts/ai-vault-types'
+import type { AiVaultListResult } from '../../../shared/ai-vault/contracts/ai-vault-types'
 import type {
   AiVaultSessionTitleRequest,
   AiVaultSessionTitlesResult
 } from '../../../shared/ai-vault/contracts/ai-vault-session-title'
-import type { ReadAiVaultFirstUserPromptArgs } from '../prompts/session-first-user-prompt-read'
 
 import {
   clearAiVaultServiceRestartCircuit,
   invalidateAiVaultServiceCache,
-  listAiVaultSubagentSessionsInService,
-  readAiVaultFirstUserPromptInService,
-  resetAiVaultScannerServiceForTests,
   resolveAiVaultSessionTitlesInService,
   scanAiVaultSessionsInService
 } from './session-scanner-service-spawn'
-import type {
-  AiVaultServiceScanOptions,
-  AiVaultServiceSubagentRequest
-} from './session-scanner-service-protocol'
-import { isWslUncPath } from '../../../shared/file-access/wsl-paths'
+import type { AiVaultServiceScanOptions } from './session-scanner-service-protocol'
+
 import type { LocalAiVaultScanProgressHandle } from '../scan-lifecycle/ai-vault-local-scan-progress'
 
 // Let forced refreshes retry after a local service circuit opens.
@@ -45,29 +34,6 @@ export function resolveAiVaultSessionTitlesInBackground(
   return resolveAiVaultSessionTitlesInService(requests, signal)
 }
 
-export function listAiVaultSubagentSessionsInBackground(
-  request: AiVaultServiceSubagentRequest,
-  signal?: AbortSignal
-): Promise<AiVaultSubagentListResult> {
-  return listAiVaultSubagentSessionsInService(request, signal)
-}
-
-export async function readAiVaultFirstUserPromptInBackground(
-  request: ReadAiVaultFirstUserPromptArgs,
-  signal?: AbortSignal
-): Promise<ReadAiVaultFirstUserPromptResult> {
-  if (process.platform === 'win32' && isWslUncPath(request.filePath)) {
-    const { localAiVaultScanRoots } = await import('../discovery/ai-vault-scan-roots')
-    const roots = await localAiVaultScanRoots()
-    request = { ...request, wslOpenCodeReaders: roots.wslOpenCodeReaders ?? [] }
-  }
-  return readAiVaultFirstUserPromptInService(request, signal)
-}
-
 export function invalidateAiVaultBackgroundCache(paths: string[]): Promise<void> {
   return invalidateAiVaultServiceCache(paths)
-}
-
-export function resetAiVaultScannerBackgroundForTests(): void {
-  resetAiVaultScannerServiceForTests()
 }

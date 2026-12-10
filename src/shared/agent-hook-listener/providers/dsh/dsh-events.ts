@@ -120,11 +120,7 @@ export function normalizeDshEvent(
     state: stateName,
     prompt: resolvePrompt(state, paneKey, promptText, { resetOnNewTurn }),
     agentType: 'dsh',
-    toolName: snapshot.toolName,
-    toolInput: snapshot.toolInput,
-    interactivePrompt: snapshot.interactivePrompt,
-    lastAssistantMessage: snapshot.lastAssistantMessage,
-    lastAssistantMessageIsToolOutput: snapshot.lastAssistantMessageIsToolOutput,
+    ...snapshot,
     // SessionStart includes create/resume/clear/compact and cannot prove turn completion.
     sessionBoundary: eventName === 'SessionStart' ? true : undefined
   })

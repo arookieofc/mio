@@ -225,19 +225,6 @@ function canonicalizeGitDirPath(path: string): string {
   return resolveRealPathSync(path) ?? path
 }
 
-/** Return the main-checkout path only when `path` is a linked worktree. */
-function* getLinkedWorktreeMainRepoRootCommands(path: string): GitRepoCommands<string | null> {
-  try {
-    if (!statSync(path, { throwIfNoEntry: false })?.isDirectory()) {
-      return null
-    }
-    const mainRepoPath = mainRepoPathFromProbe(path, yield* probeGitRepo(path, true))
-    return mainRepoPath ? yield* getGitRepoRootCommands(mainRepoPath) : null
-  } catch {
-    return null
-  }
-}
-
 function mainRepoPathFromProbe(path: string, probe: GitRepoProbe): string | null {
   if (!probe.insideWorkTree || !probe.gitDir || !probe.commonDir) {
     return null
@@ -270,22 +257,10 @@ export function inspectGitRepoAccessAsync(path: string): Promise<GitRepoAccess> 
   return runGitRepoCommands(inspectGitRepoAccessCommands(path))
 }
 
-export function inspectGitRepoForRegistration(path: string): GitRepoRegistrationInfo {
-  return runGitRepoCommandsSync(inspectGitRepoForRegistrationCommands(path))
-}
-
 export function inspectGitRepoForRegistrationAsync(path: string): Promise<GitRepoRegistrationInfo> {
   return runGitRepoCommands(inspectGitRepoForRegistrationCommands(path))
 }
 
-export function getGitRepoRoot(path: string): string {
-  return runGitRepoCommandsSync(getGitRepoRootCommands(path))
-}
-
 export function getGitRepoRootAsync(path: string): Promise<string> {
   return runGitRepoCommands(getGitRepoRootCommands(path))
-}
-
-export function getLinkedWorktreeMainRepoRoot(path: string): string | null {
-  return runGitRepoCommandsSync(getLinkedWorktreeMainRepoRootCommands(path))
 }

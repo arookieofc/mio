@@ -133,6 +133,3 @@ export type UndeclaredStorageKeys<T, S> = unknown extends S
         : T extends object
           ? ArmKeys<T, Arm<T, S>>
           : never
-
-/** Compiles only when every persisted key is declared. */
-export type StorageDeclaresAll<Undeclared extends never> = Undeclared

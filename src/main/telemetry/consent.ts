@@ -2,7 +2,7 @@
 
 import type { GlobalSettings } from '../../shared/settings/global-settings-types'
 import type { TelemetryConsentState } from '../../shared/telemetry/telemetry-consent-types'
-import type { Store } from '../persistence/loading-store/store'
+
 import { formatLocalDay, shiftDay } from '../usage/reporting/range-query/usage-calendar-range'
 
 // Retain pending-banner vs explicit-disabled reasons for UI; shared types cross IPC while this re-export preserves main callers.
@@ -61,11 +61,6 @@ function resolveEnvOverride(): ConsentState | null {
   return null
 }
 
-/** Env/CI overrides beat any stored choice, so consent-change paths must not re-enable or emit through them. */
-export function isConsentEnvOverridden(): boolean {
-  return resolveEnvOverride() !== null
-}
-
 export function resolveConsent(settings: GlobalSettings): ConsentState {
   const envOverride = resolveEnvOverride()
   if (envOverride) {
@@ -88,25 +83,6 @@ export function resolveConsent(settings: GlobalSettings): ConsentState {
   return { effective: 'pending_banner' }
 }
 
-/** Opt-in update that keeps install identity and stamps the day sharing turns on from off or pending. */
-export function telemetryWithOptIn(
-  settings: GlobalSettings,
-  optedIn: boolean,
-  now = new Date()
-): NonNullable<GlobalSettings['telemetry']> {
-  const turnsOn = optedIn && resolveConsent(settings).effective !== 'enabled'
-  return {
-    // Only broken migration can omit telemetry; updateSettings deep-merges fallback state.
-    ...(settings.telemetry ?? { installId: '', existedBeforeTelemetryRelease: true }),
-    optedIn,
-    // An env override keeps sharing off, so the day it is lifted still needs stamping.
-    ...(turnsOn
-      ? { sharingResumedDay: formatLocalDay(now), sharingWasOff: isConsentEnvOverridden() }
-      : {}),
-    ...(optedIn ? {} : { sharingWasOff: true })
-  }
-}
-
 /** Env overrides can turn sharing off and on between launches, so each launch records the change. */
 export function telemetryAtLaunch(
   settings: GlobalSettings,
@@ -124,17 +100,6 @@ export function telemetryAtLaunch(
   return on
     ? { ...telemetry, sharingWasOff: false, sharingResumedDay: formatLocalDay(now) }
     : { ...telemetry, sharingWasOff: true }
-}
-
-export function recordSharingAtLaunch(store: Store): void {
-  try {
-    const telemetry = telemetryAtLaunch(store.getSettings())
-    if (telemetry) {
-      store.updateSettings({ telemetry })
-    }
-  } catch (err) {
-    console.warn('[telemetry] failed to record sharing state at launch', err)
-  }
 }
 
 /** Days up to the one sharing last turned back on may hold activity from while it was off; they are never sent.

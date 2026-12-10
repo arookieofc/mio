@@ -32,6 +32,7 @@ import type { HostClaudeProfileRefresh } from './host-claude-profile-refresh'
 import { HostAccountLaunchEnvState } from './host-account-launch-env-state'
 import { subscribeRuntimeAccountChanges } from './runtime-account-change-subscription'
 import { readRuntimeAccountsSnapshot } from './runtime-account-snapshot'
+import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import type { ManagedAccountNameProvider } from '../../../../shared/agent-accounts/managed-account-display-names'
 import {
   readDataAccountsSnapshot,
@@ -53,7 +54,8 @@ export class RuntimeAccountController {
   private readonly hostAccounts = new HostAccountLaunchEnvState(() => this.services !== null)
 
   constructor(
-    private readonly onClaudeAccountSelected: ClaudeAccountSelectedHandler = async () => undefined
+    private readonly onClaudeAccountSelected: ClaudeAccountSelectedHandler = async () => undefined,
+    private readonly getStore?: () => Pick<RuntimeStore, 'onSettingsChanged'> | null
   ) {}
 
   setServices(services: RuntimeAccountServices): void {
@@ -324,7 +326,13 @@ export class RuntimeAccountController {
       this.requireServices(),
       {
         stream: () => this.getStreamSnapshot(),
-        dataAccounts: () => readStreamDataAccountsSnapshot()
+        dataAccounts: () => readStreamDataAccountsSnapshot(),
+        watchOrder: (changed) =>
+          this.getStore?.()?.onSettingsChanged?.((updates) => {
+            if (updates.providerAccountOrder !== undefined) {
+              changed()
+            }
+          })
       },
       listener
     )

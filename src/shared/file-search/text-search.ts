@@ -8,7 +8,7 @@ import { normalizeSearchResult } from './search-match-count'
 import { escapeRegex } from '../text/regex-escaping'
 import type { SearchFileResult, SearchOptions, SearchResult } from './code-search-types'
 import { pushSearchMatch } from './text-search-match-accumulator'
-import { splitSearchGlobPatterns, toGitGlobPathspecs } from './text-search-glob-patterns'
+import { splitSearchGlobPatterns } from './text-search-glob-patterns'
 import {
   joinSearchRoot,
   normalizeRelativePath,
@@ -64,7 +64,8 @@ export function buildRgArgs(query: string, target: string, opts: SearchOptionsLi
   args.push(...ripgrepPatternModeArgs(query, opts.useRegex))
   if (opts.includePattern) {
     for (const pat of splitSearchGlobPatterns(opts.includePattern, 'rg')) {
-      args.push('--glob', pat)
+      // Why: rg reads --glob as a gitignore line, where a leading # makes a comment and drops the filter.
+      args.push('--glob', pat.startsWith('#') ? `\\${pat}` : pat)
     }
   }
   if (opts.excludePattern) {
@@ -140,61 +141,6 @@ export function ingestRgJsonLine(
     }
   }
   return 'continue'
-}
-
-export function buildGitGrepArgs(query: string, opts: SearchOptionsLike): string[] {
-  // Disable submodule recursion to avoid its conflict with --untracked; NUL delimiters disambiguate colons in filenames.
-  const gitArgs: string[] = [
-    '-c',
-    'submodule.recurse=false',
-    '-c',
-    'grep.column=false',
-    'grep',
-    '-n',
-    '-I',
-    '--null',
-    '--no-color',
-    '--untracked',
-    '--no-recurse-submodules'
-  ]
-  if (!opts.caseSensitive) {
-    gitArgs.push('-i')
-  }
-  if (opts.wholeWord) {
-    gitArgs.push('-w')
-  }
-  if (!opts.useRegex) {
-    gitArgs.push('--fixed-strings')
-  } else {
-    gitArgs.push('--extended-regexp')
-  }
-
-  gitArgs.push('-e', query, '--')
-
-  let hasPathspecs = false
-  let hasIncludePathspecs = false
-  if (opts.includePattern) {
-    for (const pat of splitSearchGlobPatterns(opts.includePattern, 'git')) {
-      const pathspecs = toGitGlobPathspecs(pat)
-      gitArgs.push(...pathspecs)
-      hasPathspecs ||= pathspecs.length > 0
-      hasIncludePathspecs ||= pathspecs.length > 0
-    }
-  }
-  if (opts.excludePattern) {
-    for (const pat of splitSearchGlobPatterns(opts.excludePattern, 'git')) {
-      const pathspecs = toGitGlobPathspecs(pat, true)
-      gitArgs.push(...pathspecs)
-      hasPathspecs ||= pathspecs.length > 0
-    }
-  }
-  // Why: git grep needs a pathspec to search the working tree; '.' means everything under cwd.
-  if (opts.includePattern && !hasIncludePathspecs) {
-    gitArgs.push(':(top,literal).git')
-  } else if (!hasPathspecs) {
-    gitArgs.push('.')
-  }
-  return gitArgs
 }
 
 /** Locate all columns in git-grep’s line-level hits; incompatible ERE queries return null for whole-line highlighting. */

@@ -177,24 +177,21 @@ function getUpdatedRelativePath({
   return getRelativePathFromRoot(relativeRoot, updatedPath)
 }
 
-export function remapOpenEditorTabsForPathChange({
-  fromPath,
-  toPath,
-  worktreePath,
-  worktreeId,
-  owner,
-  moveOperationId
-}: {
+type OpenEditorPathChange = {
   fromPath: string
   toPath: string
   worktreePath: string
   worktreeId?: string
-  /** The host the rename ran on; only tabs whose own owner it is are retargeted. */
   owner: EditorMoveOwner
-  /** Passed by the move coordinator so dirty destinations get a content-verify
-   * gate + provenance installed atomically with the re-home. */
-  moveOperationId?: string
-}): RekeyOpenFilesResult {
+}
+
+export function planOpenEditorTabsForPathChange({
+  fromPath,
+  toPath,
+  worktreePath,
+  worktreeId,
+  owner
+}: OpenEditorPathChange): OpenFilePathRekey[] {
   const state = useAppStore.getState()
   // Rename affects its own host only; same-path tabs on SSH/runtime/local twins are distinct files.
   const filesToMove = state.openFiles.filter(
@@ -202,7 +199,7 @@ export function remapOpenEditorTabsForPathChange({
       isPathInsideOrEqual(fromPath, file.filePath) && isOpenFileOnMoveOwner(state, file, owner)
   )
   if (filesToMove.length === 0) {
-    return { ok: true }
+    return []
   }
 
   // Atomically rekey the edit session to preserve OpenFile/id-keyed state and close the close/reopen watcher race.
@@ -309,8 +306,17 @@ export function remapOpenEditorTabsForPathChange({
       newRelativePath
     })
   }
-  if (rekeys.length === 0) {
-    return { ok: true }
-  }
-  return useAppStore.getState().rekeyOpenFilesForPathChange({ rekeys, moveOperationId })
+  return rekeys
+}
+
+export function remapOpenEditorTabsForPathChange(
+  args: OpenEditorPathChange & { moveOperationId?: string }
+): RekeyOpenFilesResult {
+  const rekeys = planOpenEditorTabsForPathChange(args)
+  return rekeys.length
+    ? useAppStore.getState().rekeyOpenFilesForPathChange({
+        rekeys,
+        moveOperationId: args.moveOperationId
+      })
+    : { ok: true }
 }

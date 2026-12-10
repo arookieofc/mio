@@ -31,24 +31,12 @@ import {
   resolveGitHubBodyDraft,
   shouldSyncGitHubBodyDraft
 } from '@/components/github/github-body-draft-state'
-import type { TaskSourceContext } from '../../../../../shared/work-items/task-source-context'
-import type {
-  GitHubAssignableUser,
-  GitHubPRFile
-} from '../../../../../shared/github/pull-requests/pull-request-types'
-import type {
-  GitHubWorkItem,
-  GitHubWorkItemDetails
-} from '../../../../../shared/github/work-items/work-item-types'
-import type { PRCheckDetail } from '../../../../../shared/github/checks/check-types'
-import type {
-  GitHubIssueTimelineItem,
-  PRComment
-} from '../../../../../shared/github/comments/comment-types'
+import type { GitHubAssignableUser } from '../../../../../shared/github/pull-requests/pull-request-types'
+import type { PRComment } from '../../../../../shared/github/comments/comment-types'
+import type { ConversationTab as GitHubItemConversationTab } from '../../github-item-dialog/discuss-item/conversation-tab'
 import { cn } from '@/lib/class-names'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
-import type { PullRequestPageProjectOrigin } from '../page-types'
 import { buildMentionOptions } from '../mentions/options'
 import { PRActionsPanel } from '../actions/panel'
 import { ChecksTab } from '../checks/tab'
@@ -83,30 +71,8 @@ export function ConversationTab({
   onBodyUpdated,
   onCommentAdded,
   onReviewersRequested
-}: {
-  item: GitHubWorkItem
-  repoPath: string | null
-  repoId: string | null
-  sourceContext?: TaskSourceContext | null
-  body: string
-  bodyImageUrls?: Record<string, string>
-  comments: PRComment[]
-  timelineItems?: GitHubIssueTimelineItem[]
-  files: GitHubPRFile[]
-  headSha: string | undefined
-  baseSha: string | undefined
-  loading: boolean
-  detailsLoaded: boolean
-  checks: GitHubWorkItemDetails['checks']
+}: React.ComponentProps<typeof GitHubItemConversationTab> & {
   participants: GitHubAssignableUser[]
-  localState: GitHubWorkItem['state']
-  onStateChange: (state: GitHubWorkItem['state']) => void
-  projectOrigin: PullRequestPageProjectOrigin | undefined
-  onMutated: () => void
-  onChecksUpdated: (checks: PRCheckDetail[]) => void
-  onBodyUpdated: (body: string, representation?: { bodyImageUrls?: Record<string, string> }) => void
-  onCommentAdded: (comment: PRComment) => void
-  onReviewersRequested: (reviewRequests: GitHubAssignableUser[]) => void
 }): React.JSX.Element {
   const t = useTranslate()
   const isPullRequest = item.type === 'pr'

@@ -4,7 +4,7 @@ import { printResult } from '../output/command-result-output'
 import { rejectRemoteSelectionFlags } from '../dispatch/remote-selection-flag-rejection'
 import { RuntimeClientError } from '../runtime/connection/types'
 import type { RuntimeClient } from '../runtime/client'
-import type { RuntimeRpcSuccess } from '../../shared/remote-runtime/rpc/runtime-rpc-envelope'
+import { localSuccess } from '../runtime/local-success'
 import { getDefaultUserDataPath } from '../runtime/profile/metadata'
 import { ensureCliAppEnvironment } from '../runtime/profile/cli-app-environment'
 import {
@@ -141,17 +141,6 @@ async function readRunningRuntimeHooksEnabled(client: RuntimeClient): Promise<bo
     settings: Pick<GlobalSettings, 'agentStatusHooksEnabled'>
   }>('settings.get')
   return response.result.settings.agentStatusHooksEnabled !== false
-}
-
-function localSuccess<TResult>(result: TResult): RuntimeRpcSuccess<TResult> {
-  return {
-    id: 'local',
-    ok: true,
-    result,
-    _meta: {
-      runtimeId: 'local'
-    }
-  }
 }
 
 function formatAgentHookCommandResult(result: AgentHookCommandResult): string {

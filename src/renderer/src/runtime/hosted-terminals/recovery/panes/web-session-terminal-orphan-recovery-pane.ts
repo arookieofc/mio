@@ -1,3 +1,4 @@
+import { isNonNullObject as isRecord } from '../../../../../../shared/validation/is-record'
 import type { RuntimeMobileSessionTabsResult } from '../../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { RuntimeTerminalResolvePane } from '../../../../../../shared/terminal/runtime/runtime-terminal-contracts'
 import type { RuntimeRpcResponse } from '../../../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
@@ -38,10 +39,6 @@ type ResolvedPaneResponse =
   | { kind: 'invalid' }
 
 const MAX_PANE_RESOLVES = 64
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
-}
 
 function readResolvedPane(value: unknown): ResolvedPaneResponse {
   if (!isRecord(value) || !isRecord(value.terminal)) {

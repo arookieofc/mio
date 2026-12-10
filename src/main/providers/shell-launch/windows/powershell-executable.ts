@@ -1,5 +1,6 @@
 import { readlinkSync, statSync } from 'node:fs'
 import { win32 as pathWin32 } from 'node:path'
+import { pushUniqueWindowsPathCandidate as pushUniqueCandidate } from '../../../windows/windows-command-paths'
 
 export type WindowsPowerShellResolveOptions = {
   env?: NodeJS.ProcessEnv
@@ -64,22 +65,6 @@ function getPathExecutableCandidates(env: NodeJS.ProcessEnv, executable: string)
     pushUniqueCandidate(candidates, seen, pathWin32.join(dir, executable))
   }
   return candidates
-}
-
-function pushUniqueCandidate(
-  candidates: string[],
-  seen: Set<string>,
-  candidate: string | undefined
-): void {
-  if (!candidate) {
-    return
-  }
-  const normalized = pathWin32.normalize(candidate)
-  const key = normalized.toLowerCase()
-  if (!seen.has(key)) {
-    seen.add(key)
-    candidates.push(normalized)
-  }
 }
 
 function getPwshCandidatePaths(env: NodeJS.ProcessEnv): string[] {

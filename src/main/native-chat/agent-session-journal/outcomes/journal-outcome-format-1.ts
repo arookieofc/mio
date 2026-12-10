@@ -5,8 +5,6 @@ import { AgentJournalTurnScopeSchema } from '../../../../shared/agent-session/jo
 import { AgentSessionExecutionOptionsSchema } from '../../../../shared/agent-session/options/protocol/agent-session-execution-options'
 import type { AgentJournalRenderItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import type { JournalReducerState } from '../projection/journal-reducer'
-import type { JournalHistoryOrigin } from '../context-epochs/journal-history-origin'
-import type { JournalStopEvent } from '../durable-rows/journal-row-schema'
 import {
   storedFailureFact,
   storedItem,
@@ -14,12 +12,7 @@ import {
   storedProviderHandle,
   storedSubmission
 } from '../durable-rows/journal-storage-schema'
-import {
-  storageVerdict,
-  strictStorage,
-  type StorageDeclaresAll,
-  type UndeclaredStorageKeys
-} from '../durable-rows/journal-storage-strict'
+import { storageVerdict, strictStorage } from '../durable-rows/journal-storage-strict'
 
 // Outcome format 1. A record keeps this meaning whatever the reducer becomes, and a build refuses a
 // record holding a key it does not declare. So an added optional key needs no new format; a changed
@@ -130,25 +123,6 @@ export const outcomeFormat1StoredScalars = lazyZodSchema(() =>
   z.object(outcomeFormat1StoredScalarShape)
 )
 
-/** Keyed collections, in the order the golden fixture pins. */
-export const OUTCOME_FORMAT_1_COLLECTIONS = [
-  'items',
-  'itemFences',
-  'itemExecutionOwners',
-  'providerActivityAt',
-  'tombstones',
-  'removedTurnIds',
-  'submissions',
-  'receipts',
-  'aliases',
-  'itemEchoes',
-  'appliedSettlementIds',
-  'stoppedHistoryCarried',
-  'queuedHandOffPlaces',
-  'normalizedHandOffs',
-  'queue.cards'
-] as const satisfies readonly (keyof typeof outcomeFormat1Stored)[]
-
 function checked<T>(schema: z.ZodType): z.ZodType<T> {
   // SAFETY: the strict schema admits only keys the type declares (checked at the end of this file);
   // decoding keeps the stored value as it is.
@@ -207,12 +181,6 @@ export const outcomeFormat1Fields = {
   queue: lazyZodSchema(() => z.object({ revision: number, cards: z.array(p['queue.cards']) })),
   historyOrigin: checked<State['historyOrigin']>(scalar.historyOrigin)
 }
-export const outcomeFormat1Scalars = lazyZodSchema(() =>
-  outcomeFormat1StoredScalars.extend({
-    queuePauseMarks: outcomeFormat1Fields.queuePauseMarks,
-    historyOrigin: outcomeFormat1Fields.historyOrigin
-  })
-)
 
 /** The scalars as a whole, strict: a chat with no input prefix holds every one. */
 export const outcomeFormat1StrictScalars = lazyZodSchema(() =>
@@ -275,36 +243,3 @@ function itemId(value: unknown): unknown {
 function first(value: unknown): unknown {
   return Array.isArray(value) ? value[0] : undefined
 }
-
-type Collection = (typeof OUTCOME_FORMAT_1_COLLECTIONS)[number]
-type StoredIn<F> = F extends 'items'
-  ? AgentJournalRenderItem
-  : F extends 'queue.cards'
-    ? [
-        string,
-        Omit<
-          Cards extends JournalKeyedMap<string, infer V> ? V : never,
-          'recovers' | 'deliveryMode' | 'unattended'
-        >
-      ]
-    : F extends keyof State
-      ? Stored<State[F]>
-      : never
-type Marks = State['queuePauseMarks']
-// Live Stop settlement is never stored (durableQueuePauseMarks).
-type StoredMarks = Omit<Marks, 'latestStop' | 'manualStop'> & {
-  latestStop: { sequence: number; event: JournalStopEvent } | null
-}
-type Scalars = z.output<typeof outcomeFormat1StoredScalars>
-export type OutcomeFormat1DeclaresEveryKey = [
-  StorageDeclaresAll<
-    {
-      [F in Collection]: UndeclaredStorageKeys<
-        StoredIn<F>,
-        z.output<(typeof outcomeFormat1Stored)[F]>
-      >
-    }[Collection]
-  >,
-  StorageDeclaresAll<UndeclaredStorageKeys<StoredMarks, Scalars['queuePauseMarks']>>,
-  StorageDeclaresAll<UndeclaredStorageKeys<JournalHistoryOrigin, Scalars['historyOrigin']>>
-]

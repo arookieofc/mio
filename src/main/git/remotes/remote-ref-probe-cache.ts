@@ -1,3 +1,4 @@
+import { trimBoundedCollection } from '../../../shared/collections/bounded-collection'
 import { readLocalGitConfigSignature } from '../../github/repositories/local-git-config-signature'
 import { runCoalescedProbe, type CoalescedProbes } from './coalesced-probe'
 import { isTransientGitProbeError, readRemoteUrl } from './remote-url-probe'
@@ -42,13 +43,7 @@ export function createRemoteRefProbeCache<Ref>(
           : Date.now() + NEGATIVE_ENTRY_TTL_MS,
       configSignature
     })
-    while (repoRefCache.size > REPO_REF_CACHE_MAX_ENTRIES) {
-      const oldestKey = repoRefCache.keys().next().value
-      if (oldestKey === undefined) {
-        return
-      }
-      repoRefCache.delete(oldestKey)
-    }
+    trimBoundedCollection(repoRefCache, REPO_REF_CACHE_MAX_ENTRIES)
   }
 
   async function probe(

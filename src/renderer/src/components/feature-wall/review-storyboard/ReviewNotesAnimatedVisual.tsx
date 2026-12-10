@@ -14,7 +14,7 @@ import { ReviewNotesVisualStyles } from './review-animated-visual-notes-styles'
 import { ReviewDiffRows } from './review-notes-diff-rows'
 import { resetTerminal, runTerminalPhase } from './review-notes-terminal-phase'
 import { useTranslate } from '@/i18n/use-translate'
-import { forceLayoutReflow } from '@/lib/overlay-interaction/force-layout-reflow'
+import { createReviewStoryboardMotion } from './review-storyboard-motion'
 
 // The animation owns timed DOM mutations to avoid React overwriting intermediate beats.
 export function ReviewNotesAnimatedVisual(props: { reducedMotion: boolean }): JSX.Element {
@@ -31,70 +31,44 @@ export function ReviewNotesAnimatedVisual(props: { reducedMotion: boolean }): JS
       return
     }
 
-    const cursorMaybe = root.querySelector<HTMLDivElement>('[data-cursor]')
-    const popoverMaybe = root.querySelector<HTMLDivElement>('[data-note-popover]')
-    const popInputMaybe = root.querySelector<HTMLDivElement>('[data-pop-input]')
-    const popLineMaybe = root.querySelector<HTMLSpanElement>('[data-pop-line]')
-    const addBtnMaybe = root.querySelector<HTMLButtonElement>('[data-add-note-btn]')
-    const sendChipMaybe = root.querySelector<HTMLSpanElement>('[data-ai-notes-chip]')
-    const sendBtnMaybe = root.querySelector<HTMLButtonElement>('[data-send-btn]')
-    const sendMenuMaybe = root.querySelector<HTMLDivElement>('[data-send-menu]')
-    const aiCountMaybe = root.querySelector<HTMLSpanElement>('[data-ai-count]')
-    const diffBodyMaybe = root.querySelector<HTMLDivElement>('[data-diff-body]')
-    const diffScrollMaybe = root.querySelector<HTMLDivElement>('[data-diffscroll]')
-    const termMaybe = root.querySelector<HTMLDivElement>('[data-term]')
+    const cursor = root.querySelector<HTMLDivElement>('[data-cursor]')
+    const popover = root.querySelector<HTMLDivElement>('[data-note-popover]')
+    const popInput = root.querySelector<HTMLDivElement>('[data-pop-input]')
+    const popLine = root.querySelector<HTMLSpanElement>('[data-pop-line]')
+    const addBtn = root.querySelector<HTMLButtonElement>('[data-add-note-btn]')
+    const sendChip = root.querySelector<HTMLSpanElement>('[data-ai-notes-chip]')
+    const sendBtn = root.querySelector<HTMLButtonElement>('[data-send-btn]')
+    const sendMenu = root.querySelector<HTMLDivElement>('[data-send-menu]')
+    const aiCount = root.querySelector<HTMLSpanElement>('[data-ai-count]')
+    const diffBody = root.querySelector<HTMLDivElement>('[data-diff-body]')
+    const diffScroll = root.querySelector<HTMLDivElement>('[data-diffscroll]')
+    const term = root.querySelector<HTMLDivElement>('[data-term]')
     if (
-      !cursorMaybe ||
-      !popoverMaybe ||
-      !popInputMaybe ||
-      !popLineMaybe ||
-      !addBtnMaybe ||
-      !sendChipMaybe ||
-      !sendBtnMaybe ||
-      !sendMenuMaybe ||
-      !aiCountMaybe ||
-      !diffBodyMaybe ||
-      !diffScrollMaybe ||
-      !termMaybe
+      !cursor ||
+      !popover ||
+      !popInput ||
+      !popLine ||
+      !addBtn ||
+      !sendChip ||
+      !sendBtn ||
+      !sendMenu ||
+      !aiCount ||
+      !diffBody ||
+      !diffScroll ||
+      !term
     ) {
       return
     }
-    // Capture narrowed DOM nodes in locals so async closures retain non-null types.
-    const rootEl: HTMLDivElement = root
-    const cursor: HTMLDivElement = cursorMaybe
-    const popover: HTMLDivElement = popoverMaybe
-    const popInput: HTMLDivElement = popInputMaybe
-    const popLine: HTMLSpanElement = popLineMaybe
-    const addBtn: HTMLButtonElement = addBtnMaybe
-    const sendChip: HTMLSpanElement = sendChipMaybe
-    const sendBtn: HTMLButtonElement = sendBtnMaybe
-    const sendMenu: HTMLDivElement = sendMenuMaybe
-    const aiCount: HTMLSpanElement = aiCountMaybe
-    const diffBody: HTMLDivElement = diffBodyMaybe
-    const diffScroll: HTMLDivElement = diffScrollMaybe
-    const term: HTMLDivElement = termMaybe
 
-    let cancelled = false
-    const timers: number[] = []
-    const wait = (ms: number): Promise<void> =>
-      new Promise((resolve) => {
-        const id = window.setTimeout(() => resolve(), ms)
-        timers.push(id)
-      })
+    const { wait, isCancelled, moveCursor, resetCursor, cancel } = createReviewStoryboardMotion(
+      root,
+      cursor
+    )
 
-    function findDiffRow(hunk: number, lineIdx: number): HTMLDivElement | null {
-      return rootEl.querySelector<HTMLDivElement>(
-        `[data-hunk-idx="${hunk}"][data-line-idx="${lineIdx}"]`
-      )
-    }
+    const findDiffRow = (hunk: number, lineIdx: number): HTMLDivElement | null =>
+      root.querySelector<HTMLDivElement>(`[data-hunk-idx="${hunk}"][data-line-idx="${lineIdx}"]`)
 
-    function moveCursor(anchor: HTMLElement, ox = 0, oy = 0): void {
-      const pr = rootEl.getBoundingClientRect()
-      const ar = anchor.getBoundingClientRect()
-      cursor.style.transform = `translate(${ar.left - pr.left + ox}px, ${ar.top - pr.top + oy}px)`
-    }
-
-    function anchorAddBtnTo(row: HTMLElement): void {
+    const anchorAddBtnTo = (row: HTMLElement): void => {
       const dr = diffBody.getBoundingClientRect()
       const rr = row.getBoundingClientRect()
       const x = rr.left - dr.left + 4
@@ -104,7 +78,7 @@ export function ReviewNotesAnimatedVisual(props: { reducedMotion: boolean }): JS
       addBtn.classList.add('is-visible')
     }
 
-    function anchorPopoverTo(row: HTMLElement): void {
+    const anchorPopoverTo = (row: HTMLElement): void => {
       const dr = diffBody.getBoundingClientRect()
       const rr = row.getBoundingClientRect()
       const popH = popover.offsetHeight || 110
@@ -118,7 +92,7 @@ export function ReviewNotesAnimatedVisual(props: { reducedMotion: boolean }): JS
       }
     }
 
-    async function fillPopoverInput(text: string): Promise<void> {
+    const fillPopoverInput = async (text: string): Promise<void> => {
       // Clear the placeholder before cursor arrival so it cannot flash before typing starts.
       popInput.innerHTML = '<span data-pop-typed></span><span class="ravs-caret"></span>'
       const typed = popInput.querySelector<HTMLSpanElement>('[data-pop-typed]')
@@ -126,7 +100,7 @@ export function ReviewNotesAnimatedVisual(props: { reducedMotion: boolean }): JS
         return
       }
       for (const ch of text) {
-        if (cancelled) {
+        if (isCancelled()) {
           return
         }
         typed.textContent = (typed.textContent ?? '') + ch
@@ -134,8 +108,8 @@ export function ReviewNotesAnimatedVisual(props: { reducedMotion: boolean }): JS
       }
     }
 
-    function showSavedNote(target: { hunk: number; lineIdx: number; body: string }): void {
-      const slot = rootEl.querySelector<HTMLDivElement>(`[data-hunk-slot="${target.hunk}"]`)
+    const showSavedNote = (target: { hunk: number; lineIdx: number; body: string }): void => {
+      const slot = root.querySelector<HTMLDivElement>(`[data-hunk-slot="${target.hunk}"]`)
       if (!slot) {
         return
       }
@@ -152,8 +126,8 @@ export function ReviewNotesAnimatedVisual(props: { reducedMotion: boolean }): JS
       slot.classList.add('is-visible')
     }
 
-    function resetState(): void {
-      rootEl.querySelectorAll('[data-hunk-slot]').forEach((el) => el.classList.remove('is-visible'))
+    const resetState = (): void => {
+      root.querySelectorAll('[data-hunk-slot]').forEach((el) => el.classList.remove('is-visible'))
       popover.classList.remove('is-visible')
       popInput.innerHTML = ''
       addBtn.classList.remove('is-visible')
@@ -164,24 +138,20 @@ export function ReviewNotesAnimatedVisual(props: { reducedMotion: boolean }): JS
       diffScroll.classList.remove('is-hidden')
       term.classList.remove('is-visible')
       resetTerminal(term)
-      cursor.classList.remove('is-visible', 'is-clicking')
-      cursor.style.transition = 'none'
-      cursor.style.transform = 'translate(-30px, 220px)'
-      forceLayoutReflow(cursor)
-      cursor.style.transition = ''
+      resetCursor()
     }
 
-    function getNewLineNo(target: { hunk: number; lineIdx: number }): string {
+    const getNewLineNo = (target: { hunk: number; lineIdx: number }): string => {
       const row = findDiffRow(target.hunk, target.lineIdx)
       const lns = row?.querySelectorAll('.ravs-ln')
       return lns?.[1]?.textContent ?? '?'
     }
 
-    async function loop(): Promise<void> {
-      while (!cancelled) {
+    const loop = async (): Promise<void> => {
+      while (!isCancelled()) {
         resetState()
         await wait(520)
-        if (cancelled) {
+        if (isCancelled()) {
           return
         }
 
@@ -196,19 +166,19 @@ export function ReviewNotesAnimatedVisual(props: { reducedMotion: boolean }): JS
           moveCursor(row, -8, 4)
           anchorAddBtnTo(row)
           await wait(700)
-          if (cancelled) {
+          if (isCancelled()) {
             return
           }
 
           moveCursor(addBtn, 4, 4)
           await wait(360)
-          if (cancelled) {
+          if (isCancelled()) {
             return
           }
 
           cursor.classList.add('is-clicking')
           await wait(220)
-          if (cancelled) {
+          if (isCancelled()) {
             return
           }
           cursor.classList.remove('is-clicking')
@@ -221,16 +191,16 @@ export function ReviewNotesAnimatedVisual(props: { reducedMotion: boolean }): JS
           popover.classList.add('is-visible')
           moveCursor(popInput, 12, 18)
           await wait(280)
-          if (cancelled) {
+          if (isCancelled()) {
             return
           }
 
           await fillPopoverInput(target.body)
-          if (cancelled) {
+          if (isCancelled()) {
             return
           }
           await wait(360)
-          if (cancelled) {
+          if (isCancelled()) {
             return
           }
 
@@ -239,12 +209,12 @@ export function ReviewNotesAnimatedVisual(props: { reducedMotion: boolean }): JS
             moveCursor(addPopBtn, 30, 10)
           }
           await wait(280)
-          if (cancelled) {
+          if (isCancelled()) {
             return
           }
           cursor.classList.add('is-clicking')
           await wait(200)
-          if (cancelled) {
+          if (isCancelled()) {
             return
           }
           cursor.classList.remove('is-clicking')
@@ -255,25 +225,25 @@ export function ReviewNotesAnimatedVisual(props: { reducedMotion: boolean }): JS
             sendChip.classList.add('is-visible')
           }
           await wait(620)
-          if (cancelled) {
+          if (isCancelled()) {
             return
           }
         }
 
         moveCursor(sendBtn, 6, 8)
         await wait(420)
-        if (cancelled) {
+        if (isCancelled()) {
           return
         }
         cursor.classList.add('is-clicking')
         await wait(200)
-        if (cancelled) {
+        if (isCancelled()) {
           return
         }
         cursor.classList.remove('is-clicking')
         sendMenu.classList.add('is-visible')
         await wait(420)
-        if (cancelled) {
+        if (isCancelled()) {
           return
         }
 
@@ -283,12 +253,12 @@ export function ReviewNotesAnimatedVisual(props: { reducedMotion: boolean }): JS
           moveCursor(claudeRow, 24, 10)
         }
         await wait(540)
-        if (cancelled) {
+        if (isCancelled()) {
           return
         }
         cursor.classList.add('is-clicking')
         await wait(220)
-        if (cancelled) {
+        if (isCancelled()) {
           return
         }
         cursor.classList.remove('is-clicking')
@@ -298,7 +268,7 @@ export function ReviewNotesAnimatedVisual(props: { reducedMotion: boolean }): JS
         sendMenu.classList.remove('is-visible')
         sendBtn.classList.add('is-flash')
         await wait(560)
-        if (cancelled) {
+        if (isCancelled()) {
           return
         }
         sendBtn.classList.remove('is-flash')
@@ -308,15 +278,15 @@ export function ReviewNotesAnimatedVisual(props: { reducedMotion: boolean }): JS
           term,
           diffScroll,
           wait,
-          isCancelled: () => cancelled,
+          isCancelled,
           getNewLineNo
         })
-        if (cancelled) {
+        if (isCancelled()) {
           return
         }
 
         await wait(800)
-        if (cancelled) {
+        if (isCancelled()) {
           return
         }
       }
@@ -324,10 +294,7 @@ export function ReviewNotesAnimatedVisual(props: { reducedMotion: boolean }): JS
 
     void loop()
 
-    return () => {
-      cancelled = true
-      timers.forEach((timer) => window.clearTimeout(timer))
-    }
+    return cancel
   }, [reducedMotion])
 
   return (

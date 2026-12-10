@@ -101,6 +101,9 @@
   --color-editor-surface: var(--editor-surface);
   --color-floating-surface: var(--floating-surface);
   --color-dialog-surface: var(--dialog-surface);
+  --color-floating-border: var(--floating-border, var(--floating-border-default));
+  --color-menu-border: var(--floating-border, var(--menu-border-default));
+  --color-menu-separator: var(--menu-separator, var(--menu-separator-default));
   --color-agent-question: var(--agent-question);
   --color-agent-working: var(--agent-working);
   --color-agent-question-text: var(--agent-question-text);
@@ -313,6 +316,10 @@
   /* Glass tints for menus and dialogs; a plugin theme replaces both with its --popover. */
   --floating-surface: rgba(255, 255, 255, 0.82);
   --dialog-surface: color-mix(in srgb, var(--background) 96%, transparent);
+  /* Built-in floating outlines and menu separators; app themes override via --floating-border / --menu-separator. */
+  --floating-border-default: rgb(0 0 0 / 0.14);
+  --menu-border-default: rgb(0 0 0 / 0.07);
+  --menu-separator-default: rgb(0 0 0 / 0.07);
   --primary: #171717;
   --primary-foreground: #fafafa;
   --secondary: #f5f5f5;
@@ -347,11 +354,11 @@
   --workspace-status-progress: #d4a300;
   /* Active/pass waypoint blue in the workflow run card; distinct from warning amber. */
   --workflow-progress: #38bdf8;
-  --chart-1: var(--color-blue-300);
-  --chart-2: var(--color-blue-500);
-  --chart-3: var(--color-blue-600);
-  --chart-4: var(--color-blue-700);
-  --chart-5: var(--color-blue-800);
+  --chart-1: #0070f3;
+  --chart-2: #0284c7;
+  --chart-3: #0d9488;
+  --chart-4: #7c3aed;
+  --chart-5: #d97706;
   --worktree-sidebar: #f5f5f5;
   --worktree-sidebar-foreground: #0a0a0a;
   --worktree-sidebar-accent: #eaeaea;
@@ -474,6 +481,9 @@
   --popover-foreground: #f0f0f0;
   --floating-surface: rgba(0, 0, 0, 0.72);
   --dialog-surface: rgba(23, 23, 23, 0.96);
+  --floating-border-default: rgb(255 255 255 / 0.14);
+  --menu-border-default: rgb(255 255 255 / 0.09);
+  --menu-separator-default: rgb(255 255 255 / 0.1);
   --primary: #e5e5e5;
   --primary-foreground: #171717;
   --secondary: #262626;
@@ -497,11 +507,11 @@
   --workspace-status-progress: #d4a300;
   /* Active/pass waypoint blue in the workflow run card; distinct from warning amber. */
   --workflow-progress: #38bdf8;
-  --chart-1: var(--color-blue-300);
-  --chart-2: var(--color-blue-500);
-  --chart-3: var(--color-blue-600);
-  --chart-4: var(--color-blue-700);
-  --chart-5: var(--color-blue-800);
+  --chart-1: #3b82f6;
+  --chart-2: #38bdf8;
+  --chart-3: #2dd4bf;
+  --chart-4: #a78bfa;
+  --chart-5: #f59e0b;
   /* Mirror light mode’s lifted worktree sidebar above the dark canvas. */
   --worktree-sidebar: #2a2a2a;
   --worktree-sidebar-foreground: #f0f0f0;
@@ -664,6 +674,8 @@
   /* A plugin theme copies its --popover into these, so trust dialogs would paint on it. */
   --floating-surface: var(--mio-security-floating-surface);
   --dialog-surface: var(--mio-security-dialog-surface);
+  --floating-border: var(--floating-border-default);
+  --menu-separator: var(--menu-separator-default);
 }
 
 .linear-priority-bars {
@@ -1544,7 +1556,7 @@ html.native-shell .app-layout {
   cursor: row-resize;
 }
 
-.tab-group-split-resize-handle::after {
+.tab-group-split-resize-handle:not(.is-thin)::after {
   content: '';
   position: absolute;
   border-radius: 1px;
@@ -1553,7 +1565,7 @@ html.native-shell .app-layout {
   transition: background 100ms ease;
 }
 
-.tab-group-split-resize-handle.is-vertical::after {
+.tab-group-split-resize-handle:not(.is-thin).is-vertical::after {
   top: 0;
   bottom: 0;
   left: 50%;
@@ -1561,7 +1573,7 @@ html.native-shell .app-layout {
   transform: translateX(-50%);
 }
 
-.tab-group-split-resize-handle.is-horizontal::after {
+.tab-group-split-resize-handle:not(.is-thin).is-horizontal::after {
   left: 0;
   right: 0;
   top: 50%;
@@ -1603,28 +1615,162 @@ html.native-shell .app-layout {
   bottom: 0;
 }
 
-.tab-group-split-resize-handle.is-thin::after {
-  inset: 0;
-  width: auto;
-  height: auto;
-  transform: none;
-  border-radius: 0;
-  pointer-events: none;
-}
-
-.tab-group-split-resize-handle:hover::after,
-.tab-group-split-resize-handle.is-dragging::after {
+.tab-group-split-resize-handle:not(.is-thin):hover::after,
+.tab-group-split-resize-handle:not(.is-thin).is-dragging::after {
   background: var(--split-divider-hover);
 }
 
+/* Shared Design D drag-handle visual (tab-group thin splits + right side panel):
+   quiet 1px line at rest; on hover/drag, a 10px tinted band, 2px accent line, and 4x28px grip pill. */
+.panel-drag-handle-band {
+  position: absolute;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  background-color: transparent;
+  transition: background-color 120ms ease;
+}
+
+.panel-drag-handle.is-vertical > .panel-drag-handle-band {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 10px;
+  transform: translateX(-50%);
+}
+
+/* Right sidebar handle overlays the panel's left border (x = 0..1px); center the band on that 1px seam. */
+.panel-drag-handle.is-vertical.is-edge-left > .panel-drag-handle-band {
+  left: 0.5px;
+}
+
+.panel-drag-handle.is-vertical.is-edge-right > .panel-drag-handle-band {
+  left: calc(100% - 0.5px);
+}
+
+.panel-drag-handle.is-horizontal > .panel-drag-handle-band {
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 10px;
+  transform: translateY(-50%);
+}
+
+.panel-drag-handle-band::before {
+  content: '';
+  position: absolute;
+  background-color: var(--split-divider-setting, var(--split-divider));
+  transition:
+    background-color 120ms ease,
+    opacity 120ms ease,
+    width 120ms ease,
+    height 120ms ease;
+}
+
+.panel-drag-handle.is-vertical > .panel-drag-handle-band::before {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  transform: translateX(-50%);
+}
+
+.panel-drag-handle.is-horizontal > .panel-drag-handle-band::before {
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  transform: translateY(-50%);
+}
+
+/* The right sidebar's borderLeft paints the resting 1px line; reveal the handle line only when active. */
+.panel-drag-handle.is-edge-left > .panel-drag-handle-band::before,
+.panel-drag-handle.is-edge-right > .panel-drag-handle-band::before {
+  background-color: var(--split-divider-hover);
+  opacity: 0;
+}
+
+.panel-drag-handle-band::after {
+  content: '';
+  position: relative;
+  border-radius: 3px;
+  background-color: var(--split-divider-hover);
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.panel-drag-handle.is-vertical > .panel-drag-handle-band::after {
+  width: 4px;
+  height: 28px;
+}
+
+.panel-drag-handle.is-horizontal > .panel-drag-handle-band::after {
+  width: 28px;
+  height: 4px;
+}
+
+.panel-drag-handle:hover > .panel-drag-handle-band,
+.panel-drag-handle.is-dragging > .panel-drag-handle-band,
+.panel-drag-handle[data-seam-hover] > .panel-drag-handle-band,
+.panel-drag-handle[data-gutter-hover] > .panel-drag-handle-band {
+  background-color: color-mix(in srgb, var(--split-divider-hover) 14%, transparent);
+}
+
+.panel-drag-handle:hover > .panel-drag-handle-band::before,
+.panel-drag-handle.is-dragging > .panel-drag-handle-band::before,
+.panel-drag-handle[data-seam-hover] > .panel-drag-handle-band::before,
+.panel-drag-handle[data-gutter-hover] > .panel-drag-handle-band::before {
+  background-color: var(--split-divider-hover);
+  opacity: 1;
+}
+
+.panel-drag-handle.is-vertical:hover > .panel-drag-handle-band::before,
+.panel-drag-handle.is-vertical.is-dragging > .panel-drag-handle-band::before,
+.panel-drag-handle.is-vertical[data-seam-hover] > .panel-drag-handle-band::before,
+.panel-drag-handle.is-vertical[data-gutter-hover] > .panel-drag-handle-band::before {
+  width: 2px;
+}
+
+.panel-drag-handle.is-horizontal:hover > .panel-drag-handle-band::before,
+.panel-drag-handle.is-horizontal.is-dragging > .panel-drag-handle-band::before,
+.panel-drag-handle.is-horizontal[data-seam-hover] > .panel-drag-handle-band::before,
+.panel-drag-handle.is-horizontal[data-gutter-hover] > .panel-drag-handle-band::before {
+  height: 2px;
+}
+
+.panel-drag-handle:hover > .panel-drag-handle-band::after,
+.panel-drag-handle.is-dragging > .panel-drag-handle-band::after,
+.panel-drag-handle[data-seam-hover] > .panel-drag-handle-band::after,
+.panel-drag-handle[data-gutter-hover] > .panel-drag-handle-band::after {
+  opacity: 1;
+}
+
 /* Crossing a thin seam should not flash it; the highlight waits for a resting pointer, but a drag shows it at once. */
-.tab-group-split-resize-handle.is-thin:hover::after {
+.tab-group-split-resize-handle.is-thin:hover > .panel-drag-handle-band,
+.tab-group-split-resize-handle.is-thin:hover > .panel-drag-handle-band::before,
+.tab-group-split-resize-handle.is-thin:hover > .panel-drag-handle-band::after {
   transition-delay: var(--divider-hover-delay);
 }
 
-.tab-group-split-resize-handle.is-thin.is-dragging::after {
+.tab-group-split-resize-handle.is-thin.is-dragging > .panel-drag-handle-band,
+.tab-group-split-resize-handle.is-thin.is-dragging > .panel-drag-handle-band::before,
+.tab-group-split-resize-handle.is-thin.is-dragging > .panel-drag-handle-band::after {
   /* Dropping the transition also cancels a hover delay still pending from a quick grab. */
   transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel-drag-handle-band,
+  .panel-drag-handle-band::before,
+  .panel-drag-handle-band::after,
+  .tab-group-split-resize-handle.is-thin:hover > .panel-drag-handle-band,
+  .tab-group-split-resize-handle.is-thin:hover > .panel-drag-handle-band::before,
+  .tab-group-split-resize-handle.is-thin:hover > .panel-drag-handle-band::after {
+    transition: none;
+    transition-delay: 0s;
+  }
 }
 
 /* Electron drag hit-testing ignores z-index; every overlapping Radix portal needs explicit no-drag. */
@@ -2204,14 +2350,12 @@ html.native-shell .app-layout {
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--sidebar-ring) 18%, transparent);
 }
 
-/* Family paint owns the surface in both themes, including secondary occurrences. It snaps clear
-   because the family box has no fade, so a fading hover wash would stack on it after a click. */
+/* Family paint owns the surface in both themes, including secondary occurrences. */
 .worktree-sidebar-family-root [data-worktree-card-surface][data-worktree-card-active],
 .dark .worktree-sidebar-family-root [data-worktree-card-surface][data-worktree-card-active] {
   background: transparent;
   border-color: transparent;
   box-shadow: none;
-  transition-property: opacity;
 }
 
 /* Lineage connectors: quiet enough to sit behind cards, strong enough to read the tree at a glance. */

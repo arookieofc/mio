@@ -3,17 +3,18 @@ import type {
   HostedReviewMergeMethod,
   PendingHostedMerge,
   PendingHostedStateChange,
-  PendingProjectGitHubMerge,
-  TaskItem
+  PendingProjectGitHubMerge
 } from '../mobile-tasks-project-workspace-types'
 import type {
   GitHubAssignableUser,
   GitHubPRReviewSummary,
-  GitHubPRReviewerRow,
-  GitHubWorkItem
+  GitHubPRReviewerRow
 } from '../mobile-tasks-provider-detail-types'
 import { GITHUB_PR_MERGE_METHOD_I18N_KEYS } from '../../../../src/shared/github/pull-requests/merge/pull-request-merge-methods'
+import { formatGitHubReviewState } from '../../../../src/shared/github/pull-requests/pr-reviewer-display'
 import type { Translate } from '../../i18n/mobile-i18n'
+
+export { formatGitHubReviewState }
 
 export const LINEAR_PRIORITY_LABELS: Record<number, string> = {
   0: 'None',
@@ -29,23 +30,6 @@ export function getLinearPriorityLabel(priority: number): string {
 
 export function getLinearPriorityRank(priority: number): number {
   return priority === 0 ? 5 : priority
-}
-
-export function formatGitHubReviewState(state: string | null | undefined): string {
-  switch (state) {
-    case 'APPROVED':
-      return 'Approved'
-    case 'CHANGES_REQUESTED':
-      return 'Changes requested'
-    case 'COMMENTED':
-      return 'Commented'
-    case 'DISMISSED':
-      return 'Dismissed'
-    case 'PENDING':
-      return 'Pending'
-    default:
-      return 'Reviewed'
-  }
 }
 
 export function getGitHubReviewerRows(item: {
@@ -100,36 +84,6 @@ export function getGitHubReviewSummary(item: {
     return `${rows[0]!.login} - ${rows[0]!.stateLabel}`
   }
   return `${rows[0]!.login} +${rows.length - 1}`
-}
-
-export function formatGitHubPRDelta(item: GitHubWorkItem): string | null {
-  const parts: string[] = []
-  if (typeof item.additions === 'number') {
-    parts.push(`+${item.additions}`)
-  }
-  if (typeof item.deletions === 'number') {
-    parts.push(`-${item.deletions}`)
-  }
-  if (typeof item.changedFiles === 'number') {
-    parts.push(`${item.changedFiles} ${item.changedFiles === 1 ? 'file' : 'files'}`)
-  }
-  return parts.length > 0 ? parts.join(' ') : null
-}
-
-export function hostedBranchSummary(item: TaskItem): { head: string; base: string } | null {
-  if (item.provider === 'github' && item.source.type === 'pr') {
-    return {
-      head: item.source.branchName?.trim() || 'unknown head',
-      base: item.source.baseRefName?.trim() || 'base'
-    }
-  }
-  if (item.provider === 'gitlab' && item.source.type === 'mr') {
-    return {
-      head: item.source.branchName?.trim() || 'unknown head',
-      base: item.source.baseRefName?.trim() || 'base'
-    }
-  }
-  return null
 }
 
 export function getHostedReviewMergeMethodLabel(

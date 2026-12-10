@@ -96,22 +96,7 @@ export function getWorkspaceCardPropertiesValue(
   return count > 0 ? count : null
 }
 
-/** Project groups can hold folder workspaces, whose identity is a path, not a branch. */
-export function getWorkspaceCardDisplayChoiceLabel(
-  choice: (typeof WORKSPACE_CARD_DISPLAY_CHOICES)[number],
-  hasProjectGroups: boolean
-): string {
-  return choice.id === 'branch' && hasProjectGroups ? 'Branch / folder path' : choice.label
-}
-
 export type WorkspaceViewSection = 'show' | 'group' | 'arrange' | 'filters'
-
-export const WORKSPACE_VIEW_SECTION_LABELS: Record<WorkspaceViewSection, string | null> = {
-  show: 'Show',
-  group: 'Group by',
-  arrange: null,
-  filters: 'Filters'
-}
 
 export const WORKSPACE_VIEW_OPTIONS = [
   { key: 'hosts', section: 'show', label: 'Hosts' },

@@ -1,3 +1,5 @@
+import { createListenerSubscription } from '../../../../../../shared/events/listener-set'
+
 /**
  * What each mounted plugin panel has drawn, so `mio plugin shot` can wait for the current guest
  * (not the last good tree of the one a dev save replaced) before main captures it.
@@ -32,10 +34,7 @@ export function pluginPanelDrawStatus(tabKey: string): PluginPanelDrawStatus | n
   return statuses.get(tabKey) ?? null
 }
 
-export function subscribePluginPanelDraw(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+export const subscribePluginPanelDraw = createListenerSubscription(listeners)
 
 /** The `rev` query value main stamps on every guest URL. */
 export function pluginGuestUrlRevision(url: string | null): string | null {

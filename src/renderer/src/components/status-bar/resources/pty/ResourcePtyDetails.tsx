@@ -1,8 +1,8 @@
 import { Copy } from 'lucide-react'
-import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { translate } from '@/i18n/i18n'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
+import { copyTextWithToast } from '@/components/clipboard/copy-text-with-toast'
 import type { ResourcePtyRow } from './resource-pty-view-model'
 
 export function resourcePtyBindingLabel(
@@ -28,14 +28,12 @@ export function ResourcePtyDetails({
 }): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
-  const copySessionId = async (): Promise<void> => {
-    try {
-      await window.api.ui.writeClipboardText(row.session.id)
-      toast.success(t('resourceManager.pty.idCopied', 'Mio session ID copied'))
-    } catch {
-      toast.error(t('resourceManager.pty.copyFailed', 'Could not copy Mio session ID'))
-    }
-  }
+  const copySessionId = (): Promise<void> =>
+    copyTextWithToast(
+      row.session.id,
+      t('resourceManager.pty.idCopied', 'Mio session ID copied'),
+      t('resourceManager.pty.copyFailed', 'Could not copy Mio session ID')
+    )
   const unavailable = t('resourceManager.pty.unavailable', 'Unavailable')
   const ownership =
     row.session.agentOwnership === 'present'

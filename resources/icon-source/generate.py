@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 RES = ROOT / "resources"
 SOURCE = RES / "logo.svg"
 BUILD = RES / "build"
-TAURI = ROOT / "tauri-poc/src-tauri/icons"
+TAURI = ROOT / "tauri/src-tauri/icons"
 MOBILE = ROOT / "mobile/assets"
 DOCS = ROOT / "docs/site/public/docs"
 MARK = "".join(ET.tostring(path, encoding="unicode") for path in ET.parse(SOURCE).getroot())

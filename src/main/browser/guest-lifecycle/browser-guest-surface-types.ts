@@ -19,11 +19,6 @@ export type BrowserGuestEvent = {
   preventDefault?(): void
 }
 
-export type BrowserGuestIpcEvent = {
-  sender: unknown
-  senderFrame?: unknown
-}
-
 export type BrowserGuestWebContents = {
   id: number
   session: BrowserGuestSession

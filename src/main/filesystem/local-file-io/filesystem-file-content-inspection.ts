@@ -2,7 +2,6 @@ import {
   IMAGE_AND_PDF_PREVIEW_MIME_TYPES,
   filePreviewExtension
 } from '../../../shared/file-preview/file-preview-kind'
-import { localLogFileIdentity } from '../../ai-vault/transcripts/local-log-tail-reader'
 import { BINARY_PROBE_BYTES, isBinaryBuffer } from '../../../shared/file-preview/binary-buffer'
 import {
   fileTooLargeError,
@@ -66,26 +65,6 @@ export async function readLocalFileContent(
       return { content: '', isBinary: true }
     }
     return { content: buffer.toString('utf-8'), isBinary: false }
-  } finally {
-    await handle.close()
-  }
-}
-
-export async function readLocalLogSnapshot(filePath: string): Promise<LocalFileContent> {
-  const { handle, stats } = await openLocalRegularFile(filePath)
-  try {
-    if (stats.size > MAX_TEXT_FILE_SIZE) {
-      throw fileTooLargeError(stats.size, MAX_TEXT_FILE_SIZE)
-    }
-    const buffer = await readLocalFileBounded(handle, MAX_TEXT_FILE_SIZE, stats.size)
-    if (isBinaryBuffer(buffer)) {
-      return { content: '', isBinary: true }
-    }
-    return {
-      content: buffer.toString('utf8'),
-      isBinary: false,
-      fileIdentity: localLogFileIdentity(stats)
-    }
   } finally {
     await handle.close()
   }

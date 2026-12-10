@@ -28,14 +28,6 @@ type EvidenceState = {
 
 const evidenceByEnvironment = new Map<string, EvidenceState>()
 
-export function resetRuntimeEnvironmentCapabilityEvidence(): void {
-  evidenceByEnvironment.clear()
-}
-
-export function clearRuntimeEnvironmentCapabilityEvidence(environmentId: string): void {
-  evidenceByEnvironment.delete(environmentId)
-}
-
 function stateFor(environmentId: string): EvidenceState {
   let state = evidenceByEnvironment.get(environmentId)
   if (!state) {
@@ -56,12 +48,6 @@ export function captureRuntimeEnvironmentCapabilityEvidence(
     epoch: state.epoch,
     sequence: ++state.nextSequence
   }
-}
-
-export function advanceRuntimeEnvironmentCapabilityIncarnation(environmentId: string): void {
-  const state = stateFor(environmentId)
-  state.epoch += 1
-  state.accepted = null
 }
 
 export function getRuntimeEnvironmentCapabilityIncarnation(environmentId: string): number {

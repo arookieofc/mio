@@ -12,11 +12,7 @@ import {
   WorktreeJumpPaletteActionRow,
   WorktreeJumpPaletteProjectRow
 } from './worktree-jump-palette-project-action-rows'
-import { WorktreeJumpPaletteWorkspaceTabRow } from './worktree-jump-palette-workspace-tab-row'
-import {
-  WorktreeJumpPaletteBrowserRow,
-  WorktreeJumpPaletteSimulatorRow
-} from './worktree-jump-palette-browser-simulator-rows'
+import { WorktreeJumpPaletteOpenTabRow } from './worktree-jump-palette-open-tab-row'
 import { useTranslate } from '@/i18n/use-translate'
 import { WorktreeJumpPaletteExtraRow } from './worktree-jump-palette-extra-row'
 
@@ -118,30 +114,17 @@ export function WorktreeJumpPaletteEntry({
       <WorktreeJumpPaletteActionRow entry={entry} renderKey={renderKey} controller={controller} />
     )
   }
-  if (entry.type === 'workspace-tab') {
-    return (
-      <WorktreeJumpPaletteWorkspaceTabRow
-        entry={entry}
-        renderKey={renderKey}
-        controller={controller}
-      />
-    )
-  }
   if (entry.type === 'extra') {
     return (
       <WorktreeJumpPaletteExtraRow entry={entry} renderKey={renderKey} controller={controller} />
     )
   }
-  if (entry.type === 'simulator-tab') {
-    return (
-      <WorktreeJumpPaletteSimulatorRow
-        entry={entry}
-        renderKey={renderKey}
-        controller={controller}
-      />
-    )
-  }
   return (
-    <WorktreeJumpPaletteBrowserRow entry={entry} renderKey={renderKey} controller={controller} />
+    <WorktreeJumpPaletteOpenTabRow
+      key={entry.type}
+      entry={entry}
+      renderKey={renderKey}
+      controller={controller}
+    />
   )
 }

@@ -12,9 +12,10 @@ import { mapSettledWithConcurrency } from '../../../../../shared/concurrency/map
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import type { GitLabDialogRepoSelector } from '../../gitlab-item-dialog/gitlab-item-dialog-types'
-import type { GitLabWorkItem, GitLabTodo } from '../../../../../shared/gitlab/gitlab-types'
+import type { GitLabWorkItem } from '../../../../../shared/gitlab/gitlab-types'
 import { getTaskPageRepoSourceContext } from '../../../lib/work-items/task-repo-source-context'
 import { isGitLabIssueFilter, isGitLabMRFilter } from '../task-page-source-context'
+import { useTaskPageGitLabTodos } from './use-task-page-gitlab-todos'
 
 // Leave headroom below the runtime RPC foreground concurrency of eight for sidebar and other callers.
 export const GITLAB_TASK_FETCH_CONCURRENCY = 6
@@ -49,8 +50,16 @@ type GitLabLoadingInput = Pick<
   | 'setGitlabError'
   | 'gitlabRefreshNonce'
   | 'gitlabView'
+  | 'gitlabTodos'
   | 'setGitlabTodos'
+  | 'gitlabTodosLoading'
   | 'setGitlabTodosLoading'
+  | 'gitlabTodosError'
+  | 'setGitlabTodosError'
+  | 'gitlabTodoState'
+  | 'setGitlabTodoState'
+  | 'gitlabTodoAction'
+  | 'setGitlabTodoAction'
   | 'activeGitlabFilter'
   | 'gitlabMRInvolvement'
   | 'gitlabItems'
@@ -64,19 +73,16 @@ type GitLabLoadingInput = Pick<
   | 'recheckUnreachableTaskSourceHosts'
 >
 
-export function useTaskPageGitLabLoading<Model extends GitLabLoadingInput>(model: Model): Model {
+export function useTaskPageGitLabLoading<Model extends GitLabLoadingInput>(model: Model) {
   const {
     selectedRepos,
     selectedReposKey,
-    primaryRepo,
     taskSource,
     setGitlabItems,
     setGitlabLoading,
     setGitlabError,
     gitlabRefreshNonce,
     gitlabView,
-    setGitlabTodos,
-    setGitlabTodosLoading,
     activeGitlabFilter,
     gitlabMRInvolvement,
     gitlabListQueryKey,
@@ -130,61 +136,28 @@ export function useTaskPageGitLabLoading<Model extends GitLabLoadingInput>(model
     const capabilityChecks: GitLabCapabilityChecks = new Map()
     setGitlabLoading(true)
     setGitlabError(null)
-    const fetchItems =
-      gitlabView === 'issues'
-        ? (repo: (typeof eligibleRepos)[0]) => {
-            const isAssignedToMe = activeIssueFilter === 'assigned-to-me'
-            const selector = gitLabTaskRepoSelector(repo)
-            return gitLabApiFor(selector)
-              .listIssues({
-                ...selector,
-                state: 'opened',
-                assignee: isAssignedToMe ? '@me' : undefined,
-                limit: 50
-              })
-              .then((result) => {
-                const typed = result as {
-                  items: GitLabWorkItem[]
-                  error?: {
-                    type?: string
-                    message: string
-                  }
-                }
-                // Non-GitLab repos in mixed selections return not_found; omit them without a false failure banner.
-                const error = typed.error?.type === 'not_found' ? undefined : typed.error
-                return {
-                  repo,
-                  items: typed.items,
-                  error
-                }
-              })
-          }
-        : (repo: (typeof eligibleRepos)[0]) => {
-            const selector = gitLabTaskRepoSelector(repo)
-            return gitLabApiFor(selector, { capabilityChecks })
-              .listMRs({
-                ...selector,
-                state: activeMRFilter ?? 'opened',
-                ...(gitlabMRInvolvement ? { involvement: gitlabMRInvolvement } : {}),
-                page: 1,
-                perPage: 50
-              })
-              .then((result) => {
-                const typed = result as {
-                  items: GitLabWorkItem[]
-                  error?: {
-                    type?: string
-                    message: string
-                  }
-                }
-                const error = typed.error?.type === 'not_found' ? undefined : typed.error
-                return {
-                  repo,
-                  items: typed.items,
-                  error
-                }
-              })
-          }
+    const fetchItems = (repo: Repo) => {
+      const selector = gitLabTaskRepoSelector(repo)
+      const request =
+        gitlabView === 'issues'
+          ? gitLabApiFor(selector).listIssues({
+              ...selector,
+              state: 'opened',
+              assignee: activeIssueFilter === 'assigned-to-me' ? '@me' : undefined,
+              limit: 50
+            })
+          : gitLabApiFor(selector, { capabilityChecks }).listMRs({
+              ...selector,
+              state: activeMRFilter ?? 'opened',
+              ...(gitlabMRInvolvement ? { involvement: gitlabMRInvolvement } : {}),
+              page: 1,
+              perPage: 50
+            })
+      return request.then(({ items, error }) => {
+        // Non-GitLab repos in mixed selections return not_found.
+        return { repo, items, error: error?.type === 'not_found' ? undefined : error }
+      })
+    }
     recheckUnreachableTaskSourceHosts(userRefresh ? { force: true } : undefined)
     const isOnUnreachableHost = (repo: Repo): boolean => {
       const hostId = getTaskPageRepoSourceContext(repo, 'gitlab')?.hostId
@@ -265,52 +238,16 @@ export function useTaskPageGitLabLoading<Model extends GitLabLoadingInput>(model
     setGitlabListQueryKey
   ])
 
-  // Todos are user-scoped and ignore repo/chip filters, so fetch them independently.
-  useEffect(() => {
-    if (taskSource !== 'gitlab' || gitlabView !== 'todos') {
-      return
-    }
-    if (!primaryRepo?.path) {
-      setGitlabTodos([])
-      setGitlabTodosLoading(false)
-      return
-    }
-    let stale = false
-    setGitlabTodosLoading(true)
-    const selector = gitLabTaskRepoSelector(primaryRepo)
-    void gitLabApiFor(selector)
-      .todos(selector)
-      .then((todos) => {
-        if (!stale) {
-          setGitlabTodos(todos as GitLabTodo[])
-        }
-      })
-      .catch(() => {
-        if (!stale) {
-          setGitlabTodos([])
-        }
-      })
-      .finally(() => {
-        if (!stale) {
-          setGitlabTodosLoading(false)
-        }
-      })
-    return () => {
-      stale = true
-    }
-  }, [
-    taskSource,
-    gitlabView,
-    gitlabRefreshNonce,
-    primaryRepo,
-    setGitlabTodosLoading,
-    setGitlabTodos
-  ])
+  const modelWithTodos = useTaskPageGitLabTodos(model)
   if (gitlabView !== 'todos' && gitlabListQueryKey !== currentListQueryKey) {
-    model.gitlabItems = []
-    model.displayedGitLabItems = []
-    model.gitlabError = null
-    model.gitlabLoading = true
+    modelWithTodos.gitlabItems = []
+    modelWithTodos.displayedGitLabItems = []
+    modelWithTodos.gitlabError = null
+    modelWithTodos.gitlabLoading = true
   }
-  return model
+  return modelWithTodos
 }
+
+export type TaskPageGitLabLoadingModel = ReturnType<
+  typeof useTaskPageGitLabLoading<TaskPageProviderMetadataModel>
+>

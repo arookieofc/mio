@@ -1,7 +1,35 @@
 import { Button } from '@/components/ui/button'
-import { useTranslate } from '@/i18n/use-translate'
+import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { openAppHttpLinkFromAnchor } from '@/lib/browser/navigation/app-http-link-open'
 import type { GitHubWorkflowEvidence } from '../../../../../shared/automations/github-workflow-gate'
+
+export function githubWorkflowEvidenceLabel(
+  t: Translate,
+  evidence: GitHubWorkflowEvidence
+): string {
+  if (evidence.kind === 'checks' && evidence.waitingFor === 'draft') {
+    return t('automations.pipeline.queue.readyPr', 'Mark the pull request ready')
+  }
+  if (evidence.kind === 'merge' && evidence.state === 'pending') {
+    return t('automations.pipeline.github.review', 'Waiting for merge review')
+  }
+  return githubWorkflowStateLabel(t, evidence.state)
+}
+
+function githubWorkflowStateLabel(t: Translate, state: GitHubWorkflowEvidence['state']): string {
+  switch (state) {
+    case 'passed':
+      return t('automations.pipeline.github.passed', 'Required checks passed')
+    case 'failed':
+      return t('automations.pipeline.github.failed', 'Required checks failed')
+    case 'pending':
+      return t('automations.pipeline.github.pending', 'Checks pending')
+    case 'merged':
+      return t('automations.pipeline.github.merged', 'Pull request merged')
+    case 'changed':
+      return t('automations.pipeline.github.changed', 'Pull request changed')
+  }
+}
 
 export function GitHubWorkflowRunEvidence({
   evidence,
@@ -18,20 +46,9 @@ export function GitHubWorkflowRunEvidence({
   const t = useTranslate()
   const source = approval?.checks ?? evidence
   const checks = source.kind === 'checks' ? source.checks : []
-  const status = {
-    passed: t('automations.pipeline.github.passed', 'Required checks passed'),
-    failed: t('automations.pipeline.github.failed', 'Required checks failed'),
-    pending: t('automations.pipeline.github.pending', 'Checks pending'),
-    merged: t('automations.pipeline.github.merged', 'Pull request merged'),
-    changed: t('automations.pipeline.github.changed', 'Pull request changed')
-  }
   return (
     <div className="flex min-w-0 flex-col gap-2 rounded-md border border-border p-3 text-sm">
-      <p className="font-medium">
-        {approval || (evidence.kind === 'merge' && evidence.state === 'pending')
-          ? t('automations.pipeline.github.review', 'Waiting for merge review')
-          : status[evidence.state]}
-      </p>
+      <p className="font-medium">{githubWorkflowEvidenceLabel(t, evidence)}</p>
       <p className="break-all font-mono text-xs text-muted-foreground">
         #{evidence.number} · {evidence.base} · {evidence.headSha.slice(0, 12)}
       </p>
@@ -58,7 +75,9 @@ export function GitHubWorkflowRunEvidence({
                 check.name
               )}
               {' · '}
-              <span className="text-muted-foreground">{status[check.state]}</span>
+              <span className="text-muted-foreground">
+                {githubWorkflowStateLabel(t, check.state)}
+              </span>
             </li>
           ))}
         </ul>

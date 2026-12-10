@@ -71,7 +71,6 @@ export const WorkerApprovalPayloadSchema = lazyZodSchema(() =>
   })
 )
 export type WorkerApprovalPayload = z.infer<typeof WorkerApprovalPayloadSchema>
-export type WorkerApprovalState = WorkerApprovalPayload['state']
 
 /** The same approval once closed: nothing left to answer, and how it closed. */
 export function closedApproval(
@@ -89,4 +88,15 @@ export function closedApproval(
   // A countdown means nothing once the prompt is closed.
   delete closed.expiresAt
   return closed
+}
+
+// Why 15 s: the agent's own timeout sends its closing message within moments of the countdown.
+const LAPSE_GRACE_MS = 15_000
+
+/** When an open card stops being shown: its agent decided on its own and no closing message came,
+ *  as when the app restarted while the prompt was open. Never for a closed one or one with no countdown. */
+export function workerApprovalLapsesAt(approval: WorkerApprovalPayload): number {
+  const expiresAt =
+    approval.state === 'open' && approval.expiresAt ? Date.parse(approval.expiresAt) : Number.NaN
+  return Number.isFinite(expiresAt) ? expiresAt + LAPSE_GRACE_MS : Number.POSITIVE_INFINITY
 }

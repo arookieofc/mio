@@ -23,6 +23,8 @@ import { NativeChatForkAction } from '../actions/NativeChatForkAction'
 import type { useNativeChatWorkRun } from '../../tools/runs/use-native-chat-work-run'
 import { useTranslate } from '@/i18n/use-translate'
 import { NativeChatGalleryMessageContext } from '../../media/images/gallery/native-chat-image-gallery-context'
+import { NativeChatCitationPills } from './NativeChatCitationPill'
+import { nativeChatCitationSourcesFromBlocks } from './native-chat-citation-model'
 
 function messageIsStreaming(
   message: NativeChatMessage,
@@ -81,6 +83,8 @@ export function NativeChatAssistantMessageRow({
   // a turn they belong to its holder, which may draw only images when folding hid its words.
   // A subagent's sheet is read-only history: its rows offer no turn actions.
   const inSheet = useContext(NativeChatInSubagentSheet)
+  // Sources the provider reported beside the answer, never a synthesized relevance.
+  const citationSources = nativeChatCitationSourcesFromBlocks(toolRun?.blocks ?? content.tools)
   const showControls =
     !isSystem &&
     !inSheet &&
@@ -129,6 +133,9 @@ export function NativeChatAssistantMessageRow({
         <NativeChatGalleryMessageContext value={null}>
           <NativeChatToolRun {...toolRun} />
         </NativeChatGalleryMessageContext>
+      ) : null}
+      {citationSources.length > 0 ? (
+        <NativeChatCitationPills sources={citationSources} className="select-none" />
       ) : null}
       {showControls ? (
         <NativeChatAgentControls

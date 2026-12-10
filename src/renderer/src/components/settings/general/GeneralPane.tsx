@@ -32,6 +32,8 @@ import { defaultScopeHost } from '@/runtime/hosts/selection/default-creation-hos
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { GeneralConfirmationsSection } from './GeneralConfirmationsSection'
 import { GeneralSearchResults } from './GeneralSearchResults'
+import { OrcaImportSection } from './OrcaImportSection'
+import { getGeneralOrcaImportSearchEntries } from './orca-import-search'
 import { getGeneralSubPageTitle, type GeneralSubPage } from './general-sub-pages'
 import { useOpenInMenuDraft } from './OpenInMenuSetting'
 
@@ -301,6 +303,9 @@ function GeneralRootSettings({
           wslAvailable={wslAvailable}
           wslCapabilitiesLoading={wslCapabilitiesLoading}
         />
+      ) : null}
+      {matchesSettingsSearch(query, getGeneralOrcaImportSearchEntries()) ? (
+        <OrcaImportSection />
       ) : null}
       {aboutMatches ? (
         <GeneralUpdateSettingsSection>

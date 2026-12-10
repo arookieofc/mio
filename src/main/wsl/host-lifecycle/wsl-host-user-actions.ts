@@ -8,11 +8,6 @@ export type WslHostUserAction = { kind: 'added' | 'removed'; distro: string }
 
 const listeners = new Set<(action: WslHostUserAction) => void>()
 
-export function onWslHostUserAction(listener: (action: WslHostUserAction) => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
-
 export function noteWslHostUserAction(action: WslHostUserAction): void {
   for (const listener of listeners) {
     listener(action)

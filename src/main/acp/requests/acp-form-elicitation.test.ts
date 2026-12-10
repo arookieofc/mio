@@ -70,6 +70,42 @@ describe('acpFormElicitationPresentation', () => {
       }
     })
   })
+
+  it('sends write-in text only to the companion field when a choice field has one', () => {
+    // Copilot write-ins meet a forwarded MCP form that pairs its choice fields with text companions.
+    const presentation = acpFormElicitationPresentation(
+      {
+        mode: 'form',
+        message: 'Configure the deploy',
+        requestedSchema: {
+          properties: {
+            region: { type: 'string', title: 'Region', enum: ['us', 'eu'] },
+            region_other: { type: 'string', title: 'Other region' },
+            colors: { type: 'array', title: 'Colors', items: { anyOf: [...options, otherOption] } },
+            colors_other: { type: 'string', title: 'Other color' }
+          },
+          required: ['colors']
+        }
+      },
+      { writeIns: true }
+    )
+    expect(
+      presentation.reply({
+        kind: 'answers',
+        answers: [
+          { questionId: 'q1', optionIds: [], other: 'ap-southeast' },
+          { questionId: 'q2', optionIds: ['o2'], other: 'Teal' }
+        ]
+      })
+    ).toEqual({
+      action: 'accept',
+      content: {
+        region_other: 'ap-southeast',
+        colors: ['option_1', 'other'],
+        colors_other: 'Teal'
+      }
+    })
+  })
 })
 
 function form(required: string[]) {
@@ -117,5 +153,59 @@ describe('ACP form elicitation replies', () => {
         ]
       })
     ).toThrow(/does not match/)
+  })
+})
+
+function numberForm() {
+  return acpFormElicitationPresentation({
+    mode: 'form',
+    message: 'Size the cluster',
+    requestedSchema: {
+      properties: {
+        replicas: { type: 'integer', title: 'Replicas' },
+        cpu: { type: 'number', title: 'CPU cores' }
+      },
+      required: ['replicas']
+    }
+  })
+}
+
+function answerNumbers(replicas: string, cpu: string) {
+  return numberForm().reply({
+    kind: 'answers',
+    answers: [
+      { questionId: 'q1', optionIds: [], other: replicas },
+      { questionId: 'q2', optionIds: [], other: cpu }
+    ]
+  })
+}
+
+describe('ACP form number fields', () => {
+  it('asks for a number field as typed text', () => {
+    const { body } = numberForm()
+    const questions = body.kind === 'question' ? (body.questions ?? []) : []
+    expect(questions.map((question) => question.header)).toEqual(['Replicas', 'CPU cores'])
+    for (const question of questions) {
+      expect(question.options).toEqual([])
+      expect(question.freeTextQuestionId).toBe(question.id)
+    }
+  })
+
+  it('sends typed text that reads as the field type as a number', () => {
+    expect(answerNumbers('3', ' 2.5 ')).toEqual({
+      action: 'accept',
+      content: { replicas: 3, cpu: 2.5 }
+    })
+  })
+
+  it('sends typed text that does not read as the field type as written', () => {
+    expect(answerNumbers('2.5', 'about four')).toEqual({
+      action: 'accept',
+      content: { replicas: '2.5', cpu: 'about four' }
+    })
+  })
+
+  it('refuses an empty answer to a required number field', () => {
+    expect(() => answerNumbers('', '1')).toThrow(/does not match/)
   })
 })

@@ -125,6 +125,11 @@ const STATIC_TITLE_COPY = {
   'fileExplorer.copyRelativePath': () =>
     translate('keybindings.title.fileExplorerCopyRelativePath', 'Copy relative file path'),
   'fileExplorer.delete': () => translate('keybindings.title.fileExplorerDelete', 'Delete file'),
+  'fileExplorer.copyFiles': () =>
+    translate('auto.components.right.sidebar.FileExplorerRow.98a79948b3', 'Copy'),
+  'fileExplorer.cutFiles': () => translate('explorerCut.action', 'Cut'),
+  'fileExplorer.pasteFiles': () => translate('fileExplorerPaste.action', 'Paste Files'),
+  'fileExplorer.moveToFolder': () => translate('explorerMove.title', 'Move to Folder'),
   'fileExplorer.toggleDotfiles': () =>
     translate('keybindings.title.fileExplorerToggleDotfiles', 'Toggle dotfiles'),
   'settings.search': () => translate('keybindings.title.3acf4e9eb1', 'Search settings'),

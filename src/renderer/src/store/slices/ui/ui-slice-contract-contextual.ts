@@ -50,6 +50,7 @@ export type UISliceContextual = {
     | 'project-run'
     | 'project-problems'
     | 'project-tools'
+    | 'editor-bookmarks'
     | 'worktree-palette'
     | 'workspace-cleanup'
     | 'project-added'
@@ -134,8 +135,6 @@ export type UISliceContextual = {
   dismissStatusBarCompactChangeNotice: () => void
   usageEmptyStateDismissed: boolean
   dismissUsageEmptyState: () => void
-  pluginsAlphaNoticeDismissed: boolean
-  dismissPluginsAlphaNotice: () => void
   codexTerminalServerIsolationNoticeSeen: boolean
   markCodexTerminalServerIsolationNoticeSeen: () => void
   codexSharedSettingsNoticeSeen: boolean

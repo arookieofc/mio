@@ -1,4 +1,5 @@
 import { SkillRootUnreadableError } from './skill-root-unreadable'
+import { setBoundedMapEntry } from '../../../shared/collections/bounded-collection'
 
 export type SkillScanOutcome<T> = { value: T; cached: boolean }
 
@@ -125,14 +126,11 @@ export class SkillScanCoalescer<T> {
   }
 
   private write(key: string, value: T, ttlMs: number): void {
-    this.cache.delete(key)
-    this.cache.set(key, { value, expiresAt: this.now() + ttlMs })
-    while (this.cache.size > this.maximumEntries) {
-      const oldestKey = this.cache.keys().next().value
-      if (oldestKey === undefined) {
-        break
-      }
-      this.cache.delete(oldestKey)
-    }
+    setBoundedMapEntry(
+      this.cache,
+      key,
+      { value, expiresAt: this.now() + ttlMs },
+      this.maximumEntries
+    )
   }
 }

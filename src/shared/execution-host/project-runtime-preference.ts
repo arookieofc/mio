@@ -1,3 +1,4 @@
+import { isNonNullObject as isRecord } from '../validation/is-record'
 import { parseWslUncPath } from '../file-access/wsl-paths'
 
 /**
@@ -70,10 +71,6 @@ export function isKnownMissingDistro(
   availableWslDistros: readonly string[] | null | undefined
 ): boolean {
   return Array.isArray(availableWslDistros) && !availableWslDistros.includes(distro)
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
 }
 
 export function normalizeDistro(value: unknown): string | null {

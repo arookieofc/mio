@@ -76,6 +76,7 @@ export const useDebugSessionStore = create<DebugSessionState>((set, get) => ({
   threads: [],
   activeThreadId: null,
   activeFrameId: null,
+  restartingFrame: false,
   frames: [],
   scopes: [],
   variablesByRef: {},
@@ -144,8 +145,8 @@ export const useDebugSessionStore = create<DebugSessionState>((set, get) => ({
       const save = debugLaunchSave(config, context, isCurrent)
       connection = await connectDebugTransport(
         context,
-        (payload) => {
-          receive(payload)
+        (payload, stopSequence) => {
+          receive(payload, stopSequence)
           if (
             (payload.event.kind === 'terminated' || payload.event.kind === 'exited') &&
             get().status === 'terminated'
@@ -195,7 +196,7 @@ export const useDebugSessionStore = create<DebugSessionState>((set, get) => ({
       )
       if (!isCurrent()) {
         if (!connection && isTauriNativeHost()) {
-          await invokeNative('poc_debug_stop', { session: sid }).catch(() => {})
+          await invokeNative('mio_debug_stop', { session: sid }).catch(() => {})
         }
         return
       }
@@ -268,7 +269,7 @@ export const useDebugSessionStore = create<DebugSessionState>((set, get) => ({
     }
     if (isTauriNativeHost()) {
       for (const sid of targets) {
-        await invokeNative('poc_debug_stop', { session: sid }).catch(() => {})
+        await invokeNative('mio_debug_stop', { session: sid }).catch(() => {})
       }
     }
   },

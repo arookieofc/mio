@@ -1,4 +1,5 @@
 import { MAX_FILE_RANGE_READ_BYTES } from '../../../../../../shared/file-content/file-range-read'
+import { refreshMapEntry } from '../../../../../../shared/collections/bounded-collection'
 import {
   readRuntimeFileRange,
   statRuntimeReadTarget
@@ -130,10 +131,8 @@ export class CsvPagedPreview {
 
   private async loadPage(pageIndex: number, range: CsvPageRange): Promise<string[][]> {
     this.checkCanceled()
-    const cached = this.cache.get(pageIndex)
+    const cached = refreshMapEntry(this.cache, pageIndex)
     if (cached) {
-      this.cache.delete(pageIndex)
-      this.cache.set(pageIndex, cached)
       return cached.rows
     }
     const bytes = await this.read(range.start, range.end)

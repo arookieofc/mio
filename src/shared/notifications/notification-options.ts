@@ -4,6 +4,7 @@ import { formatUsageLimitResetClock } from '../agent-session/failures/agent-sess
 import { formatAgentTypeLabel } from '../agent-status/presentation/agent-type-label'
 import type { NotificationDispatchRequest } from './notification-settings-types'
 import { hasSlackMentionMarkup, slackMentionsPlainText } from '../connectors/slack-message-markup'
+import { buildGitLabTodoNotificationOptions } from './gitlab-todo-notification-options'
 
 type NotificationTranslator = (key: string, fallback: string) => string
 
@@ -30,6 +31,15 @@ export function buildNotificationOptions(
       ),
       body: args.repoLabel ? `${args.repoLabel} · ${attention}` : attention
     }
+  }
+
+  if (args.source === 'gitlab-todo') {
+    return buildGitLabTodoNotificationOptions(
+      args,
+      translate,
+      fillNotificationPlaceholders,
+      normalizeNotificationText
+    )
   }
 
   if (args.source === 'test') {

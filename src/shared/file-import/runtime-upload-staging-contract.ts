@@ -27,8 +27,6 @@ export type StagedRuntimeUploadSource =
   | { sourcePath: string; status: 'skipped'; reason: RuntimeUploadSkipReason }
   | { sourcePath: string; status: 'failed'; reason: string }
 
-export type StageRuntimeUploadResult = { sources: StagedRuntimeUploadSource[] }
-
 /** Renderer → main request to pump one staged file's bytes to the runtime. */
 export type RuntimeUploadFileStreamRequest = {
   /** Paired runtime id; omitted when the local runtime owns a direct SSH worktree. */

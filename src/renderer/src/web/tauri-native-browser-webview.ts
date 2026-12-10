@@ -124,7 +124,7 @@ function invokeBrowserPageCommand<T>(
 }
 
 function setNativeBounds(page: NativeBrowserPage): void {
-  void invokeBrowserPageCommand(page, 'poc_browser_set_bounds', {
+  void invokeBrowserPageCommand(page, 'mio_browser_set_bounds', {
     browserPageId: page.browserPageId,
     bounds: pageBounds(page.element)
   })
@@ -137,7 +137,7 @@ function queueNavigation(page: NativeBrowserPage, url: string): void {
     page.history = [...page.history.slice(0, page.historyIndex + 1), url]
     page.historyIndex = page.history.length - 1
   }
-  void invokeBrowserPageCommand(page, 'poc_browser_navigate', {
+  void invokeBrowserPageCommand(page, 'mio_browser_navigate', {
     browserPageId: page.browserPageId,
     url
   })
@@ -148,7 +148,7 @@ function closeNativePage(page: NativeBrowserPage): void {
     return
   }
   page.destroyed = true
-  void invokeBrowserPageCommand(page, 'poc_browser_close', {
+  void invokeBrowserPageCommand(page, 'mio_browser_close', {
     browserPageId: page.browserPageId
   })
     .then(() => dispatchElementEvent(page, 'destroyed'))
@@ -188,7 +188,7 @@ export function setTauriNativeBrowserWebviewVisible(browserPageId: string, visib
     return
   }
   setNativeBounds(page)
-  void invokeBrowserPageCommand(page, 'poc_browser_set_visible', { browserPageId, visible }).catch(
+  void invokeBrowserPageCommand(page, 'mio_browser_set_visible', { browserPageId, visible }).catch(
     () => {}
   )
 }
@@ -236,7 +236,7 @@ export function createTauriNativeBrowserWebview({
   if (appendToContainer && container) {
     container.appendChild(element)
   }
-  page.ready = invokeNative<{ url: string }>('poc_browser_create', {
+  page.ready = invokeNative<{ url: string }>('mio_browser_create', {
     args: {
       browserPageId,
       partition,

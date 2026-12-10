@@ -26,11 +26,6 @@ export function lastRuntimeHostAnswer(contact: RuntimeHostContact): RuntimeStatu
   return contact.verdict === 'live' ? contact.status : contact.lastAnswer
 }
 
-/** The answer only while it is current, for decisions that must not act on a stale fact. */
-export function liveRuntimeHostStatus(contact: RuntimeHostContact): RuntimeStatus | null {
-  return contact.verdict === 'live' ? contact.status : null
-}
-
 /** True only for the host's own terminal verdicts — the one state that may withdraw a fact. */
 export function isRuntimeHostContactRevokedVerdict(contact: RuntimeHostContact): boolean {
   return contact.verdict === 'refused' || contact.verdict === 'retired'

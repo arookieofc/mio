@@ -37,10 +37,6 @@ export type OpenFileIndexes = {
   byWorktreeAndId: OpenFileByWorktreeAndId
   idsByWorktree: Map<string, string[]>
 }
-export type FallbackEditorTabTarget = {
-  tabId: string
-  groupId: string | null
-}
 export type TabsProjectionCacheEntry = {
   worktreeId: string
   tabs: NonNullable<AppState['tabsByWorktree'][string]>
@@ -61,26 +57,17 @@ export type OpenFilesProjectionCache = {
   entries: Map<string, OpenFilesProjectionCacheEntry>
   projection: string
 }
-export type BrowserWorkspacesProjectionCacheEntry = {
-  workspaces: NonNullable<AppState['browserTabsByWorktree'][string]>
-  keyJson: string
+export type BrowserProjectionCache<Item> = {
+  source: Record<string, Item[]>
+  entries: Map<string, { items: Item[]; keyJson: string; projection: string }>
   projection: string
 }
-export type BrowserWorkspacesProjectionCache = {
-  source: AppState['browserTabsByWorktree']
-  entries: Map<string, BrowserWorkspacesProjectionCacheEntry>
-  projection: string
-}
-export type BrowserPagesProjectionCacheEntry = {
-  pages: NonNullable<AppState['browserPagesByWorkspace'][string]>
-  keyJson: string
-  projection: string
-}
-export type BrowserPagesProjectionCache = {
-  source: AppState['browserPagesByWorkspace']
-  entries: Map<string, BrowserPagesProjectionCacheEntry>
-  projection: string
-}
+export type BrowserWorkspacesProjectionCache = BrowserProjectionCache<
+  AppState['browserTabsByWorktree'][string][number]
+>
+export type BrowserPagesProjectionCache = BrowserProjectionCache<
+  AppState['browserPagesByWorkspace'][string][number]
+>
 /** One dirty file's content and last published draft stamp. */
 export type EditorDraftHashCacheEntry = {
   content: string

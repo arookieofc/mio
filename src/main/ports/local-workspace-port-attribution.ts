@@ -81,16 +81,6 @@ const HTTP_PORTS: Record<number, true> = {
 }
 const HTTPS_PORTS: Record<number, true> = { 443: true, 8443: true }
 
-export function attributePortToWorkspace(
-  port: Pick<RawListeningPort, 'cwd' | 'commandLine'>,
-  worktrees: WorkspacePortProbe[]
-): WorkspacePortOwner | undefined {
-  return attributePortToNormalizedWorkspaces(
-    port,
-    new WorkspacePortPathIndex(normalizeWorkspacePortProbes(worktrees))
-  )
-}
-
 export function normalizeWorkspacePortProbes(
   worktrees: readonly WorkspacePortProbe[]
 ): NormalizedWorkspacePortProbe[] {

@@ -10,6 +10,7 @@ import {
   revealInFileManager
 } from '@/lib/files/os-open/reveal-in-file-manager'
 import { useTranslate } from '@/i18n/use-translate'
+import { isOpenIdeaLibraryPath } from '../../../../../../shared/editor/openidea-library-path'
 
 export function EditorFileLocationMenuItems({
   file,
@@ -17,9 +18,14 @@ export function EditorFileLocationMenuItems({
 }: {
   file: OpenFile
   onCopyPath: () => void
-}): React.JSX.Element {
+}): React.JSX.Element | null {
   const t = useTranslate()
-  const revealOwner = useAppStore((state) => getOpenFileRevealOwner(state, file))
+  const revealOwner = useAppStore((state) =>
+    isOpenIdeaLibraryPath(file.filePath) ? null : getOpenFileRevealOwner(state, file)
+  )
+  if (!revealOwner) {
+    return null
+  }
   const revealBlocked = isRevealOrEditorOpenBlocked(revealOwner)
 
   return (

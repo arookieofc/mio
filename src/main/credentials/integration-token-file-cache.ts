@@ -1,5 +1,6 @@
 import { inCredentialFileOrder } from './credential-file-io'
 import { readFile } from 'node:fs/promises'
+import { setBoundedMapEntry } from '../../shared/collections/bounded-collection'
 import type { IntegrationCredentialService } from '../../shared/secure-storage/integration-credential-errors'
 import {
   CredentialDecryptionError,
@@ -28,15 +29,7 @@ export function createIntegrationTokenFileCache(args: {
         readFromDisk: async () => ({ present: await credentialFileHasContent(args.filePath(id)) })
       })
     }
-    entries.delete(id)
-    entries.set(id, entry)
-    while (entries.size > MAX_CREDENTIAL_ENTRIES) {
-      const oldest = entries.keys().next().value
-      if (oldest === undefined) {
-        break
-      }
-      entries.delete(oldest)
-    }
+    setBoundedMapEntry(entries, id, entry, MAX_CREDENTIAL_ENTRIES)
     return entry
   }
   const stateFor = (id: string) => entryFor(id).get()

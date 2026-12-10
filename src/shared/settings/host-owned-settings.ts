@@ -2,6 +2,11 @@ import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import type { GlobalSettings } from './global-settings-types'
 import { DEFAULT_NATIVE_CHAT_IDLE_STOP_MINUTES } from '../native-chat/settings/native-chat-idle-stop'
+import { HOST_OWNED_INTEGRATIONS, type HostOwnedIntegration } from './host-owned-integrations'
+import {
+  ProviderAccountOrderSchema,
+  ProviderAccountOrderUpdateField
+} from './provider-account-order-schema'
 
 /** Settings a host reads for its own work, so Settings edits them on the host its picker names. */
 const HostOwnedSettingsSchema = lazyZodSchema(() =>
@@ -12,6 +17,7 @@ const HostOwnedSettingsSchema = lazyZodSchema(() =>
     refreshLocalBaseRefOnWorktreeCreate: z.boolean(),
     localBaseRefSuggestionDismissed: z.boolean(),
     codexShareHistoryAcrossAccounts: z.boolean(),
+    providerAccountOrder: ProviderAccountOrderSchema,
     deleteChatHistoryWithWorkspace: z.boolean(),
     nativeChatAutoContinueAfterUsageLimit: z.boolean(),
     nativeChatIdleStopMinutes: z.number().min(0),
@@ -37,6 +43,7 @@ const HOST_OWNED_SETTING_FALLBACKS: HostOwnedSettings = {
   refreshLocalBaseRefOnWorktreeCreate: false,
   localBaseRefSuggestionDismissed: false,
   codexShareHistoryAcrossAccounts: true,
+  providerAccountOrder: {},
   deleteChatHistoryWithWorkspace: false,
   nativeChatAutoContinueAfterUsageLimit: false,
   nativeChatIdleStopMinutes: DEFAULT_NATIVE_CHAT_IDLE_STOP_MINUTES,
@@ -54,6 +61,7 @@ export const HOST_OWNED_SETTING_KEYS: readonly HostOwnedSettingKey[] = [
   'refreshLocalBaseRefOnWorktreeCreate',
   'localBaseRefSuggestionDismissed',
   'codexShareHistoryAcrossAccounts',
+  'providerAccountOrder',
   'deleteChatHistoryWithWorkspace',
   'nativeChatAutoContinueAfterUsageLimit',
   'nativeChatIdleStopMinutes',
@@ -65,7 +73,10 @@ export const HOST_OWNED_SETTING_KEYS: readonly HostOwnedSettingKey[] = [
 ] as const
 
 /** Optional fields for the strict settings.update schema. */
-export const hostOwnedSettingUpdateShape = () => HostOwnedSettingsSchema.partial().shape
+export const hostOwnedSettingUpdateShape = () => ({
+  ...HostOwnedSettingsSchema.partial().shape,
+  providerAccountOrder: ProviderAccountOrderUpdateField
+})
 
 /** A host's reported value, or undefined when an older host neither reports nor accepts the key. */
 export function readHostOwnedSetting<K extends HostOwnedSettingKey>(
@@ -88,10 +99,13 @@ export function resolveHostOwnedSetting<K extends HostOwnedSettingKey>(
 /** Every key, always present, so a client can tell this host accepts it (settings.update is strict). */
 export function projectHostOwnedSettings(
   settings: Readonly<Record<string, unknown>>
-): HostOwnedSettings {
-  return HostOwnedSettingsSchema.parse(
-    Object.fromEntries(
-      HOST_OWNED_SETTING_KEYS.map((key) => [key, resolveHostOwnedSetting(settings, key)])
-    )
-  )
+): HostOwnedSettings & { hostSettingWrites: readonly HostOwnedIntegration[] } {
+  return {
+    ...HostOwnedSettingsSchema.parse(
+      Object.fromEntries(
+        HOST_OWNED_SETTING_KEYS.map((key) => [key, resolveHostOwnedSetting(settings, key)])
+      )
+    ),
+    hostSettingWrites: HOST_OWNED_INTEGRATIONS
+  }
 }

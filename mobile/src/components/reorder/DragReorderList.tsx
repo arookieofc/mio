@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode
 } from 'react'
+import { useLatestLayoutRef } from '../../hooks/use-latest-ref'
 import { View } from 'react-native'
 import type Animated from 'react-native-reanimated'
 import {
@@ -230,10 +231,7 @@ export function DragReorderList<ItemT>({
     updateDragPosition(key)
   }, false)
 
-  const dragActiveCallback = useRef(onDragActiveChange)
-  useLayoutEffect(() => {
-    dragActiveCallback.current = onDragActiveChange
-  }, [onDragActiveChange])
+  const dragActiveCallback = useLatestLayoutRef(onDragActiveChange)
   const setAutoScrollActive = autoScroll.setActive
   const handleDragActiveChange = useCallback(
     (active: boolean) => {

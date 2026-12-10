@@ -8,9 +8,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import type { GitHubAssignableUser } from '../../../../../shared/github/pull-requests/pull-request-types'
 import type { GitHubWorkItem } from '../../../../../shared/github/work-items/work-item-types'
-import type { TaskPageGitHubCloseAction } from '@/components/task-page/github/issue-status/task-page-github-status-actions'
+import type { GHEditSectionMetadata } from './gh-edit-section-metadata'
 import { useTranslate } from '@/i18n/use-translate'
 import { GHEditSectionStatusPopover } from './gh-edit-section-status-popover'
 import { GHEditSectionAssigneesPill } from './gh-edit-section-assignees'
@@ -51,39 +50,8 @@ export function GHEditSectionHorizontal({
   onLabelToggle,
   onOpenOrUseWorkspace,
   onUse
-}: {
-  item: GitHubWorkItem
-  localState: GitHubWorkItem['state']
-  localLabels: string[]
-  localAssignees: string[]
-  repoLabels: { data: string[]; loading: boolean; error: string | null }
-  repoAssignees: { data: GitHubAssignableUser[]; loading: boolean; error: string | null }
-  repositoryLabelsUrl: string | null
-  attachedWorkspaceLabel?: string | null
+}: Omit<React.ComponentProps<typeof GHEditSectionMetadata>, 'layout'> & {
   hasAttachedWorkspace: boolean
-  isStatePending: boolean
-  isAssigneesPending: boolean
-  isLabelsPending: boolean
-  statusPopoverOpen: boolean
-  assigneePopoverOpen: boolean
-  labelPopoverOpen: boolean
-  duplicatePickerOpen: boolean
-  duplicateSearch: string
-  duplicateError: string | null
-  duplicatePickerTitle: string
-  filteredDuplicateCandidates: GitHubWorkItem[]
-  directDuplicateTarget: number | null
-  onStatusOpenChange: (open: boolean) => void
-  onAssigneeOpenChange: (open: boolean) => void
-  onLabelOpenChange: (open: boolean) => void
-  onStateChange: (newState: 'open' | 'closed', closeAction?: TaskPageGitHubCloseAction) => void
-  onDuplicateSearchChange: (value: string) => void
-  onDuplicateSearchSubmit: () => void
-  onCloseAsDuplicate: (targetIssueNumber: number | string) => void
-  onBackFromDuplicate: () => void
-  onOpenDuplicatePicker: () => void
-  onAssigneeToggle: (login: string) => void
-  onLabelToggle: (label: string) => void
   onOpenOrUseWorkspace: () => void
   onUse: (item: GitHubWorkItem) => void
 }): React.JSX.Element {

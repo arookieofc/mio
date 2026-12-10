@@ -1,7 +1,6 @@
 import { queryHierarchy } from './openidea-hierarchy'
 import type {
   OpenIdeaInlayHint,
-  OpenIdeaDiagnostic,
   OpenIdeaHover,
   OpenIdeaLocation,
   OpenIdeaOutlineItem,
@@ -12,6 +11,14 @@ import type {
 } from '../../../shared/rpc-contract/editor/openidea-document'
 import { organizeDocumentImports } from './openidea-quick-fixes'
 import type { startOpenIdeaServer } from './openidea-server'
+
+export type OpenIdeaDocumentSnapshot = {
+  id: number
+  version: number
+  text: string
+  large: boolean
+  readOnly: boolean
+}
 
 type Query = Extract<
   OpenIdeaDocumentOperation,
@@ -24,7 +31,6 @@ type Query = Extract<
       | 'navigate'
       | 'hover'
       | 'signature'
-      | 'diagnostics'
       | 'format'
       | 'organizeImports'
   }
@@ -33,7 +39,6 @@ export async function queryOpenIdeaDocument(
   server: ReturnType<typeof startOpenIdeaServer>,
   doc: number,
   path: string,
-  text: string,
   op: Query,
   request: number
 ): Promise<OpenIdeaDocumentResult> {
@@ -117,13 +122,5 @@ export async function queryOpenIdeaDocument(
           pos: op.pos
         })
       }
-    case 'diagnostics': {
-      const items = await server.invoke<OpenIdeaDiagnostic[]>('lsp_snapshot_diagnostics', {
-        path,
-        text,
-        request
-      })
-      return { kind: 'diagnostics', items }
-    }
   }
 }

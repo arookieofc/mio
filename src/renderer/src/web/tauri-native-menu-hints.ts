@@ -1,17 +1,12 @@
 // Why: Electron rebuilds its application menu on every keybinding and locale
 // update so labels and shortcut hints track the live registry; the Tauri menu
 // is built once, so the renderer pushes each change back through
-// `poc_menu_set_hints`. `baseText` is the i18n-aware label, `hint` is the
+// `mio_menu_set_hints`. `baseText` is the i18n-aware label, `hint` is the
 // rendered chord list or null to clear.
-import { useEffect, useRef } from 'react'
-import { useTranslation } from 'react-i18next'
 import { getEffectiveKeybindingsForAction } from '../../../shared/keybindings/effective'
 import { formatKeybindingList } from '../../../shared/keybindings/formatting'
 import type { KeybindingActionId } from '../../../shared/keybindings/types'
 import { translate } from '../i18n/i18n'
-import { shortcutPlatform } from '../app-shell/chrome/app-window-chrome'
-import { useAppStore } from '../store'
-import { invokeNative, isTauriNativeHost } from './tauri-native-host'
 
 export type TauriMenuItemUpdate = {
   id: string
@@ -139,22 +134,4 @@ export function computeTauriMenuUpdates(
     updates.push({ id, baseText: translate(i18nKey, baseText), hint: null })
   }
   return updates
-}
-
-export function useTauriMenuText(): void {
-  const keybindings = useAppStore((s) => s.keybindings)
-  const { i18n } = useTranslation()
-  const lastFingerprint = useRef<string | null>(null)
-  useEffect(() => {
-    if (!isTauriNativeHost()) {
-      return
-    }
-    const updates = computeTauriMenuUpdates(shortcutPlatform, keybindings)
-    const fingerprint = updates.map((u) => `${u.id}=${u.baseText}|${u.hint ?? ''}`).join('|')
-    if (lastFingerprint.current === fingerprint) {
-      return
-    }
-    lastFingerprint.current = fingerprint
-    void invokeNative('poc_menu_set_hints', { args: { updates } }).catch(() => {})
-  }, [keybindings, i18n.language])
 }

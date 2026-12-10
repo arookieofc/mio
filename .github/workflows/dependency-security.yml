@@ -10,6 +10,8 @@ on:
       - '**/.npmrc'
       - 'native/**/Cargo.toml'
       - 'native/**/Cargo.lock'
+      - 'tauri/src-tauri/Cargo.toml'
+      - 'tauri/src-tauri/Cargo.lock'
       - 'config/dependency-security-exceptions.json'
       - 'config/cargo-deny.toml'
       - 'config/scripts/dependency-security/**'
@@ -107,7 +109,7 @@ jobs:
           report_dir="$GITHUB_WORKSPACE/tmp/dependency-security"
           mkdir -p "$report_dir"
           status=0
-          for manifest in native/*/Cargo.toml; do
+          for manifest in native/*/Cargo.toml tauri/src-tauri/Cargo.toml; do
             name="$(basename "$(dirname "$manifest")")"
             cargo deny --manifest-path "$manifest" --locked --config "$GITHUB_WORKSPACE/config/cargo-deny.toml" check advisories 2>&1 | tee "$report_dir/$name.log" || status=1
           done

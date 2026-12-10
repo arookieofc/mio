@@ -245,28 +245,20 @@ export function insertPeerMailMessage(
   }
 }
 
-export type PeerMailStoreMethods = {
-  openHomePeerMailConversation: typeof openHomePeerMailConversation
-  getPeerMailConversation: typeof getPeerMailConversation
-  listHomePeerMailEnvironments: typeof listHomePeerMailEnvironments
-  listPeerConversationIdsWithPendingReplies: typeof listPeerConversationIdsWithPendingReplies
-  getPeerMailMessage: typeof getPeerMailMessage
-  isPeerMailSenderLabel: typeof isPeerMailSenderLabel
-  insertPeerMailMessage: typeof insertPeerMailMessage
-  assertPeerMailConversation: typeof assertPeerMailConversation
-  linkPeerMailMessage: typeof linkPeerMailMessage
+const peerMailStoreMethods = {
+  openHomePeerMailConversation,
+  getPeerMailConversation,
+  listHomePeerMailEnvironments,
+  listPeerConversationIdsWithPendingReplies,
+  getPeerMailMessage,
+  isPeerMailSenderLabel,
+  insertPeerMailMessage,
+  assertPeerMailConversation,
+  linkPeerMailMessage
 }
 
+export type PeerMailStoreMethods = typeof peerMailStoreMethods
+
 export function attachPeerMailStore(ctor: { prototype: object }): void {
-  Object.assign(ctor.prototype, {
-    openHomePeerMailConversation,
-    getPeerMailConversation,
-    listHomePeerMailEnvironments,
-    listPeerConversationIdsWithPendingReplies,
-    getPeerMailMessage,
-    isPeerMailSenderLabel,
-    insertPeerMailMessage,
-    assertPeerMailConversation,
-    linkPeerMailMessage
-  })
+  Object.assign(ctor.prototype, peerMailStoreMethods)
 }

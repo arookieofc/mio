@@ -203,6 +203,7 @@ export function NativeChatQueuedMessageList({
               count={cards.length}
               attentionCaption={attentionCaption}
               pause={pause}
+              steersHeld={steerHeld}
               queuePending={controller.queuePending}
               clearCapable={controller.clearCapable}
               expanded={listShown}

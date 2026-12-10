@@ -15,10 +15,6 @@ const inert: WorktreeWatcherRemoval = {
 
 let current: WorktreeWatcherRemoval = inert
 
-export function setWorktreeWatcherRemoval(next: WorktreeWatcherRemoval | null): void {
-  current = next ?? inert
-}
-
 export function getWorktreeWatcherRemoval(): WorktreeWatcherRemoval {
   return current
 }

@@ -6,7 +6,7 @@ import type {
   DocPreviewFileChunk,
   DocPreviewFileChunkRequest
 } from '../../../shared/document-preview/doc-preview-file-access'
-import type { DirEntry } from '../../../shared/file-listing/directory-entry'
+import type { DirEntry, DirectoryReadOptions } from '../../../shared/file-listing/directory-entry'
 import type { FsChangeEvent } from '../../../shared/file-watch/filesystem-change-event'
 import type { MarkdownDocument } from '../../../shared/file-listing/file-document'
 import type { WorkspaceSpaceDirectoryScanResult } from '../../../shared/workspace-disk-space/workspace-space-types'
@@ -42,7 +42,7 @@ export type FileRangeReadResult = {
 }
 
 export type IFilesystemProvider = {
-  readDir(dirPath: string, options?: { followSymlinks?: boolean }): Promise<DirEntry[]>
+  readDir(dirPath: string, options?: DirectoryReadOptions): Promise<DirEntry[]>
   readFile(filePath: string, limits?: FileReadLimits): Promise<FileReadResult>
   readDocPreviewFile?(request: DocPreviewFileAccessRequest): Promise<DocPreviewFileAccessResult>
   readDocPreviewFileChunk?(

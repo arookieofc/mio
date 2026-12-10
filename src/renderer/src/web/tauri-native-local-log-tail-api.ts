@@ -16,11 +16,11 @@ export function createTauriNativeLocalLogTailApi(
   }
   const api: Partial<FilesystemApi['fs']> = {
     readLocalLogTail: (args: LocalLogTailReadArgs): Promise<LocalLogTailReadResult> =>
-      invokeNative('poc_read_local_log_tail', { args }),
+      invokeNative('mio_read_local_log_tail', { args }),
     startLocalLogTail: (args: LocalLogTailWatchArgs): Promise<void> =>
-      invokeNative('poc_start_local_log_tail', { args }),
+      invokeNative('mio_start_local_log_tail', { args }),
     stopLocalLogTail: ({ subscriptionId }: { subscriptionId: string }): Promise<void> =>
-      invokeNative('poc_stop_local_log_tail', { subscriptionId }),
+      invokeNative('mio_stop_local_log_tail', { subscriptionId }),
     onLocalLogTailChanged: (
       callback: (payload: LocalLogTailChangedPayload) => void
     ): (() => void) => listenNative('fs:localLogTailChanged', callback)
@@ -28,7 +28,7 @@ export function createTauriNativeLocalLogTailApi(
   if (fallbackReadFile) {
     api.readFile = async ({ filePath, includeLocalLogMetadata, connectionId, ...args }) =>
       includeLocalLogMetadata === true && connectionId === undefined
-        ? invokeNative('poc_read_local_log_snapshot', { path: filePath })
+        ? invokeNative('mio_read_local_log_snapshot', { path: filePath })
         : fallbackReadFile({ filePath, includeLocalLogMetadata, connectionId, ...args })
   }
   return api

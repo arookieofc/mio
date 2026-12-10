@@ -3,8 +3,6 @@ import { lazyZodSchema } from '../schema/lazy-zod-schema'
 
 export const PROFILE_STATE_RECOVERY_FLAG = '--profile-state-recovery'
 export const PROFILE_STATE_RECOVERY_RESULT_PREFIX = '[profile-state-recovery] '
-/** Desktop variant: applies a startup-dialog choice, then relaunches Mio normally. */
-export const PROFILE_STATE_DESKTOP_RECOVERY_FLAG = '--profile-state-desktop-recovery'
 
 const positiveInteger = lazyZodSchema(() =>
   z.number().int().positive().max(Number.MAX_SAFE_INTEGER)
@@ -91,7 +89,6 @@ export const profileStateRecoveryResponseSchema = lazyZodSchema(() =>
 export type ProfileStateRecoverySelector = z.infer<typeof selectorSchema>
 export type ProfileStateRecoveryRepairSection = z.infer<typeof repairSectionSchema>
 export type ProfileStateRecoveryRequest = z.infer<typeof profileStateRecoveryRequestSchema>
-export type ProfileStateRecoveryResponse = z.infer<typeof profileStateRecoveryResponseSchema>
 export type ProfileStateExportsResult = z.infer<typeof exportsSchema>
 export type ProfileStateRollbackResult = z.infer<typeof rollbackSchema>
 

@@ -10,6 +10,23 @@ import type { GitLabDialogRepoSelector } from './gitlab-item-dialog-types'
 import type { GitLabItemDialogState } from './use-gitlab-item-dialog-state'
 import { codeHostErrorText } from '@/lib/source-control/remote/code-host-error-copy'
 
+const mrActionCopy = {
+  close: (value: number) =>
+    translate('auto.components.GitLabItemDialog.9b11cd233f', 'Closed MR !{{value0}}', {
+      value0: value
+    }),
+  reopen: (value: number) =>
+    translate('auto.components.GitLabItemDialog.865ea2703e', 'Reopened MR !{{value0}}', {
+      value0: value
+    }),
+  merge: (value: number) =>
+    translate('auto.components.GitLabItemDialog.e089f62594', 'Merged MR !{{value0}}', {
+      value0: value
+    })
+}
+
+type MRAction = keyof typeof mrActionCopy
+
 export function useGitLabPrimaryActions(
   item: GitLabWorkItem | null,
   itemId: string | null,
@@ -25,109 +42,50 @@ export function useGitLabPrimaryActions(
     setCommentDraftState,
     setCommentSubmitting
   } = state
-  const handleClose = useCallback(async (): Promise<void> => {
-    if (!item || !repoSelector || item.type !== 'mr') {
-      return
-    }
-    setActionInFlight('close')
-    const ownsResult = claimDetailsOwner()
-    try {
-      const res = await gitLabApiFor(repoSelector).closeMR({ ...repoSelector, iid: item.number })
-      if (res.ok) {
-        if (mountedRef.current) {
-          useAppStore.getState().recordFeatureInteraction('gitlab-tasks')
-          toast.success(
-            translate('auto.components.GitLabItemDialog.9b11cd233f', 'Closed MR !{{value0}}', {
-              value0: item.number
-            })
-          )
+  const runMRAction = useCallback(
+    async (action: MRAction) => {
+      if (!item || !repoSelector || item.type !== 'mr') {
+        return
+      }
+      setActionInFlight(action)
+      const ownsResult = claimDetailsOwner()
+      try {
+        const api = gitLabApiFor(repoSelector)
+        const input = { ...repoSelector, iid: item.number }
+        const res = await {
+          close: () => api.closeMR(input),
+          reopen: () => api.reopenMR(input),
+          merge: () => api.mergeMR(input)
+        }[action]()
+        if (res.ok) {
+          if (mountedRef.current) {
+            useAppStore.getState().recordFeatureInteraction('gitlab-tasks')
+            toast.success(mrActionCopy[action](item.number))
+          }
+        } else {
+          if (mountedRef.current) {
+            toast.error(codeHostErrorText(res))
+          }
         }
-      } else {
+      } catch (error) {
         if (mountedRef.current) {
-          toast.error(codeHostErrorText(res))
+          showGitLabMutationError(error)
+        }
+      } finally {
+        // Only while this MR is still shown: a switched-to item keeps its own read and busy state.
+        if (ownsResult()) {
+          setActionInFlight(null)
+          // Why: a failed response doesn't prove the host kept the old state; reread on every attempted write.
+          handleRefresh()
         }
       }
-    } catch (error) {
-      if (mountedRef.current) {
-        showGitLabMutationError(error)
-      }
-    } finally {
-      // Only while this MR is still shown: a switched-to item keeps its own read and busy state.
-      if (ownsResult()) {
-        setActionInFlight(null)
-        // Why: a failed response doesn't prove the host kept the old state; reread on every attempted write.
-        handleRefresh()
-      }
-    }
-  }, [claimDetailsOwner, handleRefresh, item, mountedRef, repoSelector, setActionInFlight])
+    },
+    [claimDetailsOwner, handleRefresh, item, mountedRef, repoSelector, setActionInFlight]
+  )
 
-  const handleReopen = useCallback(async (): Promise<void> => {
-    if (!item || !repoSelector || item.type !== 'mr') {
-      return
-    }
-    setActionInFlight('reopen')
-    const ownsResult = claimDetailsOwner()
-    try {
-      const res = await gitLabApiFor(repoSelector).reopenMR({ ...repoSelector, iid: item.number })
-      if (res.ok) {
-        if (mountedRef.current) {
-          useAppStore.getState().recordFeatureInteraction('gitlab-tasks')
-          toast.success(
-            translate('auto.components.GitLabItemDialog.865ea2703e', 'Reopened MR !{{value0}}', {
-              value0: item.number
-            })
-          )
-        }
-      } else {
-        if (mountedRef.current) {
-          toast.error(codeHostErrorText(res))
-        }
-      }
-    } catch (error) {
-      if (mountedRef.current) {
-        showGitLabMutationError(error)
-      }
-    } finally {
-      if (ownsResult()) {
-        setActionInFlight(null)
-        handleRefresh()
-      }
-    }
-  }, [claimDetailsOwner, handleRefresh, item, mountedRef, repoSelector, setActionInFlight])
-
-  const handleMerge = useCallback(async (): Promise<void> => {
-    if (!item || !repoSelector || item.type !== 'mr') {
-      return
-    }
-    setActionInFlight('merge')
-    const ownsResult = claimDetailsOwner()
-    try {
-      const res = await gitLabApiFor(repoSelector).mergeMR({ ...repoSelector, iid: item.number })
-      if (res.ok) {
-        if (mountedRef.current) {
-          useAppStore.getState().recordFeatureInteraction('gitlab-tasks')
-          toast.success(
-            translate('auto.components.GitLabItemDialog.e089f62594', 'Merged MR !{{value0}}', {
-              value0: item.number
-            })
-          )
-        }
-      } else {
-        if (mountedRef.current) {
-          toast.error(codeHostErrorText(res))
-        }
-      }
-    } catch (error) {
-      if (mountedRef.current) {
-        showGitLabMutationError(error)
-      }
-    } finally {
-      if (ownsResult()) {
-        setActionInFlight(null)
-        handleRefresh()
-      }
-    }
-  }, [claimDetailsOwner, handleRefresh, item, mountedRef, repoSelector, setActionInFlight])
+  const handleClose = useCallback(() => runMRAction('close'), [runMRAction])
+  const handleReopen = useCallback(() => runMRAction('reopen'), [runMRAction])
+  const handleMerge = useCallback(() => runMRAction('merge'), [runMRAction])
 
   const handleSubmitComment = useCallback(async (): Promise<void> => {
     const bodyState = getCommentBodySubmitState(commentDraft)

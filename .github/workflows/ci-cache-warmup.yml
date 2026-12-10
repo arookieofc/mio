@@ -90,8 +90,6 @@ jobs:
         with:
           seed: 'true'
 
-      - uses: ./.github/actions/prepare-git-compatibility
-
       - uses: ./.github/actions/prepare-wayland-clipboard
         with:
           save-cache: 'true'

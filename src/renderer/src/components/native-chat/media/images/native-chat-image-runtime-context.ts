@@ -2,10 +2,7 @@ import { useAppStore } from '@/store/index'
 import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-client-target'
 import { resolveWorktreeOperationRouteResult } from '@/lib/workspace/ownership/worktree-operation-route'
 import type { WorktreeOperationRouteResolution } from '@/lib/workspace/ownership/worktree-operation-route'
-import {
-  createNativeChatTabOwnerSelector,
-  findNativeChatTabOwnerWorktreeId
-} from '../../pane/ownership/native-chat-tab-owner'
+import { createNativeChatTabOwnerSelector } from '../../pane/ownership/native-chat-tab-owner'
 import { captureDirectSshMutationExpectation } from '@/runtime/hosts/ssh/ssh-mutation-expectation'
 import {
   parseExecutionHostId,
@@ -72,17 +69,6 @@ function selectNativeChatImageRouteState(state: AppState) {
   }
 }
 
-export function selectNativeChatImageOwnerState(state: AppState): OwnerState {
-  return {
-    ...selectNativeChatImageRouteState(state),
-    sshConnectionStates: state.sshConnectionStates,
-    sshStateByEnvironment: state.sshStateByEnvironment,
-    structuredSessionLaunchDirectoryByTabId: state.structuredSessionLaunchDirectoryByTabId,
-    tabsByWorktree: state.tabsByWorktree,
-    unifiedTabsByWorktree: state.unifiedTabsByWorktree
-  }
-}
-
 // Why: floating has no catalog row for the route resolver to find, and it always runs locally.
 const FLOATING_WORKSPACE_ROUTE: WorktreeOperationRouteResolution = {
   kind: 'resolved',
@@ -103,25 +89,6 @@ function stableTargetForRoute(runtimeEnvironmentId: string | null): RuntimeClien
     environmentTargets.set(runtimeEnvironmentId, target)
   }
   return target
-}
-
-export function resolveNativeChatImageRuntimeContext(
-  state: OwnerState,
-  tabId: string
-): NativeChatImageRuntimeContext {
-  return resolveNativeChatImageRuntimeContextForOwner(
-    state,
-    tabId,
-    findNativeChatTabOwnerWorktreeId(state, tabId)
-  )
-}
-
-export function resolveNativeChatImageRuntimeContextForOwner(
-  state: RouteState & Pick<OwnerState, 'unifiedTabsByWorktree'>,
-  tabId: string,
-  owner: string | null
-): NativeChatImageRuntimeContext {
-  return withSshExpectation(state, resolveNativeChatImageRouteContext(state, tabId, owner))
 }
 
 function resolveNativeChatImageRouteContext(

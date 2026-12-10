@@ -1,31 +1,17 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import {
+  emitCdpEvent,
   executeTauriBrowserClientAutomation,
-  isRecord,
-  retireTauriBrowserClientAutomation
-} from './tauri-native-browser-automation'
+  native
+} from './tauri-native-browser-automation.test-fixture'
+import { isRecord } from './tauri-native-browser-automation-cdp'
+import { retireTauriBrowserClientAutomation } from './tauri-native-browser-automation'
 import {
   listTauriIframeSessions,
   resetTauriIframeSessionsForTest
 } from './tauri-native-browser-iframe-sessions'
 import { resetTauriBrowserCdpEventsForTest } from './tauri-native-browser-cdp-events'
-
-const native = vi.hoisted(() => ({
-  invoke: vi.fn(),
-  listeners: new Map<string, (payload: unknown) => void>()
-}))
-vi.mock('./tauri-native-host', () => ({
-  isTauriNativeHost: () => true,
-  invokeNative: native.invoke,
-  listenNative: (event: string, handler: (payload: unknown) => void) => {
-    native.listeners.set(event, handler)
-    return () => {}
-  }
-}))
-vi.mock('./tauri-native-browser-webview', () => ({
-  getTauriNativeBrowserPageInfo: () => ({ url: 'https://example.com/', title: 'Example' })
-}))
 
 function readArgs(args: unknown): { command: string; sessionId: string; method: string } {
   if (!isRecord(args) || !isRecord(args.args)) {
@@ -71,10 +57,6 @@ const FRAME_TREE = {
   ]
 }
 
-function emitCdpEvent(payload: unknown): void {
-  native.listeners.get('browser:cdp-event')?.(payload)
-}
-
 function emitAttached(targetId: string, sessionId: string, type: string): void {
   emitCdpEvent({
     browserPageId: 'page-1',
@@ -87,11 +69,11 @@ function mockRuntime(
   sessionBehavior: (method: string, expression: string) => unknown = () => ({ result: {} })
 ) {
   native.invoke.mockImplementation(async (command: string, args: unknown) => {
-    if (command === 'poc_browser_cdp_subscribe') {
+    if (command === 'mio_browser_cdp_subscribe') {
       return undefined
     }
     const parsed = readArgs(args)
-    if (command === 'poc_browser_cdp_session') {
+    if (command === 'mio_browser_cdp_session') {
       const params = isRecord(args) && isRecord(args.args) ? args.args.params : {}
       const expression =
         isRecord(params) && typeof params.expression === 'string' ? params.expression : ''
@@ -100,7 +82,7 @@ function mockRuntime(
       }
       return sessionBehavior(parsed.method, expression)
     }
-    if (command !== 'poc_browser_cdp') {
+    if (command !== 'mio_browser_cdp') {
       return undefined
     }
     if (parsed.method === 'Accessibility.getFullAXTree') {
@@ -183,12 +165,12 @@ describe('Tauri browser iframe sessions', () => {
     expect(clicked).toEqual({ clicked: '@e2' })
     const sessionCalls = native.invoke.mock.calls.filter(([command, args]) => {
       const parsed = readArgs(args)
-      return command === 'poc_browser_cdp_session' && parsed.sessionId === 'session-a'
+      return command === 'mio_browser_cdp_session' && parsed.sessionId === 'session-a'
     })
     expect(sessionCalls.length).toBeGreaterThan(0)
     const mouseCalls = native.invoke.mock.calls.filter(([command, args]) => {
       const parsed = readArgs(args)
-      return command === 'poc_browser_cdp' && parsed.method === 'Input.dispatchMouseEvent'
+      return command === 'mio_browser_cdp' && parsed.method === 'Input.dispatchMouseEvent'
     })
     expect(mouseCalls.length).toBe(2)
     const firstParams =
@@ -204,14 +186,14 @@ describe('Tauri browser iframe sessions', () => {
     await executeTauriBrowserClientAutomation('page-1', 1, 'browser.snapshot', {})
     emitAttached('frame-1', 'session-gone', 'iframe')
     native.invoke.mockImplementation(async (command: string, args: unknown) => {
-      if (command === 'poc_browser_cdp_subscribe') {
+      if (command === 'mio_browser_cdp_subscribe') {
         return undefined
       }
       const parsed = readArgs(args)
-      if (command === 'poc_browser_cdp_session') {
+      if (command === 'mio_browser_cdp_session') {
         throw new Error('browser_cdp_error')
       }
-      if (command !== 'poc_browser_cdp') {
+      if (command !== 'mio_browser_cdp') {
         return undefined
       }
       if (parsed.method === 'Accessibility.getFullAXTree') {

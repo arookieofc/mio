@@ -1,3 +1,5 @@
+import { DebugTaskTakeover } from './DebugTaskTakeover'
+import { DebugRestartFrameButton } from './DebugRestartFrameButton'
 import { useState } from 'react'
 import { Plus, Trash2, X } from 'lucide-react'
 import { DebugDataBreakpointList } from './DebugDataBreakpoints'
@@ -58,9 +60,13 @@ export function DebugSessionPanel({
     >
       <div className="flex min-h-0 flex-col">
         <div className="flex items-center justify-between gap-2 border-b border-border/60 px-2.5 py-1">
-          <span className="text-[11px] font-medium text-muted-foreground">
-            {t('auto.components.editor.debug.callStackTitle', 'Call Stack')}
-          </span>
+          <div className="flex min-w-0 items-center gap-1">
+            <span className="truncate text-[11px] font-medium text-muted-foreground">
+              {t('auto.components.editor.debug.callStackTitle', 'Call Stack')}
+            </span>
+            <DebugRestartFrameButton />
+          </div>
+          <DebugTaskTakeover />
           {threads.length > 1 ? (
             <select
               aria-label={t('auto.components.editor.debug.threadSelect', 'Thread')}

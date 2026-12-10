@@ -11,6 +11,7 @@ import type {
   TranscriptSessionIdentity
 } from './transcripts/session-transcript-consumers'
 import type { SessionSidecarObservation } from './parse-cache/session-sidecar-stat'
+import type { CodexUsageTokenTotals } from '../../shared/agent-usage/analytics/codex-usage-token-math'
 import type { OpenCodeWslRuntime } from './scanners/opencode/reader-transport/session-scanner-opencode-wsl-runtime'
 import type { SessionDiscoveryStatCache } from './discovery/session-discovery-stat-cache'
 
@@ -128,11 +129,12 @@ export type SessionParseResult = {
   issue: AiVaultScanIssue | null
 }
 
-export type ResumableParseFinalizeOptions = {
-  signal?: AbortSignal
+export type SessionParseHostOptions = {
   executionHostId?: ExecutionHostId
   executionHostPlatform?: NodeJS.Platform | null
 }
+
+export type ResumableParseFinalizeOptions = SessionParseHostOptions & { signal?: AbortSignal }
 
 // clone() must isolate mutable fold state so failed or display-only reads cannot corrupt the cache.
 export type ResumableSessionParseState = {
@@ -181,13 +183,7 @@ export type SessionAccumulator = {
   latestTimestampMs: number
 }
 
-export type CodexUsageSnapshot = {
-  inputTokens: number
-  cachedInputTokens: number
-  outputTokens: number
-  reasoningOutputTokens: number
-  totalTokens: number
-}
+export type CodexUsageSnapshot = CodexUsageTokenTotals
 
 export type SessionFileWalkOptions = {
   extensions: Set<string>

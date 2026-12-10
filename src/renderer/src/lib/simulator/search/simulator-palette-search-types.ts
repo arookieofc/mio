@@ -5,13 +5,8 @@ import type {
   WorkspaceVisibleTabType
 } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
 import type { Worktree } from '../../../../../shared/worktree/types'
-import type { MatchRange } from '../../../../../shared/palette-match/normalized-text'
-import type {
-  PaletteDocument,
-  PaletteDocumentRank
-} from '../../../../../shared/palette-match/palette-document'
-import type { PaletteResultQualityClass } from '../../../../../shared/palette-match/match-quality'
-import type { PaletteActivityRank } from '../../../../../shared/palette-match/palette-ranking'
+import type { PaletteDocument } from '../../../../../shared/palette-match/palette-document'
+import type { PaletteTabSearchResult } from '../../../../../shared/palette-match/palette-surface-search-result'
 
 export type SearchableSimulatorTab = {
   tab: Tab
@@ -24,34 +19,7 @@ export type SearchableSimulatorTab = {
   document: PaletteDocument
 }
 
-export type SimulatorPaletteSearchResult = {
-  /** Worktree ids collide across hosts; activation must not resolve by id alone. */
-  executionHostId?: ExecutionHostId
-  paletteIdentity: string
-  tabId: string
-  worktreeId: string
-  groupId: string
-  title: string
-  secondaryText: string
-  secondaryMatches: readonly { text: string; ranges: readonly MatchRange[] }[]
-  repoName: string
-  worktreeName: string
-  branchName: string
-  titleRanges: readonly MatchRange[]
-  secondaryRanges: readonly MatchRange[]
-  repoRanges: readonly MatchRange[]
-  worktreeRanges: readonly MatchRange[]
-  branchRanges: readonly MatchRange[]
-  typeAliasMatch?: { text: string; ranges: readonly MatchRange[] } | null
-  typeAliasMatches: readonly { text: string; ranges: readonly MatchRange[] }[]
-  isCurrentTab: boolean
-  isCurrentWorktree: boolean
-  score: number
-  qualityClass: PaletteResultQualityClass | null
-  rank: PaletteDocumentRank | null
-  lastActiveAt?: number | null
-  activity: PaletteActivityRank
-}
+export type SimulatorPaletteSearchResult = PaletteTabSearchResult
 
 export type BuildSearchableSimulatorTabsOptions = {
   worktrees: readonly Worktree[]

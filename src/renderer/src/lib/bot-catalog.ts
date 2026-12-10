@@ -15,10 +15,7 @@ import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { useShallow } from 'zustand/react/shallow'
 import { useAppStore } from '@/store'
 import type { AppState } from '@/store/types'
-import {
-  isMioCloudTeamFeatureBlocked,
-  MIO_CLOUD_TEAM_POLICY_FLAGS
-} from '../../../shared/mio-profiles/mio-cloud-team-policy'
+import { selectBotsEnabled } from './bot-feature-policy'
 import { activateAndRevealFolderWorkspace } from './workspace/activation/worktree-activation'
 import {
   activateStructuredAgentSessionById,
@@ -190,19 +187,12 @@ export function useBotHostConnectorStatus(
 
 /** Settings › Bots › Enable bots, on unless turned off. Off hides every bot surface; the bots and their folders stay. */
 export function useBotsEnabled(): boolean {
-  return useAppStore(botsEnabled)
+  return useAppStore(selectBotsEnabled)
 }
 
 /** `useBotsEnabled` for code outside React. */
 export function readBotsEnabled(): boolean {
-  return botsEnabled(useAppStore.getState())
-}
-
-function botsEnabled(state: AppState): boolean {
-  return (
-    state.settings?.botsEnabled !== false &&
-    !isMioCloudTeamFeatureBlocked(state.mioProfileAuthStatus, MIO_CLOUD_TEAM_POLICY_FLAGS.bots)
-  )
+  return selectBotsEnabled(useAppStore.getState())
 }
 
 /** Makes the bot on `hostId`; it answers stamped with that host, so calls about it go there. */

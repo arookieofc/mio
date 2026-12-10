@@ -47,11 +47,11 @@ export function agentSessionPromptQuestions(
   ]
 }
 
-function encodeLegacyFreeTextAnswer(questionId: string, answer: string): string {
+export function encodeAgentSessionQuestionOptionId(questionId: string, answer: string): string {
   return `${encodeURIComponent(questionId)}:${encodeURIComponent(answer)}`
 }
 
-function decodeLegacyFreeTextAnswer(
+export function decodeAgentSessionQuestionOptionId(
   optionId: string
 ): { questionId: string; answer: string } | null {
   const separator = optionId.indexOf(':')
@@ -84,7 +84,7 @@ export function legacyAgentSessionSelectedOptionId(
   return (
     answer.optionIds[0] ??
     (other !== undefined && (other.length > 0 || body.freeTextInput?.allowEmpty)
-      ? encodeLegacyFreeTextAnswer(answer.questionId, other)
+      ? encodeAgentSessionQuestionOptionId(answer.questionId, other)
       : null)
   )
 }
@@ -109,7 +109,7 @@ export function legacyAgentSessionQuestionAnswers(
   if (body.options.some((option) => option.id === optionId)) {
     return [{ questionId, optionIds: [optionId] }]
   }
-  const freeText = decodeLegacyFreeTextAnswer(optionId)
+  const freeText = decodeAgentSessionQuestionOptionId(optionId)
   return body.freeTextQuestionId &&
     freeText?.questionId === body.freeTextQuestionId &&
     (freeText.answer.trim().length > 0 || body.freeTextInput?.allowEmpty === true)

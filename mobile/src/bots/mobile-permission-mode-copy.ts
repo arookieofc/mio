@@ -2,18 +2,10 @@
 // the desktop composer's (native-chat-permission-mode-labels.ts), so both catalogs share translations.
 import type { AgentChatPermissionMode } from '../../../src/shared/agent-launch/permissions/agent-chat-permission-mode'
 import type { Translate } from '../i18n/mobile-i18n'
+import { agentChatPermissionModeLabel } from '../../../src/shared/agent-launch/permissions/agent-chat-permission-mode'
 
 export function mobilePermissionModeLabel(mode: AgentChatPermissionMode, t: Translate): string {
-  switch (mode) {
-    case 'ask':
-      return t('components.native-chat.composer.permissionAsk', 'Ask for approval')
-    case 'accept-edits':
-      return t('components.native-chat.composer.permissionAcceptEdits', 'Accept edits')
-    case 'auto':
-      return t('components.native-chat.composer.permissionAuto', 'Approve for me')
-    case 'full-access':
-      return t('components.native-chat.composer.permissionFullAccess', 'Full access')
-  }
+  return agentChatPermissionModeLabel(mode, t)
 }
 
 export function mobilePermissionModeDescription(

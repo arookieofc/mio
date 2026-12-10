@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { useLatestRefAlways } from '../hooks/use-latest-ref'
 import { isSyntheticWorkspaceRoute } from './synthetic-workspace-route'
 import type { WorktreeShowResolution } from '../worktree/navigation/worktree-show-resolution'
 
@@ -19,11 +20,8 @@ export function useMissingWorktreeBounce(args: {
   const { hostId, worktreeId, resolution } = args
   // Latch before navigation takes effect so intervening renders cannot bounce repeatedly.
   const bouncedRef = useRef<string | null>(null)
-  const bounceRef = useRef(args.bounce)
   // Sync the callback before the bounce effect so it sees the newest closure without mutating refs during render.
-  useEffect(() => {
-    bounceRef.current = args.bounce
-  })
+  const bounceRef = useLatestRefAlways(args.bounce)
   useEffect(() => {
     if (!hostId || bouncedRef.current === worktreeId) {
       return

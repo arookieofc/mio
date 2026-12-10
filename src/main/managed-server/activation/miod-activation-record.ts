@@ -150,23 +150,6 @@ export function withActivatedVersion(
   }
 }
 
-export function withRolledBackVersion(
-  record: MiodActivationRecord,
-  now: Date
-): MiodActivationRecord {
-  return {
-    schemaVersion: MIOD_ACTIVATION_SCHEMA_VERSION,
-    active: record.previous,
-    // Rolling back must not offer the failed build as the next rollback target.
-    previous: null,
-    activatedAt: now.toISOString(),
-    // Restoring consumes the snapshot taken before the outgoing build ran.
-    snapshot: null,
-    ...(record.previousAppVersion ? { activeAppVersion: record.previousAppVersion } : {}),
-    ...(record.active ? { rolledBackFrom: record.active } : {})
-  }
-}
-
 export function withDeactivatedVersion(record: MiodActivationRecord): MiodActivationRecord {
   return {
     schemaVersion: MIOD_ACTIVATION_SCHEMA_VERSION,

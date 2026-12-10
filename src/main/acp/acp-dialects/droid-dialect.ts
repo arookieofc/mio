@@ -1,4 +1,5 @@
 import type { ToolCallUpdate } from '../generated/acp-protocol.generated'
+import { withAcpShellResult } from '../protocol/acp-tool-content'
 import type { AcpDialect } from './acp-dialect'
 import { droidToolSubagents } from './droid-subagents'
 
@@ -24,25 +25,11 @@ export function droidShellResult(output: string): { stdout: string; exitCode: nu
 // The result string is repeated as a text block.
 function normalizeToolUpdate(update: ToolCallUpdate): ToolCallUpdate {
   const output = update.rawOutput
-  const shell =
-    typeof output === 'string' && (update.status === 'completed' || update.status === 'failed')
-      ? droidShellResult(output)
-      : null
-  if (!shell) {
+  if (typeof output !== 'string' || (update.status !== 'completed' && update.status !== 'failed')) {
     return update
   }
-  return {
-    ...update,
-    rawOutput: shell,
-    content: update.content?.filter(
-      (block) =>
-        !(
-          block.type === 'content' &&
-          block.content.type === 'text' &&
-          block.content.text === output
-        )
-    )
-  }
+  const shell = droidShellResult(output)
+  return shell ? withAcpShellResult(update, shell, output) : update
 }
 
 export const DROID_ACP_DIALECT: AcpDialect = {

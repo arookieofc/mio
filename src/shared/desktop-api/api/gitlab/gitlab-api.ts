@@ -16,6 +16,9 @@ import type {
   GitLabProjectRef,
   GitLabRetryJobResult,
   GitLabTodo,
+  GitLabTodoAction,
+  GitLabTodoMutationResult,
+  GitLabTodoState,
   GitLabViewer,
   GitLabWorkItem,
   GitLabWorkItemDetails,
@@ -97,7 +100,17 @@ export type GitLabApi = {
   listLabels: (args: GitLabRepoSelectorArgs) => Promise<string[]>
   listAssignableUsers: (args: GitLabRepoSelectorArgs) => Promise<GitLabAssignableUser[]>
   /** Cross-project user-scoped todos (gitlab.com/dashboard/todos). */
-  todos: (args: GitLabRepoSelectorArgs) => Promise<GitLabTodo[]>
+  todos: (
+    args: GitLabRepoSelectorArgs & {
+      state?: GitLabTodoState
+      action?: GitLabTodoAction
+      background?: boolean
+    }
+  ) => Promise<GitLabTodo[]>
+  markTodoAsDone: (
+    args: GitLabRepoSelectorArgs & { todoId: number }
+  ) => Promise<GitLabTodoMutationResult>
+  markAllTodosAsDone: (args: GitLabRepoSelectorArgs) => Promise<GitLabTodoMutationResult>
   workItemDetails: (
     args: GitLabRepoSelectorArgs & {
       iid: number

@@ -217,28 +217,11 @@ export function ResolvedCommentGroupsSection({
   onDeleteComment,
   onSetReaction,
   onOpenLocation
-}: {
-  imageUploadAddress?: GitHubImageIntake['address']
-  editImageUploadAddress?: GitHubImageIntake['address']
+}: Omit<
+  React.ComponentProps<typeof PRCommentGroupView>,
+  'group' | 'selectionControl' | 'actionState' | 'isQueued' | 'onQueueForAgent'
+> & {
   groups: PRCommentGroup[]
-  botAuthorOverrides: ReadonlySet<string>
-  replyingCommentId: number | null
-  now: number
-  replyDisabled?: boolean
-  replyDisabledReason?: string
-  presentation: PRCommentPresentationClasses
-  onResolve?: (threadId: string, resolve: boolean) => boolean | Promise<boolean>
-  onStartReply?: (commentId: number) => void
-  onCancelReply?: (commentId: number) => void
-  onReply?: (comment: PRComment, body: string) => Promise<RightPanelCommentSubmitResult>
-  onEditComment?: (comment: PRComment, body: string) => Promise<boolean>
-  onDeleteComment?: (comment: PRComment) => void | Promise<void>
-  onSetReaction?: (
-    comment: PRComment,
-    content: GitHubReactionContent,
-    reacted: boolean
-  ) => Promise<boolean>
-  onOpenLocation?: (path: string, line: number) => void
 }): React.JSX.Element | null {
   const t = useTranslate()
   if (groups.length === 0) {

@@ -1,6 +1,5 @@
 import type { BrowserPageAnnotation } from '../element-grab/browser-grab-types'
 import type { BrowserAgentPointerPoint } from '../automation/browser-agent-activity-contract'
-import type { RuntimeFileReadChunkResult } from '../../file-content/runtime-file-read'
 import type {
   BrowserCertificateFailure,
   BrowserCookieImportResult,
@@ -17,10 +16,7 @@ import type {
   BrowserDownloadFinishedEvent,
   BrowserDownloadRequestedEvent
 } from '../guest-lifecycle/browser-guest-events'
-import type {
-  BROWSER_UNAVAILABLE_ERROR_CODE,
-  RuntimeTerminalDriverState
-} from '../../remote-runtime/session-graph/runtime-session-contracts'
+import type { RuntimeTerminalDriverState } from '../../remote-runtime/session-graph/runtime-session-contracts'
 
 export type BrowserSnapshotRef = { ref: string; role: string; name: string }
 
@@ -78,10 +74,6 @@ export type BrowserSelectResult = { selected: string }
 export type BrowserScrollResult = { scrolled: 'up' | 'down' }
 export type BrowserBackResult = { url: string; title: string }
 export type BrowserReloadResult = { url: string; title: string }
-export type BrowserStopResult = { url: string; title: string }
-export type BrowserFindInPageResult = { activeMatchOrdinal: number; matches: number }
-/** One slice of an image's bytes from the page's cache; `size` is the whole image's byte length. */
-export type BrowserReadImageResult = { mimeType: string; size: number; data: string }
 export type BrowserScreenshotAnnotation = {
   ref: string
   number: number
@@ -141,8 +133,6 @@ export type BrowserScreencastPagePromptClosedResult = {
 }
 /** The viewer's own input opened the page's file picker; answered with browser.fileChooserAnswer. */
 export type BrowserFileChooserRequest = { requestId: string; multiple: boolean }
-/** `failed`: the page's input was gone by the time the files arrived. */
-export type BrowserFileChooserAnswerResult = 'answered' | 'rejected' | 'failed'
 export type BrowserScreencastFileChooserResult = {
   type: 'fileChooser'
   request: BrowserFileChooserRequest
@@ -268,8 +258,6 @@ export type BrowserClearResult = { cleared: string }
 export type BrowserSelectAllResult = { selected: string }
 export type BrowserKeypressResult = { pressed: string }
 export type BrowserPdfResult = { data: string }
-/** One slice of a print handed to the viewer; the last slice releases it on the host. */
-export type BrowserReadPrintPdfResult = RuntimeFileReadChunkResult
 
 export type BrowserCookie = {
   name: string
@@ -334,24 +322,3 @@ export type BrowserNetworkLogResult = { entries: BrowserNetworkEntry[]; truncate
 export type BrowserCaptureStartResult = { capturing: boolean }
 export type BrowserCaptureStopResult = { stopped: boolean }
 export type BrowserTabCreateResult = { browserPageId: string }
-
-export type BrowserErrorCode =
-  | typeof BROWSER_UNAVAILABLE_ERROR_CODE
-  | 'browser_command_unavailable'
-  | 'browser_profile_unavailable'
-  | 'browser_screencast_unavailable'
-  | 'browser_certificate_trust_unavailable'
-  | 'browser_no_tab'
-  | 'browser_tab_not_found'
-  | 'browser_tab_closed'
-  | 'browser_tab_changed'
-  | 'browser_owner_unavailable'
-  | 'browser_stale_ref'
-  | 'browser_ref_not_found'
-  | 'browser_navigation_failed'
-  | 'browser_element_not_interactable'
-  | 'browser_eval_error'
-  | 'browser_cdp_error'
-  | 'browser_debugger_detached'
-  | 'browser_timeout'
-  | 'browser_error'

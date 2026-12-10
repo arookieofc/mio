@@ -20,7 +20,6 @@ import type { readTimedPROutcome } from '../../client/lookup/pr-last-outcome'
 import { cachedPRBranchOutcome, type prBranchReadKeys } from '../../client/lookup/pr-read-identity'
 import type { PRBranchReadRequest } from '../../client/lookup/pr-branch-read-resources'
 
-export const MANUAL_MERGEABILITY_PENDING_REFRESH_MS = 2_500
 export const POST_PUSH_DELAY_MS = 2_500
 
 type PRBranchLookupCandidate = Pick<

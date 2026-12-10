@@ -1,21 +1,13 @@
-import { useGitHubImagePending } from '@/components/github/use-github-image-uploads'
+import { useGitHubCommentSubmission } from '@/components/github/use-github-comment-submission'
 import { githubCommentImageUploadAddress } from '@/components/github/github-comment-image-upload-address'
 import React, { useCallback, useRef, useState } from 'react'
 import { LoaderCircle, Send } from 'lucide-react'
-import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { GitHubMarkdownComposerPreviewPane } from '@/components/github/github-markdown-composer-preview-pane'
-import { useMountedRef } from '@/hooks/useMountedRef'
 import { cn } from '@/lib/class-names'
 import { isScreenSubmitShortcut } from '@/lib/keyboard/screen-submit-shortcut'
-import {
-  getCommentBodySubmitState,
-  hasBoundedCommentBodyText
-} from '@/lib/source-control/review/comments/comment-body-submit-state'
-import { addIssueCommentForRepo } from '@/components/github/github-work-item-comment-mutations'
-import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import type { GitHubRepositoryIdentity as GitHubOwnerRepo } from '../../../../../shared/github/repositories/repository-identity'
 import { isDefaultGitHubHost } from '../../../../../shared/github/repositories/repository-identity-key'
@@ -23,7 +15,6 @@ import type { PRComment } from '../../../../../shared/github/comments/comment-ty
 import type { TaskSourceContext } from '../../../../../shared/work-items/task-source-context'
 import type { MentionOption } from '../page-types'
 import { MentionTextarea } from '../mentions/textarea'
-import { codeHostErrorText } from '@/lib/source-control/remote/code-host-error-copy'
 
 export function GHCommentComposer({
   className,
@@ -49,12 +40,8 @@ export function GHCommentComposer({
   onCommentAdded: (comment: PRComment) => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const images = useGitHubImagePending()
-  const [body, setBody] = useState('')
   const [activeTab, setActiveTab] = useState('write')
-  const [submitting, setSubmitting] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
-  const mountedRef = useMountedRef()
 
   const autoGrow = useCallback(() => {
     const el = textareaRef.current
@@ -65,79 +52,22 @@ export function GHCommentComposer({
     el.style.height = `${Math.max(80, Math.min(el.scrollHeight, 240))}px`
   }, [])
 
-  const handleSubmit = useCallback(async () => {
-    if (submitting || images.pendingRef.current) {
-      return
-    }
-    const bodyState = getCommentBodySubmitState(body)
-    if (bodyState.status === 'empty') {
-      return
-    }
-    if (bodyState.status === 'too-large-leading-whitespace') {
-      toast.error(
-        translate(
-          'auto.components.PullRequestPage.commentTooLarge',
-          'Comment is too large to submit safely.'
-        )
-      )
-      return
-    }
-    setSubmitting(true)
-    try {
-      const result = await addIssueCommentForRepo({
-        repoPath,
-        repoId: repoId ?? undefined,
-        sourceContext,
-        number: issueNumber,
-        body: bodyState.body,
-        type: itemType,
-        prRepo
-      })
-      if (result.ok) {
-        onCommentAdded(result.comment)
-      }
-      if (!mountedRef.current) {
-        return
-      }
-      if (result.ok) {
-        setBody('')
-        setActiveTab('write')
-        requestAnimationFrame(autoGrow)
-        // Why: use GitHub's returned comment so the optimistic row shows the real login/avatar without a reopen.
-      } else {
-        toast.error(
-          codeHostErrorText(result) ??
-            translate('auto.components.PullRequestPage.1208347ac0', 'Failed to add comment')
-        )
-      }
-    } catch (err) {
-      if (mountedRef.current) {
-        toast.error(
-          err instanceof Error
-            ? err.message
-            : translate('auto.components.PullRequestPage.1208347ac0', 'Failed to add comment')
-        )
-      }
-    } finally {
-      if (mountedRef.current) {
-        setSubmitting(false)
-      }
-    }
-  }, [
-    autoGrow,
-    images.pendingRef,
-    body,
-    mountedRef,
-    repoPath,
-    repoId,
-    sourceContext,
-    submitting,
-    issueNumber,
-    itemType,
-    prRepo,
-    onCommentAdded
-  ])
-  const canSubmitComment = hasBoundedCommentBodyText(body)
+  const onSubmitted = useCallback(() => {
+    setActiveTab('write')
+    requestAnimationFrame(autoGrow)
+  }, [autoGrow])
+  const { body, setBody, submitting, images, handleSubmit, canSubmitComment } =
+    useGitHubCommentSubmission({
+      surface: 'pull-request-page',
+      repoPath,
+      repoId,
+      sourceContext,
+      issueNumber,
+      itemType,
+      prRepo,
+      onCommentAdded,
+      onSubmitted
+    })
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {

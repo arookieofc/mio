@@ -1,3 +1,5 @@
+import { normalizeCrlfLineEndings } from '../../../text/text-lines'
+
 /** jcode's `run --json` envelope, narrowed to the field the answer lives in. */
 type JcodeJsonResult = { text?: unknown }
 
@@ -13,7 +15,7 @@ export function cleanGeneratedCommitMessage(raw: string): string {
 /** `prose` (dictated text) keeps a first line, a fence and list markers that Git text would drop. */
 export function cleanGeneratedText(raw: string, shape: 'git' | 'prose'): string {
   // Scan boundaries instead of allocating newline arrays for large generated bodies.
-  let text = normalizeGeneratedCommitMessageLineFeeds(raw).trim()
+  let text = normalizeCrlfLineEndings(raw).trim()
 
   // Extract jcode --json text; plain mode mixes thinking and token-usage lines into stdout.
   if (text.startsWith('{')) {
@@ -85,27 +87,6 @@ export function stripPrefilledReasoningPreamble(text: string): string {
     }
   }
   return text
-}
-
-function normalizeGeneratedCommitMessageLineFeeds(value: string): string {
-  let crlfStart = value.indexOf('\r\n')
-  if (crlfStart === -1) {
-    return value
-  }
-
-  let normalized = value.slice(0, crlfStart)
-  let chunkStart = crlfStart + 2
-  normalized += '\n'
-  crlfStart = value.indexOf('\r\n', chunkStart)
-
-  while (crlfStart !== -1) {
-    normalized += value.slice(chunkStart, crlfStart)
-    normalized += '\n'
-    chunkStart = crlfStart + 2
-    crlfStart = value.indexOf('\r\n', chunkStart)
-  }
-
-  return `${normalized}${value.slice(chunkStart)}`
 }
 
 function findEnclosingCommitMessageFenceBody(text: string): string | null {

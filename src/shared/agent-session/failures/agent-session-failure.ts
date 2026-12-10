@@ -1,3 +1,4 @@
+import { isRecord } from '../../validation/is-record'
 import {
   readAgentUpdate,
   readAttachmentProblem,
@@ -255,10 +256,6 @@ export function agentSessionFailureFact<TKind extends AgentSessionFailureKind>(
       ? { agentUpdate: extra.agentUpdate }
       : {})
   }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 export function isProviderDiagnostic(value: unknown): value is ProviderDiagnostic {

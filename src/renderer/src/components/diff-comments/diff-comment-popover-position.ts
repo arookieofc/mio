@@ -5,8 +5,6 @@ type DiffCommentPopoverEditor = Pick<
   'getModel' | 'getScrollTop' | 'getTopForLineNumber'
 >
 
-type DiffCommentPopoverLeftEditor = Pick<monacoEditor.ICodeEditor, 'getDomNode' | 'getLayoutInfo'>
-
 const FALLBACK_LINE_HEIGHT_PX = 19
 
 export function getDiffCommentPopoverTop(
@@ -60,21 +58,4 @@ export function resolveDiffCommentPopoverTop({
   // Neither side fits; keep the label and textarea inside the viewport.
   const maxTop = viewportHeight - popoverHeight - margin
   return Math.max(margin, Math.min(belowTop, maxTop))
-}
-
-export function getDiffCommentPopoverLeft(
-  editor: DiffCommentPopoverLeftEditor,
-  offsetParent: HTMLElement | null
-): number | null {
-  const editorDomNode = editor.getDomNode()
-  if (!editorDomNode || !offsetParent) {
-    return null
-  }
-  const editorRect = editorDomNode.getBoundingClientRect()
-  const parentRect = offsetParent.getBoundingClientRect()
-  // React overlays need the pane offset plus Monaco’s contentLeft to align with saved-note view zones.
-  return Math.max(
-    0,
-    Math.round(editorRect.left - parentRect.left + editor.getLayoutInfo().contentLeft)
-  )
 }

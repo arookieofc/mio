@@ -23,11 +23,7 @@ import {
 import { writeHooksJson } from '../agent-hooks/installation/configuration/hooks-json-write'
 import { writeManagedScript } from '../agent-hooks/installation/scripts/managed-hook-script-write'
 import { refreshManagedScriptIfPresent } from '../agent-hooks/installation/scripts/managed-hook-script-refresh'
-import {
-  readHooksJsonRemote,
-  writeHooksJsonRemote
-} from '../agent-hooks/installation/configuration/hooks-json-remote'
-import { writeManagedScriptRemote } from '../agent-hooks/installation/scripts/managed-script-write-remote'
+import { installRemoteJsonHooks } from '../agent-hooks/installation/remote/remote-json-hook-install'
 import { CURSOR_EVENTS, type CursorEvent } from './hook-events'
 import { getManagedCommand, getManagedScript, getPosixManagedCommand } from './hook-script'
 
@@ -209,57 +205,33 @@ export class CursorHookService {
   async installRemote(sftp: SFTPWrapper, remoteHome: string): Promise<AgentHookInstallStatus> {
     const remoteConfigPath = `${remoteHome.replace(/\/$/, '')}/.cursor/hooks.json`
     const remoteScriptPath = `${remoteHome.replace(/\/$/, '')}/.mio/agent-hooks/cursor-hook.sh`
-    try {
-      const config = await readHooksJsonRemote(sftp, remoteConfigPath)
-      if (!config) {
-        return {
-          agent: 'cursor',
-          state: 'error',
-          configPath: remoteConfigPath,
-          managedHooksPresent: false,
-          detail: 'Could not parse remote Cursor hooks.json'
+    return installRemoteJsonHooks(sftp, {
+      agent: 'cursor',
+      configPath: remoteConfigPath,
+      scriptPath: remoteScriptPath,
+      parseFailure: 'Could not parse remote Cursor hooks.json',
+      configure: (config) => {
+        const nextHooks = { ...config.hooks }
+        const isManagedCommand = createManagedCommandMatcher('cursor-hook.sh')
+
+        for (const eventName of CURSOR_EVENTS) {
+          const command = getPosixManagedCommand(remoteScriptPath, eventName)
+          const current = Array.isArray(nextHooks[eventName]) ? nextHooks[eventName] : []
+          const cleaned = removeManagedCommands(current, isManagedCommand).filter(
+            (definition) => !isManagedCommand(definition.command)
+          )
+          const definition: HookDefinition = buildManagedCommandDefinition(command)
+          nextHooks[eventName] = [...cleaned, definition]
         }
-      }
 
-      const nextHooks = { ...config.hooks }
-      const isManagedCommand = createManagedCommandMatcher('cursor-hook.sh')
-
-      for (const eventName of CURSOR_EVENTS) {
-        const command = getPosixManagedCommand(remoteScriptPath, eventName)
-        const current = Array.isArray(nextHooks[eventName]) ? nextHooks[eventName] : []
-        // Remove both schema shapes so repeated installs converge on one entry.
-        const cleaned = removeManagedCommands(current, isManagedCommand).filter(
-          (definition) => !isManagedCommand(definition.command)
-        )
-        const definition: HookDefinition = buildManagedCommandDefinition(command)
-        nextHooks[eventName] = [...cleaned, definition]
-      }
-
-      const nextConfig: Record<string, unknown> = { ...config, hooks: nextHooks }
-      if (nextConfig.version === undefined) {
-        nextConfig.version = 1
-      }
-
-      // Write the POSIX script before config so partial installs cannot reference a missing script.
-      await writeManagedScriptRemote(sftp, remoteScriptPath, getManagedScript('posix'))
-      await writeHooksJsonRemote(sftp, remoteConfigPath, nextConfig)
-
-      return {
-        agent: 'cursor',
-        state: 'installed',
-        configPath: remoteConfigPath,
-        managedHooksPresent: true,
-        detail: null
-      }
-    } catch (err) {
-      return {
-        agent: 'cursor',
-        state: 'error',
-        configPath: remoteConfigPath,
-        managedHooksPresent: false,
-        detail: err instanceof Error ? err.message : String(err)
-      }
-    }
+        const nextConfig: Record<string, unknown> = { ...config, hooks: nextHooks }
+        if (nextConfig.version === undefined) {
+          nextConfig.version = 1
+        }
+        return nextConfig
+      },
+      script: () => getManagedScript('posix')
+    })
   }
 
   remove(): AgentHookInstallStatus {

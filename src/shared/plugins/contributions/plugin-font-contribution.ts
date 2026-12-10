@@ -129,8 +129,6 @@ export const pluginFontContributionSchema = lazyZodSchema(() =>
     })
 )
 
-export type PluginFontContribution = z.infer<typeof pluginFontContributionSchema>
-
 /** For clients re-checking a host's list: the same rules the manifest enforces. */
 export function isPluginFontFamilyLabel(family: string): boolean {
   return FONT_FAMILY_RE.test(family)

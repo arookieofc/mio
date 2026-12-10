@@ -1,5 +1,8 @@
+import { createListenerSubscription } from '../../../../../shared/events/listener-set'
+
 // Which subagent each chat pane shows in its sheet; session-only, never persisted.
 
+import { createVoidListeners } from '../../../../../shared/events/void-listeners'
 import { useCallback, useSyncExternalStore } from 'react'
 import { isEditableTarget } from '@/lib/text-input/focus/editable-target'
 
@@ -37,18 +40,9 @@ const openByPane = new Map<string, NativeChatOpenSubagent>()
 const openerByPane = new Map<string, WeakRef<Element> | 'prompt'>()
 // The subagent a Show swapped the sheet to; its waiting prompt takes focus as it moves into the sheet.
 const promptFocusByPane = new Map<string, string>()
-const listeners = new Set<() => void>()
+const { listeners, notify: publish } = createVoidListeners()
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
-
-function publish(): void {
-  for (const listener of listeners) {
-    listener()
-  }
-}
+const subscribe = createListenerSubscription(listeners)
 
 /** `paneKey` is the chat's status pane key; null returns the pane to its main agent. */
 export function openNativeChatSubagent(paneKey: string, agentId: string | null): void {

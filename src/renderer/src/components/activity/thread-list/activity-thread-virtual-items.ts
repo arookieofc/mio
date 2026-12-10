@@ -1,12 +1,31 @@
 import type { ActivityGroupBy } from '../../../../../shared/agent-status/presentation/agents-view-thread-filters'
+import type { AgentChildRowModel } from '../../../../../shared/agent-status/presentation/agent-child-row-model'
 import type { ActivityThreadGroup, AgentPaneThread } from '../threads/activity-thread-types'
 
-/** One row of the virtualized Activity list: a group header or a thread. */
+/** One row of the virtualized Activity list: a group header, a thread, or an indented inline subagent. */
 export type ActivityVirtualItemDescriptor =
   | { type: 'header'; group: ActivityThreadGroup }
-  | { type: 'thread'; thread: AgentPaneThread; groupKey: string }
+  | {
+      type: 'thread'
+      thread: AgentPaneThread
+      groupKey: string
+      depth?: number
+      childCount?: number
+      childrenCollapsed?: boolean
+    }
+  | {
+      type: 'subagent'
+      key: string
+      parentThread: AgentPaneThread
+      model: AgentChildRowModel
+      groupKey: string
+      depth: number
+      hasChildren: boolean
+      childrenCollapsed: boolean
+    }
 
 export const ACTIVITY_HEADER_ROW_ESTIMATE = 32
+export const ACTIVITY_SUBAGENT_ROW_ESTIMATE = 30
 export const ACTIVITY_THREAD_ROW_COMPACT_ESTIMATE = 96
 export const ACTIVITY_THREAD_ROW_FULL_ESTIMATE = 116
 
@@ -34,9 +53,15 @@ export function buildActivityVirtualItems(args: {
   return items
 }
 
-/** Stable per-row key: group key for headers, paneKey for threads. */
+/** Stable per-row key: group key for headers, item key for subagents, paneKey for threads. */
 export function getActivityVirtualItemKey(item: ActivityVirtualItemDescriptor): string {
-  return item.type === 'header' ? `h:${item.group.key}` : `t:${item.thread.paneKey}`
+  if (item.type === 'header') {
+    return `h:${item.group.key}`
+  }
+  if (item.type === 'subagent') {
+    return `s:${item.key}`
+  }
+  return `t:${item.thread.paneKey}`
 }
 
 export function estimateActivityVirtualItemSize(
@@ -45,6 +70,9 @@ export function estimateActivityVirtualItemSize(
 ): number {
   if (!item || item.type === 'header') {
     return ACTIVITY_HEADER_ROW_ESTIMATE
+  }
+  if (item.type === 'subagent') {
+    return ACTIVITY_SUBAGENT_ROW_ESTIMATE
   }
   return compactMode ? ACTIVITY_THREAD_ROW_COMPACT_ESTIMATE : ACTIVITY_THREAD_ROW_FULL_ESTIMATE
 }
