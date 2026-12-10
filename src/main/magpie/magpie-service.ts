@@ -1,15 +1,19 @@
 import type {
   MagpieAgentsResponse,
   MagpieGatewayControlPlaneInfo,
+  MagpieGroupsResponse,
   MagpieModelsResponse,
+  MagpieProfilesResponse,
   MagpieQuotasResponse,
   MagpieStatusSnapshot,
+  MagpieSyncResponse,
   MagpieUsagePeriod,
   MagpieUsageSummary,
   MagpieWebControlPlaneInfo
 } from '../../shared/magpie/magpie-types'
 import { disconnectMagpieAgent, listMagpieAgents, setMagpieAgentModel } from './magpie-agents'
 import { findMagpieBinary, resolveMagpieGatewayTarget } from './magpie-discovery'
+import { listMagpieGroups, syncMagpieCatalog } from './magpie-groups'
 import {
   fetchMagpieModels,
   fetchMagpieQuotas,
@@ -26,6 +30,12 @@ import {
   getManagedMagpieWebState,
   stopManagedMagpieWeb
 } from './magpie-web-supervisor'
+import {
+  deleteMagpieProfile,
+  listMagpieProfiles,
+  saveMagpieProfile,
+  applyMagpieProfileSnapshot
+} from './magpie-profiles'
 
 export async function getMagpieStatus(signal?: AbortSignal): Promise<MagpieStatusSnapshot> {
   const [binaryPath, target] = await Promise.all([findMagpieBinary(), resolveMagpieGatewayTarget()])
@@ -106,4 +116,38 @@ export async function applyMagpieAgentModel(args: {
 export async function removeMagpieAgentConnection(agent: string): Promise<MagpieAgentsResponse> {
   await disconnectMagpieAgent(agent)
   return getMagpieAgents()
+}
+
+export async function getMagpieProfiles(): Promise<MagpieProfilesResponse> {
+  const profiles = await listMagpieProfiles()
+  return { profiles }
+}
+
+export async function createMagpieProfile(name: string): Promise<MagpieProfilesResponse> {
+  const profiles = await saveMagpieProfile(name)
+  return { profiles }
+}
+
+export async function applyMagpieProfile(name: string): Promise<{
+  profiles: MagpieProfilesResponse['profiles']
+  agents: MagpieAgentsResponse['agents']
+}> {
+  await applyMagpieProfileSnapshot(name)
+  const [profiles, agentsResponse] = await Promise.all([listMagpieProfiles(), getMagpieAgents()])
+  return { profiles, agents: agentsResponse.agents }
+}
+
+export async function removeMagpieProfile(name: string): Promise<MagpieProfilesResponse> {
+  const profiles = await deleteMagpieProfile(name)
+  return { profiles }
+}
+
+export async function getMagpieGroups(): Promise<MagpieGroupsResponse> {
+  const groups = await listMagpieGroups()
+  return { groups }
+}
+
+export async function refreshMagpieCatalog(): Promise<MagpieSyncResponse> {
+  const output = await syncMagpieCatalog()
+  return { output }
 }

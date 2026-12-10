@@ -36,3 +36,27 @@ export const MagpieDisconnectAgentParams = lazyZodSchema(() =>
     agent: z.string()
   })
 )
+
+export const MagpieProfilesParams = lazyZodSchema(() => z.object({}))
+
+export const MagpieSaveProfileParams = lazyZodSchema(() =>
+  z.object({
+    name: z.string()
+  })
+)
+
+export const MagpieUseProfileParams = lazyZodSchema(() =>
+  z.object({
+    name: z.string()
+  })
+)
+
+export const MagpieDeleteProfileParams = lazyZodSchema(() =>
+  z.object({
+    name: z.string()
+  })
+)
+
+export const MagpieGroupsParams = lazyZodSchema(() => z.object({}))
+
+export const MagpieSyncParams = lazyZodSchema(() => z.object({}))

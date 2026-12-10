@@ -91,9 +91,16 @@ describe('magpie agent argument validation', () => {
   it('validates model and effort values', () => {
     expect(assertMagpieModelName('deepseek/deepseek-chat')).toBe('deepseek/deepseek-chat')
     expect(assertMagpieModelName('Orchestrator (Neon)')).toBe('Orchestrator (Neon)')
+    expect(assertMagpieModelName('openrouter/meta/muse-ember-1.1:free')).toBe(
+      'openrouter/meta/muse-ember-1.1:free'
+    )
+    expect(assertMagpieModelName('auto/deepseek-v4.1-flash-1017')).toBe(
+      'auto/deepseek-v4.1-flash-1017'
+    )
     expect(() => assertMagpieModelName('--model')).toThrow('Invalid model name')
     expect(() => assertMagpieModelName('a;b')).toThrow('Invalid model name')
     expect(assertMagpieEffortValue('HIGH')).toBe('high')
+    expect(assertMagpieEffortValue('default')).toBe('default')
     expect(() => assertMagpieEffortValue('extreme')).toThrow('Invalid effort value')
   })
 })
@@ -130,6 +137,18 @@ describe('magpie agent cli actions', () => {
     expect(calls).toEqual([
       ['Claude Code', 'deepseek/deepseek-chat'],
       ['Claude Code', 'effort', 'high']
+    ])
+  })
+
+  it('supports resetting reasoning effort through the default keyword', async () => {
+    const { runImpl, calls } = runner()
+    await setMagpieAgentModel(
+      { agent: 'codex', model: 'auto/deepseek-v4.1-flash-1017', effort: 'default' },
+      { binaryPath: '/bin/magpie', runImpl }
+    )
+    expect(calls).toEqual([
+      ['codex', 'auto/deepseek-v4.1-flash-1017'],
+      ['codex', 'effort', 'default']
     ])
   })
 

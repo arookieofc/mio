@@ -105,6 +105,7 @@ export function useMagpieAgentsData(target: RuntimeClientTarget, refreshNonce: n
 
   return {
     agents,
+    setAgents,
     agentsLoading,
     agentsError,
     agentActionBusy,
