@@ -8,11 +8,7 @@ import { selectWorktreeCreationSurfaceShown } from '@/lib/workspace/creation/wor
 import { useAppStore } from '../../store/index'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../shared/workspace/identity/floating-workspace-id'
 import { selectActiveTerminalChromeState } from './active-terminal-chrome-selector'
-import {
-  resolveWorkspaceMode,
-  selectToolsPanelSide,
-  workspaceModeLayoutBundle
-} from '../workspace-mode'
+import { selectToolsPanelSide } from '../workspace-docking'
 import {
   selectAppRailVisible,
   selectRailPageHidesWorkspaceList
@@ -28,7 +24,6 @@ export type AppChromeLayout = ReturnType<typeof useAppChromeLayout>
 export function useAppChromeLayout() {
   const activeView = useAppStore((s) => s.activeView)
   const savedSidebarOpen = useAppStore((s) => s.sidebarOpen)
-  const sidebarWidth = useAppStore((s) => s.sidebarWidth)
   // With the rail on, a rail page fills the width: the list collapses for layout only and the saved state is kept.
   const listHiddenByRailPage = useAppStore(selectRailPageHidesWorkspaceList)
   const sidebarOpen = savedSidebarOpen && !listHiddenByRailPage
@@ -38,14 +33,10 @@ export function useAppChromeLayout() {
   const rightSidebarExplorerView = useAppStore((s) => s.rightSidebarExplorerView)
   const isFullScreen = useAppStore((s) => s.isFullScreen)
   const settings = useAppStore((s) => s.settings)
-  const toolsSidebarSide = workspaceModeLayoutBundle(
-    resolveWorkspaceMode(settings)
-  ).toolsSidebarPosition
-  const toolsOnLeft = toolsSidebarSide === 'left'
   const toolsPanelSide = useAppStore(selectToolsPanelSide)
   const leftToolsPanelOpen = rightSidebarOpen && toolsPanelSide === 'left'
   const showRightSidebarControls = canShowRightSidebarForView(activeView)
-  const headerOverTools = toolsOnLeft && showRightSidebarControls
+  const headerOverTools = showRightSidebarControls
   const appRailVisible = useAppStore(selectAppRailVisible)
   const activePendingCreationId = useAppStore((s) => s.activePendingCreationId)
   // Booleans only: App owns this hook, and raw active ids would re-render the whole app on every workspace switch.
@@ -94,7 +85,8 @@ export function useAppChromeLayout() {
     !workspaceChromeActive &&
     !creationLayoutActive &&
     showSidebar &&
-    (toolsOnLeft ? headerOverTools && leftToolsPanelOpen : sidebarOpen)
+    headerOverTools &&
+    leftToolsPanelOpen
   // Creation retains sidebar chrome; workspaceChromeActive gates the workspace tabs.
   const leftTitlebarChromeLayout = resolveLeftTitlebarChromeLayout({
     workspaceChromeActive,
@@ -106,7 +98,7 @@ export function useAppChromeLayout() {
   // Fit terminals before paint in the width-change frame to avoid transient wrong sizes.
   useLayoutEffect(() => {
     window.dispatchEvent(new CustomEvent(SYNC_FIT_PANES_EVENT))
-  }, [sidebarOpen, rightSidebarOpen, toolsSidebarSide, toolsPanelSide, toolsBarOnTop])
+  }, [sidebarOpen, rightSidebarOpen, toolsPanelSide, toolsBarOnTop])
 
   const titlebarLeftControlsRef = useRef<HTMLDivElement | null>(null)
   const [collapsedSidebarHeaderWidth, setCollapsedSidebarHeaderWidth] = useState(0)
@@ -133,7 +125,6 @@ export function useAppChromeLayout() {
     return () => observer.disconnect()
   }, [
     appRailVisible,
-    toolsOnLeft,
     headerOverTools,
     leftTitlebarChromeLayout.shouldMount,
     rightSidebarOpen,
@@ -150,7 +141,6 @@ export function useAppChromeLayout() {
     activeTabCanExpand,
     appRailVisible,
     collapsedSidebarHeaderWidth,
-    toolsOnLeft,
     headerOverTools,
     creationLayoutActive,
     hasActiveWorktree,
@@ -160,7 +150,6 @@ export function useAppChromeLayout() {
     rightSidebarExplorerView,
     rightSidebarOpen,
     rightSidebarTab,
-    toolsSidebarSide,
     toolsPanelSide,
     leftToolsPanelOpen,
     shouldMountTerminalWorkbench,
@@ -172,9 +161,6 @@ export function useAppChromeLayout() {
     showTitlebarExpandButton: workspaceChromeActive && !hasTabBar && effectiveActiveTabExpanded,
     // Whether the list shows (the saved state, except collapsed on a rail page).
     sidebarOpen,
-    // The user's saved choice and width; rail pages size the titlebar's left segment from them.
-    savedSidebarOpen,
-    sidebarWidth,
     listHiddenByRailPage,
     stackedSidebarOpen,
     // Retained workbench panes need a separate visibility condition.

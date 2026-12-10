@@ -1,5 +1,4 @@
 import type { Tab, TabGroup, TabGroupLayoutNode } from './tab-types'
-import { normalizeLayoutChatSide, type ChatPanelSide } from './chat-panel-side'
 import { createNonSecureContextUuid } from '../../identifiers/non-secure-context-uuid'
 import { applyTabOrderSortValues } from './tab-order'
 
@@ -32,19 +31,12 @@ export type ChatPanelSeparationOps = {
   sanitizeRecentTabIds: (recent: string[] | undefined, tabOrder: string[]) => string[]
 }
 
-// Why local: Code keeps editor tabs center and chat right; Work keeps chat first.
-function chatPanelSideForMode(mode: 'work' | 'code' | undefined): ChatPanelSide {
-  return mode === 'code' ? 'second' : 'first'
-}
-
 /** Separate chat chrome without changing session identities or the focused content. */
 export function separateChatPanelGroups(
   state: ChatPanelSeparationState,
   worktreeId: string,
-  mode: 'work' | 'code' | undefined,
   ops: ChatPanelSeparationOps
 ): ChatPanelSeparationState {
-  const chatSide = chatPanelSideForMode(mode)
   let next = state
   for (const group of state.groupsByWorktree[worktreeId] ?? []) {
     const tabs = next.unifiedTabsByWorktree[worktreeId] ?? []
@@ -81,7 +73,7 @@ export function separateChatPanelGroups(
       worktreeId,
       {
         sourceGroupId: group.id,
-        splitDirection: chatSide === 'second' ? 'right' : 'left',
+        splitDirection: 'right',
         activate: next.activeGroupIdByWorktree[worktreeId] === group.id && activeIsChat
       },
       {
@@ -125,23 +117,6 @@ export function separateChatPanelGroups(
       }
     }
   }
-  if (mode !== undefined) {
-    const layout = next.layoutByWorktree[worktreeId]
-    const chatGroupIds = new Set(
-      (next.groupsByWorktree[worktreeId] ?? [])
-        .filter((candidate) => candidate.isChatPanel)
-        .map((candidate) => candidate.id)
-    )
-    if (layout && chatGroupIds.size > 0) {
-      const normalized = normalizeLayoutChatSide(layout, chatGroupIds, chatSide)
-      if (normalized !== layout) {
-        next = {
-          ...next,
-          layoutByWorktree: { ...next.layoutByWorktree, [worktreeId]: normalized }
-        }
-      }
-    }
-  }
   return next
 }
 
@@ -167,7 +142,6 @@ export function separateChatPanelGroupRecords(
       layoutByWorktree: layout === undefined ? {} : { [worktreeId]: layout }
     },
     worktreeId,
-    undefined,
     ops
   )
   return {

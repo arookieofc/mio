@@ -7,7 +7,6 @@ import type { Tab, TabGroup } from '../../../../../shared/workspace-layout/tab-g
 import type { TabsSlice, TabsSliceGet, TabsSliceSet } from './tabs-slice-contract'
 import { buildActiveSurfacePatch } from './tabs-surface'
 import { applyDefaultChatPanelLayout, resolveChatPanelCreateRouting } from './chat-panel-layout'
-import { resolveWorkspaceMode } from '../../../app-shell/workspace-mode'
 import { ensureWorktreeGroup, findGroupForTab, updateGroup } from './tab-group-state'
 import { pushRecentTabId, sanitizeRecentTabIds } from './tab-selection-history'
 import {
@@ -187,8 +186,7 @@ export function createTabsCreateActions(
               ]
             ])
           },
-          worktreeId,
-          routing.workspaceMode
+          worktreeId
         )
       })
       if (replacedEditorId) {
@@ -283,8 +281,7 @@ export function createTabsCreateActions(
                 )
               : {})
           },
-          worktreeId,
-          resolveWorkspaceMode(state.settings)
+          worktreeId
         )
       })
       if (created && init?.recordInteraction !== false) {

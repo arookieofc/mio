@@ -1,8 +1,6 @@
 import React, { createContext, useCallback, useContext, useRef } from 'react'
 import { useComposedRefs } from 'radix-ui/internal'
 import { cn } from '@/lib/class-names'
-import { useAppStore } from '@/store'
-import { selectWorkspaceSidebarSide } from '@/app-shell/workspace-mode'
 
 /**
  * One frame for every rail page (Tasks, Automations, Artifacts, Skills): an inset surface with a 52px header band,
@@ -76,7 +74,6 @@ export function RailPage({
   className?: string
   as?: 'div' | 'main'
 } & Omit<React.HTMLAttributes<HTMLElement>, 'className' | 'children'>): React.JSX.Element {
-  const sidebarSide = useAppStore(selectWorkspaceSidebarSide)
   const rootRef = useRef<HTMLElement>(null)
   const attachRoot = useCallback((element: HTMLElement | null) => {
     rootRef.current = element
@@ -91,9 +88,7 @@ export function RailPage({
           data-rail-page=""
           className={cn(
             'relative mb-2 flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-border bg-background text-foreground shadow-xs',
-            sidebarSide === 'right'
-              ? 'ml-2 @max-[40rem]/rail-page:border-l-0'
-              : 'mr-2 @max-[40rem]/rail-page:border-r-0',
+            'ml-2 @max-[40rem]/rail-page:border-l-0',
             '[--rail-page-gutter:24px] @max-[40rem]/rail-page:[--rail-page-gutter:16px] [--list-table-gutter:var(--rail-page-gutter)]',
             '@max-[40rem]/rail-page:m-0 @max-[40rem]/rail-page:rounded-none @max-[40rem]/rail-page:border-b-0 @max-[40rem]/rail-page:shadow-none',
             className

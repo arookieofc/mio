@@ -10,7 +10,7 @@ import {
   type Modifier
 } from '@dnd-kit/core'
 import { useAppStore } from '@/store/index'
-import { selectWorkspaceSidebarSide } from '@/app-shell/workspace-mode'
+import { WORKSPACE_SIDEBAR_SIDE } from '@/app-shell/workspace-docking'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { useSidebarResize } from '@/hooks/useSidebarResize'
 import SidebarHeader from './chrome/SidebarHeader'
@@ -91,7 +91,7 @@ function Sidebar({
   worktreeScrollOffsetRef,
   worktreeScrollAnchorRef
 }: SidebarProps): React.JSX.Element {
-  const side = useAppStore(selectWorkspaceSidebarSide)
+  const side = WORKSPACE_SIDEBAR_SIDE
   // Whether the list shows: collapsed on a rail page (rail on) while the saved choice stays.
   const sidebarOpen = useAppStore(selectWorkspaceListOpen)
   // Why the saved choice: a rail page only hides the rows (zero width, inert), so their drafts, open dialogs, sort
@@ -184,7 +184,7 @@ function Sidebar({
     width: sidebarWidth,
     minWidth: MIN_WIDTH,
     maxWidth: MAX_WIDTH,
-    deltaSign: side === 'right' ? -1 : 1,
+    deltaSign: -1,
     setWidth: setSidebarWidth,
     onDraftWidthChange: setSidebarLiveWidth
   })
@@ -312,7 +312,7 @@ function Sidebar({
           id={WORKSPACE_LIST_REGION_ID}
           className={cn(
             'relative min-h-0 flex-shrink-0 bg-worktree-sidebar flex flex-col overflow-hidden',
-            side === 'right' && sidebarOpen && 'border-l border-worktree-sidebar-border'
+            sidebarOpen && 'border-l border-worktree-sidebar-border'
           )}
           style={leftSidebarStyle}
           // Hidden rows stay mounted but out of the tab order, pointer and accessibility tree.

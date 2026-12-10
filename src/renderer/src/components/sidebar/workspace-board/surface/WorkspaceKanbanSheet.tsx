@@ -5,7 +5,7 @@ import {
   STATUS_BAR_RESERVE_HEIGHT,
   WORKSPACE_TOP_CHROME_HEIGHT
 } from '../../../../app-shell/chrome/workspace-chrome-metrics'
-import { selectWorkspaceSidebarSide } from '@/app-shell/workspace-mode'
+import { WORKSPACE_SIDEBAR_SIDE } from '@/app-shell/workspace-docking'
 import { resolveSidebarDrawerInset } from '../../chrome/sidebar-drawer-inset'
 import { useAppStore } from '@/store/index'
 import { selectAppRailWidth } from '@/components/app-rail/app-rail-layout'
@@ -37,11 +37,11 @@ export default function WorkspaceKanbanSheet({
   statusBarVisible
 }: WorkspaceKanbanSheetProps): React.JSX.Element {
   const railWidth = useAppStore(selectAppRailWidth)
-  const side = useAppStore(selectWorkspaceSidebarSide)
+  const side = WORKSPACE_SIDEBAR_SIDE
   const inset = resolveSidebarDrawerInset({
     sidebarOpen,
     sidebarWidth,
-    railWidth: side === 'right' ? railWidth : 0
+    railWidth
   })
   const drawerBottom = `${statusBarVisible ? STATUS_BAR_RESERVE_HEIGHT : 0}px`
   const keepOpenForOutsideEvent = (event: {
@@ -61,11 +61,7 @@ export default function WorkspaceKanbanSheet({
       'clientX' in originalEvent && typeof originalEvent.clientX === 'number'
         ? originalEvent.clientX
         : null
-    if (
-      sheet &&
-      pointerX !== null &&
-      (side === 'left' ? pointerX < sheet.left : pointerX > sheet.right)
-    ) {
+    if (sheet && pointerX !== null && pointerX > sheet.right) {
       event.preventDefault()
     }
   }
