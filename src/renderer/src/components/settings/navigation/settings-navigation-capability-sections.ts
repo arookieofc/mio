@@ -6,6 +6,7 @@ import { getGeneralPaneSearchEntries } from '@/components/settings/general/gener
 import { getIntegrationsPaneSearchEntries } from '@/components/settings/integrations/integrations-search'
 import { getLinearAgentSkillPaneSearchEntries } from '@/components/settings/skills/linear/linear-agent-skill-search'
 import { getMcpServersPaneSearchEntries } from '@/components/settings/mcp-servers/mcp-servers-search'
+import { getMagpiePaneSearchEntries } from '@/components/settings/magpie/magpie-search'
 import { getMobileSettingsPaneSearchEntries } from '@/components/settings/mobile/mobile-settings-search'
 import { getMioAccountSettingsSearchEntries } from '@/components/settings/accounts/mio/mio-account-settings-search'
 import { MioLogoSettingsIcon } from '@/components/settings/page/mio-logo-settings-icon'
@@ -26,7 +27,8 @@ import {
   Plug,
   SlidersHorizontal,
   Smartphone,
-  UserCog
+  UserCog,
+  Waypoints
 } from 'lucide-react'
 import type { SettingsNavigationBuildOptions } from './settings-navigation-build-options'
 
@@ -83,6 +85,18 @@ export function buildCapabilitySettingsSections(
       ),
       icon: UserCog,
       searchEntries: getAccountsPaneSearchEntries(),
+      group: 'capabilities',
+      badge: t('auto.hooks.useSettingsNavigationMetadata.7c79d3b7bf', 'Optional')
+    },
+    {
+      id: 'magpie',
+      title: t('settings.magpie.title', 'Magpie Gateway'),
+      description: t(
+        'settings.magpie.description',
+        'Inspect local Magpie gateway status, models, quotas, usage, and web control plane.'
+      ),
+      icon: Waypoints,
+      searchEntries: getMagpiePaneSearchEntries(t),
       group: 'capabilities',
       badge: t('auto.hooks.useSettingsNavigationMetadata.7c79d3b7bf', 'Optional')
     },

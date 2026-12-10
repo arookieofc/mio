@@ -135,4 +135,8 @@ export function registerMiodRuntimeShutdownSteps(
   registerCleanup(() => runtime.closeNotificationDismissals())
   // Stop recovery retries before final profile flush.
   registerCleanup(() => runtime.stopLegacyWorkerTerminalRecovery())
+  registerCleanup(async () => {
+    const { stopManagedMagpieWeb } = await import('../../magpie/magpie-web-supervisor')
+    await stopManagedMagpieWeb()
+  })
 }
