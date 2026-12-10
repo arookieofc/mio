@@ -21,19 +21,22 @@ type SliceState<T> = {
   error: string | null
 }
 
-function useMagpieSlice<T>(
-  environmentId: string | null,
-  refreshNonce: number,
-  method: string,
-  params: Record<string, unknown>
-): SliceState<T> {
-  const [state, setState] = useState<SliceState<T>>({ value: null, loading: false, error: null })
+export function useMagpieProvidersData(target: RuntimeClientTarget, refreshNonce: number) {
+  const environmentId = target.kind === 'environment' ? target.environmentId : null
+  const [state, setState] = useState<SliceState<MagpieProvidersResponse>>({
+    value: null,
+    loading: false,
+    error: null
+  })
   useEffect(() => {
     const controller = new AbortController()
     setState((prev) => ({ ...prev, loading: true, error: null }))
-    void callRuntimeRpc<T>(buildTarget(environmentId), method, params, {
-      signal: controller.signal
-    })
+    void callRuntimeRpc<MagpieProvidersResponse>(
+      buildTarget(environmentId),
+      'magpie.providers',
+      {},
+      { signal: controller.signal }
+    )
       .then((value) => {
         if (!controller.signal.aborted) {
           setState({ value, loading: false, error: null })
@@ -45,23 +48,11 @@ function useMagpieSlice<T>(
         }
       })
     return () => controller.abort()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [environmentId, refreshNonce])
-  return state
-}
-
-export function useMagpieProvidersData(target: RuntimeClientTarget, refreshNonce: number) {
-  const environmentId = target.kind === 'environment' ? target.environmentId : null
-  const slice = useMagpieSlice<MagpieProvidersResponse>(
-    environmentId,
-    refreshNonce,
-    'magpie.providers',
-    {}
-  )
   return {
-    providers: slice.value?.providers ?? null,
-    providersLoading: slice.loading,
-    providersError: slice.error
+    providers: state.value?.providers ?? null,
+    providersLoading: state.loading,
+    providersError: state.error
   }
 }
 
