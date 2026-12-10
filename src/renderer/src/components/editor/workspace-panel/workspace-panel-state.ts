@@ -1,5 +1,4 @@
 import { create } from 'zustand'
-import { resolveWorkspaceMode } from '@/app-shell/workspace-mode'
 import { getActiveExecutionHostIdForWorktree } from '@/lib/workspace/ownership/unified-tab-host-ownership'
 import { selectWorktreeCreationSurfaceShown } from '@/lib/workspace/creation/worktree-creation-surface'
 import {
@@ -36,7 +35,6 @@ export function canShowWorkspacePanel(
   state = useAppStore.getState()
 ) {
   return (
-    resolveWorkspaceMode(state.settings) === 'code' &&
     state.activeView === 'terminal' &&
     !selectWorktreeCreationSurfaceShown(state) &&
     getActiveExecutionHostIdForWorktree(state, worktreeId) === hostId

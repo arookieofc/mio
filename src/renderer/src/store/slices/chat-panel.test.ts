@@ -5,6 +5,7 @@ import { buildPersistedUnifiedTabSessionData } from '@/lib/workspace/persistence
 import { parseWorkspaceSession } from '../../../../shared/workspace-session/workspace-session-schema'
 import { buildHydratedTabState } from './tabs/tabs-hydration'
 import { applyDefaultChatPanelLayout } from './tabs/chat-panel-layout'
+import { buildSplitNode } from '../../../../shared/workspace-layout/tab-groups/tab-group-layout-tree'
 
 vi.mock('sonner', () => ({ toast: { info: vi.fn(), success: vi.fn(), error: vi.fn() } }))
 createTabsSliceMockApi()
@@ -50,8 +51,8 @@ describe('fixed chat panels', () => {
       expect(store.getState().layoutByWorktree[worktreeId]).toMatchObject({
         type: 'split',
         direction: 'horizontal',
-        first: { groupId: chat.groupId },
-        second: { groupId: first.groupId }
+        first: { groupId: first.groupId },
+        second: { groupId: chat.groupId }
       })
     }
   )
@@ -121,8 +122,8 @@ describe('fixed chat panels', () => {
       expect(restored.layoutByWorktree[worktreeId]).toMatchObject({
         type: 'split',
         direction: 'horizontal',
-        first: { groupId: panel?.id },
-        second: { groupId: chat.groupId }
+        first: { groupId: chat.groupId },
+        second: { groupId: panel?.id }
       })
       expect(restored.activeGroupIdByWorktree[worktreeId]).toBe(
         activeId === file.id ? chat.groupId : panel?.id
@@ -143,6 +144,26 @@ describe('fixed chat panels', () => {
     expect(
       store.getState().groupsByWorktree[worktreeId].find((g) => g.id === split?.groupId)
     ).toMatchObject({ isChatPanel: true })
+  })
+
+  it('keeps a saved chat-left split and its divider when another file opens', () => {
+    const { store, chat, worktreeId } = chatStore()
+    const file = store.getState().createUnifiedTab(worktreeId, 'editor', { id: 'file-a' })
+    const savedLayout = {
+      ...buildSplitNode(file.groupId, chat.groupId, 'horizontal', 'first'),
+      ratio: 0.35
+    }
+    seedStore(store, { layoutByWorktree: { [worktreeId]: savedLayout } })
+
+    const secondFile = store.getState().createUnifiedTab(worktreeId, 'editor', { id: 'file-b' })
+
+    expect(secondFile.groupId).toBe(file.groupId)
+    expect(store.getState().layoutByWorktree[worktreeId]).toMatchObject({
+      type: 'split',
+      first: { groupId: chat.groupId },
+      second: { groupId: file.groupId },
+      ratio: 0.35
+    })
   })
 
   it('docks an existing chat without changing its session or losing open files', () => {

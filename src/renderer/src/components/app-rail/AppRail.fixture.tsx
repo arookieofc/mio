@@ -152,7 +152,7 @@ export const shortMoreOpen = defineFixture({
 
 export const withRightDockedTools = defineFixture({
   width: 320,
-  setup: () => echoSettingsWrites({ workspaceMode: 'code' }),
+  setup: () => echoSettingsWrites(),
   render: () => <RightDockedToolsFrame height={TALL_PX} rightItemIds={['checks']} />,
   interact: () => {
     const rightDock = document.querySelector<HTMLElement>('[data-fixture-right-tools-dock]')
@@ -187,7 +187,7 @@ export const withRightDockedTools = defineFixture({
 
 export const shortWithRightDockedTools = defineFixture({
   width: 320,
-  setup: () => echoSettingsWrites({ workspaceMode: 'code' }),
+  setup: () => echoSettingsWrites(),
   render: () => <RightDockedToolsFrame height={240} rightItemIds={['checks', 'source-control']} />,
   interact: () => {
     const appRail = document.querySelector<HTMLElement>('[data-app-rail-nav="right"]')
