@@ -138,9 +138,7 @@ export class CliInstaller extends CliPathRegistration {
     if (status.installMethod === 'symlink') {
       await this.installSymlink(status)
       await this.removeLegacyLinuxCommandIfManaged(status.launcherPath)
-    } else if (this.isWindowsPackagedBundledCommand(status.commandPath, status.launcherPath)) {
-      // Why: packaged Windows already ships resources/bin/mio.exe; registration only owns the PATH entry.
-    } else {
+    } else if (!this.isWindowsPackagedBundledCommand(status.commandPath, status.launcherPath)) {
       await mkdir(dirname(status.commandPath), { recursive: true })
       await this.installWindowsWrapper(status.commandPath, status.launcherPath)
     }
