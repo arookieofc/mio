@@ -20,7 +20,7 @@ function parseProfileAgents(
   const agents: MagpieProfileSummary['agents'] = []
   let extraAgents = 0
   let libraryServers = 0
-  for (const segment of summary.split('·')) {
+  for (const segment of summary.split('\u00B7')) {
     const part = segment.trim()
     if (part.length === 0) {
       continue
@@ -60,7 +60,7 @@ export function parseMagpieProfilesList(output: string): MagpieProfileSummary[] 
     if (line.length === 0) {
       continue
     }
-    const withoutIcon = line.replace(/^[✓✔•*+-]\s*/, '')
+    const withoutIcon = line.replace(/^[\u2713\u2714\u2022*+-]\s*/, '')
     const columns = withoutIcon
       .split(/\s{2,}/)
       .map((column) => column.trim())

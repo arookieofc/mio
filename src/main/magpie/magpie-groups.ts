@@ -35,7 +35,7 @@ function parseMeta(column: string | undefined): {
 }
 
 function parseMember(segment: string, activeAgents: Set<string>): MagpieRoutingGroupMember | null {
-  const arrows = segment.split('←')
+  const arrows = segment.split('\u2190')
   const head = arrows[0].trim()
   if (head.length === 0) {
     return null
@@ -74,7 +74,7 @@ function parseGroupLine(line: string): MagpieRoutingGroup | null {
   const membersColumn = columns.slice(3).join('  ')
   const activeAgents = new Set<string>()
   const members = membersColumn
-    .split(/·|→/)
+    .split(/\u00B7|\u2192/)
     .map((segment) => parseMember(segment, activeAgents))
     .filter((member): member is MagpieRoutingGroupMember => member !== null)
   const readyMembers = meta.noMemberReady ? 0 : members.filter((member) => member.available).length
