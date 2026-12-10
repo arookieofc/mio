@@ -1,6 +1,7 @@
 /** Damp the final rendered verdict, including worktree/activation inputs that bypass cold-park candidates (#15136). The passive-effect pin lags one commit so rendering unparked settles the flip loop. */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { TerminalTab } from '../../../../../../shared/workspace-layout/terminal-tab-types'
+import { setsEqual } from '../../../../../../shared/collections/sets-equal'
 import {
   recordParkVerdictFlips,
   selectParkVerdictPinnedTabIds,
@@ -9,20 +10,7 @@ import {
 
 const EMPTY_TAB_IDS: ReadonlySet<string> = new Set()
 
-export function haveSameTerminalTabIds(
-  left: ReadonlySet<string>,
-  right: ReadonlySet<string>
-): boolean {
-  if (left.size !== right.size) {
-    return false
-  }
-  for (const id of left) {
-    if (!right.has(id)) {
-      return false
-    }
-  }
-  return true
-}
+export const haveSameTerminalTabIds = setsEqual
 
 export function useTerminalParkVerdictPin(args: {
   records: React.RefObject<Map<string, ParkVerdictFlipRecord>>

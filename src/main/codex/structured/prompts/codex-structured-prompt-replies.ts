@@ -1,4 +1,7 @@
-import type { AgentSessionPromptResponse } from '../../../../shared/agent-session/requests/prompts/agent-session-question-answer'
+import {
+  decodeAgentSessionQuestionOptionId,
+  type AgentSessionPromptResponse
+} from '../../../../shared/agent-session/requests/prompts/agent-session-question-answer'
 import type { CodexAppServerConnection } from '../../app-server/codex-app-server-connection-types'
 import { CODEX_PROMPT_MAX_ANSWER_BYTES } from './codex-prompt-registry-bounds'
 import {
@@ -16,26 +19,7 @@ function isCodexApprovalDecision(optionId: string): optionId is CodexApprovalDec
   return CODEX_APPROVAL_DECISIONS.some((decision) => decision === optionId)
 }
 
-export function encodeCodexQuestionOptionId(questionId: string, answer: string): string {
-  return `${encodeURIComponent(questionId)}:${encodeURIComponent(answer)}`
-}
-
-export function decodeCodexQuestionOptionId(
-  optionId: string
-): { questionId: string; answer: string } | null {
-  const separator = optionId.indexOf(':')
-  if (separator <= 0) {
-    return null
-  }
-  try {
-    return {
-      questionId: decodeURIComponent(optionId.slice(0, separator)),
-      answer: decodeURIComponent(optionId.slice(separator + 1))
-    }
-  } catch {
-    return null
-  }
-}
+export const decodeCodexQuestionOptionId = decodeAgentSessionQuestionOptionId
 
 export type CodexPreparedAnswer =
   | { kind: 'decision'; decision: CodexApprovalDecision }

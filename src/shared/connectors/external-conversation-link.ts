@@ -44,8 +44,7 @@ export const SLACK_MIRROR_BLOCKS = ['thread_unavailable', 'not_in_channel'] as c
 export type SlackMirrorBlocked = (typeof SLACK_MIRROR_BLOCKS)[number]
 
 export const SLACK_MIRROR_POST_STATES = ['posting', 'posted', 'failed'] as const
-/** One Mio-typed message's post to its Slack thread. `error`: why a failed one failed, as the
- *  cloud said (connector-slack-mirror-contract's SLACK_MIRROR_ERRORS) or the desktop's own. */
+/** One Mio-typed message's post to its Slack thread. `error`: the cloud or desktop refusal. */
 export type SlackMirrorPost = {
   state: (typeof SLACK_MIRROR_POST_STATES)[number]
   at: number

@@ -12,19 +12,6 @@ import type { JournalSqlReaderReply } from './journal-sql-reader-protocol'
 export const JOURNAL_READER_REPLY_BYTE_LIMIT = 64 * 2 ** 20
 
 /**
- * The bounded walk sizes a reply it saw whole; one it cut short is measured, so rows past the walk
- * can't hide. One stored item is refused like any aggregate: a completed tool output is kept whole,
- * so a single item can be hundreds of MB. The record set loads the chat store itself: refusing it
- * would leave every chat unopenable, and it grows only with chat count (~25 MB at 18k chats).
- */
-export function journalReaderReplyExceedsLimit(
-  reply: unknown,
-  limit = JOURNAL_READER_REPLY_BYTE_LIMIT
-): boolean {
-  return replyBytes(reply, limit).exceeds
-}
-
-/**
  * Never below the serialized size: the walk counts characters, and a two-byte string serializes
  * at twice that, so walked sizes count at UTF-16 width. Measured whenever the walk may miss rows.
  */
@@ -38,14 +25,6 @@ function replyBytes(reply: unknown, limit: number): { bytes?: number; exceeds: b
   }
   const bytes = serialize(reply).byteLength
   return { bytes, exceeds: bytes > limit }
-}
-
-/** The reader posts every reply through this: an oversized one becomes its request's failure. */
-export function limitJournalReaderReply<T extends { type: string }>(
-  reply: T,
-  limit = JOURNAL_READER_REPLY_BYTE_LIMIT
-): T | Extract<JournalSqlReaderReply, { type: 'failed' }> {
-  return measureJournalReaderReply(reply, limit).reply
 }
 
 /** `bytes` is absent for failures, untracked replies and the record set. */

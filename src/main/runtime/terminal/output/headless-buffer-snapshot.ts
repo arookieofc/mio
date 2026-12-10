@@ -1,6 +1,6 @@
 import type { TerminalIdentityReadContext } from '../query/terminal-identity-read-context'
 import { MioRuntimeWithRestoredAgentDialogScreen } from './restored-agent-dialog-screen'
-import type { TerminalOscLinkRange } from '../../../../shared/terminal/links/terminal-osc-link-ranges'
+import type { TerminalBufferSnapshot } from '../../../../shared/terminal/replay/terminal-buffer-snapshot'
 import { parseTerminalKittyKeyboardFlags } from '../../../../shared/terminal/protocol/input-modes/terminal-kitty-keyboard-flags'
 import type {
   OrchestrationCompatibilitySshAttachmentAuthority,
@@ -23,22 +23,9 @@ export abstract class MioRuntimeWithSerializeHeadlessTerminalBuffer extends MioR
   protected async serializeHeadlessTerminalBuffer(
     ptyId: string,
     opts: { scrollbackRows?: number; includeEmpty?: boolean } = {}
-  ): Promise<{
-    data: string
-    cols: number
-    rows: number
-    cwd?: string | null
-    lastTitle?: string
-    seq?: number
-    source?: 'headless'
-    oscLinks?: TerminalOscLinkRange[]
-    alternateScreen?: boolean
-    scrollbackAnsi?: string
-    kittyKeyboardFlags?: number
-    terminalOwner?: 'shell'
-    // Restore dangling escapes last, after resets, so the next live chunk completes them (#7329).
-    pendingEscapeTailAnsi?: string
-  } | null> {
+  ): Promise<
+    (Omit<TerminalBufferSnapshot, 'frameRestoreAnsi' | 'source'> & { source?: 'headless' }) | null
+  > {
     // An exited PTY's held model answers only while no live PTY has taken its id.
     const state =
       this.headlessTerminals.get(ptyId) ??

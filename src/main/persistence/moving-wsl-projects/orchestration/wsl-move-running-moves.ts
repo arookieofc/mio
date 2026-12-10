@@ -47,16 +47,6 @@ export function releaseWslMoveRun(distro: string, running: RunningWslMove): void
   }
 }
 
-/** True while this process runs a move of the distro, through its desktop rewrite. */
-export function isWslMoveRunning(distro: string): boolean {
-  return runningMoves.has(wslMoveJournalKey(distro))
-}
-
-/** True while this process runs a move of any distro. */
-export function isAnyWslMoveRunning(): boolean {
-  return runningMoves.size > 0
-}
-
 /**
  * True while this process runs a move of the distro that has journaled its own cutover: from then
  * on the host holds the move's state, so its server must not be replaced under it. An earlier
@@ -70,42 +60,4 @@ export function isWslMoveUnderwayOnHost(userDataPath: string, distro: string): b
       (cutover) => cutover.migrationId === migrationId && !isWslMoveCutoverFinished(cutover)
     )
   )
-}
-
-/**
- * Marks "Use on this computer again" (or Restore) of the distro as running until the returned end
- * runs; no move or preview of the distro may claim a run meanwhile. Kept out of the move registry:
- * the quit prompt, Cancel and undo's own guards must not read an undo as a move.
- */
-export function beginWslMoveUndoRun(distro: string): () => void {
-  const key = wslMoveJournalKey(distro)
-  undoRuns.set(key, (undoRuns.get(key) ?? 0) + 1)
-  let ended = false
-  return () => {
-    if (ended) {
-      return
-    }
-    ended = true
-    const left = (undoRuns.get(key) ?? 1) - 1
-    if (left > 0) {
-      undoRuns.set(key, left)
-    } else {
-      undoRuns.delete(key)
-    }
-  }
-}
-
-/** True while this process brings a moved project of any distro back. */
-export function isWslMoveUndoRunning(): boolean {
-  return undoRuns.size > 0
-}
-
-/** Cancels a run that has not asked the host to commit yet; true when one was running. */
-export function cancelWslMove(distro: string): boolean {
-  const running = runningMoves.get(wslMoveJournalKey(distro))
-  if (!running || running.commitRequested) {
-    return false
-  }
-  running.controller.abort()
-  return true
 }

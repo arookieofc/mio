@@ -286,32 +286,22 @@ export function getWorkerTerminalOrderingKey(
     : null
 }
 
-export type WorkerTerminalListingMethods = {
-  allowWorkerTerminalAutoClose: typeof allowWorkerTerminalAutoClose
-  getWorkerAutoCloseState: typeof getWorkerAutoCloseState
-  keepWorkerTerminalOpen: typeof keepWorkerTerminalOpen
-  listWorkerTerminalReleaseBacklog: typeof listWorkerTerminalReleaseBacklog
-  listWorkerTerminalResources: typeof listWorkerTerminalResources
-  getWorkerTerminalListingSnapshot: typeof getWorkerTerminalListingSnapshot
-  getWorkerTerminalOrderingKey: typeof getWorkerTerminalOrderingKey
-  countWorkerTerminalInventory: typeof countWorkerTerminalInventory
-  getWorkerAttentionFacts: typeof getWorkerAttentionFacts
-  getWorkerAttentionFactsForDispatches: typeof getWorkerAttentionFactsForDispatches
-  listWorkerReportWaitCandidates: typeof listWorkerReportWaitCandidates
+const workerTerminalListingMethods = {
+  allowWorkerTerminalAutoClose,
+  getWorkerAutoCloseState,
+  keepWorkerTerminalOpen,
+  listWorkerTerminalReleaseBacklog,
+  listWorkerTerminalResources,
+  getWorkerTerminalListingSnapshot,
+  getWorkerTerminalOrderingKey,
+  countWorkerTerminalInventory,
+  getWorkerAttentionFacts,
+  getWorkerAttentionFactsForDispatches,
+  listWorkerReportWaitCandidates
 }
 
+export type WorkerTerminalListingMethods = typeof workerTerminalListingMethods
+
 export function attachWorkerTerminalListing(ctor: { prototype: object }): void {
-  Object.assign(ctor.prototype, {
-    allowWorkerTerminalAutoClose,
-    getWorkerAutoCloseState,
-    keepWorkerTerminalOpen,
-    listWorkerTerminalReleaseBacklog,
-    listWorkerTerminalResources,
-    getWorkerTerminalListingSnapshot,
-    getWorkerTerminalOrderingKey,
-    countWorkerTerminalInventory,
-    getWorkerAttentionFacts,
-    getWorkerAttentionFactsForDispatches,
-    listWorkerReportWaitCandidates
-  })
+  Object.assign(ctor.prototype, workerTerminalListingMethods)
 }

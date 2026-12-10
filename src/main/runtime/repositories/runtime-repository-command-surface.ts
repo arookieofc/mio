@@ -1,11 +1,7 @@
-import type {
-  GitHubRepositoryQueryCommandName,
-  HostedReviewCommandName,
-  RuntimeGitHubRepositoryQuerySurface,
-  RuntimeHostedReviewSurface,
-  RuntimeRepositoryHooksSurface,
-  RuntimeRepositoryIssueCommandSurface
-} from './lazy-runtime-repository-review-commands'
+import type { RuntimeHostedReviewCommands } from '../integrations/reviews/runtime-hosted-review-commands'
+import type { RuntimeGitHubRepositoryQueryCommands } from '../integrations/github/runtime-github-repository-query-commands'
+import type { RuntimeRepositoryHooksCommands } from './runtime-repository-hooks-commands'
+import type { RuntimeRepositoryIssueCommand } from './runtime-repository-issue-command'
 import type { RuntimeNestedRepoImport } from './runtime-nested-repo-import'
 import type { RuntimeProjectGroupController } from './runtime-project-group-controller'
 import type { RuntimeProjectHostSetupController } from './runtime-project-host-setup-controller'
@@ -16,6 +12,37 @@ import type { RuntimeRepositoryRegistrationController } from './runtime-reposito
 import type { RuntimeRepositorySettingsController } from './runtime-repository-settings-controller'
 import type { RuntimeRepositorySparsePresets } from './runtime-repository-sparse-presets'
 import type { RuntimeServerEnvironmentCommands } from '../files/server-browse/runtime-server-environment-commands'
+
+type RuntimeHostedReviewSurface = Pick<
+  RuntimeHostedReviewCommands,
+  | 'getRepoSlug'
+  | 'getRepoUpstream'
+  | 'getRepoPRForBranch'
+  | 'getHostedReviewForBranch'
+  | 'getHostedReviewCreationEligibility'
+  | 'createHostedReview'
+  | 'createStackedHostedReview'
+>
+type RuntimeGitHubRepositoryQuerySurface = Pick<
+  RuntimeGitHubRepositoryQueryCommands,
+  | 'listRepoWorkItems'
+  | 'listRepoIssues'
+  | 'getRepoWorkItem'
+  | 'getRepoWorkItemByOwnerRepo'
+  | 'getRepoWorkItemDetails'
+  | 'countRepoWorkItems'
+  | 'getRepoIssueSource'
+  | 'listRepoLabels'
+  | 'listRepoAssignableUsers'
+  | 'getGitHubRateLimit'
+  | 'listGitHubBindableAccounts'
+  | 'validateGitHubAccountBinding'
+>
+type RuntimeRepositoryHooksSurface = Pick<
+  RuntimeRepositoryHooksCommands,
+  'getRepoHooks' | 'checkRepoHooks' | 'inspectRepoSetupScriptImports'
+>
+type RuntimeRepositoryIssueCommandSurface = Pick<RuntimeRepositoryIssueCommand, 'read' | 'write'>
 
 export type RuntimeRepositoryCommandSurface = {
   listProjects: RuntimeProjectHostSetupController['listProjects']
@@ -65,8 +92,8 @@ export type RuntimeRepositoryCommandSurface = {
   inspectRepoSetupScriptImports: RuntimeRepositoryHooksSurface['inspectRepoSetupScriptImports']
   readRepoIssueCommand: RuntimeRepositoryIssueCommandSurface['read']
   writeRepoIssueCommand: RuntimeRepositoryIssueCommandSurface['write']
-} & Pick<RuntimeHostedReviewSurface, HostedReviewCommandName> &
-  Pick<RuntimeGitHubRepositoryQuerySurface, GitHubRepositoryQueryCommandName>
+} & RuntimeHostedReviewSurface &
+  RuntimeGitHubRepositoryQuerySurface
 
 type RuntimeRepositoryCommandOwners = {
   projectHostSetups: RuntimeProjectHostSetupController

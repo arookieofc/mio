@@ -1,10 +1,10 @@
 import { shallow } from 'zustand/shallow'
 import {
-  jiraConnect,
-  jiraDisconnect,
+  jiraConnectForTarget,
+  jiraDisconnectForTarget,
   jiraSelectSite,
   jiraStatus,
-  jiraTestConnection
+  jiraTestConnectionForTarget
 } from '@/runtime/jira/runtime-jira-client'
 import { jiraReadStatus } from '@/runtime/jira/runtime-jira-summary-client'
 import { getProviderRuntimeContextKey } from '@/runtime/hosts/observations/provider-runtime-context'
@@ -22,7 +22,10 @@ import {
   jiraStatusUpdate,
   nextJiraStatusReadGeneration
 } from './jira-read-coordination'
-import { defaultScopeSource } from '@/runtime/hosts/selection/default-creation-host'
+import {
+  defaultScopeHost,
+  defaultScopeSource
+} from '@/runtime/hosts/selection/default-creation-host'
 
 type JiraConnectionActions = Pick<
   JiraSlice,
@@ -56,8 +59,11 @@ export function createJiraConnectionActions(
   get: JiraSliceGet
 ): JiraConnectionActions {
   return {
-    checkJiraConnection: async () => {
+    checkJiraConnection: async (expectedRuntimeContextKey) => {
       const contextKey = getProviderRuntimeContextKey(get().settings)
+      if (expectedRuntimeContextKey !== undefined && expectedRuntimeContextKey !== contextKey) {
+        return
+      }
       const statusReadGeneration = nextJiraStatusReadGeneration()
       const mutationGeneration = currentJiraMutationGeneration()
       if (get().jiraStatusContextKey !== contextKey) {
@@ -100,7 +106,7 @@ export function createJiraConnectionActions(
       const requestGeneration = beginJiraMutation()
       const contextKey = getProviderRuntimeContextKey(get().settings)
       try {
-        const result = await jiraConnect(defaultScopeSource(get().settings), args)
+        const result = await jiraConnectForTarget(defaultScopeHost(get().settings), args)
         if (
           result.ok &&
           isCurrentJiraMutation(requestGeneration) &&
@@ -132,7 +138,7 @@ export function createJiraConnectionActions(
       const requestGeneration = beginJiraMutation()
       const contextKey = getProviderRuntimeContextKey(get().settings)
       try {
-        const result = await jiraTestConnection(defaultScopeSource(get().settings), siteId)
+        const result = await jiraTestConnectionForTarget(defaultScopeHost(get().settings), siteId)
         if (
           !isCurrentJiraMutation(requestGeneration) ||
           !isCurrentJiraRuntimeContext(contextKey, get().settings)
@@ -169,7 +175,7 @@ export function createJiraConnectionActions(
     disconnectJira: async (siteId) => {
       const requestGeneration = beginJiraMutation()
       const contextKey = getProviderRuntimeContextKey(get().settings)
-      await jiraDisconnect(defaultScopeSource(get().settings), siteId)
+      await jiraDisconnectForTarget(defaultScopeHost(get().settings), siteId)
       if (
         !isCurrentJiraMutation(requestGeneration) ||
         !isCurrentJiraRuntimeContext(contextKey, get().settings)

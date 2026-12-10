@@ -1,6 +1,7 @@
 import { Buffer } from 'node:buffer'
 import type { AzureDevOpsRepoRef } from './repository-ref'
 import { cancelUnreadResponseBody } from '../lib/unread-response-body'
+import { nonEmptyEnvValue as envValue } from '../lib/nonempty-env-value'
 
 const REQUEST_TIMEOUT_MS = 5000
 // Newest first: older on-prem Servers reject newer versions with VssVersionOutOfRangeException.
@@ -11,12 +12,6 @@ export const AZURE_DEVOPS_MAX_REQUEST_ATTEMPTS = API_VERSIONS.length + 1
 // Remember origins that require the -preview API version suffix.
 const previewApiVersionOrigins = new Set<string>()
 const apiVersionIndexByOrigin = new Map<string, number>()
-
-/** @internal - exposed for tests only */
-export function _resetAzureDevOpsApiVersionCache(): void {
-  previewApiVersionOrigins.clear()
-  apiVersionIndexByOrigin.clear()
-}
 
 export function azureDevOpsApiVersionForOrigin(origin: string): string {
   const version = API_VERSIONS[apiVersionIndexByOrigin.get(origin) ?? 0]
@@ -74,11 +69,6 @@ export type AzureDevOpsRequestOptions = {
   onResponse?: (response: Response) => void
 }
 
-function envValue(name: string): string | null {
-  const value = process.env[name]?.trim() ?? ''
-  return value.length > 0 ? value : null
-}
-
 export function normalizeAzureDevOpsApiBaseUrl(value: string): string {
   return value
     .trim()
@@ -99,7 +89,9 @@ export function azureDevOpsTokenConfigured(config: AzureDevOpsAuthConfig): boole
   return Boolean(config.pat || config.accessToken)
 }
 
-function authHeaders(config: AzureDevOpsAuthConfig): Record<string, string> {
+export function azureDevOpsAuthHeaders(
+  config: Pick<AzureDevOpsAuthConfig, 'accessToken' | 'pat' | 'username'>
+): Record<string, string> {
   if (config.accessToken) {
     return { Authorization: `Bearer ${config.accessToken}` }
   }
@@ -163,7 +155,7 @@ export async function requestAzureDevOpsJsonAtBase<T>(
     fetch(url, {
       headers: {
         Accept: 'application/json',
-        ...authHeaders(config)
+        ...azureDevOpsAuthHeaders(config)
       },
       signal: AbortSignal.timeout(options.timeoutMs ?? REQUEST_TIMEOUT_MS)
     })

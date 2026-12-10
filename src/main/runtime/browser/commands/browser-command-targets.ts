@@ -1,10 +1,6 @@
-import {
-  claimBrowserMemoryPage,
-  retainBrowserMemoryPageForAgent,
-  waitForBrowserPageReady
-} from '../../../browser/guest-lifecycle/browser-page-memory'
 import type { BrowserSnapshotOptions } from '../../../../shared/rpc-contract/browser/browser-observation-params'
 import { BrowserError } from '../../../browser/browser-error'
+import { waitForBrowserGuestLoad } from '../../../browser/guest-lifecycle/browser-guest-load'
 import { browserPopupPageWebContentsId } from '../../../browser/guest-lifecycle/popups/browser-popup-page-id'
 import { getRuntimeDesktopSurface } from '../../construction/runtime-desktop-surface'
 import { getRuntimeBrowserDesktopAdapter } from '../installation/runtime-browser-desktop-adapter'
@@ -41,56 +37,39 @@ export class RuntimeBrowserCommandTargets {
     ) => Promise<T>,
     mode: 'ordinary' | 'recover' | 'answer' = 'ordinary'
   ): Promise<T> {
-    const explicitRelease = params.page ? claimBrowserMemoryPage(params.page, 'operation') : null
-    let release = explicitRelease
-    try {
-      const worktreeId = params.worktree
-        ? (await this.host.resolveWorkspaceSelector(params.worktree)).id
-        : undefined
-      const bridge = this.host.getAgentBrowserBridge()
-      if (
-        params.page &&
-        (bridge?.getRegisteredPageWebContentsId(params.page, worktreeId) !== undefined ||
-          this.host
-            .readBrowserTabBar?.(worktreeId)
-            .some((entry) => entry.browserPageId === params.page))
-      ) {
-        retainBrowserMemoryPageForAgent(params.page)
-      }
-      if (mode === 'answer') {
-        const admitAnswer: BrowserAnswerAdmission = (resolved) => {
-          let target: ResolvedBrowserPageWebContents
-          try {
-            target = this.resolveBrowserPageWebContents(resolved.worktreeId, resolved.browserPageId)
-          } catch {
-            return resolved
-          }
-          release ??= claimBrowserMemoryPage(target.browserPageId, 'operation')
-          retainBrowserMemoryPageForAgent(target.browserPageId)
-          return { ...resolved, browserPageId: target.browserPageId }
+    const worktreeId = params.worktree
+      ? (await this.host.resolveWorkspaceSelector(params.worktree)).id
+      : undefined
+    const bridge = this.host.getAgentBrowserBridge()
+    if (mode === 'answer') {
+      const admitAnswer: BrowserAnswerAdmission = (resolved) => {
+        let target: ResolvedBrowserPageWebContents
+        try {
+          target = this.resolveBrowserPageWebContents(resolved.worktreeId, resolved.browserPageId)
+        } catch {
+          return resolved
         }
-        return await execute(params, admitAnswer)
+        return { ...resolved, browserPageId: target.browserPageId }
       }
-      let browserPageId =
-        params.page ??
-        (bridge && this.coldRoutedPageId(bridge, worktreeId)) ??
-        bridge?.getActivePageId(worktreeId)
-      if (!browserPageId && bridge) {
-        await this.resolveBrowserWorktreeId(params.worktree)
-        browserPageId = bridge.getActivePageId(worktreeId) ?? undefined
-      }
-      if (!browserPageId) {
-        return await execute(params)
-      }
-      release ??= claimBrowserMemoryPage(browserPageId, 'operation')
-      await this.ensureBrowserPageActive(worktreeId, browserPageId)
-      const target = this.resolveBrowserPageWebContents(worktreeId, browserPageId)
-      retainBrowserMemoryPageForAgent(browserPageId)
-      await waitForBrowserPageReady(browserPageId, target.webContents, mode === 'recover')
-      return await execute(params)
-    } finally {
-      release?.()
+      return await execute(params, admitAnswer)
     }
+    let browserPageId =
+      params.page ??
+      (bridge && this.coldRoutedPageId(bridge, worktreeId)) ??
+      bridge?.getActivePageId(worktreeId)
+    if (!browserPageId && bridge) {
+      await this.resolveBrowserWorktreeId(params.worktree)
+      browserPageId = bridge.getActivePageId(worktreeId) ?? undefined
+    }
+    if (!browserPageId) {
+      return await execute(params)
+    }
+    await this.ensureBrowserPageActive(worktreeId, browserPageId)
+    const target = this.resolveBrowserPageWebContents(worktreeId, browserPageId)
+    if (target.webContents.isLoadingMainFrame()) {
+      await waitForBrowserGuestLoad(target.webContents)
+    }
+    return await execute(params)
   }
 
   requireAgentBrowserBridge(): AgentBrowserBridge {

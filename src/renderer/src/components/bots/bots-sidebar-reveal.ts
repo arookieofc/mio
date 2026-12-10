@@ -49,7 +49,8 @@ export function useBotsSidebarReveal(
   listShown: boolean,
   entries: readonly { id: string; home: { id: string } }[],
   /** Runs as a request starts: a search hiding the list ends, so the revealed row shows. */
-  beforeReveal: () => void
+  beforeReveal: () => void,
+  standalone: boolean
 ): BotsRevealContextValue {
   const [request, setRequest] = useState<BotsRevealRequest | null>(null)
   const live = useRef<LiveRequest | null>(null)
@@ -210,9 +211,15 @@ export function useBotsSidebarReveal(
       if (target.section !== 'bots') {
         return
       }
-      beforeRevealRef.current()
       const store = useAppStore.getState()
-      const toUnfold = new Set<string>([BOTS_GROUP_KEY])
+      if (standalone && !store.sidebarBotsSelected) {
+        if (detail?.highlight === false) {
+          return
+        }
+        store.setSidebarBotsSelected(true)
+      }
+      beforeRevealRef.current()
+      const toUnfold = new Set<string>(standalone ? [] : [BOTS_GROUP_KEY])
       const wanted = wantedDepth(target)
       const homeId =
         entriesRef.current.find((candidate) => candidate.id === target.entryKey)?.home.id ?? null
@@ -262,7 +269,7 @@ export function useBotsSidebarReveal(
     return () => {
       window.removeEventListener(SCROLL_TO_CURRENT_WORKSPACE_REVEAL_REQUEST_EVENT, onRequest)
     }
-  }, [attempt, finish, stop])
+  }, [attempt, finish, standalone, stop])
 
   // Rows mount as folds open and reads land: look again on each change to the list.
   useEffect(() => {

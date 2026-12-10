@@ -3,17 +3,11 @@ import type { GitHubCommentResult, PRComment } from '../../../shared/github/comm
 import type { IssueSourcePreference } from '../../../shared/repository/repo-types'
 import type { LocalGitExecOptions } from '../repositories/github-repository-identity'
 import type { GitHubRepositoryIdentity as OwnerRepo } from '../../../shared/github/repositories/repository-identity'
-import {
-  resolveGitHubRepoExecution,
-  resolveIssueGitHubApiRepositorySource
-} from '../repositories/github-api-repository'
-import { acquire, release } from '../execution/github-operation-slots'
-import { classifyGhError } from '../api/gh-error-classification'
+import { resolveIssueGitHubRepoExecution } from '../repositories/github-api-repository'
+import { withGitHubOperationSlot } from '../execution/github-operation-slots'
+import { ghMutationFailure } from '../api/gh-error-classification'
 import { ghExecFileAsync } from '../../git/command-runner/hosted-cli/gh-exec-file'
-import {
-  codeHostFailure,
-  classifiedFailure
-} from '../../../shared/source-control/code-host-failure-copy'
+import { codeHostFailure } from '../../../shared/source-control/code-host-failure-copy'
 
 // An explicit target keeps replies bound to the conversation; otherwise use the selected source.
 export async function addIssueComment(
@@ -25,26 +19,17 @@ export async function addIssueComment(
   localGitOptions: LocalGitExecOptions = {},
   preference?: IssueSourcePreference
 ): Promise<GitHubCommentResult> {
-  const { ownerRepo, ghOptions } = await resolveGitHubRepoExecution(
+  const { ownerRepo, ghOptions } = await resolveIssueGitHubRepoExecution(
     repoPath,
-    ownerRepoOverride ??
-      (async () =>
-        (
-          await resolveIssueGitHubApiRepositorySource(
-            repoPath,
-            preference,
-            connectionId,
-            localGitOptions
-          )
-        ).source),
+    preference,
     connectionId,
-    localGitOptions
+    localGitOptions,
+    ownerRepoOverride
   )
   if (!ownerRepo) {
     return codeHostFailure('github.repoUnresolved')
   }
-  await acquire()
-  try {
+  return withGitHubOperationSlot(async () => {
     const { stdout } = await ghExecFileAsync(
       [
         'api',
@@ -81,10 +66,5 @@ export async function addIssueComment(
       isBot: data.user?.type === 'Bot'
     }
     return { ok: true, comment }
-  } catch (err) {
-    const stderr = err instanceof Error ? err.message : String(err)
-    return classifiedFailure(classifyGhError(stderr))
-  } finally {
-    release()
-  }
+  }, ghMutationFailure)
 }

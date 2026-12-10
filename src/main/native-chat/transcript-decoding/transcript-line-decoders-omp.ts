@@ -12,7 +12,7 @@ import { buildImageDataUri } from '../../../shared/file-preview/image-data-uri'
 import { asRecord } from '../../ai-vault/parsing/session-record-fields'
 import { extractString } from '../../../shared/text/trimmed-string'
 import { parseJsonObject } from '../../ai-vault/parsing/session-json-object'
-import { timestampMs } from '../../ai-vault/parsing/session-record-time'
+import { nullableTimestampMs as parseTimestamp } from '../../ai-vault/parsing/session-record-time'
 import { toolResultOutput } from './transcript-record-blocks'
 
 export function decodeOmpTranscriptLine(
@@ -264,9 +264,4 @@ function ompContentBlock(record: Record<string, unknown> | null): NativeChatBloc
     default:
       return null
   }
-}
-
-function parseTimestamp(value: unknown): number | null {
-  const parsed = timestampMs(value)
-  return Number.isFinite(parsed) ? parsed : null
 }

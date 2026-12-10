@@ -21,10 +21,17 @@ type OpenCodePromptFailureRequest = OpenCodePromptFailureQuery & {
   kind: 'openCodePromptFailure'
 }
 
+type OrcaProfileStateRequest = {
+  id: number
+  kind: 'orcaProfileState'
+  dbPath: string
+}
+
 export type ForeignSqliteReaderRequest =
   | CursorProfileRequest
   | OpenCodeBinderSessionsRequest
   | OpenCodePromptFailureRequest
+  | OrcaProfileStateRequest
 
 export type ForeignSqliteReaderKind = ForeignSqliteReaderRequest['kind']
 

@@ -10,6 +10,7 @@ import {
   type RuntimeEnvironmentStatus
 } from '../../../../../shared/remote-runtime/host-status/runtime-host-status'
 import { ensureLocalRuntimeCapabilities } from '../../hosts/capabilities/local-runtime-capabilities'
+import { createVoidListenerSubscription } from '../../../../../shared/events/listener-set'
 import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
 
 /** One registered-agent cache per execution host/runtime. Query only capable hosts; unknown/unsupported hosts offer built-ins. Runtime changes invalidate learned lists until that instance answers. */
@@ -167,12 +168,7 @@ export function retainHostStructuredAgents(executionHostIds: ReadonlySet<string>
   forgetHostStructuredAgents([...entries.keys()].filter((id) => !executionHostIds.has(id)))
 }
 
-export function subscribeHostStructuredAgents(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => {
-    listeners.delete(listener)
-  }
-}
+export const subscribeHostStructuredAgents = createVoidListenerSubscription(listeners)
 
 function hostRuntimeKey(executionHostId: string, runtimeId: string | null): string {
   return `${executionHostId}\u0000${runtimeId ?? ''}`

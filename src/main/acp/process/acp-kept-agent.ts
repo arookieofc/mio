@@ -1,3 +1,4 @@
+import { isRecord } from '../../../shared/validation/is-record'
 import { takeAcpKeptVersionSkip } from '../launch/acp-launch-version'
 import type { AcpLaunchSpec } from '../launch/acp-launch-contract'
 import { acpKeptToolsDiffer, acpLaunchNote } from './acp-kept-launch-permission'
@@ -79,10 +80,6 @@ export type AcpKeptAgent = {
   earlierPromptWhole: boolean
   /** The model picked since that start; null: the start's own. */
   modelId: string | null
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 /** A kept line as a state update: a listed `session/update`, or a config write's answer. */

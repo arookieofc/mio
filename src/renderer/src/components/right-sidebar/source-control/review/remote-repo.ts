@@ -1,3 +1,4 @@
+import { decodeUriComponentOrOriginal as decodeSegment } from '../../../../../../shared/text/decode-uri-component'
 import type { HostedReviewProvider } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import { normalizeForgeWebHost } from '../../../../../../shared/git/remotes/git-remote-host-alias'
 import { isAzureDevOpsOrganizationName } from '../../../../../../shared/git/remotes/azure-devops-organization-name'
@@ -8,14 +9,6 @@ export type RemoteRepoRef = {
   provider: ManualReviewProvider | null
   webBaseUrl: string
   path: string
-}
-
-function decodeSegment(value: string): string {
-  try {
-    return decodeURIComponent(value)
-  } catch {
-    return value
-  }
 }
 
 function encodePath(path: string): string {

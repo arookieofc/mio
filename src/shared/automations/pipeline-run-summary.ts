@@ -1,12 +1,17 @@
 import type { PipelineExecution, PipelineVisit } from './automation-pipeline'
 
-export type PipelineDecisionKind = 'review' | 'ready-pr' | 'input' | 'stopped'
+export type PipelineDecisionKind = 'review' | 'ready-pr' | 'input' | 'stopped' | 'approval'
 
 export type PipelineRunSummary = {
   issueUrl?: string
   pullRequestUrl?: string
   commits: string[]
-  decision?: { kind: PipelineDecisionKind; taskId?: string; node?: string }
+  decision?: { kind: PipelineDecisionKind; taskId?: string; node?: string; expiresAt?: number }
+}
+
+export function activeWorkflowDecision(summary: PipelineRunSummary | undefined, now: number) {
+  const decision = summary?.decision
+  return decision?.expiresAt !== undefined && decision.expiresAt <= now ? undefined : decision
 }
 
 export function pendingPipelineDecision(visit: PipelineVisit): PipelineDecisionKind | undefined {
@@ -37,6 +42,9 @@ export function summarizePipelineRun(state: PipelineExecution, status: string): 
   for (const visit of state.visits) {
     if (visit.test?.headSha) {
       commits.add(visit.test.headSha)
+    }
+    if (visit.test?.commitSha) {
+      commits.add(visit.test.commitSha)
     }
     if (visit.github) {
       pullRequestUrl = visit.github.url

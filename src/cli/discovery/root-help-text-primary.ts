@@ -49,6 +49,7 @@ export const ROOT_HELP_TEXT_PRIMARY = [
   '  environment list          List saved remote Mio runtimes',
   '  environment show          Show one saved remote Mio runtime',
   '  environment rm            Remove a saved remote Mio runtime',
+  '  environment prune         Clear cached state left by removed remote Mio runtimes',
   '',
   'Plugins:',
   '  plugin create             Scaffold a plugin from a template',

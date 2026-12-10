@@ -38,21 +38,6 @@ const nestedWorkspaceDropSinks = new WeakMap<
   { sink: NativeChatResolvedPathSink; hover?: (active: boolean) => void }
 >()
 
-/** Route in-app files to the nested owner only after the composer checks chat ownership. */
-export function registerNestedWorkspaceDropSink(
-  owner: Element,
-  sink: NativeChatResolvedPathSink,
-  hover?: (active: boolean) => void
-): () => void {
-  const registration = { sink, hover }
-  nestedWorkspaceDropSinks.set(owner, registration)
-  return () => {
-    if (nestedWorkspaceDropSinks.get(owner) === registration) {
-      nestedWorkspaceDropSinks.delete(owner)
-    }
-  }
-}
-
 export function nativeChatPaneDragKind(
   dataTransfer: Pick<DataTransfer, 'types'> | null
 ): NativeChatPaneDragKind | null {

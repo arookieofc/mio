@@ -4,8 +4,8 @@ import { execFileSync } from 'node:child_process'
 import { appendFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { verifyRequiredReleaseAssets } from './verify-release-required-assets.mjs'
+import { fetchRepoReleasePage, githubReleaseJson as githubJson } from '../github-release-api.mjs'
 
-const API_VERSION = '2022-11-28'
 const RELEASE_CUT_AUTHOR = 'github-actions[bot]'
 const DESKTOP_RC_TAG_PATTERN = /^v[0-9]+\.[0-9]+\.[0-9]+-rc\.[0-9]+$/
 
@@ -44,35 +44,6 @@ export function isTagBuiltFromCurrentRef(tag, { cwd = process.cwd() } = {}) {
   }
 }
 
-async function githubJson(fetchImpl, url, token, options = {}) {
-  const res = await fetchImpl(url, {
-    ...options,
-    headers: {
-      Accept: 'application/vnd.github+json',
-      Authorization: `Bearer ${token}`,
-      'X-GitHub-Api-Version': API_VERSION,
-      ...options.headers
-    }
-  })
-  if (!res.ok) {
-    const body = await res.text().catch(() => '')
-    throw new Error(`GitHub request failed ${res.status} ${res.statusText}: ${body.slice(0, 300)}`)
-  }
-  return res.json()
-}
-
-async function fetchReleases(repo, token, fetchImpl) {
-  const releases = await githubJson(
-    fetchImpl,
-    `https://api.github.com/repos/${repo}/releases?per_page=100`,
-    token
-  )
-  if (!Array.isArray(releases)) {
-    throw new Error(`GitHub releases response for ${repo} was not an array`)
-  }
-  return releases
-}
-
 export async function publishCompleteDraftReleases({
   repo,
   token,
@@ -88,7 +59,7 @@ export async function publishCompleteDraftReleases({
     throw new Error('token is required')
   }
 
-  const releases = await fetchReleases(repo, token, fetchImpl)
+  const releases = await fetchRepoReleasePage(repo, token, fetchImpl)
   const candidates = releases
     .filter(isReleaseCutDraft)
     .sort((a, b) => new Date(a.created_at ?? 0).getTime() - new Date(b.created_at ?? 0).getTime())

@@ -1,10 +1,9 @@
 # Main RPC recordings
 
 Test infrastructure only. `pilot-scenarios.json` binds logical operations/actions to small
-mount adapters, which live one module per domain under `adapters/` and are registered in
-`adapters/mounted-operation-modules.ts`. The adapters execute the actual product modules from the
-selected source root, using React's test renderer; they do not reconstruct acceptance or lifecycle
-logic.
+mount adapters, which live one module per domain under `adapters/`. The adapters execute the actual
+product modules from the selected source root, using React's test renderer; they do not reconstruct
+acceptance or lifecycle logic.
 The module loader transpiles the real source with TypeScript and resolves task barrels
 lazily so unused native views do not need a device. Accessing an unspecified native import
 fails. The history metadata function is exposed to its adapter without rewriting its body.

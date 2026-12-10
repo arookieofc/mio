@@ -14,6 +14,7 @@ import {
   type HostedReviewExecutionOptions
 } from '../source-control/hosted-review-git-options'
 import { cancelUnreadResponseBody } from '../lib/unread-response-body'
+import { nonEmptyEnvValue as envValue } from '../lib/nonempty-env-value'
 
 const REQUEST_TIMEOUT_MS = 5000
 // Forgejo may spend several seconds loading reviewers for one pulls page.
@@ -39,11 +40,6 @@ type RequestOptions = {
   timeoutMs?: number
   // Why: only a single-resource fetch may read 404 as "absent". See requestJsonAtBase.
   allowNotFound?: boolean
-}
-
-function envValue(name: string): string | null {
-  const value = process.env[name]?.trim() ?? ''
-  return value.length > 0 ? value : null
 }
 
 export function normalizeGiteaApiBaseUrl(value: string): string {

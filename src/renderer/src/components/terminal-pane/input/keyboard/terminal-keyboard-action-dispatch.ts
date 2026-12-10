@@ -1,7 +1,5 @@
-import type { ManagedPane } from '@/lib/pane-manager/pane-manager-types'
 import type { PaneManager } from '@/lib/pane-manager/pane-manager'
-import type { PaneCwdMap } from '../../layout/split/resolve-split-cwd'
-import type { PtyTransport } from '../../pty-transport/pty-transport-types'
+import type { KeyboardHandlersDeps } from './terminal-keyboard-dependencies'
 import { copyTerminalSelection } from '../../clipboard/terminal-selection-copy'
 import { copyTerminalPaneAgentSessionId } from '../../clipboard/terminal-pane-menu-copy-actions'
 import { splitTerminalPaneWithInheritedCwd } from '../../layout/split/terminal-pane-split-with-inherited-cwd'
@@ -15,35 +13,37 @@ import { equalizeTerminalPanes } from '../../layout/ownership/terminal-pane-layo
 
 type TerminalShortcutAction = NonNullable<ReturnType<typeof resolveTerminalKeyboardShortcutAction>>
 
-type ActionDispatchContext = {
-  tabId: string
-  worktreeId: string
-  fallbackCwd: string
-  expandedPaneIdRef: React.RefObject<number | null>
-  setExpandedPane: (paneId: number | null) => void
-  restoreExpandedLayout: () => void
-  refreshPaneSizes: (focusActive: boolean) => void
-  persistLayoutSnapshot: () => void
-  toggleExpandPane: (paneId: number) => void
-  setSearchOpen: React.Dispatch<React.SetStateAction<boolean>>
-  focusSearchInput: () => void
-  searchOpenRef: React.RefObject<boolean>
-  onRequestClosePane: (paneId: number) => void
-  onClearPaneScrollback: (pane: ManagedPane) => void
-  onSetTitle: (paneId: number) => void
-  onClearPaneTitle: (paneId: number) => void
-  paneTransportsRef: React.RefObject<Map<number, PtyTransport>>
-  paneCwdRef: React.RefObject<PaneCwdMap>
-  managerRef: React.RefObject<PaneManager | null>
+type ActionDispatchContext = Pick<
+  KeyboardHandlersDeps,
+  | 'tabId'
+  | 'worktreeId'
+  | 'fallbackCwd'
+  | 'expandedPaneIdRef'
+  | 'setExpandedPane'
+  | 'restoreExpandedLayout'
+  | 'refreshPaneSizes'
+  | 'persistLayoutSnapshot'
+  | 'toggleExpandPane'
+  | 'setSearchOpen'
+  | 'focusSearchInput'
+  | 'searchOpenRef'
+  | 'onRequestClosePane'
+  | 'onClearPaneScrollback'
+  | 'onSetTitle'
+  | 'onClearPaneTitle'
+  | 'paneTransportsRef'
+  | 'paneCwdRef'
+  | 'managerRef'
+> & {
   getKeyboardSplitTelemetrySource: () => 'contextual_tour' | 'keyboard'
-  armNativeOnlyShortcut: (event: KeyboardEvent) => void
 }
 
 export function dispatchTerminalShortcutAction(
   action: TerminalShortcutAction,
   event: KeyboardEvent,
   manager: PaneManager,
-  context: ActionDispatchContext
+  context: ActionDispatchContext,
+  armNativeOnlyShortcut: (event: KeyboardEvent) => void
 ): void {
   const {
     tabId,
@@ -65,8 +65,7 @@ export function dispatchTerminalShortcutAction(
     paneTransportsRef,
     paneCwdRef,
     managerRef,
-    getKeyboardSplitTelemetrySource,
-    armNativeOnlyShortcut
+    getKeyboardSplitTelemetrySource
   } = context
 
   if (action.type === 'selectAll') {

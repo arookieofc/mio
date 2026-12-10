@@ -1,9 +1,6 @@
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { redactRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
-import type {
-  MiodManagedDeployResult,
-  MiodManagedPastLiveTerminals
-} from '../../../shared/remote-runtime/miod-lifecycle/miod-managed-runtime'
+import type { MiodManagedDeployResult } from '../../../shared/remote-runtime/miod-lifecycle/miod-managed-runtime'
 
 import { materializeMiodArtifact } from '../../miod/artifact-slots/miod-artifact-materializer'
 import { holdWslForSshUpgrade } from '../../wsl/execution/wsl-ssh-upgrade-hold'
@@ -16,8 +13,7 @@ import {
 import {
   isForceableMiodDeferral,
   managedMiodSlot,
-  probeManagedMiodReadiness,
-  resolveLinkedMiodContext
+  probeManagedMiodReadiness
 } from './miod-managed-runtime-context'
 
 import type { requireManagedMiodEnvironment } from './miod-managed-runtime-context'
@@ -29,50 +25,10 @@ import type { MiodUpdateForce } from '../activation/miod-update-plan'
 import { MIOD_ACTIVATION_POLICY_REFUSED_CODE } from '../activation/miod-installed-activation'
 import { pruneManagedMiodVersions, pruneSupersededMiodCandidates } from './miod-managed-version-gc'
 
-import { clearMiodUpdateFailedThisLaunch } from './miod-managed-update-failure-memory'
-import {
-  admitConfirmedIncumbent,
-  admitMiodRecordForIntent,
-  managedMiodUpdateForce
-} from './miod-managed-update-decision'
 import { collectManagedTerminalCensus } from './miod-terminal-census-client'
 import { updateTerminalCounts } from '../activation/miod-fenced-stop'
 import { refreshMaintainedMiodPairing } from './miod-maintenance-pairing-refresh'
-import type { LifecycleArgs } from './miod-managed-lifecycle'
-import { withManagedMiodLifecycle, followLaunchedServerPort } from './miod-managed-lifecycle'
-
-export async function updateManagedMiodEnvironment(
-  userDataPath: string,
-  args: LifecycleArgs & {
-    force?: boolean
-    pastLiveTerminals?: MiodManagedPastLiveTerminals
-    endInProcessTerminals?: boolean
-  }
-): Promise<MiodManagedDeployResult> {
-  const { pastLiveTerminals } = args
-  // Update anyway keeps Update's version admission even if a caller also passed force.
-  const intent = args.force && !pastLiveTerminals ? 'force' : 'update'
-  return await withManagedMiodLifecycle(userDataPath, args.selector, async (managed) => {
-    const admitIntent = admitMiodRecordForIntent(intent, getAppEnvironment().getVersion())
-    // Checked under the host fence: another desktop may have activated a build since the confirm.
-    const admitRecord: NonNullable<MiodDeployOptions['admitRecord']> = pastLiveTerminals
-      ? admitConfirmedIncumbent(admitIntent, pastLiveTerminals.incumbentVersion)
-      : admitIntent
-    // A confirmed uncounted census needs full force, which still requires proof no daemon is running.
-    const force = managedMiodUpdateForce(args)
-    const result = await runManagedMiodUpdate(
-      userDataPath,
-      managed,
-      await resolveLinkedMiodContext(managed.environment, managed.deployment, args.signal),
-      { signal: args.signal, force, admitRecord }
-    )
-    // A completed manual update clears automatic failure suppression; deferred attempts do not.
-    if (result.outcome !== 'deferred') {
-      clearMiodUpdateFailedThisLaunch({ kind: 'ssh', id: managed.deployment.sshTargetId })
-    }
-    return result
-  })
-}
+import { followLaunchedServerPort } from './miod-managed-lifecycle'
 
 export async function runManagedMiodUpdate(
   userDataPath: string,

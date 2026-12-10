@@ -1,8 +1,6 @@
 /** What sits behind the main window's translucent surfaces: nothing, the desktop, or the blurred desktop. */
 export type WindowMaterial = 'off' | 'translucent' | 'blur'
 
-const WINDOW_MATERIAL_ARGUMENT_PREFIX = '--mio-window-material='
-
 export type WindowMaterialSettings = {
   /** Main-window backdrop shown through translucent terminals; creation-time, so changes need a restart. */
   windowMaterial?: WindowMaterial
@@ -78,16 +76,4 @@ export function resolveWindowMaterial(
     return 'off'
   }
   return hostWindowMaterial(windowMaterialPreference(settings, host.platform), host)
-}
-
-export function formatWindowMaterialArgument(material: WindowMaterial): string {
-  return `${WINDOW_MATERIAL_ARGUMENT_PREFIX}${material}`
-}
-
-/** Read once by the renderer: the material is fixed when the window is created. */
-export function parseWindowMaterialArgument(argv: readonly string[]): WindowMaterial {
-  const value = argv
-    .find((arg) => arg.startsWith(WINDOW_MATERIAL_ARGUMENT_PREFIX))
-    ?.slice(WINDOW_MATERIAL_ARGUMENT_PREFIX.length)
-  return isWindowMaterial(value) ? value : 'off'
 }

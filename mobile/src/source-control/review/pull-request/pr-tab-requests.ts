@@ -1,4 +1,5 @@
-import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
+import { useLatestLayoutRefAlways } from '../../../hooks/use-latest-ref'
 import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'
 
 export type PrTabSheet = 'merge' | 'reviewers' | 'createPr' | 'editTitle' | 'editDescription'
@@ -46,10 +47,7 @@ export function usePrTabRequests(prScope: PrTabScope, branchScope: PrTabScope) {
   const sheetRequest = opened && opened.scope === scopeFor(opened.kind) ? opened : null
   const [confirmRequest, setConfirmRequest] = useState<ConfirmRequest | null>(null)
   const confirmed = confirmRequest && confirmRequest.scope === prScope ? confirmRequest : null
-  const latest = useRef({ sheetRequest, confirmed, scopeFor })
-  useLayoutEffect(() => {
-    latest.current = { sheetRequest, confirmed, scopeFor }
-  })
+  const latest = useLatestLayoutRefAlways({ sheetRequest, confirmed, scopeFor })
   const nextId = useRef(0)
   const setSheet = useCallback((kind: PrTabSheet | null) => {
     nextId.current += 1

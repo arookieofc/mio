@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { useLatestLayoutRef } from '../../hooks/use-latest-ref'
 import { taskItemIdentity } from './task-draft-rows'
 import type { ActionableTaskItem } from '../mobile-tasks-project-workspace-types'
 import type { DetailPayload } from '../mobile-tasks-provider-detail-types'
@@ -48,10 +49,7 @@ export function useMobileTaskCommentSendOutcome(model: {
   const openItem = itemIdentity(actionItem)
 
   // Read only by a send, which starts after the commit that showed the thread.
-  const threadRef = useRef(detailPayload)
-  useLayoutEffect(() => {
-    threadRef.current = detailPayload
-  }, [detailPayload])
+  const threadRef = useLatestLayoutRef(detailPayload)
 
   useEffect(() => {
     const unconfirmed = outcome?.unconfirmed

@@ -24,23 +24,6 @@ function mergeTerminalTopologyRevisions(
   return merged
 }
 
-export function mergeHostWorkspaceSessions(
-  existing: Partial<Record<ExecutionHostId, WorkspaceSessionState>> | undefined,
-  incoming: Partial<Record<ExecutionHostId, WorkspaceSessionState>>
-): Partial<Record<ExecutionHostId, WorkspaceSessionState>> {
-  const next: Partial<Record<ExecutionHostId, WorkspaceSessionState>> = { ...existing }
-  for (const [hostId, session] of Object.entries(incoming)) {
-    if (!session) {
-      continue
-    }
-    next[hostId as ExecutionHostId] = mergeWorkspaceSessions(
-      next[hostId as ExecutionHostId],
-      session
-    )
-  }
-  return next
-}
-
 export function mergeWorkspaceSessions(
   existing: WorkspaceSessionState | undefined,
   incoming: WorkspaceSessionState

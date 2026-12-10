@@ -266,9 +266,24 @@ first native slice covers the low-risk operations that the renderer already expe
   fallback, maximized restore, and file/live agreement).
 - a signed updater bridge for version/status checks, download progress, and quit-and-install;
   Mio embeds its GitHub Releases endpoint and public key in `src-tauri/tauri.conf.json`.
-  The **Mio desktop release** workflow signs each platform with the GitHub Actions secret
-  `TAURI_SIGNING_PRIVATE_KEY` and prepares a draft containing the installers and `latest.json`.
-  Publishing the draft makes that version available to installed clients.
+  Run **Mio desktop release** from Actions on `main`. It derives the tag from the root
+  `package.json` version. Leave **publish** off to validate the release candidate.
+  Turn it on to build, sign and publish the installers and `latest.json` for the in-app
+  updater. Configure `TAURI_SIGNING_PRIVATE_KEY` with the private key that matches the
+  embedded updater public key. A new stable tag pushed to a commit on `main` also
+  starts a build when the tag matches that commit's `package.json` version.
+  With no updater signing key configured, a tag build makes unsigned installers
+  available in the Actions run artifacts. Run **Mio desktop unsigned prerelease**
+  with that build's run ID to publish the three installers for manual download.
+- On Windows, Mio also prefers Niubash for new Claude Code, OpenClaude, OpenCode, OpenCode 2,
+  Kimi CLI, Qwen Code, and Mistral Vibe sessions. This uses the Niubash installer's `bash.exe`
+  alias when `niu.exe` is on PATH. Agent-specific shell choices take priority, and the
+  environment applies to the launched session only. WSL and SSH launches use their host's shell.
+- Run **Mio main installers** from Actions on `main` to build a Windows x64 NSIS installer
+  and an Android ARM64 test APK. Download them from the completed Actions run.
+  Each download contains `source-commit.txt` and `SHA256SUMS`. The Android test APK uses the
+  Expo debug certificate. The **Mobile Android Release** workflow handles Play-signed APKs
+  when the upload key and Play service account are configured.
 - host-owned SSH target storage, `~/.ssh/config` import and picker resolution, direct ssh2
   connect/disconnect, remote directory browsing, and direct port forwards through the runtime
   RPC boundary, including persistence across reconnects and app restarts. Password/passphrase

@@ -6,13 +6,12 @@ import {
 import { useLocalSearchParams } from 'expo-router'
 import { firstParam } from '../../../../src/navigation/route-param-reader'
 import {
-  shellScreenRoute,
-  shellScreenRouteKey
+  shellScreenRouteKey,
+  workspaceShellScreenRoute
 } from '../../../../src/mobile-web-shell/routing/shell-screen-route'
 import { MobileWebShellScreen } from '../../../../src/mobile-web-shell/MobileWebShellScreen'
 import { PageRouteUnavailableScreen } from '../../../../src/mobile-web-shell/presentation/PageRouteUnavailableScreen'
 
-// Encode decoded ids so ?, # and whitespace cannot form a pathname the page refuses; shell gates unsupported bundles.
 export default withWorkspaceRoute(function MobileFileExplorerScreen() {
   // Use firstParam: repeated query keys are arrays; encoding String(array) would create a valid segment naming a nonexistent host.
   const params = useLocalSearchParams<{
@@ -29,14 +28,7 @@ export default withWorkspaceRoute(function MobileFileExplorerScreen() {
     ...workspaceRouteParams(executionHost)
   }
 
-  const route =
-    hostId && worktreeId
-      ? shellScreenRoute({
-          pathname: `/h/${encodeURIComponent(hostId)}/files/${encodeURIComponent(worktreeId)}`,
-          // Omit absent name so panel derives its label; name= is an explicit label.
-          ...(Object.keys(routeParams).length === 0 ? {} : { params: routeParams })
-        })
-      : null
+  const route = workspaceShellScreenRoute(hostId, 'files', worktreeId, routeParams)
 
   if (route === null) {
     return <PageRouteUnavailableScreen hostId={hostId} />

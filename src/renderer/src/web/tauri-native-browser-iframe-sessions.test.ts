@@ -1,31 +1,17 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import {
+  emitCdpEvent,
   executeTauriBrowserClientAutomation,
-  isRecord,
-  retireTauriBrowserClientAutomation
-} from './tauri-native-browser-automation'
+  native
+} from './tauri-native-browser-automation.test-fixture'
+import { isRecord } from './tauri-native-browser-automation-cdp'
+import { retireTauriBrowserClientAutomation } from './tauri-native-browser-automation'
 import {
   listTauriIframeSessions,
   resetTauriIframeSessionsForTest
 } from './tauri-native-browser-iframe-sessions'
 import { resetTauriBrowserCdpEventsForTest } from './tauri-native-browser-cdp-events'
-
-const native = vi.hoisted(() => ({
-  invoke: vi.fn(),
-  listeners: new Map<string, (payload: unknown) => void>()
-}))
-vi.mock('./tauri-native-host', () => ({
-  isTauriNativeHost: () => true,
-  invokeNative: native.invoke,
-  listenNative: (event: string, handler: (payload: unknown) => void) => {
-    native.listeners.set(event, handler)
-    return () => {}
-  }
-}))
-vi.mock('./tauri-native-browser-webview', () => ({
-  getTauriNativeBrowserPageInfo: () => ({ url: 'https://example.com/', title: 'Example' })
-}))
 
 function readArgs(args: unknown): { command: string; sessionId: string; method: string } {
   if (!isRecord(args) || !isRecord(args.args)) {
@@ -69,10 +55,6 @@ const FRAME_TREE = {
       backendDOMNodeId: 22
     }
   ]
-}
-
-function emitCdpEvent(payload: unknown): void {
-  native.listeners.get('browser:cdp-event')?.(payload)
 }
 
 function emitAttached(targetId: string, sessionId: string, type: string): void {

@@ -1,5 +1,6 @@
 import { Loader2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { errorMessage as messageOf } from '../../../../../../shared/errors/error-message'
 import type { MiodManagedStaleLockReclaimResult } from '../../../../../../shared/remote-runtime/miod-lifecycle/miod-managed-runtime'
 import {
   MIOD_RECLAIM_STALE_LOCK_FLAG,
@@ -369,8 +370,4 @@ function LiteralCommand({ command }: { command: string }): React.JSX.Element {
       {command}
     </pre>
   )
-}
-
-function messageOf(cause: unknown): string {
-  return cause instanceof Error ? cause.message : String(cause)
 }

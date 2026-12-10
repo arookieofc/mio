@@ -1,4 +1,5 @@
-import { useCallback, useLayoutEffect, useRef, type MutableRefObject } from 'react'
+import { useCallback, useLayoutEffect, type MutableRefObject } from 'react'
+import { useLatestLayoutRefAlways } from '../../hooks/use-latest-ref'
 import type { HostConnectionInputs } from '../../transport/connection/client-context-connection-metrics'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import type { PrSidebarState } from '../review/pull-request/mobile-pr-sidebar-state'
@@ -81,10 +82,7 @@ export function useMobileSourceControlPrTab({
             }
           : { kind: 'loading' }
         : prController.prSidebarState
-  const commitMessageRef = useRef(state.commitMessage)
-  useLayoutEffect(() => {
-    commitMessageRef.current = state.commitMessage
-  })
+  const commitMessageRef = useLatestLayoutRefAlways(state.commitMessage)
   const { setCommitMessage, setCreatedPrUrl, setCreatedPrWarning, cancelGenerateCommitMessage } =
     state
   const onCreateSettled = useCallback(

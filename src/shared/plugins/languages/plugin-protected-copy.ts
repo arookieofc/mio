@@ -24,8 +24,3 @@ export function isProtectedCopyPath(path: string): boolean {
   }
   return false
 }
-
-/** The generated keys, for tests that pin specific trust copy. */
-export function protectedCopyKeys(): ReadonlySet<string> {
-  return PROTECTED_COPY_KEYS
-}

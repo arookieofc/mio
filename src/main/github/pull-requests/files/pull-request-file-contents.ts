@@ -8,7 +8,7 @@ import type {
   GitHubPRFile,
   GitHubPRFileContents
 } from '../../../../shared/github/pull-requests/pull-request-types'
-import { acquire, release } from '../../execution/github-operation-slots'
+import { withGitHubOperationSlot } from '../../execution/github-operation-slots'
 import { ghExecFileAsync } from '../../../git/command-runner/hosted-cli/gh-exec-file'
 
 import { githubHostExecOptions } from '../../repositories/github-repository-host'
@@ -103,8 +103,7 @@ export async function getPRFileContents(args: {
         throw new GitHubFileContentUnavailableError(codeHostFailureText('github.repoUnresolved'))
       }
 
-      await acquire()
-      try {
+      return withGitHubOperationSlot(async () => {
         const needsOriginal = args.status !== 'added'
         const needsModified = args.status !== 'removed'
         const originalPath = args.oldPath ?? args.path
@@ -145,9 +144,7 @@ export async function getPRFileContents(args: {
           originalTooLarge: original.value.tooLarge,
           modifiedTooLarge: modified.value.tooLarge
         }
-      } finally {
-        release()
-      }
+      })
     }
   )
 }

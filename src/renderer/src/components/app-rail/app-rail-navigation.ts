@@ -3,7 +3,8 @@ import type { AppState } from '@/store/types'
 import { useAppStore } from '@/store/index'
 import { leaveSettingsThen } from '@/components/settings/page/settings-leave-guard'
 import { isLiveEntry, isViewEntry } from '@/store/slices/ui/workspace-navigation-history'
-import { selectRailPageHidesWorkspaceList } from './app-rail-layout'
+import { selectBotsEnabled } from '@/lib/bot-feature-policy'
+import { selectBotsRailPanel, selectRailPageHidesWorkspaceList } from './app-rail-layout'
 
 type PageCloseActions = Pick<
   UISlice,
@@ -78,10 +79,10 @@ export function returnToTerminalView(store: RailNavigationStore): void {
   }
 }
 
-export function isWorkspacesRailItemActive(
-  state: Pick<UISlice, 'activeView' | 'sidebarBody'>
-): boolean {
-  return state.activeView === 'terminal' && state.sidebarBody !== 'agents'
+export function isWorkspacesRailItemActive(state: AppState): boolean {
+  return (
+    state.activeView === 'terminal' && state.sidebarBody !== 'agents' && !selectBotsRailPanel(state)
+  )
 }
 
 /** Re-clicking an active Workspaces toggles the list; from anywhere else it returns to the list and never collapses it. */
@@ -92,6 +93,9 @@ export function activateWorkspacesRailItem(store: RailNavigationStore): void {
     return
   }
   returnToTerminalView(store)
+  if (getState().sidebarBotsSelected) {
+    getState().setSidebarBotsSelected(false)
+  }
   if (getState().sidebarBody === 'agents') {
     getState().setSidebarBody('sessions')
   }
@@ -100,14 +104,31 @@ export function activateWorkspacesRailItem(store: RailNavigationStore): void {
   }
 }
 
+export function activateBotsRailItem(store: RailNavigationStore): void {
+  const { getState } = store
+  const state = getState()
+  if (!selectBotsEnabled(state)) {
+    return
+  }
+  if (state.activeView === 'terminal' && selectBotsRailPanel(state)) {
+    state.toggleSidebar()
+    return
+  }
+  returnToTerminalView(store)
+  getState().setSidebarBotsSelected(true)
+  if (!getState().sidebarOpen) {
+    getState().setSidebarOpen(true)
+  }
+}
+
 /**
- * On a rail page (rail on), commands about the workspace list (the sidebar toggle, Cmd+B, the Agent Dashboard and the
+ * On a rail page or the Bots pane, commands about the workspace list (the sidebar toggle, Cmd+B, the Agent Dashboard and the
  * Workspace Board) go to Workspaces with the list showing, then run `action`. Returns false anywhere else, so the
  * caller does what it always did. The store writes land before `action`, so a board or drawer it opens commits with
  * the list already showing and never sees the collapsed list close it.
  */
 export function showWorkspaceListThen(store: RailNavigationStore, action?: () => void): boolean {
-  if (!selectRailPageHidesWorkspaceList(store.getState())) {
+  if (!listHiddenByRailPage(store.getState())) {
     return false
   }
   activateWorkspacesRailItem(store)
@@ -115,9 +136,9 @@ export function showWorkspaceListThen(store: RailNavigationStore, action?: () =>
   return true
 }
 
-/** A rail page is hiding the (still mounted) workspace list: the list's own shortcuts must not act on hidden rows. */
-export function listHiddenByRailPage(): boolean {
-  return selectRailPageHidesWorkspaceList(useAppStore.getState())
+/** Workspace shortcuts must not act on rows hidden by another rail destination. */
+export function listHiddenByRailPage(state = useAppStore.getState()): boolean {
+  return selectRailPageHidesWorkspaceList(state) || selectBotsRailPanel(state)
 }
 
 /** Every rail exit from Settings goes through Settings' discard check; Cancel leaves everything as it was. */

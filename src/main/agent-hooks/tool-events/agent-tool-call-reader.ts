@@ -10,6 +10,7 @@ import {
   resolveCopilotEventName
 } from '../../../shared/agent-hook-listener/providers/copilot/copilot-tool-fields'
 import type { agentToolAfterHookPayloadSchema } from '../../../shared/plugins/events/plugin-hook-payloads'
+import { copyRecord as record } from '../../../shared/records/as-record'
 
 const BEFORE_EVENTS = new Set([
   'pre_tool_use',
@@ -44,19 +45,6 @@ export type AgentToolCall = {
 type ToolFields = { tool?: string; input?: unknown; output?: unknown }
 
 let terminalForPaneKey: ((paneKey: string) => string | null) | null = null
-
-/** Lets tool events name the terminal (`terminal.sendText`'s id) the agent runs in. */
-export function setAgentToolHookTerminalResolver(
-  resolve: ((paneKey: string) => string | null) | null
-): void {
-  terminalForPaneKey = resolve
-}
-
-function record(value: unknown): Record<string, unknown> | null {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? Object.fromEntries(Object.entries(value))
-    : null
-}
 
 function firstString(source: Record<string, unknown>, keys: readonly string[]): string | undefined {
   for (const key of keys) {

@@ -2,11 +2,8 @@ import type { PreloadApi } from '../../../../shared/desktop-api/api-types'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { FolderWorkspaceCreateResult } from '../../../../shared/folder-workspaces/folder-workspace-create'
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
-import type {
-  FolderWorkspacePathStatus,
-  FolderWorkspacePathStatusRequest
-} from '../../../../shared/folder-workspaces/folder-workspace-path-status'
 import { callRuntimeResult, callRuntimeResultWithOwner } from '../runtime/client/web-runtime-calls'
+import { callRuntimeResultField } from '../runtime/client/web-runtime-result-field'
 
 function withRuntimeFolderWorkspaceOwner(
   workspace: FolderWorkspace,
@@ -34,13 +31,8 @@ export function createWebFolderWorkspacesApi(): NonNullable<
       }>('folderWorkspace.list')
       return folderWorkspaces.map((workspace) => withRuntimeFolderWorkspaceOwner(workspace, hostId))
     },
-    getPathStatus: async (args: FolderWorkspacePathStatusRequest) =>
-      (
-        await callRuntimeResult<{ status: FolderWorkspacePathStatus }>(
-          'folderWorkspace.getPathStatus',
-          args
-        )
-      ).status,
+    getPathStatus: (args) =>
+      callRuntimeResultField('status', 'folderWorkspace.getPathStatus', args),
     create: async (args) => {
       const owned = await callRuntimeResultWithOwner<FolderWorkspaceCreateResult>(
         'folderWorkspace.create',

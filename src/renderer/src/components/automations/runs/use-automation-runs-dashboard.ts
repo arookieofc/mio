@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useLatestRef } from '@/hooks/useLatestRef'
 import type { AutomationAuthorityRef } from '../../../../../shared/automations/ownership/automation-owner-ref'
 import { ownerKey } from '../../../../../shared/automations/ownership/automation-owner-key'
 import {
@@ -82,10 +83,7 @@ export function useAutomationRunsDashboard({
     [authorityForRow, context.capturedOwners, legacyTarget, rows]
   )
   const [state, setState] = useState<DashboardState>(EMPTY_STATE)
-  const stateRef = useRef(state)
-  useEffect(() => {
-    stateRef.current = state
-  }, [state])
+  const stateRef = useLatestRef(state)
   const [loadMoreToken, setLoadMoreToken] = useState(0)
   const [updates, setUpdates] = useState(0)
   useEffect(() => {
@@ -118,6 +116,24 @@ export function useAutomationRunsDashboard({
       unsubscribe()
     }
   }, [enabled])
+  useEffect(() => {
+    if (!enabled) {
+      return
+    }
+    const now = Date.now()
+    let next = Number.POSITIVE_INFINITY
+    for (const entry of state.entries) {
+      const expiresAt = entry.run.workflowSummary?.decision?.expiresAt
+      if (expiresAt !== undefined && expiresAt > now) {
+        next = Math.min(next, expiresAt)
+      }
+    }
+    if (Number.isFinite(next)) {
+      const timer = setTimeout(() => setUpdates((value) => value + 1), next - now)
+      return () => clearTimeout(timer)
+    }
+    return undefined
+  }, [enabled, state.entries])
   const loadMore = useCallback(() => setLoadMoreToken((token) => token + 1), [])
   // Clear disabled-session generations so re-entry never reuses old load-more cursors.
   const generationRef = useRef<{

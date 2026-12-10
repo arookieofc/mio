@@ -1,3 +1,4 @@
+import { createListenerSubscription } from '../../../../src/shared/events/listener-set'
 import { useSyncExternalStore } from 'react'
 import {
   MobilePickedFileGoneError,
@@ -296,10 +297,7 @@ async function run(job: Job): Promise<void> {
   }
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+const subscribe = createListenerSubscription(listeners)
 
 // A scope keeps its snapshot while its own jobs are unchanged, so one workspace's upload doesn't repaint
 // another's Files; empty scopes aren't kept.

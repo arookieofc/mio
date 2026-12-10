@@ -1,7 +1,6 @@
 import { resolveEditorHost, type OpenIdeaEditorContext } from './openidea-editor-route'
 import type { OpenIdeaEditorDocument } from './openidea-editor-document'
-import type { Text } from '@codemirror/state'
-import type { Extension } from '@codemirror/state'
+import type { Extension, Text } from '@codemirror/state'
 import { ViewPlugin, type EditorView } from '@codemirror/view'
 import { setDiagnostics, type Diagnostic as LintDiagnostic } from '@codemirror/lint'
 import type { CodeDiagnostic } from '@/store/code-intelligence/code-intelligence-types'
@@ -11,6 +10,7 @@ import {
   useCodeIntelligenceStore
 } from '@/store/code-intelligence/use-code-intelligence-store'
 import { invokeNative, isTauriNativeHost } from '@/web/tauri-native-host'
+import { registerEditorSaveDocumentSync } from '../save/transforms/editor-save-document-sync'
 
 const DID_CHANGE_DEBOUNCE_MS = 250
 
@@ -77,8 +77,17 @@ export function createCodeLspSyncExtension(
       resolveEditorHost(getParams())?.kind === 'local'
         ? registerLiveCodeBufferReader(fileId, () => view.state.doc.toString())
         : undefined
+    const unregisterSaveSync = registerEditorSaveDocumentSync(fileId, async (text) => {
+      const doc = view.state.doc
+      if (view.state.readOnly || doc.toString() !== text) {
+        return false
+      }
+      return Boolean(await document.editTarget(doc))
+    })
     let timer: ReturnType<typeof setTimeout> | null = null
     let disposed = false
+    let checking = false
+    let refreshQueued = false
     let liveDiagnosticsDoc: Text | undefined
 
     let nativeOpen = false
@@ -105,7 +114,7 @@ export function createCodeLspSyncExtension(
       })
     }
 
-    const refreshDiagnostics = async (): Promise<void> => {
+    const readDiagnostics = async (): Promise<void> => {
       const doc = view.state.doc
       const items = await document.diagnostics(doc)
       if (disposed || doc !== view.state.doc) {
@@ -130,6 +139,23 @@ export function createCodeLspSyncExtension(
       void invokeNative(command, { filePath, workspaceRoot, language, text: doc.toString() }).catch(
         () => {}
       )
+    }
+    const refreshDiagnostics = async (): Promise<void> => {
+      if (checking) {
+        refreshQueued = true
+        return
+      }
+      checking = true
+      try {
+        await readDiagnostics()
+      } finally {
+        checking = false
+        const queued = refreshQueued
+        refreshQueued = false
+        if (queued && !disposed && timer === null) {
+          void refreshDiagnostics()
+        }
+      }
     }
     void refreshDiagnostics()
 
@@ -167,6 +193,7 @@ export function createCodeLspSyncExtension(
           timer = null
         }
         unregisterBuffer?.()
+        unregisterSaveSync()
         unsubDiagnostics()
         closeNative()
       }

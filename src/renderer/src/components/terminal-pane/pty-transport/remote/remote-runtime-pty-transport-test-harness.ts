@@ -16,35 +16,6 @@ type RemoteRuntimeTransportBindings = {
   setResolvedPaneHandle: (handle: string) => void
 }
 
-export function readyHostSessionInventoryResponse(
-  terminal: string,
-  hostTabId = 'host-tab-1'
-): unknown {
-  return {
-    ok: true,
-    result: {
-      worktree: 'wt-1',
-      publicationEpoch: 'epoch-ready',
-      snapshotVersion: 2,
-      activeGroupId: null,
-      activeTabId: `${hostTabId}::pane:1`,
-      activeTabType: 'terminal',
-      tabs: [
-        {
-          type: 'terminal',
-          id: `${hostTabId}::pane:1`,
-          parentTabId: hostTabId,
-          leafId: 'pane:1',
-          title: 'Terminal',
-          isActive: true,
-          status: 'ready',
-          terminal
-        }
-      ]
-    }
-  }
-}
-
 export type RemoteRuntimeTransportMocks = {
   // Why: specs re-implement these with their own request/callback shapes, so keep the loose spy type.
   runtimeCall: Mock

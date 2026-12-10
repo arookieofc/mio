@@ -10,9 +10,8 @@ import { getLocalPreflightContext } from '@/runtime/hosts/preflight/local-prefli
 import { localPreflightContextKey } from '@/runtime/hosts/preflight/local-preflight-context-key'
 import {
   getProviderRuntimeContextKey,
-  useProviderRuntimeSessionGeneration
+  useProviderRuntimeSessionValue
 } from '@/runtime/hosts/observations/provider-runtime-context'
-import { recomputeOn } from '@/lib/recompute-on'
 import { useAppStore } from '@/store/index'
 import type { TaskProvider } from '../../../../../shared/work-items/task-providers'
 import type { TaskProviderReadiness } from './task-source-setup-state'
@@ -35,8 +34,7 @@ export function useTaskSourceProviderReadiness(
   const linearConnected = useLinearProviderConnected()
   const linearStatusChecked = useAppStore((s) => s.linearStatusChecked)
   const linearStatusContextKey = useAppStore((s) => s.linearStatusContextKey)
-  const providerRuntimeSessionGeneration = useProviderRuntimeSessionGeneration()
-  const providerRuntimeContextKey = recomputeOn([providerRuntimeSessionGeneration], () =>
+  const providerRuntimeContextKey = useProviderRuntimeSessionValue(() =>
     getProviderRuntimeContextKey(settings)
   )
   const activeSkillRuntime = useActiveProjectSkillRuntime()

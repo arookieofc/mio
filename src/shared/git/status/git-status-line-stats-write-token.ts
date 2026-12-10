@@ -1,3 +1,5 @@
+import { setBoundedMapEntry } from '../../collections/bounded-collection'
+
 /** Fence Git-status line-stat writes independently of snapshot storage. */
 export type GitStatusLineStatsWriteToken = {
   cacheKey: string
@@ -16,15 +18,7 @@ const lastStoredBeginSeqByWorktree = new Map<string, number>()
 let nextBeginSeq = 0
 
 function bumpBoundedKeyMap(map: Map<string, number>, cacheKey: string, value: number): void {
-  map.delete(cacheKey)
-  map.set(cacheKey, value)
-  while (map.size > GIT_STATUS_LINE_STATS_WRITE_KEYS_MAX_ENTRIES) {
-    const oldestKey = map.keys().next().value
-    if (oldestKey === undefined) {
-      return
-    }
-    map.delete(oldestKey)
-  }
+  setBoundedMapEntry(map, cacheKey, value, GIT_STATUS_LINE_STATS_WRITE_KEYS_MAX_ENTRIES)
 }
 
 export function beginGitStatusLineStatsCacheWrite(cacheKey: string): GitStatusLineStatsWriteToken {

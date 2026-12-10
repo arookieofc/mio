@@ -1,7 +1,5 @@
-import { access, readdir, rm } from 'node:fs/promises'
-import { join } from 'node:path'
+import { access, rm } from 'node:fs/promises'
 import { runProcess } from '@mio/process-host'
-import { SERVE_LAUNCHD_LABEL_PREFIX } from './serve-bundle-coordination'
 
 /** One `mio serve service install` unit; profiles other than the default carry a hash suffix. */
 export type InstalledServeServiceUnit = {
@@ -22,52 +20,6 @@ export const runServeServiceManager: ServeServiceRun = async (program, args) => 
   } catch (error) {
     return { code: null, out: error instanceof Error ? error.message : String(error) }
   }
-}
-
-function launchdDir(homeDir: string): string {
-  return join(homeDir, 'Library', 'LaunchAgents')
-}
-
-function systemdDir(homeDir: string): string {
-  return join(homeDir, '.config', 'systemd', 'user')
-}
-
-async function listNames(dir: string, matches: (file: string) => boolean): Promise<string[]> {
-  try {
-    return (await readdir(dir)).filter(matches)
-  } catch {
-    return []
-  }
-}
-
-export async function listInstalledServeServiceUnits(
-  platform: NodeJS.Platform,
-  homeDir: string
-): Promise<InstalledServeServiceUnit[]> {
-  if (platform === 'darwin') {
-    const dir = launchdDir(homeDir)
-    const label = new RegExp(
-      `^${SERVE_LAUNCHD_LABEL_PREFIX.replace(/\./g, '\\.')}(\\.[0-9a-f]{8})?\\.plist$`
-    )
-    return (await listNames(dir, (file) => label.test(file))).map(
-      (file): InstalledServeServiceUnit => ({
-        manager: 'launchd',
-        name: file.slice(0, -'.plist'.length),
-        unitPath: join(dir, file)
-      })
-    )
-  }
-  if (platform === 'linux') {
-    const dir = systemdDir(homeDir)
-    return (await listNames(dir, (file) => /^mio-serve(-[0-9a-f]{8})?\.service$/.test(file))).map(
-      (file): InstalledServeServiceUnit => ({
-        manager: 'systemd',
-        name: file,
-        unitPath: join(dir, file)
-      })
-    )
-  }
-  return []
 }
 
 /** Stops the unit, then deletes it; true when a unit file was there. */

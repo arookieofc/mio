@@ -19,10 +19,7 @@ import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime
 import { getIndexedAllWorktrees } from '@/store/slices/worktrees/listing/worktree-catalog-index'
 import { getIndexedRepoMap } from '@/store/repos/repository-catalog-index'
 import { getSettingsFocusedExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
-import {
-  computeRenderedSidebarWorktreeOrder,
-  computeRenderedSidebarWorktrees
-} from './rendered-sidebar-worktree-order'
+import { computeRenderedSidebarWorktrees } from './rendered-sidebar-worktree-order'
 
 /** Publish rendered order for shortcut parity; [] means no visible rows, null means the list is unmounted. */
 let _publishedVisibleIds: string[] | null = null
@@ -88,18 +85,6 @@ function computeUnmountedVisibleWorktrees(): Worktree[] {
     (worktree) =>
       !worktree.isArchived &&
       worktreeMatchesVisibleHost(worktree, visibleHostIds, repoMap, defaultHostId)
-  )
-}
-
-export function getVisibleWorktreeIds(): string[] {
-  if (_publishedVisibleIds) {
-    return _publishedVisibleIds
-  }
-  // Grouping, pinning and main-worktree hoisting must also govern shortcut numbering.
-  return computeRenderedSidebarWorktreeOrder(
-    useAppStore.getState(),
-    readRuntimeStatuses(),
-    computeUnmountedVisibleWorktrees()
   )
 }
 

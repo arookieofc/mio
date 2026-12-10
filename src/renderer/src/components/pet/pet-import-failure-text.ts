@@ -14,114 +14,48 @@ type Values = {
   count: (name: string) => number | null
 }
 
-// null = required values missing; caller shows main's English `error`.
-const COPY: Record<PetImportFailureCode, (values: Values) => string | null> = {
-  unsupportedFile: () => translate('pet.importErrors.unsupportedFile', EN.unsupportedFile),
-  fileUnreadable: () => translate('pet.importErrors.fileUnreadable', EN.fileUnreadable),
-  notAFile: () => translate('pet.importErrors.notAFile', EN.notAFile),
-  fileTooLarge: ({ text, count }) => {
-    const size = text('size')
-    const max = count('max')
-    return size === null || max === null
-      ? null
-      : translate('pet.importErrors.fileTooLarge', EN.fileTooLarge, { size, max })
-  },
-  saveFailed: () => translate('pet.importErrors.saveFailed', EN.saveFailed),
-  pathUnreadable: () => translate('pet.importErrors.pathUnreadable', EN.pathUnreadable),
-  manifestMissing: () => translate('pet.importErrors.manifestMissing', EN.manifestMissing),
-  manifestInvalid: () => translate('pet.importErrors.manifestInvalid', EN.manifestInvalid),
-  manifestSymlink: () => translate('pet.importErrors.manifestSymlink', EN.manifestSymlink),
-  manifestParseFailed: ({ text }) => {
-    const detail = text('detail')
-    return detail === null
-      ? null
-      : translate('pet.importErrors.manifestParseFailed', EN.manifestParseFailed, { detail })
-  },
-  bundleSaveFailed: () => translate('pet.importErrors.bundleSaveFailed', EN.bundleSaveFailed),
-  sheetPathNotRelative: () =>
-    translate('pet.importErrors.sheetPathNotRelative', EN.sheetPathNotRelative),
-  sheetPathIsRoot: () => translate('pet.importErrors.sheetPathIsRoot', EN.sheetPathIsRoot),
-  sheetPathEscapes: () => translate('pet.importErrors.sheetPathEscapes', EN.sheetPathEscapes),
-  sheetSymlink: () => translate('pet.importErrors.sheetSymlink', EN.sheetSymlink),
-  sheetUnsupportedType: () =>
-    translate('pet.importErrors.sheetUnsupportedType', EN.sheetUnsupportedType),
-  sheetNotFound: () => translate('pet.importErrors.sheetNotFound', EN.sheetNotFound),
-  sheetNotAFile: () => translate('pet.importErrors.sheetNotAFile', EN.sheetNotAFile),
-  sheetTooLarge: ({ text }) => {
-    const size = text('size')
-    return size === null
-      ? null
-      : translate('pet.importErrors.sheetTooLarge', EN.sheetTooLarge, { size })
-  },
-  sheetSizeLimitExceeded: () =>
-    translate('pet.importErrors.sheetSizeLimitExceeded', EN.sheetSizeLimitExceeded),
-  sheetUndecodable: () => translate('pet.importErrors.sheetUndecodable', EN.sheetUndecodable),
-  sheetFrameMismatch: ({ count }) => {
-    const sheetWidth = count('sheetWidth')
-    const sheetHeight = count('sheetHeight')
-    const frameWidth = count('frameWidth')
-    const frameHeight = count('frameHeight')
-    return sheetWidth === null ||
-      sheetHeight === null ||
-      frameWidth === null ||
-      frameHeight === null
-      ? null
-      : translate('pet.importErrors.sheetFrameMismatch', EN.sheetFrameMismatch, {
-          sheetWidth,
-          sheetHeight,
-          frameWidth,
-          frameHeight
-        })
-  },
-  animationRowOutOfRange: ({ text, count }) => {
-    const name = text('name')
-    const row = count('row')
-    const rows = count('rows')
-    return name === null || row === null || rows === null
-      ? null
-      : translate('pet.importErrors.animationRowOutOfRange', EN.animationRowOutOfRange, {
-          name,
-          row,
-          rows
-        })
-  },
-  animationTooManyFrames: ({ text, count }) => {
-    const name = text('name')
-    const frames = count('frames')
-    const columns = count('columns')
-    return name === null || frames === null || columns === null
-      ? null
-      : translate('pet.importErrors.animationTooManyFrames', EN.animationTooManyFrames, {
-          name,
-          frames,
-          columns
-        })
-  },
-  animationDurationMismatch: ({ text, count }) => {
-    const name = text('name')
-    const durations = count('durations')
-    const frames = count('frames')
-    return name === null || durations === null || frames === null
-      ? null
-      : translate('pet.importErrors.animationDurationMismatch', EN.animationDurationMismatch, {
-          name,
-          durations,
-          frames
-        })
-  },
-  defaultAnimationMissing: ({ text }) => {
-    const name = text('name')
-    return name === null
-      ? null
-      : translate('pet.importErrors.defaultAnimationMissing', EN.defaultAnimationMissing, {
-          name
-        })
-  }
+function isPetImportFailureCode(code: unknown): code is PetImportFailureCode {
+  return typeof code === 'string' && Object.hasOwn(EN, code)
 }
 
-function isPetImportFailureCode(code: unknown): code is PetImportFailureCode {
-  return typeof code === 'string' && Object.hasOwn(COPY, code)
+type Copy = Record<PetImportFailureCode, (values: Values) => string | null>
+
+function isCopy(copy: Record<string, Copy[PetImportFailureCode]>): copy is Copy {
+  return Object.keys(EN).every((code) => typeof copy[code] === 'function')
 }
+
+const TEXT_PARAMS = new Set(['size', 'name', 'detail'])
+
+// null = required values missing; caller shows main's English `error`.
+const copy = Object.fromEntries(
+  Object.keys(EN)
+    .filter(isPetImportFailureCode)
+    .map((code) => [
+      code,
+      (values: Values) => {
+        const fallback = EN[code]
+        const names = [...fallback.matchAll(/\{\{(\w+)\}\}/g)].map((match) => match[1])
+        if (names.length === 0) {
+          return translate(`pet.importErrors.${code}`, fallback)
+        }
+        const params: Record<string, string | number> = {}
+        for (const name of names) {
+          const value = TEXT_PARAMS.has(name) ? values.text(name) : values.count(name)
+          if (value === null) {
+            return null
+          }
+          params[name] = value
+        }
+        return translate(`pet.importErrors.${code}`, fallback, params)
+      }
+    ])
+)
+
+if (!isCopy(copy)) {
+  throw new Error('Pet import error copy is incomplete.')
+}
+
+const COPY: Copy = copy
 
 /** Unknown or uncoded failures show main's English text. */
 export function petImportFailureText(failure: PetImportFailure): string {

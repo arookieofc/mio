@@ -5,10 +5,10 @@ import {
 } from '@mio/process-host/native-executable-resolution'
 import { createPosixGroupTermination } from '@mio/process-host/posix-group-termination'
 import { spawnProcess } from '@mio/process-host'
-import type {
-  WorkerThreadChildErrorPayload,
-  WorkerThreadChildEvent,
-  WorkerThreadChildRequest
+import {
+  toErrorPayload,
+  type WorkerThreadChildEvent,
+  type WorkerThreadChildRequest
 } from './worker-thread-child-process-protocol'
 import { spawnWorkerThreadProviderOwner } from './worker-thread-provider-owner-server'
 
@@ -18,20 +18,6 @@ const OUTPUT_HIGH_WATER_BYTES = 256 * 1024
 export type WorkerThreadChildPort = {
   on(event: 'message', listener: (request: WorkerThreadChildRequest) => void): unknown
   postMessage(event: WorkerThreadChildEvent, transferList?: ArrayBuffer[]): void
-}
-
-function toErrorPayload(error: unknown): WorkerThreadChildErrorPayload {
-  if (!(error instanceof Error)) {
-    return { message: String(error) }
-  }
-  const { code, errno, syscall, path }: NodeJS.ErrnoException = error
-  return {
-    message: error.message,
-    ...(typeof code === 'string' ? { code } : {}),
-    ...(typeof errno === 'number' ? { errno } : {}),
-    ...(typeof syscall === 'string' ? { syscall } : {}),
-    ...(typeof path === 'string' ? { path } : {})
-  }
 }
 
 export function serveWorkerThreadChildProcesses(port: WorkerThreadChildPort): void {

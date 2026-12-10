@@ -1,6 +1,7 @@
 import type { GitHubAssignableUser } from './pull-request-types'
 import type { GitHubWorkItem } from '../work-items/work-item-types'
 import { isClipboardTextByteLengthOverLimit } from '../../clipboard/clipboard-text'
+import { scanTextFields } from '../../text/scan-text-fields'
 
 type ReviewDisplayItem = Pick<GitHubWorkItem, 'reviewDecision' | 'reviewRequests' | 'latestReviews'>
 export type GitHubPRPrimaryReviewer = Pick<GitHubAssignableUser, 'login' | 'avatarUrl'> & {
@@ -47,39 +48,7 @@ export function parseGitHubReviewerInputLogins(
     return []
   }
 
-  const logins: string[] = []
-  let tokenStart = -1
-  for (let index = 0; index <= input.length; index += 1) {
-    const isEnd = index === input.length
-    if (!isEnd && !isGitHubReviewerInputSeparator(input.charCodeAt(index))) {
-      if (tokenStart === -1) {
-        tokenStart = index
-      }
-      continue
-    }
-    if (tokenStart !== -1) {
-      logins.push(input.slice(tokenStart, index))
-      tokenStart = -1
-    }
-  }
-  return logins
-}
-
-function isGitHubReviewerInputSeparator(code: number): boolean {
-  return (
-    code === 44 ||
-    code === 32 ||
-    (code >= 9 && code <= 13) ||
-    code === 160 ||
-    code === 5760 ||
-    (code >= 8192 && code <= 8202) ||
-    code === 8232 ||
-    code === 8233 ||
-    code === 8239 ||
-    code === 8287 ||
-    code === 12288 ||
-    code === 65279
-  )
+  return scanTextFields(input, Infinity, input.length, ','.charCodeAt(0))
 }
 
 function formatReviewerLogins(logins: readonly string[]): string | null {
@@ -92,7 +61,7 @@ function formatReviewerLogins(logins: readonly string[]): string | null {
   return `${logins[0]} +${logins.length - 1}`
 }
 
-function formatReviewState(state: string | null | undefined): string {
+export function formatGitHubReviewState(state: string | null | undefined): string {
   switch (state) {
     case 'APPROVED':
       return 'Approved'
@@ -182,7 +151,7 @@ export function getGitHubPRReviewerRows(item: ReviewDisplayItem): GitHubPRReview
       login,
       name: null,
       avatarUrl: review.avatarUrl ?? '',
-      stateLabel: formatReviewState(review.state)
+      stateLabel: formatGitHubReviewState(review.state)
     })
   }
   return Array.from(byLogin.values())

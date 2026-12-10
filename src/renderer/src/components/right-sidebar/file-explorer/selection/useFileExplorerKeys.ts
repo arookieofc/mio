@@ -4,6 +4,10 @@ import { toast } from 'sonner'
 import { useAppStore } from '@/store/index'
 import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
 import type { InlineInput } from '../mutations/file-explorer-inline-input-row'
+import {
+  tryHandleFileExplorerClipboardKeys,
+  type ExplorerClipboardCommands
+} from './file-explorer-clipboard-keys'
 import type { TreeNode } from '../tree/file-explorer-types'
 import type { FileExplorerRowProjection } from '../tree/file-explorer-row-projection'
 import { formatFileExplorerPathsForClipboard } from './file-explorer-selection'
@@ -23,6 +27,7 @@ import { translate } from '@/i18n/i18n'
 import { isEditableTarget } from '@/lib/text-input/focus/editable-target'
 import { addAppKeyListener, removeAppKeyListener } from '@/lib/keyboard/app-keyboard-router'
 import { tryHandleFileExplorerDotfilesShortcut } from './file-explorer-dotfiles-shortcut'
+import { FILE_EXPLORER_ROW_HEIGHT } from '../../file-explorer-row-layout'
 
 export function shouldIgnoreFileExplorerKeyTarget(target: EventTarget | null): boolean {
   return (
@@ -50,6 +55,7 @@ export function useFileExplorerKeys(opts: {
   scrollToIndex: (index: number) => void
   activeWorktreeId: string | null
   pathOwner: LocalPathOpenOwner
+  clipboard?: ExplorerClipboardCommands
 }): void {
   const rightSidebarOpen = useAppStore((s) => s.rightSidebarOpen)
   const rightSidebarTab = useAppStore((s) => s.rightSidebarTab)
@@ -88,6 +94,10 @@ export function useFileExplorerKeys(opts: {
   scrollToIndexRef.current = opts.scrollToIndex
   const activeWorktreeIdRef = useRef(opts.activeWorktreeId)
   activeWorktreeIdRef.current = opts.activeWorktreeId
+  const clipboardRef = useRef(opts.clipboard)
+  useLayoutEffect(() => {
+    clipboardRef.current = opts.clipboard
+  }, [opts.clipboard])
 
   useEffect(() => {
     // Use virtual-row data-index; inline rename has no TreeNode and falls back to the row above.
@@ -131,7 +141,7 @@ export function useFileExplorerKeys(opts: {
         `[data-index="${index}"]`
       )
       const button = wrapper?.querySelector<HTMLButtonElement>('button')
-      button?.focus()
+      button?.focus({ preventScroll: true })
     }
 
     const isDirExpanded = (path: string): boolean => {
@@ -190,7 +200,12 @@ export function useFileExplorerKeys(opts: {
         return
       }
 
-      if (focusInExplorer()) {
+      if (inExplorer) {
+        const viewportHeight =
+          e.key === 'PageUp' || e.key === 'PageDown'
+            ? opts.containerRef.current?.querySelector('[data-slot="scroll-area-viewport"]')
+                ?.clientHeight
+            : undefined
         if (
           applyFileExplorerNavigation(
             {
@@ -199,6 +214,10 @@ export function useFileExplorerKeys(opts: {
               selectedNode: selectedNodeRef.current,
               isExpanded: isDirExpanded,
               canToggleDirectories: canToggleDirectoriesRef.current,
+              pageSize: Math.max(
+                1,
+                Math.floor((viewportHeight ?? 0) / FILE_EXPLORER_ROW_HEIGHT) - 1
+              ),
               findFocusedIndex,
               handlers: {
                 moveSelection: moveSelectionRef.current,
@@ -213,22 +232,20 @@ export function useFileExplorerKeys(opts: {
           return
         }
 
-        if (e.key === ' ' && !e.shiftKey) {
-          const focused = findFocusedIndex()
-          const node =
-            (focused !== null ? rowProjectionRef.current.getRowAtIndex(focused) : null) ??
-            selectedNodeRef.current
-          if (node) {
-            e.preventDefault()
-            activateNodeRef.current(node)
-            return
-          }
-        }
-
         const focused = findFocusedIndex()
         const node =
           (focused !== null ? rowProjectionRef.current.getRowAtIndex(focused) : null) ??
           selectedNodeRef.current
+        if (node && e.key === ' ' && !e.shiftKey) {
+          e.preventDefault()
+          activateNodeRef.current(node)
+          return
+        }
+        if (
+          tryHandleFileExplorerClipboardKeys(e, platform, keybindings, clipboardRef.current, node)
+        ) {
+          return
+        }
         // Rows listed through an outside folder link are browse-only; main refuses their writes.
         if (node && !node.outsideProject) {
           if (e.key === 'Enter' && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey) {
@@ -253,7 +270,7 @@ export function useFileExplorerKeys(opts: {
         }
       }
 
-      if (!focusInExplorer()) {
+      if (!inExplorer) {
         return
       }
       const wantsCopyRelativePath = keybindingMatchesAction(

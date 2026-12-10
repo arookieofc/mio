@@ -1,3 +1,5 @@
+import { createListenerSubscription } from '../../shared/events/listener-set'
+
 // Tells the host's clients a sign-in's shown state changed (signed in or out, lost, why it couldn't
 // start), so every window and phone reads the bot's tools again. A refreshed token changes nothing shown.
 import { resolve } from 'node:path'
@@ -8,10 +10,7 @@ type Shown = Pick<BotToolOAuthEntry, 'url' | 'grant' | 'record'> | null
 type Listener = (folder: string) => void
 const listeners = new Set<Listener>()
 
-export function onBotToolSignInChanged(listener: Listener): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+export const onBotToolSignInChanged = createListenerSubscription(listeners)
 
 function announceBotToolSignInChanged(folder: string): void {
   for (const listener of listeners) {

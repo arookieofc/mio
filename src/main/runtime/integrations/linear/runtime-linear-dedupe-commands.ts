@@ -13,7 +13,7 @@ import type { LinearCreateFieldIntent } from './linear-create-field-intent'
 import { RuntimeLinearCommentLookupCommands } from './runtime-linear-comment-lookup-commands'
 
 export class RuntimeLinearDedupeCommands extends RuntimeLinearCommentLookupCommands {
-  public async getMatchingLinearCommentWrite(
+  public getMatchingLinearCommentWrite(
     writeId: string,
     issueId: string,
     parentId: string | null,
@@ -21,52 +21,32 @@ export class RuntimeLinearDedupeCommands extends RuntimeLinearCommentLookupComma
     required: boolean,
     signal?: AbortSignal
   ): Promise<Awaited<ReturnType<typeof getLinearCommentByUuidForAgent>> | null> {
-    signal?.throwIfAborted()
-    const comment = await this.readLinearWriteLookup(() =>
-      getLinearCommentByUuidForAgent(writeId, workspaceId, signal)
+    return this.readMatchingLinearWrite(
+      () => getLinearCommentByUuidForAgent(writeId, workspaceId, signal),
+      (comment) => comment.issue.id === issueId && comment.parentId === parentId,
+      'The write id belongs to a different comment target.',
+      required,
+      signal
     )
-    if (!comment) {
-      return null
-    }
-    if (comment.issue.id === issueId && comment.parentId === parentId) {
-      return comment
-    }
-    if (required) {
-      throw linearError(
-        'linear_invalid_write_id',
-        'The write id belongs to a different comment target.'
-      )
-    }
-    return null
   }
 
-  public async getMatchingLinearAttachmentWrite(
+  public getMatchingLinearAttachmentWrite(
     writeId: string,
     issueId: string,
     workspaceId: string,
     required: boolean,
     signal?: AbortSignal
   ): Promise<Awaited<ReturnType<typeof getLinearAttachmentByUuidForAgent>> | null> {
-    signal?.throwIfAborted()
-    const attachment = await this.readLinearWriteLookup(() =>
-      getLinearAttachmentByUuidForAgent(writeId, workspaceId, signal)
+    return this.readMatchingLinearWrite(
+      () => getLinearAttachmentByUuidForAgent(writeId, workspaceId, signal),
+      (attachment) => attachment.issue.id === issueId,
+      'The write id belongs to a different attachment target.',
+      required,
+      signal
     )
-    if (!attachment) {
-      return null
-    }
-    if (attachment.issue.id === issueId) {
-      return attachment
-    }
-    if (required) {
-      throw linearError(
-        'linear_invalid_write_id',
-        'The write id belongs to a different attachment target.'
-      )
-    }
-    return null
   }
 
-  public async getMatchingLinearCreatedIssue(
+  public getMatchingLinearCreatedIssue(
     writeId: string,
     teamId: string,
     parentId: string | null,
@@ -75,30 +55,40 @@ export class RuntimeLinearDedupeCommands extends RuntimeLinearCommentLookupComma
     intent: LinearCreateFieldIntent = {},
     signal?: AbortSignal
   ): Promise<Awaited<ReturnType<typeof getLinearIssueByUuidForAgent>> | null> {
-    signal?.throwIfAborted()
-    const issue = await this.readLinearWriteLookup(() =>
-      getLinearIssueByUuidForAgent(writeId, workspaceId, signal)
+    return this.readMatchingLinearWrite(
+      () => getLinearIssueByUuidForAgent(writeId, workspaceId, signal),
+      (issue) =>
+        issue.team.id === teamId &&
+        (issue.parent?.id ?? null) === parentId &&
+        this.linearCreatedIssueMatchesIntent(issue, intent),
+      'The write id belongs to a different issue target.',
+      required,
+      signal
     )
-    if (!issue) {
+  }
+
+  private async readMatchingLinearWrite<T>(
+    lookup: () => Promise<T | null>,
+    matches: (record: T) => boolean,
+    mismatch: string,
+    required: boolean,
+    signal?: AbortSignal
+  ): Promise<T | null> {
+    signal?.throwIfAborted()
+    const record = await this.readLinearWriteLookup(lookup)
+    if (!record) {
       return null
     }
-    if (
-      issue.team.id === teamId &&
-      (issue.parent?.id ?? null) === parentId &&
-      this.linearCreatedIssueMatchesIntent(issue, intent)
-    ) {
-      return issue
+    if (matches(record)) {
+      return record
     }
     if (required) {
-      throw linearError(
-        'linear_invalid_write_id',
-        'The write id belongs to a different issue target.'
-      )
+      throw linearError('linear_invalid_write_id', mismatch)
     }
     return null
   }
 
-  public async refetchLinearCommentAfterDuplicate(
+  public refetchLinearCommentAfterDuplicate(
     writeId: string,
     issueId: string,
     parentId: string | null,
@@ -106,67 +96,29 @@ export class RuntimeLinearDedupeCommands extends RuntimeLinearCommentLookupComma
     unconfirmed: (cause?: string) => LinearAgentAccessError,
     signal?: AbortSignal
   ): Promise<NonNullable<Awaited<ReturnType<typeof getLinearCommentByUuidForAgent>>>> {
-    signal?.throwIfAborted()
-    try {
-      // Duplicate id may mean the original write landed; only the exact target relationship proves this retry.
-      const comment = await this.getMatchingLinearCommentWrite(
-        writeId,
-        issueId,
-        parentId,
-        workspaceId,
-        true,
-        signal
-      )
-      if (comment) {
-        return comment
-      }
-    } catch (error) {
-      if (error instanceof LinearAgentAccessError && error.code === 'linear_invalid_write_id') {
-        throw error
-      }
-      throw unconfirmed(
-        error instanceof Error
-          ? sanitizeLinearErrorMessage(error.message)
-          : sanitizeLinearErrorMessage(String(error))
-      )
-    }
-    throw unconfirmed()
+    return this.resolveDuplicateLinearWrite(
+      () =>
+        this.getMatchingLinearCommentWrite(writeId, issueId, parentId, workspaceId, true, signal),
+      unconfirmed,
+      signal
+    )
   }
 
-  public async refetchLinearAttachmentAfterDuplicate(
+  public refetchLinearAttachmentAfterDuplicate(
     writeId: string,
     issueId: string,
     workspaceId: string,
     unconfirmed: (cause?: string) => LinearAgentAccessError,
     signal?: AbortSignal
   ): Promise<NonNullable<Awaited<ReturnType<typeof getLinearAttachmentByUuidForAgent>>>> {
-    signal?.throwIfAborted()
-    try {
-      // Duplicate id may mean the original write landed; only the exact target relationship proves this retry.
-      const attachment = await this.getMatchingLinearAttachmentWrite(
-        writeId,
-        issueId,
-        workspaceId,
-        true,
-        signal
-      )
-      if (attachment) {
-        return attachment
-      }
-    } catch (error) {
-      if (error instanceof LinearAgentAccessError && error.code === 'linear_invalid_write_id') {
-        throw error
-      }
-      throw unconfirmed(
-        error instanceof Error
-          ? sanitizeLinearErrorMessage(error.message)
-          : sanitizeLinearErrorMessage(String(error))
-      )
-    }
-    throw unconfirmed()
+    return this.resolveDuplicateLinearWrite(
+      () => this.getMatchingLinearAttachmentWrite(writeId, issueId, workspaceId, true, signal),
+      unconfirmed,
+      signal
+    )
   }
 
-  public async refetchLinearIssueAfterDuplicate(
+  public refetchLinearIssueAfterDuplicate(
     writeId: string,
     teamId: string,
     parentId: string | null,
@@ -175,29 +127,40 @@ export class RuntimeLinearDedupeCommands extends RuntimeLinearCommentLookupComma
     unconfirmed: (cause?: string) => LinearAgentAccessError,
     signal?: AbortSignal
   ): Promise<NonNullable<Awaited<ReturnType<typeof getLinearIssueByUuidForAgent>>>> {
+    return this.resolveDuplicateLinearWrite(
+      () =>
+        this.getMatchingLinearCreatedIssue(
+          writeId,
+          teamId,
+          parentId,
+          workspaceId,
+          true,
+          intent,
+          signal
+        ),
+      unconfirmed,
+      signal
+    )
+  }
+
+  private async resolveDuplicateLinearWrite<T>(
+    lookup: () => Promise<T | null>,
+    unconfirmed: (cause?: string) => LinearAgentAccessError,
+    signal?: AbortSignal
+  ): Promise<T> {
     signal?.throwIfAborted()
     try {
-      // Duplicate id may mean the original write landed; only the exact target relationship proves this retry.
-      const issue = await this.getMatchingLinearCreatedIssue(
-        writeId,
-        teamId,
-        parentId,
-        workspaceId,
-        true,
-        intent,
-        signal
-      )
-      if (issue) {
-        return issue
+      // A duplicate id proves a prior write only when the saved target and intent match.
+      const record = await lookup()
+      if (record) {
+        return record
       }
     } catch (error) {
       if (error instanceof LinearAgentAccessError && error.code === 'linear_invalid_write_id') {
         throw error
       }
       throw unconfirmed(
-        error instanceof Error
-          ? sanitizeLinearErrorMessage(error.message)
-          : sanitizeLinearErrorMessage(String(error))
+        sanitizeLinearErrorMessage(error instanceof Error ? error.message : String(error))
       )
     }
     throw unconfirmed()

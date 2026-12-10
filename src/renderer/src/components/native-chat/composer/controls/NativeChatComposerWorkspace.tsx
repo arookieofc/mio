@@ -1,11 +1,11 @@
 import { useMemo } from 'react'
 import { Folder, GitBranch, GitCommitHorizontal, Server } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
-import { toast } from 'sonner'
 import { useAppStore } from '@/store'
 import { Button } from '@/components/ui/button'
 import { TextTooltip, Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
+import { copyTextWithToast } from '@/components/clipboard/copy-text-with-toast'
 import { usePublishedMachineName } from '@/components/machine-identity/use-published-machine-name'
 import { getWorktreeGitIdentityDisplay } from '../../../../../../shared/worktree/row-display/git-identity-display'
 import { parseExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
@@ -73,16 +73,15 @@ export function NativeChatComposerWorkspace({
           )
         : undefined
   const identityCopyValue = identity?.kind === 'branch' ? identity.branchName : head
-  const copyValue = async (value: string | undefined): Promise<void> => {
+  const copyValue = (value: string | undefined): Promise<void> => {
     if (!value) {
-      return
+      return Promise.resolve()
     }
-    try {
-      await window.api.ui.writeClipboardText(value)
-      toast.success(t('components.native-chat.copyMessage.copied', 'Copied'))
-    } catch {
-      toast.error(t('components.native-chat.composerWorkspace.copyFailed', 'Failed to copy'))
-    }
+    return copyTextWithToast(
+      value,
+      t('components.native-chat.copyMessage.copied', 'Copied'),
+      t('components.native-chat.composerWorkspace.copyFailed', 'Failed to copy')
+    )
   }
   // Why: for a plain folder the folder icon is literally the kind, so "· Folder" only repeats it.
   // Worktrees and main checkouts reuse that icon, so they keep a suffix to tell them apart.
@@ -124,13 +123,13 @@ export function NativeChatComposerWorkspace({
     ) : null
 
   return (
-    <div className="@container mt-1 flex h-5.5 shrink-0 min-w-0 items-center gap-1.5 px-3 text-2xs text-chat-foreground-faint">
+    <div className="@container mt-1 flex h-5.5 shrink-0 min-w-0 items-center gap-1.5 px-1.5 text-2xs text-chat-foreground-faint">
       {hostId && (
         <span
           className={
             identity
-              ? 'hidden min-w-0 max-w-40 shrink items-center gap-1 @lg:flex'
-              : 'hidden min-w-0 max-w-40 shrink items-center gap-1 @sm:flex'
+              ? 'hidden min-w-0 max-w-40 shrink items-center gap-1 pl-1.5 @lg:flex'
+              : 'hidden min-w-0 max-w-40 shrink items-center gap-1 pl-1.5 @sm:flex'
           }
         >
           <Server className="size-3 shrink-0" aria-hidden />

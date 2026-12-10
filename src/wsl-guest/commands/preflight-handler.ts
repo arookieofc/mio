@@ -206,13 +206,6 @@ export function buildCommandLookupSpecs(
   return specs
 }
 
-export async function isCommandOnPathForRelay(
-  command: string,
-  options: RelayCommandLookupOptions = {}
-): Promise<boolean> {
-  return (await resolveCommandPathForRelay(command, options)) !== null
-}
-
 export async function resolveCommandPathForRelay(
   command: string,
   options: RelayCommandLookupOptions = {}
@@ -239,10 +232,6 @@ export async function resolveCommandPathForRelay(
   }
 
   return null
-}
-
-export function hasAbsoluteCommandPath(output: string, platform: NodeJS.Platform): boolean {
-  return getAbsoluteCommandPath(output, platform) !== null
 }
 
 function getAbsoluteCommandPath(output: string, platform: NodeJS.Platform): string | null {

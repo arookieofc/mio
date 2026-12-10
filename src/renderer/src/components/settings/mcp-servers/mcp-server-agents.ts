@@ -2,11 +2,7 @@
 import { useMemo } from 'react'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import {
-  MCP_FILE_AGENTS,
-  type McpFileAgent,
-  type McpServer
-} from '../../../../../shared/mcp-servers/mcp-servers'
+import { MCP_FILE_AGENTS, type McpFileAgent } from '../../../../../shared/mcp-servers/mcp-servers'
 import { useDetectedAgents } from '@/lib/agent-session/launch/inventory/useDetectedAgents'
 import { useRuntimeHostStatusViewSelector } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { isMacUserAgent, isWindowsUserAgent } from '@/app-shell/platform/user-agent-platform'
@@ -39,11 +35,6 @@ export function useMcpServerAgents(target: RuntimeClientTarget): TuiAgent[] | nu
     () => (detectedIds ? MCP_SERVER_AGENTS.filter((agent) => detectedIds.includes(agent)) : null),
     [detectedIds]
   )
-}
-
-/** The agents a server is on for, out of `agents`. */
-export function mcpServerAgentsOn(server: McpServer, agents: readonly string[]): string[] {
-  return agents.filter((agent) => !server.agentsOff.includes(agent))
 }
 
 export function isMcpFileAgent(agent: string): agent is McpFileAgent {

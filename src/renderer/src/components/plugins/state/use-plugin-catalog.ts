@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 import type {
   PluginMarketplaceHostInstallPreview,
   PluginMarketplaceHostListing,
@@ -148,9 +149,7 @@ export function usePluginCatalog({
 
   const previewRequest = usePluginPreviewRequestStore((state) => state.request)
   const openRequestedRef = useRef(onOpenRequested)
-  useLayoutEffect(() => {
-    openRequestedRef.current = onOpenRequested
-  })
+  useLatestLayoutRefEffectAlways(openRequestedRef, onOpenRequested)
   // Why the page: a suggestion leads to the same one-action install as the catalog, not a dialog.
   useEffect(() => {
     if (!previewRequest || loading) {

@@ -15,41 +15,71 @@ import {
 import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
 import { toRuntimeWorktreeSelector } from '../../rpc/targets/runtime-worktree-selector'
 
-export async function generateRuntimeCommitMessage(
+function localGitLocation(context: RuntimeGitContext) {
+  return { worktreePath: resolveLocalWorktreePath(context), connectionId: context.connectionId }
+}
+
+function localGitGenerationLocation(context: RuntimeGitContext) {
+  return {
+    ...localGitLocation(context),
+    // The workspace suffix is part of the worktree metadata key.
+    ...(context.worktreeId ? { worktreeId: context.worktreeId } : {}),
+    repoId: context.worktreeId ? getRepoIdFromWorktreeId(context.worktreeId) : undefined
+  }
+}
+
+function generationOverrides(overrides?: RuntimeGenerateCommitMessageOverrides) {
+  return {
+    ...(overrides?.sourceControlAiResolvedParams
+      ? { sourceControlAiResolvedParams: overrides.sourceControlAiResolvedParams }
+      : {}),
+    ...(overrides?.sourceControlAi ? { sourceControlAi: overrides.sourceControlAi } : {}),
+    ...(overrides?.agentCmdOverrides ? { agentCmdOverrides: overrides.agentCmdOverrides } : {})
+  }
+}
+
+async function generateGitText<
+  Result extends RuntimeGenerateCommitMessageResult | RuntimeGeneratePullRequestFieldsResult,
+  Input extends object
+>(
+  context: RuntimeGitContext,
+  method: 'git.generateCommitMessage' | 'git.generatePullRequestFields',
+  input: Input,
+  overrides: RuntimeGenerateCommitMessageOverrides | undefined,
+  generateLocally: (
+    args: ReturnType<typeof localGitGenerationLocation> &
+      Input &
+      RuntimeGenerateCommitMessageOverrides
+  ) => Promise<Result>
+): Promise<Result> {
+  const target = context.target
+  const result = await (target.kind === 'local' || !context.worktreeId
+    ? generateLocally({
+        ...localGitGenerationLocation(context),
+        ...input,
+        ...generationOverrides(overrides)
+      })
+    : callRuntimeRpc<Result>(
+        target,
+        method,
+        {
+          worktree: toRuntimeWorktreeSelector(context.worktreeId),
+          ...input,
+          ...getRuntimeCommitMessageSettings(context.target, context.prefs, context.connectionId),
+          ...generationOverrides(overrides)
+        },
+        { timeoutMs: TEXT_GENERATION_CLIENT_TIMEOUT_MS }
+      ))
+  return localizeTextGenerationResult(result)
+}
+
+export function generateRuntimeCommitMessage(
   context: RuntimeGitContext,
   overrides?: RuntimeGenerateCommitMessageOverrides
 ): Promise<RuntimeGenerateCommitMessageResult> {
-  const target = context.target
-  if (target.kind === 'local' || !context.worktreeId) {
-    const result = await window.api.git.generateCommitMessage({
-      worktreePath: resolveLocalWorktreePath(context),
-      // Why: the workspace suffix is part of the worktree metadata key.
-      ...(context.worktreeId ? { worktreeId: context.worktreeId } : {}),
-      repoId: context.worktreeId ? getRepoIdFromWorktreeId(context.worktreeId) : undefined,
-      connectionId: context.connectionId,
-      ...(overrides?.sourceControlAiResolvedParams
-        ? { sourceControlAiResolvedParams: overrides.sourceControlAiResolvedParams }
-        : {}),
-      ...(overrides?.sourceControlAi ? { sourceControlAi: overrides.sourceControlAi } : {}),
-      ...(overrides?.agentCmdOverrides ? { agentCmdOverrides: overrides.agentCmdOverrides } : {})
-    })
-    return localizeTextGenerationResult(result)
-  }
-  const result = await callRuntimeRpc<RuntimeGenerateCommitMessageResult>(
-    target,
-    'git.generateCommitMessage',
-    {
-      worktree: toRuntimeWorktreeSelector(context.worktreeId),
-      ...getRuntimeCommitMessageSettings(context.target, context.prefs, context.connectionId),
-      ...(overrides?.sourceControlAiResolvedParams
-        ? { sourceControlAiResolvedParams: overrides.sourceControlAiResolvedParams }
-        : {}),
-      ...(overrides?.sourceControlAi ? { sourceControlAi: overrides.sourceControlAi } : {}),
-      ...(overrides?.agentCmdOverrides ? { agentCmdOverrides: overrides.agentCmdOverrides } : {})
-    },
-    { timeoutMs: TEXT_GENERATION_CLIENT_TIMEOUT_MS }
+  return generateGitText(context, 'git.generateCommitMessage', {}, overrides, (args) =>
+    window.api.git.generateCommitMessage(args)
   )
-  return localizeTextGenerationResult(result)
 }
 
 export async function discoverRuntimeCommitMessageModels(
@@ -78,80 +108,42 @@ export async function discoverRuntimeCommitMessageModels(
   )
 }
 
-export async function cancelRuntimeGenerateCommitMessage(
-  context: RuntimeGitContext
+async function cancelGitTextGeneration(
+  context: RuntimeGitContext,
+  method: 'git.cancelGenerateCommitMessage' | 'git.cancelGeneratePullRequestFields',
+  cancelLocally: (args: ReturnType<typeof localGitLocation>) => Promise<unknown>
 ): Promise<void> {
   const target = context.target
   if (target.kind === 'local' || !context.worktreeId) {
-    await window.api.git.cancelGenerateCommitMessage({
-      worktreePath: resolveLocalWorktreePath(context),
-      connectionId: context.connectionId
-    })
+    await cancelLocally(localGitLocation(context))
     return
   }
   await callRuntimeRpc(
     target,
-    'git.cancelGenerateCommitMessage',
+    method,
     { worktree: toRuntimeWorktreeSelector(context.worktreeId) },
     { timeoutMs: 5_000 }
   )
 }
 
-export async function generateRuntimePullRequestFields(
+export function cancelRuntimeGenerateCommitMessage(context: RuntimeGitContext): Promise<void> {
+  return cancelGitTextGeneration(context, 'git.cancelGenerateCommitMessage', (args) =>
+    window.api.git.cancelGenerateCommitMessage(args)
+  )
+}
+
+export function generateRuntimePullRequestFields(
   context: RuntimeGitContext,
   input: RuntimePullRequestGenerationInput,
   overrides?: RuntimeGeneratePullRequestFieldsOverrides
 ): Promise<RuntimeGeneratePullRequestFieldsResult> {
-  const target = context.target
-  if (target.kind === 'local' || !context.worktreeId) {
-    const result = await window.api.git.generatePullRequestFields({
-      worktreePath: resolveLocalWorktreePath(context),
-      // Why: the workspace suffix is part of the worktree metadata key.
-      ...(context.worktreeId ? { worktreeId: context.worktreeId } : {}),
-      repoId: context.worktreeId ? getRepoIdFromWorktreeId(context.worktreeId) : undefined,
-      connectionId: context.connectionId,
-      ...input,
-      ...(overrides?.sourceControlAiResolvedParams
-        ? { sourceControlAiResolvedParams: overrides.sourceControlAiResolvedParams }
-        : {}),
-      ...(overrides?.sourceControlAi ? { sourceControlAi: overrides.sourceControlAi } : {}),
-      ...(overrides?.agentCmdOverrides ? { agentCmdOverrides: overrides.agentCmdOverrides } : {})
-    })
-    return localizeTextGenerationResult(result)
-  }
-  const result = await callRuntimeRpc<RuntimeGeneratePullRequestFieldsResult>(
-    target,
-    'git.generatePullRequestFields',
-    {
-      worktree: toRuntimeWorktreeSelector(context.worktreeId),
-      ...input,
-      ...getRuntimeCommitMessageSettings(context.target, context.prefs, context.connectionId),
-      ...(overrides?.sourceControlAiResolvedParams
-        ? { sourceControlAiResolvedParams: overrides.sourceControlAiResolvedParams }
-        : {}),
-      ...(overrides?.sourceControlAi ? { sourceControlAi: overrides.sourceControlAi } : {}),
-      ...(overrides?.agentCmdOverrides ? { agentCmdOverrides: overrides.agentCmdOverrides } : {})
-    },
-    { timeoutMs: TEXT_GENERATION_CLIENT_TIMEOUT_MS }
+  return generateGitText(context, 'git.generatePullRequestFields', input, overrides, (args) =>
+    window.api.git.generatePullRequestFields(args)
   )
-  return localizeTextGenerationResult(result)
 }
 
-export async function cancelRuntimeGeneratePullRequestFields(
-  context: RuntimeGitContext
-): Promise<void> {
-  const target = context.target
-  if (target.kind === 'local' || !context.worktreeId) {
-    await window.api.git.cancelGeneratePullRequestFields({
-      worktreePath: resolveLocalWorktreePath(context),
-      connectionId: context.connectionId
-    })
-    return
-  }
-  await callRuntimeRpc(
-    target,
-    'git.cancelGeneratePullRequestFields',
-    { worktree: toRuntimeWorktreeSelector(context.worktreeId) },
-    { timeoutMs: 5_000 }
+export function cancelRuntimeGeneratePullRequestFields(context: RuntimeGitContext): Promise<void> {
+  return cancelGitTextGeneration(context, 'git.cancelGeneratePullRequestFields', (args) =>
+    window.api.git.cancelGeneratePullRequestFields(args)
   )
 }

@@ -1,5 +1,7 @@
 // Track sidecars separately so transcript byte offsets and read failures remain independent.
 
+import { isRecord } from '../../../shared/validation/is-record'
+
 export type SessionSidecarStat = {
   path: string
   mtimeMs: number
@@ -45,8 +47,4 @@ export function parsePersistedSidecar(value: unknown): SessionSidecarObservation
   return typeof path === 'string' && typeof mtimeMs === 'number' && typeof sizeBytes === 'number'
     ? { path, mtimeMs, sizeBytes }
     : undefined
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }

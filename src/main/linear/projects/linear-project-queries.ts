@@ -10,7 +10,11 @@ import type {
 } from '../../../shared/linear/workspace-types'
 import { acquire, release } from '../requests/linear-request-concurrency'
 import { clearToken } from '../accounts/linear-token-store'
-import { getClients, isAuthError } from '../accounts/linear-account-client'
+import {
+  getClients,
+  isAuthError,
+  type LinearClientForWorkspace
+} from '../accounts/linear-account-client'
 import {
   CREATE_PROJECT_MUTATION,
   PROJECT_QUERY,
@@ -79,6 +83,38 @@ export async function listProjects(
   )
 }
 
+export function readProjectInWorkspace<T>(
+  key: string,
+  workspaceId: LinearConcreteWorkspaceId,
+  disconnected: T,
+  read: (entry: LinearClientForWorkspace) => Promise<T>,
+  force: boolean,
+  signal?: AbortSignal
+): Promise<T> {
+  return coalesce(
+    key,
+    async () => {
+      const entry = (await getClients(workspaceId, signal))[0]
+      if (!entry) {
+        return disconnected
+      }
+      await acquire(signal)
+      try {
+        return await read(entry)
+      } catch (error) {
+        if (isAuthError(error)) {
+          await clearToken(entry.workspace.id)
+        }
+        throw error
+      } finally {
+        release()
+      }
+    },
+    force,
+    signal
+  )
+}
+
 export async function listProjectsByExactName(
   name: string,
   workspaceId: LinearConcreteWorkspaceId,
@@ -92,54 +128,41 @@ export async function listProjectsByExactName(
   const normalized = projectName.toLowerCase()
   const concreteWorkspaceId = normalizeConcreteWorkspaceId(workspaceId)
   const key = `listProjectsByExactName:${concreteWorkspaceId}:${normalized}`
-  return coalesce(
+  return readProjectInWorkspace(
     key,
-    async () => {
-      const entries = await getClients(concreteWorkspaceId, signal)
-      const entry = entries[0]
-      if (!entry) {
-        return []
-      }
-      await acquire(signal)
-      try {
-        const matches: LinearProjectSummary[] = []
-        let after: string | undefined
-        while (true) {
-          signal?.throwIfAborted()
-          const result = await entry.client.client.rawRequest<
-            ProjectConnectionResponse,
-            LinearRawVariables
-          >(SEARCH_PROJECTS_QUERY, {
-            term: projectName,
-            first: LINEAR_PROJECT_API_PAGE_SIZE_MAX,
-            ...(after ? { after } : {})
-          })
-          const connection = result.data?.searchProjects
-          for (const project of connection?.nodes ?? []) {
-            if (project.name.trim().toLowerCase() === normalized) {
-              matches.push(mapProjectForWorkspace(entry, project))
-            }
+    concreteWorkspaceId,
+    [],
+    async (entry) => {
+      const matches: LinearProjectSummary[] = []
+      let after: string | undefined
+      while (true) {
+        signal?.throwIfAborted()
+        const result = await entry.client.client.rawRequest<
+          ProjectConnectionResponse,
+          LinearRawVariables
+        >(SEARCH_PROJECTS_QUERY, {
+          term: projectName,
+          first: LINEAR_PROJECT_API_PAGE_SIZE_MAX,
+          ...(after ? { after } : {})
+        })
+        const connection = result.data?.searchProjects
+        for (const project of connection?.nodes ?? []) {
+          if (project.name.trim().toLowerCase() === normalized) {
+            matches.push(mapProjectForWorkspace(entry, project))
           }
-          const nextCursor = connection?.pageInfo?.endCursor ?? undefined
-          if (
-            !linearConnectionHasNextPage(connection) ||
-            !nextCursor ||
-            nextCursor === after ||
-            (connection?.nodes ?? []).length === 0
-          ) {
-            break
-          }
-          after = nextCursor
         }
-        return matches
-      } catch (error) {
-        if (isAuthError(error)) {
-          await clearToken(entry.workspace.id)
+        const nextCursor = connection?.pageInfo?.endCursor ?? undefined
+        if (
+          !linearConnectionHasNextPage(connection) ||
+          !nextCursor ||
+          nextCursor === after ||
+          (connection?.nodes ?? []).length === 0
+        ) {
+          break
         }
-        throw error
-      } finally {
-        release()
+        after = nextCursor
       }
+      return matches
     },
     force,
     signal
@@ -158,32 +181,17 @@ export async function getProject(
     throw new Error('Project ID is required')
   }
   const key = `getProject:${concreteWorkspaceId}:${projectId}`
-  return coalesce(
+  return readProjectInWorkspace(
     key,
-    async () => {
-      const entries = await getClients(concreteWorkspaceId, signal)
-      const entry = entries[0]
-      if (!entry) {
-        return null
-      }
-      await acquire(signal)
-      try {
-        signal?.throwIfAborted()
-        const result = await entry.client.client.rawRequest<
-          ProjectConnectionResponse,
-          LinearRawVariables
-        >(PROJECT_QUERY, { id: projectId })
-        return result.data?.project
-          ? mapProjectDetailForWorkspace(entry, result.data.project)
-          : null
-      } catch (error) {
-        if (isAuthError(error)) {
-          await clearToken(entry.workspace.id)
-        }
-        throw error
-      } finally {
-        release()
-      }
+    concreteWorkspaceId,
+    null,
+    async (entry) => {
+      signal?.throwIfAborted()
+      const result = await entry.client.client.rawRequest<
+        ProjectConnectionResponse,
+        LinearRawVariables
+      >(PROJECT_QUERY, { id: projectId })
+      return result.data?.project ? mapProjectDetailForWorkspace(entry, result.data.project) : null
     },
     force,
     signal

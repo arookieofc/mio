@@ -4,6 +4,12 @@ import { translate } from '@/i18n/i18n'
 import { activityThreadStatusId } from '../threads/activity-thread-presentation'
 import type { AgentPaneThread } from '../threads/activity-thread-types'
 import { readWebChatMark } from '@/store/slices/agent-status/structured-sessions/chat-read-mark-aliases'
+import {
+  getRetainedProjectSession,
+  removeRetainedProjectSession,
+  restoreRetainedProjectSessions,
+  type RetainedProjectSession
+} from '@/components/sidebar/project-sessions/retained-project-sessions-registry'
 
 export type ClearCompletedActivityPlan = {
   /** Panes whose activity gets a cleared-at cutoff stamped. */
@@ -19,6 +25,9 @@ export function isClearableActivityThread(thread: AgentPaneThread): boolean {
   // A failed main agent can still own running subagents; retain that live thread.
   if (thread.currentAgentState) {
     return false
+  }
+  if (thread.isRetainedClosedSession) {
+    return true
   }
   return id === 'done' || id === 'failed' || id === 'interrupted' || id === 'unconfirmed'
 }
@@ -49,13 +58,15 @@ export function planClearCompletedActivity(
 
 /** Clear one completed thread immediately; bulk clearing owns the undo toast. */
 export function clearActivityThread(thread: AgentPaneThread): boolean {
+  const removedRetained = thread.isRetainedClosedSession
+    ? removeRetainedProjectSession(thread.paneKey)
+    : false
   const state = useAppStore.getState()
   const plan = planClearCompletedActivity([thread], state)
-  if (plan.clearedThreadCount === 0) {
-    return false
+  if (plan.clearedThreadCount > 0) {
+    state.applyActivityClearedAt(plan.cutoffPatch)
   }
-  state.applyActivityClearedAt(plan.cutoffPatch)
-  return true
+  return removedRetained || plan.clearedThreadCount > 0
 }
 
 /** Persist per-pane cutoffs; undo restores only cutoffs this action still owns. */
@@ -64,6 +75,17 @@ export function clearCompletedActivity(threads: readonly AgentPaneThread[]): boo
   const plan = planClearCompletedActivity(threads, state)
   if (plan.clearedThreadCount === 0) {
     return false
+  }
+  const clearedRetained: RetainedProjectSession[] = []
+  for (const thread of threads) {
+    if (!thread.isRetainedClosedSession || !isClearableActivityThread(thread)) {
+      continue
+    }
+    const record = getRetainedProjectSession(thread.paneKey)
+    if (record) {
+      clearedRetained.push(record)
+      removeRetainedProjectSession(thread.paneKey)
+    }
   }
   state.applyActivityClearedAt(plan.cutoffPatch)
   toast(
@@ -84,6 +106,7 @@ export function clearCompletedActivity(threads: readonly AgentPaneThread[]): boo
             }
           }
           current.applyActivityClearedAt(restorePatch)
+          restoreRetainedProjectSessions(clearedRetained)
         }
       }
     }

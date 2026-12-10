@@ -113,49 +113,37 @@ export function NativeChatImageTile({
   const previewable = Boolean(source) && (external || runtimeContext !== null)
   const showPreview = previewable && near && Boolean(displaySrc) && displaySrc !== thumbnailErrorSrc
 
-  if (!previewable) {
-    return (
-      <div ref={ref} className="min-w-0">
-        <ImageLabelChip label={label} />
-      </div>
-    )
-  }
-  // Offscreen or loading keeps the tile's box so scrolling never rewraps the row.
-  if (!showPreview) {
-    return (
-      <TextTooltip text={label}>
-        <div
-          ref={ref}
-          className={cn(
-            'flex shrink-0 flex-col items-center justify-center gap-1 rounded-md border border-border bg-chat-canvas px-1.5 text-xs text-chat-foreground-faint',
-            className
-          )}
-        >
-          <ImageIcon className="size-4 shrink-0" />
-          <span className="max-w-full truncate">{label}</span>
-        </div>
-      </TextTooltip>
-    )
-  }
+  // Keep the observed tile mounted when its placeholder gives way to the image.
   return (
-    <div ref={ref} className={cn('relative shrink-0', className)}>
-      <TextTooltip text={label}>
-        <button
-          type="button"
-          aria-label={`${viewImageLabel}: ${label}`}
-          data-native-chat-copy-image-src={copyableNativeChatImageSrc(displaySrc)}
-          onClick={onOpen}
-          className="flex size-full cursor-zoom-in items-center justify-center overflow-hidden rounded-md border border-border bg-chat-canvas transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <img
-            src={displaySrc}
-            alt={label}
-            loading="lazy"
-            onError={() => setThumbnailErrorSrc(displaySrc ?? null)}
-            className={imageClassName}
-          />
-        </button>
-      </TextTooltip>
+    <div ref={ref} className={previewable ? cn('relative shrink-0', className) : 'min-w-0'}>
+      {previewable ? (
+        <TextTooltip text={label}>
+          {showPreview ? (
+            <button
+              type="button"
+              aria-label={`${viewImageLabel}: ${label}`}
+              data-native-chat-copy-image-src={copyableNativeChatImageSrc(displaySrc)}
+              onClick={onOpen}
+              className="flex size-full cursor-zoom-in items-center justify-center overflow-hidden rounded-md border border-border bg-chat-canvas transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <img
+                src={displaySrc}
+                alt={label}
+                loading="lazy"
+                onError={() => setThumbnailErrorSrc(displaySrc ?? null)}
+                className={imageClassName}
+              />
+            </button>
+          ) : (
+            <div className="flex size-full flex-col items-center justify-center gap-1 rounded-md border border-border bg-chat-canvas px-1.5 text-xs text-chat-foreground-faint">
+              <ImageIcon className="size-4 shrink-0" />
+              <span className="max-w-full truncate">{label}</span>
+            </div>
+          )}
+        </TextTooltip>
+      ) : (
+        <ImageLabelChip label={label} />
+      )}
     </div>
   )
 }

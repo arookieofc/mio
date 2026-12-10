@@ -9,7 +9,7 @@ import type { AgentWorkspaceTrustSpawnRequest } from '../../../shared/agent-laun
 import type { PtyStartupIngressIntent } from '../../../shared/terminal/pty/ingress/pty-startup-ingress-intent'
 import type { TerminalOscColorQueryReplyColors } from '../../../shared/terminal/protocol/queries/terminal-osc-color-reply'
 import type { StartupCommandDelivery } from '../../../shared/agent-launch/startup/codex-startup-delivery'
-import type { TerminalOscLinkRange } from '../../../shared/terminal/links/terminal-osc-link-ranges'
+import type { TerminalBufferSnapshot } from '../../../shared/terminal/replay/terminal-buffer-snapshot'
 import type { PtyBackgroundStreamEvent, PtyDataEvent } from './events'
 import type { PtySpawnResult } from './spawn-result'
 import type { PtyIncarnationId } from '../../../shared/terminal/pty/lifecycle/pty-incarnation'
@@ -19,7 +19,6 @@ import type {
 } from '../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import type { PtyProcessInfo } from './process-info'
 import type { TerminalExitCause } from '../../../shared/terminal/pty/lifecycle/terminal-exit-cause'
-import type { TerminalOwner } from '../../../shared/terminal/pty/lifecycle/terminal-owner'
 import type { WriteSettlement } from '../../../shared/terminal/pty/lifecycle/pty-write-settlement'
 import type { RuntimeTerminalProjection } from '../../../shared/terminal/runtime/runtime-terminal-contracts'
 
@@ -28,27 +27,11 @@ export type PtyProviderBufferSnapshotOptions = {
   visibleProjection?: true
 }
 
-export type PtyProviderBufferSnapshot = {
-  data: string
+export type PtyProviderBufferSnapshot = TerminalBufferSnapshot & {
   /** Screen rows returned in place of ANSI for a visible projection request. */
   visibleProjection?: RuntimeTerminalProjection
-  /** Live state that can be restored without an alternate-screen frame. */
-  frameRestoreAnsi?: string
-  /** Authoritative normal buffer captured beside an alternate-screen frame. */
-  scrollbackAnsi?: string
-  cols: number
-  rows: number
-  cwd?: string | null
-  lastTitle?: string
   seq: number
   source: 'headless'
-  oscLinks?: TerminalOscLinkRange[]
-  alternateScreen?: boolean
-  pendingEscapeTailAnsi?: string
-  /** Flags proven at this snapshot seq; absent is unknown, never zero. */
-  kittyKeyboardFlags?: number
-  /** Ordered ownership evidence proven at this snapshot's `seq`. */
-  terminalOwner?: TerminalOwner
 }
 
 export type PtySpawnOptions = {

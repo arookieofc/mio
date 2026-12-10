@@ -1,7 +1,9 @@
+import { isRecord } from '../../shared/validation/is-record'
 import { readFileSync, rmSync } from 'node:fs'
 import type { BrowserPasswordEntrySummary } from '../../shared/browser/passwords/browser-passwords-types'
 import { getSecretStore, hasSecretStore } from '../../shared/secure-storage/secret-store'
 import { writeSecureFile } from '../../shared/secure-storage/secure-file'
+import { isMissingPathError as isMissingFileError } from '../../shared/filesystem/missing-path-error'
 
 /**
  * On-disk vault: usernames and sites sit in one sealed index; each password is sealed on its own
@@ -129,10 +131,6 @@ function unsealVaultValue(
   return browserPasswordsUnavailable(UNSEALABLE_MESSAGE)
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
 function isEntrySummary(value: unknown): value is BrowserPasswordEntrySummary {
   return (
     isRecord(value) &&
@@ -189,10 +187,6 @@ function readSealedMap(value: unknown): Record<string, string> | null {
     map[id] = sealed
   }
   return map
-}
-
-function isMissingFileError(error: unknown): boolean {
-  return error instanceof Error && 'code' in error && error.code === 'ENOENT'
 }
 
 /** A missing file is an empty vault; any other failure is unavailable, so callers never overwrite it. */

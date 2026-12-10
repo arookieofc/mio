@@ -1,16 +1,12 @@
 import { isCompletePRCheckOwner } from '../../../../../shared/github/checks/complete-pr-check-owner'
-import { usePRCheckRefreshOwner } from '@/lib/work-items/github/use-pr-check-refresh-owner'
+import {
+  useGitHubChecksTab,
+  type GitHubChecksTabProps
+} from '@/components/github/use-github-checks-tab'
 import { getChecksTabSummaryPresentation } from '@/components/github-item-dialog/inspect-pull-request/checks-tab-summary'
-import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { useRuntimeStatusByEnvironmentId } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { useAppStore } from '@/store/index'
-import { useMountedRef } from '@/hooks/useMountedRef'
-import {
-  createGitHubChecksTabState,
-  resolveGitHubChecksTabState,
-  toggleGitHubChecksTabExpandedKey,
-  type GitHubChecksContextOwner
-} from '@/components/github/github-checks-tab-state'
 
 import { getCheckDetailsKey } from '@/components/github/pr-check-presentation'
 import {
@@ -20,34 +16,19 @@ import {
 } from '@/components/github/pr-check-counts'
 import { getBrokenChecks } from '../../../../../shared/source-control/checks/pr-checks-fix-prompt'
 import { sortChecksBySeverity } from '../../../../../shared/source-control/checks/pr-check-severity-order'
-import { githubRepoIdentityKey } from '../../../../../shared/github/repositories/repository-identity-key'
-import {
-  getTaskSourceCacheScope,
-  type TaskSourceContext
-} from '../../../../../shared/work-items/task-source-context'
 
-import { resolvePullRequestRepo } from '@/components/github/github-work-item-identity'
-import {
-  canUseGitHubRepoContext,
-  getGitHubSourceRuntimeHost
-} from '@/lib/work-items/github/github-source-runtime-context'
+import { getGitHubSourceRuntimeHost } from '@/lib/work-items/github/github-source-runtime-context'
 import { getLocalRepoProjectExecutionRuntimeContext } from '@/runtime/hosts/preflight/local-preflight-context'
 import { CLIENT_PLATFORM } from '@/lib/workspace/creation/new-workspace'
 import { resolveRepoExecutionHostPlatform } from '@/runtime/hosts/platform/execution-host-facts'
 import { resolveSourceControlActionRecipe } from '../../../../../shared/source-control/ai/source-control-ai-operation-policy'
-import { refreshPullRequestChecks } from './refresh'
-import { rerunPullRequestChecks } from './rerun'
-import { requestPullRequestCheckDetails } from './details-request'
+import { PULL_REQUEST_PAGE_CHECKS_COPY } from '@/components/github/github-checks-tab-copy'
 import { fixBrokenPullRequestChecks } from './fix-launch'
 import { ChecksCompactHeader, buildChecksToolbar } from './toolbar'
 import { CheckRow } from './row'
 import { ChecksFixDialog } from './fix-dialog'
 import { ChecksTabLayouts } from './layouts'
 import { useTranslate } from '@/i18n/use-translate'
-import type {
-  GitHubWorkItem,
-  GitHubWorkItemDetails
-} from '../../../../../shared/github/work-items/work-item-types'
 import type { PRCheckDetail } from '../../../../../shared/github/checks/check-types'
 
 export function ChecksTab({
@@ -60,17 +41,7 @@ export function ChecksTab({
   loading,
   variant = 'compact',
   onChecksUpdated
-}: {
-  item: GitHubWorkItem
-  repoPath: string | null
-  repoId: string | null
-  sourceContext?: TaskSourceContext | null
-  headSha: string | undefined
-  checks: GitHubWorkItemDetails['checks']
-  loading: boolean
-  variant?: 'compact' | 'page'
-  onChecksUpdated: (checks: PRCheckDetail[]) => void
-}): React.JSX.Element {
+}: GitHubChecksTabProps): React.JSX.Element {
   const t = useTranslate()
   const targetRepoId = repoId ?? item.repoId
   const settings = useAppStore((s) => s.settings)
@@ -81,48 +52,34 @@ export function ChecksTab({
   )
   const repos = useAppStore((s) => s.repos)
   const projects = useAppStore((s) => s.projects)
-  const { checkOwner, onOwnerUpdated } = usePRCheckRefreshOwner(item, sourceContext)
   const [fixingChecks, setFixingChecks] = useState(false)
   const [fixChecksComposerPrompt, setFixChecksComposerPrompt] = useState<string | null>(null)
-  const mountedRef = useMountedRef()
-  const prRepo = useMemo(() => resolvePullRequestRepo(item), [item])
-  const nextCheckDetailsRequestIdRef = useRef(0)
-  const checkDetailsContextKey = [
-    sourceContext ? getTaskSourceCacheScope(sourceContext) : 'local',
-    repoId ?? item.repoId ?? '',
-    repoPath ?? '',
-    prRepo ? githubRepoIdentityKey(prRepo) : '',
-    item.id,
-    item.number,
-    headSha ?? ''
-  ].join('\0')
-  const [checksState, setChecksState] = useState(() =>
-    createGitHubChecksTabState(checks, checkDetailsContextKey)
-  )
-  const resolvedChecksState = resolveGitHubChecksTabState(
-    checksState,
+  // The source resolver returns a new host object, so keep it stable for check callbacks.
+  const runtimeHost = useMemo(() => getGitHubSourceRuntimeHost(sourceContext), [sourceContext])
+  const {
+    checkOwner,
+    canUseChecksRepoContext,
+    checkDetailsContextKey,
+    list,
+    expandedCheckKey,
+    detailsByCheckKey,
+    refreshing,
+    rerunning,
+    handleRefresh,
+    handleRerun,
+    requestCheckDetails,
+    handleToggleCheckDetails
+  } = useGitHubChecksTab({
+    item,
     checks,
-    checkDetailsContextKey
-  )
-  const committedChecksContextOwnerRef = useRef(resolvedChecksState.contextOwner)
-  const nextChecksRefreshRequestIdRef = useRef(0)
-  const activeChecksRefreshRequestIdRef = useRef<number | null>(null)
-  const [refreshingOwner, setRefreshingOwner] = useState<{
-    contextOwner: GitHubChecksContextOwner
-    requestId: number
-  } | null>(null)
-  const refreshing = refreshingOwner?.contextOwner === resolvedChecksState.contextOwner
-  const [rerunningOwner, setRerunningOwner] = useState<GitHubChecksContextOwner | null>(null)
-  const rerunning = rerunningOwner === resolvedChecksState.contextOwner
-  useLayoutEffect(() => {
-    committedChecksContextOwnerRef.current = resolvedChecksState.contextOwner
-  }, [resolvedChecksState.contextOwner])
-  if (resolvedChecksState !== checksState) {
-    // Why: reconcile before paint when a parent check refresh replaces the source list, so stale rows/details never show.
-    setChecksState(resolvedChecksState)
-  }
-  const { localChecks, expandedCheckKey, detailsByCheckKey } = resolvedChecksState
-  const list = useMemo(() => localChecks ?? checks ?? [], [checks, localChecks])
+    repoId,
+    repoPath,
+    headSha,
+    sourceContext,
+    runtimeHost,
+    onChecksUpdated,
+    copy: PULL_REQUEST_PAGE_CHECKS_COPY
+  })
   const fixChecksRecipe = useMemo(
     () =>
       resolveSourceControlActionRecipe({
@@ -169,9 +126,6 @@ export function ChecksTab({
     sshConnectionStates,
     sshStateByEnvironment
   ])
-  // Why: parses a fresh host object per call, so memoize to keep the check action callbacks stable.
-  const runtimeHost = useMemo(() => getGitHubSourceRuntimeHost(sourceContext), [sourceContext])
-  const canUseChecksRepoContext = canUseGitHubRepoContext(repoPath, sourceContext)
   const sorted = useMemo(() => sortChecksBySeverity(list), [list])
   const failedChecks = getBrokenChecks(list)
   const counts = getCheckCounts(list)
@@ -179,114 +133,6 @@ export function ChecksTab({
   const summaryLabel = getChecksSummaryLabel(list, checkOwner, t)
   const { SummaryIcon, summaryColor } = getChecksTabSummaryPresentation(overallCounts)
   const canFixBrokenChecks = Boolean((repoId ?? item.repoId) && failedChecks.length > 0)
-
-  const handleRefresh = useCallback(
-    async (expectedContextOwner?: GitHubChecksContextOwner) =>
-      refreshPullRequestChecks({
-        canUseChecksRepoContext,
-        expectedContextOwner,
-        committedChecksContextOwnerRef,
-        nextChecksRefreshRequestIdRef,
-        activeChecksRefreshRequestIdRef,
-        setRefreshingOwner,
-        setChecksState,
-        runtimeHost,
-        sourceContext,
-        repoId,
-        repoPath,
-        item: checkOwner,
-        headSha: checkOwner.headSha,
-        prRepo,
-        mountedRef,
-        onOwnerUpdated,
-        onChecksUpdated
-      }),
-    [
-      canUseChecksRepoContext,
-      checkOwner,
-      mountedRef,
-      onChecksUpdated,
-      onOwnerUpdated,
-      runtimeHost,
-      prRepo,
-      repoId,
-      repoPath,
-      sourceContext
-    ]
-  )
-
-  const handleRerun = useCallback(
-    async (failedOnly: boolean) =>
-      rerunPullRequestChecks({
-        canUseChecksRepoContext,
-        rerunning,
-        committedChecksContextOwnerRef,
-        setRerunningOwner,
-        runtimeHost,
-        sourceContext,
-        repoId,
-        repoPath,
-        item: checkOwner,
-        headSha: checkOwner.headSha,
-        prRepo,
-        failedOnly,
-        mountedRef,
-        handleRefresh
-      }),
-    [
-      canUseChecksRepoContext,
-      handleRefresh,
-      checkOwner,
-      mountedRef,
-      prRepo,
-      runtimeHost,
-      rerunning,
-      repoId,
-      repoPath,
-      sourceContext
-    ]
-  )
-
-  const requestCheckDetails = useCallback(
-    (check: PRCheckDetail, key: string): void => {
-      requestPullRequestCheckDetails({
-        canUseChecksRepoContext,
-        check,
-        key,
-        nextCheckDetailsRequestIdRef,
-        mountedRef,
-        setChecksState,
-        runtimeHost,
-        sourceContext,
-        repoId,
-        repoPath,
-        item,
-        prRepo
-      })
-    },
-    [
-      canUseChecksRepoContext,
-      item,
-      mountedRef,
-      runtimeHost,
-      prRepo,
-      repoId,
-      repoPath,
-      sourceContext
-    ]
-  )
-
-  const handleToggleCheckDetails = useCallback(
-    (check: PRCheckDetail): void => {
-      const key = getCheckDetailsKey(check)
-      setChecksState((current) => toggleGitHubChecksTabExpandedKey(current, key))
-      if (detailsByCheckKey[key]) {
-        return
-      }
-      requestCheckDetails(check, key)
-    },
-    [detailsByCheckKey, requestCheckDetails]
-  )
 
   const { refreshAction, rerunAction, secondaryActions, actions } = buildChecksToolbar(
     {

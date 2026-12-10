@@ -190,24 +190,18 @@ export function getLatestUnreadMessageSequence(
   return row?.sequence
 }
 
-export type DirectMailboxRoutingMethods = {
-  hasUndeliveredDirectMessageForRun: typeof hasUndeliveredDirectMessageForRun
-  getLatestUnreadDirectMessageSequenceForRun: typeof getLatestUnreadDirectMessageSequenceForRun
-  routeDirectMessagePage: typeof routeDirectMessagePage
-  routeUnreadDirectMessagesToRunMailbox: typeof routeUnreadDirectMessagesToRunMailbox
-  routeUnreadDirectMessagesToDispatchMailbox: typeof routeUnreadDirectMessagesToDispatchMailbox
-  routeUnreadDispatchMailboxToRunMailbox: typeof routeUnreadDispatchMailboxToRunMailbox
-  getLatestUnreadMessageSequence: typeof getLatestUnreadMessageSequence
+const directMailboxRoutingMethods = {
+  hasUndeliveredDirectMessageForRun,
+  getLatestUnreadDirectMessageSequenceForRun,
+  routeDirectMessagePage,
+  routeUnreadDirectMessagesToRunMailbox,
+  routeUnreadDirectMessagesToDispatchMailbox,
+  routeUnreadDispatchMailboxToRunMailbox,
+  getLatestUnreadMessageSequence
 }
 
+export type DirectMailboxRoutingMethods = typeof directMailboxRoutingMethods
+
 export function attachDirectMailboxRouting(ctor: { prototype: object }): void {
-  Object.assign(ctor.prototype, {
-    hasUndeliveredDirectMessageForRun,
-    getLatestUnreadDirectMessageSequenceForRun,
-    routeDirectMessagePage,
-    routeUnreadDirectMessagesToRunMailbox,
-    routeUnreadDirectMessagesToDispatchMailbox,
-    routeUnreadDispatchMailboxToRunMailbox,
-    getLatestUnreadMessageSequence
-  })
+  Object.assign(ctor.prototype, directMailboxRoutingMethods)
 }

@@ -1,32 +1,18 @@
 import { randomUUID } from 'node:crypto'
-import { LINEAR_WRITE_BODY_CAP } from '../../../../shared/linear/agent-access'
+import {
+  LINEAR_WRITE_BODY_CAP,
+  type LinearCreateRequest
+} from '../../../../shared/linear/agent-access'
 import { createIssueForAgent as createLinearIssueForAgent } from '../../../linear/issues/linear-issue-mutations'
 import { LinearWriteFailure } from '../../../linear/issues/linear-issue-write-support'
 import { linearError } from '../../../linear/issues/context/linear-access-errors'
-import type { LinearCurrentIssueContextHints } from '../../../../shared/linear/agent-access'
 import type { LinearCreateResult } from '../../../../shared/linear/agent-result-types'
 import { RuntimeLinearSaveFieldCommands } from './runtime-linear-save-fields-commands'
+import { createOrRecoverLinearWrite } from './runtime-linear-write-action'
 
 export class RuntimeLinearCreateCommands extends RuntimeLinearSaveFieldCommands {
   async linearIssueCreate(
-    params: {
-      title: string
-      body?: string
-      teamInput?: string
-      teamKey?: string
-      state?: string
-      assignee?: string
-      priority?: number
-      estimate?: number
-      dueDate?: string
-      labels?: string[]
-      projectInput?: string
-      parentInput?: string
-      parentCurrent?: boolean
-      workspaceId?: string
-      writeId?: string
-      context?: LinearCurrentIssueContextHints
-    },
+    params: LinearCreateRequest,
     cancellation?: AbortSignal
   ): Promise<LinearCreateResult> {
     if ((params.body?.length ?? 0) > LINEAR_WRITE_BODY_CAP) {
@@ -78,34 +64,18 @@ export class RuntimeLinearCreateCommands extends RuntimeLinearSaveFieldCommands 
             : null
         return { team, parent, parentId, createFields, existing }
       },
-      async ({ team, parent, parentId, createFields, existing }, options) => {
-        if (existing) {
-          return { issue: existing, deduplicated: true }
-        }
-
-        try {
-          const issue = await createLinearIssueForAgent(
-            team.id,
-            params.title,
-            params.body,
-            team.workspaceId,
-            {
+      ({ team, parent, parentId, createFields, existing }, options) =>
+        createOrRecoverLinearWrite(
+          existing,
+          () =>
+            createLinearIssueForAgent(team.id, params.title, params.body, team.workspaceId, {
               id: writeId,
               parentId,
               ...createFields,
               ...options
-            }
-          )
-          if (!this.linearCreatedIssueMatchesIntent(issue, createFields)) {
-            throw new LinearWriteFailure(
-              'unconfirmed',
-              'Linear issue create could not be confirmed with the requested task fields.'
-            )
-          }
-          return { issue, deduplicated: false }
-        } catch (error) {
-          if (error instanceof LinearWriteFailure && error.kind === 'duplicate_id') {
-            const issue = await this.refetchLinearIssueAfterDuplicate(
+            }),
+          () =>
+            this.refetchLinearIssueAfterDuplicate(
               writeId,
               team.id,
               parentId,
@@ -120,12 +90,16 @@ export class RuntimeLinearCreateCommands extends RuntimeLinearSaveFieldCommands 
                   createFields
                 }),
               options.signal
-            )
-            return { issue, deduplicated: true }
+            ),
+          (issue) => {
+            if (!this.linearCreatedIssueMatchesIntent(issue, createFields)) {
+              throw new LinearWriteFailure(
+                'unconfirmed',
+                'Linear issue create could not be confirmed with the requested task fields.'
+              )
+            }
           }
-          throw error
-        }
-      },
+        ),
       ({ team, parent, createFields }, cause) =>
         this.linearCreateStyleUnconfirmed('create', writeId, null, {
           team,
@@ -140,6 +114,6 @@ export class RuntimeLinearCreateCommands extends RuntimeLinearSaveFieldCommands 
     if (parent) {
       this.notifyLinearLinkedIssueUpdated(parent.workspaceId, parent.issue.identifier)
     }
-    return this.linearCreateResult(result.issue, team.workspaceId, writeId, result.deduplicated)
+    return this.linearCreateResult(result.record, team.workspaceId, writeId, result.deduplicated)
   }
 }

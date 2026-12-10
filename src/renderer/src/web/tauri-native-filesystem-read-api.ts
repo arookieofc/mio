@@ -85,7 +85,8 @@ export function createTauriNativeFilesystemReadApi(
       return invokeNative<DirEntry[]>('mio_read_dir', {
         args: {
           dirPath: args.dirPath,
-          followSymlinks: args.followSymlinks
+          followSymlinks: args.followSymlinks,
+          includeModifiedTime: args.includeModifiedTime
         }
       })
     },

@@ -1,3 +1,4 @@
+import { isNonNullObject as isRecord } from '../../../../../shared/validation/is-record'
 import type { Terminal } from '@xterm/xterm'
 
 type InternalRendererControl = {
@@ -5,10 +6,6 @@ type InternalRendererControl = {
   setRenderer: (renderer: unknown) => void
   handleResize: ((cols: number, rows: number) => void) | null
   createRenderer: () => unknown
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
 }
 
 function getInternalRendererControl(terminal: Terminal): InternalRendererControl | null {

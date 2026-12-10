@@ -1,4 +1,3 @@
-import { quoteCmdDoubleQuoted, quotePosixShell } from '../../shell/launch/shell-argument-quoting'
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process'
 import { StringDecoder } from 'node:string_decoder'
 import type { EphemeralVmRecipeContext } from './ephemeral-vm-recipe-runner'
@@ -18,14 +17,6 @@ export type ProcessRunResult = {
   signal: NodeJS.Signals | null
   aborted?: true
   timedOut?: true
-}
-
-export function quoteShellToken(value: string): string {
-  if (process.platform === 'win32') {
-    // Displayed cleanup tokens must paste into cmd.exe: ^ stays literal inside double quotes; double embedded quotes.
-    return quoteCmdDoubleQuoted(value)
-  }
-  return quotePosixShell(value)
 }
 
 export async function runRecipeCommand(args: {

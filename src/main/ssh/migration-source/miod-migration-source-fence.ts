@@ -208,25 +208,6 @@ export async function releaseMiodMigrationFence(
   removeMiodMigrationSourceCutover(args.userDataPath, cutover.migrationId)
 }
 
-/** Unregistered destinations could stage nothing; registered destinations must prove durable abort instead. */
-export async function releaseUndeployedMigrationFence(args: {
-  userDataPath: string
-  claims: SshTargetMiodClaims
-  targetId: string
-  isDestinationRegistered: (environmentId: string) => boolean | Promise<boolean>
-  signal?: AbortSignal
-}): Promise<'released' | 'none'> {
-  const cutover = findMiodMigrationSourceCutoverForTarget(args.userDataPath, args.targetId)
-  if (!cutover) {
-    return 'none'
-  }
-  if (await args.isDestinationRegistered(cutover.destinationEnvironmentId)) {
-    throw new Error('miod_migration_destination_registered')
-  }
-  await releaseUnstagedFence(args, cutover)
-  return 'released'
-}
-
 function fenceStateReason(state: MiodMigrationFenceState): string {
   switch (state.state) {
     case 'owned-by-deploy':

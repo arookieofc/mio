@@ -1,68 +1,16 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import {
+  emitCdpEvent,
   executeTauriBrowserClientAutomation,
-  isRecord,
-  retireTauriBrowserClientAutomation
-} from './tauri-native-browser-automation'
-import { resetTauriBrowserCdpEventsForTest } from './tauri-native-browser-cdp-events'
+  native,
+  readCdpMethod,
+  resetBrowserAutomation
+} from './tauri-native-browser-automation.test-fixture'
 import { resetTauriBrowserInterceptForTest } from './tauri-native-browser-automation-intercept'
 
-const native = vi.hoisted(() => ({
-  invoke: vi.fn(),
-  listeners: new Map<string, (payload: unknown) => void>()
-}))
-vi.mock('./tauri-native-host', () => ({
-  isTauriNativeHost: () => true,
-  invokeNative: native.invoke,
-  listenNative: (event: string, handler: (payload: unknown) => void) => {
-    native.listeners.set(event, handler)
-    return () => {}
-  }
-}))
-vi.mock('./tauri-native-browser-webview', () => ({
-  getTauriNativeBrowserPageInfo: () => ({ url: 'https://example.com/', title: 'Example' })
-}))
-
-function readCdpMethod(args: unknown): string {
-  if (!isRecord(args) || !isRecord(args.args)) {
-    return ''
-  }
-  const method = args.args.method
-  return typeof method === 'string' ? method : ''
-}
-
-const AX_TREE = {
-  nodes: [
-    {
-      nodeId: '1',
-      childIds: [],
-      role: { type: 'role', value: 'RootWebArea' },
-      name: { type: 'computed', value: '' }
-    }
-  ]
-}
-
-function emitCdpEvent(payload: unknown): void {
-  native.listeners.get('browser:cdp-event')?.(payload)
-}
-
 beforeEach(() => {
-  native.invoke.mockReset()
-  native.invoke.mockImplementation(async (command: string, args: unknown) => {
-    if (command === 'mio_browser_cdp_subscribe') {
-      return undefined
-    }
-    if (command !== 'mio_browser_cdp') {
-      return undefined
-    }
-    if (readCdpMethod(args) === 'Accessibility.getFullAXTree') {
-      return AX_TREE
-    }
-    return { result: {} }
-  })
-  retireTauriBrowserClientAutomation('page-1')
-  resetTauriBrowserCdpEventsForTest()
+  resetBrowserAutomation()
   resetTauriBrowserInterceptForTest()
 })
 

@@ -27,6 +27,8 @@ import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecy
 import { moveCodexThreadIntoAccountHome } from '../../history/resume/codex-thread-account-move'
 import { agentSessionProviderHandleChainHead } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 import { resolveCodexCommand } from '../../../codex-cli/command'
+import { withBundledNiubashCodex } from '../../managed-runtime/codex-niubash-launch'
+import { overlayEnvironmentVariables } from '../../../../shared/shell/launch/environment-overlay'
 import { CODEX_STRUCTURED_AGENT } from './codex-structured-agent-definition'
 import type { StructuredAgentLaunchPartResolver } from '../../../runtime/agent-session/launch/structured-agent-launch-composition'
 import type { CodexStructuredLaunch } from '../session-lifecycle/codex-structured-session-state'
@@ -77,6 +79,7 @@ export type CodexStructuredInvocationDeps = Pick<
 /** The resolver's own shape, so a renamed field can't silently read as absent. */
 export type CodexStructuredInvocation = StructuredAgentCommand & {
   environment: NodeJS.ProcessEnv | undefined
+  niubashEnv?: Record<string, string>
 }
 
 /** Keep session launches and catalog probes on the same binary/environment resolution path. */
@@ -119,7 +122,7 @@ async function readCodexStructuredInvocation(
   const invocation = deps.resolveCommand
     ? deps.resolveCommand(options)
     : { command: resolveCodexCommand(options), prefixArgs: [] }
-  return { ...invocation, environment }
+  return withBundledNiubashCodex(invocation, environment, deps.operation)
 }
 
 /** The host compares this with the selection to move an idle chat to a newly picked account. */
@@ -138,13 +141,18 @@ export function codexStructuredLaunchPart(
   return async (basis) => {
     const { record } = basis
     const recordHome = requireLegacyAgentSessionAccountHome(record.accountHome)
-    const { command, prefixArgs, configuredProgram } = await resolveCodexStructuredInvocation({
-      ...(deps.resolveCommand ? { resolveCommand: deps.resolveCommand } : {}),
-      refreshEnvironmentAfterMiss: basis.refreshAfterMissingProgram,
-      resolveWorkingDirectory: basis.launchDirectory,
-      resolveEnvironment: basis.environment
-    })
-    const environment = await basis.environment()
+    const { command, prefixArgs, configuredProgram, niubashEnv } =
+      await resolveCodexStructuredInvocation({
+        ...(deps.resolveCommand ? { resolveCommand: deps.resolveCommand } : {}),
+        refreshEnvironmentAfterMiss: basis.refreshAfterMissingProgram,
+        resolveWorkingDirectory: basis.launchDirectory,
+        resolveEnvironment: basis.environment
+      })
+    const environment = overlayEnvironmentVariables(
+      await basis.environment(),
+      niubashEnv,
+      process.platform
+    )
     const args = codexStructuredLaunchArgs(await deps.resolveLaunchArgs())
     const head = agentSessionProviderHandleChainHead(record.providerHandleChain)
     const resumeThreadId = head?.handle.nativeId ?? null

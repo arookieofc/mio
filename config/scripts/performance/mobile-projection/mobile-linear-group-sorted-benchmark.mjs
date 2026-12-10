@@ -1,10 +1,7 @@
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
 import { performance } from 'node:perf_hooks'
-import { build } from 'esbuild'
 import { buildCounterbalancedSchedule } from '../measurement/counterbalanced-benchmark-schedule.mjs'
+import { createMobileProjectionLoader } from './mobile-projection-loader.mjs'
 
 const baseline = process.argv[2]
 if (!baseline) {
@@ -12,72 +9,15 @@ if (!baseline) {
     'Usage: node config/scripts/performance/mobile-projection/mobile-linear-group-sorted-benchmark.mjs <baseline-ref>'
   )
 }
-async function load(file, contents) {
-  const result = await build({
-    stdin: {
-      contents,
-      sourcefile: resolve(file),
-      loader: 'ts',
-      resolveDir: dirname(resolve(file))
-    },
-    bundle: true,
-    platform: 'node',
-    format: 'esm',
-    write: false,
-    logLevel: 'silent',
-    tsconfigRaw: {},
-    plugins: [
-      {
-        name: 'theme-only',
-        setup(bundler) {
-          bundler.onResolve({ filter: /mobile-tasks-dependencies$/ }, () => ({
-            path: resolve('mobile/src/theme/mobile-theme.ts')
-          }))
-          const relocatedImports = new Map([
-            [
-              resolve('mobile/src/tasks/mobile-tasks-hosted-review'),
-              resolve('mobile/src/tasks/hosted-review/mobile-tasks-hosted-review.ts')
-            ],
-            [
-              resolve('mobile/src/tasks/mobile-tasks-item-mapping'),
-              resolve('mobile/src/tasks/item-detail/mobile-tasks-item-mapping.ts')
-            ]
-          ])
-          bundler.onResolve({ filter: /^\./ }, (args) => {
-            if (args.importer !== resolve(originalFile)) {
-              return
-            }
-            const target = relocatedImports.get(resolve(args.resolveDir, args.path))
-            return target ? { path: target } : undefined
-          })
-        }
-      }
-    ]
-  })
-  return await import(
-    `data:text/javascript;base64,${Buffer.from(result.outputFiles[0].text).toString('base64')}`
-  )
-}
 const originalFile = 'mobile/src/tasks/mobile-tasks-reviewer-linear.ts'
+const load = createMobileProjectionLoader(originalFile)
 const file = 'mobile/src/tasks/item-detail/mobile-tasks-reviewer-linear.ts'
-const original = await load(
-  originalFile,
-  execFileSync('git', ['show', `${baseline}:${originalFile}`], {
-    encoding: 'utf8',
-    windowsHide: true
-  })
-)
-const current = await load(file, readFileSync(file, 'utf8'))
+const original = await load.revision(baseline)
+const current = await load.workspace(file)
 const sorterRef = process.argv[3]
-const sorter = sorterRef
-  ? await load(
-      originalFile,
-      execFileSync('git', ['show', `${sorterRef}:${originalFile}`], {
-        encoding: 'utf8',
-        windowsHide: true
-      })
-    )
-  : original
+const sorter = sorterRef ? await load.revision(sorterRef) : original
+const colors = await load.palette(sorterRef || baseline)
+const translate = (_key, fallback) => fallback
 const results = []
 for (const count of [25, 200, 1000]) {
   const items = Array.from({ length: count }, (_, i) => ({
@@ -96,12 +36,12 @@ for (const count of [25, 200, 1000]) {
         : [...items].sort((a, b) => sorter.compareLinearIssues(a, b, order))
       return arm === 'before'
         ? [
-            sorter.groupLinearIssues(sorted, 'none', order),
-            sorter.groupLinearIssues(sorted, 'status', order)
+            sorter.groupLinearIssues(sorted, 'none', order, translate, colors),
+            sorter.groupLinearIssues(sorted, 'status', order, translate, colors)
           ]
         : [
-            current.groupSortedLinearIssues(sorted, 'none'),
-            current.groupSortedLinearIssues(sorted, 'status')
+            current.groupSortedLinearIssues(sorted, 'none', translate, colors),
+            current.groupSortedLinearIssues(sorted, 'status', translate, colors)
           ]
     }
     assert.deepEqual(run('after'), run('before'))

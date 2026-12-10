@@ -142,7 +142,7 @@ export function MobileBotTemplatesSheet(props: {
             </ListGroup>
           </View>
         ))}
-        <ListGroup>
+        <ListGroup style={styles.blank}>
           <ListRow
             title={t('bots.templates.blank', 'Blank bot')}
             subtitle={t('bots.templates.blankLine', 'Tell it what it’s for in its first chat.')}
@@ -185,5 +185,6 @@ export function MobileBotTemplatesSheet(props: {
 const stylesSheet = themedStyleSheet(() => ({
   page: { flex: 1 },
   pills: { flexGrow: 0, marginTop: spacing.xs },
-  pillRow: { gap: spacing.sm }
+  pillRow: { gap: spacing.sm },
+  blank: { marginTop: spacing.lg }
 }))

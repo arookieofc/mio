@@ -1,11 +1,8 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React from 'react'
 import { Gauge, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
-import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
-import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import { isWslDistroNotRunningRefusal } from '../../../../shared/remote-runtime/wsl-hosts/wsl-distro-not-running-refusal'
 import type {
   GetGitLabRateLimitResult,
   GitLabRateLimitSnapshot
@@ -15,8 +12,11 @@ import { ProviderHostScopeControl } from '@/components/provider-accounts/Provide
 import { translate } from '@/i18n/i18n'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import { formatUiNarrowDuration } from '@/i18n/relative-time-format'
-
-const REFRESH_INTERVAL_MS = 60_000
+import {
+  useRateLimitSnapshot,
+  type RateLimitSnapshotState
+} from '@/components/provider-accounts/use-rate-limit-snapshot'
+import { rateLimitBucketTone } from '../../../../shared/rate-limit-bucket-tone'
 
 export function formatGitLabRateLimitReset(
   resetAt: number | null,
@@ -34,87 +34,20 @@ export function formatGitLabRateLimitReset(
 }
 
 export function toneForGitLabBucket(remaining: number, limit: number): 'ok' | 'warn' | 'crit' {
-  if (limit <= 0) {
-    return 'ok'
-  }
-  const pct = remaining / limit
-  if (pct < 0.1) {
-    return 'crit'
-  }
-  if (pct < 0.25) {
-    return 'warn'
-  }
-  return 'ok'
+  return rateLimitBucketTone(remaining, limit)
 }
 
 export function useGitLabRateLimitSnapshot(
   target: RuntimeClientTarget,
   options?: { autoRefresh?: boolean }
-): {
-  snapshot: GitLabRateLimitSnapshot | null
-  hasError: boolean
-  isFetching: boolean
-  refresh: (force?: boolean) => Promise<void>
-} {
-  const [snapshot, setSnapshot] = useState<GitLabRateLimitSnapshot | null>(null)
-  const [hasError, setHasError] = useState(false)
-  const [isFetching, setIsFetching] = useState(false)
-  const latestToken = useRef(0)
-  const hasSnapshot = useRef(false)
-  const autoRefresh = options?.autoRefresh ?? true
+): RateLimitSnapshotState<GitLabRateLimitSnapshot> {
+  return useRateLimitSnapshot(target, 'gitlab.rateLimit', readGitLabRateLimit, options)
+}
 
-  const refresh = useCallback(
-    async (force = false): Promise<void> => {
-      const token = ++latestToken.current
-      // A stopped WSL distro (where the CLI lives) is no failure: keep the last numbers if any.
-      const keepsLastSnapshot = (error: unknown): boolean =>
-        hasSnapshot.current && isWslDistroNotRunningRefusal(error)
-      setIsFetching(true)
-      try {
-        const params = force ? { force: true } : undefined
-        const res =
-          target.kind === 'environment'
-            ? await callRuntimeRpc<GetGitLabRateLimitResult>(
-                target,
-                'gitlab.rateLimit',
-                params ?? {},
-                { timeoutMs: 30_000 }
-              )
-            : ((await window.api.gl.rateLimit(params)) as GetGitLabRateLimitResult | undefined)
-        if (token !== latestToken.current) {
-          return
-        }
-        if (res?.ok) {
-          hasSnapshot.current = true
-          setSnapshot(res.snapshot)
-          setHasError(false)
-        } else if (!keepsLastSnapshot(res?.error)) {
-          setHasError(true)
-        }
-      } catch (error) {
-        if (token === latestToken.current && !keepsLastSnapshot(error)) {
-          setHasError(true)
-        }
-      } finally {
-        if (token === latestToken.current) {
-          setIsFetching(false)
-        }
-      }
-    },
-    [target]
-  )
-
-  useEffect(() => {
-    if (!autoRefresh) {
-      return
-    }
-    return installWindowVisibilityInterval({
-      run: () => void refresh(false),
-      intervalMs: REFRESH_INTERVAL_MS
-    })
-  }, [autoRefresh, refresh])
-
-  return { snapshot, hasError, isFetching, refresh }
+function readGitLabRateLimit(params?: {
+  force?: boolean
+}): Promise<GetGitLabRateLimitResult | undefined> {
+  return window.api.gl.rateLimit(params)
 }
 
 function GitLabRateLimitRows({

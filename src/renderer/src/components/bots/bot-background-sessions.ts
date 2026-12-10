@@ -121,19 +121,6 @@ function projectBotSessions(
   return tabs.length > 0 ? tabs : NO_SESSIONS
 }
 
-/** The bot sessions this host lists that have no tab, each as the tab it would open as. */
-export function botBackgroundSessionTabs(
-  bots: readonly Bot[],
-  groups: readonly BotGroup[],
-  sessions: AgentSessionStatusSnapshot,
-  unifiedTabsByWorktree: Record<string, Tab[]>
-): readonly StructuredTab[] {
-  if (bots.length === 0) {
-    return NO_SESSIONS
-  }
-  return projectBotSessions(sessions, botSessionStandIn(bots, groups, unifiedTabsByWorktree))
-}
-
 let current: readonly StructuredTab[] = NO_SESSIONS
 let currentBySession = new Map<string, StructuredTab>()
 const listeners = new Set<() => void>()

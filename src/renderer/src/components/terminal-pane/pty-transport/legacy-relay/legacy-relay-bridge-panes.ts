@@ -1,3 +1,5 @@
+import { createListenerSubscription } from '../../../../../../shared/events/listener-set'
+
 /**
  * Which panes main's legacy relay bridge serves, known before those panes mount.
  * COMPAT(legacy-relay-bridge): revisit 2027-01-15, with src/main/ssh/legacy-relay/.
@@ -152,7 +154,4 @@ export function legacyRelayBridgedTabIds(targetId: string): string[] {
   return [...new Set(panes.filter((pane) => pane.targetId === targetId).map((p) => p.tabId))]
 }
 
-export function onLegacyRelayBridgedPanesChanged(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+export const onLegacyRelayBridgedPanesChanged = createListenerSubscription(listeners)

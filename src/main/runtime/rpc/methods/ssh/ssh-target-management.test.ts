@@ -11,12 +11,17 @@ const mocks = vi.hoisted(() => ({
   listRegisteredSshTargets: vi.fn(),
   mutations: { add: vi.fn(), update: vi.fn(), remove: vi.fn() },
   getSshConnectionManager: vi.fn(),
-  browseSshDirectory: vi.fn()
+  browseSshDirectory: vi.fn(),
+  getSshTargetRegistryStore: vi.fn(),
+  resolveWithSshG: vi.fn(),
+  listSshConfigHostsForPicker: vi.fn()
 }))
 
 vi.mock('../../../../ssh/targets/ssh-target-registry', () => ({
   connectRegisteredSshTarget: vi.fn(),
+  disconnectRegisteredSshTarget: vi.fn(),
   getRegisteredSshState: mocks.getRegisteredSshState,
+  getSshTargetRegistryStore: mocks.getSshTargetRegistryStore,
   getRegisteredSshTargetMutations: () => mocks.mutations,
   getSshConnectionManager: mocks.getSshConnectionManager,
   listRegisteredRemovedSshTargetLabels: vi.fn(() => ({})),
@@ -25,6 +30,18 @@ vi.mock('../../../../ssh/targets/ssh-target-registry', () => ({
 
 vi.mock('../../../../ssh/filesystem/ssh-remote-directory-browse', () => ({
   browseSshDirectory: mocks.browseSshDirectory
+}))
+
+vi.mock('../../../../ssh/config/ssh-g-config-resolution', () => ({
+  resolveWithSshG: mocks.resolveWithSshG
+}))
+
+vi.mock('../../../../ssh/config/ssh-config-host-listing', () => ({
+  listSshConfigHostsForPicker: mocks.listSshConfigHostsForPicker
+}))
+
+vi.mock('../../../../ssh/ssh-runtime-credential-bridge', () => ({
+  submitSshRuntimeCredential: vi.fn(() => true)
 }))
 
 const SECRET_PASSWORD = 'hunter2-password'
@@ -122,5 +139,157 @@ describe('server SSH target management RPC', () => {
     })
     expectNoSecrets(response)
     expect(listedTargetKeys(response).filter((key) => !ALLOWED_VIEW_KEYS.has(key))).toEqual([])
+  })
+
+  it('imports config through the store and returns editable targets only', async () => {
+    const importFromSshConfig = vi.fn(async () => ({
+      targets: [storedTarget],
+      repoReadoptions: [{ oldTargetId: 'old-1', newTargetId: 'ssh-1', repoIds: ['r1'] }]
+    }))
+    mocks.getSshTargetRegistryStore.mockReturnValue({ importFromSshConfig })
+
+    const response = await dispatch('ssh.importConfig', { reAdopt: true })
+
+    expect(importFromSshConfig).toHaveBeenCalledWith({ reAdopt: true })
+    expect(response).toMatchObject({
+      ok: true,
+      result: {
+        targets: [{ id: 'ssh-1', label: 'Dev box' }],
+        repoReadoptions: [{ oldTargetId: 'old-1', newTargetId: 'ssh-1', repoIds: ['r1'] }]
+      }
+    })
+    expectNoSecrets(response)
+    expect(listedTargetKeys(response).filter((key) => !ALLOWED_VIEW_KEYS.has(key))).toEqual([])
+  })
+
+  it('forwards picker listing args to the store-backed listing', async () => {
+    mocks.getSshTargetRegistryStore.mockReturnValue({})
+    mocks.listSshConfigHostsForPicker.mockResolvedValue({
+      hosts: [],
+      totalHostCount: 0,
+      newHostCount: 0,
+      matchCount: 0,
+      hasMore: false
+    })
+
+    const response = await dispatch('ssh.listConfigHosts', { query: 'dev', refresh: true })
+
+    expect(mocks.listSshConfigHostsForPicker).toHaveBeenCalledWith(expect.anything(), {
+      query: 'dev',
+      refresh: true
+    })
+    expect(response).toMatchObject({ ok: true, result: { totalHostCount: 0 } })
+  })
+
+  it('resolves a config host through ssh -G', async () => {
+    mocks.getSshTargetRegistryStore.mockReturnValue({})
+    mocks.resolveWithSshG.mockResolvedValue({
+      hostname: 'dev.internal',
+      user: 'me',
+      port: 2222,
+      identityFile: ['/home/me/.ssh/id_ed25519'],
+      identityAgent: '/tmp/agent.sock',
+      identitiesOnly: true,
+      forwardAgent: false,
+      proxyUseFdpass: false,
+      proxyJump: 'bastion'
+    })
+
+    const response = await dispatch('ssh.resolveConfigHost', { alias: 'devbox' })
+
+    expect(mocks.resolveWithSshG).toHaveBeenCalledWith('devbox')
+    expect(response).toMatchObject({
+      ok: true,
+      result: {
+        resolution: {
+          alias: 'devbox',
+          hostname: 'dev.internal',
+          port: 2222,
+          username: 'me',
+          identityFiles: ['/home/me/.ssh/id_ed25519'],
+          identityAgent: '/tmp/agent.sock',
+          identitiesOnly: true,
+          forwardAgent: false,
+          proxyUseFdpass: false,
+          jumpHost: 'bastion'
+        }
+      }
+    })
+  })
+
+  it('reports null resolution when ssh -G cannot answer', async () => {
+    mocks.getSshTargetRegistryStore.mockReturnValue({})
+    mocks.resolveWithSshG.mockResolvedValue(null)
+
+    const response = await dispatch('ssh.resolveConfigHost', { alias: 'gone' })
+
+    expect(response).toMatchObject({ ok: true, result: { resolution: null } })
+  })
+
+  it('probes a connection test, then closes it with the sign-in retained', async () => {
+    const conn = { marker: 'conn' }
+    const manager = {
+      connect: vi.fn(async () => conn),
+      disconnectConnection: vi.fn(async () => {}),
+      getState: vi.fn(() => null)
+    }
+    mocks.getSshConnectionManager.mockReturnValue(manager)
+    mocks.listRegisteredSshTargets.mockReturnValue([storedTarget])
+
+    const response = await dispatch('ssh.testConnection', { targetId: 'ssh-1' })
+
+    expect(manager.connect).toHaveBeenCalledWith(storedTarget, { probe: true })
+    expect(manager.disconnectConnection).toHaveBeenCalledWith('ssh-1', conn, { quiet: true })
+    expect(response).toMatchObject({ ok: true, result: { success: true } })
+  })
+
+  it('returns the failure reason when a connection test cannot connect', async () => {
+    const manager = {
+      connect: vi.fn(async () => {
+        throw new Error('SSH authentication failed')
+      }),
+      disconnectConnection: vi.fn(),
+      getState: vi.fn(() => null)
+    }
+    mocks.getSshConnectionManager.mockReturnValue(manager)
+    mocks.listRegisteredSshTargets.mockReturnValue([storedTarget])
+
+    const response = await dispatch('ssh.testConnection', { targetId: 'ssh-1' })
+
+    expect(response).toMatchObject({
+      ok: true,
+      result: { success: false, error: 'SSH authentication failed' }
+    })
+    expect(manager.disconnectConnection).not.toHaveBeenCalled()
+  })
+
+  it('refuses a connection test for an unknown target', async () => {
+    mocks.getSshConnectionManager.mockReturnValue({})
+    mocks.listRegisteredSshTargets.mockReturnValue([])
+
+    const response = await dispatch('ssh.testConnection', { targetId: 'missing' })
+
+    expect(response).toMatchObject({ ok: false })
+  })
+
+  it('forwards submitted credentials to the runtime credential bridge', async () => {
+    const response = await dispatch('ssh.submitCredential', {
+      requestId: 'req-42',
+      value: 'hunter2'
+    })
+
+    expect(response).toMatchObject({ ok: true, result: { accepted: true } })
+  })
+
+  it('announces target removal to paired clients', async () => {
+    const notifySshTargetRemoved = vi.spyOn(runtime, 'notifySshTargetRemoved')
+    mocks.mutations.remove.mockResolvedValue(undefined)
+
+    const response = await dispatch('ssh.removeTarget', { targetId: 'ssh-1' })
+
+    expect(mocks.mutations.remove).toHaveBeenCalledWith('ssh-1')
+    expect(notifySshTargetRemoved).toHaveBeenCalledWith('ssh-1')
+    expect(response).toMatchObject({ ok: true, result: { removed: true } })
+    notifySshTargetRemoved.mockRestore()
   })
 })

@@ -32,16 +32,7 @@ import type {
   GitHubIssueTimelineItem,
   PRComment
 } from '../../../../../shared/github/comments/comment-types'
-import type {
-  GitHubAssignableUser,
-  GitHubPRFile
-} from '../../../../../shared/github/pull-requests/pull-request-types'
-import type {
-  GitHubWorkItem,
-  GitHubWorkItemDetails
-} from '../../../../../shared/github/work-items/work-item-types'
-import type { TaskSourceContext } from '../../../../../shared/work-items/task-source-context'
-import type { PRCheckDetail } from '../../../../../shared/github/checks/check-types'
+import type { GitHubPRFile } from '../../../../../shared/github/pull-requests/pull-request-types'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { resolvePullRequestRepo } from '@/components/github/github-work-item-identity'
@@ -51,7 +42,6 @@ import {
   addPRReviewCommentReplyForRepo
 } from '@/components/github/github-work-item-comment-mutations'
 import { runWorkItemBodyUpdate } from '@/components/github/github-work-item-edit-mutations'
-import type { GitHubItemDialogProjectOrigin } from '../load-item-details/github-item-dialog-types'
 import {
   EMPTY_GITHUB_ISSUE_TIMELINE_ITEMS,
   getIssueConversationEntries
@@ -85,29 +75,16 @@ export function ConversationTab({
   onBodyUpdated,
   onCommentAdded,
   onReviewersRequested
-}: {
-  item: GitHubWorkItem
-  repoPath: string | null
+}: React.ComponentProps<typeof ConversationTabPRSidebar> & {
   repoId: string | null
-  sourceContext?: TaskSourceContext | null
   body: string
   bodyImageUrls?: Record<string, string>
   comments: PRComment[]
   timelineItems?: GitHubIssueTimelineItem[]
   files: GitHubPRFile[]
-  headSha: string | undefined
   baseSha: string | undefined
-  loading: boolean
-  detailsLoaded: boolean
-  checks: GitHubWorkItemDetails['checks']
-  localState: GitHubWorkItem['state']
-  onStateChange: (state: GitHubWorkItem['state']) => void
-  projectOrigin: GitHubItemDialogProjectOrigin | undefined
-  onMutated: () => void
-  onChecksUpdated: (checks: PRCheckDetail[]) => void
   onBodyUpdated: (body: string, representation?: { bodyImageUrls?: Record<string, string> }) => void
   onCommentAdded: (comment: PRComment) => void
-  onReviewersRequested: (reviewRequests: GitHubAssignableUser[]) => void
 }): React.JSX.Element {
   const t = useTranslate()
   const authorLabel = item.author ?? t('auto.components.GitHubItemDialog.773ff70035', 'unknown')

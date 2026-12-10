@@ -38,24 +38,26 @@ export async function readOptionalIncludes(
   sections: LinearIssueContextResult['meta']['sections']
 ): Promise<void> {
   const includeTasks: [LinearIssueInclude, () => Promise<void>][] = []
-  if (request.include.comments) {
-    includeTasks.push(['comments', async () => assignComments(resolved, result, sections)])
+  const addInclude = <Include extends LinearIssueInclude>(
+    include: Include,
+    read: () => Promise<{ items: LinearIssueContextResult[Include]; meta: LinearCollectionMeta }>
+  ): void => {
+    if (request.include[include]) {
+      includeTasks.push([
+        include,
+        async () => {
+          const section = await read()
+          result[include] = section.items
+          sections[include] = section.meta
+        }
+      ])
+    }
   }
-  if (request.include.children) {
-    includeTasks.push([
-      'children',
-      async () => assignChildren(resolved, request.depth, result, sections)
-    ])
-  }
-  if (request.include.attachments) {
-    includeTasks.push(['attachments', async () => assignAttachments(resolved, result, sections)])
-  }
-  if (request.include.relations) {
-    includeTasks.push(['relations', async () => assignRelations(resolved, result, sections)])
-  }
-  if (request.include.activity) {
-    includeTasks.push(['activity', async () => assignActivity(resolved, result, sections)])
-  }
+  addInclude('comments', () => readComments(resolved))
+  addInclude('children', () => readChildren(resolved, clampLinearIssueDepth(request.depth)))
+  addInclude('attachments', () => readAttachments(resolved))
+  addInclude('relations', () => readIssueRelations(resolved))
+  addInclude('activity', () => readActivity(resolved))
 
   for (const [include, task] of includeTasks) {
     try {
@@ -68,57 +70,6 @@ export async function readOptionalIncludes(
       })
     }
   }
-}
-
-async function assignComments(
-  resolved: ResolvedIssue,
-  result: LinearIssueContextResult,
-  sections: LinearIssueContextResult['meta']['sections']
-): Promise<void> {
-  const read = await readComments(resolved)
-  result.comments = read.items
-  sections.comments = read.meta
-}
-
-async function assignChildren(
-  resolved: ResolvedIssue,
-  depth: number,
-  result: LinearIssueContextResult,
-  sections: LinearIssueContextResult['meta']['sections']
-): Promise<void> {
-  const read = await readChildren(resolved, clampLinearIssueDepth(depth))
-  result.children = read.items
-  sections.children = read.meta
-}
-
-async function assignAttachments(
-  resolved: ResolvedIssue,
-  result: LinearIssueContextResult,
-  sections: LinearIssueContextResult['meta']['sections']
-): Promise<void> {
-  const read = await readAttachments(resolved)
-  result.attachments = read.items
-  sections.attachments = read.meta
-}
-
-async function assignRelations(
-  resolved: ResolvedIssue,
-  result: LinearIssueContextResult,
-  sections: LinearIssueContextResult['meta']['sections']
-): Promise<void> {
-  const read = await readIssueRelations(resolved)
-  result.relations = read.items
-  sections.relations = read.meta
-}
-
-async function assignActivity(
-  resolved: ResolvedIssue,
-  result: LinearIssueContextResult,
-  sections: LinearIssueContextResult['meta']['sections']
-): Promise<void> {
-  const read = await readActivity(resolved)
-  result.activity = read.items
-  sections.activity = read.meta
 }
 
 async function readComments(resolved: ResolvedIssue): Promise<{

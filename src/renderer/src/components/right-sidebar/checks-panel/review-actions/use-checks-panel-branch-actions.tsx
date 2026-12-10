@@ -66,104 +66,74 @@ export function useChecksPanelBranchActions(model: ChecksPanelBranchActionsInput
     pushBranch
   ])
 
-  const handlePublishBranch = useCallback(async (): Promise<void> => {
-    if (
-      !activeWorktreeId ||
-      !activeWorktree?.path ||
-      isPublishingBranch ||
-      isRemoteOperationActive
-    ) {
-      return
-    }
-    const connectionId = activeConnectionId ?? undefined
-    setIsPublishingBranch(true)
-    await runWithFinally(
-      async () => {
-        try {
-          await pushBranch(
-            activeWorktreeId,
-            activeWorktree.path,
-            true,
-            connectionId,
-            activeWorktree.pushTarget,
-            { runtimeTarget: ownerTarget }
-          )
-          await fetchUpstreamStatus(
-            activeWorktreeId,
-            activeWorktree.path,
-            connectionId,
-            activeWorktree.pushTarget,
-            { runtimeTarget: ownerTarget }
-          )
-        } catch {
-          // Store remote actions already surface the publish failure toast.
-        }
-      },
-      () => {
-        // Publishing changes the upstream boundary used to choose Publish/Create/Push & Create.
-        setGitStatusRefreshNonce((value) => value + 1)
-        setIsPublishingBranch(false)
+  const runBranchAction = useCallback(
+    async (
+      action: 'publish' | 'sync',
+      busy: boolean,
+      setBusy: (value: boolean) => void
+    ): Promise<void> => {
+      if (!activeWorktreeId || !activeWorktree?.path || busy || isRemoteOperationActive) {
+        return
       }
-    )
-  }, [
-    activeWorktree,
-    activeWorktreeId,
-    activeConnectionId,
-    fetchUpstreamStatus,
-    isPublishingBranch,
-    isRemoteOperationActive,
-    ownerTarget,
-    pushBranch,
-    setIsPublishingBranch,
-    setGitStatusRefreshNonce
-  ])
-
-  // Reuse Source Control's runtime-scoped sync and push target to satisfy needs_sync blockers.
-  const handleSyncBranch = useCallback(async (): Promise<void> => {
-    if (!activeWorktreeId || !activeWorktree?.path || isSyncingBranch || isRemoteOperationActive) {
-      return
-    }
-    const connectionId = activeConnectionId ?? undefined
-    setIsSyncingBranch(true)
-    await runWithFinally(
-      async () => {
-        try {
-          await syncBranch(
-            activeWorktreeId,
-            activeWorktree.path,
-            connectionId,
-            activeWorktree.pushTarget,
-            { runtimeTarget: ownerTarget }
-          )
-          await fetchUpstreamStatus(
-            activeWorktreeId,
-            activeWorktree.path,
-            connectionId,
-            activeWorktree.pushTarget,
-            { runtimeTarget: ownerTarget }
-          )
-        } catch {
-          // Store remote actions already surface the sync failure toast.
+      const connectionId = activeConnectionId ?? undefined
+      setBusy(true)
+      await runWithFinally(
+        async () => {
+          try {
+            await (action === 'publish'
+              ? pushBranch(
+                  activeWorktreeId,
+                  activeWorktree.path,
+                  true,
+                  connectionId,
+                  activeWorktree.pushTarget,
+                  { runtimeTarget: ownerTarget }
+                )
+              : syncBranch(
+                  activeWorktreeId,
+                  activeWorktree.path,
+                  connectionId,
+                  activeWorktree.pushTarget,
+                  { runtimeTarget: ownerTarget }
+                ))
+            await fetchUpstreamStatus(
+              activeWorktreeId,
+              activeWorktree.path,
+              connectionId,
+              activeWorktree.pushTarget,
+              { runtimeTarget: ownerTarget }
+            )
+          } catch {
+            // Store remote actions already surface branch operation errors.
+          }
+        },
+        () => {
+          // The new upstream state determines which review-creation actions are available.
+          setGitStatusRefreshNonce((value) => value + 1)
+          setBusy(false)
         }
-      },
-      () => {
-        // Sync changes ahead/behind and therefore the available review-creation action.
-        setGitStatusRefreshNonce((value) => value + 1)
-        setIsSyncingBranch(false)
-      }
-    )
-  }, [
-    activeWorktree,
-    activeWorktreeId,
-    activeConnectionId,
-    fetchUpstreamStatus,
-    isSyncingBranch,
-    isRemoteOperationActive,
-    ownerTarget,
-    syncBranch,
-    setIsSyncingBranch,
-    setGitStatusRefreshNonce
-  ])
+      )
+    },
+    [
+      activeWorktree,
+      activeWorktreeId,
+      activeConnectionId,
+      fetchUpstreamStatus,
+      isRemoteOperationActive,
+      ownerTarget,
+      pushBranch,
+      syncBranch,
+      setGitStatusRefreshNonce
+    ]
+  )
+  const handlePublishBranch = useCallback(
+    () => runBranchAction('publish', isPublishingBranch, setIsPublishingBranch),
+    [runBranchAction, isPublishingBranch, setIsPublishingBranch]
+  )
+  const handleSyncBranch = useCallback(
+    () => runBranchAction('sync', isSyncingBranch, setIsSyncingBranch),
+    [runBranchAction, isSyncingBranch, setIsSyncingBranch]
+  )
   return { pushBeforeCreatePullRequest, handlePublishBranch, handleSyncBranch }
 }
 

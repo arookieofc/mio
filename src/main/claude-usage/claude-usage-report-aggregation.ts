@@ -1,4 +1,10 @@
-import { highestUsageKey } from '../usage/rollups/highest-usage-key'
+import {
+  addUsagePriceEstimate,
+  buildUsageTopKeys,
+  countUsageBreakdownSessions,
+  emptyUsagePriceEstimate,
+  usageLocationsInScope
+} from '../usage/rollups/usage-token-rollups'
 import type {
   ClaudeUsageBreakdownKind,
   ClaudeUsageBreakdownRow,
@@ -10,15 +16,18 @@ import type {
 import type { ClaudeUsagePersistedState } from './types'
 import { estimateCostUsd } from './claude-model-pricing'
 import { addBillableTokens, NO_TOKENS, type ClaudeBillableTokens } from './claude-billable-tokens'
-import { getFilteredDaily, getFilteredSessions } from './claude-usage-scope-filters'
+import {
+  filterUsageDaily,
+  filterUsageSessions
+} from '../usage/reporting/range-query/usage-scope-filters'
 
 export function buildSummary(
   state: ClaudeUsagePersistedState,
   scope: ClaudeUsageScope,
   range: ClaudeUsageRange
 ): ClaudeUsageSummary {
-  const filteredDaily = getFilteredDaily(state, scope, range)
-  const filteredSessions = getFilteredSessions(state, scope, range)
+  const filteredDaily = filterUsageDaily(state.dailyAggregates, scope, range)
+  const filteredSessions = filterUsageSessions(state.sessions, scope, range)
 
   let inputTokens = 0
   let outputTokens = 0
@@ -26,11 +35,7 @@ export function buildSummary(
   let cacheWriteTokens = 0
   let turns = 0
   let zeroCacheReadTurns = 0
-  const byModel = new Map<string, number>()
-  const byProject = new Map<string, number>()
-  let estimatedCostUsd = 0
-  let hasAnyBillableCost = false
-  let hasUnpricedModels = false
+  const pricing = emptyUsagePriceEstimate()
 
   for (const row of filteredDaily) {
     inputTokens += row.inputTokens
@@ -39,23 +44,13 @@ export function buildSummary(
     cacheWriteTokens += row.cacheWriteTokens
     turns += row.turnCount
     zeroCacheReadTurns += row.zeroCacheReadTurnCount
-    const modelKey = row.model ?? 'Unknown model'
-    byModel.set(modelKey, (byModel.get(modelKey) ?? 0) + row.inputTokens + row.outputTokens)
-    byProject.set(
-      row.projectLabel,
-      (byProject.get(row.projectLabel) ?? 0) + row.inputTokens + row.outputTokens
-    )
-    const cost = estimateCostUsd(row.model, row)
-    if (cost !== null) {
-      hasAnyBillableCost = true
-      estimatedCostUsd += cost
-    } else if (row.model !== null) {
-      hasUnpricedModels = true
-    }
+    addUsagePriceEstimate(pricing, row.model, estimateCostUsd(row.model, row))
   }
 
-  const topModel = highestUsageKey(byModel)
-  const topProject = highestUsageKey(byProject)
+  const { topModel, topProject } = buildUsageTopKeys(
+    filteredDaily,
+    (row) => row.inputTokens + row.outputTokens
+  )
 
   return {
     scope,
@@ -69,8 +64,7 @@ export function buildSummary(
     cacheWriteTokens,
     cacheReuseRate:
       inputTokens + cacheReadTokens > 0 ? cacheReadTokens / (inputTokens + cacheReadTokens) : null,
-    estimatedCostUsd: hasAnyBillableCost ? estimatedCostUsd : null,
-    hasUnpricedModels,
+    ...pricing,
     topModel,
     topProject,
     // Scope the empty state to the selected filters, not all persisted usage.
@@ -84,7 +78,7 @@ export function buildDaily(
   range: ClaudeUsageRange
 ): ClaudeUsageDailyPoint[] {
   const byDay = new Map<string, ClaudeUsageDailyPoint>()
-  for (const row of getFilteredDaily(state, scope, range)) {
+  for (const row of filterUsageDaily(state.dailyAggregates, scope, range)) {
     const existing = byDay.get(row.day) ?? {
       day: row.day,
       inputTokens: 0,
@@ -110,8 +104,8 @@ export function buildBreakdown(
   const rows = new Map<string, ClaudeUsageBreakdownRow>()
   // Keep pricing-only token splits separate from renderer rows.
   const billableByKey = new Map<string, ClaudeBillableTokens>()
-  const filteredDaily = getFilteredDaily(state, scope, range)
-  const filteredSessions = getFilteredSessions(state, scope, range)
+  const filteredDaily = filterUsageDaily(state.dailyAggregates, scope, range)
+  const filteredSessions = filterUsageSessions(state.sessions, scope, range)
 
   for (const daily of filteredDaily) {
     const key = kind === 'model' ? (daily.model ?? 'unknown') : daily.projectKey
@@ -136,30 +130,15 @@ export function buildBreakdown(
     rows.set(key, existing)
   }
 
-  for (const session of filteredSessions) {
-    if (kind === 'model') {
-      const key = session.model ?? 'unknown'
-      const row = rows.get(key)
-      if (row) {
-        row.sessions++
-      }
-      continue
-    }
-    const matchingLocations = session.locationBreakdown.filter((entry) =>
-      scope === 'all' ? true : entry.worktreeId !== null
-    )
-    const seen = new Set<string>()
-    for (const location of matchingLocations) {
-      if (seen.has(location.locationKey)) {
-        continue
-      }
-      seen.add(location.locationKey)
-      const row = rows.get(location.locationKey)
-      if (row) {
-        row.sessions++
-      }
-    }
-  }
+  countUsageBreakdownSessions(
+    rows,
+    filteredSessions,
+    (session) =>
+      kind === 'model'
+        ? [session.model ?? 'unknown']
+        : usageLocationsInScope(session.locationBreakdown, scope).map((entry) => entry.locationKey),
+    true
+  )
 
   for (const row of rows.values()) {
     if (kind === 'model') {

@@ -1,16 +1,19 @@
+import { createListenerSubscription } from '../../../../../shared/events/listener-set'
+
 // A bot's Composio apps as its cards, Add connector and Tools read them: the key's state and the bot's
 // sign-ins, read once per bot however many show them, and again on the host's bots-changed notice.
+import { createVoidListeners } from '../../../../../shared/events/void-listeners'
 import { useEffect, useSyncExternalStore } from 'react'
-import { openBotHomeTab } from '@/lib/bot-catalog'
+
 import { openBotSettings } from '../bot-settings-open'
 import { onBotsChanged } from '@/lib/bots-changed-window-event'
 import { botHostTarget, botRefKey, callBotRpc, type BotRef } from '@/lib/bot-hosts'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
-import { useAppStore } from '@/store'
+
 import { botToolErrorMessage } from '../bot-tools-client'
 import { retryBotToolCheck } from '../bot-tools-revision'
-import type { Bot } from '../../../../../shared/bot-types'
+
 import type {
   ComposioApp,
   ComposioAppPage,
@@ -18,7 +21,6 @@ import type {
   ComposioStatus
 } from '../../../../../shared/composio/composio-apps'
 import type { ComposioSetupApp } from '../../../../../shared/composio/composio-setup-card'
-import type { COMPOSIO_SETUP_STARTED_FROM } from '../../../../../shared/rpc-contract/bots-composio-params'
 
 export type ComposioBotView = {
   status: ComposioStatus | null
@@ -36,15 +38,9 @@ const EMPTY: ComposioBotView = { status: null, connections: null, error: null }
 type Entry = { bot: BotRef; view: ComposioBotView; readers: number; reading: number }
 // By botRefKey.
 const entries = new Map<string, Entry>()
-const listeners = new Set<() => void>()
+const { listeners, notify: emit } = createVoidListeners()
 let attached = 0
 let stopListening: (() => void) | null = null
-
-function emit(): void {
-  for (const listener of listeners) {
-    listener()
-  }
-}
 
 async function read(ref: BotRef): Promise<void> {
   const key = botRefKey(ref)
@@ -113,10 +109,7 @@ function attach(bot: BotRef): () => void {
   }
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+const subscribe = createListenerSubscription(listeners)
 
 /** Null reads nothing, for a surface that shows a bot only sometimes. */
 export function useComposioBot(bot: BotRef | null): ComposioBotView {
@@ -219,24 +212,6 @@ export function readComposioApps(
   options: { search?: string; cursor?: string }
 ): Promise<ComposioAppPage> {
   return callBotRpc(bot, 'bots.composio.apps', { botId: bot.id, ...options })
-}
-
-/** Opens the bot's chat and starts Composio setup there, with no message in the owner's name. */
-export async function startComposioSetupInChat(
-  bot: Bot,
-  from: (typeof COMPOSIO_SETUP_STARTED_FROM)[number],
-  app?: ComposioSetupApp
-): Promise<void> {
-  await callBotRpc(bot, 'bots.composio.startSetup', {
-    botId: bot.id,
-    from,
-    ...(app ? { app } : {})
-  })
-  const { activeView, closeSettingsPage } = useAppStore.getState()
-  if (activeView === 'settings') {
-    closeSettingsPage()
-  }
-  await openBotHomeTab(bot)
 }
 
 export type ComposioEventsStatus = {

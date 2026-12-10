@@ -12,7 +12,10 @@ import type { RuntimeFileCommandHost } from '../file-command-host'
 import { stat } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { isPathOutsideAllowedDirectoriesError } from '../../../../shared/file-access/local-file-access'
-import type { DirEntry } from '../../../../shared/file-listing/directory-entry'
+import type {
+  DirEntry,
+  DirectoryReadOptions
+} from '../../../../shared/file-listing/directory-entry'
 import type { FsChangeEvent } from '../../../../shared/file-watch/filesystem-change-event'
 import { sortDirEntries } from '../../../../shared/file-listing/file-name-sort'
 import { resolveAuthorizedPath } from '../../../ipc/filesystem/access/filesystem-auth'
@@ -37,7 +40,7 @@ export class RuntimeFileWatches {
   async readFileExplorerDir(
     worktreeSelector: string,
     relativePath: string,
-    options: { followSymlinks?: boolean } = {}
+    options: DirectoryReadOptions = {}
   ): Promise<DirEntry[]> {
     const target = await resolveFileExplorerPath(this.host, worktreeSelector, relativePath)
     // Providers do not guarantee directory ordering.

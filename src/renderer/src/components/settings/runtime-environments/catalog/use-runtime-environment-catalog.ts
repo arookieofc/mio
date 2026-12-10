@@ -18,6 +18,7 @@ import {
   type PublicKnownRuntimeEnvironment
 } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type { RuntimeStatus } from '../../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
+import { isTauriLocalRuntimeEnvironmentId } from '@/web/tauri-runtime-startup'
 import { evaluateHostDetails, type RuntimeHostDetails } from './runtime-environment-host-details'
 
 type RuntimeEnvironmentCatalog = {
@@ -47,7 +48,11 @@ export function forgetCachedRuntimeHostDetails(environmentId: string): void {
 export function useRuntimeEnvironmentCatalog(): RuntimeEnvironmentCatalog {
   const savedEnvironments = useAppStore((state) => state.runtimeEnvironments)
   const environments = useMemo(
-    () => savedEnvironments.filter(isListedRemoteServer),
+    () =>
+      savedEnvironments.filter(
+        (environment) =>
+          isListedRemoteServer(environment) && !isTauriLocalRuntimeEnvironmentId(environment.id)
+      ),
     [savedEnvironments]
   )
   const [isLoading, setIsLoading] = useState(false)
@@ -80,7 +85,10 @@ export function useRuntimeEnvironmentCatalog(): RuntimeEnvironmentCatalog {
       }
       try {
         const nextEnvironments = await window.api.runtimeEnvironments.list()
-        const visibleEnvironments = nextEnvironments.filter(isListedRemoteServer)
+        const visibleEnvironments = nextEnvironments.filter(
+          (environment) =>
+            isListedRemoteServer(environment) && !isTauriLocalRuntimeEnvironmentId(environment.id)
+        )
         // Prune removed servers from store status so they cannot linger in sidebar pickers.
         useAppStore.getState().setRuntimeEnvironments(nextEnvironments)
         if (verified) {

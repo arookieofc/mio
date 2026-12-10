@@ -1,3 +1,4 @@
+import { createListenerSubscription } from '../../../../shared/events/listener-set'
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { botTemplateText } from '../../../../shared/bots/bot-template-text'
@@ -10,10 +11,7 @@ let purposes: ReadonlyMap<string, string> = new Map()
 let inFlight: Promise<void> | null = null
 const listeners = new Set<() => void>()
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+const subscribe = createListenerSubscription(listeners)
 
 const read = (): ReadonlyMap<string, string> => purposes
 

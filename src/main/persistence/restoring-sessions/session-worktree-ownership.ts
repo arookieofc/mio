@@ -223,17 +223,6 @@ function collectSessionFieldOwners(
   }
 }
 
-export function collectWorkspaceSessionWorktreeOwners(
-  session: WorkspaceSessionState,
-  candidateIds: ReadonlySet<string>,
-  platform: NodeJS.Platform = process.platform,
-  owners: Set<string> = new Set<string>()
-): Set<string> {
-  const collector = createWorktreeOwnerCandidateCollector(candidateIds, platform, owners)
-  addWorkspaceSessionWorktreeOwners(session, collector)
-  return owners
-}
-
 export function addWorkspaceSessionWorktreeOwners(
   session: WorkspaceSessionState,
   collector: WorktreeOwnerCandidateCollector
@@ -259,14 +248,4 @@ export function addPersistedSessionWorktreeOwners(
       addWorkspaceSessionWorktreeOwners(session, collector)
     }
   }
-}
-
-export function collectPersistedSessionWorktreeOwners(
-  state: Pick<PersistedState, 'workspaceSession' | 'workspaceSessionsByHostId'>,
-  candidateIds: ReadonlySet<string>,
-  platform: NodeJS.Platform = process.platform
-): Set<string> {
-  const collector = createWorktreeOwnerCandidateCollector(candidateIds, platform)
-  addPersistedSessionWorktreeOwners(state, collector)
-  return collector.owners
 }

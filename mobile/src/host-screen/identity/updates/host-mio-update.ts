@@ -1,3 +1,4 @@
+import { createListenerSubscription } from '../../../../../src/shared/events/listener-set'
 import { useSyncExternalStore } from 'react'
 import type {
   RemoteServerUpdateRestartImpact,
@@ -331,10 +332,7 @@ export function settleHostMioUpdate(hostId: string): void {
   )
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+const subscribe = createListenerSubscription(listeners)
 
 /** The version a restart the phone asked for is heading to, while the computer is away. */
 export function useHostMioRestartingTo(hostId: string): string | null {

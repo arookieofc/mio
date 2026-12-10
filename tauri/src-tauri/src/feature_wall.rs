@@ -83,9 +83,14 @@ mod tests {
 
     #[test]
     fn dev_dir_lives_under_the_repo_resources() {
+        #[cfg(windows)]
+        let repo = PathBuf::from(r"C:\repo");
+        #[cfg(not(windows))]
+        let repo = PathBuf::from("/repo");
+
         assert_eq!(
-            dev_asset_dir("C:\\repo"),
-            PathBuf::from("C:\\repo\\resources\\onboarding\\feature-wall")
+            dev_asset_dir(&repo.to_string_lossy()),
+            repo.join("resources").join("onboarding").join("feature-wall")
         );
     }
 
@@ -112,8 +117,12 @@ mod tests {
 
     #[test]
     fn file_url_names_a_directory() {
-        let url = file_asset_base_url(&PathBuf::from("C:\\bundle\\feature-wall"))
-            .expect("directory file URL");
+        #[cfg(windows)]
+        let dir = PathBuf::from(r"C:\bundle\feature-wall");
+        #[cfg(not(windows))]
+        let dir = PathBuf::from("/bundle/feature-wall");
+
+        let url = file_asset_base_url(&dir).expect("directory file URL");
         assert!(url.starts_with("file:///"), "unexpected URL: {url}");
         assert!(
             url.ends_with('/'),

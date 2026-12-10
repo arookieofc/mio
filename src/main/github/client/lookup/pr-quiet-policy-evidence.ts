@@ -2,6 +2,7 @@ import type {
   GitHubPRRefreshCandidate,
   PRRefreshOutcome
 } from '../../../../shared/github/pull-requests/refresh/pull-request-refresh-types'
+import { trimBoundedCollection } from '../../../../shared/collections/bounded-collection'
 import { githubPRPolicyProjects } from '../../accounts/github-project-account'
 import type { readTimedPROutcome } from './pr-last-outcome'
 
@@ -65,9 +66,7 @@ export function projectPRPolicyOutcome(
   if (evidence) {
     projections.set(identity, evidence)
   }
-  while (projections.size > 256) {
-    projections.delete(projections.keys().next().value!)
-  }
+  trimBoundedCollection(projections, 256)
 }
 
 export function quietPRIntervalFmiondidate(candidate: GitHubPRRefreshCandidate): number | null {

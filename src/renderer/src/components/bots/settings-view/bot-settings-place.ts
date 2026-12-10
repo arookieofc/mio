@@ -1,3 +1,5 @@
+import { createListenerSubscription } from '../../../../../shared/events/listener-set'
+
 // Where a bot's settings view stands in each of its two hosts: the bot's right panel and Settings › Bots.
 import { useSyncExternalStore } from 'react'
 import { translate } from '@/i18n/i18n'
@@ -29,10 +31,7 @@ export type BotSettingsPlace = {
 let places: Record<BotSettingsHost, BotSettingsPlace | null> = { panel: null, page: null }
 const listeners = new Set<() => void>()
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+const subscribe = createListenerSubscription(listeners)
 
 /** Shows `place` in `host`; null closes the panel's view, or returns Settings to the Bots list. */
 export function setBotSettingsPlace(host: BotSettingsHost, place: BotSettingsPlace | null): void {

@@ -10,6 +10,10 @@ import type { OrchestrationDb } from '../../runtime/orchestration/db/orchestrati
 import { routePipelineVisit } from '../../runtime/orchestration/db/pipeline-writer/pipeline-writer-client'
 import { readPipelineExecution } from '../../runtime/orchestration/db/tasks/pipeline-execution'
 import { executePipelineGitHubGate, samePipelineGitHubHold } from './pipeline-github-execution'
+import { failedPrecheckResult } from '../dispatch/precheck-runner'
+import { executeRegressionGate } from './bugfix-regression-gate'
+import { executeProjectWorkflowGate } from './project-workflow-gates'
+import type { ProjectWorkflowRuntime } from './workflow-git-target'
 import { executePipelineTest, pipelineTestReport } from './pipeline-test-execution'
 
 const QUIET_RECHECK_MS = 45_000
@@ -21,7 +25,8 @@ function hasManagedWork(state: PipelineExecution): boolean {
 export async function advanceManagedPipeline(
   db: OrchestrationDb,
   runId: string,
-  signal: AbortSignal
+  signal: AbortSignal,
+  runtime?: ProjectWorkflowRuntime
 ) {
   signal.throwIfAborted()
   const state = readPipelineExecution(db, runId)
@@ -29,8 +34,8 @@ export async function advanceManagedPipeline(
   if (!state || state.stopped || !run || !hasManagedWork(state)) {
     return { advanced: false }
   }
-  const tasks = new Map(db.listTasks({ runId }).map((task) => [task.id, task.status]))
-  const failed = state.visits.filter((visit) => tasks.get(visit.taskId) === 'failed')
+  const tasks = new Map(db.listTasks({ runId }).map((task) => [task.id, task]))
+  const failed = state.visits.filter((visit) => tasks.get(visit.taskId)?.status === 'failed')
   if (failed.some((visit) => pipelineWorkerFailureStops(state, visit))) {
     return { advanced: false }
   }
@@ -45,18 +50,45 @@ export async function advanceManagedPipeline(
       continue
     }
     const node = state.graph.nodes.find((item) => item.id === visit.nodeId)
-    const status = tasks.get(visit.taskId)
+    const status = tasks.get(visit.taskId)?.status
     if (node?.testGate && status === 'ready') {
       const gate = node.testGate
-      const test = await executePipelineTest(gate, state.graph.runtimeTarget, signal)
+      const interrupted =
+        'workingTree' in gate && gate.replay === 'never' && visit.testStartedAt !== undefined
+      const error =
+        'The host stopped before recording the command result. Check the workspace before retrying.'
+      if (!interrupted) {
+        await routePipelineVisit(db, run, visit.taskId, { startTest: true })
+      }
       signal.throwIfAborted()
+      const test = interrupted
+        ? failedPrecheckResult(gate, visit.testStartedAt!, error)
+        : 'regression' in gate
+          ? await executeRegressionGate(gate, state, visit, signal, runtime)
+          : 'workingTree' in gate
+            ? await executeProjectWorkflowGate(
+                gate,
+                state.graph,
+                tasks.get(visit.parents.at(-1) ?? '')?.result,
+                { runId, taskId: visit.taskId },
+                signal,
+                runtime
+              )
+            : await executePipelineTest(gate, state.graph.runtimeTarget, signal)
+      signal.throwIfAborted()
+      const passed = didAutomationPrecheckPass(test)
+      const exhausted =
+        'workingTree' in gate && gate.maxAttempts !== undefined && visit.round >= gate.maxAttempts
+      const next = passed ? gate.passed : exhausted ? undefined : gate.failed
       await routePipelineVisit(
         db,
         run,
         visit.taskId,
-        {
-          next: [didAutomationPrecheckPass(test) ? gate.passed : gate.failed]
-        },
+        interrupted || (!passed && !next)
+          ? {
+              stopTest: test.error ?? 'The workspace command failed. Review its output in the Run.'
+            }
+          : { next: next ? [next] : [] },
         undefined,
         { result: pipelineTestReport(test), test }
       )
@@ -85,6 +117,7 @@ export function observeManagedPipeline(input: {
   signal: AbortSignal
   onAdvance(): Promise<void>
   onError(error: unknown): void
+  runtime?: ProjectWorkflowRuntime
 }): () => void {
   const state = readPipelineExecution(input.db, input.runId)
   if (!state || !hasManagedWork(state)) {
@@ -101,7 +134,7 @@ export function observeManagedPipeline(input: {
     try {
       while (dirty && !signal.aborted) {
         dirty = false
-        const state = await advanceManagedPipeline(input.db, input.runId, signal)
+        const state = await advanceManagedPipeline(input.db, input.runId, signal, input.runtime)
         waitingRepository = state.waitingRepository
         if (state.advanced) {
           signal.throwIfAborted()

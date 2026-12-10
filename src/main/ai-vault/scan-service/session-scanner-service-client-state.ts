@@ -1,4 +1,6 @@
 import { recordRelayedSpan } from '../../observability/tracer'
+import '../../../shared/errors/error-message'
+export { errorMessage as aiVaultServiceErrorText } from '../../../shared/errors/error-message'
 import type { SessionSearchScanRoots } from '../../ai-vault-search/discovery/session-search-scan-roots'
 import type { ChildProcess } from 'node:child_process'
 import { createAiVaultScanCancelledError } from '../scan-lifecycle/ai-vault-scan-cancellation'
@@ -253,10 +255,6 @@ export function requeueOrRejectAiVaultServiceStart(
   }
   call.startRetried = true
   queue.unshift(call)
-}
-
-export function aiVaultServiceErrorText(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }
 
 export function clearAiVaultServiceCall(call: AiVaultServicePendingCall): void {

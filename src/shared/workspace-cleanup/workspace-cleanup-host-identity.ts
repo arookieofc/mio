@@ -52,10 +52,3 @@ export function getWorkspaceCleanupCandidateIdentity(
     candidate.worktreeId
   )
 }
-
-export function getWorkspaceCleanupIdentityWorktreeId(identity: string): string {
-  const separatorIndex = identity.indexOf(WORKSPACE_CLEANUP_IDENTITY_SEPARATOR)
-  return separatorIndex === -1
-    ? identity
-    : identity.slice(separatorIndex + WORKSPACE_CLEANUP_IDENTITY_SEPARATOR.length)
-}

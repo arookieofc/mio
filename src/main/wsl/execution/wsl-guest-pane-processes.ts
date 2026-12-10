@@ -101,15 +101,6 @@ export function readWslGuestPaneProcesses(
   return read
 }
 
-/** The folder the pane's shell is in; null unless exactly one shell owns the pane. */
-export function readWslGuestPaneShellCwd(
-  rows: readonly WslGuestProcessRow[],
-  paneKey: string
-): string | null {
-  const shells = paneShells(rows, paneKey)
-  return shells.length === 1 ? (shells[0].cwd ?? null) : null
-}
-
 /** Only tagged shell ancestors hide a pane shell; a WSL relay may carry the key too. */
 export function paneShells(
   rows: readonly WslGuestProcessRow[],

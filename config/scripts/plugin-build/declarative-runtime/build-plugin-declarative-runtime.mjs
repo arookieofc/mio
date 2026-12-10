@@ -60,8 +60,9 @@ async function bundle({ file, entry, source, platform, plugins = [] }) {
     target: platform === 'node' ? 'node20' : 'es2022',
     charset: 'utf8',
     legalComments: 'none',
-    // The Node files bundle zod and sucrase; minified they stay small in Git and on disk.
+    // Preserve browser identifiers for plugin diagnostics; the Node bundles are fully minified.
     minify: platform === 'node',
+    minifyWhitespace: true,
     plugins,
     banner: {
       js:

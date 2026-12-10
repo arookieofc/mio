@@ -78,6 +78,8 @@ export async function runDebugCommand(
         endColumn: oneBased(t.endColumn)
       }))
     }
+    case 'restart_frame':
+      return server.invoke('debug_restart_frame', { session: op.session, frameId: op.frameId })
     case 'data_breakpoint_info':
     case 'set_session_data_breakpoints':
     case 'capabilities':

@@ -1,8 +1,14 @@
 import type { LinearClient } from '@linear/sdk'
+export { errorMessage as linearWriteMessage } from '../../../shared/errors/error-message'
+import { errorMessage as linearWriteMessage } from '../../../shared/errors/error-message'
 import { createLinearClient } from '../requests/linear-sdk'
 import { acquire, release } from '../requests/linear-request-concurrency'
 import { clearToken } from '../accounts/linear-token-store'
-import { isAuthError, type LinearClientForWorkspace } from '../accounts/linear-account-client'
+import {
+  getClients,
+  isAuthError,
+  type LinearClientForWorkspace
+} from '../accounts/linear-account-client'
 import type {
   LinearAttachmentByUuidResponse,
   LinearCommentByUuidResponse,
@@ -56,10 +62,6 @@ export type LinearAttachmentWriteRecord = {
   url: string
   issue: { id: string; identifier: string; url: string }
 }
-export function linearWriteMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
-}
-
 function isDuplicateIdError(error: unknown): boolean {
   const message = linearWriteMessage(error).toLowerCase()
   return (
@@ -112,6 +114,16 @@ export function classifyLinearWriteFailure(error: unknown): LinearWriteFailure {
     return new LinearWriteFailure('unconfirmed', message, error)
   }
   return new LinearWriteFailure('failed', message, error)
+}
+
+export async function requireLinearWriteEntry(
+  workspaceId: string
+): Promise<LinearClientForWorkspace> {
+  const entry = (await getClients(workspaceId))[0]
+  if (!entry) {
+    throw new LinearWriteFailure('failed', 'Not connected to Linear')
+  }
+  return entry
 }
 
 export async function runLinearWrite<T>(
@@ -178,6 +190,29 @@ export async function confirmLinearWrite<T>(
   } catch (error) {
     throw new LinearWriteFailure('unconfirmed', message, error)
   }
+}
+
+export async function confirmPresentLinearWrite<T>(
+  message: string,
+  readback: () => Promise<T | null>
+): Promise<T> {
+  const record = await confirmLinearWrite(message, readback)
+  if (!record) {
+    throw new LinearWriteFailure('unconfirmed', message)
+  }
+  return record
+}
+
+export async function confirmCreatedLinearWrite<T>(
+  message: string,
+  readCreated: () => Promise<{ id: string } | null | undefined>,
+  readback: (id: string) => Promise<T | null>
+): Promise<T> {
+  const created = await confirmLinearWrite(message, readCreated)
+  if (!created?.id) {
+    throw new LinearWriteFailure('unconfirmed', message)
+  }
+  return confirmPresentLinearWrite(message, () => readback(created.id))
 }
 
 export function mapRawCommentWriteRecord(

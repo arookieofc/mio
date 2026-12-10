@@ -208,28 +208,20 @@ export function recordFederatedHomeAcknowledgment(
     )
 }
 
-export type FederatedDispatchStoreMethods = {
-  getFederatedDispatch: typeof getFederatedDispatch
-  listFederatedDispatchesByIds: typeof listFederatedDispatchesByIds
-  listActiveFederatedDispatches: typeof listActiveFederatedDispatches
-  findNextTerminalFederatedDispatchPendingAcknowledgment: typeof findNextTerminalFederatedDispatchPendingAcknowledgment
-  isFederatedDispatchRelayEligible: typeof isFederatedDispatchRelayEligible
-  updateFederatedDispatchResources: typeof updateFederatedDispatchResources
-  updateFederatedDispatchRuntimeEpoch: typeof updateFederatedDispatchRuntimeEpoch
-  setFederatedHomeImportSequence: typeof setFederatedHomeImportSequence
-  recordFederatedHomeAcknowledgment: typeof recordFederatedHomeAcknowledgment
+const federatedDispatchStoreMethods = {
+  getFederatedDispatch,
+  listFederatedDispatchesByIds,
+  listActiveFederatedDispatches,
+  findNextTerminalFederatedDispatchPendingAcknowledgment,
+  isFederatedDispatchRelayEligible,
+  updateFederatedDispatchResources,
+  updateFederatedDispatchRuntimeEpoch,
+  setFederatedHomeImportSequence,
+  recordFederatedHomeAcknowledgment
 }
 
+export type FederatedDispatchStoreMethods = typeof federatedDispatchStoreMethods
+
 export function attachFederatedDispatchStore(ctor: { prototype: object }): void {
-  Object.assign(ctor.prototype, {
-    getFederatedDispatch,
-    listFederatedDispatchesByIds,
-    listActiveFederatedDispatches,
-    findNextTerminalFederatedDispatchPendingAcknowledgment,
-    isFederatedDispatchRelayEligible,
-    updateFederatedDispatchResources,
-    updateFederatedDispatchRuntimeEpoch,
-    setFederatedHomeImportSequence,
-    recordFederatedHomeAcknowledgment
-  })
+  Object.assign(ctor.prototype, federatedDispatchStoreMethods)
 }

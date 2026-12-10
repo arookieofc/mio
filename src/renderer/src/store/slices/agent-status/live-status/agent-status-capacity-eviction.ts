@@ -1,6 +1,5 @@
 import type { Tab } from '../../../../../../shared/workspace-layout/tab-groups/tab-types'
 import type { AppState } from '../../../types'
-import type { AgentStatusEntry } from '../../../../../../shared/agent-status/contracts/agent-status-types'
 import type { TerminalPaneLayoutNode } from '../../../../../../shared/workspace-layout/terminal-tab-types'
 import '../../../../../../shared/agent-status/contracts/agent-status-types'
 import { getTabIdFromPaneKey } from '../pane-authority/agent-status-pane-key-tab-binding'
@@ -58,8 +57,4 @@ export function classifyPaneKeyLiveness(
     const tabId = getTabIdFromPaneKey(paneKey)
     return tabId !== null && layouts[tabId]?.root ? 'dead' : 'unprovable'
   }
-}
-
-export function countLiveAgentStatuses(entries: ReadonlyMap<string, AgentStatusEntry>): number {
-  return entries.size
 }

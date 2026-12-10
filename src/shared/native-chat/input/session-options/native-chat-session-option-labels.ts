@@ -43,11 +43,6 @@ export type NativeChatSessionOptionSay = (
   values?: { value0: string }
 ) => string
 
-export const sayNativeChatSessionOptionEnglish: NativeChatSessionOptionSay = (id, values) =>
-  values === undefined
-    ? NATIVE_CHAT_SESSION_OPTION_COPY[id]
-    : NATIVE_CHAT_SESSION_OPTION_COPY[id].replaceAll('{{value0}}', () => values.value0)
-
 const LEVEL_IDS = {
   none: 'none',
   off: 'off',

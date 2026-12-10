@@ -1,10 +1,10 @@
+import { gitLabProjectReader } from '../projects/gitlab-project-resource'
 import { runCoalescedProbe, type CoalescedProbes } from '../../git/remotes/coalesced-probe'
+import { trimBoundedCollection } from '../../../shared/collections/bounded-collection'
 import { codeHostReadExecutionScope } from '../../source-control/code-host-read-execution-scope'
 import { readLocalGitConfigSignature } from '../../github/repositories/local-git-config-signature'
-import { glabExecFileAsync } from '../../git/command-runner/hosted-cli/glab-exec-file'
-import { glabHostnameArgs, glabRepoExecOptions } from '../projects/gitlab-project-ref-resolution'
+import { glabRepoExecOptions } from '../projects/gitlab-project-ref-resolution'
 import type { LocalGitExecOptions } from '../projects/gitlab-known-host-probe'
-import { encodedProject } from '../projects/project-path-encoding'
 import { type ProjectRef, normalizeGitLabHost } from '../projects/project-ref-parser'
 
 type ProjectIdentity = { id: number; path: string }
@@ -54,14 +54,8 @@ export async function readReviewProjectIdentity(
     pending,
     key,
     async (ownsKey) => {
-      const { stdout } = await glabExecFileAsync(
-        [
-          'api',
-          ...glabHostnameArgs(project, connectionId),
-          `projects/${encodedProject(project.path)}`
-        ],
-        glabRepoExecOptions(repoPath, connectionId, options)
-      )
+      const read = gitLabProjectReader(repoPath, project, connectionId, options)
+      const { stdout } = await read('')
       const data: unknown = JSON.parse(stdout)
       if (
         !data ||
@@ -88,13 +82,7 @@ export async function readReviewProjectIdentity(
             identities.delete(entryKey)
           }
         }
-        while (identities.size > 512) {
-          const oldest = identities.keys().next().value
-          if (oldest === undefined) {
-            break
-          }
-          identities.delete(oldest)
-        }
+        trimBoundedCollection(identities, 512)
       }
       return value
     },

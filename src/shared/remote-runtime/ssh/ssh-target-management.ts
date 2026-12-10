@@ -3,6 +3,9 @@ import type { SshRepoReadoption, SshTarget, SshTargetSummary } from './ssh-types
 // Old hosts lack SSH management RPCs; disable server management rather than editing the client’s own hosts.
 export const SSH_TARGET_MANAGEMENT_RUNTIME_CAPABILITY = 'ssh.target-management.v1' as const
 
+/** Hosts without it lack ssh.importConfig/listConfigHosts/resolveConfigHost/testConnection; clients hide config sync and connection tests. */
+export const SSH_CONFIG_MANAGEMENT_RUNTIME_CAPABILITY = 'ssh.config-management.v1' as const
+
 /** Paired-client editable fields; exclude passwords/passphrases because the server prompts instead of storing them. */
 export const SSH_EDITABLE_TARGET_FIELDS = [
   'label',
@@ -19,6 +22,7 @@ export const SSH_EDITABLE_TARGET_FIELDS = [
   'relayGracePeriodSeconds',
   'systemSshConnectionReuse',
   'systemSshProxyConnectionReuse',
+  'reconnectOnLaunch',
   'remoteRuntime',
   'allowRemoteCliControl'
 ] as const satisfies readonly (keyof SshTarget)[]

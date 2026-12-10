@@ -1,4 +1,5 @@
 import { translate } from '../i18n/mobile-i18n'
+import { useHostUpdateToast } from '../host-update-notice/HostUpdateNotice'
 import {
   useCallback,
   useEffect,
@@ -7,6 +8,7 @@ import {
   useState,
   useSyncExternalStore
 } from 'react'
+import { useLatestLayoutRefAlways } from '../hooks/use-latest-ref'
 import { useFocusEffect, useNavigation } from 'expo-router'
 import { useMobileSessionDictationSetup } from './use-mobile-session-dictation-setup'
 import { triggerError } from '../platform/haptics/haptics'
@@ -79,6 +81,8 @@ export function useMobileScreenDictation(
   // The screen's own navigation: bringing it back pops what was pushed over it, never another session's screen.
   const navigation = useNavigation()
 
+  // A refusal only a newer Mio fixes names this screen's computer, or the server it runs on.
+  const hostUpdateLine = useHostUpdateToast().message
   // Share dictation error handling for start rejection and live errors so disabled host setup always opens the setup sheet.
   const reportDictationFailure = useCallback(
     (err: unknown) => {
@@ -88,9 +92,9 @@ export function useMobileScreenDictation(
         return
       }
       triggerError()
-      showToast(dictationFailureMessage(message, translate))
+      showToast(dictationFailureMessage(message, translate, hostUpdateLine))
     },
-    [setShowDictationSetup, showToast]
+    [hostUpdateLine, setShowDictationSetup, showToast]
   )
 
   const clipboard = useClipboardWriter()
@@ -140,10 +144,7 @@ export function useMobileScreenDictation(
     return true
   }
 
-  const navigationRef = useRef(navigation)
-  useLayoutEffect(() => {
-    navigationRef.current = navigation
-  })
+  const navigationRef = useLatestLayoutRefAlways(navigation)
   const screenRef = useRef({
     shown,
     insert: insertHere,

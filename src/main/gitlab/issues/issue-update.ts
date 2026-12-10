@@ -1,6 +1,6 @@
 import type { GitLabIssueUpdate } from '../../../shared/gitlab/gitlab-types'
 import type { IssueSourcePreference } from '../../../shared/repository/repo-types'
-import { acquire, release } from '../requests/glab-request-admission'
+import { withGlabRequestSlot } from '../requests/glab-request-admission'
 import { classifyGlabError } from '../requests/glab-error-classification'
 import { getGlabKnownHosts, type LocalGitExecOptions } from '../projects/gitlab-known-host-probe'
 import { glabExecFileAsync } from '../../git/command-runner/hosted-cli/glab-exec-file'
@@ -45,85 +45,64 @@ export async function updateIssue(
 
   const repoFlag = projectRef.path
   const errors: ClassifiedError[] = []
+  const runUpdate = (buildArgs: () => string[], useHostEnv = false) =>
+    withGlabRequestSlot(
+      () =>
+        glabExecFileAsync(buildArgs(), {
+          ...glabRepoExecOptions(repoPath, connectionId, localGitOptions),
+          ...(useHostEnv ? glabHostEnvOptions(projectRef) : {})
+        }),
+      (error) => {
+        errors.push(classifyGlabError(error instanceof Error ? error.message : String(error)))
+      }
+    )
 
   if (updates.state) {
-    await acquire()
-    try {
-      const cmd = updates.state === 'closed' ? 'close' : 'reopen'
-      await glabExecFileAsync(['issue', cmd, String(issueNumber), '-R', repoFlag], {
-        ...glabRepoExecOptions(repoPath, connectionId, localGitOptions),
-        ...glabHostEnvOptions(projectRef)
-      })
-    } catch (err) {
-      // glab already-state transitions exit 0; any rejected command remains a real failure.
-      const stderr = err instanceof Error ? err.message : String(err)
-      errors.push(classifyGlabError(stderr))
-    } finally {
-      release()
-    }
+    // glab already-state transitions exit 0; any rejected command remains a real failure.
+    await runUpdate(
+      () => [
+        'issue',
+        updates.state === 'closed' ? 'close' : 'reopen',
+        String(issueNumber),
+        '-R',
+        repoFlag
+      ],
+      true
+    )
   }
 
   if (updates.body !== undefined) {
-    await acquire()
-    try {
-      await glabExecFileAsync(
-        [
-          'api',
-          ...glabHostnameArgs(projectRef, connectionId),
-          '-X',
-          'PUT',
-          `projects/${encodedProject(repoFlag)}/issues/${issueNumber}`,
-          '-f',
-          `description=${updates.body}`
-        ],
-        glabRepoExecOptions(repoPath, connectionId, localGitOptions)
-      )
-    } catch (err) {
-      const stderr = err instanceof Error ? err.message : String(err)
-      errors.push(classifyGlabError(stderr))
-    } finally {
-      release()
-    }
+    await runUpdate(() => [
+      'api',
+      ...glabHostnameArgs(projectRef, connectionId),
+      '-X',
+      'PUT',
+      `projects/${encodedProject(repoFlag)}/issues/${issueNumber}`,
+      '-f',
+      `description=${updates.body}`
+    ])
   }
 
-  const editArgs: string[] = ['issue', 'update', String(issueNumber), '-R', repoFlag]
-  let hasEditArgs = false
-
+  const edits: string[] = []
   if (updates.title) {
-    editArgs.push('--title', updates.title)
-    hasEditArgs = true
+    edits.push('--title', updates.title)
   }
   for (const label of updates.addLabels ?? []) {
-    editArgs.push('--label', label)
-    hasEditArgs = true
+    edits.push('--label', label)
   }
   for (const label of updates.removeLabels ?? []) {
-    editArgs.push('--unlabel', label)
-    hasEditArgs = true
+    edits.push('--unlabel', label)
   }
   // Bare --assignee replaces everyone; + and - prefixes perform incremental edits (glab >=1.22).
   for (const assignee of updates.addAssignees ?? []) {
-    editArgs.push(`--assignee=+${assignee}`)
-    hasEditArgs = true
+    edits.push(`--assignee=+${assignee}`)
   }
   for (const assignee of updates.removeAssignees ?? []) {
-    editArgs.push(`--assignee=-${assignee}`)
-    hasEditArgs = true
+    edits.push(`--assignee=-${assignee}`)
   }
 
-  if (hasEditArgs) {
-    await acquire()
-    try {
-      await glabExecFileAsync(editArgs, {
-        ...glabRepoExecOptions(repoPath, connectionId, localGitOptions),
-        ...glabHostEnvOptions(projectRef)
-      })
-    } catch (err) {
-      const stderr = err instanceof Error ? err.message : String(err)
-      errors.push(classifyGlabError(stderr))
-    } finally {
-      release()
-    }
+  if (edits.length > 0) {
+    await runUpdate(() => ['issue', 'update', String(issueNumber), '-R', repoFlag, ...edits], true)
   }
 
   if (errors.length > 0) {

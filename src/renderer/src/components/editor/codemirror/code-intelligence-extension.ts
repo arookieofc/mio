@@ -1,6 +1,8 @@
 import { resolveEditorHost, type OpenIdeaEditorContext } from './openidea-editor-route'
 import type { OpenIdeaEditorDocument } from './openidea-editor-document'
 import { createOpenIdeaCompletionSource } from './openidea-completion'
+import { readEditorHover, withCompletionDocumentation } from './editor-documentation-source'
+import type { OpenIdeaMarkup } from '../../../../../shared/rpc-contract/editor/openidea-params'
 import { showCompletionUnavailable } from './openidea-completion-availability'
 import type { Extension } from '@codemirror/state'
 import { hoverTooltip, type EditorView } from '@codemirror/view'
@@ -12,8 +14,7 @@ import {
 } from '@codemirror/autocomplete'
 import type {
   CodeCompletionItem,
-  CodeDiagnostic,
-  CodeHover
+  CodeDiagnostic
 } from '@/store/code-intelligence/code-intelligence-types'
 import { useCodeIntelligenceStore } from '@/store/code-intelligence/use-code-intelligence-store'
 import { useDebugSessionStore } from '@/store/debug/use-debug-session-store'
@@ -84,7 +85,7 @@ function appendFormattedHoverContent(container: HTMLElement, markdown: string): 
 
 function buildHoverDom(
   diags: readonly CodeDiagnostic[],
-  hover: Pick<CodeHover, 'markdown'> | null
+  hover: OpenIdeaMarkup | null
 ): HTMLElement {
   const root = document.createElement('div')
   root.className = 'cm-lsp-hover'
@@ -101,8 +102,8 @@ function buildHoverDom(
     root.append(row)
   }
 
-  if (hover?.markdown) {
-    appendFormattedHoverContent(root, hover.markdown)
+  if (hover?.value) {
+    appendFormattedHoverContent(root, hover.value)
   }
   return root
 }
@@ -129,31 +130,18 @@ export function createCodeIntelligenceExtension(
       const word = wordAtPosition(view.state.doc, pos)
 
       const doc = view.state.doc
-      let hover: Pick<CodeHover, 'markdown'> | null = null
-      if (word || overlappingDiags.length > 0) {
-        const { line, column } = posToLineCol(view.state.doc, pos)
-        const live = await ideDocument?.hover(doc, { line: line - 1, col: column - 1 })
-        if (live !== undefined) {
-          hover = live ? { markdown: live.contents.value } : null
-        } else if (local) {
-          hover = await invokeNative<CodeHover | null>('mio_lsp_hover', {
-            filePath: ctx.filePath,
-            workspaceRoot: ctx.workspaceRoot,
-            language: ctx.language,
-            line,
-            column,
-            text: view.state.doc.toString()
-          }).catch(() => null)
-        }
-        if (view.state.doc !== doc) {
-          return null
-        }
+      const hover =
+        word || overlappingDiags.length > 0
+          ? await readEditorHover(ctx, ideDocument, doc, posToLineCol(doc, pos))
+          : null
+      if (view.state.doc !== doc) {
+        return null
       }
 
       if (modifierPressed || useDebugSessionStore.getState().status === 'stopped') {
         return null
       }
-      if (overlappingDiags.length === 0 && !hover?.markdown) {
+      if (overlappingDiags.length === 0 && !hover?.value) {
         return null
       }
       const from = word?.from ?? pos
@@ -235,20 +223,20 @@ export function createCodeCompletionSource(
       }
       if (items.length > 0) {
         const from = word ? word.from : context.pos
-        const options: Completion[] = items.map((item) => ({
-          label: item.label,
-          type: mapLspKindToCmType(item.kind),
-          detail: item.detail ?? undefined,
-          apply: item.insertText ?? item.label,
-          info: item.documentation
-            ? () => {
-                const dom = document.createElement('div')
-                dom.className = 'cm-lsp-hover-text'
-                dom.textContent = item.documentation ?? ''
-                return dom
-              }
-            : undefined
-        }))
+        const options: Completion[] = items.map((item) => {
+          const option = {
+            label: item.label,
+            type: mapLspKindToCmType(item.kind),
+            detail: item.detail ?? undefined,
+            apply: item.insertText ?? item.label
+          }
+          return item.documentation
+            ? withCompletionDocumentation(option, async () => ({
+                value: item.documentation ?? '',
+                kind: 'markdown'
+              }))
+            : option
+        })
         return { from, options, validFor: /^[\p{L}\p{N}_$]*$/u }
       }
     }

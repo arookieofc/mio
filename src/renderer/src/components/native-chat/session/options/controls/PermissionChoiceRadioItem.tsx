@@ -19,12 +19,15 @@ export function PermissionChoiceRadioItem({
   description,
   disabled,
   onSelect,
+  onPreview,
   children
 }: {
   value: string
   description: string
   disabled?: boolean
   onSelect: () => void
+  /** Reports this row as hovered or focused, so a preview beside the menu can describe it. */
+  onPreview?: (active: boolean) => void
   children: React.ReactNode
 }): React.JSX.Element {
   const descriptionId = useId()
@@ -67,7 +70,11 @@ export function PermissionChoiceRadioItem({
             onSelect()
           }}
           aria-describedby={descriptionId}
+          onPointerEnter={() => onPreview?.(true)}
+          onPointerLeave={() => onPreview?.(false)}
+          onFocus={() => onPreview?.(true)}
           onBlur={(event) => {
+            onPreview?.(false)
             if (
               event.relatedTarget instanceof HTMLElement &&
               event.relatedTarget.getAttribute('role') === 'menu'

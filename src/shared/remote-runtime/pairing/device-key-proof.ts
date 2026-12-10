@@ -1,4 +1,5 @@
 import nacl from 'tweetnacl'
+import { decodeBase64Bytes, encodeBase64Bytes } from '../../text/base64-bytes'
 
 // share-send: a teammate's held message (bot-team-share-seal.ts), never a connection's proof.
 export type DeviceProofPurpose = 'auth' | 'redeem' | 'register' | 'share-send'
@@ -28,13 +29,9 @@ export function decodeCanonicalBase64(value: unknown, byteLength: number): Uint8
     return null
   }
   try {
-    const binary = atob(value)
-    if (binary.length !== byteLength || btoa(binary) !== value) {
+    const bytes = decodeBase64Bytes(value)
+    if (bytes.length !== byteLength || encodeBase64Bytes(bytes) !== value) {
       return null
-    }
-    const bytes = new Uint8Array(binary.length)
-    for (let index = 0; index < binary.length; index++) {
-      bytes[index] = binary.charCodeAt(index)
     }
     return bytes
   } catch {

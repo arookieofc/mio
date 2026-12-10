@@ -1,3 +1,4 @@
+import { isNonNullObject as isObject } from '../../../../shared/validation/is-record'
 import { createReadStream } from 'node:fs'
 import {
   isZstdTranscriptPath,
@@ -9,10 +10,6 @@ import { isStillIdleInGoneFolder, readLastRecordedCwd } from './transcript-last-
 // Archived rollouts measured up to 32 MB unpacked; a larger one is kept rather than held in memory.
 const MAX_UNPACKED_BYTES = 64 * 1024 * 1024
 const NEWLINE = 0x0a
-
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
-}
 
 /** Codex nests the cwd in `payload`: `session_meta` holds the start folder, `turn_context` each turn's. */
 function codexRecordCwd(line: Buffer): string | null {

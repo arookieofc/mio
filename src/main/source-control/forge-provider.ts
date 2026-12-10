@@ -309,7 +309,3 @@ export const FORGE_PROVIDERS = [
   azureDevOpsForgeProvider,
   giteaForgeProvider
 ] as const satisfies readonly ForgeProvider[]
-
-export function getForgeProviderById(id: ForgeProviderId): ForgeProvider {
-  return FORGE_PROVIDERS.find((provider) => provider.id === id) ?? gitHubForgeProvider
-}

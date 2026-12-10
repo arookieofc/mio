@@ -2,8 +2,6 @@ import type {
   AgentSubjectRead,
   AgentSubjectReadIntent
 } from '@/attention/agent-subject-read-actions'
-import type { StateCreator } from 'zustand'
-import type { AppState } from '../../types'
 import type {
   GitHubPullRequestTab,
   GitHubWorkItem
@@ -85,6 +83,7 @@ export type TaskPageData = {
   preselectedRepoId?: string
   prefilledName?: string
   taskSource?: TaskProvider
+  gitlabView?: 'issues' | 'mrs' | 'todos'
   openGitHubWorkItem?: GitHubWorkItem
   openGitHubSourceContext?: TaskSourceContext | null
   openGitHubInitialTab?: GitHubPullRequestTab
@@ -283,6 +282,3 @@ export type UISliceCore = {
     }
   ) => void
 }
-
-export type UISliceSet = Parameters<StateCreator<AppState, [], [], UISliceCore>>[0]
-export type UISliceGet = Parameters<StateCreator<AppState, [], [], UISliceCore>>[1]

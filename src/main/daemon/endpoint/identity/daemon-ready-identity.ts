@@ -1,3 +1,4 @@
+import { isNonNullObject as isRecord } from '../../../../shared/validation/is-record'
 import { readFileSync } from 'node:fs'
 import {
   parseLinuxStartTicks,
@@ -42,10 +43,6 @@ export async function readDaemonProcessIncarnation(
   } catch {
     return null
   }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
 }
 
 export function parseDaemonReadyIdentity(message: unknown): DaemonReadyIdentity | null {

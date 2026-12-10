@@ -11,6 +11,7 @@ import { isPluginWorkerSourcePath } from '../../../../shared/plugins/frames/plug
 import { pluginModuleCandidatePaths } from '../../source-loading/plugin-module-candidate-paths'
 import { transformPluginSource } from '../../source-loading/plugin-source-sucrase-transform'
 import { isMioSpecifier, pluginWorkerMioImportMessage } from './plugin-worker-mio-import'
+import { errorCode } from '../../../../shared/errors/errno-code'
 
 // Plain-Node entry code: runs in the plugin host process, so no Electron imports.
 
@@ -24,10 +25,6 @@ export type PluginWorkerSourceHooks = { resolve: ResolveHookSync; load: LoadHook
 
 const isRelativeSpecifier = (specifier: string): boolean =>
   specifier.startsWith('./') || specifier.startsWith('../')
-
-function errorCode(error: unknown): unknown {
-  return typeof error === 'object' && error !== null && 'code' in error ? error.code : undefined
-}
 
 function isFile(url: URL): boolean {
   try {

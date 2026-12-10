@@ -1,25 +1,8 @@
-import { measureSidebarHeaderDragRect } from './sidebar-header-drag-geometry'
 import { getEffectiveProjectGroupManualRank } from '../../../../../../shared/project/groups/project-groups'
-import {
-  computeWorktreeSidebarHeaderDropPreview,
-  type WorktreeSidebarHeaderDropPreview
-} from './worktree-sidebar-header-drop-preview'
 import { getHeaderDragRepo, type Row } from '../../../../../../shared/sidebar-list/row-types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 
 export type ProjectHeaderDragBucketKey = string
-
-export type ProjectHeaderDragRect = {
-  repoId: string
-  bucketKey: ProjectHeaderDragBucketKey
-  // Use sibling row-model indices because virtualized off-screen headers have no mounted rect.
-  headerIndex: number
-  top: number
-  bottom: number
-  sectionBottom?: number
-}
-
-export type ProjectHeaderDropPreview = WorktreeSidebarHeaderDropPreview
 
 export function getProjectHeaderDragBucketKey(
   repo: Pick<Repo, 'projectGroupId'>
@@ -90,39 +73,6 @@ export function mapSidebarProjectHeaderDropIndexToSiblingInsertIndex(args: {
   return Math.max(0, Math.min(args.siblingCount, adjustedDropIndex))
 }
 
-export function measureProjectHeaderDragRects(
-  container: HTMLElement,
-  bucketKey?: ProjectHeaderDragBucketKey
-): ProjectHeaderDragRect[] {
-  const containerRect = container.getBoundingClientRect()
-  const rects: ProjectHeaderDragRect[] = []
-  container.querySelectorAll<HTMLElement>('[data-repo-header-id]').forEach((element) => {
-    const repoId = element.getAttribute('data-repo-header-id')
-    const elementBucketKey = element.getAttribute('data-repo-header-bucket')
-    const rawHeaderIndex = element.getAttribute('data-repo-header-index')
-    const headerIndex = rawHeaderIndex === null ? Number.NaN : Number(rawHeaderIndex)
-    if (!repoId || !elementBucketKey || !Number.isFinite(headerIndex)) {
-      return
-    }
-    if (bucketKey !== undefined && elementBucketKey !== bucketKey) {
-      return
-    }
-    rects.push({
-      repoId,
-      bucketKey: elementBucketKey,
-      headerIndex,
-      ...measureSidebarHeaderDragRect(
-        element,
-        container,
-        containerRect,
-        'data-repo-header-section-end'
-      )
-    })
-  })
-  rects.sort((left, right) => left.top - right.top)
-  return rects
-}
-
 export function mapSidebarRepoDropIndexToAllRepoInsertAt(
   sidebarDropIndex: number,
   sidebarRepoHeaderIds: readonly string[],
@@ -139,26 +89,6 @@ export function mapSidebarRepoDropIndexToAllRepoInsertAt(
     return allRepoIds.indexOf(lastId) + 1
   }
   return allRepoIds.indexOf(sidebarRepoHeaderIds[sidebarDropIndex]!)
-}
-
-export function computeProjectHeaderDropPreview(args: {
-  pointerY: number
-  containerTop: number
-  scrollTop: number
-  rects: readonly ProjectHeaderDragRect[]
-  sidebarRepoHeaderIds: readonly string[]
-  contentBottom?: number
-}): ProjectHeaderDropPreview | null {
-  const { rects, sidebarRepoHeaderIds } = args
-  return computeWorktreeSidebarHeaderDropPreview({
-    pointerY: args.pointerY,
-    containerTop: args.containerTop,
-    scrollTop: args.scrollTop,
-    rects,
-    headerCount: sidebarRepoHeaderIds.length,
-    getId: (rect) => rect.repoId,
-    contentBottom: args.contentBottom
-  })
 }
 
 export function applyAllRepoInsertAt(

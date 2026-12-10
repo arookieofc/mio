@@ -30,16 +30,6 @@ export function setSpeechServiceFactories(next: SpeechServiceFactories | null): 
   sttService = null
 }
 
-export function setSpeechServiceFactoriesLoader(
-  loader: (() => Promise<SpeechServiceFactories>) | null
-): void {
-  factories = null
-  factoriesLoader = loader
-  factoriesPromise = null
-  modelManager = null
-  sttService = null
-}
-
 export function ensureSpeechServiceFactories(): Promise<void> {
   if (factories || !factoriesLoader) {
     return Promise.resolve()

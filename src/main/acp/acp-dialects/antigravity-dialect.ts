@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
-import { legacyAgentSessionQuestionAnswers } from '../../../shared/agent-session/requests/prompts/agent-session-question-answer'
+import { readAcpQuestionAnswers } from '../requests/acp-question-presentation'
 import { AcpRpcError, acpErrorDataWords, type AcpAgentError } from '../transport/acp-errors'
 import { readAcpPermissionRequest } from '../protocol/acp-permission-requests'
 import {
@@ -54,10 +54,7 @@ function questionRequest(method: string, params: unknown): AcpRequestPresentatio
       if (response === null) {
         return { outcome: { outcome: 'cancelled' } }
       }
-      const answers =
-        response.kind === 'answers'
-          ? response.answers
-          : legacyAgentSessionQuestionAnswers(body, response.optionId)
+      const answers = readAcpQuestionAnswers(body, response)
       const [answer] = answers ?? []
       const optionId = answer?.optionIds[0]
       // The server accepts one offered choice and no free text.

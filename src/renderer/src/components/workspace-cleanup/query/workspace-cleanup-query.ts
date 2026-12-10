@@ -1,9 +1,4 @@
-import type { WorkspaceCleanupCandidate } from '../../../../../shared/workspace-cleanup/workspace-cleanup'
-import {
-  buildWorkspaceCleanupFacetList,
-  type WorkspaceCleanupFacetSources,
-  type WorkspaceCleanupFacets
-} from './workspace-cleanup-facets'
+import type { WorkspaceCleanupFacets } from './workspace-cleanup-facets'
 import {
   matchesWorkspaceCleanupActivity,
   matchesWorkspaceCleanupAgent,
@@ -33,15 +28,6 @@ export type WorkspaceCleanupQueryResult = {
   selectableIdentities: string[]
   totalCount: number
   matchedCount: number
-}
-
-export function matchesWorkspaceCleanupFilters(
-  facets: WorkspaceCleanupFacets,
-  filters: WorkspaceCleanupFilterState,
-  now: number = Date.now()
-): boolean {
-  const query = filters.query.trim().toLowerCase()
-  return matchesWorkspaceCleanupFiltersWithQuery(facets, filters, now, query)
 }
 
 function matchesWorkspaceCleanupFiltersWithQuery(
@@ -91,15 +77,6 @@ export function runWorkspaceCleanupQuery(
     totalCount: facets.length,
     matchedCount: rows.length
   }
-}
-
-export function queryWorkspaceCleanupCandidates(
-  candidates: readonly WorkspaceCleanupCandidate[],
-  query: WorkspaceCleanupQuery,
-  sources: WorkspaceCleanupFacetSources = {},
-  now: number = Date.now()
-): WorkspaceCleanupQueryResult {
-  return runWorkspaceCleanupQuery(buildWorkspaceCleanupFacetList(candidates, sources), query, now)
 }
 
 /** Count each facet group independently so badges explain its restriction without rerunning the full pipeline per group. */

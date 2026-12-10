@@ -63,13 +63,6 @@ export function readPendingProfileProjectMoveIntents(
     : []
 }
 
-export function profileProjectMoveIntentPath(userDataPath: string, intentId: string): string {
-  if (!/^[0-9a-f-]{36}$/.test(intentId)) {
-    throw new Error('Invalid profile move intent ID')
-  }
-  return join(getMioProfileMoveIntentDirectory(userDataPath), `${intentId}.json`)
-}
-
 function readProfileProjectMoveIntent(path: string): ProfileProjectMoveIntent {
   let parsed: unknown
   try {

@@ -222,11 +222,6 @@ export function structuredAgentModelCatalogAccountReads(
   }
 }
 
-/** Relevant settings warm an existing owner; they never construct one or expand the used-agent policy. */
-export function prewarmStructuredAgentModelCatalogs(): void {
-  void ownerSlot?.pending.then((owner) => owner.modelCatalog?.prewarm()).catch(() => {})
-}
-
 // Re-exported so the runtime deps type can reference the resolver shape without
 // importing the service module directly.
 export type RuntimeAgentAccountHomeResolver = AgentModelCatalogServiceDeps['resolveAccountHome']

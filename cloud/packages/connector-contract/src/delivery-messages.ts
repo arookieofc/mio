@@ -163,8 +163,6 @@ export const CHAT_GONE_REFUSAL = 'chat_gone'
 
 // A resume whose chat's newest turn no longer failed (resumed, answered or replaced since).
 export const NOT_FAILED_REFUSAL = 'not_failed'
-// What a resume's send says, as the app's own Continue does.
-export const CONNECTOR_RESUME_TEXT = 'Continue where you left off.'
 
 // A mention of the bot with no words of its own. Its prompt or text (and the asker's text) is
 // BARE_MENTION_TEXT. With asker.earlierOwn the machine tells the agent those messages are the request;

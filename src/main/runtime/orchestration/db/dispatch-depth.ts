@@ -139,18 +139,15 @@ export function liveDispatchCreatorEvaluation(db: OrchestrationDb, creator: Disp
   })
 }
 
-export type DispatchDepthMethods = {
-  creatorStartsChatWorkers: typeof creatorStartsChatWorkers
-  resolveCreatorDepth: typeof resolveCreatorDepth
-  resolveCreatorDispatchId: typeof resolveCreatorDispatchId
-  resolveChildDispatchDepth: typeof resolveChildDispatchDepth
+const dispatchDepthMethods = {
+  creatorStartsChatWorkers,
+  resolveCreatorDepth,
+  resolveCreatorDispatchId,
+  resolveChildDispatchDepth
 }
 
+export type DispatchDepthMethods = typeof dispatchDepthMethods
+
 export function attachDispatchDepth(ctor: { prototype: object }): void {
-  Object.assign(ctor.prototype, {
-    creatorStartsChatWorkers,
-    resolveCreatorDepth,
-    resolveCreatorDispatchId,
-    resolveChildDispatchDepth
-  })
+  Object.assign(ctor.prototype, dispatchDepthMethods)
 }

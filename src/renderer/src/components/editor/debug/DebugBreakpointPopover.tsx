@@ -1,4 +1,7 @@
-import { useState } from 'react'
+import {
+  DebugBreakpointConditionFields,
+  useDebugBreakpointConditions
+} from './DebugBreakpointConditionFields'
 import { DebugTemporaryBreakpointToggle } from './DebugTemporaryBreakpointToggle'
 import { Button } from '../../ui/button'
 import { Popover, PopoverAnchor, PopoverContent } from '../../ui/popover'
@@ -33,9 +36,7 @@ export function DebugBreakpointPopover({
   const updateBreakpoint = useDebugSessionStore((s) => s.updateBreakpoint)
   const removeBreakpoint = useDebugSessionStore((s) => s.removeBreakpoint)
 
-  const [condition, setCondition] = useState(bp?.condition ?? '')
-  const [hitCondition, setHitCondition] = useState(bp?.hitCondition ?? '')
-  const [logMessage, setLogMessage] = useState(bp?.logMessage ?? '')
+  const draft = useDebugBreakpointConditions(bp)
 
   if (!bp) {
     return null
@@ -45,16 +46,7 @@ export function DebugBreakpointPopover({
   const isActive = status === 'starting' || status === 'running' || status === 'stopped'
 
   const commitDraft = (): void => {
-    void updateBreakpoint(
-      filePath,
-      line,
-      {
-        condition: condition.trim() || null,
-        hitCondition: hitCondition.trim() || null,
-        logMessage: logMessage.trim() || null
-      },
-      fileKey
-    )
+    void updateBreakpoint(filePath, line, draft.readPatch(), fileKey)
   }
 
   const commitAndClose = (): void => {
@@ -129,61 +121,12 @@ export function DebugBreakpointPopover({
             onToggle={(temporary) => void updateBreakpoint(filePath, line, { temporary }, fileKey)}
           />
 
-          <label className="block space-y-1">
-            <span className="block text-[11px] text-muted-foreground">
-              {t('auto.components.editor.debug.breakpointConditionLabel', 'Condition')}
-            </span>
-            <input
-              type="text"
-              autoFocus={!focusLog}
-              value={condition}
-              onChange={(e) => setCondition(e.target.value)}
-              onBlur={commitDraft}
-              onKeyDown={handleKeyDown}
-              placeholder={t(
-                'auto.components.editor.debug.breakpointConditionPlaceholder',
-                'e.g. count > 10'
-              )}
-              className="h-7 w-full rounded border border-border/70 bg-background px-2 font-mono text-[11px] text-foreground outline-none focus:border-primary"
-            />
-          </label>
-
-          <label className="block space-y-1">
-            <span className="block text-[11px] text-muted-foreground">
-              {t('auto.components.editor.debug.breakpointHitCountLabel', 'Hit Count')}
-            </span>
-            <input
-              type="text"
-              value={hitCondition}
-              onChange={(e) => setHitCondition(e.target.value)}
-              onBlur={commitDraft}
-              onKeyDown={handleKeyDown}
-              placeholder={t(
-                'auto.components.editor.debug.breakpointHitCountPlaceholder',
-                'e.g. 5 or >= 3'
-              )}
-              className="h-7 w-full rounded border border-border/70 bg-background px-2 font-mono text-[11px] text-foreground outline-none focus:border-primary"
-            />
-          </label>
-
-          <label className="block space-y-1">
-            <span className="block text-[11px] text-muted-foreground">
-              {t('auto.components.editor.debug.breakpointLogMessageLabel', 'Log Message')}
-            </span>
-            <input
-              type="text"
-              autoFocus={focusLog}
-              value={logMessage}
-              onChange={(e) => setLogMessage(e.target.value)}
-              onBlur={commitDraft}
-              onKeyDown={handleKeyDown}
-              placeholder={t(
-                'auto.components.editor.debug.breakpointLogMessagePlaceholder',
-                'e.g. Value: {x}'
-              )}
-              className="h-7 w-full rounded border border-border/70 bg-background px-2 font-mono text-[11px] text-foreground outline-none focus:border-primary"
-            />
-          </label>
+          <DebugBreakpointConditionFields
+            draft={draft}
+            onBlur={commitDraft}
+            onKeyDown={handleKeyDown}
+            focusField={focusLog ? 'logMessage' : 'condition'}
+          />
 
           <div className="flex items-center justify-end gap-1.5 pt-1">
             <Button

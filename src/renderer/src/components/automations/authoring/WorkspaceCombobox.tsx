@@ -13,6 +13,7 @@ import {
 import { useWindowedCommandVirtualizer } from '@/lib/list-interaction/use-windowed-command-virtualizer'
 import type { Worktree } from '../../../../../shared/worktree/types'
 import { useTranslate } from '@/i18n/use-translate'
+import { useCancelAnimationFrame } from '@/hooks/use-cancel-animation-frame'
 
 // Why: `py-1.5` around a 20px text line; fixed so rows never need measuring.
 const WORKSPACE_OPTION_HEIGHT = 32
@@ -176,12 +177,7 @@ export function WorkspaceCombobox({
   const focusFrameRef = React.useRef<number | null>(null)
   const selected = worktrees.find((worktree) => worktree.id === value) ?? null
 
-  const cancelFocusFrame = React.useCallback((): void => {
-    if (focusFrameRef.current !== null) {
-      cancelAnimationFrame(focusFrameRef.current)
-      focusFrameRef.current = null
-    }
-  }, [])
+  const cancelFocusFrame = useCancelAnimationFrame(focusFrameRef)
 
   const setInputNode = React.useCallback(
     (node: HTMLInputElement | null): void => {

@@ -1,13 +1,14 @@
 import { selectWorktreesByRepo } from '../../../../store/workspaces/catalog/workspace-record-fields'
+import { toggleSetValue } from '../../../../../../shared/collections/toggle-set-value'
 import {
   useCallback,
-  useEffect,
   useRef,
   useState,
   type Dispatch,
   type MutableRefObject,
   type SetStateAction
 } from 'react'
+import { useLatestRefEffect } from '@/hooks/useLatestRef'
 import {
   activateAndRevealWorkspace,
   activateAndRevealWorktree
@@ -81,13 +82,7 @@ export function useResourceUsageActions({
   const toggleRepo = useCallback(
     (repoId: string): void => {
       setCollapsedRepos((prev) => {
-        const next = new Set(prev)
-        if (next.has(repoId)) {
-          next.delete(repoId)
-        } else {
-          next.add(repoId)
-        }
-        return next
+        return toggleSetValue(prev, repoId)
       })
     },
     [setCollapsedRepos]
@@ -96,13 +91,7 @@ export function useResourceUsageActions({
   const toggleWorktree = useCallback(
     (worktreeId: string): void => {
       setCollapsedWorktrees((prev) => {
-        const next = new Set(prev)
-        if (next.has(worktreeId)) {
-          next.delete(worktreeId)
-        } else {
-          next.add(worktreeId)
-        }
-        return next
+        return toggleSetValue(prev, worktreeId)
       })
     },
     [setCollapsedWorktrees]
@@ -185,9 +174,7 @@ export function useResourceUsageActions({
 
   // Read when an end is asked for, so a reread starting or ending keeps these callbacks and their rows unchanged.
   const sessionsRereadingRef = useRef(sessionsRereading)
-  useEffect(() => {
-    sessionsRereadingRef.current = sessionsRereading
-  }, [sessionsRereading])
+  useLatestRefEffect(sessionsRereadingRef, sessionsRereading)
   const handleKillSession = useCallback(
     (session: UnifiedSessionRow): void => {
       if (session.readOnly) {
@@ -308,5 +295,3 @@ export function useResourceUsageActions({
     openSpaceResults
   }
 }
-
-export type ResourceUsageActions = ReturnType<typeof useResourceUsageActions>

@@ -170,14 +170,7 @@ export function useMobileTasksRuntimeHydration(model: ClientSettingsActionsModel
       setTaskStateHydrated(true)
     }
 
-    if (!client || connState !== 'connected') {
-      taskResumeRef.current = {}
-      setRuntimeTaskSettings({})
-      setTrustedMioHooks({})
-      setMioYamlTrustPrompt(null)
-      setGithubProjectHiddenFieldIdsByView({})
-      setTaskStateHydrated(false)
-      setTasksSupportState({ kind: 'unknown', client: null })
+    function dismissTaskOverlays(): void {
       setShowLinearConnect(false)
       setShowFilterSheet(false)
       setShowGitHubProjectPicker(false)
@@ -193,6 +186,17 @@ export function useMobileTasksRuntimeHydration(model: ClientSettingsActionsModel
       setPendingHostedStateChange(null)
       setMergeMethodTaskItem(null)
       setMergeMethodProjectRow(null)
+    }
+
+    if (!client || connState !== 'connected') {
+      taskResumeRef.current = {}
+      setRuntimeTaskSettings({})
+      setTrustedMioHooks({})
+      setMioYamlTrustPrompt(null)
+      setGithubProjectHiddenFieldIdsByView({})
+      setTaskStateHydrated(false)
+      setTasksSupportState({ kind: 'unknown', client: null })
+      dismissTaskOverlays()
       applyKeptView(readKeptTaskHydration(queryClient, hostId))
       return
     }
@@ -200,21 +204,7 @@ export function useMobileTasksRuntimeHydration(model: ClientSettingsActionsModel
     let stale = false
     setTaskStateHydrated(false)
     setTasksSupportState({ kind: 'unknown', client })
-    setShowLinearConnect(false)
-    setShowFilterSheet(false)
-    setShowGitHubProjectPicker(false)
-    setShowGitHubProjectViewPicker(false)
-    setPendingGitHubProjectViewSelection(null)
-    setProjectRepoNotInMio(null)
-    setDetailPayload(null)
-    setProjectRowDetail(null)
-    setShowCreateTargetPicker(false)
-    setLinearStatusPickerItem(null)
-    setPendingHostedMerge(null)
-    setPendingProjectGitHubMerge(null)
-    setPendingHostedStateChange(null)
-    setMergeMethodTaskItem(null)
-    setMergeMethodProjectRow(null)
+    dismissTaskOverlays()
 
     // A revisit opens on the hydration this document last read for the host; the reads below confirm or correct it.
     const kept = readKeptTaskHydration(queryClient, hostId)

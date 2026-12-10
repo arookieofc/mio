@@ -1,11 +1,12 @@
-import { useCallback, useContext, useEffect } from 'react'
-import { AccessibilityInfo } from 'react-native'
+import { createContext, useCallback, useContext, useEffect } from 'react'
+import { AccessibilityInfo, Platform } from 'react-native'
+import { InsideBottomDrawerContext } from '../components/bottom-drawer/bottom-drawer-modal-host-scope'
 import { TransientToast } from '../components/feedback/TransientToast'
 import { useGlobalSearchParams } from 'expo-router'
 import { useRouteHandoff } from '../navigation/route-handoff'
 import { firstParam } from '../navigation/route-param-reader'
 import { CircleArrowUp } from 'lucide-react-native'
-import { MobileStateView } from '../components/feedback/MobileStateView'
+import { MobileStateView, type MobileStateAction } from '../components/feedback/MobileStateView'
 import { useOptionalHostProtocolGates } from '../components/host-connection/host-protocol-gates-context'
 import { ListRow } from '../components/list/ListGroup'
 import { useHostProfile } from '../host-catalog/use-host-profile'
@@ -22,6 +23,9 @@ export type HostUpdateNoticeTarget = {
   action: { label: string; onPress: () => void } | null
 }
 
+/** Set by a screen acting on a server its computer reaches outside a workspace route, e.g. Automations. */
+export const HostUpdateServerContext = createContext<string | undefined>(undefined)
+
 /**
  * Who a "needs a newer Mio" refusal names and what its one action does. Inside a server
  * workspace it names that server, which its computer updates, so there is no phone action.
@@ -37,6 +41,8 @@ export function useHostUpdateNoticeTarget(
   // In a host-served page Edit computer is native, so the page hands the route to the shell.
   const router = useRouteHandoff()
   const server = useContext(WorkspaceServerContext)
+  const namedServer = useContext(HostUpdateServerContext)
+  const inNativeSheet = useContext(InsideBottomDrawerContext) && Platform.OS !== 'web'
   const gates = useOptionalHostProtocolGates()
   // A caller that already shows the computer's name passes it, so no catalog read repeats it.
   const profileName = useHostDisplay(useHostProfile(options.hostName ? '' : hostId)).title
@@ -51,8 +57,15 @@ export function useHostUpdateNoticeTarget(
     // Edit computer opens the sheet only when the computer takes the update from a phone.
     router.push(`/h/${encodeURIComponent(hostId)}/edit?update=mio`)
   }, [router, hostId])
+  if (namedServer !== undefined && options.computer !== true) {
+    return { name: namedServer, action: null }
+  }
   if (onServer) {
     return { name: server.name ?? computerName, action: null }
+  }
+  // A native sheet would stay over Edit computer and closing it loses its draft, so it only names the computer.
+  if (inNativeSheet) {
+    return { name: computerName, action: null }
   }
   return {
     name: computerName,
@@ -76,15 +89,26 @@ export function HostUpdateNotice(props: {
   computer?: boolean
   /** The computer's name when the screen already has it. */
   hostName?: string
+  /** A screen's own second action beside Update, e.g. Check again once the computer is updated, or Back. */
+  recheck?: { label: string; onPress: () => void } | null
+  /** The phone can't talk to this computer's Mio at all (its connection is refused), so Edit
+   *  computer can't open either: this action shows in place of Update. */
+  unreachable?: MobileStateAction
+  /** A server the computer reaches and updates, outside a server workspace: named, with no phone action. */
+  serverName?: string
   bottomInset?: number
 }) {
   const t = useMobileTranslation()
   const colors = useMobileColors()
-  const target = useHostUpdateNoticeTarget(props.hostId, {
+  // A named server needs no profile read, so its name stands in for the computer's.
+  const knownName = props.serverName ?? props.hostName
+  const routeTarget = useHostUpdateNoticeTarget(props.hostId, {
     ...(props.computer ? { computer: true } : {}),
-    ...(props.hostName ? { hostName: props.hostName } : {})
+    ...(knownName ? { hostName: knownName } : {})
   })
+  const target = props.serverName ? { name: props.serverName, action: null } : routeTarget
   const title = t('host.updateNotice.title', 'Update Mio on {{host}}', { host: target.name })
+  const primary = props.unreachable ?? target.action
   if (props.variant === 'row') {
     return (
       <ListRow
@@ -101,7 +125,8 @@ export function HostUpdateNotice(props: {
       icon={CircleArrowUp}
       title={title}
       message={props.feature}
-      action={target.action}
+      action={primary ?? props.recheck ?? null}
+      secondaryAction={primary ? (props.recheck ?? null) : null}
       {...(props.bottomInset !== undefined ? { bottomInset: props.bottomInset } : {})}
     />
   )
@@ -117,7 +142,7 @@ export function useHostUpdateToast(
   action: HostUpdateNoticeTarget['action']
 } {
   const t = useMobileTranslation()
-  const target = useHostUpdateNoticeTarget(hostId)
+  const target = useHostUpdateNoticeTarget(hostId, serverName ? { hostName: serverName } : {})
   return {
     message: t('host.updateNotice.toast', 'Needs a newer Mio on {{host}}', {
       host: serverName ?? target.name

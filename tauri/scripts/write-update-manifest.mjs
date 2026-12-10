@@ -1,8 +1,13 @@
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
+import { DESKTOP_STABLE_TAG } from '../../config/scripts/release/versioning/release-tag-patterns.mjs'
 
 const directory = process.argv[2]
 const { version } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url)))
+const tag = process.argv[3] ?? `v${version}`
+if (!DESKTOP_STABLE_TAG.test(tag) || tag.slice(1) !== version) {
+  throw new Error(`Update tag ${tag} must match package.json version ${version}`)
+}
 const suffixes = {
   'windows-x86_64': '-setup.exe',
   'darwin-aarch64': '.app.tar.gz',
@@ -31,7 +36,7 @@ for (const target of readdirSync(directory, { withFileTypes: true })) {
   }
   platforms[target.name] = {
     signature,
-    url: `https://github.com/arookieofc/mio/releases/download/v${version}/${encodeURIComponent(
+    url: `https://github.com/arookieofc/mio/releases/download/${tag}/${encodeURIComponent(
       basename(artifact)
     )}`
   }

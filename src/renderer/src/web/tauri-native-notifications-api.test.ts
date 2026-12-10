@@ -187,4 +187,79 @@ describe('tauri native notifications', () => {
     const notifications = createTauriNativeNotificationsApi()
     await expect(notifications?.getDesktopAwayState?.()).resolves.toBeUndefined()
   })
+
+  it('routes tapped gitlab-todo notifications to Tasks GitLab My Todos and honors gitlabTodos setting', async () => {
+    const actionListeners: ((payload: unknown) => void)[] = []
+    let storedSettings: Record<string, unknown> = {}
+    const invoke = vi.fn(() => Promise.resolve(undefined))
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the stub supplies only the Tauri globals exercised by this unit test.
+    const windowStub = new EventTarget() as unknown as Window & typeof globalThis
+    Object.assign(windowStub, {
+      __TAURI_INTERNALS__: { invoke },
+      __TAURI__: {
+        notification: {
+          onAction: vi.fn(async (listener: (payload: unknown) => void) => {
+            actionListeners.push(listener)
+            return { unregister: async () => {} }
+          })
+        }
+      },
+      localStorage: { getItem: () => JSON.stringify(storedSettings) }
+    })
+    vi.stubGlobal('window', windowStub)
+    vi.stubGlobal('Notification', { permission: 'granted' })
+
+    const { createTauriNativeNotificationsApi } = await import('./tauri-native-notifications-api')
+    const { createTauriNativeUiApi } = await import('./tauri-native-ui-api')
+    const notifications = createTauriNativeNotificationsApi()
+    const ui = createTauriNativeUiApi()
+    const openedTasks = vi.fn()
+    ui.onOpenTasks?.(openedTasks)
+
+    const result = await notifications?.dispatch({
+      source: 'gitlab-todo',
+      notificationId: 'gitlab-todo:77',
+      attentionKey: 'gitlab-todo:77',
+      gitlabTodoCount: 1,
+      gitlabTodoActionName: 'review_requested',
+      gitlabTodoTitle: 'Fix webhook retries',
+      gitlabTodoProjectPath: 'org/app'
+    })
+    expect(result).toEqual({ delivered: true })
+    expect(invoke).toHaveBeenCalledWith(
+      'plugin:notification|notify',
+      expect.objectContaining({
+        options: expect.objectContaining({
+          title: 'GitLab · Review requested',
+          body: 'org/app · Fix webhook retries'
+        })
+      })
+    )
+
+    actionListeners[0]?.({
+      actionId: 'tap',
+      notification: { extra: { mioNotificationId: 'gitlab-todo:77' } }
+    })
+    await Promise.resolve()
+    await Promise.resolve()
+
+    expect(invoke).toHaveBeenCalledWith('mio_reveal_window', undefined)
+    expect(openedTasks).toHaveBeenCalledWith({
+      taskSource: 'gitlab',
+      gitlabView: 'todos'
+    })
+
+    invoke.mockClear()
+    storedSettings = { notifications: { gitlabTodos: false } }
+    const suppressed = await notifications?.dispatch({
+      source: 'gitlab-todo',
+      notificationId: 'gitlab-todo:78',
+      gitlabTodoCount: 1,
+      gitlabTodoActionName: 'mentioned',
+      gitlabTodoTitle: 'Ping',
+      gitlabTodoProjectPath: 'org/app'
+    })
+    expect(suppressed).toEqual({ delivered: false, reason: 'source-disabled' })
+    expect(invoke).not.toHaveBeenCalled()
+  })
 })

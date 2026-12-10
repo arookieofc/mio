@@ -148,13 +148,6 @@ export function collectLineageSlotTargets(
   return source.flatMap((identity) => ownSlot(state, identity).targets)
 }
 
-export function selectCollapsedLineageSlots(
-  state: AppState,
-  source: WorktreeLineageSource
-): LineageSlotRecord {
-  return selectLineageSlot(state, source).record
-}
-
 function selectLineageSlot(
   state: AppState,
   source: WorktreeLineageSource
@@ -208,11 +201,4 @@ export function useLineageSlotSummary(
     () => ({ exceptions: fromLineageSlotRecord(summary), latestAt: summary.latestAt }),
     [summary]
   )
-}
-
-export function selectLineageLatestAt(
-  state: AppState,
-  source: WorktreeLineageSource
-): number | null {
-  return selectLineageSlot(state, source).latestAt
 }

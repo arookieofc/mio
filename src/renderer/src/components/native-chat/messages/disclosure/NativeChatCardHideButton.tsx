@@ -5,9 +5,6 @@ import { useTranslate } from '@/i18n/use-translate'
 import { hideNativeChatCardKind } from './native-chat-card-kind-hidden-toast'
 import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
 
-/** Put on a hideable chat card's outer element so its Hide button reveals on card hover. */
-export const NATIVE_CHAT_HIDEABLE_CARD_CLASS = 'group/chat-card'
-
 /** The Hide icon at the end of a chat card's header, shown on card hover or keyboard focus. */
 export function NativeChatCardHideButton({
   updates,

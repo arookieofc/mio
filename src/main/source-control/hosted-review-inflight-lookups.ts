@@ -1,3 +1,4 @@
+import { trimBoundedCollection } from '../../shared/collections/bounded-collection'
 import type { HostedReviewForBranchOutcome } from '../../shared/source-control/hosted-review/hosted-review-contracts'
 import {
   HOSTED_REVIEW_LOOKUP_DEADLINE_MS,
@@ -71,12 +72,6 @@ export function expireOverdueInflight(now: number): void {
 
 export function trackInflight(key: string, record: InflightRecord): void {
   inflight.set(key, record)
-  while (inflight.size > MAX_INFLIGHT_LOOKUPS) {
-    const oldest = inflight.keys().next().value
-    if (oldest === undefined) {
-      break
-    }
-    // Eviction bounds memory without expiring callers, but loses wall-clock sweeping; keep the cap above realistic concurrency.
-    inflight.delete(oldest)
-  }
+  // Eviction bounds memory without expiring callers, but loses wall-clock sweeping; keep the cap above realistic concurrency.
+  trimBoundedCollection(inflight, MAX_INFLIGHT_LOOKUPS)
 }

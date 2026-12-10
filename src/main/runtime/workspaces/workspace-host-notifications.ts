@@ -3,7 +3,12 @@ import type { MioRuntimeWithHydrateHeadlessMobileSessionTabsFromWorkspaceSession
 import type { MioRuntimeWithBuildHeadlessMobileSessionBrowserTabs } from '../session-lifecycle/projection/build-headless-mobile-session-browser-tabs'
 import type { MioRuntimeWithScheduleMobileSessionTabsChanged } from '../session-tabs/publication/session-tabs-change-publication'
 import type { RuntimeWorkspaceRepoScanRefresh } from './catalog/workspace-repo-scan-refresh'
-import type { SshConnectionState } from '../../../shared/remote-runtime/ssh/ssh-types'
+import type {
+  PortForwardEntry,
+  SshConnectionState,
+  UnrestoredPortForward
+} from '../../../shared/remote-runtime/ssh/ssh-types'
+import type { RuntimeHostStatusSnapshot } from '../../../shared/remote-runtime/host-status/runtime-host-status'
 import { getPublicSshState } from '../hosts/platform-probe/public-ssh-state'
 import { splitWorktreeId } from '../../../shared/worktree/id'
 import { RuntimeEmulatorBinding } from '../emulator/runtime-emulator-binding'
@@ -47,6 +52,42 @@ export abstract class MioRuntimeWithNotifySshStateChanged extends RuntimeEmulato
       this.legacyWorkerRecovery.cancelScope(`ssh:${targetId}`)
     }
     this.emitClientEvent({ type: 'sshStateChanged', targetId, state: getPublicSshState(state)! })
+  }
+
+  /** Interactive SSH auth prompt; the answer never enters events — ssh.submitCredential carries it. */
+  notifySshCredentialRequest(request: {
+    requestId: string
+    targetId: string
+    kind: 'passphrase' | 'password' | 'keyboard-interactive'
+    detail: string
+    echo?: boolean
+  }): void {
+    this.emitClientEvent({ type: 'sshCredentialRequest', ...request })
+  }
+
+  notifySshCredentialResolved(requestId: string): void {
+    this.emitClientEvent({ type: 'sshCredentialResolved', requestId })
+  }
+
+  notifySshTargetRemoved(targetId: string): void {
+    this.emitClientEvent({ type: 'sshTargetRemoved', targetId })
+  }
+
+  notifySshPortForwardsChanged(
+    targetId: string,
+    forwards: PortForwardEntry[],
+    unrestored?: UnrestoredPortForward[]
+  ): void {
+    this.emitClientEvent({
+      type: 'sshPortForwardsChanged',
+      targetId,
+      forwards,
+      ...(unrestored ? { unrestored } : {})
+    })
+  }
+
+  notifyRuntimeEnvironmentStatusChanged(snapshot: RuntimeHostStatusSnapshot): void {
+    this.emitClientEvent({ type: 'runtimeEnvironmentStatusChanged', snapshot })
   }
 
   notifySshRelayReady(targetId: string): void {

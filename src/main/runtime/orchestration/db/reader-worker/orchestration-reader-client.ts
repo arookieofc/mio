@@ -13,6 +13,7 @@ import type {
 } from '../../../../worker-threads/worker-thread-transport'
 import { readConnectorWorkerCandidates } from '../connector-workers/connector-worker-candidates'
 import { readPipelineRunSummaries } from '../tasks/pipeline-run-summaries'
+import { readPipelineActivity } from '../tasks/pipeline-activity-store'
 import type { OrchestrationDbConnection } from '../orchestration-db'
 import type {
   OrchestrationReadName,
@@ -43,7 +44,8 @@ const IN_PLACE: {
 } = {
   connectorWorkerCandidates: (connection, args) =>
     readConnectorWorkerCandidates(connection, args.sessionIds, args.now),
-  pipelineRunSummaries: readPipelineRunSummaries
+  pipelineRunSummaries: readPipelineRunSummaries,
+  pipelineActivity: readPipelineActivity
 }
 
 /** The file a connection reads; empty for an in-memory database. */
@@ -127,12 +129,4 @@ let shared: OrchestrationReaderClient | null = null
 export function orchestrationReader(): OrchestrationReaderClient {
   shared ??= new OrchestrationReaderClient()
   return shared
-}
-
-/** At quit, before the file is replaced: the thread's idle connection would otherwise keep it open. */
-export async function closeOrchestrationReader(): Promise<void> {
-  const client = shared
-  shared = null
-  // A thread that failed to retire may still hold the file; the swap then finds it busy.
-  await client?.close().catch(() => {})
 }

@@ -328,10 +328,3 @@ export function projectHostSetupProjectionFromRepos(
     setups
   }
 }
-
-export function getProjectHostSetupsForProject(
-  setups: readonly ProjectHostSetup[],
-  projectId: string
-): readonly ProjectHostSetup[] {
-  return setups.filter((setup) => setup.projectId === projectId)
-}

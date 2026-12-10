@@ -119,7 +119,7 @@ describe('WSL move orchestrator sidecar', () => {
     expect(ports.start).not.toHaveBeenCalled()
   })
 
-  it('takes back a decline read after the outage when the user added the host during it', () => {
+  it('takes back a decline read after the outage when the user added the host during it', async () => {
     createWslMoveOrchestratorStore(userDataPath).save(records('Ubuntu-A'))
     renameSync(path, `${path}.held`)
     mkdirSync(path)
@@ -129,6 +129,7 @@ describe('WSL move orchestrator sidecar', () => {
     rmSync(path, { recursive: true })
     renameSync(`${path}.held`, path)
     orchestrator.hostAddedByUser('Ubuntu-B')
+    await orchestrator.whenIdle()
 
     expect(stateOf(orchestrator, 'Ubuntu-A')).toEqual({ kind: 'pending' })
     expect(distrosOnDisk(path)[wslMoveJournalKey('Ubuntu-A')].state).toEqual({ kind: 'pending' })

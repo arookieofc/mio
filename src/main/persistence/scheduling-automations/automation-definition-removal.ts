@@ -20,6 +20,18 @@ export function deleteAutomation(
       context: automationProjectionContext(operations.state, operations.storageAuthority, false)
     })
   }
+  if (
+    operations.state.automationRuns?.some(
+      (run) =>
+        run.automationId === id &&
+        run.checkoutReservation &&
+        (run.status === 'dispatching' || run.status === 'dispatched')
+    )
+  ) {
+    throw new Error(
+      'This workflow is using its checkout. Settle the active run before deleting it.'
+    )
+  }
   operations.state.automations = (operations.state.automations ?? []).filter(
     (entry) => entry.id !== id
   )

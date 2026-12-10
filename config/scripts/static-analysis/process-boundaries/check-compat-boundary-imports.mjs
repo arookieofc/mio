@@ -21,7 +21,7 @@ export const COMPAT_FOLDERS = [
   },
   {
     folder: 'src/main/remote-layout-snapshot',
-    entries: ['remote-layout-snapshot-persistence', 'remote-layout-snapshot-recorder'],
+    entries: ['remote-layout-snapshot-persistence'],
     importers: ['src/main/persistence/loading-store/store-domain-composition.ts']
   }
 ]

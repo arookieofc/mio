@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useLatestRef } from '../../hooks/use-latest-ref'
 import type { Repo } from '../../../../src/shared/repository/repo-types'
 import { getRepoExecutionHostId } from '../../../../src/shared/execution-host/execution-host'
 import { ConfirmModal } from '../../components/sheets/ConfirmModal'
@@ -70,10 +71,7 @@ export function useFolderCreateFlow(args: {
   // The newest form opened, still set after it closes: an older form's late answer shows nothing over it.
   const latestRef = useRef<ComposerLaunch | SetupChoice | null>(null)
   // Late answers show nothing once this screen is left or covered; the create itself still settles.
-  const presentingRef = useRef(observing)
-  useEffect(() => {
-    presentingRef.current = observing
-  }, [observing])
+  const presentingRef = useLatestRef(observing)
   useEffect(
     () => () => {
       presentingRef.current = false

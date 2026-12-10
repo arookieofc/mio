@@ -36,6 +36,7 @@ export function useNativeChatTranscriptSlots({
     thinking: boolean
     stopping?: boolean
     activityText?: string | null
+    waitingFor?: string | null
   }
 }): {
   slots: NativeChatTranscriptSlot[]
@@ -62,7 +63,7 @@ export function useNativeChatTranscriptSlots({
     subagentHeads,
     forkOffer
   } = input
-  const { tailRow, thinking, stopping = false, activityText } = line
+  const { tailRow, thinking, stopping = false, activityText, waitingFor } = line
   const draws = tailRow === 'activity'
   const working = isWorking || lifecycleWorking
   // Which rows are in the live turn is structure: found once per save, not per streamed frame.
@@ -86,6 +87,7 @@ export function useNativeChatTranscriptSlots({
         thinking,
         stopping,
         activityText,
+        waitingFor,
         messages: liveTurnHasRows ? messages : NO_ROWS,
         inLiveWorkingTurn: (index) =>
           isNativeChatRowInLiveWorkingTurn(
@@ -97,6 +99,7 @@ export function useNativeChatTranscriptSlots({
       }),
     [
       activityText,
+      waitingFor,
       draws,
       liveTurnHasRows,
       liveTurnKey,

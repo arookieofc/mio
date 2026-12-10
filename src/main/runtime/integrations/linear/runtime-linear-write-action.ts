@@ -6,6 +6,27 @@ import {
 } from '../../../linear/issues/context/linear-access-errors'
 import { LinearWriteFailure } from '../../../linear/issues/linear-issue-write-support'
 
+export async function createOrRecoverLinearWrite<T>(
+  existing: T | null,
+  create: () => Promise<T>,
+  recover: () => Promise<T>,
+  confirm?: (record: T) => void
+): Promise<{ record: T; deduplicated: boolean }> {
+  if (existing) {
+    return { record: existing, deduplicated: true }
+  }
+  try {
+    const record = await create()
+    confirm?.(record)
+    return { record, deduplicated: false }
+  } catch (error) {
+    if (!(error instanceof LinearWriteFailure && error.kind === 'duplicate_id')) {
+      throw error
+    }
+    return { record: await recover(), deduplicated: true }
+  }
+}
+
 export async function runLinearWriteAction<Owner, Result>(
   resolveOwner: (signal: AbortSignal) => Promise<Owner>,
   write: (

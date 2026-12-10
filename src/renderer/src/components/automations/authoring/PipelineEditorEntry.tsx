@@ -5,6 +5,8 @@ import { Sheet, SheetContent, SheetTitle, SheetHeader } from '@/components/ui/sh
 import { useTranslate } from '@/i18n/use-translate'
 import type { AutomationDraft } from './AutomationEditorDialog'
 import { PipelineGraphEditor } from './PipelineGraphEditor'
+import { isBotAgent } from '../../../../../shared/bot-types'
+import { botAutomationSetup } from '../../../../../shared/bots/bot-agent-setup'
 
 export function PipelineEditorEntry({
   draft,
@@ -29,12 +31,18 @@ export function PipelineEditorEntry({
           ? t('automations.pipeline.edit', 'Edit workflow')
           : t('automations.pipeline.add', 'Add workflow nodes')}
       </Button>
-      <SheetContent aria-describedby={undefined} className="w-full sm:max-w-3xl">
+      <SheetContent aria-describedby={undefined} className="w-full sm:max-w-6xl">
         <SheetHeader>
           <SheetTitle>{t('automations.pipeline.editor', 'Workflow editor')}</SheetTitle>
         </SheetHeader>
         {open && (
           <PipelineGraphEditor
+            defaultAgent={
+              draft.bot && isBotAgent(draft.agentId)
+                ? botAutomationSetup({ ...draft.bot, runsIn: 'new' }, { agent: draft.agentId })
+                    .agent
+                : draft.agentId
+            }
             initial={draft.pipeline}
             onApply={(pipeline) => {
               onDraftChange((current) => {

@@ -478,11 +478,6 @@ const ROLL_ISOLATION_STAMP_MAX_AGE_MS = 2 * 60 * 60_000
 const REGION_PREFERENCE_RETENTION_MS = 30 * 24 * 60 * 60_000
 const REGIONAL_REHOME_UNREGISTERED_REFRESH_MS = 5 * 60_000
 const REGIONAL_REHOME_MAX_REFRESH_MS = 24 * 60 * 60_000
-// Drain grace is enforced by session-scoped cell state that any control
-// reconnect sheds, so receipted attempts can stall dual-homed past grace;
-// redrains re-dispatch them with the elapsed (zero) grace until they detach.
-export const REGIONAL_REHOME_REDRAIN_INTERVAL_MS = 60_000
-export const REGIONAL_REHOME_REDRAIN_SEND_LIMIT = 20
 export const REGIONAL_REHOME_QUARANTINE_FAILURES = 3
 export const REGIONAL_REHOME_QUARANTINE_MS = 15 * 60_000
 const REGIONAL_REHOME_QUARANTINE_EXCLUSION_LIMIT = 50
@@ -2140,34 +2135,10 @@ export class RelayAssignmentStore {
   async attestCellFence(cellId: string, cellIncarnation: string): Promise<number> {
     const now = this.now()
     return await this.database.transaction(async (transaction) => {
-      const cell = (
-        await transaction.queryLocked(`SELECT * FROM relay_cells WHERE cell_id = ?`, [cellId])
-      )[0]
-      if (!cell) throw new Error('cell_not_found')
-      if (integer(cell, 'enabled') !== 0) throw new Error('cell_fence_admission_enabled')
-      const runtime = (
-        await transaction.queryLocked(`SELECT * FROM relay_cell_runtime WHERE cell_id = ?`, [
-          cellId
-        ])
-      )[0]
-      if (
-        !runtime ||
-        text(runtime, 'cell_incarnation') !== cellIncarnation ||
-        integer(runtime, 'last_heartbeat_at') > now - this.heartbeatTtlMs
-      ) {
-        throw new Error('cell_fence_runtime_not_stale')
-      }
+      const runtime = await this.lockedCellFenceRuntime(transaction, cellId)
+      this.assertStaleCellFenceRuntime(runtime, cellIncarnation, now)
       const expiresAt = now + CELL_FENCE_TTL_MS
-      await transaction.query(
-        `INSERT INTO relay_cell_fences
-         (cell_id, cell_incarnation, attested_at, expires_at)
-         VALUES (?, ?, ?, ?)
-         ON CONFLICT (cell_id) DO UPDATE SET
-           cell_incarnation = excluded.cell_incarnation,
-           attested_at = excluded.attested_at,
-           expires_at = excluded.expires_at`,
-        [cellId, cellIncarnation, now, expiresAt]
-      )
+      await this.writeCellFenceAttestation(transaction, cellId, cellIncarnation, now, expiresAt)
       return expiresAt
     })
   }
@@ -2175,23 +2146,8 @@ export class RelayAssignmentStore {
   async adoptLegacyCellFence(cellId: string, cellIncarnation: string): Promise<number> {
     const now = this.now()
     return await this.database.transaction(async (transaction) => {
-      const cell = (
-        await transaction.queryLocked(`SELECT * FROM relay_cells WHERE cell_id = ?`, [cellId])
-      )[0]
-      if (!cell) throw new Error('cell_not_found')
-      if (integer(cell, 'enabled') !== 0) throw new Error('cell_fence_admission_enabled')
-      const runtime = (
-        await transaction.queryLocked(`SELECT * FROM relay_cell_runtime WHERE cell_id = ?`, [
-          cellId
-        ])
-      )[0]
-      if (
-        !runtime ||
-        text(runtime, 'cell_incarnation') !== cellIncarnation ||
-        integer(runtime, 'last_heartbeat_at') > now - this.heartbeatTtlMs
-      ) {
-        throw new Error('cell_fence_runtime_not_stale')
-      }
+      const runtime = await this.lockedCellFenceRuntime(transaction, cellId)
+      this.assertStaleCellFenceRuntime(runtime, cellIncarnation, now)
       const attempt = (
         await transaction.queryLocked(
           `SELECT attempt_id FROM relay_cell_fence_attempts
@@ -2201,16 +2157,7 @@ export class RelayAssignmentStore {
       )[0]
       if (attempt) throw new Error('legacy_cell_fence_attempt_exists')
       const expiresAt = now + CELL_FENCE_TTL_MS
-      await transaction.query(
-        `INSERT INTO relay_cell_fences
-         (cell_id, cell_incarnation, attested_at, expires_at)
-         VALUES (?, ?, ?, ?)
-         ON CONFLICT (cell_id) DO UPDATE SET
-           cell_incarnation = excluded.cell_incarnation,
-           attested_at = excluded.attested_at,
-           expires_at = excluded.expires_at`,
-        [cellId, cellIncarnation, now, expiresAt]
-      )
+      await this.writeCellFenceAttestation(transaction, cellId, cellIncarnation, now, expiresAt)
       return expiresAt
     })
   }
@@ -2221,16 +2168,7 @@ export class RelayAssignmentStore {
   ): Promise<void> {
     const now = this.now()
     await this.database.transaction(async (transaction) => {
-      const cell = (
-        await transaction.queryLocked(`SELECT * FROM relay_cells WHERE cell_id = ?`, [cellId])
-      )[0]
-      if (!cell) throw new Error('cell_not_found')
-      if (integer(cell, 'enabled') !== 0) throw new Error('cell_fence_admission_enabled')
-      const runtime = (
-        await transaction.queryLocked(`SELECT * FROM relay_cell_runtime WHERE cell_id = ?`, [
-          cellId
-        ])
-      )[0]
+      const runtime = await this.lockedCellFenceRuntime(transaction, cellId)
       const fence = (
         await transaction.queryLocked(`SELECT * FROM relay_cell_fences WHERE cell_id = ?`, [
           cellId
@@ -2272,18 +2210,7 @@ export class RelayAssignmentStore {
     const now = this.now()
     return await this.database.transaction(async (transaction) => {
       let createdAt = now
-      const cell = (
-        await transaction.queryLocked(`SELECT * FROM relay_cells WHERE cell_id = ?`, [
-          input.cellId
-        ])
-      )[0]
-      if (!cell) throw new Error('cell_not_found')
-      if (integer(cell, 'enabled') !== 0) throw new Error('cell_fence_admission_enabled')
-      const runtime = (
-        await transaction.queryLocked(`SELECT * FROM relay_cell_runtime WHERE cell_id = ?`, [
-          input.cellId
-        ])
-      )[0]
+      const runtime = await this.lockedCellFenceRuntime(transaction, input.cellId)
       if (!runtime || text(runtime, 'cell_incarnation') !== input.cellIncarnation) {
         throw new Error('cell_fence_runtime_mismatch')
       }
@@ -2529,89 +2456,29 @@ export class RelayAssignmentStore {
     return await this.database.transaction(async (transaction) => {
       const attemptRow = await lockedCellFenceAttempt(transaction, input.attemptId)
       assertCellFenceAttemptEvidence(attemptRow, input)
-      if (attemptRow.completed_at !== null) {
+      const wasCompleted = attemptRow.completed_at !== null
+      if (wasCompleted) {
         if (attemptRow.gce_operation !== gceOperation) {
           throw new Error('cell_fence_operation_not_attested')
         }
-        const cell = (
-          await transaction.queryLocked(`SELECT * FROM relay_cells WHERE cell_id = ?`, [
-            input.cellId
-          ])
-        )[0]
-        if (!cell) throw new Error('cell_not_found')
-        if (integer(cell, 'enabled') !== 0) throw new Error('cell_fence_admission_enabled')
-        const runtime = (
-          await transaction.queryLocked(`SELECT * FROM relay_cell_runtime WHERE cell_id = ?`, [
-            input.cellId
-          ])
-        )[0]
+      } else {
+        assertActiveCellFenceAttempt(attemptRow, input, now)
         if (
-          !runtime ||
-          text(runtime, 'cell_incarnation') !== input.cellIncarnation ||
-          integer(runtime, 'last_heartbeat_at') > now - this.heartbeatTtlMs
+          attemptRow.apply_started_at === null ||
+          attemptRow.gce_operation !== gceOperation
         ) {
-          throw new Error('cell_fence_runtime_not_stale')
-        }
-        const expiresAt = now + CELL_FENCE_TTL_MS
-        await transaction.query(
-          `INSERT INTO relay_cell_fences
-           (cell_id, cell_incarnation, attested_at, expires_at)
-           VALUES (?, ?, ?, ?)
-           ON CONFLICT (cell_id) DO UPDATE SET
-             cell_incarnation = excluded.cell_incarnation,
-             attested_at = excluded.attested_at,
-             expires_at = excluded.expires_at`,
-          [input.cellId, input.cellIncarnation, now, expiresAt]
-        )
-        await this.recordCommittedCellFence(
-          transaction,
-          input.cellId,
-          input.cellIncarnation,
-          input.attemptId,
-          now,
-          expiresAt
-        )
-        return {
-          expiresAt,
-          attempt: cellFenceAttempt(attemptRow)
+          throw new Error('cell_fence_operation_not_attested')
         }
       }
-      assertActiveCellFenceAttempt(attemptRow, input, now)
-      if (
-        attemptRow.apply_started_at === null ||
-        attemptRow.gce_operation !== gceOperation
-      ) {
-        throw new Error('cell_fence_operation_not_attested')
-      }
-      const cell = (
-        await transaction.queryLocked(`SELECT * FROM relay_cells WHERE cell_id = ?`, [
-          input.cellId
-        ])
-      )[0]
-      if (!cell) throw new Error('cell_not_found')
-      if (integer(cell, 'enabled') !== 0) throw new Error('cell_fence_admission_enabled')
-      const runtime = (
-        await transaction.queryLocked(`SELECT * FROM relay_cell_runtime WHERE cell_id = ?`, [
-          input.cellId
-        ])
-      )[0]
-      if (
-        !runtime ||
-        text(runtime, 'cell_incarnation') !== input.cellIncarnation ||
-        integer(runtime, 'last_heartbeat_at') > now - this.heartbeatTtlMs
-      ) {
-        throw new Error('cell_fence_runtime_not_stale')
-      }
+      const runtime = await this.lockedCellFenceRuntime(transaction, input.cellId)
+      this.assertStaleCellFenceRuntime(runtime, input.cellIncarnation, now)
       const expiresAt = now + CELL_FENCE_TTL_MS
-      await transaction.query(
-        `INSERT INTO relay_cell_fences
-         (cell_id, cell_incarnation, attested_at, expires_at)
-         VALUES (?, ?, ?, ?)
-         ON CONFLICT (cell_id) DO UPDATE SET
-           cell_incarnation = excluded.cell_incarnation,
-           attested_at = excluded.attested_at,
-           expires_at = excluded.expires_at`,
-        [input.cellId, input.cellIncarnation, now, expiresAt]
+      await this.writeCellFenceAttestation(
+        transaction,
+        input.cellId,
+        input.cellIncarnation,
+        now,
+        expiresAt
       )
       await this.recordCommittedCellFence(
         transaction,
@@ -2621,11 +2488,13 @@ export class RelayAssignmentStore {
         now,
         expiresAt
       )
-      await transaction.query(
-        `UPDATE relay_cell_fence_attempts SET completed_at = ? WHERE attempt_id = ?`,
-        [now, input.attemptId]
-      )
-      attemptRow.completed_at = now
+      if (!wasCompleted) {
+        await transaction.query(
+          `UPDATE relay_cell_fence_attempts SET completed_at = ? WHERE attempt_id = ?`,
+          [now, input.attemptId]
+        )
+        attemptRow.completed_at = now
+      }
       return { expiresAt, attempt: cellFenceAttempt(attemptRow) }
     })
   }
@@ -4008,28 +3877,7 @@ export class RelayAssignmentStore {
       await this.database.transaction(async (transaction) => {
         const assignment = await this.assignmentRow(transaction, identity)
         if (!assignment) throw new Error('assignment_not_found')
-        const assignmentCellId = text(assignment, 'cell_id')
-        if (input.cellId !== assignmentCellId) {
-          // Origin controls may renew work only while the exact forward
-          // migration is active; completion must fence late source activity.
-          const migration = (
-            await transaction.queryLocked(
-              `SELECT assignment_epoch FROM relay_assignment_migrations
-               WHERE user_id = ? AND relay_host_id = ?
-                 AND source_cell_id = ? AND target_cell_id = ?
-                 AND assignment_epoch = ?
-                 AND completed_at IS NULL AND aborted_at IS NULL`,
-              [
-                identity.userId,
-                identity.relayHostId,
-                input.cellId,
-                assignmentCellId,
-                integer(assignment, 'assignment_epoch')
-              ]
-            )
-          )[0]
-          if (!migration) throw new Error('activity_cell_not_authoritative')
-        }
+        await this.assertActivityCellAuthority(transaction, identity, assignment, input.cellId)
         const activityLeases = await this.lockAssignmentActivities(transaction, identity)
         const existing = activityLeaseById(activityLeases, input.activityId)
         const expiresAt = input.expiresAt ?? now + ASSIGNMENT_LIMITS.activityLeaseMs
@@ -4507,26 +4355,7 @@ export class RelayAssignmentStore {
     await this.database.transaction(async (transaction) => {
       const assignment = await this.assignmentRow(transaction, identity)
       if (!assignment) throw new Error('assignment_not_found')
-      const assignmentCellId = text(assignment, 'cell_id')
-      if (input.cellId !== assignmentCellId) {
-        const migration = (
-          await transaction.queryLocked(
-            `SELECT assignment_epoch FROM relay_assignment_migrations
-             WHERE user_id = ? AND relay_host_id = ?
-               AND source_cell_id = ? AND target_cell_id = ?
-               AND assignment_epoch = ?
-               AND completed_at IS NULL AND aborted_at IS NULL`,
-            [
-              identity.userId,
-              identity.relayHostId,
-              input.cellId,
-              assignmentCellId,
-              integer(assignment, 'assignment_epoch')
-            ]
-          )
-        )[0]
-        if (!migration) throw new Error('activity_cell_not_authoritative')
-      }
+      await this.assertActivityCellAuthority(transaction, identity, assignment, input.cellId)
       const lease = (
         await transaction.queryLocked(
           `SELECT * FROM relay_assignment_activity_leases
@@ -4846,74 +4675,16 @@ export class RelayAssignmentStore {
       const previousEpoch = integer(assignment, 'assignment_epoch')
       const assignmentEpoch = previousEpoch + 1
       const expiresAt = now + ASSIGNMENT_LIMITS.migrationLeaseMs
-      await transaction.query(
-        `UPDATE relay_assignments SET cell_id = ?, assignment_epoch = ?,
-           reserved_controls = reserved_controls + 1,
-           migration_leases = migration_leases + 1,
-           lease_expires_at = ?, last_activity_at = ?
-         WHERE user_id = ? AND relay_host_id = ?`,
-        [
-          targetCellId,
-          assignmentEpoch,
-          expiresAt,
-          now,
-          identity.userId,
-          identity.relayHostId
-        ]
-      )
-      await transaction.query(
-        `INSERT INTO relay_assignment_activity_leases
-         (user_id, relay_host_id, activity_id, activity_kind, cell_id,
-          request_units, expires_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?), (?, ?, ?, ?, ?, ?, ?, ?)`,
-        [
-          identity.userId,
-          identity.relayHostId,
-          pendingControlActivityId(assignmentEpoch),
-          'control',
-          targetCellId,
-          1,
-          expiresAt,
-          now,
-          identity.userId,
-          identity.relayHostId,
-          migrationActivityId(assignmentEpoch),
-          'migration',
-          targetCellId,
-          sourceRequestUnits,
-          expiresAt,
-          now
-        ]
-      )
-      await this.insertControlConnectionReservation(
-        transaction,
+      await this.createMigration(transaction, {
         identity,
+        sourceCellId,
         targetCellId,
         assignmentEpoch,
+        sourceRequestUnits,
+        targetReservedUnits,
         expiresAt,
         now
-      )
-      await transaction.query(
-        `INSERT INTO relay_assignment_migrations
-         (user_id, relay_host_id, source_cell_id, target_cell_id,
-          previous_epoch, assignment_epoch, source_request_units,
-          target_reserved_units, expires_at, target_registered_at,
-          completed_at, aborted_at, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, NULL, ?, ?)`,
-        [
-          identity.userId,
-          identity.relayHostId,
-          sourceCellId,
-          targetCellId,
-          previousEpoch,
-          assignmentEpoch,
-          sourceRequestUnits,
-          targetReservedUnits,
-          expiresAt,
-          now,
-          now
-        ]
-      )
+      })
       if (sourceCellIncarnation && targetCellIncarnation) {
         await transaction.query(
           `INSERT INTO relay_assignment_migration_incarnations
@@ -5320,86 +5091,20 @@ export class RelayAssignmentStore {
       )
       const assignmentEpoch = input.assignmentEpoch + 1
       const expiresAt = now + ASSIGNMENT_LIMITS.migrationLeaseMs
-      await transaction.query(
-        `UPDATE relay_assignments SET cell_id = ?, assignment_epoch = ?,
-           reserved_controls = reserved_controls + 1,
-           migration_leases = migration_leases + 1,
-           lease_expires_at = ?, last_activity_at = ?
-         WHERE user_id = ? AND relay_host_id = ?`,
-        [
-          input.replacementTargetCellId,
-          assignmentEpoch,
-          expiresAt,
-          now,
-          identity.userId,
-          identity.relayHostId
-        ]
-      )
-      await transaction.query(
-        `INSERT INTO relay_assignment_activity_leases
-         (user_id, relay_host_id, activity_id, activity_kind, cell_id,
-          request_units, expires_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?), (?, ?, ?, ?, ?, ?, ?, ?)`,
-        [
-          identity.userId,
-          identity.relayHostId,
-          pendingControlActivityId(assignmentEpoch),
-          'control',
-          input.replacementTargetCellId,
-          1,
-          expiresAt,
-          now,
-          identity.userId,
-          identity.relayHostId,
-          migrationActivityId(assignmentEpoch),
-          'migration',
-          input.replacementTargetCellId,
-          sourceRequestUnits,
-          expiresAt,
-          now
-        ]
-      )
-      await this.insertControlConnectionReservation(
-        transaction,
+      await this.createMigration(transaction, {
         identity,
-        input.replacementTargetCellId,
+        sourceCellId: input.sourceCellId,
+        targetCellId: input.replacementTargetCellId,
         assignmentEpoch,
+        sourceRequestUnits,
+        targetReservedUnits,
         expiresAt,
-        now
-      )
-      await this.releaseSupersededControlConnectionReservations(
-        transaction,
-        identity,
-        input.currentTargetCellId,
-        input.assignmentEpoch,
-        now
-      )
-      await transaction.query(
-        `UPDATE relay_assignment_migrations SET aborted_at = ?, updated_at = ?
-         WHERE user_id = ? AND relay_host_id = ? AND assignment_epoch = ?`,
-        [now, now, identity.userId, identity.relayHostId, input.assignmentEpoch]
-      )
-      await transaction.query(
-        `INSERT INTO relay_assignment_migrations
-         (user_id, relay_host_id, source_cell_id, target_cell_id,
-          previous_epoch, assignment_epoch, source_request_units,
-          target_reserved_units, expires_at, target_registered_at,
-          completed_at, aborted_at, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, NULL, ?, ?)`,
-        [
-          identity.userId,
-          identity.relayHostId,
-          input.sourceCellId,
-          input.replacementTargetCellId,
-          input.assignmentEpoch,
-          assignmentEpoch,
-          sourceRequestUnits,
-          targetReservedUnits,
-          expiresAt,
-          now,
-          now
-        ]
-      )
+        now,
+        superseded: {
+          targetCellId: input.currentTargetCellId,
+          assignmentEpoch: input.assignmentEpoch
+        }
+      })
       if (existingIncarnation) {
         await transaction.query(
           `INSERT INTO relay_assignment_migration_incarnations
@@ -6226,34 +5931,7 @@ export class RelayAssignmentStore {
         optionalText(row, 'safety_cell_id') !== undefined &&
         integer(row, 'observed_at') > now - 60_000
     )
-    const missingCells = rows.length === 0 ? 1 : rows.length - valid.length
-    return {
-      requiredCells: rows.length,
-      missingCells,
-      observedAt:
-        missingCells > 0
-          ? 0
-          : Math.min(...valid.map((row) => integer(row, 'observed_at'))),
-      sqlFailures: valid.reduce((total, row) => total + integer(row, 'sql_failures'), 0),
-      reconnects: valid.reduce((total, row) => total + integer(row, 'reconnects'), 0),
-      maxReconnects: Math.max(0, ...valid.map((row) => integer(row, 'reconnects'))),
-      controlActivityRecoveryFailures: valid.reduce(
-        (total, row) => total + integer(row, 'control_activity_recovery_failures'),
-        0
-      ),
-      databasePoolWaiting: Math.max(
-        0,
-        ...valid.map((row) => integer(row, 'database_pool_waiting'))
-      ),
-      databasePoolWaitersMax: Math.max(
-        0,
-        ...valid.map((row) => integer(row, 'database_pool_waiters_max'))
-      ),
-      databasePoolWaitMsMax: Math.max(
-        0,
-        ...valid.map((row) => integer(row, 'database_pool_wait_ms_max'))
-      )
-    }
+    return regionalRehomeFleetSafetySummary(rows.length, valid)
   }
 
   private async startRegionalRehomeCandidate(
@@ -6534,72 +6212,16 @@ export class RelayAssignmentStore {
     const previousEpoch = integer(assignment, 'assignment_epoch')
     const assignmentEpoch = previousEpoch + 1
     const expiresAt = input.now + ASSIGNMENT_LIMITS.migrationLeaseMs
-    await transaction.query(
-      `UPDATE relay_assignments SET cell_id = ?, assignment_epoch = ?,
-         reserved_controls = reserved_controls + 1,
-         migration_leases = migration_leases + 1,
-         lease_expires_at = ?, last_activity_at = ?
-       WHERE user_id = ? AND relay_host_id = ?`,
-      [
-        targetCellId,
-        assignmentEpoch,
-        expiresAt,
-        input.now,
-        input.identity.userId,
-        input.identity.relayHostId
-      ]
-    )
-    await transaction.query(
-      `INSERT INTO relay_assignment_activity_leases
-       (user_id, relay_host_id, activity_id, activity_kind, cell_id,
-        request_units, expires_at, updated_at)
-       VALUES (?, ?, ?, 'control', ?, 1, ?, ?),
-              (?, ?, ?, 'migration', ?, ?, ?, ?)`,
-      [
-        input.identity.userId,
-        input.identity.relayHostId,
-        pendingControlActivityId(assignmentEpoch),
-        targetCellId,
-        expiresAt,
-        input.now,
-        input.identity.userId,
-        input.identity.relayHostId,
-        migrationActivityId(assignmentEpoch),
-        targetCellId,
-        sourceRequestUnits,
-        expiresAt,
-        input.now
-      ]
-    )
-    await this.insertControlConnectionReservation(
-      transaction,
-      input.identity,
+    await this.createMigration(transaction, {
+      identity: input.identity,
+      sourceCellId: input.sourceCellId,
       targetCellId,
       assignmentEpoch,
+      sourceRequestUnits,
+      targetReservedUnits,
       expiresAt,
-      input.now
-    )
-    await transaction.query(
-      `INSERT INTO relay_assignment_migrations
-       (user_id, relay_host_id, source_cell_id, target_cell_id,
-        previous_epoch, assignment_epoch, source_request_units,
-        target_reserved_units, expires_at, target_registered_at,
-        completed_at, aborted_at, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, NULL, ?, ?)`,
-      [
-        input.identity.userId,
-        input.identity.relayHostId,
-        input.sourceCellId,
-        targetCellId,
-        previousEpoch,
-        assignmentEpoch,
-        sourceRequestUnits,
-        targetReservedUnits,
-        expiresAt,
-        input.now,
-        input.now
-      ]
-    )
+      now: input.now
+    })
     await transaction.query(
       `INSERT INTO relay_assignment_migration_incarnations
        (user_id, relay_host_id, assignment_epoch, source_cell_incarnation,
@@ -6952,21 +6574,11 @@ export class RelayAssignmentStore {
       const attemptId = text(candidate, 'attempt_id')
       try {
         const changed = await this.database.transaction(async (transaction) => {
-          const assignment = await this.assignmentRow(transaction, identity)
-          const attempt = (
-            await transaction.queryLocked(
-              `SELECT * FROM relay_region_rehome_attempts
-             WHERE user_id = ? AND relay_host_id = ? AND assignment_epoch = ?`,
-              [identity.userId, identity.relayHostId, assignmentEpoch]
-            )
-          )[0]
-          const migration = (
-            await transaction.queryLocked(
-              `SELECT * FROM relay_assignment_migrations
-             WHERE user_id = ? AND relay_host_id = ? AND assignment_epoch = ?`,
-              [identity.userId, identity.relayHostId, assignmentEpoch]
-            )
-          )[0]
+          const { assignment, attempt, migration } = await this.regionalRehomeRows(
+            transaction,
+            identity,
+            assignmentEpoch
+          )
           if (attempt && attempt.completed_at == null && attempt.aborted_at == null) {
             await transaction.query(
               `UPDATE relay_region_rehome_attempts SET updated_at = ? WHERE attempt_id = ?`,
@@ -7071,21 +6683,11 @@ export class RelayAssignmentStore {
     now: number
   ): Promise<boolean> {
     return await this.database.transaction(async (transaction) => {
-      const assignment = await this.assignmentRow(transaction, identity)
-      const attempt = (
-        await transaction.queryLocked(
-          `SELECT * FROM relay_region_rehome_attempts
-           WHERE user_id = ? AND relay_host_id = ? AND assignment_epoch = ?`,
-          [identity.userId, identity.relayHostId, assignmentEpoch]
-        )
-      )[0]
-      const migration = (
-        await transaction.queryLocked(
-          `SELECT * FROM relay_assignment_migrations
-           WHERE user_id = ? AND relay_host_id = ? AND assignment_epoch = ?`,
-          [identity.userId, identity.relayHostId, assignmentEpoch]
-        )
-      )[0]
+      const { assignment, attempt, migration } = await this.regionalRehomeRows(
+        transaction,
+        identity,
+        assignmentEpoch
+      )
       if (
         !attempt ||
         !migration ||
@@ -7305,21 +6907,11 @@ export class RelayAssignmentStore {
       let changed = false
       try {
         changed = await this.database.transaction(async (transaction) => {
-        const assignment = await this.assignmentRow(transaction, identity)
-        const attempt = (
-          await transaction.queryLocked(
-            `SELECT * FROM relay_region_rehome_attempts
-             WHERE user_id = ? AND relay_host_id = ? AND assignment_epoch = ?`,
-            [identity.userId, identity.relayHostId, assignmentEpoch]
-          )
-        )[0]
-        const migration = (
-          await transaction.queryLocked(
-            `SELECT * FROM relay_assignment_migrations
-             WHERE user_id = ? AND relay_host_id = ? AND assignment_epoch = ?`,
-            [identity.userId, identity.relayHostId, assignmentEpoch]
-          )
-        )[0]
+        const { assignment, attempt, migration } = await this.regionalRehomeRows(
+          transaction,
+          identity,
+          assignmentEpoch
+        )
         if (
           !assignment ||
           !attempt ||
@@ -8526,6 +8118,59 @@ export class RelayAssignmentStore {
     )
   }
 
+  private async lockedCellFenceRuntime(
+    transaction: RelayDatabase,
+    cellId: string
+  ): Promise<SqlRow | undefined> {
+    const cell = (
+      await transaction.queryLocked(`SELECT * FROM relay_cells WHERE cell_id = ?`, [cellId])
+    )[0]
+    if (!cell) {
+      throw new Error('cell_not_found')
+    }
+    if (integer(cell, 'enabled') !== 0) {
+      throw new Error('cell_fence_admission_enabled')
+    }
+    return (
+      await transaction.queryLocked(`SELECT * FROM relay_cell_runtime WHERE cell_id = ?`, [
+        cellId
+      ])
+    )[0]
+  }
+
+  private assertStaleCellFenceRuntime(
+    runtime: SqlRow | undefined,
+    cellIncarnation: string,
+    now: number
+  ): void {
+    if (
+      !runtime ||
+      text(runtime, 'cell_incarnation') !== cellIncarnation ||
+      integer(runtime, 'last_heartbeat_at') > now - this.heartbeatTtlMs
+    ) {
+      throw new Error('cell_fence_runtime_not_stale')
+    }
+  }
+
+  private async writeCellFenceAttestation(
+    transaction: RelayDatabase,
+    cellId: string,
+    cellIncarnation: string,
+    attestedAt: number,
+    expiresAt: number
+  ): Promise<void> {
+    await transaction.query(
+      `INSERT INTO relay_cell_fences
+       (cell_id, cell_incarnation, attested_at, expires_at)
+       VALUES (?, ?, ?, ?)
+       ON CONFLICT (cell_id) DO UPDATE SET
+         cell_incarnation = excluded.cell_incarnation,
+         attested_at = excluded.attested_at,
+         expires_at = excluded.expires_at`,
+      [cellId, cellIncarnation, attestedAt, expiresAt]
+    )
+  }
+
   private async cellHasCommittedFence(
     database: RelayDatabase,
     cellId: string,
@@ -8711,6 +8356,111 @@ export class RelayAssignmentStore {
     )
   }
 
+  private async createMigration(
+    database: RelayDatabase,
+    input: {
+      identity: AssignmentIdentity
+      sourceCellId: string
+      targetCellId: string
+      assignmentEpoch: number
+      sourceRequestUnits: number
+      targetReservedUnits: number
+      expiresAt: number
+      now: number
+      superseded?: { targetCellId: string; assignmentEpoch: number }
+    }
+  ): Promise<void> {
+    const { identity } = input
+    await database.query(
+      `UPDATE relay_assignments SET cell_id = ?, assignment_epoch = ?,
+         reserved_controls = reserved_controls + 1,
+         migration_leases = migration_leases + 1,
+         lease_expires_at = ?, last_activity_at = ?
+       WHERE user_id = ? AND relay_host_id = ?`,
+      [
+        input.targetCellId,
+        input.assignmentEpoch,
+        input.expiresAt,
+        input.now,
+        identity.userId,
+        identity.relayHostId
+      ]
+    )
+    await database.query(
+      `INSERT INTO relay_assignment_activity_leases
+       (user_id, relay_host_id, activity_id, activity_kind, cell_id,
+        request_units, expires_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?), (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        identity.userId,
+        identity.relayHostId,
+        pendingControlActivityId(input.assignmentEpoch),
+        'control',
+        input.targetCellId,
+        1,
+        input.expiresAt,
+        input.now,
+        identity.userId,
+        identity.relayHostId,
+        migrationActivityId(input.assignmentEpoch),
+        'migration',
+        input.targetCellId,
+        input.sourceRequestUnits,
+        input.expiresAt,
+        input.now
+      ]
+    )
+    await this.insertControlConnectionReservation(
+      database,
+      identity,
+      input.targetCellId,
+      input.assignmentEpoch,
+      input.expiresAt,
+      input.now
+    )
+    if (input.superseded) {
+      await this.releaseSupersededControlConnectionReservations(
+        database,
+        identity,
+        input.superseded.targetCellId,
+        input.superseded.assignmentEpoch,
+        input.now
+      )
+      await database.query(
+        `UPDATE relay_assignment_migrations SET aborted_at = ?, updated_at = ?
+         WHERE user_id = ? AND relay_host_id = ? AND assignment_epoch = ?`,
+        [
+          input.now,
+          input.now,
+          identity.userId,
+          identity.relayHostId,
+          input.superseded.assignmentEpoch
+        ]
+      )
+    }
+    await database.query(
+      `INSERT INTO relay_assignment_migrations
+       (user_id, relay_host_id, source_cell_id, target_cell_id,
+        previous_epoch, assignment_epoch, source_request_units,
+        target_reserved_units, expires_at, target_registered_at,
+        completed_at, aborted_at, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, NULL, ?, ?)`,
+      [
+        identity.userId,
+        identity.relayHostId,
+        input.sourceCellId,
+        input.targetCellId,
+        input.assignmentEpoch - 1,
+        input.assignmentEpoch,
+        input.sourceRequestUnits,
+        input.targetReservedUnits,
+        input.expiresAt,
+        input.now,
+        input.now
+      ]
+    )
+  }
+
   private async insertControlConnectionReservation(
     database: RelayDatabase,
     identity: AssignmentIdentity,
@@ -8866,6 +8616,62 @@ export class RelayAssignmentStore {
         assignmentEpoch
       ]
     )
+  }
+
+  private async assertActivityCellAuthority(
+    database: RelayDatabase,
+    identity: AssignmentIdentity,
+    assignment: SqlRow,
+    cellId: string
+  ): Promise<void> {
+    const assignmentCellId = text(assignment, 'cell_id')
+    if (cellId === assignmentCellId) {
+      return
+    }
+    // Origin controls may renew work only while the exact forward migration is
+    // active; completion must fence late source activity.
+    const migration = (
+      await database.queryLocked(
+        `SELECT assignment_epoch FROM relay_assignment_migrations
+         WHERE user_id = ? AND relay_host_id = ?
+           AND source_cell_id = ? AND target_cell_id = ?
+           AND assignment_epoch = ?
+           AND completed_at IS NULL AND aborted_at IS NULL`,
+        [
+          identity.userId,
+          identity.relayHostId,
+          cellId,
+          assignmentCellId,
+          integer(assignment, 'assignment_epoch')
+        ]
+      )
+    )[0]
+    if (!migration) {
+      throw new Error('activity_cell_not_authoritative')
+    }
+  }
+
+  private async regionalRehomeRows(
+    database: RelayDatabase,
+    identity: AssignmentIdentity,
+    assignmentEpoch: number
+  ) {
+    const assignment = await this.assignmentRow(database, identity)
+    const attempt = (
+      await database.queryLocked(
+        `SELECT * FROM relay_region_rehome_attempts
+         WHERE user_id = ? AND relay_host_id = ? AND assignment_epoch = ?`,
+        [identity.userId, identity.relayHostId, assignmentEpoch]
+      )
+    )[0]
+    const migration = (
+      await database.queryLocked(
+        `SELECT * FROM relay_assignment_migrations
+         WHERE user_id = ? AND relay_host_id = ? AND assignment_epoch = ?`,
+        [identity.userId, identity.relayHostId, assignmentEpoch]
+      )
+    )[0]
+    return { assignment, attempt, migration }
   }
 
   private async assignmentRow(
@@ -9530,9 +9336,16 @@ function regionalRehomeFleetSafetyFromInventory(input: {
     }
     return [safety]
   })
-  const missingCells = required.length === 0 ? 1 : required.length - valid.length
+  return regionalRehomeFleetSafetySummary(required.length, valid)
+}
+
+function regionalRehomeFleetSafetySummary(
+  requiredCells: number,
+  valid: SqlRow[]
+): RegionalRehomeFleetSafety {
+  const missingCells = requiredCells === 0 ? 1 : requiredCells - valid.length
   return {
-    requiredCells: required.length,
+    requiredCells,
     missingCells,
     observedAt:
       missingCells > 0

@@ -1,3 +1,4 @@
+import { setTimeout as delay } from 'node:timers/promises'
 import type { Worker } from 'node:worker_threads'
 
 export type WorkerRequestTransport = Pick<Worker, 'unref' | 'postMessage' | 'terminate'> & {
@@ -21,10 +22,17 @@ export function stopWorkerGracefully(
   } catch {
     // Already exited; the fallback terminate below is a no-op then.
   }
-  const hung = setTimeout(() => worker.terminate().catch(onError), GRACEFUL_STOP_TIMEOUT_MS)
-  hung.unref()
+  const stopTimeout = new AbortController()
+  void delay(GRACEFUL_STOP_TIMEOUT_MS, undefined, { ref: false, signal: stopTimeout.signal }).then(
+    () => worker.terminate().catch(onError),
+    (error) => {
+      if (!stopTimeout.signal.aborted) {
+        onError(error)
+      }
+    }
+  )
   const onExit = (): void => {
-    clearTimeout(hung)
+    stopTimeout.abort()
     worker.off('exit', onExit)
   }
   worker.on('exit', onExit)

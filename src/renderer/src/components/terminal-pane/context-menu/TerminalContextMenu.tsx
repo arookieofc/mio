@@ -40,54 +40,38 @@ import { ClearPaneTitleMenuItem } from '../titles/ClearPaneTitleMenuItem'
 import type { TerminalQuickCommandMenuHost } from '@/lib/terminal/quick-commands/use-terminal-quick-command-hosts'
 import { TerminalQuickCommandsSubmenu } from '../quick-commands/TerminalQuickCommandsSubmenu'
 import { AddToChatSubmenu } from '../../native-chat/selection-quotes/AddToChatMenu'
-import type { TerminalPaneAgentIdCopy } from './terminal-pane-context-menu-types'
+import type {
+  PaneContextMenuActions,
+  TerminalPaneAgentIdCopy
+} from './terminal-pane-context-menu-types'
 import { CopyMioIdMenuItem } from '../../native-chat/pane/actions/NativeChatCopyMioSessionIdMenuItem'
 
-type TerminalContextMenuProps = {
+type TerminalContextMenuProps = PaneContextMenuActions & {
   open: boolean
   onOpenChange: (open: boolean) => void
   menuPoint: { x: number; y: number }
   menuOpenedAtRef: React.RefObject<number>
-  canClosePane: boolean
   closePaneLabel: string
-  canExpandPane: boolean
   menuPaneIsExpanded: boolean
   onCopy: () => void
   /** The selection to add and the workspace whose chats can take it; null with no selection. */
   addToChat: { worktreeId: string; quote: string } | null
   onSelectAll: () => void
-  onPaste: () => void
-  onSplitRight: () => void
-  onSplitDown: () => void
   keybindings: KeybindingOverrides
-  canEqualizePaneSizes: boolean
-  onEqualizePaneSizes: () => void
-  onClosePane: () => void
   onClearScreen: () => void
   onResetTerminal: () => void
-  canContinueAgentSessionInNewSession: boolean
-  onContinueAgentSessionInNewSession: () => void
   onForkAgentSession: () => void
   /** True when this pane may switch between the terminal and native chat views.
    *  Structured sessions are excluded — they have no terminal underneath. */
   canToggleNativeChat: boolean
   isNativeChatView: boolean
   onToggleNativeChat: () => void
-  onCopyAgentSessionContext: () => void
   quickCommandHosts: TerminalQuickCommandMenuHost[]
   quickCommandHostLoadFailed: boolean
   quickCommandHostOwnershipPending: boolean
   quickCommandRepoLabel: string | null
   onQuickCommand: (command: TerminalQuickCommand, historyId: string) => void
   onAddQuickCommand: (hostId: ExecutionHostId) => void
-  onToggleExpand: () => void
-  onSetTitle: () => void
-  onClearPaneTitle: () => void
-  canClearPaneTitle: boolean
-  onCopyTerminalId: () => void
-  onCopyPaneId: () => void
-  canCopyAgentSessionId: boolean
-  onCopyAgentSessionId: () => void
   /** Copies `mio_session_id:<id>` from the pane's host; absent where the menu has no agent. */
   agentIdCopy?: TerminalPaneAgentIdCopy
   onRestoreTerminalFocus: () => void

@@ -19,9 +19,8 @@ import { useLinearProviderConnected } from '@/lib/work-items/linear/useLinearPro
 import { normalizeVisibleTaskProviders } from '../../../../../../shared/work-items/task-providers'
 import {
   getProviderRuntimeContextKey,
-  useProviderRuntimeSessionGeneration
+  useProviderRuntimeSessionValue
 } from '@/runtime/hosts/observations/provider-runtime-context'
-import { recomputeOn } from '@/lib/recompute-on'
 import { AgentSkillSetupPanel } from '../../../skills/setup/AgentSkillSetupPanel'
 import { LinearAgentSkillGuide } from './LinearAgentSkillGuide'
 import { LinearAgentSkillNotes } from './LinearAgentSkillNotes'
@@ -73,8 +72,7 @@ export function LinearAgentSkillPane(): React.JSX.Element {
   const visibleInTasks = normalizeVisibleTaskProviders(settings?.visibleTaskProviders).includes(
     'linear'
   )
-  const providerRuntimeSessionGeneration = useProviderRuntimeSessionGeneration()
-  const providerRuntimeContextKey = recomputeOn([providerRuntimeSessionGeneration], () =>
+  const providerRuntimeContextKey = useProviderRuntimeSessionValue(() =>
     getProviderRuntimeContextKey(settings)
   )
   const connectionChecking =

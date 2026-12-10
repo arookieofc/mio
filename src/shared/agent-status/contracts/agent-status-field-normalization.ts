@@ -1,6 +1,7 @@
 // Share single-line previews and multiline bodies with surrogate-safe cuts; agent-status-types.ts owns payload shapes and caps.
 
 import { compactDispatchPromptForStatus } from '../../orchestration/workers/mio-dispatch-status-prompt'
+import { isEcmaWhitespace as isEcmaTrimWhitespace } from '../../text/ecma-whitespace'
 import { BOT_CREATED_STATUS_LABEL, isBotCreatedKickoff } from '../../bot-created-kickoff'
 import { tookOverStatusLabel } from '../../native-chat/took-over-notice'
 
@@ -145,22 +146,6 @@ function trimTrailingWhitespace(value: string): string {
 
 function isSingleLineSeparator(code: number): boolean {
   return code === 13 || code === 10 || code === 0x2028 || code === 0x2029
-}
-
-function isEcmaTrimWhitespace(code: number): boolean {
-  return (
-    code === 0x20 ||
-    (code >= 0x09 && code <= 0x0d) ||
-    code === 0xa0 ||
-    code === 0x1680 ||
-    (code >= 0x2000 && code <= 0x200a) ||
-    code === 0x2028 ||
-    code === 0x2029 ||
-    code === 0x202f ||
-    code === 0x205f ||
-    code === 0x3000 ||
-    code === 0xfeff
-  )
 }
 
 // Only provided strings update optional fields; absence must not erase cached state. Preserve option labels and shorten presentation fields (and previews) only.

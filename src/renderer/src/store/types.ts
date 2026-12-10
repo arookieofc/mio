@@ -7,6 +7,7 @@ import type { UISlice } from './slices/ui/ui-slice-contract'
 import type { SettingsSlice } from './slices/settings/create-settings-slice'
 import type { KeybindingsSlice } from './slices/keybindings/keybindings'
 import type { GitHubSlice } from './github/github-slice-contract'
+import type { GitLabTodosSlice } from './slices/gitlab/gitlab-todos'
 import type { HostedReviewSlice } from './slices/hosted-review/hosted-review'
 import type { LinearSlice } from './slices/linear/linear-slice-contract'
 import type { PreflightSlice } from './slices/preflight/preflight'
@@ -106,4 +107,5 @@ export type AppState = RepoSlice &
   StructuredChatSleptAtSlice &
   StructuredChatCompanionWritesSlice &
   WorkspaceAttentionSlice &
+  GitLabTodosSlice &
   EphemeralVmLifecycleSlice

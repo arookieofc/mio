@@ -1,12 +1,9 @@
 import type { GitHubIssueUpdate } from '../../../shared/work-items/issue-mutation-types'
 import type { IssueSourcePreference } from '../../../shared/repository/repo-types'
 import type { LocalGitExecOptions } from '../repositories/github-repository-identity'
-import {
-  resolveGitHubRepoExecution,
-  resolveIssueGitHubApiRepositorySource
-} from '../repositories/github-api-repository'
+import { resolveIssueGitHubRepoExecution } from '../repositories/github-api-repository'
 import type { GitHubRepositoryIdentity as GitHubApiRepository } from '../../../shared/github/repositories/repository-identity'
-import { acquire, release } from '../execution/github-operation-slots'
+import { withGitHubOperationSlot } from '../execution/github-operation-slots'
 import { classifyGhError } from '../api/gh-error-classification'
 import { ghExecFileAsync } from '../../git/command-runner/hosted-cli/gh-exec-file'
 import {
@@ -25,20 +22,12 @@ export async function updateIssue(
   preference?: IssueSourcePreference,
   ownerRepoOverride?: GitHubApiRepository | null
 ): Promise<{ ok: true; bodyImageUrls?: Record<string, string> } | { ok: false; error: string }> {
-  const { ownerRepo, ghOptions } = await resolveGitHubRepoExecution(
+  const { ownerRepo, ghOptions } = await resolveIssueGitHubRepoExecution(
     repoPath,
-    ownerRepoOverride ??
-      (async () =>
-        (
-          await resolveIssueGitHubApiRepositorySource(
-            repoPath,
-            preference,
-            connectionId,
-            localGitOptions
-          )
-        ).source),
+    preference,
     connectionId,
-    localGitOptions
+    localGitOptions,
+    ownerRepoOverride
   )
   if (!ownerRepo) {
     return codeHostFailure('github.repoUnresolved')
@@ -46,11 +35,12 @@ export async function updateIssue(
 
   const repo = `${ownerRepo.owner}/${ownerRepo.repo}`
   const errors: ClassifiedError[] = []
+  const collectFailure = (error: unknown) => errors.push(classifyGhError(error))
   let bodyImageUrls: Record<string, string> | undefined
 
   if (updates.state) {
-    await acquire()
-    try {
+    // gh exits 0 if the issue is already in the target state.
+    await withGitHubOperationSlot(async () => {
       if (updates.state === 'closed') {
         const closeArgs = ['issue', 'close', String(issueNumber), '--repo', repo]
         if (updates.stateReason === 'completed') {
@@ -64,44 +54,33 @@ export async function updateIssue(
       } else {
         await ghExecFileAsync(['issue', 'reopen', String(issueNumber), '--repo', repo], ghOptions)
       }
-    } catch (err) {
-      // Why: gh exits 0 when the issue is already in the target state, so any failure is real.
-      const stderr = err instanceof Error ? err.message : String(err)
-      errors.push(classifyGhError(stderr))
-    } finally {
-      release()
-    }
+    }, collectFailure)
   }
 
-  if (updates.body !== undefined) {
-    await acquire()
-    try {
+  const body = updates.body
+  if (body !== undefined) {
+    await withGitHubOperationSlot(async () => {
       const { stdout } = await ghExecFileAsync(
         [
           'api',
           '-X',
           'PATCH',
           `repos/${ownerRepo.owner}/${ownerRepo.repo}/issues/${issueNumber}`,
-          ...githubBodyMediaHeaders(updates.body),
+          ...githubBodyMediaHeaders(body),
           '--input',
           '-'
         ],
-        { ...ghOptions, stdin: JSON.stringify({ body: updates.body }) }
+        { ...ghOptions, stdin: JSON.stringify({ body }) }
       )
       try {
         const response: { body?: string; body_html?: string } = JSON.parse(stdout)
-        if (response?.body === updates.body) {
+        if (response?.body === body) {
           bodyImageUrls = await githubBodyImageUrls(response.body, response.body_html)
         }
       } catch {
         // Optional display data cannot turn an accepted edit into a failed write.
       }
-    } catch (err) {
-      const stderr = err instanceof Error ? err.message : String(err)
-      errors.push(classifyGhError(stderr))
-    } finally {
-      release()
-    }
+    }, collectFailure)
   }
 
   const editArgs: string[] = ['issue', 'edit', String(issueNumber), '--repo', repo]
@@ -129,15 +108,7 @@ export async function updateIssue(
   }
 
   if (hasEditArgs) {
-    await acquire()
-    try {
-      await ghExecFileAsync(editArgs, ghOptions)
-    } catch (err) {
-      const stderr = err instanceof Error ? err.message : String(err)
-      errors.push(classifyGhError(stderr))
-    } finally {
-      release()
-    }
+    await withGitHubOperationSlot(() => ghExecFileAsync(editArgs, ghOptions), collectFailure)
   }
 
   if (errors.length > 0) {

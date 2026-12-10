@@ -1,4 +1,5 @@
 import { useCallback } from 'react'
+import { toggleSetValue } from '../../../../../../shared/collections/toggle-set-value'
 import { toast } from 'sonner'
 import type { WorkspaceSpaceWorktree } from '../../../../../../shared/workspace-disk-space/workspace-space-types'
 import {
@@ -75,13 +76,7 @@ export function useWorkspaceSpaceManagerPanel() {
   const toggleSelection = (worktree: WorkspaceSpaceWorktree): void => {
     const identity = getWorkspaceSpaceWorktreeIdentity(worktree)
     setSelectedIds((current) => {
-      const next = new Set(current)
-      if (next.has(identity)) {
-        next.delete(identity)
-      } else {
-        next.add(identity)
-      }
-      return next
+      return toggleSetValue(current, identity)
     })
   }
 

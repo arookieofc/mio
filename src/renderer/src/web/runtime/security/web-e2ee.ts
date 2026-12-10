@@ -1,5 +1,5 @@
 import nacl from 'tweetnacl'
-import { decodeBase64Bytes } from '@/lib/base64-bytes'
+import { decodeBase64Bytes, encodeBase64Bytes as bytesToBase64 } from '@/lib/base64-bytes'
 
 if (globalThis.crypto?.getRandomValues) {
   nacl.setPRNG((bytes, count) => {
@@ -59,14 +59,4 @@ export function decryptBytes(
   const ciphertext = bundle.slice(nacl.box.nonceLength)
   const plaintext = nacl.box.open.after(ciphertext, nonce, sharedKey)
   return plaintext ? new Uint8Array(plaintext) : null
-}
-
-function bytesToBase64(bytes: Uint8Array): string {
-  const chunkSize = 0x8000
-  let binary = ''
-  for (let offset = 0; offset < bytes.length; offset += chunkSize) {
-    const chunk = bytes.subarray(offset, offset + chunkSize)
-    binary += String.fromCharCode(...chunk)
-  }
-  return window.btoa(binary)
 }

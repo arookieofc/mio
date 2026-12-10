@@ -16,6 +16,7 @@ import {
 } from '../../shared/app-lifecycle/identity/app-version'
 import { initializeAntigravityAcp } from './antigravity-acp-runtime-probe'
 import { antigravityTakesSystemPrompt } from '../acp/launch/acp-instructions'
+import { stripByteOrderMark } from '../../shared/text/byte-order-mark'
 
 /** The oldest agy shown to run a chat on a home it is given (`--gemini-dir`) and to ignore an
  *  inherited GEMINI_API_KEY unless its own settings pick a key provider (checked on 1.5.5, 1.5.13
@@ -115,26 +116,6 @@ let latestAsked: HostCheck | null = null
  *  did not pass. Reads the cache only, so it never starts agy. */
 export function readyAntigravityHostAcpVersion(): string | null {
   return latestAsked?.version ?? null
-}
-
-/** Rises when checks are forgotten or a recheck answers differently, so remembered choices retire. */
-export function antigravityHostAcpChecksRevision(): number {
-  return answersRevision
-}
-
-export function onAntigravityHostAcpAnswersChanged(listener: () => void): () => void {
-  answerListeners.add(listener)
-  return () => answerListeners.delete(listener)
-}
-
-/** Whether `command acp` initializes as a compatible server that serves session requests. */
-export async function antigravityHostAcpReady(
-  command: string,
-  env: Record<string, string>,
-  envToDelete: string[],
-  now = Date.now
-): Promise<boolean> {
-  return (await checkAntigravityHostAcp(command, env, envToDelete, now)) === 'ready'
 }
 
 /** One check answers every question about `command acp`. An incompatible binary is not asked
@@ -254,7 +235,7 @@ export async function agyUsesApiKey(homePath: string): Promise<boolean> {
     return false
   }
   try {
-    const settings: unknown = JSON.parse(text)
+    const settings: unknown = JSON.parse(stripByteOrderMark(text))
     return typeof settings === 'object' && settings !== null && 'modelProvider' in settings
       ? Boolean(settings.modelProvider)
       : false
@@ -276,7 +257,7 @@ export async function agySignsInWithPersonalGoogle(homePath: string): Promise<bo
     return text === null
   }
   try {
-    const settings: unknown = JSON.parse(text)
+    const settings: unknown = JSON.parse(stripByteOrderMark(text))
     if (typeof settings !== 'object' || settings === null) {
       return false
     }

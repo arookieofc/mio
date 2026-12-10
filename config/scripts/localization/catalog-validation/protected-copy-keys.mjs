@@ -210,7 +210,7 @@ export async function main(root = process.cwd(), args = process.argv.slice(2)) {
   const englishPaths = flattenCatalog(english)
   const sources = await readSources(root)
   const generated = collectProtectedCopyKeys(sources, englishPaths)
-  const expected = `${JSON.stringify(generated, null, 2)}\n`
+  const expected = `${JSON.stringify(generated)}\n`
   const outputPath = path.join(root, PROTECTED_COPY_KEYS_PATH)
   const pinViolations = findPinViolations(
     sources,

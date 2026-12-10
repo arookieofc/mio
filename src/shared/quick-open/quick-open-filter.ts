@@ -169,8 +169,9 @@ export function buildRgArgsForQuickOpen(opts: RgArgsOptions): RgArgs {
   const excludeGlobs: string[] = []
   for (const prefix of opts.excludePathPrefixes) {
     // Directory-match form so rg prunes the nested worktree's traversal, not just its listed files.
-    excludeGlobs.push('--glob', `!${escapeGlobPath(prefix)}`)
-    excludeGlobs.push('--glob', `!${escapeGlobPath(prefix)}/**`)
+    // Leading `/` anchors at the cwd root; a bare `wt` would also prune `src/wt` (gitignore rules).
+    excludeGlobs.push('--glob', `!/${escapeGlobPath(prefix)}`)
+    excludeGlobs.push('--glob', `!/${escapeGlobPath(prefix)}/**`)
   }
 
   const primary = [
@@ -240,44 +241,4 @@ export function normalizeQuickOpenRgLine(rawLine: string, outputMode: RgOutputMo
     return rel
   }
   return null
-}
-
-export type GitLsFilesArgs = {
-  primary: string[]
-  ignoredPass: string[]
-}
-
-/** Prepend positive . pathspec before exclude-only specs to avoid Git’s edge-case default selection. */
-export function buildGitLsFilesArgsForQuickOpen(
-  excludePathPrefixes: readonly string[] = []
-): GitLsFilesArgs {
-  const excludeSpecs: string[] = []
-  for (const prefix of excludePathPrefixes) {
-    excludeSpecs.push(`:(exclude,glob)${escapeGlobPath(prefix)}`)
-    excludeSpecs.push(`:(exclude,glob)${escapeGlobPath(prefix)}/**`)
-  }
-  const trailingPathspecs = excludeSpecs.length > 0 ? ['--', '.', ...excludeSpecs] : []
-  // Why: collapse untracked trees so callers expand only allowed dir placeholders via the bounded walker.
-  const directoryCollapseArgs = ['--directory', '--no-empty-directory']
-
-  // Why: -z NUL preserves real Git paths; -s stage mode identifies gitlinks without lstat probes.
-  const primary = [
-    '-z',
-    '-s',
-    '--cached',
-    '--others',
-    '--exclude-standard',
-    ...directoryCollapseArgs,
-    ...trailingPathspecs
-  ]
-  const ignoredPass = [
-    '-z',
-    '-s',
-    '--others',
-    '--ignored',
-    '--exclude-standard',
-    ...directoryCollapseArgs,
-    ...trailingPathspecs
-  ]
-  return { primary, ignoredPass }
 }

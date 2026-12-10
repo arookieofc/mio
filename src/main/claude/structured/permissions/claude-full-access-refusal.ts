@@ -1,6 +1,7 @@
 // Claude runs a Full access launch in another mode when its settings turn bypass off
 // (`permissions.disableBypassPermissionsMode`), and refuses any later switch to bypass.
 
+import { isRecord } from '../../../../shared/validation/is-record'
 import type { PermissionMode } from '@anthropic-ai/claude-agent-sdk'
 import type {
   ClaudeFullAccessRefusalReason,
@@ -21,10 +22,6 @@ export type ClaudeBypassFacts = Partial<
     | 'permissionModeRequests'
   >
 >
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 function record(value: unknown): Record<string, unknown> | null {
   return isRecord(value) ? value : null

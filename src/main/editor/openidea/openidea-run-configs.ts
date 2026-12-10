@@ -8,6 +8,7 @@ export type RunConfig = {
   isTest: boolean
   args: string[]
   cwd?: string | null
+  env?: Record<string, string>
 } & Record<string, unknown>
 export async function loadRunConfigs(server: ReturnType<typeof startOpenIdeaServer>) {
   const configs = await server.invoke<RunConfig[]>('run_configs', {})

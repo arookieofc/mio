@@ -1,11 +1,10 @@
 import type { ToolSnapshot } from '../../listener-event'
+import { deriveToolInputPreview, hasAnyOwnField, toolUpdate } from '../../tool-input-preview'
 import {
-  deriveToolInputPreview,
-  hasAnyOwnField,
-  readString,
-  toolUpdate
-} from '../../tool-input-preview'
-import { extractToolResponseText } from '../../interactive-tool'
+  readFirstString,
+  readStopAssistantMessage,
+  setToolOutputFromHookResponse
+} from '../../interactive-tool'
 import { readLastAssistantFromTranscript } from '../../transcript-lines'
 
 export function isDroidPermissionNotification(message: string | undefined): boolean {
@@ -33,7 +32,8 @@ export function isDroidAskUserTool(toolName: string | undefined): boolean {
 }
 
 export function readDroidToolRiskLevel(hookPayload: Record<string, unknown>): string | undefined {
-  const directRisk = readString(hookPayload, 'riskLevel') ?? readString(hookPayload, 'risk_level')
+  const riskFields = ['riskLevel', 'risk_level']
+  const directRisk = readFirstString(hookPayload, riskFields)
   if (directRisk) {
     return directRisk
   }
@@ -44,7 +44,7 @@ export function readDroidToolRiskLevel(hookPayload: Record<string, unknown>): st
       continue
     }
     const record = value as Record<string, unknown>
-    const nestedRisk = readString(record, 'riskLevel') ?? readString(record, 'risk_level')
+    const nestedRisk = readFirstString(record, riskFields)
     if (nestedRisk) {
       return nestedRisk
     }
@@ -61,7 +61,7 @@ export function extractDroidToolFields(
   hookPayload: Record<string, unknown>
 ): ToolSnapshot {
   if (eventName === 'PreToolUse' || eventName === 'PostToolUse') {
-    const toolName = readString(hookPayload, 'tool_name') ?? readString(hookPayload, 'name')
+    const toolName = readFirstString(hookPayload, ['tool_name', 'name'])
     const toolInput =
       deriveToolInputPreview(toolName, hookPayload.tool_input) ??
       deriveToolInputPreview(toolName, hookPayload.input) ??
@@ -71,25 +71,15 @@ export function extractDroidToolFields(
       { hasToolInputField: hasAnyOwnField(hookPayload, ['tool_input', 'input', 'arguments']) }
     )
     if (eventName === 'PostToolUse') {
-      const responseText =
-        extractToolResponseText(hookPayload.tool_response) ??
-        extractToolResponseText(hookPayload.tool_output)
-      if (responseText) {
-        update.lastAssistantMessage = responseText
-        update.lastAssistantMessageIsToolOutput = true
-      }
+      setToolOutputFromHookResponse(update, hookPayload)
     }
     return update
   }
   if (eventName === 'Stop') {
-    const direct = readString(hookPayload, 'last_assistant_message')
-    if (direct) {
-      return { lastAssistantMessage: direct }
-    }
-    const fromTranscript = readLastAssistantFromTranscript(hookPayload.transcript_path)
-    if (fromTranscript) {
-      return { lastAssistantMessage: fromTranscript }
-    }
+    const text = readStopAssistantMessage(hookPayload, () =>
+      readLastAssistantFromTranscript(hookPayload.transcript_path)
+    )
+    return text ? { lastAssistantMessage: text } : {}
   }
   return {}
 }

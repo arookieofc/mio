@@ -1,13 +1,10 @@
 import assert from 'node:assert/strict'
-import { createServer } from 'node:http'
 import { mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
-import {
-  assertReadyHidden,
-  connectDevelopmentRenderer
-} from '../scripts/hidden-renderer-connection.mjs'
+import { assertReadyHidden, createDevelopmentRendererProbe } from './hidden-renderer-connection.mjs'
+import { serveProbeHttp } from './hidden-probe-http-server.mjs'
+import { invoke } from './hidden-browser-cdp-probe.mjs'
 
 // Live Windows proof that a guest attachment download lands even though
 // WebView2 never raises DownloadStarting here: the response hook records the
@@ -15,39 +12,15 @@ import {
 // native message pipe, and the shell surfaces the same download events
 // Electron emits. Refuses visible windows and foreign checkouts like the
 // sibling checks.
-const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const { root, connections, connectRenderer } = createDevelopmentRendererProbe()
 const HOST = '127.0.0.1'
 const PORT = 19261
 const SIZE = Number(process.env.MIO_DL_FALLBACK_BYTES ?? 3 * 1024 * 1024)
 const STAMP = Date.now().toString(36)
 const PAGE_ID = `e2e-dl-fallback-${STAMP}`
-const connections = new Set()
-
-function serve(handler) {
-  const server = createServer(handler)
-  const sockets = new Set()
-  server.on('connection', (socket) => {
-    sockets.add(socket)
-    socket.on('close', () => sockets.delete(socket))
-  })
-  server.destroySockets = () => {
-    for (const socket of sockets) {
-      socket.destroy()
-    }
-  }
-  return new Promise((fulfill) => server.listen(PORT, HOST, () => fulfill(server)))
-}
-
-async function invoke(page, command, args) {
-  return page.evaluate((params) => window.__TAURI_INTERNALS__.invoke(params.command, params.args), {
-    command,
-    args
-  })
-}
 
 const payload = Buffer.alloc(SIZE, 0x62)
-const server = await serve((req, res) => {
+const server = await serveProbeHttp(HOST, PORT, (req, res) => {
   if (req.url === '/file.bin') {
     res.writeHead(200, {
       'content-type': 'application/octet-stream',
@@ -63,7 +36,7 @@ const server = await serve((req, res) => {
 let page
 let downloadedPath = null
 try {
-  page = await connectDevelopmentRenderer(endpoint, connections)
+  page = await connectRenderer()
   await assertReadyHidden(page, root)
   console.log('[download-fallback-check] renderer ready and hidden')
   // Re-runs in one app process must not stack listeners: every prior run left one

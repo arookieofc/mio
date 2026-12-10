@@ -2,9 +2,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { BrowserClientAutomationMethod } from '../../../shared/browser/client-hosting/browser-client-automation-protocol'
 import { BROWSER_CLIENT_FILE_CHANNEL_REQUIRED_ERROR } from '../../../shared/browser/client-hosting/browser-client-file-channel-methods'
+import { isRecord } from './tauri-native-browser-automation-cdp'
 import {
   executeTauriBrowserClientAutomation,
-  isRecord,
   retireTauriBrowserClientAutomation
 } from './tauri-native-browser-automation'
 import {

@@ -249,15 +249,6 @@ export function mainTerminalRegistered(runtime: SurfacesOwner, ptyId: string): v
   byRuntime.get(runtime)?.terminalRegistered(ptyId)
 }
 
-/** Main graphs include headless panes; graph membership alone no longer proves the window lists a tab. */
-export function windowListsTab(
-  runtime: SurfacesOwner,
-  tabs: ReadonlyMap<string, unknown>,
-  tabId: string
-): boolean {
-  return startedMainTerminalSurfaces(runtime)?.windowListsTab(tabId) ?? tabs.has(tabId)
-}
-
 type PaneClaim = {
   tabId?: string | null
   paneKey?: string | null

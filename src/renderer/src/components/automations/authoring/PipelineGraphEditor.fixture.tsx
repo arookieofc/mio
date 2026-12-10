@@ -5,6 +5,7 @@ export const issueTriage = defineFixture({
   width: 720,
   render: () => (
     <PipelineGraphEditor
+      defaultAgent="claude"
       initial={{
         entry: 'code',
         maxSteps: 12,
@@ -14,7 +15,12 @@ export const issueTriage = defineFixture({
             name: 'Implement',
             prompt: 'Implement the change and address review feedback.'
           },
-          { id: 'review', name: 'Review', prompt: 'Review the change and report findings.' },
+          {
+            id: 'review',
+            name: 'Review',
+            agent: 'codex',
+            prompt: 'Review the change and report findings.'
+          },
           { id: 'merge', name: 'Merge', prompt: 'Merge the approved change.' }
         ],
         edges: [

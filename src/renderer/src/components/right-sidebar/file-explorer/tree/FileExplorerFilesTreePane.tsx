@@ -9,10 +9,12 @@ import type { RuntimeFileListState } from '@/components/file-actions/quick-open/
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { RightSidebarExplorerView } from '../../../../../../shared/ui-chrome/ui-chrome-types'
 import { FileExplorerTreeStatus } from './FileExplorerTreeStatus'
+import { FileExplorerTransferDialog } from '../mutations/FileExplorerTransferDialog'
 import { FileExplorerVirtualRows } from '../panel/FileExplorerVirtualRows'
 import { canShowAddAsProjectAction } from '../navigation/file-explorer-add-project-action'
 import type { FileExplorerNameFilterProjectionSource } from './file-explorer-name-filter-projection'
 import type { FileExplorerRowProjection } from './file-explorer-row-projection'
+import type { TreeNode } from './file-explorer-types'
 import type { useFileExplorerSelection } from '../selection/useFileExplorerSelection'
 import type { useFileExplorerTree } from './useFileExplorerTree'
 import type { useFileExplorerTreePaneState } from './use-file-explorer-tree-pane-state'
@@ -22,9 +24,10 @@ import type { WslHostReadOutage } from '../../../wsl-host-stopped/use-stopped-ws
 type FileExplorerFilesTreePaneProps = {
   activeRepo: Repo | null
   worktreePath: string | null
+  onFocusFolder: (node: TreeNode) => boolean
   displayRootPath: string | null
   explorerView: RightSidebarExplorerView
-  activeFileId: string | null
+  activeEditorFilePath: string | null
   hasNameFilter: boolean
   nameFilterSource: FileExplorerNameFilterProjectionSource | null
   nameFilterFiles: RuntimeFileListState
@@ -45,9 +48,10 @@ type FileExplorerFilesTreePaneProps = {
 export function FileExplorerFilesTreePane({
   activeRepo,
   worktreePath,
+  onFocusFolder,
   displayRootPath,
   explorerView,
-  activeFileId,
+  activeEditorFilePath,
   hasNameFilter,
   nameFilterSource,
   nameFilterFiles,
@@ -67,7 +71,8 @@ export function FileExplorerFilesTreePane({
   const t = useTranslate()
   const { loadingDirPaths, rootError } = tree
   const rootCache = displayRootPath ? tree.dirCache[displayRootPath] : undefined
-  const { selectedPaths, preserveSelectionForContextMenu, copyPathsForNode } = selection
+  const { selectedPath, selectedPaths, preserveSelectionForContextMenu, copyPathsForNode } =
+    selection
   const {
     scrollRef,
     runtimeDownloadContext,
@@ -80,6 +85,8 @@ export function FileExplorerFilesTreePane({
     rowScrolling,
     handlers,
     nodeCommands,
+    transfer,
+    pasteFiles,
     fileDropOwnerRef
   } = paneState
   const { inlineInput, inlineInputIndex, startNew, dismissInlineInput, handleInlineSubmit } =
@@ -123,6 +130,12 @@ export function FileExplorerFilesTreePane({
       ? (rootCache?.error ?? null)
       : rootError
   const hasError = isEmptyState && !isLoading && treeError !== null
+  const orderFallback =
+    !hasNameFilter &&
+    (rootCache?.orderFallback ??
+      Array.from(rowExpandedPaths, (path) =>
+        rowProjection.hasPath(path) ? tree.dirCache[path]?.orderFallback : undefined
+      ).find((reason) => reason !== undefined))
   const showTree = !isEmptyState
   // Retry cannot succeed while WSL hosts are off; offer the switch instead.
   const wslHostsTurnedOff = hasError && wslHostUnavailable === 'turned-off'
@@ -131,6 +144,15 @@ export function FileExplorerFilesTreePane({
     hasNameFilter && !nameFilterFiles.loadError
       ? t('auto.components.right.sidebar.FileExplorer.2f4483d6c4', 'No files match this filter')
       : undefined
+
+  const restoreRowFocus = () => {
+    const viewport = scrollRef.current
+    const row = viewport?.querySelector<HTMLElement>(
+      '[data-file-explorer-row][data-selected="true"]'
+    )
+    const target = row ?? viewport
+    target?.focus({ preventScroll: true })
+  }
 
   return (
     <ScrollArea
@@ -163,6 +185,19 @@ export function FileExplorerFilesTreePane({
         onDoubleClick: handleExplorerBackgroundDoubleClick
       }}
     >
+      {orderFallback && (
+        <p className="px-2 py-1 text-xs text-muted-foreground" role="status">
+          {orderFallback === 'modified-time'
+            ? t(
+                'fileExplorerSort.modifiedTimeUnavailable',
+                'This host cannot sort by modification time. Showing name order with folders first.'
+              )
+            : t(
+                'fileExplorerSort.olderHost',
+                'Large folders on this host use name order with folders first.'
+              )}
+        </p>
+      )}
       {treeError !== null &&
         !isLoading &&
         !hasNameFilter &&
@@ -196,9 +231,19 @@ export function FileExplorerFilesTreePane({
           }}
         />
       )}
+      {explorerView === 'files' && transfer.request && (
+        <FileExplorerTransferDialog
+          request={transfer.request}
+          refreshDir={tree.refreshDir}
+          onClose={transfer.close}
+          onRestoreFocus={restoreRowFocus}
+          onTransferred={transfer.onTransferred}
+        />
+      )}
       {showTree && (
         <FileExplorerVirtualRows
           displayDepthOffset={getExplorerDisplayDepth(worktreePath, displayRootPath)}
+          workspaceRoot={explorerView === 'files' ? worktreePath : null}
           virtualizer={virtualizer}
           inlineInputIndex={inlineInputIndex}
           rowProjection={rowProjection}
@@ -211,8 +256,9 @@ export function FileExplorerFilesTreePane({
           expanded={rowExpandedPaths}
           canCollapseFolderSubtree={!hasNameFilter}
           loadingDirPaths={loadingDirPaths}
+          selectedPath={selectedPath}
           selectedPaths={selectedPaths}
-          activeFileId={activeFileId}
+          activeEditorFilePath={activeEditorFilePath}
           flashingPath={flashingPath}
           deleteShortcutLabel={deletion.deleteShortcutLabel}
           connectionId={activeRepo?.connectionId ?? null}
@@ -225,6 +271,7 @@ export function FileExplorerFilesTreePane({
           onViewFile={handleClick}
           onContextMenuSelect={preserveSelectionForContextMenu}
           onCopyPaths={copyPathsForNode}
+          pasteFiles={pasteFiles}
           onStartNew={startNew}
           onStartRename={handleStartRename}
           onDuplicate={handleDuplicate}
@@ -232,9 +279,21 @@ export function FileExplorerFilesTreePane({
           canAddFolderAsProject={(node) => canShowAddAsProjectAction(node, activeRepo)}
           onOpenInTerminal={handleOpenInTerminal}
           onRequestDelete={handleContextMenuDelete}
+          onRequestSafeDelete={tree.sourceWorkspaceId ? deletion.requestSafeDelete : undefined}
           onCollapseFolderSubtree={handleCollapseFolderSubtree}
+          onFocusFolder={
+            inlineInput || dragSourcePath || isNativeDragOver
+              ? undefined
+              : (node) => {
+                  if (onFocusFolder(node)) {
+                    scrollRef.current?.focus({ preventScroll: true })
+                  }
+                }
+          }
           onFindInFolder={handleFindInFolder}
           onMoveDrop={handleMoveDrop}
+          transfer={transfer}
+          onRestoreFocus={restoreRowFocus}
           onDragTargetChange={setDropTargetDir}
           onDragSourceChange={setDragSourcePath}
           onDragExpandDir={hasNameFilter ? handleExpandNameFilterDir : handleDragExpandDir}

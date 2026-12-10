@@ -1,3 +1,4 @@
+import { isRecord } from '../../../shared/validation/is-record'
 import { invokeNative } from './tauri-native-host'
 
 export type PageFindOptions = {
@@ -23,10 +24,6 @@ export type FindableBrowserPage = {
 
 const pageFindStates = new Map<string, PageFindState>()
 let findRequestCounter = 0
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 function readFindCount(envelope: unknown, key: string): number {
   if (!isRecord(envelope)) {

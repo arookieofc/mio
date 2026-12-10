@@ -15,6 +15,8 @@ import type {
   LspRuntimeStatusEvent,
   LspServerStatus
 } from './code-intelligence-types'
+import { beginWorkspaceReferenceSearch } from './workspace-reference-search'
+import { showCodeDefinitionPreview } from './code-definition-preview'
 import { CodeNavigationHistory } from './code-navigation-history'
 
 function navigateToPosition(loc: SourcePosition): void {
@@ -50,6 +52,13 @@ export function registerLiveCodeBufferReader(fileId: string, reader: () => strin
 export const useCodeIntelligenceStore = create<CodeIntelligenceState>((set, get) => {
   const callbacks = {
     history: navHistory,
+    beginReferenceSearch(params: Parameters<typeof beginWorkspaceReferenceSearch>[0]) {
+      const search = beginWorkspaceReferenceSearch(params)
+      if (search) {
+        set({ chooser: null })
+      }
+      return search
+    },
     jumpToLocation: (target: SourcePosition, origin?: SourcePosition & { column: number }) =>
       get().jumpToLocation(target, origin),
     showStatusHint: (hint: NonNullable<CodeIntelligenceState['statusHint']>) =>
@@ -68,10 +77,18 @@ export const useCodeIntelligenceStore = create<CodeIntelligenceState>((set, get)
     canGoBack: false,
     canGoForward: false,
     chooser: null,
+    documentationRequest: null,
+    sourceCodeEditRequest: null,
+    editorCommandRequest: null,
+    symbolDeleteRequest: null,
     outline: null,
     renameRequest: null,
     hierarchyRequest: null,
     quickFixRequest: null,
+    changeSignatureRequest: null,
+    fileHistoryRequest: null,
+    testCreationRequest: null,
+    recentLocationRequest: null,
     contextMenu: null,
     statusHint: null,
 
@@ -129,6 +146,11 @@ export const useCodeIntelligenceStore = create<CodeIntelligenceState>((set, get)
     },
 
     closeChooser: () => set({ chooser: null }),
+    closeDocumentation: (request) => {
+      if (get().documentationRequest === request) {
+        set({ documentationRequest: null })
+      }
+    },
     closeOutline: () => set({ outline: null }),
     closeRename: () => set({ renameRequest: null }),
     openContextMenu: (req) => set({ contextMenu: req }),
@@ -153,6 +175,7 @@ export const useCodeIntelligenceStore = create<CodeIntelligenceState>((set, get)
       set({ statusHint: null })
     },
 
+    previewDefinition: (params) => showCodeDefinitionPreview(params, get, set),
     runGoto: (params) => runCodeGotoFlow(params, callbacks),
     runFindReferences: (params) => runFindReferencesFlow(params, callbacks),
     openOutline: (params) => runOpenOutlineFlow(params, callbacks),
@@ -222,6 +245,36 @@ export const useCodeIntelligenceStore = create<CodeIntelligenceState>((set, get)
     }
   }
 })
+
+export function clearEditorEditRequests(viewId: string): void {
+  const state = useCodeIntelligenceStore.getState()
+  const quickFix = state.quickFixRequest?.viewId === viewId
+  const signature = state.changeSignatureRequest?.viewId === viewId
+  const fileHistory = state.fileHistoryRequest?.viewId === viewId
+  const recentLocations = state.recentLocationRequest?.viewId === viewId
+  const sourceCodeEdit = state.sourceCodeEditRequest?.viewId === viewId
+  const editorCommands = state.editorCommandRequest?.viewId === viewId
+  const symbolDelete = state.symbolDeleteRequest?.viewId === viewId
+  if (
+    quickFix ||
+    signature ||
+    fileHistory ||
+    recentLocations ||
+    sourceCodeEdit ||
+    editorCommands ||
+    symbolDelete
+  ) {
+    useCodeIntelligenceStore.setState({
+      quickFixRequest: quickFix ? null : state.quickFixRequest,
+      changeSignatureRequest: signature ? null : state.changeSignatureRequest,
+      fileHistoryRequest: fileHistory ? null : state.fileHistoryRequest,
+      recentLocationRequest: recentLocations ? null : state.recentLocationRequest,
+      sourceCodeEditRequest: sourceCodeEdit ? null : state.sourceCodeEditRequest,
+      editorCommandRequest: editorCommands ? null : state.editorCommandRequest,
+      symbolDeleteRequest: symbolDelete ? null : state.symbolDeleteRequest
+    })
+  }
+}
 
 export function installCodeLspEventListeners(): void {
   if (listenersInstalled || !isTauriNativeHost()) {

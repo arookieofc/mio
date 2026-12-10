@@ -1,17 +1,11 @@
 // Suppress competing continuation offers until the launch makes its resume decision and publishes resuming ids.
 
+import { createVoidListeners } from '../../../../../shared/events/void-listeners'
 import { useSyncExternalStore } from 'react'
 import { useAppStore } from '../../../store/index'
 
 let decided = false
-const listeners = new Set<() => void>()
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => {
-    listeners.delete(listener)
-  }
-}
+const { listeners, subscribe } = createVoidListeners()
 
 function getDecided(): boolean {
   return decided
@@ -31,10 +25,4 @@ export function useNativeChatLaunchResumePending(): boolean {
   const launchDecided = useSyncExternalStore(subscribe, getDecided, getDecided)
   const autoResume = useAppStore((state) => state.settings?.nativeChatResumeWorkOnRestart)
   return !launchDecided && autoResume !== false
-}
-
-/** @internal - tests need a clean module between cases. */
-export function _resetNativeChatLaunchResumeDecision(): void {
-  decided = false
-  listeners.clear()
 }

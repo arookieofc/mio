@@ -32,12 +32,6 @@ export function isPluginInstallLinkArgument(value: string): boolean {
   return lower === `${PLUGIN_INSTALL_LINK_PREFIX}/` || lower === `${PLUGIN_INSTALL_LINK_PREFIX}?`
 }
 
-export function pluginInstallLinkFromArguments(argv: readonly string[]): string | null {
-  const value = argv.find(isPluginInstallLinkArgument)
-  // Why one past the cap: an oversized link must still fail parsing (and toast), not be trimmed valid.
-  return value ? value.trim().slice(0, PLUGIN_INSTALL_LINK_MAX_LENGTH + 1) : null
-}
-
 function parseCatalog(value: string | null): PluginInstallLinkCatalog | null {
   if (value === null || value === 'official') {
     return { kind: 'official' }

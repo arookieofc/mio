@@ -1,4 +1,5 @@
 import { waitForPromiseWithSignal } from '../../../shared/concurrency/abort-signal-reason'
+import { setBoundedMapEntry } from '../../../shared/collections/bounded-collection'
 import { realpath } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { basename, dirname, relative, sep } from 'node:path'
@@ -75,15 +76,12 @@ function recordLastKnownRootScan(key: string, scan: RootScan): void {
     return
   }
   // Reinsert to refresh LRU recency.
-  lastKnownRootScans.delete(key)
-  lastKnownRootScans.set(key, { skills: scan.skills, recordedAt: Date.now() })
-  while (lastKnownRootScans.size > MAX_CACHED_SKILL_ROOTS) {
-    const oldestKey = lastKnownRootScans.keys().next().value
-    if (oldestKey === undefined) {
-      break
-    }
-    lastKnownRootScans.delete(oldestKey)
-  }
+  setBoundedMapEntry(
+    lastKnownRootScans,
+    key,
+    { skills: scan.skills, recordedAt: Date.now() },
+    MAX_CACHED_SKILL_ROOTS
+  )
 }
 
 function readLastKnownRootScan(key: string): ScannedSkill[] {

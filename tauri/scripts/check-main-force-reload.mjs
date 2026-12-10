@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
+import { join } from 'node:path'
+import { assertReadyHidden, createDevelopmentRendererProbe } from './hidden-renderer-connection.mjs'
 
 // Live Windows proof for main-window Force Reload: a plain reload revalidates
 // (304 baseline), the native `mio_main_force_reload` command fetches the full
@@ -12,9 +11,7 @@ import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer
 // the fresh-document token plus the reload navigation entry prove the reload
 // either way. Refuses visible windows and foreign checkouts like the sibling
 // checks.
-const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
-const connections = new Set()
+const { root, connections, connectRenderer } = createDevelopmentRendererProbe()
 
 function step(message) {
   console.log(`[main-force-reload-check] ${message}`)
@@ -67,7 +64,7 @@ async function reloadAndWait(page, trigger) {
 
 let page
 try {
-  page = await connectDevelopmentRenderer(endpoint, connections)
+  page = await connectRenderer()
   await assertReadyHidden(page, root)
   step('renderer ready and hidden')
 

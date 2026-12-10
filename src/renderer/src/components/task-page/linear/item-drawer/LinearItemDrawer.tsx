@@ -3,6 +3,7 @@ import '@/store/slices/linear/linear-issue-read'
 import { observeLinearIssueRead } from '@/store/slices/linear/linear-issue-read-lifecycle'
 import { useLinearIssuePublication } from '@/lib/work-items/linear/useLinearIssuePublication'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useClearBodyPointerEvents } from '@/hooks/use-clear-body-pointer-events'
 
 import { findLinearIssueWorkspaceAttachment } from '@/lib/work-items/linear/linear-issue-workspace-attachment'
 import { openLinearIssueWorkspaceOrStart } from '@/lib/work-items/linear/linear-issue-workspace-open'
@@ -115,34 +116,7 @@ export default function LinearItemDrawer({
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [issue?.id, issue?.workspaceId, scope.contextKey, publication.read])
 
-  // Clear Radix’s stale body pointer-events after overlay transitions, as GitHubItemDialog does.
-  useEffect(() => {
-    if (!issue?.id) {
-      return
-    }
-    let cancelled = false
-    let count = 0
-    let frameId: number | null = null
-    const tick = (): void => {
-      frameId = null
-      if (cancelled) {
-        return
-      }
-      if (document.body.style.pointerEvents === 'none') {
-        document.body.style.pointerEvents = ''
-      }
-      if (count++ < 5) {
-        frameId = requestAnimationFrame(tick)
-      }
-    }
-    tick()
-    return () => {
-      cancelled = true
-      if (frameId !== null) {
-        cancelAnimationFrame(frameId)
-      }
-    }
-  }, [issue?.id])
+  useClearBodyPointerEvents(issue?.id)
 
   const handleCommentAdded = useCallback((comment: LinearLocalComment) => {
     const newComment: LinearComment = {

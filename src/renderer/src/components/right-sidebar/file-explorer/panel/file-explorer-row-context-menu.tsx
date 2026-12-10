@@ -1,18 +1,25 @@
 import { preventSecondaryMenuSelection } from '@/components/ui/prevent-secondary-menu-selection'
 import React, { useCallback } from 'react'
 import {
+  ClipboardPaste,
   Copy,
   Download,
   ExternalLink,
   Eye,
   File,
+  FileDiff,
   FilePlus,
   Files,
   FolderPlus,
+  FolderInput,
+  FolderTree,
   Globe,
   ListCollapse,
+  ListTree,
   Pencil,
+  Scissors,
   Search,
+  ShieldCheck,
   SquareTerminal,
   Trash2
 } from 'lucide-react'
@@ -24,7 +31,7 @@ import {
   ContextMenuShortcut
 } from '@/components/ui/context-menu'
 import { useAppStore } from '@/store/index'
-import { useShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
+import { useOptionalShortcutLabel, useShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import { detectLanguage } from '../../../../../../shared/editor-language/editor-language-detect'
 import { openFileInBrowserTab } from '@/lib/browser/documents/file-preview'
 import { useTranslate } from '@/i18n/use-translate'
@@ -38,6 +45,7 @@ import { isRevealOrEditorOpenBlocked } from '@/lib/files/os-open/local-path-open
 import { runtimeEnvironmentIdOrLocalUnlessTwin } from '@/lib/workspace/ownership/worktree-runtime-owner'
 import { OpenInContextSubmenu } from '../../../file-actions/OpenInContextSubmenu'
 import type { FileExplorerRowProps } from './FileExplorerRow'
+import { FileExplorerBookmarkMenuItem } from './FileExplorerBookmarkMenuItem'
 import {
   shouldShowCollapseFolderAction,
   shouldShowCopyFileAction,
@@ -47,6 +55,7 @@ import {
   shouldShowViewFileAction
 } from './file-explorer-row-action-visibility'
 import { copyFileToOsClipboard, downloadRemoteFile } from './file-explorer-row-file-transfer'
+import { canCheckFileDeleteUsages } from '../mutations/file-explorer-safe-delete'
 import { fileExplorerNodeTabRelativePath } from '../tree/file-explorer-directory-listing'
 
 const isMac = navigator.userAgent.includes('Mac')
@@ -54,6 +63,7 @@ const isMac = navigator.userAgent.includes('Mac')
 type FileExplorerRowContextMenuProps = Pick<
   FileExplorerRowProps,
   | 'node'
+  | 'sourceWorkspaceId'
   | 'isExpanded'
   | 'deleteShortcutLabel'
   | 'connectionId'
@@ -64,20 +74,30 @@ type FileExplorerRowContextMenuProps = Pick<
   | 'targetDepth'
   | 'selectionSize'
   | 'onViewFile'
+  | 'comparison'
   | 'onCopyPaths'
+  | 'onCopyFiles'
+  | 'onCutFiles'
+  | 'onPasteFiles'
   | 'onStartNew'
   | 'onStartRename'
+  | 'onMoveToFolder'
   | 'onDuplicate'
   | 'onAddFolderAsProject'
   | 'canAddAsProject'
   | 'onOpenInTerminal'
   | 'onRequestDelete'
+  | 'onRequestSafeDelete'
   | 'onCollapseFolderSubtree'
+  | 'onFocusFolder'
+  | 'onExpandSubfolders'
   | 'onFindInFolder'
+  | 'fileOutline'
 >
 
 export function FileExplorerRowContextMenu({
   node,
+  sourceWorkspaceId,
   isExpanded,
   deleteShortcutLabel,
   connectionId,
@@ -88,16 +108,25 @@ export function FileExplorerRowContextMenu({
   targetDepth,
   selectionSize,
   onViewFile,
+  comparison,
   onCopyPaths,
+  onCopyFiles,
+  onCutFiles,
+  onPasteFiles,
   onStartNew,
   onStartRename,
+  onMoveToFolder,
   onDuplicate,
   onAddFolderAsProject,
   canAddAsProject,
   onOpenInTerminal,
   onRequestDelete,
+  onRequestSafeDelete,
   onCollapseFolderSubtree,
-  onFindInFolder
+  onFocusFolder,
+  onExpandSubfolders,
+  onFindInFolder,
+  fileOutline
 }: FileExplorerRowContextMenuProps): React.JSX.Element {
   const t = useTranslate()
   const openMarkdownPreview = useAppStore((s) => s.openMarkdownPreview)
@@ -105,6 +134,10 @@ export function FileExplorerRowContextMenu({
   const copyPathShortcutLabel = useShortcutLabel('fileExplorer.copyPath')
   const copyRelativePathShortcutLabel = useShortcutLabel('fileExplorer.copyRelativePath')
   const findInFolderShortcutLabel = useShortcutLabel('sidebar.search.toggle')
+  const moveShortcutLabel = useOptionalShortcutLabel('fileExplorer.moveToFolder')
+  const copyShortcut = useOptionalShortcutLabel('fileExplorer.copyFiles')
+  const cutShortcut = useOptionalShortcutLabel('fileExplorer.cutFiles')
+  const pasteShortcut = useOptionalShortcutLabel('fileExplorer.pasteFiles')
   const showRemoteDownloadAction = shouldShowRemoteDownloadAction(
     node,
     connectionId,
@@ -162,10 +195,31 @@ export function FileExplorerRowContextMenu({
         {t('auto.components.right.sidebar.FileExplorerRow.f61af83316', 'New Folder')}
       </ContextMenuItem>
       <ContextMenuSeparator />
+      {onCopyFiles && (
+        <ContextMenuItem onSelect={onCopyFiles}>
+          <Copy />
+          {t('auto.components.right.sidebar.FileExplorerRow.98a79948b3', 'Copy')}
+          {copyShortcut && <ContextMenuShortcut>{copyShortcut}</ContextMenuShortcut>}
+        </ContextMenuItem>
+      )}
+      {onCutFiles && (
+        <ContextMenuItem onSelect={onCutFiles}>
+          <Scissors />
+          {t('explorerCut.action', 'Cut')}
+          {cutShortcut && <ContextMenuShortcut>{cutShortcut}</ContextMenuShortcut>}
+        </ContextMenuItem>
+      )}
+      {onPasteFiles && (
+        <ContextMenuItem onSelect={onPasteFiles}>
+          <ClipboardPaste />
+          {t('fileExplorerPaste.action', 'Paste Files')}
+          {pasteShortcut && <ContextMenuShortcut>{pasteShortcut}</ContextMenuShortcut>}
+        </ContextMenuItem>
+      )}
       {showCopyFileAction && (
         <ContextMenuItem onSelect={handleCopyFile}>
           <Copy />
-          {t('auto.components.right.sidebar.FileExplorerRow.98a79948b3', 'Copy')}
+          {t('explorerCopy.system', 'Copy to System Clipboard')}
         </ContextMenuItem>
       )}
       <ContextMenuItem onSelect={() => onCopyPaths('absolute')}>
@@ -210,6 +264,25 @@ export function FileExplorerRowContextMenu({
           {t('auto.components.right.sidebar.FileExplorerRow.1d8e182c32', 'View File')}
         </ContextMenuItem>
       )}
+      {comparison && (
+        <ContextMenuItem onSelect={comparison.open}>
+          <FileDiff />
+          {comparison.kind === 'folders'
+            ? t('directoryCompare.title', 'Compare Directories')
+            : t('fileCompare.title', 'Compare Files')}
+        </ContextMenuItem>
+      )}
+      {selectionSize === 1 && (
+        <FileExplorerBookmarkMenuItem node={node} sourceWorkspaceId={sourceWorkspaceId} />
+      )}
+      {fileOutline && (
+        <ContextMenuItem onSelect={fileOutline.toggle}>
+          <ListTree />
+          {fileOutline.open
+            ? t('fileExplorerOutline.hide', 'Hide File Structure')
+            : t('fileExplorerOutline.show', 'Show File Structure')}
+        </ContextMenuItem>
+      )}
       {!node.isDirectory && activeWorktreeId && canOpenInMioBrowser && (
         <ContextMenuItem onSelect={handleOpenInMioBrowser}>
           <Globe />
@@ -237,6 +310,18 @@ export function FileExplorerRowContextMenu({
           {node.isDirectory
             ? t('auto.components.right.sidebar.FileExplorerRow.7ac885bd2f', 'Download Folder')
             : t('auto.components.right.sidebar.FileExplorerRow.c2112579f6', 'Download')}
+        </ContextMenuItem>
+      )}
+      {onFocusFolder && (
+        <ContextMenuItem onSelect={onFocusFolder}>
+          <FolderTree />
+          {t('fileExplorer.focusFolder', 'Focus Folder')}
+        </ContextMenuItem>
+      )}
+      {onExpandSubfolders && (
+        <ContextMenuItem onSelect={onExpandSubfolders}>
+          <ListTree />
+          {t('fileExplorer.expandSubfolders', 'Expand Subfolders')}
         </ContextMenuItem>
       )}
       {canCollapseFolderSubtree && shouldShowCollapseFolderAction(node, isExpanded) && (
@@ -271,6 +356,19 @@ export function FileExplorerRowContextMenu({
           {isMac ? '↩' : t('auto.components.right.sidebar.FileExplorerRow.a06551beee', 'Enter')}
         </ContextMenuShortcut>
       </ContextMenuItem>
+      {onMoveToFolder && (
+        <ContextMenuItem disabled={writesBlocked} onSelect={onMoveToFolder}>
+          <FolderInput />
+          {t('explorerMove.action', 'Move to Folder…')}
+          {moveShortcutLabel && <ContextMenuShortcut>{moveShortcutLabel}</ContextMenuShortcut>}
+        </ContextMenuItem>
+      )}
+      {onRequestSafeDelete && selectionSize === 1 && canCheckFileDeleteUsages(node) && (
+        <ContextMenuItem disabled={writesBlocked} onSelect={onRequestSafeDelete}>
+          <ShieldCheck />
+          {t('ideSafeDelete.action', 'Safe Delete…')}
+        </ContextMenuItem>
+      )}
       <ContextMenuItem variant="destructive" disabled={writesBlocked} onSelect={onRequestDelete}>
         <Trash2 />
         {t('auto.components.right.sidebar.FileExplorerRow.addc01145f', 'Delete')}

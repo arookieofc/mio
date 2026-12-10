@@ -1,6 +1,7 @@
 import type { Dispatch, SetStateAction } from 'react'
 import type { FsChangedPayload } from '../../../../../../shared/file-watch/filesystem-change-event'
 import type { DirCache, TreeNode } from '../tree/file-explorer-types'
+import { dirEntryOrderUsesModifiedTime } from '../../../../../../shared/file-listing/file-name-sort'
 import {
   isPathInsideOrEqual,
   normalizeRuntimePathForComparison
@@ -25,6 +26,7 @@ export type ProcessFileExplorerFsPayloadArgs = {
   cache: Record<string, DirCache>
   expanded: Set<string>
   followSymlinks?: boolean
+  trackModifiedTime?: boolean
   setDirCache: Dispatch<SetStateAction<Record<string, DirCache>>>
   setSelectedPath: Dispatch<SetStateAction<string | null>>
   refreshDir: (dirPath: string) => void
@@ -100,6 +102,21 @@ export function processFileExplorerFsPayload(args: ProcessFileExplorerFsPayloadA
     }
   }
 
+  const refreshContainingListing = (changedDir: string) => {
+    if (!args.trackModifiedTime || changedDir === currentWorktreePath) {
+      return
+    }
+    const containing = resolveCachedDirPath(
+      cache,
+      parentDirForWatchPath(changedDir),
+      currentWorktreePath,
+      cachePathIndex
+    )
+    if (containing && dirEntryOrderUsesModifiedTime(cache[containing]?.order)) {
+      dirsToRefresh.add(containing)
+    }
+  }
+
   for (const evt of payload.events) {
     if (evt.kind === 'overflow') {
       needsFullRefresh = true
@@ -162,11 +179,13 @@ export function processFileExplorerFsPayload(args: ProcessFileExplorerFsPayloadA
       if (cachedParent) {
         dirsToRefresh.add(cachedParent)
       }
+      refreshContainingListing(parent)
     } else if (evt.kind === 'create' || evt.kind === 'rename') {
       // Refresh create/rename parents immediately (#10264); case-insensitive lookup covers Windows watcher casing drift.
       if (cachedParent) {
         dirsToRefresh.add(cachedParent)
       }
+      refreshContainingListing(parent)
       if (evt.kind === 'rename') {
         const oldPath = evt.oldAbsolutePath
           ? canonicalizeFileExplorerWatchPath(currentWorktreePath, evt.oldAbsolutePath)
@@ -185,6 +204,7 @@ export function processFileExplorerFsPayload(args: ProcessFileExplorerFsPayloadA
           if (cachedOldParent) {
             dirsToRefresh.add(cachedOldParent)
           }
+          refreshContainingListing(oldParent)
 
           const sourceKey = normalizeRuntimePathForComparison(oldPath)
           if (!reconciledRenameSources.has(sourceKey)) {
@@ -213,6 +233,9 @@ export function processFileExplorerFsPayload(args: ProcessFileExplorerFsPayloadA
         queueCachedDirPurge(cachedNewDir)
       }
     } else if (evt.kind === 'update') {
+      if (cachedParent && dirEntryOrderUsesModifiedTime(cache[cachedParent]?.order)) {
+        dirsToRefresh.add(cachedParent)
+      }
       const cachedDir = resolveCachedDirPath(
         cache,
         normalizedPath,

@@ -1,3 +1,4 @@
+import { setBoundedMapEntry } from '../../../../shared/collections/bounded-collection'
 import {
   resolveAgentStatusBinding,
   type AgentStatusRuntimeEnrichment,
@@ -23,15 +24,7 @@ export class AgentStatusObservedPaneIdentities {
     if (identity.kind === 'unobserved') {
       return
     }
-    this.byPaneKey.delete(paneKey)
-    this.byPaneKey.set(paneKey, identity)
-    while (this.byPaneKey.size > MAX_OBSERVED_PANES) {
-      const oldest = this.byPaneKey.keys().next().value
-      if (typeof oldest !== 'string') {
-        break
-      }
-      this.byPaneKey.delete(oldest)
-    }
+    setBoundedMapEntry(this.byPaneKey, paneKey, identity, MAX_OBSERVED_PANES)
   }
 
   read(paneKey: string): ObservedAgentStatusPaneIdentity {

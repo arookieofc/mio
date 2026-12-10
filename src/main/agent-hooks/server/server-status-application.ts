@@ -1,4 +1,5 @@
 import { deriveCliWriterTopology } from './cli-writer-observation'
+import { setBoundedMapEntry } from '../../../shared/collections/bounded-collection'
 import { leadReplyOf, withAcceptedReply } from './server-accepted-reply'
 import { createHash } from 'node:crypto'
 
@@ -210,15 +211,12 @@ export abstract class AgentHookServerStatusApplication extends AgentHookServerSt
     const remembered =
       previous?.evidenceObservedAt ?? this.evidenceObservedAtByPaneKey.get(payload.paneKey)
     const observedAt = payload.isReplay === true && remembered !== undefined ? remembered : now
-    this.evidenceObservedAtByPaneKey.delete(payload.paneKey)
-    this.evidenceObservedAtByPaneKey.set(payload.paneKey, observedAt)
-    while (this.evidenceObservedAtByPaneKey.size > MAX_REMEMBERED_EVIDENCE_OBSERVATIONS) {
-      const oldest = this.evidenceObservedAtByPaneKey.keys().next().value
-      if (typeof oldest !== 'string') {
-        break
-      }
-      this.evidenceObservedAtByPaneKey.delete(oldest)
-    }
+    setBoundedMapEntry(
+      this.evidenceObservedAtByPaneKey,
+      payload.paneKey,
+      observedAt,
+      MAX_REMEMBERED_EVIDENCE_OBSERVATIONS
+    )
     return observedAt
   }
 

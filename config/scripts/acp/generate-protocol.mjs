@@ -185,7 +185,9 @@ function expression(value) {
   const alternatives = value.oneOf ?? value.anyOf
   if (alternatives || value.allOf) {
     const combined = alternatives
-      ? `z.union([${alternatives.map(expression).join(',')}])`
+      ? alternatives.length === 2 && alternatives[1].type === 'null'
+        ? `nullable(${expression(alternatives[0])})`
+        : `z.union([${alternatives.map(expression).join(',')}])`
       : value.allOf.map(expression).reduce((left, right) => `z.intersection(${left},${right})`)
     const siblings = { ...value }
     delete siblings.oneOf
@@ -196,7 +198,9 @@ function expression(value) {
       : combined
   }
   if (Array.isArray(value.type)) {
-    return `z.union([${value.type.map((type) => expression({ ...value, type })).join(',')}])`
+    return value.type.length === 2 && value.type[1] === 'null'
+      ? `nullable(${expression({ ...value, type: value.type[0] })})`
+      : `z.union([${value.type.map((type) => expression({ ...value, type })).join(',')}])`
   }
   let result
   switch (value.type) {
@@ -251,12 +255,39 @@ function expression(value) {
   return result
 }
 
-const source = `${header}/*\n${license.trim()}\n*/\nimport { z } from 'zod'\nimport { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'\nexport const ACP_SCHEMA_RELEASE = '${release}'\nexport const ACP_LEGACY_MODEL_SCHEMA_RELEASE = '${legacyRelease}'\nexport const ACP_PROTOCOL_VERSION = 1\n// An enum value this schema release does not name; \`string & {}\` keeps the known literals narrowable.\nconst otherString = lazyZodSchema(() => z.custom<string & {}>((value) => typeof value === 'string'))\n${ordered
-  .map(
-    (name) =>
-      `export const ${name}Schema = lazyZodSchema(() => ${isStringEnum(definitions[name]) ? openEnum(definitions[name]) : expression(definitions[name])})\nexport type ${name} = z.infer<typeof ${name}Schema>\n`
-  )
-  .join('\n')}`
+const prelude = `import { z } from 'zod'
+import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
+export const ACP_SCHEMA_RELEASE = '${release}'
+export const ACP_LEGACY_MODEL_SCHEMA_RELEASE = '${legacyRelease}'
+export const ACP_PROTOCOL_VERSION = 1
+// An enum value this schema release does not name; \`string & {}\` keeps the known literals narrowable.
+const otherString = lazyZodSchema(() => z.custom<string & {}>((value) => typeof value === 'string'))
+const nullable = <T extends z.ZodType>(schema: T) => z.union([schema, z.null()])
+`
+const bodies = ordered.map((name) =>
+  isStringEnum(definitions[name]) ? openEnum(definitions[name]) : expression(definitions[name])
+)
+const bodyCounts = new Map()
+for (const body of bodies) {
+  bodyCounts.set(body, (bodyCounts.get(body) ?? 0) + 1)
+}
+const sharedBodies = new Map()
+for (const body of bodies) {
+  if (bodyCounts.get(body) > 1 && !sharedBodies.has(body)) {
+    sharedBodies.set(body, `sharedSchema${sharedBodies.size}`)
+  }
+}
+const sharedDeclarations = [...sharedBodies]
+  .map(([body, name]) => `const ${name} = () => ${body}\n`)
+  .join('\n')
+const declarations = ordered
+  .map((name, index) => {
+    const body = bodies[index]
+    const factory = sharedBodies.get(body) ?? `() => ${body}`
+    return `export const ${name}Schema = lazyZodSchema(${factory})\nexport type ${name} = z.infer<typeof ${name}Schema>\n`
+  })
+  .join('\n')
+const source = `${header}/*\n${license.trim()}\n*/\n${prelude}${sharedDeclarations}${declarations}`
 
 // Use the repository formatter without spawning a platform-dependent executable shim.
 const { format } = await import('oxfmt')

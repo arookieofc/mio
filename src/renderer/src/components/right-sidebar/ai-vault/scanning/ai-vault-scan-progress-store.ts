@@ -1,3 +1,8 @@
+import { createVoidListeners } from '../../../../../../shared/events/void-listeners'
+import {
+  addBoundedSetEntry,
+  trimBoundedCollection
+} from '../../../../../../shared/collections/bounded-collection'
 import { useCallback, useState, useSyncExternalStore } from 'react'
 import type { AiVaultScanProgress } from '../../../../../../shared/ai-vault/scanning/ai-vault-scan-progress'
 import {
@@ -10,25 +15,11 @@ const progressByKey = new Map<string, AiVaultScanProgress>()
 const requestedKeys = new Set<string>()
 // A push supersedes any fetch still in flight for that key, however many other keys pushed meanwhile.
 const pendingLoads = new Set<string>()
-const listeners = new Set<() => void>()
+const { listeners, notify: emit } = createVoidListeners()
 let subscribed = false
 
 function rememberKey(keys: Set<string>, scanKey: string): void {
-  keys.delete(scanKey)
-  keys.add(scanKey)
-  while (keys.size > MAX_PROGRESS_ENTRIES) {
-    const oldest = keys.values().next().value
-    if (oldest === undefined) {
-      break
-    }
-    keys.delete(oldest)
-  }
-}
-
-function emit(): void {
-  for (const listener of listeners) {
-    listener()
-  }
+  addBoundedSetEntry(keys, scanKey, MAX_PROGRESS_ENTRIES)
 }
 
 function setProgress(scanKey: string, progress: AiVaultScanProgress | null): void {
@@ -36,13 +27,7 @@ function setProgress(scanKey: string, progress: AiVaultScanProgress | null): voi
   if (progress) {
     progressByKey.set(scanKey, progress)
   }
-  while (progressByKey.size > MAX_PROGRESS_ENTRIES) {
-    const oldest = progressByKey.keys().next().value
-    if (oldest === undefined) {
-      break
-    }
-    progressByKey.delete(oldest)
-  }
+  trimBoundedCollection(progressByKey, MAX_PROGRESS_ENTRIES)
   emit()
 }
 

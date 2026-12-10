@@ -1,3 +1,4 @@
+import { isRecord } from '../../shared/validation/is-record'
 import { isDeepStrictEqual } from 'node:util'
 import { parse } from 'yaml'
 
@@ -7,10 +8,6 @@ import { updateHermesPluginDocument } from './hermes-config-document'
 export type HermesConfig = Record<string, unknown>
 
 export type ConfigParseResult = { ok: true; config: HermesConfig } | { ok: false; detail: string }
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 function asStringArray(value: unknown): string[] | null {
   // Hermes reads a key with no value (YAML null) as unset, the same as a missing key.

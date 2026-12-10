@@ -43,7 +43,6 @@ function sectionLabel(domain: string, translate: ProfileStateSectionLabelTransla
 }
 
 // Losing project lists also loses access to their workspace details.
-const PROJECT_LIST_SECTIONS = new Set(['repos', 'projects', 'folderWorkspaces'])
 
 /** English unless a translator is passed; CLI and log text stay English. */
 export function profileStateSectionLabels(
@@ -51,8 +50,4 @@ export function profileStateSectionLabels(
   translate: ProfileStateSectionLabelTranslate = englishLabel
 ): string[] {
   return [...new Set(domains.map((domain) => sectionLabel(domain, translate)))]
-}
-
-export function includesProjectListSection(domains: readonly string[]): boolean {
-  return domains.some((domain) => PROJECT_LIST_SECTIONS.has(domain))
 }

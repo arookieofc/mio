@@ -31,9 +31,6 @@ Choose the executable once and reuse it for every later command:
   in sessions it starts when it knows their executable, such as WSL terminals and agent
   chats.
 - Otherwise, in a dev checkout whose session exposes `MIO_DEV_REPO_ROOT`, use `mio-dev`.
-- Otherwise, on Linux outside an Mio-managed terminal, use `mio`. Never run bare
-  `mio` there — outside Mio's terminals it normally resolves to the
-  GNOME Orca screen reader (`/usr/bin/mio`) and starts speech on the user's machine.
 - Otherwise, use `mio`.
 
 Below, `MIO` is a placeholder for the executable you resolved. Substitute it before

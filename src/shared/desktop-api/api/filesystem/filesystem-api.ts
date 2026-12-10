@@ -67,6 +67,7 @@ export type FilesystemApi = {
       dirPath: string
       connectionId?: string
       followSymlinks?: boolean
+      includeModifiedTime?: boolean
       /** A user act (open or Retry); may start a stopped WSL distro. */
       wakeWslDistro?: boolean
       access?: LocalFileAccess

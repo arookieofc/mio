@@ -19,10 +19,6 @@ export type PluginHookRunner = {
 
 let runner: PluginHookRunner | null = null
 
-export function setPluginHookRunner(next: PluginHookRunner | null): void {
-  runner = next
-}
-
 export function pluginHookWanted(event: PluginHookName): boolean {
   return runner?.wants(event) === true
 }

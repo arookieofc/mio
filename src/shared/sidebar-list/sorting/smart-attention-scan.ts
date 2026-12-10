@@ -165,32 +165,3 @@ export function buildSparseAttentionByWorktree(
   }
   return map ?? EMPTY_ATTENTION_MAP
 }
-
-/** Resolve attention once per workspace with per-pane hook authority and live-PTY-gated title fallbacks. */
-export function buildAttentionByWorktree(
-  worktrees: readonly Pick<Worktree, 'id' | 'lastActivityAt'>[],
-  tabsByWorktree: Record<string, readonly SmartAttentionTab[]> | null,
-  agentStatusByPaneKey: AgentStatusRows | undefined,
-  runtimePaneTitlesByTabId: Record<string, Record<number, string>>,
-  ptyIdsByTabId: Record<string, string[]>,
-  now: number,
-  migrationUnsupportedByPtyId?: Record<string, MigrationUnsupportedPtyEntry>,
-  terminalLayoutsByTabId?: Record<string, TerminalLayoutSnapshot>
-): Map<string, WorktreeAttention> {
-  const indexes = buildSmartAttentionIndexes(
-    tabsByWorktree,
-    agentStatusByPaneKey,
-    migrationUnsupportedByPtyId
-  )
-  const sources = {
-    tabsByWorktree,
-    ptyIdsByTabId,
-    runtimePaneTitlesByTabId,
-    terminalLayoutsByTabId
-  }
-  const result = new Map<string, WorktreeAttention>()
-  for (const worktree of worktrees) {
-    result.set(worktree.id, resolveWorktreeAttention(worktree, indexes, sources, now))
-  }
-  return result
-}

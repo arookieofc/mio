@@ -1,7 +1,8 @@
 import type { AgentHookSource } from './transport/agent-hook-relay'
 import { isKnownHarnessInjectedUserTurnText } from '../agent-session/journal/harness-injected-user-turns'
 import type { ToolSnapshot } from './listener-event'
-import type { ExtractedPromptText } from './prompt-fields'
+import { resolvePrompt, resolveToolState, type ExtractedPromptText } from './prompt-fields'
+import type { HookListenerState } from './listener-state'
 import { extractClaudeToolFields } from './providers/claude/claude-tool-fields'
 import { extractCodexToolFields } from './providers/codex/codex-tool-fields'
 import { extractAntigravityToolFields } from './providers/antigravity/antigravity-tool-fields'
@@ -29,23 +30,17 @@ export function isNewTurnEvent(source: AgentHookSource, eventName: unknown): boo
     case 'qwen-code':
     case 'qoder':
     case 'claude':
+    case 'dsh':
+    case 'zcode':
+    case 'codex':
       // SessionStart is idle but must clear previous-session tool/prompt caches (STA-3386).
       return eventName === 'SessionStart' || eventName === 'UserPromptSubmit'
     case 'codebuddy':
     case 'kimi':
-      // Why: Kimi Code emits Claude-compatible hook events, so UserPromptSubmit is its new-turn boundary too.
-      return eventName === 'UserPromptSubmit'
     case 'muse':
-      // Muse uses Claude-compatible lifecycle events.
+    case 'droid':
+    case 'devin':
       return eventName === 'UserPromptSubmit'
-    case 'dsh':
-      // DSH SessionStart clears reused-pane caches before its first turn.
-      return eventName === 'SessionStart' || eventName === 'UserPromptSubmit'
-    case 'zcode':
-      // SessionStart clears idle-boundary caches; UserPromptSubmit opens the actual turn.
-      return eventName === 'SessionStart' || eventName === 'UserPromptSubmit'
-    case 'codex':
-      return eventName === 'SessionStart' || eventName === 'UserPromptSubmit'
     case 'antigravity':
       return eventName === 'PreInvocation'
     case 'amp':
@@ -54,6 +49,7 @@ export function isNewTurnEvent(source: AgentHookSource, eventName: unknown): boo
     case 'opencode2':
       return eventName === 'SessionStart'
     case 'mimo-code':
+    case 'command-code':
       return false
     case 'cursor':
       return eventName === 'beforeSubmitPrompt' || eventName === 'sessionStart'
@@ -61,10 +57,6 @@ export function isNewTurnEvent(source: AgentHookSource, eventName: unknown): boo
     case 'omp':
     case 'prime-agent':
       return eventName === 'before_agent_start'
-    case 'droid':
-      return eventName === 'UserPromptSubmit'
-    case 'command-code':
-      return false
     case 'grok':
       return isGrokEvent(eventName, 'user_prompt_submit')
     case 'copilot': {
@@ -73,9 +65,6 @@ export function isNewTurnEvent(source: AgentHookSource, eventName: unknown): boo
     }
     case 'hermes':
       return eventName === 'pre_llm_call' || eventName === 'on_session_start'
-    case 'devin':
-      // Devin handles SessionStart early; UserPromptSubmit is its turn boundary.
-      return eventName === 'UserPromptSubmit'
     case 'jcode':
       // jcode turn_start precedes generation; session_start clears caches on its separate early path.
       return eventName === 'turn_start'
@@ -107,12 +96,10 @@ export function isTurnEndEvent(source: AgentHookSource, eventName: unknown): boo
     case 'antigravity':
     case 'droid':
     case 'devin':
+    case 'command-code':
       return eventName === 'Stop'
     case 'amp':
       return eventName === 'agent.end'
-    case 'command-code':
-      // Why: its only done event; repeats within one prompt share the transcript key, so they restate.
-      return eventName === 'Stop'
     case 'cursor':
     case 'kiro':
       return eventName === 'stop'
@@ -187,14 +174,25 @@ export function hasExplicitUserPrompt(
   if (extractedPrompt.source === 'message') {
     return false
   }
-  if (
-    extractedPrompt.source === 'user_prompt' ||
-    extractedPrompt.source === 'userPrompt' ||
-    extractedPrompt.source === 'user_message'
-  ) {
-    return isNewTurnEvent(source, eventName)
-  }
   return isNewTurnEvent(source, eventName)
+}
+
+export function resolveProviderTurnFields(
+  source: AgentHookSource,
+  state: HookListenerState,
+  paneKey: string,
+  eventName: unknown,
+  promptText: string,
+  hookPayload: Record<string, unknown>
+) {
+  const options = { resetOnNewTurn: isNewTurnEvent(source, eventName) }
+  const snapshot = resolveToolState(
+    state,
+    paneKey,
+    extractToolFields(source, eventName, hookPayload),
+    options
+  )
+  return { prompt: resolvePrompt(state, paneKey, promptText, options), ...snapshot }
 }
 
 export function extractToolFields(
@@ -209,19 +207,13 @@ export function extractToolFields(
     case 'qwen-code':
     case 'qoder':
     case 'claude':
-    // Why: Kimi Code uses Claude's tool_name/tool_input payload fields verbatim.
-    // falls through
     case 'codebuddy':
     case 'kimi':
-    // Muse uses Claude-compatible tool fields.
-    // falls through
     case 'muse':
-    // DSH's own Claude-Code hook bridge emits Claude's tool_name/tool_input verbatim.
-    // falls through
     case 'dsh':
-    // Why: ZCode's hook runner writes Claude's `tool_name`/`tool_input`/`tool_response` aliases.
-    // falls through
     case 'zcode':
+    case 'devin':
+      // These bridges emit the Claude-compatible tool field names.
       return extractClaudeToolFields(eventName, hookPayload)
     case 'codex':
       return extractCodexToolFields(eventName, hookPayload)
@@ -249,8 +241,6 @@ export function extractToolFields(
       return extractCopilotToolFields(normalizeCopilotEventName(eventName), hookPayload)
     case 'hermes':
       return extractHermesToolFields(eventName, hookPayload)
-    case 'devin':
-      return extractClaudeToolFields(eventName, hookPayload)
     case 'jcode':
       return extractJcodeToolFields(eventName, hookPayload)
     case 'kiro':

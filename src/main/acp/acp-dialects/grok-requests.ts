@@ -1,17 +1,11 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
-import {
-  isValidAgentSessionQuestionAnswers,
-  legacyAgentSessionQuestionAnswers
-} from '../../../shared/agent-session/requests/prompts/agent-session-question-answer'
+import { isValidAgentSessionQuestionAnswers } from '../../../shared/agent-session/requests/prompts/agent-session-question-answer'
 import { AcpRpcError } from '../transport/acp-errors'
 import { acpFormElicitationPresentation } from '../requests/acp-form-elicitation'
 import { acpUrlElicitationPresentation } from '../requests/acp-url-elicitation'
-import {
-  pendingAcpResolution,
-  type AcpRequestPresentation,
-  type AcpRequestSettlement
-} from './acp-dialect'
+import { acpQuestionGroup, readAcpQuestionAnswers } from '../requests/acp-question-presentation'
+import type { AcpRequestPresentation, AcpRequestSettlement } from './acp-dialect'
 
 const questionRequestSchema = lazyZodSchema(() =>
   z.object({
@@ -54,23 +48,14 @@ function questionRequest(params: unknown): AcpRequestPresentation {
     // Grok takes answers that leave a question out, as its own question card sends.
     skippable: true as const
   }))
-  const body = {
-    kind: 'question' as const,
-    question: questions[0]!.question,
-    options: questions[0]!.options,
-    questions,
-    resolution: pendingAcpResolution
-  }
+  const body = acpQuestionGroup(questions)
   return {
     body,
     reply: (response) => {
       if (response === null) {
         return { outcome: 'cancelled' }
       }
-      const answers =
-        response.kind === 'answers'
-          ? response.answers
-          : legacyAgentSessionQuestionAnswers(body, response.optionId)
+      const answers = readAcpQuestionAnswers(body, response)
       const choices = answers?.map((answer) =>
         answer.optionIds.length > 0
           ? { questionId: answer.questionId, optionIds: answer.optionIds }

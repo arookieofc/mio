@@ -1,4 +1,5 @@
 import type { PRCheckContract } from '@/lib/source-control/checks/pr-check-observation-contract'
+import { trimBoundedCollection } from '../../../../../shared/collections/bounded-collection'
 import {
   acceptPRCheckObservation,
   completePRCheckOwnerScope
@@ -6,11 +7,9 @@ import {
 import { applyCachedChecksStatus } from '../checks/pr-check-status-cache'
 import type { LinkedReviewClearScope } from './linked-review-clear'
 import type { AppState } from '../../types'
-import type { RuntimeFocusSettings } from '../../../../../shared/github/cache/github-cache-key'
 import type { PRInfo } from '../../../../../shared/github/pull-requests/pull-request-types'
 import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { getHostedReviewCacheKey } from '../../slices/hosted-review/hosted-review-cache-identity'
-import type { GitHubPRFallbackSource } from '../cache/cache-model'
 import { withBoundedCacheEntry } from '../cache/cache-policy'
 import {
   prRefreshStartedHostedReviewEntries,
@@ -25,28 +24,17 @@ import { findWorktreeById } from '../refresh/worktree-refresh'
 
 const PR_REFRESH_STARTED_HOSTED_REVIEW_ENTRY_MAX = 128
 
-type GitHubPRResultCacheArgs = {
+type GitHubPRResultCacheArgs = Omit<
+  Parameters<typeof syncHostedReviewCacheFromGitHubPRResult>[0],
+  'cache' | 'preserveExistingPRForFallbackMiss'
+> & {
   prCacheKey: string
-  repoPath: string
-  branch: string
-  settings: RuntimeFocusSettings
-  repoId?: string
-  connectionId?: string | null
-  executionHostId?: string | null
-  hasRepoOwner?: boolean
-  pr: PRInfo | null
   checkContract?: PRCheckContract
   checksProof?: boolean
   overlayChecks?: boolean
-  fetchedAt: number
   rejectedPRUrls?: readonly string[]
   worktreeId?: string
-  linkedPRNumber?: number | null
-  fallbackPRNumber?: number | null
-  fallbackPRSource?: GitHubPRFallbackSource | null
-  requestStartedAt?: number
   fetchedHeadOid?: string | null
-  requestStartedEntry?: AppState['hostedReviewCache'][string]
 }
 
 export function applyPRCacheResult(
@@ -132,13 +120,10 @@ export function setPRRefreshStartedEntry(
     checkContract,
     expiresAt: performance.now() + PR_REFRESH_ACTIVE_STALE_MS
   })
-  while (prRefreshStartedHostedReviewEntries.size > PR_REFRESH_STARTED_HOSTED_REVIEW_ENTRY_MAX) {
-    const oldest = prRefreshStartedHostedReviewEntries.keys().next()
-    if (oldest.done) {
-      return
-    }
-    prRefreshStartedHostedReviewEntries.delete(oldest.value)
-  }
+  trimBoundedCollection(
+    prRefreshStartedHostedReviewEntries,
+    PR_REFRESH_STARTED_HOSTED_REVIEW_ENTRY_MAX
+  )
 }
 
 export function setGitHubPRResultCaches(

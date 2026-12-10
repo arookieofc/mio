@@ -1,4 +1,5 @@
 import type { StateCreator } from 'zustand'
+import { errorMessage } from '../../../../../shared/errors/error-message'
 import type {
   WorkspaceSpaceAnalysis,
   WorkspaceSpaceAnalyzeInput,
@@ -85,10 +86,6 @@ function removeDeletedWorktreesFromAnalysis(
     repos,
     worktrees
   }
-}
-
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }
 
 function isWorkspaceSpaceScanCancelled(error: unknown): boolean {

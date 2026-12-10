@@ -1,7 +1,7 @@
 import { REGISTER_DEVICE_KEY_METHOD } from '../../../../../shared/remote-runtime/pairing/device-key-capability'
 import { encodeDeviceProofMessage } from '../../../../../shared/remote-runtime/pairing/device-key-proof'
 import type { RuntimeRpcResponse } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
-import { decodeBase64Bytes } from '@/lib/base64-bytes'
+import { decodeBase64Bytes, encodeBase64Bytes as bytesToBase64 } from '@/lib/base64-bytes'
 import type {
   WebRuntimeAuthPlan,
   WebRuntimeCredentialSource
@@ -66,14 +66,6 @@ function readDeviceId(result: unknown): string | null {
     return null
   }
   return typeof result.deviceId === 'string' && result.deviceId ? result.deviceId : null
-}
-
-function bytesToBase64(bytes: Uint8Array): string {
-  let binary = ''
-  for (const byte of bytes) {
-    binary += String.fromCharCode(byte)
-  }
-  return btoa(binary)
 }
 
 function webDeviceLabel(): string {

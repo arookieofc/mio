@@ -1,23 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useLatestRef } from '@/hooks/useLatestRef'
 import { withManagedAccountDisplayNames } from '../../../../../shared/agent-accounts/managed-account-display-names'
-import type {
-  ClaudeRateLimitAccountsState,
-  CodexRateLimitAccountsState
-} from '../../../../../shared/agent-accounts/managed-account-types'
 import type { CodexConfigSyncStatus } from '../../../../../shared/agent-accounts/codex/codex-config-sync-types'
-import type { RateLimitState } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import { useObservedAccountPlans } from './use-observed-account-plans'
-import { toast } from 'sonner'
+import { useAccountsPaneRoster } from './use-accounts-pane-roster'
 import { useAppStore } from '../../../store/index'
-import { translate } from '@/i18n/i18n'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
-import {
-  emptyClaudeAccountsState,
-  emptyCodexAccountsState,
-  getProviderAccountsOwnerKey,
-  watchProviderAccounts
-} from '@/runtime/provider-accounts/observations/runtime-provider-accounts-client'
+import { getProviderAccountsOwnerKey } from '@/runtime/provider-accounts/observations/runtime-provider-accounts-client'
 import { getAccountsClaudeSearchEntries } from './accounts-claude-search'
 import {
   getAccountsCodexSearchEntries,
@@ -41,7 +31,6 @@ import {
 } from '../../provider-accounts/provider-account-visibility'
 import { GrokAccountsSection } from './providers/GrokAccountsSection'
 import { AntigravityAccountsSection } from './providers/AntigravityAccountsSection'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { runtimeTargetEnvironmentId } from '@/runtime/rpc/targets/runtime-client-target'
 import { CursorAccountsSection } from './providers/CursorAccountsSection'
 import { ZcodePlanAccountsSection } from './usage/ZcodePlanAccountsSection'
@@ -49,10 +38,9 @@ import type {
   AccountsPaneProps,
   AccountsPaneSectionModel,
   ProviderAccountAction,
-  RemoveAccountTarget,
-  RenameAccountTarget
+  RemoveAccountTarget
 } from './accounts-pane-types'
-import { AccountRenameDialog } from './account-rename-dialog'
+import { useAccountRowRenameSelection } from './account-row-rename'
 import { EMPTY_WSL_DISTROS, getSelectedAccountRuntime } from './scope/accounts-pane-runtime'
 import { getRuntimeSentenceLabel } from '../../../lib/provider-accounts/account-runtime-label'
 import { watchCodexConfigSyncStatus } from '../../../runtime/provider-accounts/codex-config-sync-observer'
@@ -108,10 +96,7 @@ export function AccountsPane({
   const scopeEnvironmentId = runtimeTargetEnvironmentId(hostScope.target)
   // Late select/remove results belong to their original owner, not the newly shown host.
   const accountOwnerKey = getProviderAccountsOwnerKey(accountOwner)
-  const currentAccountOwnerKeyRef = useRef(accountOwnerKey)
-  useEffect(() => {
-    currentAccountOwnerKeyRef.current = accountOwnerKey
-  }, [accountOwnerKey])
+  const currentAccountOwnerKeyRef = useLatestRef(accountOwnerKey)
   const isCurrentAccountOwner = (): boolean => currentAccountOwnerKeyRef.current === accountOwnerKey
   // Keep real names separate so scope labels cannot interpolate prose fallbacks.
   const remoteServerName = isRemoteAccountScope
@@ -139,18 +124,19 @@ export function AccountsPane({
       />
     ) : null
 
-  const [ownerCodexAccounts, setCodexAccounts] =
-    useState<CodexRateLimitAccountsState>(emptyCodexAccountsState)
-  const [codexAccountsLoaded, setCodexAccountsLoaded] = useState(false)
+  const {
+    ownerCodexAccounts,
+    setCodexAccounts,
+    codexAccountsLoaded,
+    setCodexAccountsLoaded,
+    ownerClaudeAccounts,
+    setClaudeAccounts,
+    ownerUsage,
+    rosterOwner,
+    reload: reloadAccountRoster
+  } = useAccountsPaneRoster(scopeEnvironmentId)
   const [codexAction, setCodexAction] = useState<ProviderAccountAction>('idle')
-  const [ownerClaudeAccounts, setClaudeAccounts] =
-    useState<ClaudeRateLimitAccountsState>(emptyClaudeAccountsState)
   const [claudeAction, setClaudeAction] = useState<ProviderAccountAction>('idle')
-  // A remote host's usage comes only from its own stream; this desktop's polls describe other logins.
-  const [ownerUsage, setOwnerUsage] = useState<{
-    environmentId: string
-    rateLimits: RateLimitState | null
-  } | null>(null)
   const claudeSectionShown = matchesSettingsSearch(searchQuery, getAccountsClaudeSearchEntries())
   const codexSectionShown = matchesSettingsSearch(searchQuery, getAccountsCodexSearchEntries())
   const { claudeAccountPlans, codexAccountPlans } = useObservedAccountPlans({
@@ -175,7 +161,7 @@ export function AccountsPane({
   // Capture runtime slots at dialog opening; roster updates could remove the slot needed for restart diffs.
   const [removeCodexTarget, setRemoveCodexTarget] = useState<RemoveAccountTarget | null>(null)
   const [removeClaudeTarget, setRemoveClaudeTarget] = useState<RemoveAccountTarget | null>(null)
-  const [renameTarget, setRenameTarget] = useState<RenameAccountTarget | null>(null)
+  const renameSelection = useAccountRowRenameSelection(accountOwnerKey, accountRuntime)
   const [renamingAccountKeys, setRenamingAccountKeys] = useState<ReadonlySet<string>>(
     () => new Set()
   )
@@ -250,41 +236,6 @@ export function AccountsPane({
     updateSettings
   )
 
-  useEffect(() => {
-    const owner: RuntimeClientTarget = scopeEnvironmentId
-      ? { kind: 'environment', environmentId: scopeEnvironmentId }
-      : { kind: 'local' }
-    // Keep remote watchers open for streamed usage after the initial snapshot; local watchers resolve once.
-    const watcher = watchProviderAccounts(owner, {
-      onSnapshot: (snapshot) => {
-        // Failed-provider rosters are substituted empty data; retain prior state and keep the loaded gate shut.
-        if (!snapshot.failedProviders?.includes('codex')) {
-          setCodexAccounts(snapshot.codex)
-          setCodexAccountsLoaded(true)
-        }
-        if (!snapshot.failedProviders?.includes('claude')) {
-          setClaudeAccounts(snapshot.claude)
-        }
-        if (scopeEnvironmentId) {
-          setOwnerUsage({ environmentId: scopeEnvironmentId, rateLimits: snapshot.rateLimits })
-        }
-      },
-      onClosedAfterSnapshot: () => setOwnerUsage(null),
-      onError: (error) => {
-        toast.error(
-          translate(
-            'auto.components.settings.AccountsPane.loadAccountsFailed',
-            'Could not load provider accounts.'
-          ),
-          { description: String((error as Error)?.message ?? error) }
-        )
-      }
-    })
-    return () => {
-      watcher.close()
-    }
-  }, [scopeEnvironmentId])
-
   // One construction site: each runner reads the owner ref only when its action settles.
   const { runCodexAccountAction, runClaudeAccountAction, renameAccount } =
     createAccountsPaneRunners({
@@ -320,6 +271,9 @@ export function AccountsPane({
     localAccountRuntime,
     localAccountRuntimeSentenceLabel,
     isRemoteAccountScope,
+    accountOrderRosterOwner: rosterOwner,
+    accountOrderScopeKey: accountOwnerKey,
+    reloadAccountRoster,
     remoteServerName,
     remoteAccountScopeNotice,
     accountRuntime,
@@ -331,7 +285,7 @@ export function AccountsPane({
     visibleClaudeAccounts,
     systemClaudeActive,
     setRemoveClaudeTarget,
-    setRenameTarget,
+    ...renameSelection,
     renameAccount,
     renamingAccountKeys,
     runClaudeAccountAction,
@@ -415,7 +369,6 @@ export function AccountsPane({
   return (
     <div className="space-y-8">
       {renderAccountsRemovalDialogs(model, removeCodexTarget, removeClaudeTarget, t)}
-      <AccountRenameDialog model={model} target={renameTarget} />
       <SettingsSectionStack sections={visibleSections} />
     </div>
   )

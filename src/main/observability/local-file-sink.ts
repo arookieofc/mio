@@ -1,6 +1,6 @@
 // Trace writes are queued and appended off the event loop; a stalled disk drops spans instead of freezing the process.
 
-import { chmodSync, existsSync, mkdirSync, statSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { createBoundedLogFileWriter, DEFAULT_MAX_QUEUED_CHARS } from './bounded-log-file-writer'
 
@@ -118,34 +118,4 @@ export function createLocalFileSink(opts: LocalFileSinkOptions): LocalFileSink {
     flushAsync: () => writer.flush(),
     close: () => writer.close()
   }
-}
-
-export function getRotatedFamilySize(
-  filePath: string,
-  maxFiles: number = DEFAULT_MAX_FILES
-): number {
-  let total = 0
-  for (let i = 0; i < maxFiles; i++) {
-    const path = i === 0 ? filePath : `${filePath}.${i}`
-    if (existsSync(path)) {
-      try {
-        total += statSync(path).size
-      } catch {
-        // The file may disappear between exists and stat.
-      }
-    }
-  }
-  return total
-}
-
-/** Newest to oldest. */
-export function listRotatedFiles(filePath: string, maxFiles: number = DEFAULT_MAX_FILES): string[] {
-  const out: string[] = []
-  for (let i = 0; i < maxFiles; i++) {
-    const path = i === 0 ? filePath : `${filePath}.${i}`
-    if (existsSync(path)) {
-      out.push(path)
-    }
-  }
-  return out
 }

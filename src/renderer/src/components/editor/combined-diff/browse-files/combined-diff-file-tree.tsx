@@ -1,4 +1,5 @@
 import React from 'react'
+import { toggleSetValue } from '../../../../../../shared/collections/toggle-set-value'
 import { PanelLeftClose } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -78,13 +79,7 @@ export function CombinedDiffFileTree({
   const toggleDirectory = React.useCallback(
     (key: string) => {
       setCollapsedDirectoryKeys((prev) => {
-        const next = new Set(prev)
-        if (next.has(key)) {
-          next.delete(key)
-        } else {
-          next.add(key)
-        }
-        return next
+        return toggleSetValue(prev, key)
       })
     },
     [setCollapsedDirectoryKeys]
@@ -122,13 +117,7 @@ export function CombinedDiffFileTree({
   )
   const toggleExtension = React.useCallback((extension: string) => {
     setExcludedExtensions((prev) => {
-      const next = new Set(prev)
-      if (next.has(extension)) {
-        next.delete(extension)
-      } else {
-        next.add(extension)
-      }
-      return next
+      return toggleSetValue(prev, extension)
     })
   }, [])
   const resetFilters = React.useCallback(() => {

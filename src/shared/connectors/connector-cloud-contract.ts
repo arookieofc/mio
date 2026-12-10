@@ -37,21 +37,6 @@ export { CONNECTOR_PATHS } from './connector-cloud-paths'
 export const CONNECTOR_CONNECT_SOURCES = ['linear', 'github', 'slack'] as const
 export type ConnectorConnectSource = (typeof CONNECTOR_CONNECT_SOURCES)[number]
 
-export const CONNECTOR_FEATURES = [
-  'answer',
-  'cancel',
-  'reply',
-  'turnCancel',
-  'trigger',
-  'webhook',
-  'triggerInTurn',
-  'prEvents',
-  'threadCatchUp',
-  'batchedSends',
-  'ownDmChats',
-  'askerNote'
-] as const
-
 export { CONNECTOR_CLIENT_LIMITS } from './connector-client-limits'
 
 // Each hello gets a revision above every earlier one for this machine; polls, acks and events carry it.

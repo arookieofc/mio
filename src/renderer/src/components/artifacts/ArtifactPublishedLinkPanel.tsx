@@ -1,10 +1,10 @@
-import { useCallback, useRef, useState } from 'react'
 import { Check, Copy, ExternalLink, Loader2, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { TextTooltip, Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { copyArtifactLink, openArtifactInBrowser } from './artifact-link-actions'
+import { useClipboardCopyFeedbackState } from '@/hooks/clipboard/use-clipboard-copy-feedback-state'
 
 export function ArtifactPublishedLinkPanel({
   shareUrl,
@@ -18,39 +18,13 @@ export function ArtifactPublishedLinkPanel({
   onUpdate: () => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const [copied, setCopied] = useState(false)
-  const copiedResetTimerRef = useRef<number | null>(null)
-  const mountedRef = useRef(false)
-
-  const clearCopiedResetTimer = useCallback((): void => {
-    if (copiedResetTimerRef.current !== null) {
-      window.clearTimeout(copiedResetTimerRef.current)
-      copiedResetTimerRef.current = null
-    }
-  }, [])
-  const setPanelRef = useCallback(
-    (node: HTMLDivElement | null) => {
-      mountedRef.current = node !== null
-      if (!node) {
-        clearCopiedResetTimer()
-      }
-    },
-    [clearCopiedResetTimer]
-  )
+  const { copied, setCopyButtonRef: setPanelRef, showCopied } = useClipboardCopyFeedbackState()
 
   const copyLink = async (): Promise<void> => {
     if (!(await copyArtifactLink(shareUrl, { showSuccessToast: false }))) {
       return
     }
-    if (!mountedRef.current) {
-      return
-    }
-    setCopied(true)
-    clearCopiedResetTimer()
-    copiedResetTimerRef.current = window.setTimeout(() => {
-      copiedResetTimerRef.current = null
-      setCopied(false)
-    }, 1_500)
+    showCopied()
   }
 
   const copyLabel = copied

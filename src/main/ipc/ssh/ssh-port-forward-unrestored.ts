@@ -57,10 +57,6 @@ export function recordForwardStarted(targetId: string, forward: ForwardMapping):
   }
 }
 
-export function clearForwardFailure(targetId: string, forward: ForwardMapping): void {
-  failuresByTarget.get(targetId)?.delete(forwardKey(forward))
-}
-
 export function forgetForwardFailures(targetId: string): void {
   failuresByTarget.delete(targetId)
 }

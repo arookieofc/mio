@@ -1,7 +1,10 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { RuntimeRpcResponse } from '../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
-import type { AutomationCommandContext, TauriCdpSender } from './tauri-native-browser-automation'
+import type {
+  AutomationCommandContext,
+  TauriCdpSender
+} from './tauri-native-browser-automation-cdp'
 import {
   downloadTauriBrowserFile,
   uploadTauriBrowserFiles

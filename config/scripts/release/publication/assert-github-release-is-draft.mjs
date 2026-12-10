@@ -1,31 +1,7 @@
 #!/usr/bin/env node
 
 import { pathToFileURL } from 'node:url'
-
-const API_VERSION = '2022-11-28'
-
-function githubHeaders(token) {
-  return {
-    Accept: 'application/vnd.github+json',
-    Authorization: `Bearer ${token}`,
-    'X-GitHub-Api-Version': API_VERSION
-  }
-}
-
-async function githubJson(fetchImpl, url, token, options = {}) {
-  const res = await fetchImpl(url, {
-    ...options,
-    headers: {
-      ...githubHeaders(token),
-      ...options.headers
-    }
-  })
-  if (!res.ok) {
-    const body = await res.text().catch(() => '')
-    throw new Error(`GitHub request failed ${res.status} ${res.statusText}: ${body.slice(0, 300)}`)
-  }
-  return res.json()
-}
+import { fetchRepoReleasePage, githubReleaseJson as githubJson } from '../github-release-api.mjs'
 
 export function matchingDesktopReleases(releases, tag) {
   const version = tag.startsWith('v') ? tag.slice(1) : tag
@@ -53,14 +29,7 @@ export async function restorePublishedDesktopReleasesToDraft({
     throw new Error('token is required')
   }
 
-  const releases = await githubJson(
-    fetchImpl,
-    `https://api.github.com/repos/${repo}/releases?per_page=100`,
-    token
-  )
-  if (!Array.isArray(releases)) {
-    throw new Error(`GitHub releases response for ${repo} was not an array`)
-  }
+  const releases = await fetchRepoReleasePage(repo, token, fetchImpl)
 
   const matches = matchingDesktopReleases(releases, tag)
   if (matches.length === 0) {

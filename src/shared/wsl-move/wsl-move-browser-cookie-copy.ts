@@ -5,8 +5,6 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 
-export const WSL_MOVE_BROWSER_COOKIES_STORE_ID = 'browser-cookies'
-
 export const WSL_MOVE_BROWSER_COOKIE_FRESH_PARTITION_REASONS = [
   // The host has no deployment link, so its partition names the pairing and the next miod
   // relaunch would move it, stranding the copy.
@@ -40,21 +38,6 @@ const WslMoveBrowserCookieCopyCountsSchema = lazyZodSchema(() =>
   })
 )
 
-export type WslMoveBrowserCookieCopyCounts = z.infer<typeof WslMoveBrowserCookieCopyCountsSchema>
-
-export function emptyWslMoveBrowserCookieCopyCounts(): WslMoveBrowserCookieCopyCounts {
-  return {
-    copied: 0,
-    copiedHttpOnly: 0,
-    copiedPartitioned: 0,
-    copiedSessionOnly: 0,
-    skippedPresent: 0,
-    skippedSourceBound: 0,
-    skippedOpaquePartition: 0,
-    rejected: 0
-  }
-}
-
 export const WSL_MOVE_BROWSER_COOKIE_COPY_MAX_PROFILES = 256
 
 export const WslMoveBrowserCookieCopySchema = lazyZodSchema(() =>
@@ -79,5 +62,3 @@ export const WslMoveBrowserCookieCopySchema = lazyZodSchema(() =>
     })
   ])
 )
-
-export type WslMoveBrowserCookieCopy = z.infer<typeof WslMoveBrowserCookieCopySchema>

@@ -1,11 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Copy } from 'lucide-react'
 import { cn } from '../../lib/class-names'
-import type { PairingNetworkInterface } from '../../../../shared/remote-runtime/pairing/pairing-address-auto-selection'
 import { AndroidLogo, IosBrandIcon } from './MobileBrandIcons'
 import type { InstallCopy } from './mobile-platform-copy'
-import type { MobilePairingConnectionMode } from '../../../../shared/remote-runtime/pairing/mobile-pairing-connection-mode'
-import type { MobileRelayMintFailure } from '../../../../shared/remote-runtime/relay/mobile-relay-mint-failure'
 import { MobileHeroPairingStep } from './MobileHeroPairingStep'
 import { MobileAndroidInstallHelp } from './MobileAndroidInstallHelp'
 import { useTranslate } from '@/i18n/use-translate'
@@ -13,7 +10,7 @@ import { useTranslate } from '@/i18n/use-translate'
 export type Platform = 'ios' | 'android'
 export type StepIndex = 0 | 1
 
-type HeroFlowProps = {
+type HeroFlowProps = React.ComponentProps<typeof MobileHeroPairingStep> & {
   stepIdx: StepIndex
   platform: Platform
   onPlatformChange: (next: Platform) => void
@@ -22,30 +19,6 @@ type HeroFlowProps = {
   onOpenAndroidInstallGuide: () => void
   onOpenInstallUrl: () => void
   onCopyInstallUrl: () => void
-  pairQrDataUrl: string | null
-  pairQrSize?: number | null
-  pairingUrl: string | null
-  pairingQrError: boolean
-  relayMintFailure: MobileRelayMintFailure | null
-  onUseLan: () => void
-  onRetryRelay: () => void
-  onCopyRelayDiagnostics: () => void
-  pairLoading: boolean
-  connectionMode: MobilePairingConnectionMode
-  onConnectionModeChange: (mode: MobilePairingConnectionMode) => void
-  onRegeneratePairing: () => void
-  canGeneratePairing: boolean
-  onCopyPairingCode: () => void
-  networkInterfaces: readonly PairingNetworkInterface[]
-  customAddresses: readonly string[]
-  selectedAddress: string | undefined
-  selectedAddressIsCustom: boolean
-  onSelectedAddressChange: (address: string) => void
-  onCustomAddressSelect: (address: string) => void
-  onCustomAddressRemove: (address: string) => void
-  beforeCustomAddressChange: (address: string) => Promise<boolean>
-  onRefreshNetworkInterfaces: () => void
-  refreshingNetworkInterfaces: boolean
   onBack: () => void
   onContinue: () => void
   onDone?: () => void

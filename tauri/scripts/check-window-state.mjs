@@ -1,21 +1,15 @@
 import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import {
-  assertReadyHidden,
-  connectDevelopmentRenderer
-} from '../scripts/hidden-renderer-connection.mjs'
+import { join } from 'node:path'
+import { assertReadyHidden, createDevelopmentRendererProbe } from './hidden-renderer-connection.mjs'
 
 // Live Windows proof for main-window bounds memory: from a sanitized
 // on-screen start, a distinct rectangle restores exactly after a restart, an
 // off-screen save falls back to a visible centered rectangle, and maximized
 // restores maximized. The persisted file is cross-read against the live
 // rectangle, and the start and end states are restored.
-const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const { root, connections, connectRenderer } = createDevelopmentRendererProbe()
 const stateFile = join(process.env.APPDATA ?? '', 'com.stablyai.mio', 'window-state.json')
-const connections = new Set()
 let page
 
 const invoke = (command, args) =>
@@ -66,7 +60,7 @@ async function relaunchAndReconnect() {
   })
   await closed
   console.log('probe: app closed, waiting for restart')
-  page = await connectDevelopmentRenderer(endpoint, connections)
+  page = await connectRenderer()
   await assertReadyHidden(page, root)
   console.log('probe: renderer ready after restart')
 }
@@ -75,7 +69,7 @@ const evidence = { at: new Date().toISOString() }
 let orig = null
 let origMaximized = false
 try {
-  page = await connectDevelopmentRenderer(endpoint, connections)
+  page = await connectRenderer()
   await assertReadyHidden(page, root)
   orig = await getBounds()
   origMaximized = orig.maximized

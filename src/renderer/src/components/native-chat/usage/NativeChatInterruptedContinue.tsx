@@ -1,5 +1,6 @@
 import { useNativeChatUsageLimitAutoContinue } from '@/components/native-chat/usage/use-native-chat-usage-limit-auto-continue'
-import { useCallback, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useId, useMemo, useRef, useState } from 'react'
+import { useLatestLayoutRefEffect } from '@/hooks/useLatestRef'
 import { Play } from 'lucide-react'
 import { useNativeChatViewGuard } from '../pane/ownership/native-chat-view-memory'
 import { Button } from '@/components/ui/button'
@@ -68,9 +69,7 @@ export function useNativeChatInterruptedContinuation(input: {
   const t = useTranslate()
   const { target, sessionId, reportComposerError, focusComposer, transport, agent } = input
   const latestTransport = useRef(transport)
-  useLayoutEffect(() => {
-    latestTransport.current = transport
-  }, [transport])
+  useLatestLayoutRefEffect(latestTransport, transport)
   const hostLabel = useStructuredAgentSessionHostLabel(target)
   const wslDistro = useAppStore((s) => wslHostDistroForTarget(target, s.runtimeEnvironments))
   const capability = useStructuredAgentSessionHostCapabilityState(

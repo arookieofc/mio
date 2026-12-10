@@ -3,6 +3,7 @@
 // bot's host for this phone (bots.tools.signIn.*); a tool its agent's CLI signs in to finishes there.
 import { botFailureMessage } from '../bot-failure-message'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useLatestRefAlways } from '../../hooks/use-latest-ref'
 import {
   botToolSignInFailureWords,
   botToolSignInPastedQuery,
@@ -78,10 +79,7 @@ export function usePhoneToolSignIn(args: {
   const { held } = args
   const botId = held?.botId ?? ''
   const name = held?.name ?? ''
-  const onSignedIn = useRef(args.onSignedIn)
-  useEffect(() => {
-    onSignedIn.current = args.onSignedIn
-  })
+  const onSignedIn = useLatestRefAlways(args.onSignedIn)
   // Each start or cancel bumps it, so an older attempt's answers are dropped.
   const generation = useRef(0)
   const waiting = useRef<Waiting | null>(null)

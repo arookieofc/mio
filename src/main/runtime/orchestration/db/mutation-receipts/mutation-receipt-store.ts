@@ -6,6 +6,15 @@ import type { OrchestrationDb } from '../orchestration-db'
 import { MUTATION_RECEIPT_COLUMN_LIST } from '../row-column-lists'
 import { retryNotReplayable } from './replay-only-request'
 
+type MutationReceiptKey = {
+  callerFingerprint: string
+  requestId: string
+  method: string
+  payloadHash: string
+}
+
+type MutationReceiptUpdate = MutationReceiptKey & { receipt: string }
+
 export function getOrCreateLocalMutationCallerFingerprint(this: OrchestrationDb): string {
   if (this.localMutationCallerFingerprint) {
     return this.localMutationCallerFingerprint
@@ -36,12 +45,7 @@ export function getOrCreateLocalMutationCallerFingerprint(this: OrchestrationDb)
 
 export function beginMutationReceipt(
   this: OrchestrationDb,
-  params: {
-    callerFingerprint: string
-    requestId: string
-    method: string
-    payloadHash: string
-  },
+  params: MutationReceiptKey,
   /** The caller may already have committed this key; never admit it as new work. */
   { requireExisting = false }: { requireExisting?: boolean } = {}
 ):
@@ -81,22 +85,19 @@ export function beginMutationReceipt(
   }
 }
 
-export function completeMutationReceipt(
-  this: OrchestrationDb,
-  params: {
-    callerFingerprint: string
-    requestId: string
-    method: string
-    payloadHash: string
-    receipt: string
-  }
+function updateMutationReceipt(
+  store: OrchestrationDb,
+  params: MutationReceiptUpdate,
+  state: MutationReceiptRow['state']
 ): MutationReceiptRow {
-  const result = this.db
+  const stateAssignment = state === 'completed' ? "state = 'completed', " : ''
+  const stateGuard = state === 'pending' ? " AND state = 'pending'" : ''
+  const result = store.db
     .prepare(
       `UPDATE mutation_receipts
-       SET state = 'completed', receipt = ?, updated_at = datetime('now')
+       SET ${stateAssignment}receipt = ?, updated_at = datetime('now')
        WHERE caller_fingerprint = ? AND request_id = ? AND method = ?
-         AND payload_hash = ?`
+         AND payload_hash = ?${stateGuard}`
     )
     .run(
       params.receipt,
@@ -105,7 +106,7 @@ export function completeMutationReceipt(
       params.method,
       params.payloadHash
     )
-  const row = this.getMutationReceipt(params.callerFingerprint, params.requestId)
+  const row = store.getMutationReceipt(params.callerFingerprint, params.requestId)
   if (result.changes !== 1 || !row) {
     throw new OrchestrationError(
       'request_mismatch',
@@ -115,38 +116,18 @@ export function completeMutationReceipt(
   return row
 }
 
+export function completeMutationReceipt(
+  this: OrchestrationDb,
+  params: MutationReceiptUpdate
+): MutationReceiptRow {
+  return updateMutationReceipt(this, params, 'completed')
+}
+
 export function checkpointPendingMutationReceipt(
   this: OrchestrationDb,
-  params: {
-    callerFingerprint: string
-    requestId: string
-    method: string
-    payloadHash: string
-    receipt: string
-  }
+  params: MutationReceiptUpdate
 ): MutationReceiptRow {
-  const result = this.db
-    .prepare(
-      `UPDATE mutation_receipts
-       SET receipt = ?, updated_at = datetime('now')
-       WHERE caller_fingerprint = ? AND request_id = ? AND method = ?
-         AND payload_hash = ? AND state = 'pending'`
-    )
-    .run(
-      params.receipt,
-      params.callerFingerprint,
-      params.requestId,
-      params.method,
-      params.payloadHash
-    )
-  const row = this.getMutationReceipt(params.callerFingerprint, params.requestId)
-  if (result.changes !== 1 || !row) {
-    throw new OrchestrationError(
-      'request_mismatch',
-      `Mutation request ${params.requestId} no longer matches its pending operation.`
-    )
-  }
-  return row
+  return updateMutationReceipt(this, params, 'pending')
 }
 
 export function discardPendingMutationReceipt(
@@ -204,26 +185,19 @@ export function getMutationReceipt(
     .get(callerFingerprint, requestId) as MutationReceiptRow | undefined
 }
 
-export type MutationReceiptStoreMethods = {
-  getOrCreateLocalMutationCallerFingerprint: typeof getOrCreateLocalMutationCallerFingerprint
-  beginMutationReceipt: typeof beginMutationReceipt
-  completeMutationReceipt: typeof completeMutationReceipt
-  checkpointPendingMutationReceipt: typeof checkpointPendingMutationReceipt
-  discardPendingMutationReceipt: typeof discardPendingMutationReceipt
-  countPendingMutationReceipts: typeof countPendingMutationReceipts
-  settlePendingMutationReceipts: typeof settlePendingMutationReceipts
-  getMutationReceipt: typeof getMutationReceipt
+const mutationReceiptStoreMethods = {
+  getOrCreateLocalMutationCallerFingerprint,
+  beginMutationReceipt,
+  completeMutationReceipt,
+  checkpointPendingMutationReceipt,
+  discardPendingMutationReceipt,
+  countPendingMutationReceipts,
+  settlePendingMutationReceipts,
+  getMutationReceipt
 }
 
+export type MutationReceiptStoreMethods = typeof mutationReceiptStoreMethods
+
 export function attachMutationReceiptStore(ctor: { prototype: object }): void {
-  Object.assign(ctor.prototype, {
-    getOrCreateLocalMutationCallerFingerprint,
-    beginMutationReceipt,
-    completeMutationReceipt,
-    checkpointPendingMutationReceipt,
-    discardPendingMutationReceipt,
-    countPendingMutationReceipts,
-    settlePendingMutationReceipts,
-    getMutationReceipt
-  })
+  Object.assign(ctor.prototype, mutationReceiptStoreMethods)
 }

@@ -5,23 +5,17 @@ import type {
   GitHubCommentResult,
   PRComment
 } from '../../../../../shared/github/comments/comment-types'
-import { translate } from '@/i18n/i18n'
-import { findRepoForGitHubOwner } from '../repositories/repository-routing'
-import { hostedReviewOwnerIpcArgs } from '../../slices/hosted-review/hosted-review-cache-state'
-import { callRuntimeRpc } from '../../../runtime/rpc/calls/runtime-rpc-call'
 import {
   restoreReactionOnSubject,
   setReactionOnSubject
 } from '@/lib/source-control/review/comments/pr-comment-reactions'
-import { prCommentsCacheSuffix, sourceScopedRepoCacheKey } from '../cache/cache-identity'
-import { withBoundedCacheEntry } from '../cache/cache-policy'
-import { hasUsableCommentPayload, mergePRCommentIntoList } from './pr-comment-cache'
-import { inflightCommentsRequests } from '../requests/request-coordination'
 import {
-  getGitHubRepoSourceSettings,
-  getGitHubSourceTarget,
-  getGitHubWorkItemRequestContext
-} from '../work-items/work-item-routing'
+  hasUsableCommentPayload,
+  publishPostedPRComment,
+  unusablePRCommentWriteResult,
+  updateCachedPRComments
+} from './pr-comment-cache'
+import { getPRCommentRequestScope } from './pr-comment-request-scope'
 
 export const createCommentMutationActions = (
   set: Parameters<StateCreator<AppState>>[0],
@@ -29,71 +23,21 @@ export const createCommentMutationActions = (
 ): Pick<GitHubSlice, 'addPRReviewCommentReply' | 'setPRCommentReaction'> => ({
   addPRReviewCommentReply: async (repoPath, prNumber, commentId, body, options) => {
     try {
-      const repo = findRepoForGitHubOwner(
-        get(),
-        options?.repoId,
-        repoPath,
-        options?.repoOwnerExecutionHostId
+      const { cacheKey, request } = getPRCommentRequestScope(get, repoPath, prNumber, options)
+      const result: GitHubCommentResult = await request(
+        'github.addPRReviewCommentReply',
+        {
+          prNumber,
+          commentId,
+          body,
+          threadId: options?.threadId,
+          path: options?.path,
+          line: options?.line
+        },
+        (args) => window.api.gh.addPRReviewCommentReply(args)
       )
-      const repoId = options?.repoId ?? repo?.id
-      const requestSettings = getGitHubRepoSourceSettings(get(), repo, options?.sourceContext)
-      const cacheKey = sourceScopedRepoCacheKey(
-        repoPath,
-        repoId,
-        prCommentsCacheSuffix(prNumber, options?.prRepo),
-        requestSettings,
-        repo?.connectionId,
-        repo?.executionHostId,
-        options?.sourceContext,
-        repo !== undefined
-      )
-      const requestContext = getGitHubWorkItemRequestContext(
-        get(),
-        getGitHubSourceTarget(get(), repo, options?.sourceContext),
-        repoId ?? repoPath,
-        repoPath,
-        options?.sourceContext
-      )
-      const result: GitHubCommentResult =
-        requestContext.target.kind === 'environment'
-          ? await callRuntimeRpc<GitHubCommentResult>(
-              { kind: 'environment', environmentId: requestContext.target.environmentId },
-              'github.addPRReviewCommentReply',
-              {
-                repo: requestContext.target.runtimeRepoId,
-                prNumber,
-                commentId,
-                body,
-                threadId: options?.threadId,
-                path: options?.path,
-                line: options?.line,
-                prRepo: options?.prRepo ?? null
-              },
-              { timeoutMs: 30_000 }
-            )
-          : await window.api.gh.addPRReviewCommentReply({
-              repoPath,
-              repoId,
-              prNumber,
-              commentId,
-              body,
-              threadId: options?.threadId,
-              path: options?.path,
-              line: options?.line,
-              prRepo: options?.prRepo ?? null,
-              ...hostedReviewOwnerIpcArgs(options),
-              sourceContext: options?.sourceContext
-            })
       if (!hasUsableCommentPayload(result)) {
-        return result.ok
-          ? {
-              ok: false,
-              error: translate(
-                'auto.store.slices.github.f129c42773',
-                'GitHub did not return the new comment.'
-              )
-            }
-          : result
+        return unusablePRCommentWriteResult(result)
       }
       const comment: PRComment = {
         ...result.comment,
@@ -101,16 +45,7 @@ export const createCommentMutationActions = (
         path: result.comment.path ?? options?.path,
         line: result.comment.line ?? options?.line
       }
-      set((s) => {
-        const entry = s.commentsCache[cacheKey]
-        return {
-          commentsCache: withBoundedCacheEntry(s.commentsCache, cacheKey, {
-            data: mergePRCommentIntoList(entry?.data, comment),
-            fetchedAt: Date.now()
-          })
-        }
-      })
-      inflightCommentsRequests.get(cacheKey)?.postedComments.push(comment)
+      publishPostedPRComment(set, cacheKey, comment)
       return { ok: true, comment }
     } catch (err) {
       return { ok: false, error: err instanceof Error ? err.message : String(err) }
@@ -126,103 +61,31 @@ export const createCommentMutationActions = (
     options
   ) => {
     try {
-      const repo = findRepoForGitHubOwner(
-        get(),
-        options?.repoId,
-        repoPath,
-        options?.repoOwnerExecutionHostId
-      )
-      const repoId = options?.repoId ?? repo?.id
-      const requestSettings = getGitHubRepoSourceSettings(get(), repo, options?.sourceContext)
-      const cacheKey = sourceScopedRepoCacheKey(
-        repoPath,
-        repoId,
-        prCommentsCacheSuffix(prNumber, options?.prRepo),
-        requestSettings,
-        repo?.connectionId,
-        repo?.executionHostId,
-        options?.sourceContext,
-        repo !== undefined
-      )
+      const { cacheKey, request } = getPRCommentRequestScope(get, repoPath, prNumber, options)
       const previousComment = get().commentsCache[cacheKey]?.data?.find(
         (comment) => comment.reactionSubjectId === reactionSubjectId
       )
       const previousReaction = previousComment?.reactions?.find(
         (reaction) => reaction.content === content
       )
-      set((state) => {
-        const entry = state.commentsCache[cacheKey]
-        if (!entry?.data) {
-          return state
-        }
-        return {
-          commentsCache: {
-            ...state.commentsCache,
-            [cacheKey]: {
-              ...entry,
-              data: setReactionOnSubject(entry.data, reactionSubjectId, content, reacted)
-            }
-          }
-        }
-      })
+      updateCachedPRComments(set, cacheKey, (comments) =>
+        setReactionOnSubject(comments, reactionSubjectId, content, reacted)
+      )
 
       let ok = false
       try {
-        const requestContext = getGitHubWorkItemRequestContext(
-          get(),
-          getGitHubSourceTarget(get(), repo, options?.sourceContext),
-          repoId ?? repoPath,
-          repoPath,
-          options?.sourceContext
+        ok = await request(
+          'github.setPRCommentReaction',
+          { reactionSubjectId, content, reacted },
+          (args) => window.api.gh.setPRCommentReaction(args)
         )
-        ok =
-          requestContext.target.kind === 'environment'
-            ? await callRuntimeRpc<boolean>(
-                { kind: 'environment', environmentId: requestContext.target.environmentId },
-                'github.setPRCommentReaction',
-                {
-                  repo: requestContext.target.runtimeRepoId,
-                  reactionSubjectId,
-                  content,
-                  reacted,
-                  prRepo: options?.prRepo ?? null
-                },
-                { timeoutMs: 30_000 }
-              )
-            : await window.api.gh.setPRCommentReaction({
-                repoPath,
-                repoId,
-                reactionSubjectId,
-                content,
-                reacted,
-                prRepo: options?.prRepo ?? null,
-                ...hostedReviewOwnerIpcArgs(options),
-                sourceContext: options?.sourceContext
-              })
       } catch (err) {
         console.error('Failed to update PR comment reaction:', err)
       }
       if (!ok && previousComment) {
-        set((state) => {
-          const entry = state.commentsCache[cacheKey]
-          if (!entry?.data) {
-            return state
-          }
-          return {
-            commentsCache: {
-              ...state.commentsCache,
-              [cacheKey]: {
-                ...entry,
-                data: restoreReactionOnSubject(
-                  entry.data,
-                  reactionSubjectId,
-                  content,
-                  previousReaction
-                )
-              }
-            }
-          }
-        })
+        updateCachedPRComments(set, cacheKey, (comments) =>
+          restoreReactionOnSubject(comments, reactionSubjectId, content, previousReaction)
+        )
       }
       return ok
     } catch {

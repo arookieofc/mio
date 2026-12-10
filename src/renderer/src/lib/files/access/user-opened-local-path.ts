@@ -6,7 +6,10 @@ import { readRuntimeDirectory } from '@/runtime/files/reads/runtime-directory-re
 import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
 import { projectFolderLinkAccess, userNamedFileAccess } from './local-file-access'
 import { isPathInsideWorktree } from '../../../../../shared/terminal/links/terminal-links'
-import type { DirEntry } from '../../../../../shared/file-listing/directory-entry'
+import type {
+  DirEntry,
+  DirectoryReadOptions
+} from '../../../../../shared/file-listing/directory-entry'
 
 export type UserOpenedPathStat = {
   isDirectory: boolean
@@ -58,7 +61,7 @@ export async function statUserOpenedPath(
 export async function readUserOpenedDirectory(
   context: RuntimeFileOperationArgs,
   dirPath: string,
-  options: { followSymlinks?: boolean; wakeWslDistro?: boolean; followProjectFolderLink?: boolean }
+  options: DirectoryReadOptions & { wakeWslDistro?: boolean; followProjectFolderLink?: boolean }
 ): Promise<{ entries: DirEntry[]; escapesWorktree: boolean }> {
   const { followProjectFolderLink, ...readOptions } = options
   try {

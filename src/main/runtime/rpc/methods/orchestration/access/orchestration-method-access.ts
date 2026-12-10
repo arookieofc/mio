@@ -1,5 +1,6 @@
 /** One access declaration on every orchestration method, checked where its handler runs;
  * the registry refuses an orchestration method without one. */
+import { isNonNullObject as isRecord } from '../../../../../../shared/validation/is-record'
 import { types } from 'node:util'
 import type { ZodType } from 'zod'
 import type { RpcContext, RpcTypedMethod, RpcTypedStreamingMethod } from '../../../core'
@@ -131,10 +132,6 @@ function declaredCaller<P>(
   params: P
 ): string | undefined {
   return field === undefined ? undefined : fieldValue(field, params)
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
 }
 
 function fieldValue(field: string, params: unknown): string | undefined {

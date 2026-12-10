@@ -27,26 +27,14 @@ import {
   readClaudeUsageReportFile,
   serializeClaudeUsageReport
 } from './persisted-usage-report'
+import { createDefaultUsageProviderState } from '../usage/provider-lifecycle/create-default-usage-provider-state'
 
 // Pre-v6 totals lack stable fork ownership or the 1-hour cache-write split and must be rescanned.
 // v7 stores protected column checkpoints on the worker and a separately protected report.
 const SCHEMA_VERSION = 7
 
-function getDefaultState(): ClaudeUsagePersistedState {
-  return {
-    schemaVersion: SCHEMA_VERSION,
-    worktreeFingerprint: null,
-    processedFiles: [],
-    sessions: [],
-    dailyAggregates: [],
-    scanState: {
-      enabled: false,
-      lastScanStartedAt: null,
-      lastScanCompletedAt: null,
-      lastScanError: null
-    }
-  }
-}
+const getDefaultState = (): ClaudeUsagePersistedState =>
+  createDefaultUsageProviderState(SCHEMA_VERSION)
 
 function normalizePersistedState(state: ClaudeUsagePersistedState): ClaudeUsagePersistedState {
   if (state.schemaVersion === 6 || state.schemaVersion === SCHEMA_VERSION) {

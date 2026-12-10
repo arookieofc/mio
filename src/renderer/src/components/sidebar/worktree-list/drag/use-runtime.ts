@@ -9,6 +9,10 @@ import type {
 } from './worktree-sidebar-drag-autoscroll'
 import type { WorktreeSidebarDropAnchor } from './worktree-sidebar-drag-geometry'
 import {
+  cancelWorktreeSidebarAutoscroll,
+  useWorktreeSidebarAutoscrollClock
+} from './use-worktree-sidebar-autoscroll'
+import {
   WORKTREE_ROW_DRAG_INITIAL_STATE,
   type WorktreePointerDrag,
   type WorktreeRowDragState
@@ -31,33 +35,19 @@ export function useWorktreeDragRuntime(args: {
     WORKTREE_ROW_DRAG_INITIAL_STATE
   )
   const worktreePointerDragRef = useRef<WorktreePointerDrag | null>(null)
-  const pointerAutoscrollFrameIdRef = useRef<number | null>(null)
-  const pointerAutoscrollLastFrameTimeRef = useRef<number | null>(null)
-  const nativeAutoscrollFrameIdRef = useRef<number | null>(null)
-  const nativeAutoscrollLastFrameTimeRef = useRef<number | null>(null)
+  const pointerAutoscrollClock = useWorktreeSidebarAutoscrollClock()
+  const nativeAutoscrollClock = useWorktreeSidebarAutoscrollClock()
   const nativeLatestPointRef = useRef<WorktreeSidebarDragPoint | null>(null)
   const suppressWorktreeClickUntilRef = useRef(0)
 
-  const cancelWorktreePointerAutoscroll = useCallback(() => {
-    if (pointerAutoscrollFrameIdRef.current !== null) {
-      window.cancelAnimationFrame(pointerAutoscrollFrameIdRef.current)
-      pointerAutoscrollFrameIdRef.current = null
-    }
-    pointerAutoscrollLastFrameTimeRef.current = null
-  }, [])
-
   const cancelWorktreeNativeAutoscroll = useCallback(() => {
-    if (nativeAutoscrollFrameIdRef.current !== null) {
-      window.cancelAnimationFrame(nativeAutoscrollFrameIdRef.current)
-      nativeAutoscrollFrameIdRef.current = null
-    }
-    nativeAutoscrollLastFrameTimeRef.current = null
+    cancelWorktreeSidebarAutoscroll(nativeAutoscrollClock)
     nativeLatestPointRef.current = null
-  }, [])
+  }, [nativeAutoscrollClock])
 
   const cleanupWorktreePointerDrag = useCallback(() => {
     const drag = worktreePointerDragRef.current
-    cancelWorktreePointerAutoscroll()
+    cancelWorktreeSidebarAutoscroll(pointerAutoscrollClock)
     setNativeLineageDropTargetIdentity(null)
     if (!drag) {
       return
@@ -72,7 +62,7 @@ export function useWorktreeDragRuntime(args: {
     setPinDragOver(false)
     clearWorkspaceKanbanSidebarDropTargetVisual()
     onWorkspaceBoardDragPreviewCancel()
-  }, [cancelWorktreePointerAutoscroll, onWorkspaceBoardDragPreviewCancel])
+  }, [onWorkspaceBoardDragPreviewCancel, pointerAutoscrollClock])
 
   const clearWorktreeDrag = useCallback(() => {
     cleanupWorktreePointerDrag()
@@ -99,23 +89,21 @@ export function useWorktreeDragRuntime(args: {
       worktreeDragState,
       setWorktreeDragState,
       worktreePointerDragRef,
-      pointerAutoscrollFrameIdRef,
-      pointerAutoscrollLastFrameTimeRef,
-      nativeAutoscrollFrameIdRef,
-      nativeAutoscrollLastFrameTimeRef,
+      pointerAutoscrollClock,
+      nativeAutoscrollClock,
       nativeLatestPointRef,
       suppressWorktreeClickUntilRef,
-      cancelWorktreePointerAutoscroll,
       cancelWorktreeNativeAutoscroll,
       clearWorktreeDrag
     }),
     [
       cancelWorktreeNativeAutoscroll,
-      cancelWorktreePointerAutoscroll,
       clearWorktreeDrag,
       dragOverStatus,
       nativeLineageDropTargetIdentity,
+      nativeAutoscrollClock,
       pinDragOver,
+      pointerAutoscrollClock,
       worktreeDragState
     ]
   )

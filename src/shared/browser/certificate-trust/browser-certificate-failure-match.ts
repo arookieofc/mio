@@ -1,9 +1,11 @@
+// @protected-copy scope=file
 import type {
   BrowserCertificateFailure,
   BrowserCertificateProceedFailureReason,
   BrowserLoadError
 } from '../workspaces/browser-workspace-types'
 import { normalizeCertificateError } from './browser-certificate-errors'
+import type { CopyTranslate } from '../../i18n/english-translate'
 
 /** The host's certificate challenge when it is the one this failure shows and can be proceeded past; desktop and phone share the rule. */
 export function matchBrowserCertificateFailure(args: {
@@ -52,6 +54,40 @@ export function browserCertificateFailureReason(
         : 'unverified'
 }
 
+export function formatBrowserCertificateFailure(
+  code: number,
+  host: string,
+  t: CopyTranslate
+): string {
+  const reason = browserCertificateFailureReason(code)
+  if (reason === 'name-mismatch') {
+    return t(
+      'browser.loadFailure.certificateNameMismatch',
+      "The certificate doesn't match {{value0}}.",
+      { value0: host }
+    )
+  }
+  if (reason === 'date-invalid') {
+    return t(
+      'browser.loadFailure.certificateDateInvalid',
+      "The certificate for {{value0}} isn't valid at the current date and time.",
+      { value0: host }
+    )
+  }
+  if (reason === 'authority-invalid') {
+    return t(
+      'browser.loadFailure.certificateAuthorityInvalid',
+      "Mio doesn't trust the authority that issued the certificate for {{value0}}.",
+      { value0: host }
+    )
+  }
+  return t(
+    'browser.loadFailure.certificateVerificationFailed',
+    "Mio couldn't verify the certificate for {{value0}}.",
+    { value0: host }
+  )
+}
+
 /** Chromium can replace the certificate code with -1 after the host captured the exact challenge; show the challenge's. */
 export function browserCertificatePresentationLoadError(
   loadError: BrowserLoadError,
@@ -73,4 +109,33 @@ export function browserCertificateProceedFailureKind(
       : reason === 'request-failed'
         ? 'request-failed'
         : 'unavailable'
+}
+
+export function formatBrowserCertificateProceedFailure(
+  reason: BrowserCertificateProceedFailureReason | 'request-failed',
+  t: (key: string, fallback: string) => string
+): string {
+  const kind = browserCertificateProceedFailureKind(reason)
+  if (kind === 'expired') {
+    return t(
+      'browser.loadFailure.certificateChallengeExpired',
+      'This certificate approval expired. Retry the page to request a new one.'
+    )
+  }
+  if (kind === 'changed') {
+    return t(
+      'browser.loadFailure.certificateChallengeChanged',
+      'The certificate request changed. Retry the page and review the new warning.'
+    )
+  }
+  if (kind === 'request-failed') {
+    return t(
+      'browser.loadFailure.certificateProceedFailed',
+      'Mio could not approve this certificate request. Retry the page and try again.'
+    )
+  }
+  return t(
+    'browser.loadFailure.certificateChallengeUnavailable',
+    'This certificate request is no longer available. Retry the page to request a new one.'
+  )
 }

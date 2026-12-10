@@ -44,6 +44,3 @@ function shareIdFromArguments(argv: readonly string[], kind: 'skills' | 'bots'):
 
 export const skillShareIdFromArguments = (argv: readonly string[]): string | null =>
   shareIdFromArguments(argv, 'skills')
-
-export const botShareIdFromArguments = (argv: readonly string[]): string | null =>
-  shareIdFromArguments(argv, 'bots')

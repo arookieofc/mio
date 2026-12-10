@@ -1,5 +1,4 @@
 import type { PtyProcessInfo } from '../../providers/pty/process-info'
-import type { TmuxManagedPty } from '../../../shared/agent-hook-listener/presence/tmux-agent-hook-contract'
 import type { HookPaneProcessIo } from '../../../shared/agent-hook-listener/presence/hook-process-root-evidence'
 
 type InventoryOptions = {
@@ -62,30 +61,6 @@ export function createLocalPtyInventoryReader(options: InventoryOptions): LocalP
       forcedAt = capturedAt
     }
     return row && options.getPtyId(paneKey) === id ? row : null
-  }
-}
-
-export function createLocalTmuxManagedPtyResolver(
-  readInventory: LocalPtyInventoryReader
-): (paneKey: string) => Promise<TmuxManagedPty | null> {
-  return async (paneKey) => {
-    if (process.platform === 'win32') {
-      return null
-    }
-    const row = await readInventory(paneKey)
-    if (!row?.rootProcessId || !row.incarnationId || !row.worktreeId || row.wslDistro) {
-      return null
-    }
-    return {
-      pid: row.rootProcessId,
-      incarnation: row.incarnationId,
-      scope: {
-        executionHostId: 'local',
-        wslDistro: null,
-        workspaceId: row.worktreeId,
-        workspaceKind: row.worktreeId.startsWith('folder:') ? 'folder' : 'git-worktree'
-      }
-    }
   }
 }
 

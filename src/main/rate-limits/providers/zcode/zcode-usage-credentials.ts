@@ -1,3 +1,4 @@
+import { isRecord } from '../../../../shared/validation/is-record'
 import { createHmac, randomBytes } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -20,10 +21,6 @@ export type ZcodeUsageCredentialOptions = {
 export type ZcodeUsageCredentialRead =
   | { status: 'unavailable' | 'error' }
   | { status: 'ok'; credentials: ZcodeUsageCredentials; source: string }
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 function readRecord(value: unknown): Record<string, unknown> | null {
   return isRecord(value) ? value : null

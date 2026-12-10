@@ -1,8 +1,6 @@
 import { migrateActionPermissionArgs } from '../../../../shared/source-control/ai/recipes/source-control-action-permission-lift'
 import { homedir } from 'node:os'
 import type { PersistedState } from '../../../../shared/mio-profiles/persisted-state-types'
-import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
-import type { WorktreeVisibilityDefaults, Repo } from '../../../../shared/repository/repo-types'
 import { getDefaultPersistedState } from '../../../../shared/mio-profiles/constants'
 import { migrateExternalWorktreeVisibilityDefaults } from '../../../../shared/worktree/visibility/external-worktree-visibility'
 import { mergeLegacyCommitMessageAiIntoSourceControlAi } from '../../../../shared/source-control/ai/settings/source-control-ai-legacy-reconciliation'
@@ -23,39 +21,9 @@ import {
   normalizeFloatingWorkspaceTrustedCwds
 } from '../../restoring-sessions/floating-workspace-normalization'
 
-export type PreparedLoadedTerminalSettings = {
-  defaults: PersistedState
-  migratedExternalVisibility: {
-    repos: Repo[]
-    defaults: WorktreeVisibilityDefaults
-    changed: boolean
-  }
-  migratedTerminalScrollback: { rows: number; needsSave: boolean }
-  migratedTerminalFontWeight: ReturnType<typeof migrateWindowsTerminalFontWeight>
-  migratedTerminalTuiScrollSensitivity: {
-    settings: Pick<
-      GlobalSettings,
-      'terminalTuiScrollSensitivity' | 'terminalTuiScrollSensitivityDefaultedToOne'
-    >
-    needsSave: boolean
-  }
-  migratedSourceControlAi: NonNullable<GlobalSettings['sourceControlAi']>
-  migratedOptionAsAlt: GlobalSettings['terminalMacOptionAsAlt']
-  migratedFloatingTerminalEnabled: GlobalSettings['floatingTerminalEnabled']
-  migratedOsc52Clipboard: Pick<
-    GlobalSettings,
-    'terminalAllowOsc52Clipboard' | 'terminalAllowOsc52ClipboardDefaultedOnForAllUsers'
-  >
-  migratedTerminalColorOverrides: ReturnType<typeof splitLegacyTerminalColorOverrides>
-  migratedFloatingTerminalCwd: GlobalSettings['floatingTerminalCwd']
-  migratedFloatingTerminalTrustedCwds: GlobalSettings['floatingTerminalTrustedCwds']
-  osc52ClipboardNoticePending: boolean
-}
+export type PreparedLoadedTerminalSettings = ReturnType<typeof prepareLoadedTerminalSettings>
 
-export function prepareLoadedTerminalSettings(
-  parsed: PersistedState,
-  markNeedsSave: () => void
-): PreparedLoadedTerminalSettings {
+export function prepareLoadedTerminalSettings(parsed: PersistedState, markNeedsSave: () => void) {
   const homeDir = homedir()
   const defaults = getDefaultPersistedState(homeDir)
   const migratedExternalVisibility = migrateExternalWorktreeVisibilityDefaults(

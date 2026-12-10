@@ -6,7 +6,6 @@ import type {
 import type { AgentSessionRecord } from '../../../../../shared/agent-session/lifecycle/agent-session-record'
 import type { AgentSessionResumeMarker } from '../../../../../shared/agent-session/lifecycle/resume/agent-session-resume-marker'
 import type { AgentChildWorkView } from '../../../../../shared/agent-status/child-work/agent-status-child-work-view'
-import { structuredAgentSessionResumableSet } from '../structured-agent-session-restart-resume-set'
 import {
   claudeProviderHandle,
   codexProviderHandle
@@ -18,7 +17,6 @@ export const HANDLE_ROOT = `codex:${JSON.stringify(THREAD)}`
 export const NOW = 1_700_000_000_000
 /** Opaque teardown IDs do not encode ancestry. */
 export const TEARDOWN_PREVIOUS = 'teardown-previous'
-export const TEARDOWN_CURRENT = 'teardown-current'
 
 export function turnItem(
   turnId: string,
@@ -76,14 +74,6 @@ export function record(overrides: { chain?: AgentSessionRecord['providerHandleCh
     createdAt: NOW,
     updatedAt: NOW
   } as unknown as AgentSessionRecord
-}
-
-export function liveLeaseRecord(): AgentSessionRecord {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the base fixture is already record-shaped; only claimStatus is overridden.
-  return {
-    ...record(),
-    lease: { ...record().lease, claimStatus: 'live' }
-  } as AgentSessionRecord
 }
 
 export function pendingApproval(): AgentJournalRenderItem & { body: AgentJournalApprovalItem } {
@@ -174,19 +164,3 @@ export function childRecord(
 }
 
 export const EPOCH = 'epoch-1'
-
-export function resumableSet(input: {
-  markers: AgentSessionResumeMarker[]
-  items?: AgentJournalRenderItem[]
-  chain?: AgentSessionRecord['providerHandleChain']
-  savedByNewerMio?: string[]
-}) {
-  return structuredAgentSessionResumableSet({
-    markers: input.markers,
-    getRecord: () => record(input.chain === undefined ? {} : { chain: input.chain }),
-    supportsRecord: () => true,
-    latestPrompt: () => 'fix the auth bug',
-    movedOn: () => false,
-    savedByNewerMio: (sessionId) => input.savedByNewerMio?.includes(sessionId) === true
-  })
-}

@@ -1,3 +1,4 @@
+import { errorMessage as errorText } from '../../shared/errors/error-message'
 import type { WorkerThreadFactory } from '../worker-threads/worker-thread-transport'
 import { WorkerThreadRequestQueue } from '../worker-threads/worker-thread-request-queue'
 import {
@@ -22,6 +23,11 @@ import {
   type OpenCodePromptFailureQuery,
   type OpenCodePromptFailureResult
 } from './opencode-prompt-failure-result'
+import {
+  orcaProfileStateReadFailure,
+  parseOrcaProfileStateReadResult,
+  type OrcaProfileStateReadResult
+} from './orca-profile-state-result'
 
 // Foreign SQLite opens can block on WAL rebuilds; isolate each reader so slow databases cannot stall main or peers.
 
@@ -29,14 +35,16 @@ const READ_TIMEOUT_MS: Record<ForeignSqliteReaderKind, number> = {
   // Allow margin beyond observed 4–6s WAL-index rebuilds.
   cursorProfile: 10_000,
   openCodeBinderSessions: 60_000,
-  openCodePromptFailure: 2_000
+  openCodePromptFailure: 2_000,
+  orcaProfileState: 10_000
 }
 // Keep workers alive across nearby reads without pinning an idle isolate permanently.
 const DEFAULT_IDLE_TEARDOWN_MS: Record<ForeignSqliteReaderKind, number> = {
   cursorProfile: 30_000,
   // Unchanged binder polls skip the worker via file stats, so 30s covers active bursts.
   openCodeBinderSessions: 30_000,
-  openCodePromptFailure: 30_000
+  openCodePromptFailure: 30_000,
+  orcaProfileState: 30_000
 }
 const MAX_CONSECUTIVE_DEATHS = 2
 const MAX_QUEUED_READS = 8
@@ -140,6 +148,7 @@ export class ForeignSqliteReaderClient {
   private readonly cursorProfile: ForeignSqliteReaderLane<CursorDesktopProfileReadResult>
   private readonly openCodeBinderSessions: ForeignSqliteReaderLane<BinderSessionRow[]>
   private readonly openCodePromptFailure: ForeignSqliteReaderLane<OpenCodePromptFailureResult>
+  private readonly orcaProfileState: ForeignSqliteReaderLane<OrcaProfileStateReadResult>
 
   constructor(options: {
     workerFactory: WorkerThreadFactory
@@ -170,6 +179,12 @@ export class ForeignSqliteReaderClient {
       parseOpenCodePromptFailureResult,
       openCodePromptFailureUnavailable,
       { ...settings('openCodePromptFailure'), deadlineIncludesQueue: true }
+    )
+    this.orcaProfileState = new ForeignSqliteReaderLane(
+      'orcaProfileState',
+      parseOrcaProfileStateReadResult,
+      orcaProfileStateReadFailure,
+      settings('orcaProfileState')
     )
   }
 
@@ -203,6 +218,15 @@ export class ForeignSqliteReaderClient {
     this.cursorProfile.dispose()
     this.openCodeBinderSessions.dispose()
     this.openCodePromptFailure.dispose()
+    this.orcaProfileState.dispose()
+  }
+
+  readOrcaProfileState(dbPath: string): Promise<OrcaProfileStateReadResult> {
+    return this.orcaProfileState.read(dbPath, (id) => ({
+      id,
+      kind: 'orcaProfileState',
+      dbPath
+    }))
   }
 
   readOpenCodePromptFailure(
@@ -215,8 +239,4 @@ export class ForeignSqliteReaderClient {
       ...query
     }))
   }
-}
-
-function errorText(err: unknown): string {
-  return err instanceof Error ? err.message : String(err)
 }

@@ -8,6 +8,7 @@ import {
   openIdeaServerArtifact
 } from '../../../shared/editor/openidea-distribution'
 import { spawnProcess } from '@mio/process-host'
+import { ownWindowsOpenIdeaDebugger } from './openidea-debugger-windows-job'
 import {
   createMessageConnection,
   StreamMessageReader,
@@ -89,8 +90,9 @@ export function openIdeaErrorDetails(
   }
 }
 
-export function startOpenIdeaServer(binary: string) {
+export function startOpenIdeaServer(binary: string, dedicatedDebugger = false) {
   const child = spawnProcess({ program: binary, args: ['--stdio'], stdio: 'pipe' })
+  const terminateDebugger = dedicatedDebugger ? ownWindowsOpenIdeaDebugger(child.pid) : undefined
   const rpc = createMessageConnection(
     new StreamMessageReader(child.stdout),
     new StreamMessageWriter(child.stdin)
@@ -112,6 +114,9 @@ export function startOpenIdeaServer(binary: string) {
     closed = true
     rpc.dispose()
     child.stdin.end()
+    if (terminateDebugger?.()) {
+      return
+    }
     // EOF lets the host shut down language servers before exiting.
     if (child.exitCode === null && child.signalCode === null) {
       const timer = setTimeout(() => child.kill(), 15_000)
@@ -121,6 +126,9 @@ export function startOpenIdeaServer(binary: string) {
   }
   child.once('error', close)
   child.once('close', close)
+  if (terminateDebugger) {
+    child.once('exit', close)
+  }
   child.stdin.on('error', close)
   rpc.onClose(close)
   rpc.listen()

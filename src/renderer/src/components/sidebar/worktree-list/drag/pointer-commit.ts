@@ -1,4 +1,4 @@
-import { getWorktreeReorderDropPoint } from './worktree-lineage-drag-drop'
+import { commitSidebarReorderDrop } from './sidebar-drop-commit'
 import {
   getWorkspaceKanbanSidebarDropGroups,
   getWorkspaceKanbanSidebarDropTarget,
@@ -6,7 +6,6 @@ import {
   resolveWorkspaceKanbanSidebarFullLaneDropIndex
 } from '../../workspace-board/drag/workspace-kanban-sidebar-drop'
 import { resolveWorkspaceKanbanCardDropCommitTarget } from '../../workspace-board/drag/workspace-kanban-card-pointer-drag-dom'
-import { getFullDropIndexForWorktreeDragUnit } from './worktree-drag-units'
 import { resolveWorktreeSidebarStatusDropCommitTarget } from './worktree-sidebar-drop-preview'
 import { getPointerDropStatusTarget, shouldPreferSidebarStatusDropTarget } from './status-target'
 import type {
@@ -117,26 +116,7 @@ export function commitWorktreePointerDrop(args: PointerDropCommitArgs): void {
     }
     const drop = ctx.computeWorktreeDrop(event.clientY)
     if (drop) {
-      const rawDropPoint = getWorktreeReorderDropPoint(event, drop, ctx.scrollRef.current)
-      const dropPoint =
-        ctx.captureFolderRetention?.(rawDropPoint, drag.pickedCopies, drag.sourceGroupKey) ??
-        rawDropPoint
-      ctx.onReorderWorktrees({
-        groups: ctx.getWorktreeDragGroups(),
-        sourceGroupKey: drag.sourceGroupKey,
-        draggedKeys: drag.reorderDraggedKeys,
-        dropIndex: getFullDropIndexForWorktreeDragUnit({
-          groups: ctx.getWorktreeDragUnitGroups(),
-          sourceGroupKey: drag.sourceGroupKey,
-          dropIndex: drop.dropIndex
-        })
-      })
-      ctx.clearReorderedWorktreeParents({
-        draggedIds: drag.draggedIds,
-        sourceGroupKey: drag.sourceGroupKey,
-        pickedCopies: drag.pickedCopies,
-        dropPoint
-      })
+      commitSidebarReorderDrop(ctx, event, drag, drop)
     } else if (ctx.scrollRef.current) {
       const currentPreview = preferredStatusTarget.status
         ? ctx.computeWorktreeStatusDrop({

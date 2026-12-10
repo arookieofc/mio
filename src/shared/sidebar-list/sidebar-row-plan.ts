@@ -1,10 +1,8 @@
 import type { FolderWorkspace } from '../folder-workspaces/folder-workspace-types'
 import type { ProjectGroup } from '../project/groups/project-group-types'
-import type { Repo } from '../repository/repo-types'
-import type { ProjectOrderBy } from '../ui-chrome/ui-chrome-types'
 import type { WorktreeLineage } from '../worktree/lineage-types'
 import type { SidebarLineageParentIdentities } from './lineage/worktree-lineage-projection'
-import type { WorkspaceStatusDefinition, Worktree } from '../worktree/types'
+import type { Worktree } from '../worktree/types'
 import type { ExecutionHostId } from '../execution-host/execution-host'
 import type { HiddenProjects } from '../project/catalog/hidden-projects'
 import { ALL_GROUP_KEY, PINNED_GROUP_KEY } from './sections/group-keys'
@@ -23,6 +21,7 @@ import {
 import { buildWorktreeOccurrencePlan } from './lineage/worktree-occurrence-plan'
 import { getWorktreeHostIdentity } from '../worktree/host-qualified-identity'
 import type { OrderedGroupEntry } from './sections/worktree-group-entry'
+import type { SidebarGroupOrdering } from './sections/worktree-grouping'
 
 import {
   appendProjectGroupSections,
@@ -37,14 +36,10 @@ import {
   isFolderLaneSectionKey
 } from './folders/folder-workspace-occurrences'
 import type {
-  ImportedWorktreesCardCandidate,
-  NewExternalWorktreesInboxCandidate,
   PendingCreationRef,
   PinnedWorktreeDisplayPolicy,
   RepoOfWorktree,
-  Row,
-  SidebarPRGroupReader,
-  WorktreeGroupBy
+  Row
 } from './row-types'
 import { appendImportedWorktreeLines } from './sections/imported-worktree-lines'
 import { withRepoSectionDisplayLabels } from './sections/project-section-order'
@@ -52,27 +47,18 @@ import { buildSidebarOccurrenceSections } from './sections/sidebar-row-plan-sect
 import type { WorkspaceSortBy } from '../workspace-view/workspace-row-sort'
 
 /** Everything the row builder reads. Pure data: no store, clock or client-specific state. */
-export type SidebarRowPlanInputs = {
-  groupBy: WorktreeGroupBy
+export type SidebarRowPlanInputs = SidebarGroupOrdering & {
   sortBy: WorkspaceSortBy
   /** Visible worktrees in the frozen sort order. */
   worktrees: Worktree[]
-  repoMap: Map<string, Repo>
   /** Defaults to repoMap's registration for the row's repo id. */
   repoOfWorktree?: RepoOfWorktree
-  prGroupOf: SidebarPRGroupReader
-  repoOrder?: Map<string, number>
-  workspaceStatuses: readonly WorkspaceStatusDefinition[]
-  projectOrderBy: ProjectOrderBy
   lineageById: Record<string, WorktreeLineage>
   /** Parents resolved once over every visible store's complete rows; nesting reuses them. */
   lineageParentIdentities?: SidebarLineageParentIdentities
   worktreeMap: Map<string, Worktree>
   nestLineage: boolean
   projectGroups: readonly ProjectGroup[]
-  placeholderRepoIds: ReadonlySet<string>
-  importedWorktreesByRepo: ReadonlyMap<string, ImportedWorktreesCardCandidate>
-  newExternalWorktreesInboxByRepo: ReadonlyMap<string, NewExternalWorktreesInboxCandidate>
   pendingCreations: readonly PendingCreationRef[]
   projectGrouping?: ProjectSectionModel
   folderWorkspaces: readonly FolderWorkspace[]
@@ -91,11 +77,9 @@ const EMPTY_LINEAGE_CHILDREN = new Map<string, Worktree[]>()
 export function planSidebarRows(inputs: SidebarRowPlanInputs) {
   const {
     groupBy,
-    sortBy,
     worktrees,
     repoMap,
     repoOfWorktree,
-    prGroupOf,
     repoOrder,
     workspaceStatuses,
     projectOrderBy,
@@ -104,7 +88,6 @@ export function planSidebarRows(inputs: SidebarRowPlanInputs) {
     worktreeMap,
     nestLineage,
     projectGroups,
-    placeholderRepoIds,
     importedWorktreesByRepo,
     newExternalWorktreesInboxByRepo,
     pendingCreations,
@@ -155,24 +138,14 @@ export function planSidebarRows(inputs: SidebarRowPlanInputs) {
       getProjectGroupingForRepo(worktree.repoId, repoMap, projectIndex).key,
     projectIdOf: (worktree) => worktree.repoId,
     sectionsOf: ({ pinned, natural, displayRootByIdentity }) =>
-      buildSidebarOccurrenceSections({
-        groupBy,
-        sortBy,
+      buildSidebarOccurrenceSections(inputs, {
         pinned,
         natural,
         displayRootByIdentity,
         folders,
         lineageChildren,
-        repoMap,
-        prGroupOf,
-        workspaceStatuses,
         projectIndex,
-        placeholderRepoIds,
-        importedWorktreesByRepo,
-        newExternalWorktreesInboxByRepo,
         pendingByRepo,
-        repoOrder,
-        projectOrderBy,
         renderableFolderWorkspaces,
         projectGroupPaths
       })

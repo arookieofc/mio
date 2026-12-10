@@ -27,7 +27,6 @@ const unavailableSnapshot = (runtimeId: string): RemoteServerUpdaterSnapshot => 
   status: { state: 'idle' }
 })
 
-let configured = false
 let adapter: RemoteServerUpdaterAdapter = {
   getSnapshot: unavailableSnapshot,
   check: () => {
@@ -39,16 +38,6 @@ let adapter: RemoteServerUpdaterAdapter = {
   install: () => {
     throw new Error('remote_update_manual_required')
   }
-}
-
-export function configureRemoteServerUpdater(next: RemoteServerUpdaterAdapter): void {
-  adapter = next
-  configured = true
-}
-
-// Why: miod never wires an updater, so it must not advertise updater.remote-control.v1.
-export function isRemoteServerUpdaterConfigured(): boolean {
-  return configured
 }
 
 export async function getRemoteServerUpdaterSnapshot(

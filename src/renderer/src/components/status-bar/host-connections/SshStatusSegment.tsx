@@ -43,6 +43,7 @@ import { runtimeHostConnectionStateForEntry } from '@/runtime/hosts/connections/
 import { isConnectedRuntimeHostState } from '../../../../../shared/remote-runtime/host-status/runtime-host-connection-state'
 import { RuntimeRepairDialog } from '../../runtime-access/RuntimeRepairDialog'
 import type { SshConnectionStatus } from '../../../../../shared/remote-runtime/ssh/ssh-types'
+import { isTauriLocalRuntimeEnvironmentId } from '@/web/tauri-runtime-startup'
 
 export function SshStatusSegment(): React.JSX.Element | null {
   const t = useTranslate()
@@ -67,7 +68,10 @@ export function SshStatusSegment(): React.JSX.Element | null {
     [repos]
   )
   const hostLabelOverrides = useMemo(() => getHostDisplayLabelOverrides(settings), [settings])
-  const userManagedEnvironments = runtimeEnvironments.filter(isListedRemoteServer)
+  const userManagedEnvironments = runtimeEnvironments.filter(
+    (environment) =>
+      isListedRemoteServer(environment) && !isTauriLocalRuntimeEnvironmentId(environment.id)
+  )
   // Why the registry: a managed server and its SSH host are one machine, shown on its active route.
   const visibleHosts = new Map(
     pickerExecutionHosts(

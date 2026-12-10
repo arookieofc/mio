@@ -61,6 +61,11 @@ import { createWebUiApi } from './preload-api/preferences/web-ui-api'
 import { createTauriNativeNotificationsApi } from './tauri-native-notifications-api'
 import { createTauriNativeUpdaterApi } from './tauri-native-updater-api'
 import { createUpdaterApi } from './preload-api/app/web-updater-api'
+import {
+  createWebDocPreviewApi,
+  createWebWorkspaceSpaceApi
+} from './preload-api/web-doc-preview-and-space-api'
+import { createWebSparsePresetsApi } from './preload-api/web-sparse-presets-api'
 import { createWebWorkspacePortsApi } from './preload-api/host-capabilities/web-workspace-ports-api'
 import { createWebLinkPreviewApi } from './preload-api/browser/web-link-preview-api'
 import { createWebWorkspaceSessionApi } from './preload-api/workspaces/web-workspace-session-api'
@@ -91,6 +96,9 @@ function createWebPreloadApi(): Omit<Partial<PreloadApi>, 'settings' | 'plugins'
     ...createWebPlatformApi(),
     ...createWebWorkspacePortsApi(),
     linkPreview: createWebLinkPreviewApi(),
+    docPreview: createWebDocPreviewApi(),
+    workspaceSpace: createWebWorkspaceSpaceApi(),
+    sparsePresets: createWebSparsePresetsApi(),
     ...createWebMioProfilesApi(),
     ...createWebE2EApi(),
     ...createWebSettingsApi(),

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useLatestRef } from '@/hooks/useLatestRef'
 import { useTranslate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import {
@@ -71,10 +72,7 @@ export function useMarkdownPreviewFoundation({
     ? (frontmatterVisibleByFile[toggleableSourceFileId] ?? true)
     : true
   const [activeAnnotationBlockKey, setActiveAnnotationBlockKey] = useState<string | null>(null)
-  const activeAnnotationBlockKeyRef = useRef(activeAnnotationBlockKey)
-  useEffect(() => {
-    activeAnnotationBlockKeyRef.current = activeAnnotationBlockKey
-  }, [activeAnnotationBlockKey])
+  const activeAnnotationBlockKeyRef = useLatestRef(activeAnnotationBlockKey)
   useEffect(() => {
     if (!activeAnnotationBlockKey) {
       return

@@ -1,3 +1,5 @@
+import { setsEqual } from '../../../../shared/collections/sets-equal'
+
 export type SelectionIntent = 'replace' | 'toggle' | 'range'
 
 export type SelectionResult = {
@@ -111,14 +113,4 @@ export function updateAreaSelection(params: {
   }
 }
 
-export function areSelectionsEqual(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean {
-  if (a.size !== b.size) {
-    return false
-  }
-  for (const id of a) {
-    if (!b.has(id)) {
-      return false
-    }
-  }
-  return true
-}
+export const areSelectionsEqual = setsEqual

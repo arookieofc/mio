@@ -14,8 +14,6 @@ import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import { HOME_TAB_ICONS, type HomeTabIconProps } from './home-tab-icons'
 import { HOME_EASE_OUT, type HomeTabId } from './home-tabs'
 
-export const HOME_TAB_BAR_HEIGHT = 52
-
 export function MobileHomeTabBar(props: {
   tabs: readonly HomeTabId[]
   active: HomeTabId

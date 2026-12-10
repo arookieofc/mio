@@ -51,6 +51,36 @@ export function agentSessionMcpServerDisplayName(server: AgentSessionMcpServer):
     : server.name
 }
 
+export type AgentSessionMcpSummaryPart = { text: string; attention: boolean }
+
+/** An in-progress sign-in takes the place of counts in the tray. */
+export function agentSessionMcpTraySummary(
+  servers: readonly AgentSessionMcpServer[],
+  signIn: AgentSessionMcpSignIn | null,
+  words: {
+    signingIn: (name: string) => string
+    connected: (count: number) => string
+    needsAuth: (count: number) => string
+    failed: (count: number) => string
+  }
+): AgentSessionMcpSummaryPart[] {
+  if (signIn) {
+    const server = servers.find((entry) => entry.name === signIn.server)
+    const name = server ? agentSessionMcpServerDisplayName(server) : signIn.server
+    return [{ text: words.signingIn(name), attention: false }]
+  }
+  const count = (status: AgentSessionMcpServer['status']): number =>
+    servers.filter((server) => agentSessionMcpShownStatus(server) === status).length
+  const parts = [
+    [count('connected'), words.connected, false],
+    [count('needs-auth'), words.needsAuth, true],
+    [count('failed'), words.failed, false]
+  ] as const
+  return parts.flatMap(([total, format, attention]) =>
+    total > 0 ? [{ text: format(total), attention }] : []
+  )
+}
+
 export type AgentSessionMcpRowFailure =
   | { kind: 'signInUnfinished' }
   /** A reconnect left it failing for the reason its status line already gives. */

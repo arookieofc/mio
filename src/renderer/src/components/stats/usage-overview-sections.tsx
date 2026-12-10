@@ -1,21 +1,33 @@
-import { AlertCircle } from 'lucide-react'
+import { AlertCircle, ChevronRight } from 'lucide-react'
 import { Badge } from '../ui/badge'
 import { Button } from '../ui/button'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../ui/collapsible'
+import { ProviderIcon } from '../status-bar/usage/provider-usage-panel'
+import { ProviderModelBreakdown } from './ProviderModelBreakdown'
 import { formatUsageCost, formatUsageTokens } from './usage-overview-model'
 import type {
   UsageOverviewDailyPoint,
   UsageOverviewModel,
+  UsageProviderId,
   UsageProviderOverview
 } from './usage-overview-types'
 import { getIntlLocale, translate } from '@/i18n/i18n'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
+import { useState } from 'react'
 
 const INTENSITY_CLASS: Record<UsageOverviewDailyPoint['intensity'], string> = {
-  0: 'border-border/60 bg-muted/40',
-  1: 'border-border/60 bg-muted-foreground/20',
-  2: 'border-border/60 bg-muted-foreground/35',
-  3: 'border-border/60 bg-muted-foreground/55',
-  4: 'border-border/60 bg-foreground/75'
+  0: 'border-border/50 bg-muted/40',
+  1: 'border-chart-1/20 bg-chart-1/20',
+  2: 'border-chart-1/35 bg-chart-1/42',
+  3: 'border-chart-1/50 bg-chart-1/68',
+  4: 'border-chart-1/70 bg-chart-1/90'
+}
+
+const PROVIDER_SHARE_BAR_CLASS: Record<UsageProviderId, string> = {
+  claude: 'bg-chart-1',
+  codex: 'bg-chart-3',
+  opencode: 'bg-chart-2',
+  muse: 'bg-chart-4'
 }
 
 function sessionCountLabel(
@@ -84,19 +96,22 @@ export function TokenMixBar({ overview }: { overview: UsageOverviewModel }): Rea
       key: 'new-input',
       label: t('auto.components.stats.usage.overview.sections.9365b14a4e', 'New input'),
       value: overview.newInputTokens,
-      className: 'bg-foreground'
+      className: 'bg-chart-1',
+      dotClassName: 'bg-chart-1'
     },
     {
       key: 'output',
       label: t('auto.components.stats.usage.overview.sections.7f270458af', 'Output'),
       value: overview.outputTokens,
-      className: 'bg-muted-foreground'
+      className: 'bg-chart-3',
+      dotClassName: 'bg-chart-3'
     },
     {
       key: 'cache',
       label: t('auto.components.stats.usage.overview.sections.0015facc1f', 'Cache'),
       value: overview.cacheTokens,
-      className: 'bg-border'
+      className: 'bg-foreground/15',
+      dotClassName: 'bg-muted-foreground/60'
     }
   ]
   // Codex cached input is already part of input; use normalized new/cache buckets to avoid double-counting.
@@ -117,16 +132,18 @@ export function TokenMixBar({ overview }: { overview: UsageOverviewModel }): Rea
           </p>
         </div>
         {overview.reasoningTokens > 0 ? (
-          <Badge variant="outline" className="shrink-0">
-            {formatUsageTokens(overview.reasoningTokens, intlLocale)}{' '}
-            {t('auto.components.stats.usage.overview.sections.e65084cb4b', 'reasoning')}
+          <Badge variant="outline">
+            <span className="tabular-nums">
+              {formatUsageTokens(overview.reasoningTokens, intlLocale)}{' '}
+              {t('auto.components.stats.usage.overview.sections.e65084cb4b', 'reasoning')}
+            </span>
           </Badge>
         ) : null}
       </div>
 
       {mixTotal > 0 ? (
         <div
-          className="flex h-3 overflow-hidden rounded-full border border-border/60 bg-muted"
+          className="flex h-2.5 gap-px overflow-hidden rounded-full bg-muted/70"
           aria-label={t(
             'auto.components.stats.usage.overview.sections.3a795542fa',
             'Combined token mix'
@@ -157,8 +174,8 @@ export function TokenMixBar({ overview }: { overview: UsageOverviewModel }): Rea
       <div className="mt-3 grid gap-2 text-xs text-muted-foreground sm:grid-cols-3">
         {segments.map((segment) => (
           <div key={segment.key} className="flex min-w-0 items-center gap-2">
-            <span className={`size-2 shrink-0 rounded-full ${segment.className}`} />
-            <span className="min-w-0 truncate">
+            <span className={`size-2 shrink-0 rounded-full ${segment.dotClassName}`} />
+            <span className="min-w-0 truncate tabular-nums">
               {segment.label}: {formatUsageTokens(segment.value, intlLocale)}
             </span>
           </div>
@@ -170,10 +187,12 @@ export function TokenMixBar({ overview }: { overview: UsageOverviewModel }): Rea
 
 export function DailyIntensityGrid({
   days,
-  bestDay
+  bestDay,
+  isWindowed = false
 }: {
   days: UsageOverviewDailyPoint[]
   bestDay: UsageOverviewDailyPoint | null
+  isWindowed?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
@@ -185,26 +204,32 @@ export function DailyIntensityGrid({
             {t('auto.components.stats.usage.overview.sections.69e2b50427', 'Daily intensity')}
           </h4>
           <p className="text-xs text-muted-foreground">
-            {t(
-              'auto.components.stats.usage.overview.sections.recentCombinedActivity',
-              'Recent combined Claude, Codex, OpenCode, and Muse token activity.'
-            )}
+            {isWindowed
+              ? t('stats.usageDates.heatmapWindow', 'Token activity in the displayed days.')
+              : t(
+                  'auto.components.stats.usage.overview.sections.recentCombinedActivity',
+                  'Recent combined Claude, Codex, OpenCode, and Muse token activity.'
+                )}
           </p>
         </div>
         {bestDay && bestDay.totalTokens > 0 ? (
-          <Badge variant="outline" className="shrink-0">
+          <Badge variant="outline">
             {t('auto.components.stats.usage.overview.sections.c424eb3f8e', 'Best:')}
-            {formatDayLabel(bestDay.day, intlLocale)}
+            <span className="tabular-nums">{formatDayLabel(bestDay.day, intlLocale)}</span>
           </Badge>
         ) : null}
       </div>
 
       <div
         className="grid grid-cols-[repeat(14,minmax(0,1fr))] gap-1 sm:grid-cols-[repeat(21,minmax(0,1fr))]"
-        aria-label={t(
-          'auto.components.stats.usage.overview.sections.52d9221dc0',
-          'Recent token activity heatmap'
-        )}
+        aria-label={
+          isWindowed
+            ? t('stats.usageDates.heatmapLabel', 'Daily token activity heatmap')
+            : t(
+                'auto.components.stats.usage.overview.sections.52d9221dc0',
+                'Recent token activity heatmap'
+              )
+        }
       >
         {days.map((day) => (
           <div
@@ -219,18 +244,19 @@ export function DailyIntensityGrid({
         ))}
       </div>
 
-      <div className="mt-3 flex items-center justify-between gap-3 text-xs text-muted-foreground">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs tabular-nums text-muted-foreground">
         <span>{formatDayLabel(days[0]?.day ?? '', intlLocale)}</span>
-        <span>{t('auto.components.stats.usage.overview.sections.1dd166c920', 'Less')}</span>
-        <div className="flex items-center gap-1" aria-hidden>
+        <div className="flex items-center gap-1">
+          <span>{t('auto.components.stats.usage.overview.sections.1dd166c920', 'Less')}</span>
           {[0, 1, 2, 3, 4].map((intensity) => (
             <span
               key={intensity}
+              aria-hidden="true"
               className={`size-2 rounded-[2px] border ${INTENSITY_CLASS[intensity as UsageOverviewDailyPoint['intensity']]}`}
             />
           ))}
+          <span>{t('auto.components.stats.usage.overview.sections.f6df0d7d6d', 'More')}</span>
         </div>
-        <span>{t('auto.components.stats.usage.overview.sections.f6df0d7d6d', 'More')}</span>
         <span>{formatDayLabel(days.at(-1)?.day ?? '', intlLocale)}</span>
       </div>
     </section>
@@ -250,6 +276,7 @@ export function ProviderUsageRow({
 }): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
+  const [open, setOpen] = useState(false)
   const share = totalTokens > 0 ? provider.totalTokens / totalTokens : 0
   const status = provider.enabled
     ? provider.isScanning
@@ -257,12 +284,15 @@ export function ProviderUsageRow({
       : t('auto.components.stats.usage.overview.sections.statusEnabled', 'Enabled')
     : t('auto.components.stats.usage.overview.sections.statusOff', 'Off')
   const statusVariant = provider.enabled ? 'secondary' : 'outline'
+  const hasModels = provider.models.length > 0
+  const canExpand = provider.enabled && provider.hasData && hasModels
 
-  return (
-    <div className="rounded-lg border border-border/60 bg-card/40 p-3">
+  const summary = (
+    <>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex min-w-0 items-center gap-2">
+            <ProviderIcon provider={provider.id} />
             <h5 className="truncate text-sm font-semibold text-foreground">{provider.label}</h5>
             <Badge variant={statusVariant}>{stateKnown ? status : '—'}</Badge>
           </div>
@@ -279,7 +309,7 @@ export function ProviderUsageRow({
         ) : null}
       </div>
 
-      <div className="mt-3 grid gap-2 text-xs text-muted-foreground sm:grid-cols-3">
+      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs tabular-nums text-muted-foreground">
         <span>
           {t('auto.components.stats.usage.overview.sections.tokenTotal', '{{tokens}} tokens', {
             tokens: formatUsageTokens(provider.totalTokens, intlLocale)
@@ -290,7 +320,7 @@ export function ProviderUsageRow({
       </div>
       <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted">
         <div
-          className="h-full rounded-full bg-foreground/75"
+          className={`h-full rounded-full ${PROVIDER_SHARE_BAR_CLASS[provider.id]}`}
           style={{
             width: `${Math.max(share * 100, provider.totalTokens > 0 ? 2 : 0)}%`
           }}
@@ -302,6 +332,36 @@ export function ProviderUsageRow({
           {provider.lastScanError}
         </p>
       ) : null}
+    </>
+  )
+
+  if (!canExpand) {
+    return <div className="rounded-lg border border-border/60 bg-card/40 p-3">{summary}</div>
+  }
+
+  return (
+    <div className="rounded-lg border border-border/60 bg-card/40 p-3">
+      <Collapsible open={open} onOpenChange={setOpen}>
+        {summary}
+        <CollapsibleTrigger asChild>
+          <Button variant="ghost-muted" size="xs" className="mt-2 -ml-2" aria-expanded={open}>
+            <ChevronRight
+              className={`size-3.5 transition-transform motion-reduce:transition-none ${open ? 'rotate-90' : ''}`}
+              aria-hidden
+            />
+            {open
+              ? t('auto.components.stats.usage.overview.sections.hideModels', 'Hide models')
+              : t('auto.components.stats.usage.overview.sections.showModels', 'Show models')}
+          </Button>
+        </CollapsibleTrigger>
+        <CollapsibleContent animation="height">
+          <ProviderModelBreakdown
+            providerId={provider.id}
+            providerLabel={provider.label}
+            models={provider.models}
+          />
+        </CollapsibleContent>
+      </Collapsible>
     </div>
   )
 }

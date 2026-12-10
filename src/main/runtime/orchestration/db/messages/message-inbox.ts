@@ -280,40 +280,26 @@ export function getThreadMessagesFor(
   )
 }
 
-export type MessageInboxMethods = {
-  getUnreadMessages: typeof getUnreadMessages
-  convertLifecycleMessageToRejection: typeof convertLifecycleMessageToRejection
-  getUndeliveredUnreadSequence: typeof getUndeliveredUnreadSequence
-  getUndeliveredUnreadMessages: typeof getUndeliveredUnreadMessages
-  getUndeliveredUnreadMailboxHandles: typeof getUndeliveredUnreadMailboxHandles
-  getAllMessages: typeof getAllMessages
-  getMessageById: typeof getMessageById
-  markAsRead: typeof markAsRead
-  markAsDelivered: typeof markAsDelivered
-  markAsUndelivered: typeof markAsUndelivered
-  areUnreadMessages: typeof areUnreadMessages
-  markAsReadAndDelivered: typeof markAsReadAndDelivered
-  getInbox: typeof getInbox
-  getAllMessagesForHandle: typeof getAllMessagesForHandle
-  getThreadMessagesFor: typeof getThreadMessagesFor
+const messageInboxMethods = {
+  getUnreadMessages,
+  convertLifecycleMessageToRejection,
+  getUndeliveredUnreadSequence,
+  getUndeliveredUnreadMessages,
+  getUndeliveredUnreadMailboxHandles,
+  getAllMessages,
+  getMessageById,
+  markAsRead,
+  markAsDelivered,
+  markAsUndelivered,
+  areUnreadMessages,
+  markAsReadAndDelivered,
+  getInbox,
+  getAllMessagesForHandle,
+  getThreadMessagesFor
 }
 
+export type MessageInboxMethods = typeof messageInboxMethods
+
 export function attachMessageInbox(ctor: { prototype: object }): void {
-  Object.assign(ctor.prototype, {
-    getUnreadMessages,
-    convertLifecycleMessageToRejection,
-    getUndeliveredUnreadSequence,
-    getUndeliveredUnreadMessages,
-    getUndeliveredUnreadMailboxHandles,
-    getAllMessages,
-    getMessageById,
-    markAsRead,
-    markAsDelivered,
-    markAsUndelivered,
-    areUnreadMessages,
-    markAsReadAndDelivered,
-    getInbox,
-    getAllMessagesForHandle,
-    getThreadMessagesFor
-  })
+  Object.assign(ctor.prototype, messageInboxMethods)
 }

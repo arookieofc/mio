@@ -4,6 +4,7 @@ import type { AutomationRunEvent } from '../../automation-event-triggers'
 import type { AutomationTriggeredBy } from '../../bots/bot-acts-for'
 import type { PipelineRunSummary } from '../pipeline-run-summary'
 import type { GitHubWorkflowIssue } from '../github-workflow-gate'
+import type { PipelineNodeOverrides } from '../pipeline-node-execution'
 
 export type AutomationRunStatus =
   | 'pending'
@@ -91,6 +92,32 @@ export type AutomationRunUsage = {
   unavailableMessage: string | null
 }
 
+export function unavailableAutomationRunUsage(
+  collectedAt: number,
+  provider: AutomationRunUsage['provider'],
+  unavailableReason: AutomationRunUsageUnavailableReason,
+  unavailableMessage: string
+): AutomationRunUsage {
+  return {
+    status: 'unavailable',
+    provider,
+    model: null,
+    inputTokens: null,
+    outputTokens: null,
+    cacheReadTokens: null,
+    cacheWriteTokens: null,
+    reasoningOutputTokens: null,
+    totalTokens: null,
+    estimatedCostUsd: null,
+    estimatedCostSource: null,
+    providerSessionId: null,
+    attribution: null,
+    collectedAt,
+    unavailableReason,
+    unavailableMessage
+  }
+}
+
 export type AutomationRunOutputSnapshot = {
   format: 'plain_text'
   content: string
@@ -116,10 +143,13 @@ export type AutomationRun = {
   id: string
   /** The durable node graph owned by this run's coordinator chat. */
   orchestrationRunId?: string
+  checkoutReservation?: { key: string; definition: string }
   /** Read-time projection of the saved workflow, supplied by run history previews. */
   workflowSummary?: PipelineRunSummary
   /** The issue explicitly chosen by a person for a manual workflow run. */
   manualGitHubIssue?: GitHubWorkflowIssue
+  /** Per-node agent/model/effort overrides supplied when triggering this run. */
+  pipelineNodeOverrides?: PipelineNodeOverrides
   coordinatorTurnCompletedAt?: number
   automationId: string
   runContext?: WorkspaceRunContext | null

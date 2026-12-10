@@ -9,6 +9,7 @@ import { PopoverContent } from '@/components/ui/popover'
 import type { GitHubAssignableUser } from '../../../../../../shared/github/pull-requests/pull-request-types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import { GitHubUserAvatar } from '@/components/github/github-user-avatar'
+import { handleGitHubPRReviewerPickerKeyDown } from '@/components/github/github-pr-reviewer-picker-state'
 
 type ReviewerPickerProps = {
   actionableReviewerRows: GitHubAssignableUser[]
@@ -136,35 +137,16 @@ export function TaskPageGitHubReviewerPicker({
           className="h-8 rounded-md bg-background px-2 text-[13px]"
           aria-label={t('auto.components.TaskPage.0b9b04f4b5', 'Type or choose a user')}
           aria-autocomplete="list"
-          onKeyDown={(event) => {
-            if (event.key === 'ArrowDown' && actionableReviewerRows.length > 0) {
-              event.preventDefault()
-              setActiveReviewerIndex((current) => (current + 1) % actionableReviewerRows.length)
-              return
-            }
-            if (event.key === 'ArrowUp' && actionableReviewerRows.length > 0) {
-              event.preventDefault()
-              setActiveReviewerIndex(
-                (current) =>
-                  (current - 1 + actionableReviewerRows.length) % actionableReviewerRows.length
-              )
-              return
-            }
-            if (event.key === 'Enter') {
-              event.preventDefault()
-              const activeReviewer = actionableReviewerRows[activeReviewerIndex]
-              if (activeReviewer) {
-                void requestReviewer(activeReviewer)
-                return
-              }
-              void handleRequestReview()
-              return
-            }
-            if (event.key === 'Escape') {
-              event.preventDefault()
-              handleReviewerPickerOpenChange(false)
-            }
-          }}
+          onKeyDown={(event) =>
+            handleGitHubPRReviewerPickerKeyDown(event, {
+              actionableReviewerRows,
+              activeReviewerIndex,
+              handleRequestReview,
+              handleReviewerPickerOpenChange,
+              requestReviewer,
+              setActiveReviewerIndex
+            })
+          }
         />
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto scrollbar-sleek">

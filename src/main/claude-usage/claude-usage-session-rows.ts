@@ -5,7 +5,11 @@ import type {
 } from '../../shared/agent-usage/analytics/claude-usage-types'
 import type { ClaudeUsagePersistedState } from './types'
 import { getSessionProjectLabel } from './usage-aggregation'
-import { getFilteredSessions } from './claude-usage-scope-filters'
+import { filterUsageSessions } from '../usage/reporting/range-query/usage-scope-filters'
+import {
+  usageSessionDurationMinutes,
+  usageSessionRowLocations
+} from '../usage/rollups/usage-token-rollups'
 
 export function buildRecentSessions(
   state: ClaudeUsagePersistedState,
@@ -13,14 +17,10 @@ export function buildRecentSessions(
   range: ClaudeUsageRange,
   limit = 12
 ): ClaudeUsageSessionRow[] {
-  return getFilteredSessions(state, scope, range)
+  return filterUsageSessions(state.sessions, scope, range)
     .slice(0, limit)
     .map((session) => {
-      const matchingLocations = session.locationBreakdown.filter((entry) =>
-        scope === 'all' ? true : entry.worktreeId !== null
-      )
-      const scopedLocations =
-        matchingLocations.length > 0 ? matchingLocations : session.locationBreakdown
+      const scopedLocations = usageSessionRowLocations(session.locationBreakdown, scope)
       const totals = scopedLocations.reduce(
         (acc, entry) => {
           acc.turns += entry.turnCount
@@ -38,17 +38,10 @@ export function buildRecentSessions(
           cacheWriteTokens: 0
         }
       )
-      const durationMinutes = Math.max(
-        0,
-        Math.round(
-          (new Date(session.lastTimestamp).getTime() - new Date(session.firstTimestamp).getTime()) /
-            60_000
-        )
-      )
       return {
         sessionId: session.sessionId,
         lastActiveAt: session.lastTimestamp,
-        durationMinutes,
+        durationMinutes: usageSessionDurationMinutes(session),
         projectLabel: getSessionProjectLabel(scopedLocations),
         branch: session.lastGitBranch,
         model: session.model,

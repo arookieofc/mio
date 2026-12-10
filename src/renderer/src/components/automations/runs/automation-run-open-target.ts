@@ -13,8 +13,7 @@ import { terminalLayoutContainsLeaf } from '../../../../../shared/workspace-sess
 import {
   getRepoExecutionHostId,
   parseExecutionHostId,
-  toRuntimeExecutionHostId,
-  type ExecutionHostId
+  toRuntimeExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import type { AutomationAuthorityRef } from '../../../../../shared/automations/ownership/automation-owner-ref'
 import type { AppState } from '@/store/types'
@@ -29,8 +28,6 @@ import {
   getAutomationRunViewState,
   type AutomationRunWorkspaceRecord
 } from './automation-run-view-state'
-import { resolveOwner } from '@/lib/workspace/ownership/resolve-owner'
-import type { WorktreeOperationRouteState } from '@/lib/workspace/ownership/worktree-operation-route'
 import { resolveQualifiedFolderWorkspaceResult } from '../../../../../shared/folder-workspaces/folder-workspace-execution-host'
 import { getRuntimeEnvironmentIdForFolderWorkspace } from '@/lib/workspace/ownership/folder-workspace-runtime-owner'
 
@@ -44,13 +41,6 @@ export type AutomationRunPaneTarget = {
 
 function getAutomationRunOpenTabId(run: Pick<AutomationRun, 'terminalPaneKey'>): string | null {
   return parsePaneKey(run.terminalPaneKey ?? '')?.tabId ?? null
-}
-
-export function automationRunMatchesPaneKey(
-  run: Pick<AutomationRun, 'terminalPaneKey'>,
-  paneKey: string
-): boolean {
-  return run.terminalPaneKey ? paneKey === run.terminalPaneKey : false
 }
 
 export function resolveAutomationRunOpenTarget({
@@ -142,21 +132,6 @@ export function resolveAutomationRunTerminalTarget(
     leafId: parsed.leafId,
     ptyId: mirroredPtyId
   }
-}
-
-/** The paired server that owns the run's workspace, or null when this client runs it itself. */
-export function getAutomationRunOwnerEnvironmentId(
-  state: WorktreeOperationRouteState,
-  workspaceId: string | null | undefined,
-  hostId?: ExecutionHostId
-): string | null {
-  if (!workspaceId) {
-    return null
-  }
-  const owner = resolveOwner(state, { workspaceId, ...(hostId ? { hostId } : {}) })
-  return owner.kind === 'resolved' && owner.owner.endpoint.kind === 'environment'
-    ? owner.owner.endpoint.environmentId
-    : null
 }
 
 /** Historical physical ownership comes from the acquired namespace and recorded pane, never today's definition. */

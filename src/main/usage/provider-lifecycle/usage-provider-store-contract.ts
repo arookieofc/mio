@@ -1,5 +1,6 @@
 import type { AgentTokenDay } from '../reporting/token-usage/agent-token-usage'
 import type { AgentTokenProvider } from '../../../shared/telemetry/schemas/telemetry-agent-token-usage-schema'
+import type { AgentUsageScanState } from '../../../shared/agent-usage/analytics/usage-analytics-types'
 import type { UsageScanWorktreeRef } from './usage-provider-contract'
 import type {
   UsageCacheSplitRequest,
@@ -53,6 +54,4 @@ export type UsageProviderStoreLifecycleConfig<
 }
 
 export type PublicUsageProviderScanState<DataPresenceKey extends string> =
-  UsageProviderScanState & {
-    isScanning: boolean
-  } & Record<DataPresenceKey, boolean>
+  AgentUsageScanState<DataPresenceKey>

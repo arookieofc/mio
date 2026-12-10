@@ -1,6 +1,7 @@
 import type {
   PtyMainDeliveryDiagnostics,
-  PtyPerPtyDeliveryDiagnostics
+  PtyPerPtyDeliveryDiagnostics,
+  PtyRendererDeliveryDebugSnapshot as TauriPtyDeliveryDebugSnapshot
 } from '../../../shared/terminal/pty/diagnostics/pty-delivery-diagnostics'
 import type {
   PtyRendererDeliveryHealthReply,
@@ -18,34 +19,6 @@ type TauriPtyDeliveryState = {
   visible: boolean
   active: boolean
   interested: boolean
-}
-
-type TauriPtyDeliveryDebugSnapshot = {
-  pendingPtyCount: number
-  pendingChars: number
-  maxPendingCharsByPty: number
-  rendererInFlightPtyCount: number
-  rendererInFlightChars: number
-  maxRendererInFlightCharsByPty: number
-  activeRendererPtyCount: number
-  flushScheduled: boolean
-  peakPendingChars: number
-  peakMaxPendingCharsByPty: number
-  peakRendererInFlightChars: number
-  peakMaxRendererInFlightCharsByPty: number
-  ackGatedFlushSkipCount: number
-  hiddenDeliveryGatedPtyCount: number
-  hiddenDeliveryGatedVisiblePtyCount: number
-  hiddenDeliveryGatedActivePtyCount: number
-  deliveryInterestPtyCount: number
-  hiddenDeliveryDroppedChars: number
-  hiddenDeliveryDroppedChunks: number
-  pendingDroppedChars: number
-  diagnostics: PtyMainDeliveryDiagnostics
-  rendererLifecycleResetCount: number
-  lastLifecycleResetClearedChars: number
-  rendererPtyDispatcherReady: boolean
-  rendererDispatcherReadyForcedCount: number
 }
 
 function createState(): TauriPtyDeliveryState {

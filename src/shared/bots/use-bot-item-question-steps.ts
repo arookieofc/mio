@@ -60,19 +60,6 @@ export type BotItemQuestionSteps = {
   sendHeld: () => void
 }
 
-export type BotItemQuickReplyActions = {
-  send: (text: string) => void
-  edit: (text: string) => void
-  /** Into the box as a comment of its own, answering no line: answers held for an earlier ask. */
-  recover: (text: string) => void
-  /** Type your answer: the comment box takes focus, naming the question. */
-  type: () => void
-  /** The waiting ask of several questions, one line at a time. */
-  steps?: BotItemQuestionSteps | null
-  /** Answers just posted as one comment. */
-  sent?: BotItemSentAnswers | null
-}
-
 /** Answers just posted as one comment: shown on their lines until the host's read has the comment.
  *  `intent` is the one its pending comment carries, which names that comment whatever its words. */
 export type BotItemSentAnswers = {

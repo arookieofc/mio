@@ -1,3 +1,4 @@
+import { pruneExpiringMap } from '../../../../shared/cache/expiring-map'
 import type { GitHubPRMergeMethodSettings } from '../../../../shared/github/pull-requests/pull-request-types'
 import type { CoalescedProbes } from '../../../git/remotes/coalesced-probe'
 export const MERGE_QUEUE_CACHE_TTL_MS = 10 * 60 * 1000
@@ -41,18 +42,7 @@ export const repositoryMergeMetadataWriters = new Map<
 >()
 
 export function pruneRepositoryMergeMetadataCache(now = Date.now()): void {
-  for (const [cacheKey, cached] of repositoryMergeMetadataCache) {
-    if (cached.expiresAt <= now) {
-      repositoryMergeMetadataCache.delete(cacheKey)
-    }
-  }
-  while (repositoryMergeMetadataCache.size > MERGE_QUEUE_CACHE_MAX_ENTRIES) {
-    const oldestKey = repositoryMergeMetadataCache.keys().next().value
-    if (oldestKey === undefined) {
-      break
-    }
-    repositoryMergeMetadataCache.delete(oldestKey)
-  }
+  pruneExpiringMap(repositoryMergeMetadataCache, MERGE_QUEUE_CACHE_MAX_ENTRIES, now)
 }
 
 export function cacheRepositoryMergeMetadata(

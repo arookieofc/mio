@@ -22,17 +22,6 @@ function update(next: typeof current): void {
   }
 }
 
-export function getMioCloudSignInProgress(): MioCloudSignInProgress | null {
-  return snapshot()
-}
-
-export function onMioCloudSignInProgressChanged(listener: ProgressListener): () => void {
-  listeners.add(listener)
-  return () => {
-    listeners.delete(listener)
-  }
-}
-
 export function startMioCloudSignInProgress(attempt: number, cancel: () => void): void {
   update({ attempt, link: null, cancel })
 }
@@ -47,8 +36,4 @@ export function endMioCloudSignInProgress(attempt?: number): void {
   if (current && (attempt === undefined || current.attempt === attempt)) {
     update(null)
   }
-}
-
-export function cancelMioCloudSignIn(): void {
-  current?.cancel()
 }

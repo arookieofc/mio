@@ -1,5 +1,4 @@
 import type { BridgeQueuedObservation, BridgeFixturePost } from './bridge-port-pair-contract'
-import type { BridgeNativeVerb } from '../native-capabilities/bridge-native-verbs'
 
 type Lane = {
   sent: string[]
@@ -90,30 +89,6 @@ export function readAll<TMessage>(
     }
     return parsed.message
   })
-}
-
-// Keep a valid default reply per verb table row so unconfigured native calls do not fail as malformed shell results.
-export function defaultVerbAnswer(verb: BridgeNativeVerb): unknown {
-  switch (verb) {
-    case 'native.clipboard.write':
-      return { written: true }
-    case 'native.clipboard.read':
-      return { value: 'pasteboard' }
-    case 'native.media.pick':
-      return { items: [] }
-    case 'native.media.read':
-      return { base64: '', eof: true }
-    case 'native.media.release':
-      return { released: false }
-    case 'native.media.name':
-      return { name: null }
-    case 'native.audio.start':
-      return { started: true, sampleRate: 16_000, permission: 'granted' }
-    case 'native.audio.read':
-      return { base64: '', droppedBytes: 0, recording: true, interruption: null }
-    case 'native.audio.stop':
-      return { stopped: true, base64: '', droppedBytes: 0 }
-  }
 }
 
 export function neutralObservation(): BridgeQueuedObservation {

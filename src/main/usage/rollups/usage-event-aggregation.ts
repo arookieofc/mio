@@ -5,6 +5,7 @@ import {
   type UsageSessionBreakdownIndex
 } from './usage-session-breakdown-index'
 import { mergeUsageDailyAggregates, mergeUsageSessions } from './usage-rollup-merge'
+import { addUsageTotals, emptyUsageTotals } from './usage-token-rollups'
 import {
   usageDailyAggregateKey,
   type UsageAttributedEventFields,
@@ -66,11 +67,7 @@ export function createUsageEventAggregation<
       repoId: event.repoId,
       worktreeId: event.worktreeId,
       eventCount: 0,
-      inputTokens: 0,
-      cachedInputTokens: 0,
-      outputTokens: 0,
-      reasoningOutputTokens: 0,
-      totalTokens: 0,
+      ...emptyUsageTotals(),
       ...metric.empty()
     }
   }
@@ -84,11 +81,7 @@ export function createUsageEventAggregation<
     const existing = index.get(event.projectKey)
     if (existing) {
       existing.eventCount++
-      existing.inputTokens += event.inputTokens
-      existing.cachedInputTokens += event.cachedInputTokens
-      existing.outputTokens += event.outputTokens
-      existing.reasoningOutputTokens += event.reasoningOutputTokens
-      existing.totalTokens += event.totalTokens
+      addUsageTotals(existing, event)
       metric.fold(existing, eventMetric)
       return
     }
@@ -120,11 +113,7 @@ export function createUsageEventAggregation<
     const existing = index.get(key)
     if (existing) {
       existing.eventCount++
-      existing.inputTokens += event.inputTokens
-      existing.cachedInputTokens += event.cachedInputTokens
-      existing.outputTokens += event.outputTokens
-      existing.reasoningOutputTokens += event.reasoningOutputTokens
-      existing.totalTokens += event.totalTokens
+      addUsageTotals(existing, event)
       metric.fold(existing, eventMetric)
       return
     }
@@ -154,11 +143,7 @@ export function createUsageEventAggregation<
     const existing = index.get(usageLocationModelKey(event.projectKey, modelKey))
     if (existing) {
       existing.eventCount++
-      existing.inputTokens += event.inputTokens
-      existing.cachedInputTokens += event.cachedInputTokens
-      existing.outputTokens += event.outputTokens
-      existing.reasoningOutputTokens += event.reasoningOutputTokens
-      existing.totalTokens += event.totalTokens
+      addUsageTotals(existing, event)
       metric.fold(existing, eventMetric)
       return
     }
@@ -265,11 +250,7 @@ export function createUsageEventAggregation<
         dailyByKey.set(dailyKey, daily)
       }
       daily.eventCount++
-      daily.inputTokens += event.inputTokens
-      daily.cachedInputTokens += event.cachedInputTokens
-      daily.outputTokens += event.outputTokens
-      daily.reasoningOutputTokens += event.reasoningOutputTokens
-      daily.totalTokens += event.totalTokens
+      addUsageTotals(daily, event)
       metric.fold(daily, eventMetric)
     }
 

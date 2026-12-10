@@ -1,3 +1,7 @@
+import {
+  projectMobileTaskMetadata,
+  type MobileTaskMetadataUpdate
+} from './mobile-task-metadata-projection'
 import { githubTaskKey, sameGitHubTask, requireGitHubTaskTarget } from './github-task-identity'
 import type { GitlabGithubStatusActionsModel } from './use-mobile-tasks-gitlab-github-status-actions'
 import { useCallback } from 'react'
@@ -130,14 +134,7 @@ export function useMobileTasksHostedMetadataActions<
   const updateGitLabIssueMetadata = useCallback(
     async (
       item: Extract<TaskItem, { provider: 'gitlab' }>,
-      updates: {
-        title?: string
-        body?: string
-        addLabels?: string[]
-        removeLabels?: string[]
-        addAssignees?: string[]
-        removeAssignees?: string[]
-      }
+      updates: MobileTaskMetadataUpdate
     ): Promise<void> => {
       if (!client) {
         return
@@ -183,68 +180,10 @@ export function useMobileTasksHostedMetadataActions<
         if (updated.ok === false) {
           throw new Error(updated.error ?? 'Failed to update GitLab item')
         }
-        const nextLabels = [
-          ...new Set([
-            ...(detailPayload?.provider === 'gitlab'
-              ? detailPayload.labels.filter(
-                  (label) => !(updates.removeLabels ?? []).includes(label)
-                )
-              : item.source.labels.filter(
-                  (label) => !(updates.removeLabels ?? []).includes(label)
-                )),
-            ...(updates.addLabels ?? [])
-          ])
-        ]
-        const nextAssignees =
-          detailPayload?.provider === 'gitlab'
-            ? [
-                ...new Set([
-                  ...detailPayload.assignees.filter(
-                    (login) => !(updates.removeAssignees ?? []).includes(login)
-                  ),
-                  ...(updates.addAssignees ?? [])
-                ])
-              ]
-            : undefined
-        const nextTitle = updates.title?.trim()
-        setActionItem((current) =>
-          current?.provider === 'gitlab' && current.source.id === item.source.id
-            ? {
-                ...current,
-                ...(nextTitle ? { title: nextTitle } : {}),
-                source: {
-                  ...current.source,
-                  ...(nextTitle ? { title: nextTitle } : {}),
-                  labels: nextLabels
-                }
-              }
-            : current
-        )
-        setItems((current) =>
-          current.map((candidate) =>
-            candidate.provider === 'gitlab' && candidate.source.id === item.source.id
-              ? {
-                  ...candidate,
-                  ...(nextTitle ? { title: nextTitle } : {}),
-                  source: {
-                    ...candidate.source,
-                    ...(nextTitle ? { title: nextTitle } : {}),
-                    labels: nextLabels
-                  }
-                }
-              : candidate
-          )
-        )
-        setDetailPayload((current) =>
-          current?.provider === 'gitlab'
-            ? {
-                ...current,
-                labels: nextLabels,
-                ...(updates.body !== undefined ? { body: updates.body } : {}),
-                ...(nextAssignees ? { assignees: nextAssignees } : {})
-              }
-            : current
-        )
+        const { updateItem, updateDetail } = projectMobileTaskMetadata(item, updates, detailPayload)
+        setActionItem(updateItem)
+        setItems((current) => current.map(updateItem))
+        setDetailPayload(updateDetail)
         setItemAddLabelsDraft('')
         setItemRemoveLabelsDraft('')
         if (item.source.type === 'issue') {

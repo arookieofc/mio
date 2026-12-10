@@ -1,3 +1,5 @@
+import { createListenerSubscription } from '../../../../../shared/events/listener-set'
+
 // The writes an agent question's notice decision depends on, told after the write that made them
 // commits (node:sqlite is synchronous, so a microtask runs after it, or after its rollback).
 
@@ -17,10 +19,7 @@ export type QuestionEdge =
 
 const listeners = new Set<(edge: QuestionEdge) => void>()
 
-export function listenForQuestionEdges(listener: (edge: QuestionEdge) => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+export const listenForQuestionEdges = createListenerSubscription(listeners)
 
 export function noteQuestionEdge(edge: QuestionEdge): void {
   if (listeners.size === 0) {

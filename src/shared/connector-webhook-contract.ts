@@ -114,7 +114,6 @@ export const WebhookCallFields = lazyZodSchema(() =>
 export type WebhookCallFields = z.infer<typeof WebhookCallFields>
 
 export const WEBHOOK_NOTICE_CONDITIONS = ['refusal_burst', 'cap_reached'] as const
-export type WebhookNoticeCondition = (typeof WEBHOOK_NOTICE_CONDITIONS)[number]
 
 export const WebhookNotice = lazyZodSchema(() =>
   z.object({

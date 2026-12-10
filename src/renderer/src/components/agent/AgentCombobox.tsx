@@ -20,6 +20,7 @@ import {
   renderAgentComboboxItem
 } from './agent-combobox-items'
 import { useTranslate } from '@/i18n/use-translate'
+import { useCancelAnimationFrame } from '@/hooks/use-cancel-animation-frame'
 import { rowLabel } from '@/components/agent/launch-menu/agent-menu-row-presentation'
 import {
   SurfaceAgentItems,
@@ -133,12 +134,7 @@ export default function AgentCombobox({
   }
   const commandValue = resolvedCommandState.commandValue
 
-  const cancelFocusFrame = useCallback((): void => {
-    if (focusFrameRef.current !== null) {
-      cancelAnimationFrame(focusFrameRef.current)
-      focusFrameRef.current = null
-    }
-  }, [])
+  const cancelFocusFrame = useCancelAnimationFrame(focusFrameRef)
 
   const setInputNode = useCallback(
     (node: HTMLInputElement | null): void => {

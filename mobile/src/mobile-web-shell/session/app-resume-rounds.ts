@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect } from 'react'
+import { useLatestLayoutRef } from '../../hooks/use-latest-ref'
 import { AppState } from 'react-native'
 
 // `confirming` marks a round asked again right before a reload, rather than a return from the background.
@@ -48,10 +49,7 @@ export function onAppResumeRound(hostId: string, listener: RoundListener): () =>
 }
 
 export function useAppResumeRounds(hostId: string, onRound: RoundListener): void {
-  const onRoundRef = useRef(onRound)
-  useLayoutEffect(() => {
-    onRoundRef.current = onRound
-  }, [onRound])
+  const onRoundRef = useLatestLayoutRef(onRound)
   useEffect(
     () => onAppResumeRound(hostId, (next, confirming) => onRoundRef.current(next, confirming)),
     [hostId]

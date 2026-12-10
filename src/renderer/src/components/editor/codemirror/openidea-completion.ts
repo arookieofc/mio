@@ -22,6 +22,7 @@ import {
   type OpenIdeaRoute
 } from './openidea-editor-route'
 import type { OpenIdeaEditorDocument } from './openidea-editor-document'
+import { withCompletionDocumentation } from './editor-documentation-source'
 import { lspSnippetToCm, lspSnippetToPlainWithCaret, snippetVariables } from './openidea-snippet'
 
 let replacingIn: EditorView | undefined
@@ -131,19 +132,12 @@ function toOption(
       })
     return pending
   }
-  return {
+  const option: Completion = {
     label: item.filterText || item.label,
     displayLabel: item.filterText && item.filterText !== item.label ? item.label : undefined,
     sortText: item.sortText ?? undefined,
     detail: item.detail ?? undefined,
     type: item.kind ?? 'text',
-    info: resolve
-      ? async () => {
-          const resolved = await load()
-          const text = resolved.documentation?.value || item.documentation?.value || resolved.detail
-          return text ? document.createTextNode(text) : null
-        }
-      : item.documentation?.value,
     apply(view, completion, from, to) {
       if (view.state.doc !== doc || view.state.readOnly) {
         return
@@ -197,6 +191,20 @@ function toOption(
       })
     }
   }
+  if (!resolve && !item.documentation?.value) {
+    return option
+  }
+  return withCompletionDocumentation(option, async () => {
+    const resolved = await load()
+    if (resolved.documentation?.value) {
+      return resolved.documentation
+    }
+    return item.documentation?.value
+      ? item.documentation
+      : resolved.detail
+        ? { kind: 'plaintext', value: resolved.detail }
+        : null
+  })
 }
 
 export function createOpenIdeaCompletionSource(document?: OpenIdeaEditorDocument) {

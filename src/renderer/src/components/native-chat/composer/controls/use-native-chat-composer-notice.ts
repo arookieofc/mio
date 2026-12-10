@@ -1,4 +1,10 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslate } from '@/i18n/use-translate'
+import { hiddenCharacterRemovalNotice } from '../../../../../../shared/text/prompt-hidden-characters'
+import {
+  clearNativeChatHiddenCharacters,
+  useNativeChatHiddenCharacters
+} from './native-chat-hidden-characters'
 import type {
   NativeChatComposerNotice,
   NativeChatComposerNoticeContent
@@ -10,10 +16,52 @@ import type { StructuredConversationCommandCauses } from '../../session/structur
 type ComposerErrorLine = NativeChatComposerNoticeContent &
   Pick<NativeChatComposerErrorDetail, 'refusedWhile'>
 
+/** Says what hidden characters left text added to this draft, until dismissed or the draft empties. */
+function useHiddenCharactersNotice(
+  scopeKey: string | undefined,
+  draft: string
+): NativeChatComposerNotice | null {
+  const removal = useNativeChatHiddenCharacters(scopeKey)
+  const t = useTranslate()
+  // A draft that held text and is now empty was sent or cleared; one still loading never held any.
+  const heldText = useRef(false)
+  // Only a mounted composer shows it, so it goes when the composer does.
+  useEffect(() => {
+    heldText.current = false
+    return () => {
+      if (scopeKey) {
+        clearNativeChatHiddenCharacters(scopeKey)
+      }
+    }
+  }, [scopeKey])
+  useEffect(() => {
+    if (draft !== '') {
+      heldText.current = true
+    } else if (heldText.current && scopeKey) {
+      heldText.current = false
+      clearNativeChatHiddenCharacters(scopeKey)
+    }
+  }, [draft, scopeKey])
+  return useMemo(
+    () =>
+      removal && scopeKey
+        ? {
+            key: 'hidden-characters',
+            kind: 'hidden-characters',
+            text: hiddenCharacterRemovalNotice(removal, t),
+            onDismiss: () => clearNativeChatHiddenCharacters(scopeKey)
+          }
+        : null,
+    [removal, scopeKey, t]
+  )
+}
+
 /** The composer's own paste and attachment notice, after the chat's notices and the input hold. */
 export function useNativeChatComposerNotice(
   chatNotices?: readonly NativeChatComposerNotice[],
-  holdNotice?: NativeChatComposerNotice | null
+  holdNotice?: NativeChatComposerNotice | null,
+  scopeKey?: string,
+  draft = ''
 ): {
   notices: readonly NativeChatComposerNotice[]
   setNotice: (text: string | null, errorText?: string) => void
@@ -24,10 +72,12 @@ export function useNativeChatComposerNotice(
       setNoticeContent(text === null ? null : { text, ...(errorText ? { errorText } : {}) }),
     []
   )
+  const hiddenCharactersNotice = useHiddenCharactersNotice(scopeKey, draft)
   const notices = useMemo(
     () => [
       ...(chatNotices ?? []),
       ...(holdNotice ? [holdNotice] : []),
+      ...(hiddenCharactersNotice ? [hiddenCharactersNotice] : []),
       ...(notice
         ? [
             {
@@ -39,7 +89,7 @@ export function useNativeChatComposerNotice(
           ]
         : [])
     ],
-    [chatNotices, holdNotice, notice, setNotice]
+    [chatNotices, holdNotice, hiddenCharactersNotice, notice, setNotice]
   )
   return { notices, setNotice }
 }

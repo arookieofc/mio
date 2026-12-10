@@ -318,21 +318,3 @@ export const DISK_TABLES = {
 } as const
 
 export type DiskTable = keyof typeof DISK_TABLES
-
-type TableEntry = {
-  [
-    Table in Exclude<DiskTable, 'session'>
-  ]: (typeof DISK_TABLES)[Table][keyof (typeof DISK_TABLES)[Table]]
-}[Exclude<DiskTable, 'session'>]
-type FromOf<Entry> = Entry extends { from: infer From }
-  ? From | (Entry extends { orFrom: infer OrFrom } ? OrFrom : never)
-  : never
-
-/** Sources no disk field is written from; must stay `never`. */
-export type UnwrittenLayoutSource = Exclude<
-  LayoutSource,
-  | FromOf<TableEntry | (typeof LAYOUT_SESSION)[LayoutOwnedSessionField]>
-  | Prefixed<'view', Exclude<keyof typeof SESSION_FIELD_OWNERS, LayoutOwnedSessionField>>
-  | Prefixed<'facts', Exclude<keyof typeof SESSION_FIELD_OWNERS, LayoutOwnedSessionField>>
-  | Prefixed<'carried', Exclude<keyof typeof SESSION_FIELD_OWNERS, LayoutOwnedSessionField>>
->

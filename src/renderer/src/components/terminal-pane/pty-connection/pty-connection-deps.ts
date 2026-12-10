@@ -15,32 +15,11 @@ import type { PtyPreconnectInputEntry } from '../pty-transport/input/pty-preconn
 import type { PtyPaneStartup } from './startup/pty-pane-startup'
 import type { PaneProcessExit } from '../process-exit/pane-process-exit'
 
-export type PtyConnectionDeps = {
-  detectAgentStatusFromTitle?: typeof detectAgentStatusFromTitle
-  isClaudeAgent?: typeof isClaudeAgent
+export type PanePtyLifecycleDeps<StatusSnapshot> = {
   tabId: string
   worktreeId: string
   cwd?: string
-  /** Delays a fresh split's spawn without delaying its renderer pane. */
-  cwdPromise?: Promise<string>
-  launchInputAttempt?: TerminalLaunchInputAttemptOwner
-  placement?: TerminalPanePlacement
-  /** Input handed off from a predecessor mount of the same deferred split. */
-  preconnectInput?: readonly PtyPreconnectInputEntry[]
-  /** Captures newly retained input for a remount-safe deferred split handoff. */
-  onPreconnectInput?: (input: PtyPreconnectInputEntry) => void
-  /** Releases a deferred split's detach fence when its initial spawn yields no PTY. */
-  onDeferredCwdSpawnFailed?: () => void
   startup?: PtyPaneStartup
-  /** The pane's previous PTY; main stops it before this connection's first fresh spawn. */
-  replacesPtyId?: string
-  /** Ownership acquired before clearing the old binding; released on spawn settlement or disposal. */
-  releaseResumeInPlace?: () => void
-  restoredLeafId?: string | null
-  restoredPtyIdByLeafId?: Record<string, string>
-  /** Render-time park intent survives watcher disposal and is consumed once after layout replay. */
-  mountFollowsTerminalPark: boolean
-  invalidateRetainedInlineScrollback: (leafId: string) => void
   paneTransportsRef: React.RefObject<Map<number, PtyTransport>>
   paneMode2031Ref: React.RefObject<Map<number, boolean>>
   /** Mirror xterm’s negotiated Kitty flags for keyboard policy. */
@@ -48,7 +27,6 @@ export type PtyConnectionDeps = {
 
   paneLastThemeModeRef: React.RefObject<Map<number, TerminalColorSchemeMode>>
   replayingPanesRef: ReplayingPanesRef
-  restoredViewportBlankingPanesRef?: RestoredViewportBlankingPanesRef
   isActiveRef: React.RefObject<boolean>
   isVisibleRef: React.RefObject<boolean>
   onPtyExitRef: React.RefObject<(ptyId: string, exitCode?: number) => void>
@@ -60,8 +38,6 @@ export type PtyConnectionDeps = {
     (paneId: number, state: PtyTransportRecoveryState | null) => void
   >
   clearTabPtyId: (tabId: string, ptyId: string) => void
-  /** Consume queued startup once this pane’s first fresh PTY binds; binding does not prove command delivery, which can precede it or fail with shell startup. */
-  onQueuedStartupSpawned?: () => void
   consumeSuppressedPtyExit: (ptyId: string) => boolean
   isPtyShutdownPending: (ptyId: string) => boolean
   updateTabTitle: (tabId: string, title: string) => void
@@ -82,7 +58,7 @@ export type PtyConnectionDeps = {
     workspaceOwner?: NotificationWorkspaceOwner
     terminalTitle?: string
     paneKey?: string
-    agentStatusSnapshot?: AgentCompletionStatusSnapshot
+    agentStatusSnapshot?: StatusSnapshot
   }) => void
   setCacheTimerStartedAt: (key: string, ts: number | null) => void
   syncPanePtyLayoutBinding: (paneId: number, ptyId: string | null) => void
@@ -99,6 +75,33 @@ export type PtyConnectionDeps = {
   onStartupBound?: () => void
   /** Re-renders mobile lock overlays for fit/driver state that arrived before this pane bound its PTY. */
   refreshMobileOverlays?: () => void
+}
+
+export type PtyConnectionDeps = PanePtyLifecycleDeps<AgentCompletionStatusSnapshot> & {
+  detectAgentStatusFromTitle?: typeof detectAgentStatusFromTitle
+  isClaudeAgent?: typeof isClaudeAgent
+  /** Delays a fresh split's spawn without delaying its renderer pane. */
+  cwdPromise?: Promise<string>
+  launchInputAttempt?: TerminalLaunchInputAttemptOwner
+  placement?: TerminalPanePlacement
+  /** Input handed off from a predecessor mount of the same deferred split. */
+  preconnectInput?: readonly PtyPreconnectInputEntry[]
+  /** Captures newly retained input for a remount-safe deferred split handoff. */
+  onPreconnectInput?: (input: PtyPreconnectInputEntry) => void
+  /** Releases a deferred split's detach fence when its initial spawn yields no PTY. */
+  onDeferredCwdSpawnFailed?: () => void
+  /** The pane's previous PTY; main stops it before this connection's first fresh spawn. */
+  replacesPtyId?: string
+  /** Ownership acquired before clearing the old binding; released on spawn settlement or disposal. */
+  releaseResumeInPlace?: () => void
+  restoredLeafId?: string | null
+  restoredPtyIdByLeafId?: Record<string, string>
+  /** Render-time park intent survives watcher disposal and is consumed once after layout replay. */
+  mountFollowsTerminalPark: boolean
+  invalidateRetainedInlineScrollback: (leafId: string) => void
+  restoredViewportBlankingPanesRef?: RestoredViewportBlankingPanesRef
+  /** Consume queued startup once this pane’s first fresh PTY binds; binding does not prove command delivery, which can precede it or fail with shell startup. */
+  onQueuedStartupSpawned?: () => void
   deferPtyInput?: (paneId: number, data: string, forward: (data: string) => void) => void
   /** Record main’s 2031 subscription and current theme for later flip pushes; subscription itself is silent (#9993). */
   recordPaneMode2031Subscription?: (paneId: number, subscribedMode: 'dark' | 'light') => void

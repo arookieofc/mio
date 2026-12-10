@@ -217,22 +217,17 @@ export function closeQuestionsForDispatch(this: OrchestrationDb, dispatchId: str
   return rows.map((row) => row.message_id)
 }
 
-export type QuestionThreadsMethods = {
-  createQuestion: typeof createQuestion
-  getQuestion: typeof getQuestion
-  getQuestionRaw: typeof getQuestionRaw
-  answerQuestion: typeof answerQuestion
-  awaitsAnswerToLatestQuestion: typeof awaitsAnswerToLatestQuestion
-  closeQuestionsForDispatch: typeof closeQuestionsForDispatch
+const questionThreadsMethods = {
+  createQuestion,
+  getQuestion,
+  getQuestionRaw,
+  answerQuestion,
+  awaitsAnswerToLatestQuestion,
+  closeQuestionsForDispatch
 }
 
+export type QuestionThreadsMethods = typeof questionThreadsMethods
+
 export function attachQuestionThreads(ctor: { prototype: object }): void {
-  Object.assign(ctor.prototype, {
-    createQuestion,
-    getQuestion,
-    getQuestionRaw,
-    answerQuestion,
-    awaitsAnswerToLatestQuestion,
-    closeQuestionsForDispatch
-  })
+  Object.assign(ctor.prototype, questionThreadsMethods)
 }

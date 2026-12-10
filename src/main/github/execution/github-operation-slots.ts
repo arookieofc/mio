@@ -52,3 +52,20 @@ export function release(): void {
   const next = queue.shift()
   next?.start()
 }
+
+export async function withGitHubOperationSlot<Result, Failure = never>(
+  run: () => Promise<Result>,
+  onError?: (error: unknown) => Failure
+): Promise<Result | Failure> {
+  await acquire()
+  try {
+    return await run()
+  } catch (error) {
+    if (!onError) {
+      throw error
+    }
+    return onError(error)
+  } finally {
+    release()
+  }
+}

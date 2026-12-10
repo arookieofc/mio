@@ -7,6 +7,7 @@ import {
 } from './profile-state-backup-path'
 import { runProfileStateBackup } from './profile-state-backup-worker'
 import { removeAbandonedProfileStateBackupFiles } from './profile-state-backup-temporary-files'
+import { isMissingPathError as isMissingPath } from '../../../../shared/filesystem/missing-path-error'
 
 const BACKUP_COUNT = 5
 const BACKUP_INTERVAL_MS = 60 * 60 * 1000
@@ -124,8 +125,4 @@ export class ProfileStateBackupRotation {
     )
     return candidates.filter((backup) => backup !== undefined)
   }
-}
-
-function isMissingPath(error: unknown): boolean {
-  return error instanceof Error && 'code' in error && error.code === 'ENOENT'
 }

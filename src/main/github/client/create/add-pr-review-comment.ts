@@ -4,16 +4,13 @@ import type {
   GitHubPRReviewCommentInput
 } from '../../../../shared/github/comments/comment-types'
 import { ghExecFileAsync } from '../../../git/command-runner/hosted-cli/gh-exec-file'
-import { acquire, release } from '../../execution/github-operation-slots'
-import { classifyGhError } from '../../api/gh-error-classification'
+import { withGitHubOperationSlot } from '../../execution/github-operation-slots'
+import { ghMutationFailure } from '../../api/gh-error-classification'
 import type { LocalGitExecOptions } from '../../repositories/github-repository-identity'
 import { resolveGitHubRepoExecution } from '../../repositories/github-api-repository'
 import type { GitHubRepositoryIdentity as GitHubApiRepository } from '../../../../shared/github/repositories/repository-identity'
 import { mapReviewCommentResponse } from './../map/review-comment-response'
-import {
-  codeHostFailure,
-  classifiedFailure
-} from '../../../../shared/source-control/code-host-failure-copy'
+import { codeHostFailure } from '../../../../shared/source-control/code-host-failure-copy'
 export async function addPRReviewComment(
   args: GitHubPRReviewCommentInput & {
     connectionId?: string | null
@@ -32,8 +29,7 @@ export async function addPRReviewComment(
   const side = args.side ?? 'RIGHT'
   const startLine =
     typeof args.startLine === 'number' && args.startLine !== args.line ? args.startLine : undefined
-  await acquire()
-  try {
+  return withGitHubOperationSlot(async () => {
     const fields = [
       'api',
       ...githubBodyMediaHeaders(args.body),
@@ -66,12 +62,7 @@ export async function addPRReviewComment(
       ok: true,
       comment: { ...comment, diffSide: side, line: side === 'LEFT' ? args.line : comment.line }
     }
-  } catch (err) {
-    const stderr = err instanceof Error ? err.message : String(err)
-    return classifiedFailure(classifyGhError(stderr))
-  } finally {
-    release()
-  }
+  }, ghMutationFailure)
 }
 
 export async function addPRReviewCommentReply(
@@ -95,8 +86,7 @@ export async function addPRReviewCommentReply(
   if (!ownerRepo) {
     return codeHostFailure('github.repoUnresolved')
   }
-  await acquire()
-  try {
+  return withGitHubOperationSlot(async () => {
     const { stdout } = await ghExecFileAsync(
       [
         'api',
@@ -117,10 +107,5 @@ export async function addPRReviewCommentReply(
       ok: true,
       comment: await mapReviewCommentResponse(data, body, path, line, undefined, threadId)
     }
-  } catch (err) {
-    const stderr = err instanceof Error ? err.message : String(err)
-    return classifiedFailure(classifyGhError(stderr))
-  } finally {
-    release()
-  }
+  }, ghMutationFailure)
 }

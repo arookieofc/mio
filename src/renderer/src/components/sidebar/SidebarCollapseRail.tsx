@@ -7,9 +7,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { formatOptionalPrimaryShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import { useTranslate } from '@/i18n/use-translate'
 
-/** dsh-style collapsed sidebar width: icon rail, no resize. */
-export const SIDEBAR_COLLAPSE_RAIL_WIDTH = 56
-
 type SidebarCollapseRailProps = {
   onExpand: () => void
   onNewWorkspace: () => void

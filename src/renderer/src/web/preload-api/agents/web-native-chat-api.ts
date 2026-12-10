@@ -1,12 +1,7 @@
-import type {
-  NativeChatApi,
-  NativeChatAppendedMessages
-} from '../../../../../shared/desktop-api/api/native-chat/native-chat-api'
+import type { NativeChatApi } from '../../../../../shared/desktop-api/api/native-chat/native-chat-api'
 import { buildNativeChatUnsubscribe } from '../../../../../shared/native-chat/transcript/streaming/native-chat-stream-unsubscribe'
-import {
-  parseRuntimeNativeChatReadSessionResult,
-  parseRuntimeNativeChatTurnLifecycle
-} from '@/components/native-chat/session/terminal/read/native-chat-runtime-contract'
+import { parseRuntimeNativeChatReadSessionResult } from '@/components/native-chat/session/terminal/read/native-chat-runtime-contract'
+import { RuntimeNativeChatFrameReceiver } from '@/components/native-chat/session/terminal/read/native-chat-frame-receiver'
 import { translate } from '@/i18n/i18n'
 import { callRuntimeResult } from '../../runtime/client/web-runtime-calls'
 import {
@@ -45,7 +40,7 @@ export function createWebNativeChatApi(): NativeChatApi {
       }
       let handle: { unsubscribe: () => void } | null = null
       let cancelled = false
-      let receivedInitial = false
+      const frames = new RuntimeNativeChatFrameReceiver(onFrame, args)
       void getClientForEnvironment(environment)
         .subscribe(
           'nativeChat.subscribe',
@@ -63,81 +58,12 @@ export function createWebNativeChatApi(): NativeChatApi {
                 return
               }
               if (!response.ok) {
-                if (!receivedInitial) {
-                  receivedInitial = true
-                  onFrame({
-                    type: 'snapshot',
-                    messages: [],
-                    hasMore: false,
-                    error: response.error.message
-                  })
+                if (!frames.receivedInitial) {
+                  frames.fail(() => response.error.message)
                 }
                 return
               }
-              const result = response.result as {
-                type?: string
-                messages?: NativeChatAppendedMessages
-                hasMore?: boolean
-                error?: string
-                lifecycle?: unknown
-                pending?: boolean
-              }
-              const lifecycle = parseRuntimeNativeChatTurnLifecycle(result?.lifecycle)
-              // No transcript behind this window yet — forwarded so the view can stop spinning, but it is not the settled initial read.
-              const pending = result?.pending === true
-              if (
-                (result?.type === 'appended' ||
-                  result?.type === 'snapshot' ||
-                  result?.type === 'replacement') &&
-                Array.isArray(result.messages)
-              ) {
-                if (!receivedInitial) {
-                  if (!pending) {
-                    receivedInitial = true
-                  }
-                  onFrame({
-                    type: 'snapshot',
-                    messages: result.messages,
-                    hasMore: result.hasMore ?? result.messages.length >= (args.limit ?? 300),
-                    ...(result.error ? { error: result.error } : {}),
-                    ...(lifecycle ? { lifecycle } : {}),
-                    ...(pending ? { pending: true } : {})
-                  })
-                } else if (result.type === 'snapshot') {
-                  onFrame({
-                    type: 'snapshot',
-                    messages: result.messages,
-                    hasMore: result.hasMore ?? false,
-                    ...(result.error ? { error: result.error } : {}),
-                    ...(lifecycle ? { lifecycle } : {}),
-                    ...(pending ? { pending: true } : {})
-                  })
-                } else {
-                  onFrame(
-                    result.type === 'replacement'
-                      ? {
-                          type: 'replacement',
-                          messages: result.messages,
-                          hasMore: result.hasMore ?? false,
-                          ...(lifecycle ? { lifecycle } : {})
-                        }
-                      : {
-                          type: 'appended',
-                          messages: result.messages,
-                          ...(lifecycle ? { lifecycle } : {})
-                        }
-                  )
-                }
-              } else if (!receivedInitial) {
-                // Unknown ok payloads otherwise never set receivedInitial, leaving the view loading forever.
-                receivedInitial = true
-                onFrame({
-                  type: 'snapshot',
-                  messages: [],
-                  hasMore: false,
-                  ...(result?.error ? { error: result.error } : {})
-                })
-              }
+              frames.receive(response.result)
             }
           },
           {
@@ -154,14 +80,8 @@ export function createWebNativeChatApi(): NativeChatApi {
           }
         })
         .catch((err: unknown) => {
-          if (!cancelled && !receivedInitial) {
-            receivedInitial = true
-            onFrame({
-              type: 'snapshot',
-              messages: [],
-              hasMore: false,
-              error: err instanceof Error ? err.message : String(err)
-            })
+          if (!cancelled && !frames.receivedInitial) {
+            frames.fail(() => (err instanceof Error ? err.message : String(err)))
           }
         })
       return () => {

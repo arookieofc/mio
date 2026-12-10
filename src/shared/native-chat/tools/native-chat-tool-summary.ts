@@ -3,14 +3,13 @@ import {
   unwrapLoginShellCommand,
   MAX_TOOL_PREVIEW_LENGTH
 } from './native-chat-tool-preview-prefix'
-import type { NativeChatMcpIdentity } from './native-chat-tool-identity'
+
 import { isToolCallBlock, type NativeChatBlock } from '../native-chat-types'
 import { ellipsizeCodeUnits, sliceAtCodeUnitLimit } from '../../text/surrogate-safe-text-slice'
 
 const MAX_PREVIEW_STRING_INPUT = 160
 const MAX_PREVIEW_COLLECTION_ITEMS = 8
 const MAX_PREVIEW_DEPTH = 2
-const MAX_TOOL_RUN_SUMMARY_PARTS = 3
 // Prefer search term over command when classified rows carry both. directory labels scans/listings but is not an open-file target:
 // mobile would offer a dead file link to that folder.
 const PRIMARY_ARG_KEYS = [
@@ -22,7 +21,6 @@ const PRIMARY_ARG_KEYS = [
   'url',
   'description'
 ] as const
-const BRIEF_ARG_KEYS = ['query', 'pattern', 'directory', 'command', 'cmd'] as const
 const COMMAND_ARG_KEYS = ['command', 'cmd'] as const
 export const MAX_TOOL_DETAIL_LENGTH = 4000
 
@@ -147,27 +145,6 @@ function firstPatchChangePath(value: Record<string, unknown>): unknown {
   return undefined
 }
 
-export function briefToolArg(input: unknown): string {
-  const normalized = normalizeToolInput(input)
-  if (normalized && typeof normalized === 'object') {
-    const path = toolFilePath(normalized)
-    if (path) {
-      const parts = path.split(/[\\/]/).filter(Boolean)
-      return parts.at(-1) ?? path
-    }
-    const value = normalized as Record<string, unknown>
-    const command = firstPrimaryToolArg(value, BRIEF_ARG_KEYS)
-    if (command) {
-      return command.slice(0, 28)
-    }
-    // Blank string arguments mean no brief text, not raw JSON fallback; populated structured values still receive previews.
-    if (BRIEF_ARG_KEYS.some((key) => typeof value[key] === 'string')) {
-      return ''
-    }
-  }
-  return summarizeToolInput(normalized).slice(0, 28)
-}
-
 /** Raw shell command distinguishes Codex classified read/search/list from same-named Claude tools. */
 export function toolInputCommand(input: unknown): string | null {
   const normalized = normalizeToolInput(input)
@@ -236,39 +213,6 @@ function summarizePrimaryToolArg(input: unknown): string | null {
     return summarizeToolInput(input.join(' '))
   }
   return null
-}
-
-/** Separate run members let surfaces draw their own boundaries. */
-export type ToolRunMember = {
-  name: string
-  /** Brief argument, or '' when the call has none worth showing. */
-  arg: string
-  mcpIdentity?: NativeChatMcpIdentity
-}
-
-/** Share the joined header’s leading-call cap so structured members describe the same run. */
-export function toolRunSummaryMembers(blocks: readonly NativeChatBlock[]): ToolRunMember[] {
-  const members: ToolRunMember[] = []
-  for (const block of blocks) {
-    if (!isToolCallBlock(block)) {
-      continue
-    }
-    const name = block.name.trim()
-    if (!name) {
-      continue
-    }
-    members.push({ name, arg: briefToolArg(block.input), mcpIdentity: block.mcpIdentity })
-    if (members.length >= MAX_TOOL_RUN_SUMMARY_PARTS) {
-      break
-    }
-  }
-  return members
-}
-
-export function summarizeToolRun(blocks: readonly NativeChatBlock[]): string {
-  return toolRunSummaryMembers(blocks)
-    .map((member) => (member.arg ? `${member.name} ${member.arg}` : member.name))
-    .join('  ·  ')
 }
 
 export function countToolCalls(blocks: readonly NativeChatBlock[]): number {

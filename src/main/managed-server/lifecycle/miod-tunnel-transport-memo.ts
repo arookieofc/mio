@@ -8,7 +8,3 @@ export function rememberMiodTunnelTransport(
 ): void {
   transports.set(targetId, transport)
 }
-
-export function knownMiodTunnelTransport(targetId: string): MiodTunnelTransport | null {
-  return transports.get(targetId) ?? null
-}

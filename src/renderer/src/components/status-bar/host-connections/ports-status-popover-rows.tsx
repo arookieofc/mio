@@ -6,19 +6,11 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { addressForPort } from '@/lib/workspace-ports/workspace-port-urls'
 import {
   canStopWorkspacePort,
-  goToWorkspacePortOwner,
-  killWorkspacePortForTarget,
-  openWorkspacePortInBrowser,
-  refreshWorkspacePortScanAfterStop
+  goToWorkspacePortOwner
 } from '@/lib/workspace-ports/workspace-port-actions'
-import {
-  getPortOpenBrowserTooltipLabel,
-  resolvePortOpenInMioBrowser
-} from '@/lib/workspace-ports/workspace-port-browser-open'
+import { getPortOpenBrowserTooltipLabel } from '@/lib/workspace-ports/workspace-port-browser-open'
 import type { WorkspacePortGroup } from '@/lib/workspace-ports/workspace-port-groups'
-import { useLocalhostLabelRouteForPort } from '@/lib/workspace-ports/workspace-port-localhost-label-selector'
-import { useWorktreeRuntimeTarget } from '@/runtime/rpc/targets/use-worktree-runtime-target'
-import { useAppStore } from '@/store/index'
+import { useWorkspacePortRowActions } from '@/lib/workspace-ports/use-workspace-port-row-actions'
 import type { WorkspacePort } from '../../../../../shared/workspace/ports/workspace-ports'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
@@ -80,138 +72,42 @@ export function PortRow({
   external?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
-  const settings = useAppStore((s) => s.settings)
-  const localhostLabelRoute = useLocalhostLabelRouteForPort(port)
-  const createBrowserTab = useAppStore((s) => s.createBrowserTab)
-  const setRemoteBrowserPageHandle = useAppStore((s) => s.setRemoteBrowserPageHandle)
-  const replaceWorkspacePortScans = useAppStore((s) => s.replaceWorkspacePortScans)
-  const setWorkspacePortScanRefreshing = useAppStore((s) => s.setWorkspacePortScanRefreshing)
-  const recordFeatureInteraction = useAppStore((s) => s.recordFeatureInteraction)
-  const runtimeTarget = useWorktreeRuntimeTarget(
-    port.kind === 'workspace' ? port.owner.worktreeId : activeWorktreeId
-  )
   const processLabel =
     port.processName ??
     (port.pid
       ? `PID ${port.pid}`
       : t('auto.components.status.bar.ports.status.popover.rows.unknownProcess', 'Unknown process'))
+  const address = addressForPort(port)
   const canStop = canStopWorkspacePort(port)
   const openBrowserLabel = t(
     'auto.components.status.bar.ports.status.popover.rows.085f4f0334',
     'Open in Browser'
   )
 
-  const handleOpen = useCallback(
-    (event: React.MouseEvent<HTMLButtonElement>) => {
-      event.stopPropagation()
-      recordFeatureInteraction('ports')
-      const openInMioBrowser = resolvePortOpenInMioBrowser({
-        settings,
-        // Keyboard activation has no pointer modifier intent for the system-browser escape hatch.
-        event: event.detail > 0 ? event : null,
-        isMac: navigator.userAgent.includes('Mac')
-      })
-      void openWorkspacePortInBrowser({
-        port,
-        activeWorktreeId,
-        runtimeTarget,
-        createBrowserTab,
-        setRemoteBrowserPageHandle,
-        openInMioBrowser,
-        localhostLabelRoute
-      }).then((result) => {
-        if (!result.ok) {
-          toast.error(
-            translate(
-              'auto.components.status.bar.ports.status.popover.rows.b854ec9ff5',
-              'Failed to open browser'
-            ),
-            { description: result.reason }
-          )
-        }
-      })
-    },
-    [
-      activeWorktreeId,
-      createBrowserTab,
-      localhostLabelRoute,
-      port,
-      recordFeatureInteraction,
-      runtimeTarget,
-      settings,
-      setRemoteBrowserPageHandle
-    ]
-  )
-
-  const handleCopy = useCallback(
-    (event: React.MouseEvent<HTMLButtonElement>) => {
-      event.stopPropagation()
-      recordFeatureInteraction('ports')
-      const address = addressForPort(port)
-      void window.api.ui.writeClipboardText(address)
-      toast.success(
-        translate(
-          'auto.components.status.bar.ports.status.popover.rows.480d8f2347',
-          'Copied {{value0}}',
-          { value0: address }
-        )
+  const { handleOpen, handleCopy, handleStop } = useWorkspacePortRowActions({
+    port,
+    activeWorktreeId,
+    messages: {
+      openFailure: t(
+        'auto.components.status.bar.ports.status.popover.rows.b854ec9ff5',
+        'Failed to open browser'
+      ),
+      copied: t(
+        'auto.components.status.bar.ports.status.popover.rows.480d8f2347',
+        'Copied {{value0}}',
+        { value0: address }
+      ),
+      stopped: t(
+        'auto.components.status.bar.ports.status.popover.rows.acdb6df590',
+        'Stopped process on {{value0}}',
+        { value0: port.port }
+      ),
+      refreshFailure: t(
+        'auto.components.status.bar.ports.status.popover.rows.e4a709548c',
+        'Failed to refresh ports'
       )
-    },
-    [port, recordFeatureInteraction]
-  )
-
-  const handleStop = useCallback(
-    (event: React.MouseEvent<HTMLButtonElement>) => {
-      event.stopPropagation()
-      if (!canStopWorkspacePort(port)) {
-        return
-      }
-      recordFeatureInteraction('ports')
-      const run = async (): Promise<void> => {
-        const result = await killWorkspacePortForTarget(runtimeTarget, {
-          repoId: port.owner.repoId,
-          pid: port.pid,
-          port: port.port
-        })
-        if (!result.ok) {
-          toast.error(result.reason)
-          return
-        }
-        toast.success(
-          translate(
-            'auto.components.status.bar.ports.status.popover.rows.acdb6df590',
-            'Stopped process on {{value0}}',
-            { value0: port.port }
-          )
-        )
-        const refreshResult = await refreshWorkspacePortScanAfterStop({
-          runtimeTarget,
-          replaceWorkspacePortScans,
-          getWorkspacePortScansByKey: () => useAppStore.getState().workspacePortScansByKey,
-          setWorkspacePortScanRefreshing
-        })
-        if (!refreshResult.ok) {
-          toast.error(
-            translate(
-              'auto.components.status.bar.ports.status.popover.rows.e4a709548c',
-              'Failed to refresh ports'
-            ),
-            {
-              description: refreshResult.reason
-            }
-          )
-        }
-      }
-      void run()
-    },
-    [
-      port,
-      recordFeatureInteraction,
-      runtimeTarget,
-      replaceWorkspacePortScans,
-      setWorkspacePortScanRefreshing
-    ]
-  )
+    }
+  })
 
   return (
     <div className="group/port grid min-w-0 grid-cols-[4.5rem_minmax(0,1fr)] items-start gap-2 rounded-md px-2 py-1.5 hover:bg-accent/50">
@@ -245,7 +141,7 @@ export function PortRow({
               label={t(
                 'auto.components.status.bar.ports.status.popover.rows.536d48a5dc',
                 'Copy {{value0}}',
-                { value0: addressForPort(port) }
+                { value0: address }
               )}
               onClick={handleCopy}
             >
@@ -264,7 +160,7 @@ export function PortRow({
           </div>
         </div>
         <div className="select-text truncate text-[10px] text-muted-foreground/70">
-          {external ? port.kind : addressForPort(port)}
+          {external ? port.kind : address}
         </div>
       </div>
     </div>

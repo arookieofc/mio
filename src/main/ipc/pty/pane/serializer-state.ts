@@ -8,7 +8,7 @@ type SerializerSender = {
 import type { FanoutEventSource } from '../../../runtime/events/event-listener-fanout'
 import { abortWhenRendererGone } from '../../renderer-requests/renderer-lifetime-abort'
 import { RendererTerminalSerializerReadiness } from './renderer-terminal-serializer-readiness'
-import { isValidPaneKey, paneKeyPtyId } from './key-state'
+import { paneKeyPtyId } from './key-state'
 
 // Predeclare renderer serialization before spawn to suppress daemon seeding; generations fence pane-key reuse.
 export let pendingSerializerGenSeq = 0
@@ -85,8 +85,4 @@ export function settlePendingPaneSerializer(paneKey: string, gen: number): boole
   }
   pendingByPaneKey.delete(paneKey)
   return true
-}
-
-export function hasPendingRendererSerializerForPaneKey(paneKey: string): boolean {
-  return isValidPaneKey(paneKey) && pendingByPaneKey.has(paneKey)
 }

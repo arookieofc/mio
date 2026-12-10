@@ -7,14 +7,12 @@ import {
 } from '../../../shared/worktree/removal/removal'
 import { getErrorCode } from '../../git/worktrees/worktree-operation-options'
 import {
-  getLocalWorktreePathAccess,
   readWslCheckoutMarkerState,
   readWslCheckoutRootState,
   type CheckoutMarkerState,
   type CheckoutRootState,
   type LocalWorktreeFilesystemOptions
 } from './local-worktree-filesystem'
-import { getPathOps } from './worktree-removal-home-guard'
 
 export type { CheckoutMarkerState, CheckoutRootState }
 
@@ -109,19 +107,6 @@ export async function readCheckoutMarkerState(
     return gitdir ? { kind: 'file', identity: `${gitdir}#${entry.ino}` } : { kind: 'other' }
   }
   return { kind: 'other' }
-}
-
-/** The admin entry a checkout's `.git` file names plus that file's inode (not the device, which can change across boots): Git reuses admin names, so the name alone cannot tell two checkouts at one path apart. */
-export async function readCheckoutMarkerIdentity(
-  worktreePath: string,
-  options: LocalWorktreeFilesystemOptions = {}
-): Promise<string | undefined> {
-  try {
-    const state = await readCheckoutMarkerState(worktreePath, options)
-    return state.kind === 'file' ? state.identity : undefined
-  } catch {
-    return undefined
-  }
 }
 
 export async function captureAcceptedCheckoutGuard(
@@ -220,25 +205,5 @@ export async function proveOrphanedCheckoutGuard(
     expectedMarker: requiredIdentity,
     requireMarker: true,
     ...(expectedRoot ? { expectedRoot } : {})
-  }
-}
-
-/** A checkout folder still on disk whose `.git` link is gone. */
-export async function isCheckoutMissingGitLink(
-  checkoutPath: string,
-  options: LocalWorktreeFilesystemOptions
-): Promise<boolean> {
-  const { statPath: stat } = getLocalWorktreePathAccess(options, checkoutPath)
-  try {
-    await stat(checkoutPath)
-  } catch {
-    // Git removes a registration whose folder is gone; other errors are Git's to report.
-    return false
-  }
-  try {
-    await stat(getPathOps(checkoutPath).join(checkoutPath, '.git'))
-    return false
-  } catch (error) {
-    return getErrorCode(error) === 'ENOENT'
   }
 }

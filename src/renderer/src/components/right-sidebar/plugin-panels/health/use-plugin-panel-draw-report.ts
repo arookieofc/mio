@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 import { reportPluginPanelDraw } from './plugin-panel-draw-status'
 import type { PluginFrameElement } from '../../../plugins/frames/plugin-frame-element'
 
@@ -15,9 +16,7 @@ export function useReportDeclarativePanelDraw(
     issue: null
   })
   const latest = useRef({ renderedDocument, issue })
-  useLayoutEffect(() => {
-    latest.current = { renderedDocument, issue }
-  })
+  useLatestLayoutRefEffectAlways(latest, { renderedDocument, issue })
   useLayoutEffect(() => {
     baseline.current = {
       document: latest.current.renderedDocument,

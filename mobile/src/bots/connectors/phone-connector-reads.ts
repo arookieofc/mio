@@ -1,3 +1,5 @@
+import { createListenerSubscription } from '../../../../src/shared/events/listener-set'
+
 // The connector reads a bot's surfaces share (Connectors, Needs you, Who can ask), by host: one cell
 // each, so a fix on one shows on the others at once, as the desktop's one read per bot does.
 import { useEffect, useState, useSyncExternalStore } from 'react'
@@ -7,10 +9,7 @@ export type ConnectorReadCell<T> = { value: T }
 
 const listeners = new Set<() => void>()
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+const subscribe = createListenerSubscription(listeners)
 
 /** One read's cells by key ("<hostKey>\0<read>\0<botId>"), each made by `create` when first asked for. */
 export function connectorReadCells<C extends ConnectorReadCell<unknown>>(

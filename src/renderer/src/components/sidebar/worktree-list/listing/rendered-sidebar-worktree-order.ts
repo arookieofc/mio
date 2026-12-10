@@ -142,17 +142,3 @@ export function computeRenderedSidebarRows(
       })
     : rows
 }
-
-export function computeRenderedSidebarWorktreeOrder(
-  state: AppState,
-  statuses: RuntimeStatuses,
-  visibleWorktrees: readonly Worktree[]
-): string[] {
-  return Array.from(
-    new Set(
-      computeRenderedSidebarWorktrees(state, statuses, visibleWorktrees).map(
-        (worktree) => worktree.id
-      )
-    )
-  )
-}

@@ -1,3 +1,4 @@
+import { isRecord as isPlainObject } from '../../../shared/validation/is-record'
 import { randomUUID } from 'node:crypto'
 import {
   chmodSync,
@@ -57,10 +58,6 @@ export function resolveClaudeGlobalConfigFile(args: {
   }
   const suffix = args.env.CLAUDE_CODE_CUSTOM_OAUTH_URL ? '-custom-oauth' : ''
   return join(args.env.CLAUDE_CONFIG_DIR || args.homeDir, `.claude${suffix}.json`)
-}
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 export type ClaudeGlobalConfigChange =

@@ -1,6 +1,10 @@
 import { useCallback, useDeferredValue, useMemo, useSyncExternalStore } from 'react'
 import { useAppStore } from '@/store'
-import { includeUnreportedSessionTabs } from '@/components/sidebar/project-sessions/project-session-tabs'
+import {
+  includeRetainedProjectSessions,
+  includeUnreportedSessionTabs
+} from '@/components/sidebar/project-sessions/project-session-tabs'
+import { useRetainedProjectSessions } from '@/components/sidebar/project-sessions/retained-project-sessions-registry'
 import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { isRunningActivityState } from '../events/activity-event-state'
 import {
@@ -13,7 +17,7 @@ import {
   subscribeActivityThreads,
   type ActivityThreadSnapshot
 } from './activity-thread-projection'
-import { collectHiddenChildAgentPaneKeys } from './activity-thread-child-agent'
+import { classifyChildAgents } from './activity-thread-child-agent'
 import {
   EMPTY_PAIRED_DEVICE_IDS_BY_ENVIRONMENT,
   getPairedDeviceIdsByEnvironment
@@ -34,6 +38,7 @@ import type {
 import type { ActivityThreadGroup, AgentPaneThread } from './activity-thread-types'
 
 const EMPTY_PANE_KEYS: ReadonlySet<string> = new Set()
+const EMPTY_PARENT_PANE_KEYS: ReadonlyMap<string, string> = new Map()
 const EMPTY_THREADS: AgentPaneThread[] = []
 const EMPTY_GROUPS: ActivityThreadGroup[] = []
 
@@ -71,6 +76,7 @@ export function useAgentPaneThreads(args: {
   /** Badge-coherent threads after child classification; ignore transient search/scope/read filters so Mark all read can clear the badge. */
   markAllReadThreads: AgentPaneThread[]
   visibleThreadGroups: ActivityThreadGroup[]
+  parentPaneKeyByChild: ReadonlyMap<string, string>
 } {
   const {
     query,
@@ -102,6 +108,7 @@ export function useAgentPaneThreads(args: {
         : EMPTY_PAIRED_DEVICE_IDS_BY_ENVIRONMENT,
     [runtimeEnvironments, pairedHostStatuses]
   )
+  const retainedProjectSessions = useRetainedProjectSessions()
   const {
     storeData: unscopedStoreData,
     allThreads: activityThreads,
@@ -110,9 +117,13 @@ export function useAgentPaneThreads(args: {
   const allThreads = useMemo(
     () =>
       projectSessions
-        ? includeUnreportedSessionTabs(unscopedStoreData, activityThreads, chatNames)
+        ? includeRetainedProjectSessions(
+            unscopedStoreData,
+            includeUnreportedSessionTabs(unscopedStoreData, activityThreads, chatNames),
+            retainedProjectSessions
+          )
         : activityThreads,
-    [projectSessions, unscopedStoreData, activityThreads, chatNames]
+    [projectSessions, unscopedStoreData, activityThreads, chatNames, retainedProjectSessions]
   )
   const defaultHostId = useAgentPaneThreadsDefaultHostId()
   const storeData = useMemo(
@@ -157,12 +168,36 @@ export function useAgentPaneThreads(args: {
     effectiveSelectedPaneKey
   ])
 
-  // Classify children over all threads so scoped-out parents do not orphan workers; skip when children are shown.
-  const hiddenChildAgentPaneKeys = useMemo(
-    () =>
-      badgeOnly || showChildAgents ? EMPTY_PANE_KEYS : collectHiddenChildAgentPaneKeys(allThreads),
-    [allThreads, showChildAgents, badgeOnly]
+  // Classify children over all threads so scoped-out parents do not orphan workers; reuse map for project session nesting.
+  const childClassification = useMemo(
+    () => (badgeOnly ? null : classifyChildAgents(allThreads)),
+    [allThreads, badgeOnly]
   )
+  const parentPaneKeyByChild = useMemo(() => {
+    if (!childClassification) {
+      return EMPTY_PARENT_PANE_KEYS
+    }
+    if (!projectSessions || retainedProjectSessions.length === 0) {
+      return childClassification.parentPaneKeyByChild
+    }
+    const merged = new Map(childClassification.parentPaneKeyByChild)
+    const presentKeys = new Set(allThreads.map((thread) => thread.paneKey))
+    for (const record of retainedProjectSessions) {
+      if (
+        record.parentPaneKey &&
+        !merged.has(record.paneKey) &&
+        presentKeys.has(record.paneKey) &&
+        presentKeys.has(record.parentPaneKey)
+      ) {
+        merged.set(record.paneKey, record.parentPaneKey)
+      }
+    }
+    return merged
+  }, [childClassification, projectSessions, retainedProjectSessions, allThreads])
+  const hiddenChildAgentPaneKeys =
+    badgeOnly || showChildAgents
+      ? EMPTY_PANE_KEYS
+      : (childClassification?.hidden ?? EMPTY_PANE_KEYS)
 
   // Defer list filtering while typed input updates at full priority.
   const deferredQuery = useDeferredValue(query)
@@ -230,6 +265,7 @@ export function useAgentPaneThreads(args: {
     effectiveSelectedPaneKey,
     visibleThreads,
     markAllReadThreads,
-    visibleThreadGroups
+    visibleThreadGroups,
+    parentPaneKeyByChild
   }
 }

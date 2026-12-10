@@ -1,6 +1,27 @@
 import type { PersistedState } from '../../../shared/mio-profiles/persisted-state-types'
 import { getDefaultUIState } from '../../../shared/mio-profiles/constants'
 import { isPluginPanelTabKey } from '../../../shared/plugins/manifest/plugin-manifest'
+import type { PersistedUIState } from '../../../shared/mio-profiles/persisted-ui-state-types'
+import { normalizeExplorerDisplayRootByWorktree } from '../../../shared/file-listing/file-explorer-display-root'
+import { normalizeAgentActivityDisplayMode } from '../../../shared/agent-status/presentation/agent-activity-display-mode'
+import { normalizeWorktreeCardProperties } from '../../../shared/worktree/row-display/card-properties'
+import {
+  normalizeWorkspaceStatuses,
+  clampWorkspaceBoardColumnWidth,
+  clampWorkspaceBoardOpacity
+} from '../../../shared/workspace/status/workspace-statuses'
+import { normalizeUsagePercentageDisplay } from '../../../shared/agent-usage/display/usage-percentage-display'
+import { normalizeStatusBarUsageMode } from '../../../shared/status-bar/status-bar-usage-mode'
+import { normalizeStatusBarUsageFormat } from '../../../shared/status-bar/status-bar-usage-format'
+import { clampMarkdownTocPanelWidth } from '../../../shared/editor/markdown/markdown-toc-panel-width'
+import { normalizeSidebarBotsHeight } from '../../../shared/sidebar-bots-height'
+import { clampCombinedDiffFileTreeWidth } from '../../../shared/source-control/diff/combined-diff-file-tree-width'
+import {
+  normalizeVisibleExecutionHostIds,
+  normalizeExecutionHostOrder
+} from '../../../shared/execution-host/execution-host'
+import { normalizeManualRepoOrder } from '../../../shared/repository/manual-repo-order'
+import { normalizeBrowserPageZoomLevel } from '../../../shared/browser/site-settings/browser-page-zoom'
 
 export function normalizeGroupBy(groupBy: unknown): PersistedState['ui']['groupBy'] {
   if (
@@ -106,4 +127,62 @@ export function normalizeRightSidebarExplorerView(
     return 'search'
   }
   return getDefaultUIState().rightSidebarExplorerView
+}
+
+export function normalizePersistedUIFields(
+  saved: Partial<PersistedUIState> | undefined,
+  updates: Partial<PersistedUIState> = {}
+) {
+  const updated = <K extends keyof PersistedUIState>(key: K): PersistedUIState[K] | undefined =>
+    updates[key] !== undefined ? updates[key] : saved?.[key]
+
+  return {
+    groupBy: normalizeGroupBy(updates.groupBy || saved?.groupBy),
+    sortBy: normalizeSortBy(updates.sortBy || saved?.sortBy),
+    projectOrderBy: normalizeProjectOrderBy(updates.projectOrderBy || saved?.projectOrderBy),
+    worktreeCardProperties: normalizeWorktreeCardProperties(updated('worktreeCardProperties')),
+    agentActivityDisplayMode: normalizeAgentActivityDisplayMode(
+      updated('agentActivityDisplayMode')
+    ),
+    workspaceStatuses: normalizeWorkspaceStatuses(updated('workspaceStatuses')),
+    workspaceBoardOpacity: clampWorkspaceBoardOpacity(
+      updates.workspaceBoardOpacity ?? saved?.workspaceBoardOpacity
+    ),
+    workspaceBoardColumnWidth: clampWorkspaceBoardColumnWidth(
+      updates.workspaceBoardColumnWidth ?? saved?.workspaceBoardColumnWidth
+    ),
+    // Explicit null resets the saved height.
+    sidebarBotsHeight: normalizeSidebarBotsHeight(updated('sidebarBotsHeight')) ?? undefined,
+    sidebarProjectsFirst: (updates.sidebarProjectsFirst ?? saved?.sidebarProjectsFirst) === true,
+    syncTaskStatusFromWorkspaceBoard: updated('syncTaskStatusFromWorkspaceBoard') === true,
+    usagePercentageDisplay: normalizeUsagePercentageDisplay(
+      updates.usagePercentageDisplay ?? saved?.usagePercentageDisplay
+    ),
+    statusBarUsageMode: normalizeStatusBarUsageMode(
+      updates.statusBarUsageMode ?? saved?.statusBarUsageMode
+    ),
+    statusBarUsageFormat: normalizeStatusBarUsageFormat(
+      updates.statusBarUsageFormat ?? saved?.statusBarUsageFormat
+    ),
+    markdownTocPanelWidth: clampMarkdownTocPanelWidth(
+      updates.markdownTocPanelWidth ?? saved?.markdownTocPanelWidth
+    ),
+    combinedDiffFileTreeWidth: clampCombinedDiffFileTreeWidth(
+      updates.combinedDiffFileTreeWidth ?? saved?.combinedDiffFileTreeWidth
+    ),
+    visibleWorkspaceHostIds: normalizeVisibleExecutionHostIds(updated('visibleWorkspaceHostIds')),
+    agentsVisibleHostIds: normalizeVisibleExecutionHostIds(updated('agentsVisibleHostIds')),
+    workspaceHostOrder: normalizeExecutionHostOrder(updated('workspaceHostOrder')),
+    manualRepoOrder: normalizeManualRepoOrder(updated('manualRepoOrder')),
+    browserDefaultZoomLevel: normalizeBrowserPageZoomLevel(
+      updates.browserDefaultZoomLevel ?? saved?.browserDefaultZoomLevel
+    ),
+    explorerDisplayRootByWorktree: normalizeExplorerDisplayRootByWorktree(
+      updated('explorerDisplayRootByWorktree')
+    ),
+    showDotfilesByWorktree: normalizeShowDotfilesByWorktree(updated('showDotfilesByWorktree')),
+    notificationsMutedByWorktree: normalizeNotificationsMutedByWorktree(
+      updated('notificationsMutedByWorktree')
+    )
+  }
 }

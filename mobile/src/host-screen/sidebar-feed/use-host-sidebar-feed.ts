@@ -44,10 +44,6 @@ function rememberedRead(hostId: string | undefined): HostSidebarFeedRead {
     : NOTHING_READ
 }
 
-export function forgetRememberedSidebarFeeds(): void {
-  rememberedFeeds.forgetAll()
-}
-
 export function readHostSidebarFeed({
   snapshot,
   unavailable

@@ -65,6 +65,32 @@ export function normalizeFeatureInteractions(value: unknown): FeatureInteraction
   return out
 }
 
+export function mergeFeatureInteractionState(
+  current: unknown,
+  incoming: unknown
+): FeatureInteractionState {
+  const currentNormalized = normalizeFeatureInteractions(current)
+  const incomingNormalized = normalizeFeatureInteractions(incoming)
+  const merged: FeatureInteractionState = { ...currentNormalized }
+  for (const [id, incomingRecord] of Object.entries(incomingNormalized)) {
+    const featureId = id as FeatureInteractionId
+    const currentRecord = currentNormalized[featureId]
+    merged[featureId] = currentRecord
+      ? {
+          firstInteractedAt: Math.min(
+            currentRecord.firstInteractedAt,
+            incomingRecord.firstInteractedAt
+          ),
+          interactionCount: Math.max(
+            currentRecord.interactionCount,
+            incomingRecord.interactionCount
+          )
+        }
+      : incomingRecord
+  }
+  return merged
+}
+
 function normalizeFeatureInteractionRecord(value: unknown): FeatureInteractionRecord | null {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) {
     return null

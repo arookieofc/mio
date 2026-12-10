@@ -91,13 +91,6 @@ export async function sendAgentDraftPasteContentNow(
   return true
 }
 
-export function chunkAgentDraftPasteContent(
-  content: string,
-  maxChunkBytes = AGENT_DRAFT_PASTE_CHUNK_MAX_BYTES
-): string[] {
-  return [...iterateAgentDraftPasteContentChunks(content, maxChunkBytes)]
-}
-
 export function* iterateAgentDraftPasteContentChunks(
   content: string,
   maxChunkBytes = AGENT_DRAFT_PASTE_CHUNK_MAX_BYTES

@@ -1,4 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  cancelTrackedAnimationFrames as cancelBrowserSessionCookieScrollFrames,
+  requestTrackedAnimationFrame
+} from '../../../lib/animation/tracked-animation-frames'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { useRuntimeStatusByEnvironmentId } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { useAppStore } from '../../../store/index'
@@ -56,13 +60,6 @@ type BrowserPaneProps = {
   settings: GlobalSettings
   updateSettings: (updates: Partial<GlobalSettings>) => void
   onOpenComputerUse?: () => void
-}
-
-function cancelBrowserSessionCookieScrollFrames(frameIds: MutableRefObject<number[]>): void {
-  for (const frameId of frameIds.current) {
-    cancelAnimationFrame(frameId)
-  }
-  frameIds.current = []
 }
 
 export function BrowserPane({
@@ -206,28 +203,11 @@ export function BrowserPane({
     [setBrowserSessionHostId]
   )
 
-  const requestSessionCookieScrollFrame = (callback: FrameRequestCallback): void => {
-    let completed = false
-    let frameId: number | undefined
-    frameId = requestAnimationFrame((timestamp) => {
-      completed = true
-      if (frameId !== undefined) {
-        sessionCookieScrollFrameIdsRef.current = sessionCookieScrollFrameIdsRef.current.filter(
-          (pendingFrameId) => pendingFrameId !== frameId
-        )
-      }
-      callback(timestamp)
-    })
-    if (!completed) {
-      sessionCookieScrollFrameIdsRef.current.push(frameId)
-    }
-  }
-
   const scrollToSessionCookies = (): void => {
     cancelBrowserSessionCookieScrollFrames(sessionCookieScrollFrameIdsRef)
     useAppStore.getState().setSettingsSearchQuery('')
-    requestSessionCookieScrollFrame(() => {
-      requestSessionCookieScrollFrame(() => {
+    requestTrackedAnimationFrame(sessionCookieScrollFrameIdsRef, () => {
+      requestTrackedAnimationFrame(sessionCookieScrollFrameIdsRef, () => {
         const el = document.getElementById('browser-session-cookies')
         if (!el) {
           return

@@ -1,14 +1,6 @@
-import type { Repo } from '../../repository/repo-types'
-import type { ProjectOrderBy } from '../../ui-chrome/ui-chrome-types'
 import type { WorkspaceSortBy } from '../../workspace-view/workspace-row-sort'
-import type { WorkspaceStatusDefinition, Worktree } from '../../worktree/types'
-import type {
-  ImportedWorktreesCardCandidate,
-  NewExternalWorktreesInboxCandidate,
-  PendingCreationRef,
-  SidebarPRGroupReader,
-  WorktreeGroupBy
-} from '../row-types'
+import type { Worktree } from '../../worktree/types'
+import type { PendingCreationRef } from '../row-types'
 import type { RenderableFolderWorkspace } from '../folders/folder-workspace-lanes'
 import {
   getFolderLaneSections,
@@ -20,54 +12,37 @@ import type { getProjectGroupOccurrencePaths } from './project-group-sections'
 import type { ProjectGroupingIndex } from './project-section-grouping'
 import { orderMainWorktreeFirst } from './section-order'
 import type { OrderedGroupEntry, WorktreeGroupEntry } from './worktree-group-entry'
-import { buildOrderedGroups } from './worktree-grouping'
+import { buildOrderedGroups, type SidebarGroupOrdering } from './worktree-grouping'
 
 export type SidebarOccurrenceSection = WorktreeOccurrenceSection<Worktree> & {
   group: WorktreeGroupEntry
 }
 
-export function buildSidebarOccurrenceSections(args: {
-  groupBy: WorktreeGroupBy
-  sortBy: WorkspaceSortBy
-  pinned: readonly Worktree[]
-  natural: readonly Worktree[]
-  displayRootByIdentity: ReadonlyMap<string, Worktree>
-  folders: ReturnType<typeof getSidebarFolderOccurrences>
-  lineageChildren: ReadonlyMap<string, readonly Worktree[]>
-  repoMap: Map<string, Repo>
-  prGroupOf: SidebarPRGroupReader
-  workspaceStatuses: readonly WorkspaceStatusDefinition[]
-  projectIndex: ProjectGroupingIndex | null
-  placeholderRepoIds: ReadonlySet<string>
-  importedWorktreesByRepo: ReadonlyMap<string, ImportedWorktreesCardCandidate>
-  newExternalWorktreesInboxByRepo: ReadonlyMap<string, NewExternalWorktreesInboxCandidate>
-  pendingByRepo: ReadonlyMap<string, PendingCreationRef[]>
-  repoOrder?: Map<string, number>
-  projectOrderBy: ProjectOrderBy
-  renderableFolderWorkspaces: readonly RenderableFolderWorkspace[]
-  projectGroupPaths: ReturnType<typeof getProjectGroupOccurrencePaths>
-}): SidebarOccurrenceSection[] {
-  const {
-    groupBy,
-    sortBy,
+export function buildSidebarOccurrenceSections(
+  ordering: SidebarGroupOrdering & { sortBy: WorkspaceSortBy },
+  {
     pinned,
     natural,
     displayRootByIdentity,
     folders,
     lineageChildren,
-    repoMap,
-    prGroupOf,
-    workspaceStatuses,
     projectIndex,
-    placeholderRepoIds,
-    importedWorktreesByRepo,
-    newExternalWorktreesInboxByRepo,
     pendingByRepo,
-    repoOrder,
-    projectOrderBy,
     renderableFolderWorkspaces,
     projectGroupPaths
-  } = args
+  }: {
+    pinned: readonly Worktree[]
+    natural: readonly Worktree[]
+    displayRootByIdentity: ReadonlyMap<string, Worktree>
+    folders: ReturnType<typeof getSidebarFolderOccurrences>
+    lineageChildren: ReadonlyMap<string, readonly Worktree[]>
+    projectIndex: ProjectGroupingIndex | null
+    pendingByRepo: ReadonlyMap<string, PendingCreationRef[]>
+    renderableFolderWorkspaces: readonly RenderableFolderWorkspace[]
+    projectGroupPaths: ReturnType<typeof getProjectGroupOccurrencePaths>
+  }
+): SidebarOccurrenceSection[] {
+  const { groupBy, sortBy } = ordering
   const folderBound =
     groupBy === 'repo'
       ? folders.boundRowsByGroupId(natural, displayRootByIdentity, lineageChildren)
@@ -77,20 +52,11 @@ export function buildSidebarOccurrenceSections(args: {
   const groups: OrderedGroupEntry[] =
     groupBy === 'none'
       ? [[ALL_GROUP_KEY, { label: '', items: naturalWorktrees, repoIds: new Set() }]]
-      : buildOrderedGroups({
-          groupBy,
+      : buildOrderedGroups(ordering, {
           naturalWorktrees,
-          repoMap,
-          prGroupOf,
-          workspaceStatuses,
           projectIndex,
           displayRootByIdentity: folderBound?.groupingRootByIdentity ?? displayRootByIdentity,
-          placeholderRepoIds,
-          importedWorktreesByRepo,
-          newExternalWorktreesInboxByRepo,
           pendingByRepo,
-          repoOrder,
-          projectOrderBy,
           folderWorkspaces: renderableFolderWorkspaces
         })
   if (pinned.length > 0) {

@@ -1,3 +1,4 @@
+import { isRecord } from '../../../../validation/is-record'
 import { isClaudeToolResultContent } from './claude-tool-content'
 import { setImmediate as yieldToEventLoop } from 'node:timers/promises'
 import type {
@@ -156,29 +157,6 @@ async function applySteps(
   }
   return true
 }
-
-export function readClaudeHelperEvidence(
-  evidence: ClaudeHelperTranscriptEvidence,
-  records: Record<string, unknown>[]
-): void {
-  for (const record of records) {
-    const progress: ClaudeTranscriptApplication = { index: 0 }
-    while (!progress.complete) {
-      step(progress, () => helperOperation(evidence, record, progress))
-    }
-  }
-}
-export function readClaudeChildPrompts(
-  child: ClaudeChildTranscript,
-  records: Record<string, unknown>[]
-): void {
-  for (const record of records) {
-    const progress: ClaudeTranscriptApplication = { index: 0 }
-    while (!progress.complete) {
-      step(progress, () => childOperation(child, record, progress))
-    }
-  }
-}
 export async function applyClaudeHelperEvidence(
   evidence: ClaudeHelperTranscriptEvidence,
   record: Record<string, unknown>,
@@ -197,7 +175,4 @@ export async function applyClaudeChildPrompt(
 }
 function messageContent(record: Record<string, unknown>): unknown {
   return isRecord(record.message) ? record.message.content : undefined
-}
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }

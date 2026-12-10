@@ -12,7 +12,8 @@ export const HOST_HANDLER_GROUPS: readonly HandlerGroup[] = [
       'environment add',
       'environment list',
       'environment show',
-      'environment rm'
+      'environment rm',
+      'environment prune'
     ],
     load: async () => (await import('./environment.js')).ENVIRONMENT_HANDLERS
   },

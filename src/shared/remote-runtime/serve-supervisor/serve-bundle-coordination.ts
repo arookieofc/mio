@@ -7,15 +7,7 @@ export const SERVE_LAUNCHD_LABEL_PREFIX = 'com.arookieofc.mio.serve'
 export const SERVE_COORDINATION_PROTOCOL = 1
 /** miod restarts its own browser helper; under the serve prefix so older installers park it too. */
 export const MIOD_BROWSER_PARK_LABEL = `${SERVE_LAUNCHD_LABEL_PREFIX}.miod-browser`
-/** A registration this stale belongs to a supervisor that is gone or wedged. */
-export const SERVE_SUPERVISOR_HEARTBEAT_STALE_MS = 15_000
 export const SERVE_SUPERVISOR_HEARTBEAT_MS = 3_000
-/** How long the installer waits for every parked supervisor to stop its server. */
-export const SERVE_PARK_ACK_WAIT_MS = 60_000
-/** A park the installer never committed or released ends on its own after this. */
-export const SERVE_PARK_DEADLINE_MS = 2 * 60_000
-/** A committed install that never changed the bundle is treated as cancelled after this. */
-export const SERVE_COMMIT_DEADLINE_MS = 10 * 60_000
 
 export type ServeSupervisorRegistration = {
   protocol: 1
@@ -69,35 +61,6 @@ export function isServeSupervisorLabel(label: string | undefined): label is stri
 const isPid = (value: unknown): value is number =>
   typeof value === 'number' && Number.isSafeInteger(value) && value > 0
 
-export function parseServeSupervisorRegistration(
-  value: unknown
-): ServeSupervisorRegistration | null {
-  if (typeof value !== 'object' || value === null) {
-    return null
-  }
-  if (
-    !('protocol' in value) ||
-    value.protocol !== SERVE_COORDINATION_PROTOCOL ||
-    !('pid' in value) ||
-    !isPid(value.pid) ||
-    !('childPid' in value) ||
-    (value.childPid !== null && !isPid(value.childPid)) ||
-    !('heartbeatAt' in value) ||
-    typeof value.heartbeatAt !== 'number' ||
-    !('label' in value) ||
-    !isServeSupervisorLabel(typeof value.label === 'string' ? value.label : undefined)
-  ) {
-    return null
-  }
-  return {
-    protocol: 1,
-    pid: value.pid,
-    childPid: value.childPid,
-    heartbeatAt: value.heartbeatAt,
-    label: String(value.label)
-  }
-}
-
 export function parseServeParkRecord(value: unknown): ServeParkRecord | null {
   if (typeof value !== 'object' || value === null) {
     return null
@@ -136,13 +99,6 @@ export function parseServeParkRecord(value: unknown): ServeParkRecord | null {
     bundleBefore: value.bundleBefore,
     supervisorPids: value.supervisorPids.filter(isPid)
   }
-}
-
-export function isLiveRegistration(
-  registration: ServeSupervisorRegistration,
-  now: number
-): boolean {
-  return now - registration.heartbeatAt < SERVE_SUPERVISOR_HEARTBEAT_STALE_MS
 }
 
 /** Release only on evidence or deadline so crashed installers/supervisors cannot park services forever. */

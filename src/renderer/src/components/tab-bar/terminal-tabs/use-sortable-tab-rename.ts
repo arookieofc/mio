@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useLatestRef } from '@/hooks/useLatestRef'
 import {
   consumePendingTerminalTabRename,
   RENAME_TERMINAL_TAB_EVENT,
@@ -71,10 +72,7 @@ export function useSortableTabRename({
   }, [])
 
   // Update handler refs after commit so OSC churn cannot resubscribe listeners or abandoned renders publish stale handlers.
-  const handleRenameOpenRef = useRef(handleRenameOpen)
-  useEffect(() => {
-    handleRenameOpenRef.current = handleRenameOpen
-  }, [handleRenameOpen])
+  const handleRenameOpenRef = useLatestRef(handleRenameOpen)
 
   useEffect(() => {
     const onRenameRequest = (event: Event): void => {

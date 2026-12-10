@@ -11,11 +11,7 @@ import { wrapPosixHookCommand } from '../agent-hooks/installation/commands/posix
 import { writeHooksJson } from '../agent-hooks/installation/configuration/hooks-json-write'
 import { writeManagedScript } from '../agent-hooks/installation/scripts/managed-hook-script-write'
 import type { HookDefinition } from '../agent-hooks/installation/configuration/hook-config-schema'
-import {
-  readHooksJsonRemote,
-  writeHooksJsonRemote
-} from '../agent-hooks/installation/configuration/hooks-json-remote'
-import { writeManagedScriptRemote } from '../agent-hooks/installation/scripts/managed-script-write-remote'
+import { installRemoteJsonHooks } from '../agent-hooks/installation/remote/remote-json-hook-install'
 import { wrapWindowsBatchHookCommand } from '../agent-hooks/installation/commands/windows-direct-cmd-hook-command'
 import { WINDOWS_ANTIGRAVITY_JSON_POST_SCRIPT } from './windows-hook-json-post'
 import { WINDOWS_NATIVE_HOOK_EXECUTABLE_NAME } from '../agent-hooks/installation/commands/windows-native-hook-executable'
@@ -208,42 +204,21 @@ export class AntigravityHookService {
     const home = remoteHome.replace(/\/$/, '')
     const remoteConfigPath = `${home}/.gemini/config/hooks.json`
     const remoteScriptPath = `${home}/.mio/agent-hooks/antigravity-hook.sh`
-    try {
-      const config = await readHooksJsonRemote(sftp, remoteConfigPath)
-      if (!config) {
-        return {
-          agent: 'antigravity',
-          state: 'error',
-          configPath: remoteConfigPath,
-          managedHooksPresent: false,
-          detail: 'Could not parse remote Antigravity hooks.json'
-        }
-      }
-
-      buildInstalledConfig(
-        config,
-        (event) => getPosixManagedCommand(remoteScriptPath, event),
-        createAntigravityManagedCommandMatcher()
-      )
-      await writeManagedScriptRemote(sftp, remoteScriptPath, getManagedScript('posix'))
-      await writeHooksJsonRemote(sftp, remoteConfigPath, config)
-
-      return {
-        agent: 'antigravity',
-        state: 'installed',
-        configPath: remoteConfigPath,
-        managedHooksPresent: true,
-        detail: null
-      }
-    } catch (err) {
-      return {
-        agent: 'antigravity',
-        state: 'error',
-        configPath: remoteConfigPath,
-        managedHooksPresent: false,
-        detail: err instanceof Error ? err.message : String(err)
-      }
-    }
+    return installRemoteJsonHooks(sftp, {
+      agent: 'antigravity',
+      configPath: remoteConfigPath,
+      scriptPath: remoteScriptPath,
+      parseFailure: 'Could not parse remote Antigravity hooks.json',
+      configure: (config) => {
+        buildInstalledConfig(
+          config,
+          (event) => getPosixManagedCommand(remoteScriptPath, event),
+          createAntigravityManagedCommandMatcher()
+        )
+        return config
+      },
+      script: () => getManagedScript('posix')
+    })
   }
 
   remove(): AgentHookInstallStatus {

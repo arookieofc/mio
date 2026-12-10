@@ -91,9 +91,14 @@ export class DeviceRegistry extends DeviceRegistrySightings {
     )
     if (existing) {
       // Widen advertised reach, never narrow it and break an off-host link already handed out.
-      const widen = pairingReach === 'network' && existing.pairingReach === 'this-computer'
+      const widen =
+        pairingReach === 'network' &&
+        (existing.pairingReach === 'this-computer' ||
+          (options.restoresNetworkExposure === true && existing.restoresNetworkExposure !== true))
       // Removed on disk meanwhile: mint a fresh offer rather than hand out a revoked one.
-      const offered = widen ? this.setPairingReach(existing, 'network') : existing
+      const offered = widen
+        ? this.setPairingReach(existing, 'network', options.restoresNetworkExposure)
+        : existing
       return offered ?? this.addDevice(name, scope, pairingReach, grants, options)
     }
     return this.addDevice(name, scope, pairingReach, grants, options)
@@ -101,9 +106,14 @@ export class DeviceRegistry extends DeviceRegistrySightings {
 
   private setPairingReach(
     existing: TokenDeviceEntry,
-    pairingReach: RuntimePairingReach
+    pairingReach: RuntimePairingReach,
+    restoresNetworkExposure?: true
   ): TokenDeviceEntry | null {
-    const updated: TokenDeviceEntry = { ...existing, pairingReach }
+    const updated: TokenDeviceEntry = {
+      ...existing,
+      pairingReach,
+      ...(restoresNetworkExposure ? { restoresNetworkExposure: true as const } : {})
+    }
     return this.replaceRow(existing.deviceId, () => updated) ? updated : null
   }
 

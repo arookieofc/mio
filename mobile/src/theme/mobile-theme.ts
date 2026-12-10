@@ -230,8 +230,12 @@ export const spacing = {
   xs: 4,
   sm: 8,
   md: 12,
+  /** Half the gap between 8 pt steps; pairs a 10 pt inset with a 6 pt sum. */
+  xsm: 6,
   lg: 16,
-  xl: 24
+  xl: 24,
+  /** A 32 pt icon button's box, and the chat's dense-row height. */
+  xxl: 32
 } as const
 
 // Three shape types: one radius for what you tap, one for what holds content, and concentric nesting.

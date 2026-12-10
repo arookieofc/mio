@@ -1,12 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { openWorkspaceEditorDialog } from '../workspace-editor-actions'
-import { Square } from 'lucide-react'
+import { RotateCw, Square } from 'lucide-react'
 import { uiNumberFormat } from '@/i18n/ui-intl-formatters'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
 import { openEditorSource } from '@/lib/editor/file-operations/editor-source-location'
 import { resolveRuntimePath } from '../../../../../shared/file-access/cross-platform-path'
 import type { ProjectRunSnapshot } from '../../../../../shared/rpc-contract/editor/openidea-run'
+import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
+import { ProjectRunCoverage } from './ProjectRunCoverage'
 import type { ProjectRunClient } from './project-run-client'
 
 const MILLISECONDS: Intl.NumberFormatOptions = {
@@ -15,20 +17,54 @@ const MILLISECONDS: Intl.NumberFormatOptions = {
   maximumFractionDigits: 0
 }
 
-export function ProjectRunResult({ handle, client }: { handle: string; client: ProjectRunClient }) {
+type RerunRequest = { previousHandle: string; handle: string }
+
+async function requestFailedRerun(client: ProjectRunClient, request: RerunRequest) {
+  const accepted = await client
+    .call({ kind: 'rerunFailed', ...request })
+    .catch(async (reason: unknown) => {
+      const existing = await client
+        .call({ kind: 'read', handle: request.handle, offset: 0 })
+        .catch(() => null)
+      if (existing?.kind === 'run') {
+        return existing
+      }
+      throw reason
+    })
+  return accepted.kind === 'run' && accepted.run.handle === request.handle ? accepted.run : null
+}
+
+export function ProjectRunResult({
+  handle,
+  client,
+  onRunStart
+}: {
+  handle: string
+  client: ProjectRunClient
+  onRunStart?: (handle: string) => void
+}) {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
   const [offset, setOffset] = useState(0)
   const [run, setRun] = useState<ProjectRunSnapshot>()
   const [error, setError] = useState('')
   const [revision, refresh] = useState(0)
+  const [followUp, setFollowUp] = useState<string>()
+  const [rerunning, setRerunning] = useState(false)
+  const rerunRequest = useRef<RerunRequest | null>(null)
+  const activeHandle = followUp ?? handle
   useEffect(() => {
     let active = true
     let timer: ReturnType<typeof setTimeout>
     let known: string | undefined
     async function read() {
       try {
-        const reply = await client.call({ kind: 'read', handle, offset, revision: known })
+        const reply = await client.call({
+          kind: 'read',
+          handle: activeHandle,
+          offset,
+          revision: known
+        })
         if (!active) {
           return
         }
@@ -51,11 +87,38 @@ export function ProjectRunResult({ handle, client }: { handle: string; client: P
       active = false
       clearTimeout(timer)
     }
-  }, [client, handle, offset, revision])
+  }, [client, activeHandle, offset, revision])
+  async function rerunFailed() {
+    if (rerunning) {
+      return
+    }
+    const request =
+      rerunRequest.current?.previousHandle === activeHandle
+        ? rerunRequest.current
+        : { previousHandle: activeHandle, handle: createNonSecureContextUuid() }
+    rerunRequest.current = request
+    setRerunning(true)
+    setError('')
+    try {
+      const accepted = await requestFailedRerun(client, request)
+      if (accepted) {
+        rerunRequest.current = null
+        setOffset(0)
+        setFollowUp(request.handle)
+        setRun(accepted)
+        onRunStart?.(request.handle)
+      } else {
+        setError(t('projectRun.rerunFailedUnavailable', 'The failed tests did not start.'))
+      }
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : String(reason))
+    }
+    setRerunning(false)
+  }
   async function stop() {
     setError('')
     try {
-      await client.call({ kind: 'stop', handle })
+      await client.call({ kind: 'stop', handle: activeHandle })
       refresh((v) => v + 1)
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : String(reason))
@@ -64,7 +127,7 @@ export function ProjectRunResult({ handle, client }: { handle: string; client: P
   async function source(index: number) {
     setError('')
     try {
-      const reply = await client.call({ kind: 'source', handle, index })
+      const reply = await client.call({ kind: 'source', handle: activeHandle, index })
       if (reply.kind !== 'source' || !reply.location) {
         setError(t('projectRun.noSource', 'The report has no source location in this workspace.'))
         return
@@ -86,7 +149,9 @@ export function ProjectRunResult({ handle, client }: { handle: string; client: P
     starting: t('projectRun.starting', 'Starting…'),
     running: t('projectRun.running', 'Running'),
     stopping: t('projectRun.stopping', 'Stopping…'),
-    collecting: t('projectRun.collecting', 'Reading test reports…'),
+    collecting: run?.importedCoverage
+      ? t('coverageImport.reading', 'Reading coverage report…')
+      : t('projectRun.collecting', 'Reading test reports…'),
     finished: t('projectRun.finished', 'Finished'),
     stopped: t('projectRun.stopped', 'Stopped'),
     error: t('projectRun.error', 'Run error')
@@ -140,7 +205,7 @@ export function ProjectRunResult({ handle, client }: { handle: string; client: P
                   'project-problems',
                   client.workspace.worktreeId,
                   client.hostId,
-                  handle
+                  activeHandle
                 )
               }}
             >
@@ -148,6 +213,19 @@ export function ProjectRunResult({ handle, client }: { handle: string; client: P
                 count: run.taskProblemCount ?? 0
               })}
             </Button>
+          )}
+          {run.coverage && (
+            <ProjectRunCoverage
+              key={run.handle}
+              client={client}
+              handle={run.handle}
+              coverage={run.coverage}
+            />
+          )}
+          {run.coverageError && (
+            <p className="text-xs text-muted-foreground" role="status">
+              {t('projectCoverage.unavailable', 'Coverage report unavailable.')} {run.coverageError}
+            </p>
           )}
           {run.error && (
             <p role="alert" className="text-sm text-destructive">
@@ -169,12 +247,25 @@ export function ProjectRunResult({ handle, client }: { handle: string; client: P
           )}
           {run.total > 0 && (
             <>
-              <p className="text-sm font-medium">
-                {t('projectRun.tests', 'Tests ({{total}}) · Failed ({{failed}})', {
-                  total: run.total,
-                  failed: run.failed
-                })}
-              </p>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm font-medium">
+                  {t('projectRun.tests', 'Tests ({{total}}) · Failed ({{failed}})', {
+                    total: run.total,
+                    failed: run.failed
+                  })}
+                </p>
+                {run.canRerunFailed && run.handle === activeHandle && (
+                  <Button
+                    size="xs"
+                    variant="outline"
+                    disabled={rerunning}
+                    onClick={() => void rerunFailed()}
+                  >
+                    <RotateCw aria-hidden="true" />
+                    {t('projectRun.rerunFailures', 'Rerun Failed Tests')}
+                  </Button>
+                )}
+              </div>
               <ul className="scrollbar-sleek max-h-56 overflow-y-auto">
                 {run.tests.map((test) => (
                   <li key={test.index} className="border-t border-border py-1">
@@ -203,7 +294,7 @@ export function ProjectRunResult({ handle, client }: { handle: string; client: P
                           {test.detail}
                         </pre>
                       )}
-                      {test.detail && (
+                      {(test.hasSource || test.detail) && (
                         <Button variant="outline" size="xs" onClick={() => void source(test.index)}>
                           {t('projectRun.openSource', 'Open source')}
                         </Button>

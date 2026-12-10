@@ -61,7 +61,6 @@ export const GoogleSetupStepStateSchema = lazyZodSchema(() =>
     note: Text(500).optional()
   })
 )
-export type GoogleSetupStepState = z.infer<typeof GoogleSetupStepStateSchema>
 
 /** An owner's answer to one card, recorded so the card locks to it on every client. */
 export const GoogleSetupAnswerSchema = lazyZodSchema(() =>
@@ -73,7 +72,6 @@ export const GoogleSetupAnswerSchema = lazyZodSchema(() =>
     typed: z.literal(true).optional()
   })
 )
-export type GoogleSetupAnswer = z.infer<typeof GoogleSetupAnswerSchema>
 
 /** Card ids answers are recorded under: `google-setup/<card>`. */
 export const GOOGLE_SETUP_CARDS = ['path', 'account', 'kind', 'services', 'step'] as const

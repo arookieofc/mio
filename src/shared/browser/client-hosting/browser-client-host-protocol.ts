@@ -179,12 +179,6 @@ export type BrowserClientHostCommandResultChunkParams = z.infer<
   typeof BrowserClientHostCommandResultChunkParams
 >
 
-export const BrowserClientHostCommandResultAck = lazyZodSchema(() =>
-  z.object({
-    accepted: z.boolean()
-  })
-)
-
 export const BrowserClientHostEvent = lazyZodSchema(() =>
   z.union([BrowserClientHostReady, BrowserClientHostRevoked, BrowserClientHostCommandEvent])
 )
@@ -193,16 +187,4 @@ export const BrowserNetworkTunnelAttachParams = lazyZodSchema(() =>
   BrowserHostLeaseAuthority.extend({
     executionHost: BrowserNetworkExecutionHost
   })
-)
-
-export const BrowserNetworkTunnelEvent = lazyZodSchema(() =>
-  z.discriminatedUnion('type', [
-    z.object({
-      type: z.literal('ready'),
-      tunnelGeneration: Generation,
-      /** Tunnel capabilities the host accepted from the attach; older hosts omit it. */
-      capabilities: z.array(z.string().max(128)).max(16).optional()
-    }),
-    z.object({ type: z.literal('closed'), tunnelGeneration: Generation })
-  ])
 )

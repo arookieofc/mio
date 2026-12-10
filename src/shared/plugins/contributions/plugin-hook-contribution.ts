@@ -59,5 +59,3 @@ export const pluginHookContributionSchema = z
     description:
       'A hook Mio runs through the worker before (or after) it acts. Requires `main` and the `trusted-worker` execution profile.'
   })
-
-export type PluginHookContribution = z.infer<typeof pluginHookContributionSchema>

@@ -1,3 +1,4 @@
+import { isRecord } from '../../../../shared/validation/is-record'
 import type { BigIntStats } from 'node:fs'
 import { stat } from 'node:fs/promises'
 
@@ -124,10 +125,6 @@ export function sameJournalLegacySource(
   const walFields =
     wal.kind === 'nonempty' && !('ino' in storedWal) ? { kind: wal.kind, size: wal.size } : wal
   return sameJson(storedFile, file) && sameJson(storedWal, walFields)
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function sameJson(saved: unknown, current: unknown): boolean {

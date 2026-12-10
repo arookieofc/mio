@@ -2,6 +2,7 @@ import {
   getRegisteredSshState,
   listRegisteredSshTargets
 } from '../../../../ssh/targets/ssh-target-registry'
+import { listPendingSshCredentialRequests } from '../../../../ssh/ssh-runtime-credential-bridge'
 import { getPublicSshState } from '../../../hosts/platform-probe/public-ssh-state'
 import { defineMethod, defineStreamingMethod } from '../../core'
 import {
@@ -110,6 +111,8 @@ export const CLIENT_EVENT_METHODS = [
           subscriptionId,
           snapshot: {
             sshStates,
+            // A prompt that survives a reconnect re-opens on the subscriber; timeouts still close their copy.
+            sshCredentialRequests: listPendingSshCredentialRequests(),
             nativeChatQueueFollowUps: settings.nativeChatQueueFollowUps,
             nativeChatCiResultLines: settings.nativeChatCiResultLines
           }

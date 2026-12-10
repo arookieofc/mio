@@ -21,7 +21,12 @@ export function projectRunClient(
   return {
     ...client,
     call: async (operation: OpenIdeaRunOperation) => {
-      if (operation.kind === 'start' || operation.kind === 'startTest') {
+      if (
+        operation.kind === 'start' ||
+        operation.kind === 'startCoverage' ||
+        operation.kind === 'startTest' ||
+        operation.kind === 'rerunFailed'
+      ) {
         const assertSaved = await saveWorkspaceBeforeRun(client.workspace, client.assertCurrent)
         assertSaved?.()
       }

@@ -289,12 +289,6 @@ export async function readPersistedWindowsPathSegmentsAsync(
   }
 }
 
-export function invalidatePersistedWindowsPathCache(): void {
-  persistedWindowsPathCacheGeneration += 1
-  persistedWindowsPathCache = undefined
-  pendingPersistedWindowsPathRefresh = undefined
-}
-
 /** The last committed registry PATH; reading it never starts or waits for a refresh. */
 export function cachedPersistedWindowsPathSegments(): string[] {
   return persistedWindowsPathCache ? [...persistedWindowsPathCache.segments] : []

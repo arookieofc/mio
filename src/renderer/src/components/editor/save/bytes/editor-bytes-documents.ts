@@ -1,3 +1,5 @@
+import { createListenerSubscription } from '../../../../../../shared/events/listener-set'
+import { createVoidListeners } from '../../../../../../shared/events/void-listeners'
 import type { AppState } from '@/store/types'
 import { useAppStore } from '@/store/index'
 import type { OpenFile } from '@/store/slices/editor/types/open-file'
@@ -16,18 +18,12 @@ import { EditorSaveDiscardedError } from '../flush/editor-discard-epoch'
 import { editorBufferSiblingViewIds } from '@/store/slices/editor/buffers/editor-buffer-views'
 import { bytesDocumentBoxes, type BytesDocumentBox } from './editor-bytes-document-boxes'
 
-const listeners = new Set<() => void>()
+const { listeners, notify: notifyListeners } = createVoidListeners()
 // Per tab id: the mounted view holding edits it has not yet serialized into the draft.
 const editingViews = new Map<string, symbol>()
 let unsubscribeStore: (() => void) | null = null
 // Why: boxes change outside the store, so a store write that leaves the tabs alone may still need a sweep.
 let boxesChangedSinceSweep = false
-
-function notifyListeners(): void {
-  for (const listener of listeners) {
-    listener()
-  }
-}
 
 function notify(): void {
   boxesChangedSinceSweep = true
@@ -84,10 +80,7 @@ export async function sha256Hex(bytes: Uint8Array<ArrayBuffer>): Promise<string>
   return Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('')
 }
 
-export function subscribeEditorBytes(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+export const subscribeEditorBytes = createListenerSubscription(listeners)
 
 /** A tab's box, else its record twin's, so a view that has read nothing yet still sees edits. */
 function recordBytesBox(fileId: string): BytesDocumentBox | undefined {

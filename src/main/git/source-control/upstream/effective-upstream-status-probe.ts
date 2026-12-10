@@ -1,4 +1,5 @@
 import type { GitUpstreamStatus } from '../../../../shared/git/status/git-status-types'
+import { trimBoundedCollection } from '../../../../shared/collections/bounded-collection'
 import {
   getEffectiveGitUpstreamStatus,
   getGitUpstreamStatusForUpstreamName
@@ -110,13 +111,7 @@ async function probeOrRevalidateEffectiveUpstreamStatus(
       upstreamName: result.status.upstreamName,
       expiresAt: Date.now() + RESOLVED_UPSTREAM_NAME_CACHE_TTL_MS
     })
-    while (resolvedUpstreamNameCache.size > MAX_EFFECTIVE_UPSTREAM_NEGATIVE_CACHE_ENTRIES) {
-      const oldest = resolvedUpstreamNameCache.keys().next()
-      if (oldest.done) {
-        break
-      }
-      resolvedUpstreamNameCache.delete(oldest.value)
-    }
+    trimBoundedCollection(resolvedUpstreamNameCache, MAX_EFFECTIVE_UPSTREAM_NEGATIVE_CACHE_ENTRIES)
   }
   return result
 }

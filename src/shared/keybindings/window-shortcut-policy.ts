@@ -1,28 +1,12 @@
-import { getKeybindingDefinition } from './definitions'
-import { isKeybindingAllowedInTerminal, isKeybindingPotentialTerminalConflict } from './effective'
 import { keybindingMatchesAction, matchKeybindingDigitIndex } from './matching'
 import type {
   KeybindingActionId,
+  KeybindingInput,
   KeybindingMatchOptions,
-  KeybindingOverrides,
-  PhysicalModifierToken
+  KeybindingOverrides
 } from './types'
 
-export type WindowShortcutInput = {
-  type?: string
-  key?: string
-  code?: string
-  alt?: boolean
-  meta?: boolean
-  control?: boolean
-  shift?: boolean
-  altKey?: boolean
-  metaKey?: boolean
-  ctrlKey?: boolean
-  shiftKey?: boolean
-  // Carry detector-generated double taps through main’s allowlisted action resolver.
-  doubleTapModifier?: PhysicalModifierToken
-}
+export type WindowShortcutInput = KeybindingInput & { type?: string }
 
 export type WindowShortcutAction =
   | { type: 'zoom'; direction: 'in' | 'out' | 'reset' }
@@ -44,19 +28,27 @@ export type WindowShortcutAction =
   | { type: 'worktreeHistoryNavigate'; direction: 'back' | 'forward' }
   | { type: 'dictationKeyDown' }
 
-function platformPrimaryModifier(
-  input: Pick<WindowShortcutInput, 'meta' | 'control'>,
-  platform: NodeJS.Platform
-): boolean {
-  return platform === 'darwin' ? Boolean(input.meta) : Boolean(input.control)
-}
-
-export function isWindowShortcutModifierChord(
-  input: Pick<WindowShortcutInput, 'meta' | 'control' | 'alt'>,
-  platform: NodeJS.Platform
-): boolean {
-  return platformPrimaryModifier(input, platform) && !input.alt
-}
+const WINDOW_SHORTCUT_ACTIONS = [
+  ['worktree.history.back', { type: 'worktreeHistoryNavigate', direction: 'back' }],
+  ['worktree.history.forward', { type: 'worktreeHistoryNavigate', direction: 'forward' }],
+  ['floatingTerminal.toggle', { type: 'toggleFloatingTerminal' }],
+  ['zoom.in', { type: 'zoom', direction: 'in' }],
+  ['zoom.out', { type: 'zoom', direction: 'out' }],
+  ['zoom.reset', { type: 'zoom', direction: 'reset' }],
+  ['app.settings', { type: 'openSettings' }],
+  ['app.forceReload', { type: 'forceReload' }],
+  ['worktree.palette', { type: 'toggleWorktreePalette' }],
+  ['sidebar.left.toggle', { type: 'toggleLeftSidebar' }],
+  ['sidebar.right.toggle', { type: 'toggleRightSidebar' }],
+  ['worktree.quickOpen', { type: 'openQuickOpen' }],
+  // Route creation through main for inputs and guest pages, including the former Shift chord.
+  ['workspace.create', { type: 'openNewWorkspace' }],
+  ['workspace.openBoard', { type: 'openWorkspaceBoard' }],
+  ['voice.dictation', { type: 'dictationKeyDown' }],
+  ['view.tasks', { type: 'openTasks' }],
+  ['dashboard.toggle', { type: 'toggleAgentDashboard' }],
+  ['tab.previousRecent', { type: 'switchRecentTab' }]
+] as const satisfies readonly (readonly [KeybindingActionId, WindowShortcutAction])[]
 
 export function matchesRecentTabSwitcherChord(
   input: WindowShortcutInput,
@@ -116,121 +108,16 @@ export function isRecentTabSwitcherCommitRelease(input: WindowShortcutInput): bo
   return isTabKey(input) && control === false
 }
 
-export function nativeZoomCommandMatchesKeybindings(
-  direction: 'in' | 'out',
-  platform: NodeJS.Platform,
-  keybindings?: KeybindingOverrides,
-  options: KeybindingMatchOptions = {}
-): boolean {
-  const primary =
-    platform === 'darwin' ? { meta: true, control: false } : { meta: false, control: true }
-  const actionId = direction === 'in' ? 'zoom.in' : 'zoom.out'
-  const candidates =
-    direction === 'in'
-      ? [
-          { key: '=', code: 'Equal', shift: false },
-          { key: '+', code: 'Equal', shift: true },
-          { key: 'Add', code: 'NumpadAdd', shift: false }
-        ]
-      : [
-          { key: '-', code: 'Minus', shift: false },
-          { key: 'Subtract', code: 'NumpadSubtract', shift: false }
-        ]
-
-  return candidates.some((candidate) =>
-    keybindingMatchesAction(
-      actionId,
-      { ...primary, alt: false, ...candidate },
-      platform,
-      keybindings,
-      options
-    )
-  )
-}
-
 export function resolveWindowShortcutAction(
   input: WindowShortcutInput,
   platform: NodeJS.Platform,
   keybindings?: KeybindingOverrides,
   options: KeybindingMatchOptions = {}
 ): WindowShortcutAction | null {
-  if (keybindingMatchesAction('worktree.history.back', input, platform, keybindings, options)) {
-    return {
-      type: 'worktreeHistoryNavigate',
-      direction: 'back'
+  for (const [binding, action] of WINDOW_SHORTCUT_ACTIONS) {
+    if (keybindingMatchesAction(binding, input, platform, keybindings, options)) {
+      return { ...action }
     }
-  }
-
-  if (keybindingMatchesAction('worktree.history.forward', input, platform, keybindings, options)) {
-    return {
-      type: 'worktreeHistoryNavigate',
-      direction: 'forward'
-    }
-  }
-
-  if (keybindingMatchesAction('floatingTerminal.toggle', input, platform, keybindings, options)) {
-    return { type: 'toggleFloatingTerminal' }
-  }
-
-  if (keybindingMatchesAction('zoom.in', input, platform, keybindings, options)) {
-    return { type: 'zoom', direction: 'in' }
-  }
-
-  if (keybindingMatchesAction('zoom.out', input, platform, keybindings, options)) {
-    return { type: 'zoom', direction: 'out' }
-  }
-
-  if (keybindingMatchesAction('zoom.reset', input, platform, keybindings, options)) {
-    return { type: 'zoom', direction: 'reset' }
-  }
-
-  if (keybindingMatchesAction('app.settings', input, platform, keybindings, options)) {
-    return { type: 'openSettings' }
-  }
-
-  if (keybindingMatchesAction('app.forceReload', input, platform, keybindings, options)) {
-    return { type: 'forceReload' }
-  }
-
-  if (keybindingMatchesAction('worktree.palette', input, platform, keybindings, options)) {
-    return { type: 'toggleWorktreePalette' }
-  }
-
-  if (keybindingMatchesAction('sidebar.left.toggle', input, platform, keybindings, options)) {
-    return { type: 'toggleLeftSidebar' }
-  }
-
-  if (keybindingMatchesAction('sidebar.right.toggle', input, platform, keybindings, options)) {
-    return { type: 'toggleRightSidebar' }
-  }
-
-  if (keybindingMatchesAction('worktree.quickOpen', input, platform, keybindings, options)) {
-    return { type: 'openQuickOpen' }
-  }
-
-  // Route workspace-create through main so contentEditable/browser guests cannot bypass it. Keep Shift for the former Create-from chord.
-  if (keybindingMatchesAction('workspace.create', input, platform, keybindings, options)) {
-    return { type: 'openNewWorkspace' }
-  }
-
-  if (keybindingMatchesAction('workspace.openBoard', input, platform, keybindings, options)) {
-    return { type: 'openWorkspaceBoard' }
-  }
-
-  if (keybindingMatchesAction('voice.dictation', input, platform, keybindings, options)) {
-    return { type: 'dictationKeyDown' }
-  }
-
-  if (keybindingMatchesAction('view.tasks', input, platform, keybindings, options)) {
-    return { type: 'openTasks' }
-  }
-
-  if (keybindingMatchesAction('dashboard.toggle', input, platform, keybindings, options)) {
-    return { type: 'toggleAgentDashboard' }
-  }
-
-  if (keybindingMatchesAction('tab.previousRecent', input, platform, keybindings, options)) {
-    return { type: 'switchRecentTab' }
   }
 
   // Ranges have separate conflict scopes and may share a chord; workspace-first preserves deterministic historical precedence.
@@ -262,61 +149,4 @@ export function resolveWindowShortcutAction(
 
   // Only explicitly allowlisted actions may intercept; leave readline/terminal chords such as Ctrl+R/U/E to the renderer/PTTY.
   return null
-}
-
-export function getWindowShortcutActionId(action: WindowShortcutAction): KeybindingActionId | null {
-  switch (action.type) {
-    case 'zoom':
-      return action.direction === 'in'
-        ? 'zoom.in'
-        : action.direction === 'out'
-          ? 'zoom.out'
-          : 'zoom.reset'
-    case 'openSettings':
-      return 'app.settings'
-    case 'forceReload':
-      return 'app.forceReload'
-    case 'toggleWorktreePalette':
-      return 'worktree.palette'
-    case 'toggleFloatingTerminal':
-      return 'floatingTerminal.toggle'
-    case 'toggleLeftSidebar':
-      return 'sidebar.left.toggle'
-    case 'toggleRightSidebar':
-      return 'sidebar.right.toggle'
-    case 'openQuickOpen':
-      return 'worktree.quickOpen'
-    case 'toggleQuickCommandsMenu':
-      return 'tab.openQuickCommandsMenu'
-    case 'openNewWorkspace':
-      return 'workspace.create'
-    case 'openWorkspaceBoard':
-      return 'workspace.openBoard'
-    case 'openTasks':
-      return 'view.tasks'
-    case 'toggleAgentDashboard':
-      return 'dashboard.toggle'
-    case 'switchRecentTab':
-      return 'tab.previousRecent'
-    case 'worktreeHistoryNavigate':
-      return action.direction === 'back' ? 'worktree.history.back' : 'worktree.history.forward'
-    case 'dictationKeyDown':
-      return 'voice.dictation'
-    case 'jumpToWorktreeIndex':
-      return 'workspace.selectByIndex'
-    case 'jumpToTabIndex':
-      return 'tab.selectByIndex'
-  }
-}
-
-export function windowShortcutActionCapturesTerminal(action: WindowShortcutAction): boolean {
-  const actionId = getWindowShortcutActionId(action)
-  if (!actionId) {
-    return false
-  }
-  const definition = getKeybindingDefinition(actionId)
-  if (!definition || isKeybindingAllowedInTerminal(definition)) {
-    return false
-  }
-  return isKeybindingPotentialTerminalConflict(definition)
 }

@@ -1,14 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import {
+  BookOpenText,
   Braces,
   Copy,
   FileSearch,
+  PanelTop,
   ListTree,
   Navigation,
   Pencil,
   Scissors,
   ClipboardPaste
 } from 'lucide-react'
+import { ShortcutKeyCombo } from '@/components/ui/ShortcutKeyCombo'
+import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
 import { DocumentActionMenuItems } from './DocumentActionMenuItems'
 import { useTranslate } from '@/i18n/use-translate'
 import {
@@ -41,6 +45,7 @@ export function CodeEditorContextMenu({
   const t = useTranslate()
   const panelRef = useRef<HTMLDivElement | null>(null)
   const [coords, setCoords] = useState({ x: menu.x, y: menu.y })
+  const previewDefinition = useCodeIntelligenceStore((s) => s.previewDefinition)
   const runGoto = useCodeIntelligenceStore((s) => s.runGoto)
   const runFindReferences = useCodeIntelligenceStore((s) => s.runFindReferences)
   const openOutline = useCodeIntelligenceStore((s) => s.openOutline)
@@ -97,7 +102,7 @@ export function CodeEditorContextMenu({
       role="menu"
       data-code-context-menu="true"
       style={{ left: coords.x, top: coords.y }}
-      className="fixed z-50 min-w-56 overflow-hidden rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-lg"
+      className="scrollbar-sleek fixed z-50 max-h-[calc(100dvh-1rem)] min-w-56 overflow-y-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-lg"
     >
       <button
         type="button"
@@ -116,6 +121,45 @@ export function CodeEditorContextMenu({
           {MENU_SHORTCUTS.definition}
         </span>
       </button>
+
+      {menu.navigation?.showDocumentation && (
+        <button
+          type="button"
+          role="menuitem"
+          onClick={() => {
+            onClose()
+            menu.navigation?.showDocumentation?.({ line: menu.line, column: menu.column })
+          }}
+          className="flex w-full items-center justify-between gap-4 rounded px-2 py-1 text-xs hover:bg-accent hover:text-accent-foreground"
+        >
+          <span className="flex items-center gap-2">
+            <BookOpenText className="size-3.5 text-muted-foreground" />
+            {t('ideQuickDocumentation.title', 'Quick Documentation')}
+          </span>
+          <ShortcutKeyCombo keys={['F1']} size="compact" />
+        </button>
+      )}
+
+      {menu.navigation?.definitionPreview && (
+        <button
+          type="button"
+          role="menuitem"
+          onClick={() => {
+            onClose()
+            void previewDefinition(navPayload)
+          }}
+          className="flex w-full items-center justify-between gap-4 rounded px-2 py-1 text-xs hover:bg-accent hover:text-accent-foreground"
+        >
+          <span className="flex items-center gap-2">
+            <PanelTop className="size-3.5 text-muted-foreground" />
+            {t('ideDefinitionPreview.title', 'Quick Definition')}
+          </span>
+          <ShortcutKeyCombo
+            keys={getShortcutPlatform() === 'darwin' ? ['⌥', 'Space'] : ['Alt', 'F12']}
+            size="compact"
+          />
+        </button>
+      )}
 
       <button
         type="button"

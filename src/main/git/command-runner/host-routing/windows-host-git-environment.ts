@@ -4,12 +4,6 @@ import type { ResolvedCommand } from './wsl-command-resolution'
 
 let waitForWindowsHostGitEnvironment: (() => Promise<void>) | null = null
 
-export function configureWindowsHostGitEnvironmentReadiness(
-  waitUntilReady: (() => Promise<void>) | null
-): void {
-  waitForWindowsHostGitEnvironment = waitUntilReady
-}
-
 export async function awaitWindowsHostGitEnvironmentReady(options: {
   cwd: string
   wslDistro?: string

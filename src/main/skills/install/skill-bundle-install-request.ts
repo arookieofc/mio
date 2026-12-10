@@ -1,4 +1,3 @@
-import { isAbsolute, join } from 'node:path'
 import {
   type SkillBundleInstallProgress,
   SkillBundleInstallRequestSchema,
@@ -7,95 +6,38 @@ import {
   type SkillBundlePackageIdentity
 } from '../../../shared/skills/installation/skill-bundle-install-contract'
 import { resolveSkillInstallDestination } from './skill-install-destinations'
-import type { SkillInstallDestinationAuthority } from './skill-install-destinations'
 import { installSkillBundle } from './skill-bundle-installation'
-import { downloadSkillPackageGrant } from '../package-download/skill-package-download'
-import { detectSkillProvidersInWsl } from '../providers/skill-wsl-provider-detection'
-import { selectedOrDetectedSkillProviders } from '../../../shared/skills/installation/skill-install-providers'
-import { createWslSkillInstallFilesystem } from '../filesystem/skill-wsl-install-filesystem'
+import { skillInstallTargetOptions } from './skill-install-target-options'
 import { startSkillBundleInstallOperation } from '../observability/skill-operation-observability'
-import type { SkillProviderRootOverrides } from '../providers/skill-provider-destinations'
+import {
+  resolveSkillInstallIngress,
+  type SkillInstallRequestDependencies,
+  type StagedSkillPackage
+} from './skill-install-ingress'
 
-type StagedSkillBundle = { archivePath: string; cleanup(): Promise<void> }
-
-export type SkillBundleInstallRequestDependencies = {
-  authority: SkillInstallDestinationAuthority
-  stateDirectory: string
-  allowedDownloadOrigins: readonly string[]
-  requireHttps: boolean
-  allowTrustedLocalFile?: boolean
-  signal?: AbortSignal
-  onProgress?: (progress: SkillBundleInstallProgress) => void
-  fetcher?: typeof fetch
-  detectProviders: () => Promise<readonly string[]>
-  resolveProviderRootOverrides?: (destination: {
-    scope: 'global' | 'workspace'
-    homeDirectory: string
-    workspaceDirectory?: string
-    wslDistro?: string
-  }) => Promise<SkillProviderRootOverrides> | SkillProviderRootOverrides
-  resolveStagedUpload?: (
-    uploadId: string,
-    identity: SkillBundlePackageIdentity
-  ) => Promise<StagedSkillBundle>
-}
-
-async function resolveIngress(
-  request: SkillBundleInstallRequest,
-  dependencies: SkillBundleInstallRequestDependencies
-): Promise<StagedSkillBundle> {
-  if (request.ingress.kind === 'download-grant') {
-    return downloadSkillPackageGrant({
-      url: request.ingress.url,
-      expiresAt: request.ingress.expiresAt,
-      expectedArchiveSha256: request.package.archiveSha256,
-      expectedCompressedBytes: request.package.compressedBytes,
-      temporaryRoot: join(dependencies.stateDirectory, 'skill-installs', 'downloads'),
-      allowedOrigins: dependencies.allowedDownloadOrigins,
-      requireHttps: dependencies.requireHttps,
-      signal: dependencies.signal,
-      fetcher: dependencies.fetcher
-    })
+export type SkillBundleInstallRequestDependencies =
+  SkillInstallRequestDependencies<SkillBundlePackageIdentity> & {
+    onProgress?: (progress: SkillBundleInstallProgress) => void
   }
-  if (request.ingress.kind === 'staged-upload') {
-    if (!dependencies.resolveStagedUpload) {
-      throw new Error('skill-bundle-staged-upload-unsupported')
-    }
-    return dependencies.resolveStagedUpload(request.ingress.uploadId, request.package)
-  }
-  if (!dependencies.allowTrustedLocalFile || !isAbsolute(request.ingress.path)) {
-    throw new Error('skill-install-local-ingress-rejected')
-  }
-  return { archivePath: request.ingress.path, cleanup: async () => undefined }
-}
 
 async function executeParsedSkillBundleInstallRequest(
   request: SkillBundleInstallRequest,
   dependencies: SkillBundleInstallRequestDependencies
 ): Promise<SkillBundleInstallResult> {
-  let ingress: StagedSkillBundle | null = null
+  let ingress: StagedSkillPackage | null = null
   try {
     const destination = await resolveSkillInstallDestination(
       request.destination,
       dependencies.authority
     )
-    ingress = await resolveIngress(request, dependencies)
-    const detectedProviders = selectedOrDetectedSkillProviders(
-      destination.wslDistro
-        ? await detectSkillProvidersInWsl(destination.wslDistro)
-        : await dependencies.detectProviders(),
-      request.providers
+    ingress = await resolveSkillInstallIngress(
+      request,
+      dependencies,
+      'skill-bundle-staged-upload-unsupported'
     )
-    const providerRootOverrides = await dependencies.resolveProviderRootOverrides?.(destination)
-    const filesystem = destination.wslDistro
-      ? createWslSkillInstallFilesystem({
-          distro: destination.wslDistro,
-          homeDirectory: destination.homeDirectory,
-          workspaceDirectory: destination.workspaceDirectory,
-          providerRootOverrides
-        })
-      : undefined
+    const target = await skillInstallTargetOptions(destination, request.providers, dependencies)
     return await installSkillBundle({
+      ...target,
       operationId: request.operationId,
       archivePath: ingress.archivePath,
       packageId: request.package.packageId,
@@ -105,18 +47,7 @@ async function executeParsedSkillBundleInstallRequest(
       conflictDecisions: new Map(
         request.conflictDecisions.map((decision) => [decision.skillId, decision.resolution])
       ),
-      scope: destination.scope,
-      homeDirectory: destination.homeDirectory,
-      workspaceDirectory: destination.workspaceDirectory,
-      mioStateDirectory: dependencies.stateDirectory,
-      detectedProviders,
-      providerRootOverrides,
-      destinationIdentity: destination.destinationIdentity,
-      hostIdentity: dependencies.authority.environmentId,
       expectedArchiveSha256: request.package.archiveSha256,
-      filesystem,
-      wslDistro: destination.wslDistro,
-      signal: dependencies.signal,
       onProgress: dependencies.onProgress
     })
   } finally {

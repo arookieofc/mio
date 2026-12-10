@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { basename, dirname, join, resolve } from 'node:path'
+import { basename, dirname, join } from 'node:path'
+import { normalizedNativeSkillPath as normalizedPath } from '../../../shared/skills/paths/skill-path-containment'
 import { isSkillInstallProviderId } from '../../../shared/skills/installation/skill-install-providers'
 import {
   nativeSkillInstallFilesystem,
@@ -22,11 +23,6 @@ import {
   type SkillProviderDestination,
   type SkillProviderRootOverrides
 } from '../providers/skill-provider-destinations'
-
-function normalizedPath(path: string): string {
-  const normalized = resolve(path)
-  return process.platform === 'win32' ? normalized.toLocaleLowerCase('en-US') : normalized
-}
 
 export function createSkillPlacementTransaction(input: {
   stateDirectory: string

@@ -8,7 +8,7 @@ import { performance } from 'node:perf_hooks'
 import { parseArgs } from 'node:util'
 import { build } from 'esbuild'
 import { buildCounterbalancedSchedule } from '../measurement/counterbalanced-benchmark-schedule.mjs'
-import { runProcessSync } from '@mio/process-host'
+import { runBenchmarkGit } from '../measurement/pinned-benchmark-source.mjs'
 import {
   loadClaudeUsageBenchmarkScanner,
   readClaudeUsageBenchmarkBaselineSources
@@ -152,14 +152,10 @@ try {
   await mkdir(cwd)
   const transcriptPath = join(project, 'active-session.jsonl')
   const baseline = await readClaudeUsageBenchmarkBaselineSources()
-  const storeRead = runProcessSync({
-    program: 'git',
-    args: ['show', `${baseline.baselineCommit}:src/main/claude-usage/store.ts`],
-    cwd: ROOT,
-    timeoutMs: 10_000,
-    maxOutputBytes: 1024 * 1024,
-    env: { ...process.env, MIO_BACKGROUND_LAUNCH: '1' }
-  })
+  const storeRead = runBenchmarkGit(ROOT, [
+    'show',
+    `${baseline.baselineCommit}:src/main/claude-usage/store.ts`
+  ])
   assert.equal(storeRead.code, 0, storeRead.stderr)
   const currentStore = await readFile(join(ROOT, 'src/main/claude-usage/store.ts'), 'utf8')
   const frozenSources = new Map()

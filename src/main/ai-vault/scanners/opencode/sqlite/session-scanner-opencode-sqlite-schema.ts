@@ -3,6 +3,19 @@ import { columnExists, tableExists } from '../../../../opencode-usage/schema-hel
 
 // Centralize schema probes so readers tolerate release differences without inconsistent partial guards.
 
+export type OpenCodeSqliteSessionTable = 'session' | 'session_v2'
+
+export function canReadOpenCodeSessions(
+  db: SyncDatabase,
+  table: OpenCodeSqliteSessionTable
+): boolean {
+  return (
+    tableExists(db, table) &&
+    columnExists(db, table, 'time_created') &&
+    columnExists(db, table, 'time_updated')
+  )
+}
+
 /** Enough of `message` to count a session's turns. */
 export function canCountOpenCodeMessages(db: SyncDatabase): boolean {
   return (

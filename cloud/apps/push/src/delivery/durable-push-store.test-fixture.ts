@@ -94,7 +94,6 @@ export async function fixture({ ownDatabase = false, poolMax = 4 } = {}) {
 }
 
 export const CANDIDATE_SQL = "SELECT * FROM push_delivery_batches WHERE state = 'pending'"
-export const DEVICE_HEAD_SQL = 'SELECT (SELECT batch_id'
 
 // Parks the first claim transaction right after the matching statement, locks still held.
 export function pauseAfter(database: PushDatabase, prefix = CANDIDATE_SQL) {

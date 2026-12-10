@@ -1,3 +1,4 @@
+import type { WorkflowMention } from './native-chat-workflow-reference'
 import { formatNativeChatFileReference } from '../../../../../../shared/native-chat/input/composer/agent-image-paste'
 import {
   agentReferenceToken,
@@ -6,6 +7,7 @@ import {
 import type { HTMLAttributes, RefObject } from 'react'
 import { linkedSelectionText } from '../../paste/native-chat-pasted-links'
 import { toLfPastedText } from '@/lib/clipboard/clipboard-line-endings'
+import type { MarkdownTextEdit } from '../../../../../../shared/native-chat/input/composer/native-chat-markdown-line-edits'
 import { applyMentionSuggestion } from '../../../../../../shared/native-chat/input/composer/native-chat-composer-autocomplete'
 
 /** Text coordinates keep transport, attachments, and picker logic independent of the editor. */
@@ -31,7 +33,7 @@ export type NativeChatComposerInput = Pick<
     from: number,
     to: number,
     token: string,
-    agent?: OrchestrationAgentReference
+    agent?: OrchestrationAgentReference | WorkflowMention
   ) => void
   /** Shows a draft-leading `/btw ` or `/side ` as the side-chat pill; its text stays the same. */
   pillSideChatCommand?: () => void
@@ -41,6 +43,8 @@ export type NativeChatComposerInput = Pick<
   insertFileReferences?: (paths: string[]) => void
   /** One user paste transaction; ordinary history retains the replaced rich selection. */
   stagePastedText?: (token: string) => void
+  /** One undo step; false, changing nothing, when a range would cut into a pill. */
+  applyTextEdit?: (edit: MarkdownTextEdit) => boolean
   /** True only for collapsed carets at the first/last visual line, including wraps. */
   isCaretOnVisualEdge?: (edge: 'start' | 'end') => boolean
 }
@@ -96,7 +100,7 @@ export function writeNativeChatComposerText(
 
 /** What a picked `@` member puts in: its token (a bot's, a room's `@Name`), or an orchestration
  *  agent, which goes in as its pill with its reference as the text. */
-export type NativeChatMentionToken = string | OrchestrationAgentReference
+export type NativeChatMentionToken = string | OrchestrationAgentReference | WorkflowMention
 
 /** The draft after picking `path` under `@`. A member's token (a bot's, a room's `@Name`) goes in
  *  through the editor first, as its own undo step and over exactly the `@query` it replaces; the
@@ -115,7 +119,12 @@ export function applyNativeChatMention(
   mentionNameMatches?: (query: string) => boolean
 ): { draft: string; caret: number } {
   const agent = typeof mention === 'object' ? mention : undefined
-  const token = typeof mention === 'object' ? agentReferenceToken(mention) : mention
+  const token =
+    typeof mention === 'object'
+      ? 'workflowId' in mention
+        ? mention.token
+        : agentReferenceToken(mention)
+      : mention
   if (from !== undefined) {
     // A file goes in as its plain `@path`, as below; a member's token through the editor.
     const inserted = token ?? formatNativeChatFileReference(path)
@@ -138,7 +147,7 @@ function insertMentionToken(
   from: number,
   to: number,
   token: string,
-  agent?: OrchestrationAgentReference
+  agent?: OrchestrationAgentReference | WorkflowMention
 ): void {
   // The draft swallows one space after the caret, as the inserted token brings one.
   input?.insertMention?.(from, text.startsWith(' ', to) ? to + 1 : to, token, agent)

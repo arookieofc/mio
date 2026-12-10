@@ -1,5 +1,5 @@
 import { bindDeferredRpcOperation, defineRpcOperation } from '../../transport/rpc/rpc-operation'
-import type { RpcMethodName } from '../../../../src/shared/rpc-contract/rpc-params-catalog.generated'
+import type { MobileRpcMethodName as RpcMethodName } from '../../transport/rpc/mobile-rpc-send-contract'
 import { rpcResultVariant } from '../../transport/rpc/rpc-operation-result-reader'
 import type { RpcCompatibleReader } from '../../transport/rpc/rpc-operation-contract'
 import {

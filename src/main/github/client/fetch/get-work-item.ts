@@ -3,7 +3,7 @@ import {
   type LocalGitExecOptions
 } from '../../repositories/github-repository-identity'
 import type { IssueSourcePreference } from '../../../../shared/repository/repo-types'
-import { acquire, release } from '../../execution/github-operation-slots'
+import { withGitHubOperationSlot } from '../../execution/github-operation-slots'
 import { classifyGhError } from '../../api/gh-error-classification'
 import { extractExecError } from '../../../git/command-runner/process-capture/exec-error'
 
@@ -63,40 +63,78 @@ export async function getWorkItemWithRepository(
   } = {}
 ): Promise<WorkItemRepositoryLookup> {
   return withGitHubRepoExecution(repoPath, connectionId, localGitOptions, async () => {
-    await acquire()
-    try {
-      // Number-based issue lookup must honor the same selected source as its list.
-      if (type === 'issue') {
-        const { source } = await resolveIssueGitHubApiRepositorySource(
-          repoPath,
-          preference,
-          connectionId,
-          localGitOptions
-        )
-        // Explicit origin cannot fall back to ambient gh repository discovery.
-        if (!source && preference === 'origin') {
-          return { item: null, repository: null }
+    return withGitHubOperationSlot(
+      async () => {
+        // Number-based issue lookup must honor the same selected source as its list.
+        if (type === 'issue') {
+          const { source } = await resolveIssueGitHubApiRepositorySource(
+            repoPath,
+            preference,
+            connectionId,
+            localGitOptions
+          )
+          // Explicit origin cannot fall back to ambient gh repository discovery.
+          if (!source && preference === 'origin') {
+            return { item: null, repository: null }
+          }
+          const issueDetails =
+            includeIssueDetails && source
+              ? await getIssueDetailsViaGraphQL(
+                  repoPath,
+                  number,
+                  source,
+                  connectionId,
+                  localGitOptions,
+                  true
+                )
+              : undefined
+          return {
+            item:
+              issueDetails?.item ??
+              (await fetchIssueWorkItem(repoPath, source, number, connectionId, localGitOptions)),
+            repository: source,
+            ...(includeIssueDetails ? { issueDetails } : {})
+          }
         }
-        const issueDetails =
-          includeIssueDetails && source
-            ? await getIssueDetailsViaGraphQL(
-                repoPath,
-                number,
-                source,
-                connectionId,
-                localGitOptions,
-                true
-              )
-            : undefined
-        return {
-          item:
-            issueDetails?.item ??
-            (await fetchIssueWorkItem(repoPath, source, number, connectionId, localGitOptions)),
-          repository: source,
-          ...(includeIssueDetails ? { issueDetails } : {})
+        if (type === 'pr') {
+          return {
+            item: await fetchPullRequestWorkItemFromCandidates(
+              repoPath,
+              number,
+              connectionId,
+              localGitOptions,
+              preference,
+              { includeChecksSummary }
+            ),
+            repository: null
+          }
         }
-      }
-      if (type === 'pr') {
+
+        try {
+          const { source } = await resolveIssueGitHubApiRepositorySource(
+            repoPath,
+            preference,
+            connectionId,
+            localGitOptions
+          )
+          if (source || preference !== 'origin') {
+            const issue = await fetchIssueWorkItem(
+              repoPath,
+              source,
+              number,
+              connectionId,
+              localGitOptions
+            )
+            if (issue) {
+              return { item: issue, repository: source }
+            }
+          }
+        } catch (err) {
+          // Only genuine issue 404s permit trying a same-number PR; preserve transient failures.
+          if (classifyGhError(err).type !== 'not_found') {
+            throw err
+          }
+        }
         return {
           item: await fetchPullRequestWorkItemFromCandidates(
             repoPath,
@@ -108,50 +146,9 @@ export async function getWorkItemWithRepository(
           ),
           repository: null
         }
-      }
-
-      try {
-        const { source } = await resolveIssueGitHubApiRepositorySource(
-          repoPath,
-          preference,
-          connectionId,
-          localGitOptions
-        )
-        if (source || preference !== 'origin') {
-          const issue = await fetchIssueWorkItem(
-            repoPath,
-            source,
-            number,
-            connectionId,
-            localGitOptions
-          )
-          if (issue) {
-            return { item: issue, repository: source }
-          }
-        }
-      } catch (err) {
-        // Only genuine issue 404s permit trying a same-number PR; preserve transient failures.
-        const stderr = err instanceof Error ? err.message : String(err)
-        if (classifyGhError(stderr).type !== 'not_found') {
-          throw err
-        }
-      }
-      return {
-        item: await fetchPullRequestWorkItemFromCandidates(
-          repoPath,
-          number,
-          connectionId,
-          localGitOptions,
-          preference,
-          { includeChecksSummary }
-        ),
-        repository: null
-      }
-    } catch {
-      return { item: null, repository: null }
-    } finally {
-      release()
-    }
+      },
+      () => ({ item: null, repository: null })
+    )
   })
 }
 
@@ -200,67 +197,67 @@ export async function getWorkItemWithExactRepository(
     if (!matchedRepository) {
       return { item: null, repository: null }
     }
-    await acquire()
-    try {
-      if (options.preview) {
+    return withGitHubOperationSlot(
+      async () => {
+        if (options.preview) {
+          return {
+            item: await fetchWorkItemPreview(
+              repoPath,
+              matchedRepository,
+              number,
+              type,
+              connectionId,
+              localGitOptions
+            ),
+            repository: matchedRepository
+          }
+        }
+        if (type === 'issue') {
+          const issueDetails = options.issueDetails
+            ? await getIssueDetailsViaGraphQL(
+                repoPath,
+                number,
+                matchedRepository,
+                connectionId,
+                localGitOptions,
+                true,
+                options.issueDetails.fresh
+              )
+            : undefined
+          return {
+            item:
+              issueDetails?.item ??
+              (await fetchIssueWorkItem(
+                repoPath,
+                matchedRepository,
+                number,
+                connectionId,
+                localGitOptions
+              )),
+            repository: matchedRepository,
+            issueDetails
+          }
+        }
         return {
-          item: await fetchWorkItemPreview(
+          item: await fetchPullRequestWorkItem(
             repoPath,
             matchedRepository,
             number,
-            type,
             connectionId,
-            localGitOptions
+            localGitOptions,
+            options
           ),
           repository: matchedRepository
         }
+      },
+      (err) => {
+        // Only the failure class is logged: stderr and the command line name the repository.
+        const stderr = extractExecError(err).stderr || (err instanceof Error ? err.message : '')
+        console.warn(
+          `getWorkItemByOwnerRepo ${options.preview ? 'preview' : type} lookup failed: ${classifyGhError(stderr).type}`
+        )
+        return { item: null, repository: null }
       }
-      if (type === 'issue') {
-        const issueDetails = options.issueDetails
-          ? await getIssueDetailsViaGraphQL(
-              repoPath,
-              number,
-              matchedRepository,
-              connectionId,
-              localGitOptions,
-              true,
-              options.issueDetails.fresh
-            )
-          : undefined
-        return {
-          item:
-            issueDetails?.item ??
-            (await fetchIssueWorkItem(
-              repoPath,
-              matchedRepository,
-              number,
-              connectionId,
-              localGitOptions
-            )),
-          repository: matchedRepository,
-          issueDetails
-        }
-      }
-      return {
-        item: await fetchPullRequestWorkItem(
-          repoPath,
-          matchedRepository,
-          number,
-          connectionId,
-          localGitOptions,
-          options
-        ),
-        repository: matchedRepository
-      }
-    } catch (err) {
-      // Only the failure class is logged: stderr and the command line name the repository.
-      const stderr = extractExecError(err).stderr || (err instanceof Error ? err.message : '')
-      console.warn(
-        `getWorkItemByOwnerRepo ${options.preview ? 'preview' : type} lookup failed: ${classifyGhError(stderr).type}`
-      )
-      return { item: null, repository: null }
-    } finally {
-      release()
-    }
+    )
   })
 }

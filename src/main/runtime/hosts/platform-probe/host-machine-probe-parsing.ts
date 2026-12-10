@@ -1,3 +1,4 @@
+import { isRecord } from '../../../../shared/validation/is-record'
 import type { HostMachine } from '../../../../shared/execution-host/host-machine-line'
 
 // Firmware placeholders vendors leave in DMI/CIM model fields.
@@ -43,10 +44,6 @@ function pickModelName(productName: unknown, productFamily: unknown): string | n
 
 function isVirtualMachine(...fields: unknown[]): boolean {
   return fields.some((field) => typeof field === 'string' && VIRTUAL_MACHINE.test(field))
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function parseJsonRecord(stdout: string): Record<string, unknown> | null {

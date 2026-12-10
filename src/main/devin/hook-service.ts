@@ -1,21 +1,15 @@
 import type { SFTPWrapper } from 'ssh2'
-import type {
-  AgentHookInstallState,
-  AgentHookInstallStatus
-} from '../../shared/agent-hook-listener/configuration/agent-hook-types'
+import type { AgentHookInstallStatus } from '../../shared/agent-hook-listener/configuration/agent-hook-types'
+import { getManagedHooksStatus } from '../agent-hooks/installation/configuration/managed-hooks-status'
 import { buildWindowsAgentHookPostCommand } from '../agent-hooks/installation/commands/windows-agent-hook-post-command'
+import { buildStandardAgentHookScript } from '../agent-hooks/installation/scripts/standard-agent-hook-script'
+import { buildPosixFormAgentHookPostCommand } from '../agent-hooks/installation/scripts/hook-post-command'
 import { writeHooksJson } from '../agent-hooks/installation/configuration/hooks-json-write'
 import { writeManagedScript } from '../agent-hooks/installation/scripts/managed-hook-script-write'
 import { refreshManagedScriptIfPresent } from '../agent-hooks/installation/scripts/managed-hook-script-refresh'
 import { readTextFileRemote } from '../agent-hooks/installation/remote/hook-text-files-remote'
 import { writeHooksJsonRemote } from '../agent-hooks/installation/configuration/hooks-json-remote'
 import { writeManagedScriptRemote } from '../agent-hooks/installation/scripts/managed-script-write-remote'
-import {
-  buildPosixHookPayloadCapture,
-  buildPosixHookSpoolLines,
-  buildWindowsHookEnvironmentGuardLines
-} from '../agent-hooks/installation/scripts/hook-stdin-contract'
-import { posixCurlCommand } from '../agent-hooks/installation/scripts/hook-post-command'
 import {
   applyDevinManagedHooks,
   DEVIN_EVENTS,
@@ -38,48 +32,10 @@ import {
 } from './hook-config-json'
 
 function getManagedScript(target: 'local' | 'posix' = 'local'): string {
-  if (target === 'local' && process.platform === 'win32') {
-    return [
-      '@echo off',
-      'setlocal',
-      // Refresh endpoint credentials for PTYs that outlive an Mio restart.
-      'if defined MIO_AGENT_HOOK_ENDPOINT if exist "%MIO_AGENT_HOOK_ENDPOINT%" call "%MIO_AGENT_HOOK_ENDPOINT%" 2>nul',
-      ...buildWindowsHookEnvironmentGuardLines(),
-      buildWindowsAgentHookPostCommand('devin'),
-      'exit /b 0',
-      ''
-    ].join('\r\n')
-  }
-
-  return [
-    '#!/bin/sh',
-    ...buildPosixHookPayloadCapture(),
-    ...buildPosixHookSpoolLines('devin'),
-    // Refresh endpoint credentials for PTYs that outlive an Mio restart.
-    // Keep endpoint-file races and parse errors out of agent transcripts.
-    'if [ -n "$MIO_AGENT_HOOK_ENDPOINT" ] && [ -r "$MIO_AGENT_HOOK_ENDPOINT" ]; then',
-    '  . "$MIO_AGENT_HOOK_ENDPOINT" 2>/dev/null || :',
-    'fi',
-    'if [ -z "$MIO_AGENT_HOOK_PORT" ] || [ -z "$MIO_AGENT_HOOK_TOKEN" ] || [ -z "$MIO_PANE_KEY" ]; then',
-    '  spool_hook_event',
-    '  exit 0',
-    'fi',
-    // Form encoding handles filesystem paths containing quotes or newlines.
-    // stdin keeps large payloads off the command line to avoid EDR false positives.
-    `printf '%s' "$payload" | ${posixCurlCommand()} -sS -X POST "http://127.0.0.1:\${MIO_AGENT_HOOK_PORT}/hook/devin" \\`,
-    '  --connect-timeout 0.5 --max-time 1.5 \\',
-    '  -H "Content-Type: application/x-www-form-urlencoded" \\',
-    '  -H "X-Mio-Agent-Hook-Token: ${MIO_AGENT_HOOK_TOKEN}" \\',
-    '  --data-urlencode "paneKey=${MIO_PANE_KEY}" \\',
-    '  --data-urlencode "tabId=${MIO_TAB_ID}" \\',
-    '  --data-urlencode "launchToken=${MIO_AGENT_LAUNCH_TOKEN}" \\',
-    '  --data-urlencode "worktreeId=${MIO_WORKTREE_ID}" \\',
-    '  --data-urlencode "env=${MIO_AGENT_HOOK_ENV}" \\',
-    '  --data-urlencode "version=${MIO_AGENT_HOOK_VERSION}" \\',
-    '  --data-urlencode "payload@-" >/dev/null 2>&1 || spool_hook_event',
-    'exit 0',
-    ''
-  ].join('\n')
+  return buildStandardAgentHookScript('devin', target, {
+    windowsPostCommand: buildWindowsAgentHookPostCommand,
+    posixPostCommand: buildPosixFormAgentHookPostCommand
+  })
 }
 
 export class DevinHookService {
@@ -101,41 +57,16 @@ export class DevinHookService {
       }
     }
 
-    const command = getDevinManagedCommand(scriptPath)
-    const missing: string[] = []
-    let presentCount = 0
-    for (const event of DEVIN_EVENTS) {
-      const definitions = Array.isArray(config.hooks?.[event.eventName])
-        ? config.hooks![event.eventName]!
-        : []
-      const hasCommand = definitions.some((definition) =>
-        (definition.hooks ?? []).some((hook) => hook.command === command)
-      )
-      if (hasCommand) {
-        presentCount += 1
-      } else {
-        missing.push(event.eventName)
-      }
-    }
-    const managedHooksPresent = presentCount > 0
-    let state: AgentHookInstallState
-    let detail: string | null
-    if (missing.length === 0) {
-      state = 'installed'
-      detail = null
-    } else if (presentCount === 0) {
-      state = 'not_installed'
-      detail = null
-    } else {
-      state = 'partial'
-      detail = `Managed hook missing for events: ${missing.join(', ')}`
-    }
-    return {
-      agent: 'devin',
-      state,
+    const status = getManagedHooksStatus(
+      'devin',
+      config,
       configPath,
-      managedHooksPresent,
-      detail: mergeHookInstallDetail(detail, readConfigFromMioOverlapDetail(config))
+      getDevinManagedCommand(scriptPath),
+      DEVIN_EVENTS
+    )
+    return {
+      ...status,
+      detail: mergeHookInstallDetail(status.detail, readConfigFromMioOverlapDetail(config))
     }
   }
 

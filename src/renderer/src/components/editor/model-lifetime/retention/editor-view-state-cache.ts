@@ -1,4 +1,4 @@
-import type { editor, ISelection } from 'monaco-editor'
+import type { editor } from 'monaco-editor'
 import type { EditorSelection, Text } from '@codemirror/state'
 
 // Twenty entries covers typical recent files while bounding retained editor state.
@@ -25,9 +25,6 @@ export function setWithLRU<K, V>(
 // Module maps preserve positions across remount without broadcasting store updates on every scroll.
 export const scrollTopCache = new Map<string, number>()
 
-// Keep cursor/selection changes outside Zustand for the same no-rerender reason.
-export const editorSelectionCache = new Map<string, readonly ISelection[]>()
-
 export type CodeMirrorHistoryOwner = { fileId: string; fileKey: string; viewStateKey: string }
 
 export const codeMirrorHistoryCache = new Map<
@@ -37,6 +34,7 @@ export const codeMirrorHistoryCache = new Map<
     doc: Text
     selection: EditorSelection
     history: unknown
+    workspaceHistoryMarkers?: ReadonlySet<string>
   }
 >()
 
@@ -63,6 +61,3 @@ export const mediaVolumePreference = { volume: 1, muted: false }
 
 // Monaco diff view state includes both cursors/selections and model state; preserve that context beyond numeric scrolling, as VS Code does.
 export const diffViewStateCache = new Map<string, editor.IDiffEditorViewState>()
-
-// Full Monaco view state carries folds and horizontal scroll that scrollTop/selection caches miss.
-export const editorViewStateCache = new Map<string, editor.ICodeEditorViewState>()

@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict'
-import { createServer } from 'node:http'
 import { mkdir, writeFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
-import { fileURLToPath } from 'node:url'
-import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
+import { assertReadyHidden, createDevelopmentRendererProbe } from './hidden-renderer-connection.mjs'
+import { serveProbeHttp } from './hidden-probe-http-server.mjs'
 
 // Live WebView2 proof for the new client-route cookie jar names: resolving a
 // synthetic route identity yields a `persist:tauri-browser-v1-<slug>-<hash>`
@@ -15,33 +14,13 @@ import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer
 // stays isolated via per-partition `data_directory` isolation on Windows (and
 // `data_store_identifier` on macOS/iOS). Refuses visible windows and foreign
 // checkouts like the sibling checks.
-const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const { root, connections, connectRenderer } = createDevelopmentRendererProbe()
 const HOST = '127.0.0.1'
 const PORT = 19231
 const PAGE_A = 'e2e-jar-check-a'
 const PAGE_B = 'e2e-jar-check-b'
-const connections = new Set()
 
 const pageHtml = `<!doctype html><html><head><title>Jar</title></head><body>jar probe</body></html>`
-
-function serve() {
-  const server = createServer((request, response) => {
-    response.writeHead(200, { 'content-type': 'text/html' })
-    response.end(pageHtml)
-  })
-  const sockets = new Set()
-  server.on('connection', (socket) => {
-    sockets.add(socket)
-    socket.on('close', () => sockets.delete(socket))
-  })
-  server.destroySockets = () => {
-    for (const socket of sockets) {
-      socket.destroy()
-    }
-  }
-  return new Promise((fulfill) => server.listen(PORT, HOST, () => fulfill(server)))
-}
 
 async function invoke(page, command, args) {
   return page.evaluate(
@@ -77,8 +56,11 @@ async function readCookie(pageId, page) {
 let server
 let page
 try {
-  server = await serve()
-  page = await connectDevelopmentRenderer(endpoint, connections)
+  server = await serveProbeHttp(HOST, PORT, (request, response) => {
+    response.writeHead(200, { 'content-type': 'text/html' })
+    response.end(pageHtml)
+  })
+  page = await connectRenderer()
   await assertReadyHidden(page, root)
 
   const identityA = {

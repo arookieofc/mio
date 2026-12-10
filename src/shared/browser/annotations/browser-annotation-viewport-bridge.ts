@@ -1,6 +1,5 @@
 import type { BrowserGrabRect } from '../element-grab/browser-grab-types'
 import { COMPOSED_TREE_SCRIPT } from '../element-grab/browser-composed-tree-script'
-import { isValidBrowserGrabRect } from './browser-annotation-viewport-report'
 
 export type BrowserAnnotationViewportBridgeMarker = {
   id: string
@@ -27,42 +26,9 @@ export type BrowserAnnotationViewportBridgeOptions = {
   token: string
 }
 
-export const BROWSER_ANNOTATION_VIEWPORT_BRIDGE_WORLD_ID = 1207
 export const BROWSER_ANNOTATION_VIEWPORT_MESSAGE_PREFIX = '__mio_annotation_viewport__:'
 // Set by the grab overlay on the element it froze on, so the isolated bridge can measure it.
 export const BROWSER_GRAB_SELECTED_ATTRIBUTE = 'data-mio-grab-selected'
-// Set by the grab overlay on the element a hover read (C/S) describes, so the preload can match it to its own hit.
-export const BROWSER_GRAB_HOVER_ATTRIBUTE = 'data-mio-grab-hover'
-
-export function isValidBrowserAnnotationViewportBridgeToken(value: unknown): value is string {
-  return typeof value === 'string' && /^[a-zA-Z0-9_-]{16,80}$/.test(value)
-}
-
-export function isValidBrowserAnnotationViewportBridgeMarkers(
-  value: unknown
-): value is BrowserAnnotationViewportBridgeMarker[] {
-  return (
-    Array.isArray(value) &&
-    value.length <= 50 &&
-    value.every((marker) => {
-      if (!marker || typeof marker !== 'object') {
-        return false
-      }
-      const candidate = marker as Record<string, unknown>
-      return (
-        typeof candidate.id === 'string' &&
-        candidate.id.length > 0 &&
-        candidate.id.length <= 100 &&
-        Number.isInteger(candidate.index) &&
-        (candidate.index as number) >= 0 &&
-        (candidate.index as number) < 100 &&
-        typeof candidate.isFixed === 'boolean' &&
-        isValidBrowserGrabRect(candidate.rectPage) &&
-        isValidBrowserGrabRect(candidate.rectViewport)
-      )
-    })
-  )
-}
 
 // Why: persisted badges need to follow guest scroll without a React roundtrip;
 // the bridge mirrors only numeric marker geometry into a closed shadow overlay.

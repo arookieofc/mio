@@ -14,13 +14,6 @@ function darwinMajorForMacosMajor(macosMajor: number): number | null {
   return macosMajor >= 26 ? macosMajor - 1 : null
 }
 
-function macosMajorForDarwinMajor(darwinMajor: number): number | null {
-  if (darwinMajor < 20) {
-    return null
-  }
-  return darwinMajor <= 24 ? darwinMajor - 9 : darwinMajor + 1
-}
-
 /** The exact Darwin version for a macOS floor; throws when the floor has no verified mapping. */
 export function darwinVersionForMacos(macosVersion: string): string {
   const trimmed = macosVersion.trim()
@@ -36,18 +29,4 @@ export function darwinVersionForMacos(macosVersion: string): string {
     )
   }
   return `${darwinMajor}.0.0`
-}
-
-/** The macOS version a manifest's parsed Darwin floor stands for, e.g. [22, 5, 0] -> 13.4. */
-export function macosVersionForDarwinFloor(darwinParts: readonly number[]): string | null {
-  const [major = 0, minor = 0, patch = 0] = darwinParts
-  const darwinVersion = `${major}.${minor}.${patch}`
-  const minorFloor = Object.entries(MINOR_FLOOR_DARWIN_VERSIONS).find(
-    ([, darwin]) => darwin === darwinVersion
-  )
-  if (minorFloor) {
-    return minorFloor[0]
-  }
-  const macosMajor = macosMajorForDarwinMajor(major)
-  return macosMajor === null ? null : String(macosMajor)
 }

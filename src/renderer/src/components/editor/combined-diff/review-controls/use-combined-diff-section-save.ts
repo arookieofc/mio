@@ -1,4 +1,5 @@
-import { useCallback, useContext, useLayoutEffect, useRef } from 'react'
+import { useCallback, useContext, useRef } from 'react'
+import { useLatestLayoutRef } from '@/hooks/useLatestRef'
 import type React from 'react'
 import type { editor as monacoEditor } from 'monaco-editor'
 import { useAppStore } from '@/store'
@@ -11,7 +12,6 @@ import {
   getStoredTextDiffResult,
   isPrunedTextDiffResult
 } from '../../diff/large-files/large-diff-section-content'
-import { removeDiffSectionMeasuredHeight } from '../../diff/sections/diff-section-height-cache'
 import { getDiskBaselineSignature } from '../../../../../../shared/file-write/disk-baseline-signature'
 import { writeEditorSave } from '../../save/queue/editor-save-disk-precondition'
 import { withEditorFileWriteLock } from '../../save/queue/editor-file-write-lock'
@@ -22,12 +22,10 @@ import { confirmEditorUtf8Conversion } from '../../save/commands/editor-file-sav
 export function useCombinedDiffSectionSave({
   file,
   sectionsRef,
-  setSectionHeights,
   setSections
 }: {
   file: OpenFile
   sectionsRef: React.RefObject<DiffSection[]>
-  setSectionHeights: React.Dispatch<React.SetStateAction<Record<number, number>>>
   setSections: React.Dispatch<React.SetStateAction<DiffSection[]>>
 }) {
   const modifiedEditorsRef = useRef<Map<number, monacoEditor.IStandaloneCodeEditor>>(new Map())
@@ -116,7 +114,6 @@ export function useCombinedDiffSectionSave({
           return undefined
         }
         writtenBySectionRef.current.set(sectionKey, { operation, content })
-        setSectionHeights((prev) => removeDiffSectionMeasuredHeight(prev, savedIndex))
         setSections((prev) =>
           prev.map((s) => {
             if (s.key !== sectionKey || s.operation !== operation) {
@@ -152,7 +149,7 @@ export function useCombinedDiffSectionSave({
       }
       return undefined
     },
-    [file.filePath, sectionsRef, setSectionHeights, setSections]
+    [file.filePath, sectionsRef, setSections]
   )
 
   const confirm = useContext(ConfirmationDialogContext)
@@ -189,10 +186,7 @@ export function useCombinedDiffSectionSave({
     [confirm, runSectionSave, sectionsRef]
   )
 
-  const handleSectionSaveRef = useRef(handleSectionSave)
-  useLayoutEffect(() => {
-    handleSectionSaveRef.current = handleSectionSave
-  }, [handleSectionSave])
+  const handleSectionSaveRef = useLatestLayoutRef(handleSectionSave)
 
   return { handleSectionSaveRef, modifiedEditorsRef }
 }

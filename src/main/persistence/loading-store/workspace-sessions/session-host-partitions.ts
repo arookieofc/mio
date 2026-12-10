@@ -5,6 +5,7 @@ import { sanitizeWorkspaceSessionTerminalRetirements } from '../../../runtime/te
 import {
   LOCAL_EXECUTION_HOST_ID,
   normalizeExecutionHostId,
+  parseRoutableExecutionHostId,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 import type { HostWorktreeTarget } from '../../../../shared/worktree/host-qualified-identity'
@@ -113,20 +114,21 @@ export class SessionHostPartitionOperations {
     return [...hostIds]
   }
 
-  removeWorkspaceSessionHost(hostId: ExecutionHostId): void {
-    const runtime = this[sessionHostPartitionOperationsContext].runtime
+  /** Drop a cached paired-server partition; local, SSH, and unresolved-owner hosts are never pruned. */
+  pruneRuntimeWorkspaceSessionHost(hostId: ExecutionHostId): boolean {
+    const { runtime, scheduling } = this[sessionHostPartitionOperationsContext]
     const partitions = runtime.state.workspaceSessionsByHostId
-    if (hostId === LOCAL_EXECUTION_HOST_ID || partitions?.[hostId] === undefined) {
-      return
+    if (
+      parseRoutableExecutionHostId(hostId)?.kind !== 'runtime' ||
+      partitions?.[hostId] === undefined
+    ) {
+      return false
     }
     const { [hostId]: _removed, ...remaining } = partitions
     runtime.state.workspaceSessionsByHostId = remaining
     invalidateLocalWorktreeMetadataPruneInputs()
-    scheduleSave(
-      this[sessionHostPartitionOperationsContext].scheduling,
-      ['workspaceSessionsByHostId'],
-      hostId
-    )
+    scheduleSave(scheduling, ['workspaceSessionsByHostId'], hostId)
+    return true
   }
 
   readTerminalScrollbackSnapshotAsync(ref: string): Promise<string | null> {

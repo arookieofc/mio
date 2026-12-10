@@ -1,3 +1,7 @@
+import { isRecord } from '../../../../../../shared/validation/is-record'
+
+export { isRecord }
+
 export type IpynbCellKind = 'code' | 'markdown' | 'raw'
 
 export type IpynbOutput =
@@ -46,10 +50,6 @@ const JUPYTER_LANGUAGE_TO_MONACO_LANGUAGE: Record<string, string> = {
   'c++12': 'cpp',
   'c++14': 'cpp',
   'c++': 'cpp'
-}
-
-export function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 export function concatIpynbMultilineString(value: unknown): string {

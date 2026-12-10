@@ -1,3 +1,4 @@
+import { createListenerSubscription } from '../../../../src/shared/events/listener-set'
 import { useSyncExternalStore } from 'react'
 
 // A blank tab made from + opens with its address field focused, once; revisiting it later doesn't.
@@ -22,10 +23,7 @@ export function useNewBrowserTabAddressFocus(browserPageId: string | null | unde
   done: () => void
 } {
   const pending = useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener)
-      return () => listeners.delete(listener)
-    },
+    createListenerSubscription(listeners),
     () => browserPageId != null && awaitingFocus.has(browserPageId)
   )
   return {

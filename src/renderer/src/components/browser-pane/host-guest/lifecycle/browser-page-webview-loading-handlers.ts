@@ -1,6 +1,4 @@
-import type { BrowserWebviewElement } from '../../../../../../shared/desktop-api/browser-webview-element'
 import { cachedBrowserGuestMetadata } from '../metadata/browser-guest-metadata-cache'
-import type { Dispatch, MutableRefObject, RefObject, SetStateAction } from 'react'
 import {
   normalizeBrowserNavigationUrl,
   redactKagiSessionToken
@@ -22,27 +20,29 @@ import {
 } from '../../describe-page/browser-page-url-display'
 import type {
   BrowserPageFailLoadEvent,
-  BrowserPageRecoveryNavigationValidation,
-  BrowserPageUrlSetter,
   BrowserTabPageState
 } from '../../describe-page/browser-page-types'
+import type { BrowserPageWebviewGuestSessionArgs } from './browser-page-webview-guest-session'
+import type { BrowserPageWebviewNavigationHandlersArgs } from './browser-page-webview-navigation-handlers'
 
-export type BrowserPageWebviewLoadingHandlersArgs = {
-  webview: BrowserWebviewElement
-  browserTabId: string
-  faviconUrlRef: MutableRefObject<string | null>
-  browserTabUrlRef: MutableRefObject<string>
-  addressBarValueRef: MutableRefObject<string>
-  addressBarInputRef: RefObject<HTMLInputElement | null>
-  activeLoadFailureRef: MutableRefObject<BrowserLoadError | null>
-  lastKnownWebviewUrlRef: MutableRefObject<string | null>
-  keepAddressBarFocusRef: MutableRefObject<boolean>
-  recoveryNavigationValidationRef: MutableRefObject<BrowserPageRecoveryNavigationValidation | null>
-  onUpdatePageStateRef: MutableRefObject<(tabId: string, updates: BrowserTabPageState) => void>
-  onSetUrlRef: MutableRefObject<BrowserPageUrlSetter>
-  setAddressBarValue: Dispatch<SetStateAction<string>>
-  focusAddressBarNow: () => boolean
-}
+export type BrowserPageWebviewLoadingHandlersArgs = Pick<
+  BrowserPageWebviewGuestSessionArgs &
+    Omit<BrowserPageWebviewNavigationHandlersArgs, keyof BrowserPageWebviewGuestSessionArgs>,
+  | 'webview'
+  | 'browserTabId'
+  | 'faviconUrlRef'
+  | 'browserTabUrlRef'
+  | 'addressBarValueRef'
+  | 'addressBarInputRef'
+  | 'activeLoadFailureRef'
+  | 'lastKnownWebviewUrlRef'
+  | 'keepAddressBarFocusRef'
+  | 'recoveryNavigationValidationRef'
+  | 'onUpdatePageStateRef'
+  | 'onSetUrlRef'
+  | 'setAddressBarValue'
+  | 'focusAddressBarNow'
+>
 
 export type BrowserPageWebviewLoadingHandlers = {
   handleDidStopLoading: () => BrowserTabPageState | null

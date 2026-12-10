@@ -211,11 +211,6 @@ export function normalizeExecutionHostScope(value: string | null | undefined): E
   return normalizeExecutionHostId(normalized) ?? ALL_EXECUTION_HOSTS_SCOPE
 }
 
-// An omitted request scope means this host; share the rule so renderer and callers agree on fan-out.
-export function requestedExecutionHostScope(value: string | null | undefined): ExecutionHostScope {
-  return normalizeExecutionHostScope(value ?? LOCAL_EXECUTION_HOST_ID)
-}
-
 export function normalizeVisibleExecutionHostIds(
   value: readonly string[] | null | undefined
 ): ExecutionHostId[] | null {

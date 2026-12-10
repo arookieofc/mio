@@ -46,18 +46,6 @@ export function googleSetupKeyRefusedLine(reason: string): string {
   return `The key download didn't reach Mio: ${reason}`
 }
 
-/** Whether a click's effects must leave out this page's text: Google Cloud's client page in a setup's
- *  tab. The Create dialog shows the client secret until it's closed, and saving the key doesn't
- *  close it, so this holds whatever the run's state rather than until the key arrives. */
-export function googleSetupWithholdsPageText(
-  runs: readonly GoogleSetupRun[],
-  page: { browserPageId: string; url: string }
-): boolean {
-  return (
-    isGoogleClientsPage(page.url) && runs.some((run) => run.browserPageId === page.browserPageId)
-  )
-}
-
 /** A download as it starts: which page, in which workspace, from which document. */
 export type GoogleSetupKeyDownloadStart = {
   browserPageId: string

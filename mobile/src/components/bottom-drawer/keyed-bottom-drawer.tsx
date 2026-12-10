@@ -1,6 +1,10 @@
-import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useLayoutEffect, useState } from 'react'
+import { useLatestRef } from '../../hooks/use-latest-ref'
 import { MountedBottomDrawer, type MountedBottomDrawerProps } from './mounted-bottom-drawer'
-import { useBottomDrawerModalHost } from './bottom-drawer-modal-host-scope'
+import {
+  InsideBottomDrawerContext,
+  useBottomDrawerModalHost
+} from './bottom-drawer-modal-host-scope'
 import { SheetPageScrollContext } from '../nav-bar/sheet-page-scroll'
 
 // Own one Modal and swap only after prior unmount commit: iOS rejects second presentation even mid-close.
@@ -40,10 +44,7 @@ export function KeyedBottomDrawer<T>({
     released: null,
     epoch: 0
   }))
-  const onAfterCloseRef = useRef(onAfterClose)
-  useEffect(() => {
-    onAfterCloseRef.current = onAfterClose
-  }, [onAfterClose])
+  const onAfterCloseRef = useLatestRef(onAfterClose)
 
   const next = followRequest(state, sheet, sheetKey)
   // Why: present in the same render as the request so opening does not add a blank commit.
@@ -89,7 +90,9 @@ export function KeyedBottomDrawer<T>({
       onHidden={handleHidden}
     >
       <SheetPageScrollContext.Provider value={null}>
-        {children(presented)}
+        <InsideBottomDrawerContext.Provider value={true}>
+          {children(presented)}
+        </InsideBottomDrawerContext.Provider>
       </SheetPageScrollContext.Provider>
     </MountedBottomDrawer>
   )

@@ -60,7 +60,7 @@ export function useServerSettingValue<T>(args: {
 }): {
   setting: HostSetting<T>
   /** `shown` displays at once, so a second edit builds on it (list rows derive the next value). */
-  update: (updates: Record<string, unknown>, shown?: T) => Promise<void>
+  update: (updates: Record<string, unknown>, shown?: T, onFailure?: () => void) => Promise<void>
   retry: () => void
 } {
   const { environmentId, read, updateFailedMessage } = args
@@ -127,7 +127,7 @@ export function useServerSettingValue<T>(args: {
         ? remote.setting
         : { state: 'loading' },
     retry,
-    update: async (updates, shown) => {
+    update: async (updates, shown, onFailure) => {
       if (!environmentId) {
         return
       }
@@ -151,6 +151,9 @@ export function useServerSettingValue<T>(args: {
           id: `host-setting:${environmentId}`,
           description: errorMessage(error)
         })
+        if (written === generation.current) {
+          onFailure?.()
+        }
         // Put back what the host really has, unless a later edit took over.
         void readHostSettings(environmentId).then(
           (result) => {

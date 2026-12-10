@@ -44,8 +44,3 @@ export const EAGER_SERVICE_RPC_METHODS = [
 ] as const
 
 export const EAGER_RPC_METHODS = [...EAGER_CORE_RPC_METHODS, ...EAGER_SERVICE_RPC_METHODS] as const
-
-export const DEFAULT_RPC_DISPATCH_CONFIG = {
-  methods: EAGER_RPC_METHODS,
-  lazyGroups: DEFAULT_LAZY_RPC_METHOD_GROUPS
-} as const

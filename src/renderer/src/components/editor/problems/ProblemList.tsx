@@ -79,7 +79,8 @@ export function ProblemList({
                   <strong>{labels[item.severity]}</strong> · {item.message}
                 </span>
                 <span className="max-w-full break-all font-mono text-xs text-muted-foreground">
-                  {item.relativePath}:{item.line}:{item.column} {item.source} {item.code}
+                  {item.relativePath ? `${item.relativePath}:` : ''}
+                  {item.line}:{item.column} {item.source} {item.code}
                 </span>
                 {item.task && (
                   <span className="max-w-full break-words text-xs text-muted-foreground">

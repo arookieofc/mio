@@ -9,6 +9,7 @@ import {
 } from '../../../shared/plugins/installation/plugin-install-lockfile'
 import { writePluginFileAtomically } from './plugin-atomic-file-write'
 import { recoverPluginLockfile } from './plugin-install-provenance'
+import { runKeyedSerializedOperation } from '../../../shared/concurrency/keyed-serialized-operations'
 
 export const PLUGIN_LOCKFILE_MAX_BYTES = 5 * 1024 * 1024
 const lockfileAccessChains = new Map<string, Promise<void>>()
@@ -17,29 +18,11 @@ export function pluginLockfilePath(pluginsDir: string): string {
   return join(pluginsDir, 'plugins.lock.json')
 }
 
-async function serializeLockfileAccess<T>(
-  pluginsDir: string,
-  operation: () => Promise<T>
-): Promise<T> {
-  const previous = lockfileAccessChains.get(pluginsDir) ?? Promise.resolve()
-  const run = previous.catch(() => undefined).then(operation)
-  const settled = run.then(
-    () => undefined,
-    () => undefined
-  )
-  lockfileAccessChains.set(pluginsDir, settled)
-  try {
-    return await run
-  } finally {
-    if (lockfileAccessChains.get(pluginsDir) === settled) {
-      lockfileAccessChains.delete(pluginsDir)
-    }
-  }
-}
-
 /** Cap index reads so corrupt files cannot force unbounded main-process allocation on refresh. */
 export async function readPluginLockfile(pluginsDir: string): Promise<PluginLockfile> {
-  return serializeLockfileAccess(pluginsDir, () => readPluginLockfileUnserialized(pluginsDir))
+  return runKeyedSerializedOperation(lockfileAccessChains, pluginsDir, () =>
+    readPluginLockfileUnserialized(pluginsDir)
+  )
 }
 
 async function readPluginLockfileUnserialized(pluginsDir: string): Promise<PluginLockfile> {
@@ -67,7 +50,9 @@ async function readPluginLockfileUnserialized(pluginsDir: string): Promise<Plugi
 }
 
 export async function writePluginLockfile(pluginsDir: string, lock: PluginLockfile): Promise<void> {
-  await serializeLockfileAccess(pluginsDir, () => writePluginLockfileUnserialized(pluginsDir, lock))
+  await runKeyedSerializedOperation(lockfileAccessChains, pluginsDir, () =>
+    writePluginLockfileUnserialized(pluginsDir, lock)
+  )
 }
 
 async function writePluginLockfileUnserialized(

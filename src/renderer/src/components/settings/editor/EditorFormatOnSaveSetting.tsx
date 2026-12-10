@@ -11,7 +11,7 @@ export function getFormatOnSaveSearchEntry(t: Translate = translate) {
     title: t('settings.editorFormatOnSave.47b45a6179', 'Format on save'),
     description: t(
       'settings.editorFormatOnSave.description',
-      'Format text before manual saves and auto save. Configure a formatter command in Settings > Projects. Off by default.'
+      'Format before manual saves and auto save. Use the project formatter command when configured, or the IDE formatter for trusted projects.'
     ),
     keywords: translateSearchKeyword(
       'settings.editorFormatOnSave.keywords',
@@ -22,13 +22,15 @@ export function getFormatOnSaveSearchEntry(t: Translate = translate) {
   }
 }
 
-export function EditorFormatOnSaveSetting({
-  settings,
-  updateSettings
-}: {
+type SaveActionSettingProps = {
   settings: GlobalSettings
   updateSettings: (updates: Partial<GlobalSettings>) => void
-}): React.JSX.Element {
+}
+
+function EditorFormatOnSaveSetting({
+  settings,
+  updateSettings
+}: SaveActionSettingProps): React.JSX.Element {
   const t = useTranslate()
   const entry = getFormatOnSaveSearchEntry(t)
   return (
@@ -40,5 +42,49 @@ export function EditorFormatOnSaveSetting({
         onChange={() => updateSettings({ editorFormatOnSave: !settings.editorFormatOnSave })}
       />
     </SearchableSetting>
+  )
+}
+
+export function getOrganizeImportsOnSaveSearchEntry(t: Translate = translate) {
+  return {
+    title: t('settings.editorOrganizeImportsOnSave.title', 'Organize imports on save'),
+    description: t(
+      'settings.editorOrganizeImportsOnSave.description',
+      'Organize imports on manual saves and when Save before running is enabled. Requires a trusted project and a language provider.'
+    ),
+    keywords: translateSearchKeyword(
+      'settings.editorOrganizeImportsOnSave.keywords',
+      'organize optimize imports save language server',
+      undefined,
+      t
+    )
+  }
+}
+
+function EditorOrganizeImportsOnSaveSetting({
+  settings,
+  updateSettings
+}: SaveActionSettingProps): React.JSX.Element {
+  const entry = getOrganizeImportsOnSaveSearchEntry(useTranslate())
+  return (
+    <SearchableSetting id={GENERAL_SETTING_ANCHORS.organizeImportsOnSave} {...entry}>
+      <SettingsSwitchRow
+        label={entry.title}
+        description={entry.description}
+        checked={settings.editorOrganizeImportsOnSave === true}
+        onChange={() =>
+          updateSettings({ editorOrganizeImportsOnSave: !settings.editorOrganizeImportsOnSave })
+        }
+      />
+    </SearchableSetting>
+  )
+}
+
+export function EditorSourceSaveActionSettings(props: SaveActionSettingProps): React.JSX.Element {
+  return (
+    <>
+      <EditorFormatOnSaveSetting {...props} />
+      <EditorOrganizeImportsOnSaveSetting {...props} />
+    </>
   )
 }

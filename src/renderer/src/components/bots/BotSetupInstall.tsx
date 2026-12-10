@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
+import { useLatestRef } from '@/hooks/useLatestRef'
 import { useManagedRuntimeInstall } from '@/runtime/hosts/installation/use-managed-runtime-install'
 import { botRefKey, botTarget } from '@/lib/bot-hosts'
 import { useAntigravityChatSignIn } from '@/components/provider-accounts/use-antigravity-chat-sign-in'
@@ -49,10 +50,7 @@ export function useBotSetupInstall(
   const waiting = install !== null || signIn !== null
   // A sign-in the host has not reported yet could still be owed, so the retry waits for it.
   const ready = installed && !changing && !waiting && (!signsIn || signInStatus === 'known')
-  const latestRetry = useRef(retry)
-  useEffect(() => {
-    latestRetry.current = retry
-  }, [retry])
+  const latestRetry = useLatestRef(retry)
   const key = botRefKey(bot)
   useEffect(() => {
     if (waiting) {

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react'
+import { useLatestRefEffect } from '@/hooks/useLatestRef'
 
 /** Closes a submenu `delayMs` after the pointer moves elsewhere, unless it comes back first; the first
  *  `schedule` starts the countdown and later ones keep it, so pointer moves don't keep restarting it. */
@@ -8,9 +9,7 @@ export function useDelayedSubmenuClose(
 ): { schedule: () => void; cancel: () => void } {
   const timer = useRef<number | undefined>(undefined)
   const closeRef = useRef(close)
-  useEffect(() => {
-    closeRef.current = close
-  }, [close])
+  useLatestRefEffect(closeRef, close)
   const cancel = useCallback((): void => {
     window.clearTimeout(timer.current)
     timer.current = undefined

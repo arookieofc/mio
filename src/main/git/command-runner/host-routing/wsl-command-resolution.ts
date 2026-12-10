@@ -67,10 +67,6 @@ export type ResolvedCommand = {
 
 let defaultWslDistroOverride: string | null = null
 
-export function setDefaultWslDistroOverride(distro: string | null): void {
-  defaultWslDistroOverride = distro
-}
-
 /** The distro a cwd-less gh/glab call falls back to when the host CLI is missing. */
 export function defaultWslCliDistro(): string | null {
   return defaultWslDistroOverride ?? getDefaultWslDistro()

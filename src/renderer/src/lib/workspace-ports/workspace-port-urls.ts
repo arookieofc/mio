@@ -102,14 +102,6 @@ function forwardMatchKey(host: string, port: number): string {
   return portForwardKey(hostname.endsWith('.localhost') ? 'localhost' : hostname, port)
 }
 
-/** The address of an SSH host's loopback URL through the forward of its port; null when that port is not forwarded. */
-export function forwardedUrlForRemoteUrl(
-  rawUrl: string,
-  forwards: readonly PortForwardEntry[]
-): string | null {
-  return forwardedTargetForRemoteUrl(rawUrl, forwards)?.url ?? null
-}
-
 /** The forward of a remote loopback URL's port and the local URL through it. */
 export function forwardedTargetForRemoteUrl(
   rawUrl: string,

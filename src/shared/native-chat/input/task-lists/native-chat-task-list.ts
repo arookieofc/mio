@@ -1,3 +1,5 @@
+import { asRecord as record } from '../../../records/as-record'
+
 export type NativeChatTaskStatus = 'pending' | 'in_progress' | 'completed'
 export type NativeChatTask = {
   content: string
@@ -14,12 +16,6 @@ export type NativeChatTaskListTool = 'todowrite' | 'update_plan'
 export function nativeChatTaskListTool(name: string): NativeChatTaskListTool | null {
   const normalized = name.trim().toLowerCase()
   return normalized === 'todowrite' || normalized === 'update_plan' ? normalized : null
-}
-
-function record(value: unknown): Record<string, unknown> | null {
-  return value !== null && typeof value === 'object' && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : null
 }
 
 function nonemptyString(value: unknown): string | undefined {
@@ -68,24 +64,6 @@ export function normalizeNativeChatTaskList(
   const explanation = tool === 'update_plan' ? nonemptyString(value?.explanation) : undefined
   return { tasks, ...(explanation ? { explanation } : {}) }
 }
-
-/** Shared task copy for desktop translations and direct mobile rendering. */
-export const NATIVE_CHAT_TASK_LIST_COPY = {
-  title: 'Tasks',
-  completed: 'Completed',
-  inProgress: 'In progress',
-  pending: 'Pending',
-  empty: 'No tasks',
-  progress: '{{completed}} of {{total}} tasks completed',
-  added: 'Added {{task}}',
-  removed: 'Removed {{task}}',
-  started: 'Started {{task}}',
-  finished: 'Completed {{task}}',
-  reset: 'Marked pending: {{task}}',
-  updated: 'Updated {{task}}',
-  unchanged: 'Tasks unchanged',
-  showAll: 'Full task list'
-} as const
 
 export type NativeChatTaskChangeCopyKey =
   | 'added'

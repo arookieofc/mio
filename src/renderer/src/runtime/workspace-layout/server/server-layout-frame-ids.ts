@@ -1,17 +1,12 @@
 // Translate server layout IDs into existing mirror IDs without remount; layout.apply uses the inverse rules. Frames lack handles, so bind each (host tab, leaf) from session.tabs.
 
 import {
-  LOCAL_EXECUTION_HOST_ID,
   toRuntimeExecutionHostId,
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import { toRemoteRuntimePtyId } from '../../../../../shared/remote-runtime/remote-runtime-pty-id'
 import type { TabContentType } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
-import {
-  isWebTerminalSurfaceTabId,
-  toHostSessionTabId,
-  toWebTerminalSurfaceTabId
-} from '../../../../../shared/workspace-layout/terminal-surface-id'
+import { toWebTerminalSurfaceTabId } from '../../../../../shared/workspace-layout/terminal-surface-id'
 import { ownedEditorFileId } from '../../../../../shared/workspace-session/workspace-session-pane-ownership'
 import type {
   PublishedEditorFile,
@@ -160,11 +155,6 @@ export function serverLayoutForDesktop(
   }
 }
 
-/** A desktop tab id as the server knows it. */
-export function serverTabIdOf(desktopTabId: string): string {
-  return isWebTerminalSurfaceTabId(desktopTabId) ? toHostSessionTabId(desktopTabId) : desktopTabId
-}
-
 /** A desktop editor file id as the server knows it: its own file, owned by no environment; unchanged
  *  when no record names it (`desktopEditorEntityId` then hands it back unchanged too). */
 export function serverEditorFileId(
@@ -177,41 +167,6 @@ export function serverEditorFileId(
       ownedEditorFileId(candidate.filePath, worktreeId, candidate.runtimeEnvironmentId) === fileId
   )
   return file ? ownedEditorFileId(file.filePath, worktreeId, undefined) : fileId
-}
-
-function serverEditorEntityId(entityId: string, layout: PublishedWorkspaceLayout): string {
-  return serverEditorFileId(entityId, layout.worktreeId, layout.editorFiles)
-}
-
-/** Inverse desktop-to-server layout mapping; path-named editors return as server-owned file IDs. Clear pane handles: desktop binds them, server never accepts them. */
-export function desktopLayoutForServer(layout: PublishedWorkspaceLayout): PublishedWorkspaceLayout {
-  return {
-    ...layout,
-    groups: layout.groups.map((group) => ({ ...group, tabIds: group.tabIds.map(serverTabIdOf) })),
-    tabs: layout.tabs.map((tab) => {
-      tabIdRule(tab.kind)
-      return {
-        ...tab,
-        id: serverTabIdOf(tab.id),
-        entityId:
-          tab.kind === 'editor'
-            ? serverEditorEntityId(tab.entityId, layout)
-            : serverTabIdOf(tab.entityId),
-        executionHostId: LOCAL_EXECUTION_HOST_ID,
-        ...(tab.terminal
-          ? {
-              terminal: {
-                ...tab.terminal,
-                panes: tab.terminal.panes.map(
-                  ({ ptyId: _handle, ptyGeneration: _g, ...pane }) => pane
-                )
-              }
-            }
-          : {})
-      }
-    }),
-    editorFiles: layout.editorFiles.map(({ runtimeEnvironmentId: _env, ...file }) => file)
-  }
 }
 
 /** One server stream's frames under desktop ids, and the changes a new terminal handle makes. */

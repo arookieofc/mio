@@ -234,7 +234,3 @@ export const OPERATION_MUTATIONS = {
 } as const satisfies Record<string, Omit<OperationMutation, 'name'>>
 
 export type Mutation = keyof typeof OPERATION_MUTATIONS
-
-export function operationMutation(name: Mutation): OperationMutation {
-  return { name, ...OPERATION_MUTATIONS[name] }
-}

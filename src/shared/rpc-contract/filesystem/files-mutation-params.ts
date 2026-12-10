@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { FileOpen, WorktreeSelector } from './files-target-params'
+import { requiredString } from '../rpc-param-primitives'
 
 export const RUNTIME_FILE_BASE64_PATTERN = /^[A-Za-z0-9+/]*={0,2}$/
 
@@ -73,14 +74,8 @@ export const FileRename = lazyZodSchema(() =>
     expectedExecutionHostId: z.string().min(1).optional(),
     expectedSshTargetId: z.string().min(1).optional(),
     expectedSshConnectionGeneration: z.number().int().nonnegative().optional(),
-    oldRelativePath: z
-      .unknown()
-      .transform((v) => (typeof v === 'string' ? v : ''))
-      .pipe(z.string().min(1, 'Missing source path')),
-    newRelativePath: z
-      .unknown()
-      .transform((v) => (typeof v === 'string' ? v : ''))
-      .pipe(z.string().min(1, 'Missing destination path'))
+    oldRelativePath: requiredString('Missing source path'),
+    newRelativePath: requiredString('Missing destination path')
   })
 )
 
@@ -89,14 +84,8 @@ export const FileCopy = lazyZodSchema(() =>
     expectedExecutionHostId: z.string().min(1).optional(),
     expectedSshTargetId: z.string().min(1).optional(),
     expectedSshConnectionGeneration: z.number().int().nonnegative().optional(),
-    sourceRelativePath: z
-      .unknown()
-      .transform((v) => (typeof v === 'string' ? v : ''))
-      .pipe(z.string().min(1, 'Missing source path')),
-    destinationRelativePath: z
-      .unknown()
-      .transform((v) => (typeof v === 'string' ? v : ''))
-      .pipe(z.string().min(1, 'Missing destination path'))
+    sourceRelativePath: requiredString('Missing source path'),
+    destinationRelativePath: requiredString('Missing destination path')
   })
 )
 
@@ -105,14 +94,8 @@ export const FileCommitUpload = lazyZodSchema(() =>
     expectedExecutionHostId: z.string().min(1).optional(),
     expectedSshTargetId: z.string().min(1).optional(),
     expectedSshConnectionGeneration: z.number().int().nonnegative().optional(),
-    tempRelativePath: z
-      .unknown()
-      .transform((v) => (typeof v === 'string' ? v : ''))
-      .pipe(z.string().min(1, 'Missing temporary path')),
-    finalRelativePath: z
-      .unknown()
-      .transform((v) => (typeof v === 'string' ? v : ''))
-      .pipe(z.string().min(1, 'Missing final path'))
+    tempRelativePath: requiredString('Missing temporary path'),
+    finalRelativePath: requiredString('Missing final path')
   })
 )
 
@@ -125,6 +108,14 @@ export const FileReplaceWithUpload = lazyZodSchema(() =>
         .optional(),
       allowMissing: z.boolean().optional()
     })
+  })
+)
+
+export const FileCopyEntry = lazyZodSchema(() =>
+  FileCopy.extend({
+    expectedExecutionHostId: z.string().min(1),
+    expectedRoot: z.string().min(1),
+    sourceKind: z.enum(['file', 'directory'])
   })
 )
 

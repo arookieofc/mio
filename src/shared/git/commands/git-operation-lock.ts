@@ -1,15 +1,11 @@
+import { createAbortError as abortError } from '../../errors/abort-error'
+
 type GitOperationLane = {
   tail: Promise<void>
   release: () => void
 }
 
 const lanes = new Map<string, GitOperationLane>()
-
-function abortError(): Error {
-  const error = new Error('The operation was aborted.')
-  error.name = 'AbortError'
-  return error
-}
 
 async function waitForPredecessor(
   predecessor: Promise<void>,

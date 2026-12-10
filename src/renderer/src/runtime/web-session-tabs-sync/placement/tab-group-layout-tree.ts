@@ -3,8 +3,12 @@ import type {
   RuntimeMobileSessionTabsResult
 } from '../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { TabGroupLayoutNode } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
+import { collectTabGroupLayoutGroupIds as collectLayoutGroupIds } from '../../../../../shared/workspace-layout/tab-groups/tab-group-moves'
 import { WEB_SESSION_GROUP_PREFIX, type WebSessionTabsSyncState } from '../state'
 import { sanitizeRecentTabIds } from '../snapshots/state-equality-core'
+
+export { pruneTabGroupLayout } from '../../../../../shared/workspace-layout/tab-groups/tab-group-layout-tree'
+export { collectLayoutGroupIds }
 
 export function chooseTargetGroupId(
   state: WebSessionTabsSyncState,
@@ -31,23 +35,6 @@ export function chooseTargetGroupId(
   )
 }
 
-export function collectLayoutGroupIds(layout: TabGroupLayoutNode | undefined): Set<string> {
-  const result = new Set<string>()
-  const visit = (node: TabGroupLayoutNode | undefined): void => {
-    if (!node) {
-      return
-    }
-    if (node.type === 'leaf') {
-      result.add(node.groupId)
-      return
-    }
-    visit(node.first)
-    visit(node.second)
-  }
-  visit(layout)
-  return result
-}
-
 export function buildHostGroupIdByTabId(
   hostGroups: readonly RuntimeMobileSessionTabGroup[] | undefined
 ): Map<string, string> {
@@ -61,24 +48,6 @@ export function buildHostGroupIdByTabId(
     }
   }
   return result
-}
-
-export function pruneTabGroupLayout(
-  layout: TabGroupLayoutNode | null | undefined,
-  validGroupIds: ReadonlySet<string>
-): TabGroupLayoutNode | null {
-  if (!layout) {
-    return null
-  }
-  if (layout.type === 'leaf') {
-    return validGroupIds.has(layout.groupId) ? layout : null
-  }
-  const first = pruneTabGroupLayout(layout.first, validGroupIds)
-  const second = pruneTabGroupLayout(layout.second, validGroupIds)
-  if (first && second) {
-    return { ...layout, first, second }
-  }
-  return first ?? second
 }
 
 export function dropTabGroupLayoutGroups(

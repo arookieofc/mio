@@ -1,15 +1,15 @@
 import { randomUUID } from 'node:crypto'
 import { generateId } from '../../runtime/orchestration/db/generated-id'
-import { isFinalAutomationRunStatus } from '../../../shared/automations/history/automation-run'
+import {
+  isFinalAutomationRunStatus,
+  type AutomationDispatchResult,
+  type AutomationRun,
+  type AutomationRunsPage,
+  type AutomationRunTrigger
+} from '../../../shared/automations/history/automation-run'
 import { normalizeSetupSkippedContent } from './automation-setup-skipped-content'
 import { invalidateLocalWorktreeMetadataPruneInputs } from '../../workspaces/catalog/local-worktree-metadata-prune-gate'
 import type { Automation } from '../../../shared/automations/automation-definition'
-import type {
-  AutomationDispatchResult,
-  AutomationRun,
-  AutomationRunsPage,
-  AutomationRunTrigger
-} from '../../../shared/automations/history/automation-run'
 import type { PersistedState } from '../../../shared/mio-profiles/persisted-state-types'
 import { runHasEvent, type AutomationRunEvent } from '../../../shared/automation-event-triggers'
 import {
@@ -48,15 +48,11 @@ function normalizedNewestFirst(runs: readonly AutomationRun[]): AutomationRun[] 
     .sort(compareAutomationRunsNewestFirst)
 }
 
-function sortedAutomationRuns(state: PersistedState, automationId?: string): AutomationRun[] {
+export function listAutomationRuns(state: PersistedState, automationId?: string): AutomationRun[] {
   const runs = state.automationRuns ?? []
   return normalizedNewestFirst(
     automationId ? runs.filter((run) => run.automationId === automationId) : runs
   )
-}
-
-export function listAutomationRuns(state: PersistedState, automationId?: string): AutomationRun[] {
-  return sortedAutomationRuns(state, automationId)
 }
 
 /** Each named automation's runs, newest first, from one pass over the run history. */
@@ -81,7 +77,7 @@ export function listAutomationRunsPage(
   limit = 100,
   cursor?: string
 ): AutomationRunsPage {
-  return paginateAutomationRuns(sortedAutomationRuns(state, automationId), limit, cursor)
+  return paginateAutomationRuns(listAutomationRuns(state, automationId), limit, cursor)
 }
 
 export function createAutomationRun(
@@ -92,7 +88,9 @@ export function createAutomationRun(
   event?: AutomationRunEvent,
   // Chosen ahead when something must name the run before it exists.
   id: string = randomUUID(),
-  manualGitHubIssue?: AutomationRun['manualGitHubIssue']
+  manualGitHubIssue?: AutomationRun['manualGitHubIssue'],
+  pipelineNodeOverrides?: AutomationRun['pipelineNodeOverrides'],
+  checkoutReservation?: AutomationRun['checkoutReservation']
 ): AutomationRun {
   // An event run is keyed by its source event; others by their occurrence.
   const existing = (operations.state.automationRuns ?? []).find(
@@ -118,6 +116,7 @@ export function createAutomationRun(
     automationId: automation.id,
     runNumber,
     ...(automation.pipeline ? { orchestrationRunId: generateId('run') } : {}),
+    ...(checkoutReservation ? { checkoutReservation } : {}),
     runContext: automation.runContext ?? null,
     sourceContext: automation.sourceContext ?? null,
     title: `${automation.name} run ${runNumber}`,
@@ -140,6 +139,7 @@ export function createAutomationRun(
     createdAt: now,
     ...(event ? { event } : {}),
     ...(manualGitHubIssue ? { manualGitHubIssue } : {}),
+    ...(pipelineNodeOverrides ? { pipelineNodeOverrides } : {}),
     // Every event run names its source, even with no actor: a bot request it sends is marked as started by it.
     ...(event
       ? {

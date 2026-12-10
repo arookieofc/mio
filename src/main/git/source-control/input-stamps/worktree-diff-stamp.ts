@@ -3,6 +3,7 @@ import * as path from 'node:path'
 import { resolveWorktreeHostPath } from '../../../../shared/git/metadata/git-metadata-path'
 import type { GitRuntimeOptions } from '../../command-runner/git-runtime-options'
 import { resolveGitCommonDir, resolveGitDir } from '../resolve-git-dir'
+import { isDefinitiveAbsence as isMissingEntryError } from '../../../../shared/errors/definitive-filesystem-absence'
 
 /** Stamp HEAD, index, routing metadata and working-file inputs without Git; null forbids caching. */
 export type WorktreeDiffStamp = {
@@ -223,9 +224,4 @@ function requireTimestampMs(timestampMs: unknown): number {
     throw new Error('stat reported no usable timestamp')
   }
   return timestampMs
-}
-
-function isMissingEntryError(error: unknown): boolean {
-  const code = (error as NodeJS.ErrnoException | null)?.code
-  return code === 'ENOENT' || code === 'ENOTDIR'
 }

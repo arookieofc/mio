@@ -1,16 +1,13 @@
 import assert from 'node:assert/strict'
 import { writeFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
+import { join } from 'node:path'
+import { assertReadyHidden, createDevelopmentRendererProbe } from './hidden-renderer-connection.mjs'
 
 // Live Windows proof for minimize-to-tray parity: the renderer-drawn X hides
 // (isMinimized stays false) instead of taskbar-minimizing when the setting is
 // on, and the one-shot notice flag persists through the paired-host merge.
 // Refuses visible windows and restores the prior setting and flag.
-const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
-const connections = new Set()
+const { root, connections, connectRenderer } = createDevelopmentRendererProbe()
 let page
 
 const invoke = (command, args) =>
@@ -20,7 +17,7 @@ const invoke = (command, args) =>
   })
 
 try {
-  page = await connectDevelopmentRenderer(endpoint, connections)
+  page = await connectRenderer()
   await assertReadyHidden(page, root)
   assert.equal(
     await invoke('mio_is_minimized', {}),

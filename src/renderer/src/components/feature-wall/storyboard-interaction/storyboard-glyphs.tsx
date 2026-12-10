@@ -22,145 +22,91 @@ export function CursorIcon(): JSX.Element {
   )
 }
 
-export function PlusIcon(): JSX.Element {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      width={11}
-      height={11}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      aria-hidden
-    >
-      <path d="M8 3v10M3 8h10" />
-    </svg>
-  )
+function createStrokeIcon(options: {
+  size: number
+  strokeWidth: number
+  path: string
+  lineCap?: 'round'
+  lineJoin?: 'round'
+}): () => JSX.Element {
+  return function StrokeIcon(): JSX.Element {
+    return (
+      <svg
+        viewBox="0 0 16 16"
+        width={options.size}
+        height={options.size}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={options.strokeWidth}
+        strokeLinecap={options.lineCap}
+        strokeLinejoin={options.lineJoin}
+        aria-hidden
+      >
+        <path d={options.path} />
+      </svg>
+    )
+  }
 }
 
-export function MessageIcon(): JSX.Element {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      width={12}
-      height={12}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.4}
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <path d="M3 4h10v6H7l-3 3v-3H3z" />
-    </svg>
-  )
-}
+export const PlusIcon = createStrokeIcon({
+  size: 11,
+  strokeWidth: 2,
+  lineCap: 'round',
+  path: 'M8 3v10M3 8h10'
+})
 
-export function SendIcon(): JSX.Element {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      width={12}
-      height={12}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.4}
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <path d="M2 8 14 3l-4 11-2-5-6-1z" />
-    </svg>
-  )
-}
+export const MessageIcon = createStrokeIcon({
+  size: 12,
+  strokeWidth: 1.4,
+  lineJoin: 'round',
+  path: 'M3 4h10v6H7l-3 3v-3H3z'
+})
 
-export function CornerEnterIcon(): JSX.Element {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      width={11}
-      height={11}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.5}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <path d="M3 4v4a2 2 0 0 0 2 2h7M9 7l3 3-3 3" />
-    </svg>
-  )
-}
+export const SendIcon = createStrokeIcon({
+  size: 12,
+  strokeWidth: 1.4,
+  lineJoin: 'round',
+  path: 'M2 8 14 3l-4 11-2-5-6-1z'
+})
 
-export function CheckTinyIcon(): JSX.Element {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      width={12}
-      height={12}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.7}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <path d="M3.5 8.5l3 3 6-7" />
-    </svg>
-  )
-}
+export const CornerEnterIcon = createStrokeIcon({
+  size: 11,
+  strokeWidth: 1.5,
+  lineCap: 'round',
+  lineJoin: 'round',
+  path: 'M3 4v4a2 2 0 0 0 2 2h7M9 7l3 3-3 3'
+})
 
-export function ArrowUpIcon(): JSX.Element {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      width={12}
-      height={12}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.5}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <path d="M8 13V3m-4 4 4-4 4 4" />
-    </svg>
-  )
-}
+export const CheckTinyIcon = createStrokeIcon({
+  size: 12,
+  strokeWidth: 1.7,
+  lineCap: 'round',
+  lineJoin: 'round',
+  path: 'M3.5 8.5l3 3 6-7'
+})
 
-export function FileIcon(): JSX.Element {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      width={12}
-      height={12}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.4}
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <path d="M4 2h5l3 3v9H4z" />
-    </svg>
-  )
-}
+export const ArrowUpIcon = createStrokeIcon({
+  size: 12,
+  strokeWidth: 1.5,
+  lineCap: 'round',
+  lineJoin: 'round',
+  path: 'M8 13V3m-4 4 4-4 4 4'
+})
 
-export function ChevDownIcon(): JSX.Element {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      width={12}
-      height={12}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.5}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <path d="M4 6l4 4 4-4" />
-    </svg>
-  )
-}
+export const FileIcon = createStrokeIcon({
+  size: 12,
+  strokeWidth: 1.4,
+  lineJoin: 'round',
+  path: 'M4 2h5l3 3v9H4z'
+})
+
+export const ChevDownIcon = createStrokeIcon({
+  size: 12,
+  strokeWidth: 1.5,
+  lineCap: 'round',
+  lineJoin: 'round',
+  path: 'M4 6l4 4 4-4'
+})
 
 export function ClaudeLogo(): JSX.Element {
   const t = useTranslate()

@@ -158,6 +158,7 @@ export async function requestRuntimePairingOffer(
     scope: 'runtime',
     // Persist local reach so local authentication cannot expose the next launch to the LAN.
     reach: thisComputerOnly ? 'this-computer' : 'network',
+    ...(!thisComputerOnly ? { restoresNetworkExposure: true as const } : {}),
     grants: args.grants,
     offerTtlMs: args.offerTtlMs,
     createdByDeviceId: args.createdByDeviceId

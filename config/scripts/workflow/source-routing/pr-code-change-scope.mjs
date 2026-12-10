@@ -115,8 +115,7 @@ function changesMobileWebApp(changedFiles) {
 }
 
 const CROSS_VERSION_WIRE_PREFIXES = [
-  'tests/e2e/cross-version-wire/',
-  // COMPAT(legacy-relay-bridge): the bridge is proven against a real 1.4.224 relay here.
+  // COMPAT(legacy-relay-bridge): relay changes also trigger the protocol checks.
   'src/main/ssh/legacy-relay/',
   'config/scripts/stable-release-tags',
   'config/scripts/release/versioning/stable-release-tags',
@@ -131,11 +130,11 @@ const CROSS_VERSION_WIRE_PREFIXES = [
   'config/scripts/check-runtime-launcher-protocol-ratchet',
   'config/scripts/daemon-protocol/admission/check-runtime-launcher-protocol-ratchet',
   'src/main/daemon/protocol/daemon-protocol-version.ts',
+  'src/main/daemon/protocol/daemon-protocol-bump.test.ts',
   'src/shared/remote-runtime/protocol/protocol-version',
   'src/shared/terminal/stream/terminal-stream-protocol',
   'src/shared/browser/client-hosting/browser-client-host-protocol',
   'src/shared/browser/network/tunnels/browser-network-tunnel-protocol',
-  // Both released/current WebSocket transports must accept web upgrade marker (cross-version-web-upgrade-marker).
   'src/main/runtime/rpc/transports/websocket/ws-transport.ts',
   'src/shared/remote-runtime/pairing/web-origin-security.ts',
   'src/shared/browser/client-hosting/browser-client-host-placement',
@@ -366,30 +365,10 @@ export function needsMobileDependencies(changedFiles) {
   return changedFiles.length === 0 || changedFiles.some((file) => file.startsWith('mobile/'))
 }
 
-export const DAEMON_INIT_TEST_SUPPORT =
-  'src/main/daemon/providers/lifecycle/testing/daemon-init-dependency-mocks.ts'
-
-const DAEMON_INIT_TEST_SCOPE = new Set([DAEMON_INIT_TEST_SUPPORT])
-
-export function isDaemonInitTestSupportChange(files, modifiedOnly = false) {
-  return (
-    modifiedOnly &&
-    files.includes(DAEMON_INIT_TEST_SUPPORT) &&
-    new Set(files).size === files.length &&
-    files.every((file) => DAEMON_INIT_TEST_SCOPE.has(file))
-  )
-}
-
-export function classifyPrJobs(
-  changedFiles,
-  { allowDaemonInitTestSupport = false, addedPackageImport = false } = {}
-) {
+export function classifyPrJobs(changedFiles, { addedPackageImport = false } = {}) {
   const emptyDiff = changedFiles.length === 0
   const shouldRun = shouldRunPrChecks(changedFiles)
   const forceAll = emptyDiff || changedFiles.some(isGlobalForcePath)
-  const bundleFiles = isDaemonInitTestSupportChange(changedFiles, allowDaemonInitTestSupport)
-    ? changedFiles.filter((file) => file !== DAEMON_INIT_TEST_SUPPORT)
-    : changedFiles
   const jobs = Object.fromEntries(
     PR_CHECK_JOBS.map((job) => [
       job,
@@ -397,9 +376,7 @@ export function classifyPrJobs(
         (forceAll ||
           ALWAYS_ON_CODE_JOBS.has(job) ||
           (addedPackageImport && ['package', 'package_windows'].includes(job)) ||
-          jobDetector(job)(
-            ['package', 'package_windows'].includes(job) ? bundleFiles : changedFiles
-          ))
+          jobDetector(job)(changedFiles))
     ])
   )
   // Keep repo-wide audits outside desktop should_run: mobile-only diffs still need lint; formatted/docs paths also require whole-tree formatting.
@@ -457,15 +434,8 @@ export function isUnitTestSupportSource(file) {
   return (
     file === 'src/renderer/src/store/slices/editor/editor-slice-test-harness.ts' ||
     file === 'src/renderer/src/store/slices/browser/browser-slice-test-harness.ts' ||
-    file === 'src/renderer/src/store/slices/linear/linear-slice-test-harness.ts' ||
     file ===
-      'src/renderer/src/runtime/hosted-terminals/creation/testing/web-runtime-terminal-create.test-fixture.ts' ||
-    file ===
-      'src/renderer/src/runtime/sync-runtime-graph/testing/sync-runtime-graph-test-harness.ts' ||
-    file ===
-      'src/renderer/src/runtime/web-session-tabs-sync/testing/web-session-tabs-sync.test-fixture.ts' ||
-    file ===
-      'src/renderer/src/components/native-chat/surfaces/integration/NativeChatStructuredSession.test-harness.tsx'
+      'src/renderer/src/runtime/web-session-tabs-sync/testing/web-session-tabs-sync.test-fixture.ts'
   )
 }
 
@@ -520,7 +490,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const diffBaseIndex = process.argv.indexOf('--diff-base')
   const diffBase = diffBaseIndex === -1 ? null : process.argv[diffBaseIndex + 1]
   const classification = classifyPrJobs(input.split(/\r?\n/).filter(Boolean), {
-    allowDaemonInitTestSupport: process.argv.includes('--daemon-init-test-support'),
     addedPackageImport: diffBase !== null && prAddsPackageImport(diffBase, isTestFile)
   })
   for (const [name, value] of Object.entries(classification)) {

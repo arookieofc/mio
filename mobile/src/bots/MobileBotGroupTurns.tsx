@@ -1,5 +1,5 @@
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
-import { memo, useEffect, useMemo, useState } from 'react'
+import { memo, useCallback, useEffect, useMemo, useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { folderWorkspaceKey } from '../../../src/shared/workspace/identity/workspace-scope'
 import { useMobileNativeChatVisualRenderer } from '../session/native-chat/visual/MobileNativeChatVisual'
@@ -9,13 +9,11 @@ import { useMobileNativeChatMessageDetail } from '../session/native-chat/transcr
 import { MobileNativeChatRowOverlaysHost } from '../session/native-chat/transcript/message-actions/MobileNativeChatRowOverlaysHost'
 import { Reply, Square } from 'lucide-react-native'
 import { foldMobileNativeChatMessages } from '../session/native-chat/transcript/projection/mobile-native-chat-render-data'
+import { type BotGroupTurn, withBotGroupTurnAnswer } from '../../../src/shared/bots/bot-group'
 import {
-  botGroupOperationAdmitted,
-  createBotGroupJournalIndexer,
-  type indexBotGroupJournal,
-  type BotGroupTurn,
-  withBotGroupTurnAnswer
-} from '../../../src/shared/bots/bot-group'
+  createBotGroupSessionViewHook,
+  type BotGroupSessionView
+} from '../../../src/shared/bots/use-bot-group-session-view'
 import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import { groupStylesSheet } from './mobile-bot-group-styles'
 import { mobileBotAvatarSource } from './host-bot-row-facts'
@@ -27,7 +25,11 @@ import { MobileNativeChatBotIdentityContext } from '../session/native-chat/mobil
 import { MobileNativeChatTurnStatus } from '../session/native-chat/transcript/messages/MobileNativeChatTurnStatus'
 import { MobileNativeChatMessage } from '../session/native-chat/transcript/messages/MobileNativeChatMessage'
 import { MobileNativeChatMessageTime } from '../session/native-chat/transcript/messages/MobileNativeChatMessageTime'
-import { stylesSheet } from '../session/native-chat/transcript/messages/mobile-native-chat-message-styles'
+import {
+  scaledType,
+  stylesSheet
+} from '../session/native-chat/transcript/messages/mobile-native-chat-message-styles'
+import { typography } from '../theme/mobile-theme'
 import {
   nativeChatTurnFold,
   nativeChatTurnFoldRow
@@ -37,10 +39,28 @@ import { projectStructuredAgentStartItem } from '../../../src/shared/native-chat
 import { botCodedText } from '../../../src/shared/bots/bot-failure-copy'
 import { useThemedStyles } from '../theme/themed-styles'
 
-export type MobileBotGroupSession = StructuredMobileSession & {
-  groupTurnItems: ReturnType<typeof indexBotGroupJournal>
+export type MobileBotGroupSession = BotGroupSessionView<StructuredMobileSession>
+
+export function useMobileBotGroupSessions() {
+  const [sessions, setSessions] = useState<ReadonlyMap<string, MobileBotGroupSession>>(new Map())
+  const report = useCallback(
+    (id: string, session: MobileBotGroupSession | null) =>
+      setSessions((previous) => {
+        const next = new Map(previous)
+        if (session) {
+          next.set(id, session)
+        } else {
+          next.delete(id)
+        }
+        return next
+      }),
+    []
+  )
+  return { sessions, report }
 }
+
 const transcript = createStructuredQuestionProjection(projectStructuredAgentStartItem)
+const useSessionView = createBotGroupSessionViewHook({ useEffect, useMemo })
 
 export const MobileBotGroupReader = memo(function Reader({
   turn,
@@ -69,48 +89,23 @@ export const MobileBotGroupReader = memo(function Reader({
     hostSupport: support,
     onSendError: onError
   })
-  const indexJournal = useMemo(() => createBotGroupJournalIndexer(), [])
-  const groupTurnItems = useMemo(
-    () => indexJournal(session.journal, turn.operationIds),
-    [indexJournal, session.journal.items, session.journal.submissions, turn.operationIds]
-  )
   const { hasMore, loadingEarlier, loadEarlier, status } = session.session
-  useEffect(() => {
-    if (
-      visible &&
-      connected &&
-      status === 'ready' &&
-      hasMore &&
-      !loadingEarlier &&
-      // Page only for a turn the session admitted; queued or refused ones have no older rows to find.
-      turn.operationIds.some(
-        (id) => groupTurnItems(id).length === 0 && botGroupOperationAdmitted(session.journal, id)
-      )
-    ) {
-      void loadEarlier()
-    }
-  }, [
-    visible,
-    connected,
-    status,
-    hasMore,
-    loadingEarlier,
+  useSessionView({
+    sessionId: turn.sessionId,
+    operationIds: turn.operationIds,
+    session,
+    journal: session.journal,
+    canLoadEarlier: visible && connected && status === 'ready' && hasMore && !loadingEarlier,
     loadEarlier,
-    turn.operationIds,
-    groupTurnItems,
-    session.journal
-  ])
-  const view = useMemo(() => ({ ...session, groupTurnItems }), [session, groupTurnItems])
-  useEffect(() => {
-    report(turn.sessionId, view)
-  }, [turn.sessionId, view, report])
-  useEffect(() => () => report(turn.sessionId, null), [turn.sessionId, report])
+    report
+  })
   return null
 })
 
 export function MobileBotGroupTurn({
   turn,
   session,
+  fontScale,
   onStop,
   onReply,
   client,
@@ -120,6 +115,7 @@ export function MobileBotGroupTurn({
   client: RpcClient
   folderId?: string
   session?: MobileBotGroupSession
+  fontScale: number
   onStop: () => void
   onReply: () => void
 }) {
@@ -224,6 +220,7 @@ export function MobileBotGroupTurn({
                 workedSeconds={clock && working ? null : (clock?.durationMs ?? 0) / 1000}
                 verdict={clock?.outcome}
                 expanded={expanded}
+                fontScale={fontScale}
                 onToggleExpanded={
                   fold.foldableTurnKeys.has(turn.operationId)
                     ? () => setExpanded(!expanded)
@@ -252,7 +249,13 @@ export function MobileBotGroupTurn({
                 }
               />
               {turn.error ? (
-                <Text style={[styles.notice, styles.turnNotice]}>
+                <Text
+                  style={[
+                    styles.notice,
+                    styles.turnNotice,
+                    scaledType(typography.metaSize, fontScale, 4)
+                  ]}
+                >
                   {botCodedText(turn.error, turn.failure, t)}
                 </Text>
               ) : null}
@@ -260,6 +263,7 @@ export function MobileBotGroupTurn({
                 <MobileNativeChatMessage
                   key={message.id}
                   message={message}
+                  fontScale={fontScale}
                   activeTurnIsWorking={working}
                   mayStillGrow={working}
                   withoutMeta
@@ -278,7 +282,7 @@ export function MobileBotGroupTurn({
                       messages.findLast((message) => message.timestamp)?.timestamp ??
                       (clock?.state === 'completed' ? clock.completedAt : null)
                     }
-                    fontScale={1}
+                    fontScale={fontScale}
                   />
                   <Pressable
                     accessibilityRole="button"

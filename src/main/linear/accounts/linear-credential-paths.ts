@@ -1,13 +1,10 @@
-import { credentialFileExists } from '../../credentials/credential-file-io'
+import { credentialFileExists, getMioDir } from '../../credentials/credential-file-io'
 import { mkdir } from 'node:fs/promises'
-import { homedir } from 'node:os'
 import { join } from 'node:path'
 
 export const LEGACY_WORKSPACE_ID = 'legacy'
 
-function getMioDir(): string {
-  return join(homedir(), '.mio')
-}
+export { ensureMioDir } from '../../credentials/credential-file-io'
 
 function getLegacyTokenPath(): string {
   return join(getMioDir(), 'linear-token.enc')
@@ -35,13 +32,6 @@ export function getWorkspaceTokenPath(workspaceId: string): string {
 // The login Connect Linear hands this Mac, next to the workspace's API key.
 export function getWorkspaceLoginPath(workspaceId: string): string {
   return join(getWorkspaceTokenDir(), `${Buffer.from(workspaceId).toString('base64url')}.login.enc`)
-}
-
-export async function ensureMioDir(): Promise<void> {
-  const dir = getMioDir()
-  if (!(await credentialFileExists(dir))) {
-    await mkdir(dir, { recursive: true })
-  }
 }
 
 export async function ensureWorkspaceTokenDir(): Promise<void> {

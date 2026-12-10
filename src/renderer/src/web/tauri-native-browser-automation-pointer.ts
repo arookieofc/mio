@@ -1,5 +1,10 @@
-import type { AutomationCommandContext, TauriCdpSender } from './tauri-native-browser-automation'
-import { evaluatePageExpression, isRecord, readNumber } from './tauri-native-browser-automation'
+import {
+  type AutomationCommandContext,
+  type TauriCdpSender,
+  evaluatePageExpression,
+  isRecord,
+  readNumber
+} from './tauri-native-browser-automation-cdp'
 
 export async function dispatchMouse(
   send: TauriCdpSender,

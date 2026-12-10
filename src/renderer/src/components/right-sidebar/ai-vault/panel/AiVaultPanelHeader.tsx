@@ -1,20 +1,14 @@
 import { ImeInput } from '@/lib/text-input/ime/ime-text-field'
-import type { KeyboardEvent, ReactNode, Ref } from 'react'
+import type { ComponentProps, KeyboardEvent, ReactNode, Ref } from 'react'
 import { LoaderCircle, RefreshCw, Search, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
-import type {
-  AiVaultAgent,
-  AiVaultGroup,
-  AiVaultScope
-} from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
+import type { AiVaultScope } from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
 import type { ExecutionHostScope } from '../../../../../../shared/execution-host/execution-host'
 import { VaultHostScopeMenu, VaultScopeSwitch, VaultViewMenu } from './AiVaultPanelControls'
 import type { AiVaultHostScopeOption } from '../scope/ai-vault-host-scope'
-import type { AiVaultSessionLimit } from '../session-list/ai-vault-session-limit'
 
-type AiVaultPanelHeaderProps = {
-  searching?: boolean
+type AiVaultPanelHeaderProps = ComponentProps<typeof VaultViewMenu> & {
   query: string
   loading: boolean
   hasScanResult: boolean
@@ -23,11 +17,6 @@ type AiVaultPanelHeaderProps = {
   scope: AiVaultScope
   executionHostScope: ExecutionHostScope
   hostScopeOptions: readonly AiVaultHostScopeOption[]
-  agents: readonly AiVaultAgent[]
-  group: AiVaultGroup
-  hideEmptySessions: boolean
-  sessionLimit: AiVaultSessionLimit
-  adjustmentCount: number
   searchInputRef?: Ref<HTMLInputElement>
   headerAction?: ReactNode
   /** Sees search keys first; a handled key is default-prevented. */
@@ -35,12 +24,6 @@ type AiVaultPanelHeaderProps = {
   onQueryChange: (query: string) => void
   onScopeChange: (scope: AiVaultScope) => void
   onExecutionHostScopeChange: (scope: ExecutionHostScope) => void
-  onAgentEnabledChange: (agent: AiVaultAgent, enabled: boolean) => void
-  onAllAgentsEnabledChange: (enabled: boolean) => void
-  onGroupChange: (group: AiVaultGroup) => void
-  onHideEmptySessionsChange: (hideEmptySessions: boolean) => void
-  onSessionLimitChange: (limit: AiVaultSessionLimit) => void
-  onReset: () => void
   onRefresh: () => void
 }
 

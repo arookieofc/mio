@@ -4,7 +4,6 @@ import {
   type SshRemotePtyLease
 } from '../../../shared/remote-runtime/ssh/ssh-types'
 import type { Store } from '../../persistence/loading-store/store'
-import { PtyExitProof } from '../../pty/process-retirement/pty-exit-proof'
 
 export type MiodMigrationTerminalVerdict =
   | { verdict: 'exited'; provenPtyIds: string[] }
@@ -23,85 +22,7 @@ export type MiodMigrationTerminalVerdict =
       hostTerminals?: number
     }
 
-export type HostRelayTerminalProof = { verdict: 'exited' | 'live' | 'unverifiable'; count: number }
-
-/** Only a complete account-wide relay census can prove idle; other desktops hash different target ids and failed censuses prove nothing. */
-export type CensusHostRelayTerminals = () => Promise<HostRelayTerminalProof>
-
 type LeaseStore = Pick<Store, 'getSshRemotePtyLeases'>
-
-/** Read-only pre-fence assessment. Only host-wide census proves exit; without it even an empty local lease list stays unverifiable. */
-export async function assessMiodMigrationTerminals(
-  store: LeaseStore,
-  targetId: string,
-  censusHost?: CensusHostRelayTerminals | null
-): Promise<MiodMigrationTerminalVerdict> {
-  const leases = store.getSshRemotePtyLeases(targetId)
-  if (censusHost) {
-    return await hostWideVerdict(leases, censusHost)
-  }
-  const attached = leases.filter((lease) => lease.state === 'attached')
-  if (attached.length > 0) {
-    return refuse('live', attached, 'terminals on this host are still running')
-  }
-  const unresolved = leases.filter(
-    (lease) => lease.state === 'detached' || lease.state === 'expired'
-  )
-  if (unresolved.length > 0) {
-    return refuse('unverifiable', unresolved, 'no SSH relay could confirm these terminals exited')
-  }
-  return {
-    verdict: 'unverifiable',
-    ptyIds: [],
-    reason: "no census of every relay on this host's account was taken"
-  }
-}
-
-async function hostWideVerdict(
-  leases: SshRemotePtyLease[],
-  censusHost: CensusHostRelayTerminals
-): Promise<MiodMigrationTerminalVerdict> {
-  const hostProof = await censusHost().catch((): HostRelayTerminalProof => ({
-    verdict: 'unverifiable',
-    count: 0
-  }))
-  if (hostProof.verdict === 'exited') {
-    return { verdict: 'exited', provenPtyIds: leases.map((lease) => lease.ptyId) }
-  }
-  return {
-    verdict: 'bridged',
-    relayVerdict: hostProof.verdict,
-    bridgedPtyIds: leases.filter((lease) => lease.state !== 'terminated').map((l) => l.ptyId),
-    hostTerminals: hostProof.count
-  }
-}
-
-/** Host-censused terminals without local leases belong to another desktop/session; stopping this target cannot end them. */
-export function terminalsRunElsewhere(proof: MiodMigrationTerminalVerdict): boolean {
-  return (
-    (proof.verdict === 'live' || proof.verdict === 'unverifiable') &&
-    proof.ptyIds.length === 0 &&
-    (proof.hostTerminals ?? 0) > 0
-  )
-}
-
-/** Retire every lease covered by proven host-wide exit, including attached rows older builds never detached (#29083). */
-export function retireProvenExitedLeases(
-  store: Pick<Store, 'getSshRemotePtyLeases' | 'markSshRemotePtyLease'>,
-  targetId: string,
-  proof: MiodMigrationTerminalVerdict
-): void {
-  if (proof.verdict !== 'exited') {
-    return
-  }
-  const proven = new Set(proof.provenPtyIds)
-  const census = PtyExitProof.from('host-census', undefined)
-  for (const lease of store.getSshRemotePtyLeases(targetId)) {
-    if (lease.state !== 'terminated' && proven.has(lease.ptyId)) {
-      store.markSshRemotePtyLease(targetId, lease.ptyId, census)
-    }
-  }
-}
 
 /** Recheck after fencing blocks new leases: any lease absent from the earlier proof started between checks. */
 export function confirmMiodMigrationTerminalsUnderFence(

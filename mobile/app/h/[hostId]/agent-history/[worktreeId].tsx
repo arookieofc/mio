@@ -5,12 +5,10 @@ import {
 } from '../../../../src/navigation/workspace-execution-host'
 import { useLocalSearchParams } from 'expo-router'
 import { MobileWebShellScreen } from '../../../../src/mobile-web-shell/MobileWebShellScreen'
-import { shellScreenRoute } from '../../../../src/mobile-web-shell/routing/shell-screen-route'
+import { workspaceShellScreenRoute } from '../../../../src/mobile-web-shell/routing/shell-screen-route'
 import { PageRouteUnavailableScreen } from '../../../../src/mobile-web-shell/presentation/PageRouteUnavailableScreen'
 import { firstParam } from '../../../../src/navigation/route-param-reader'
 
-// Encode both dynamic segments to keep decoded ids containing /, ?, # or whitespace within one segment.
-// Ask shellScreenRoute schema too: encoding cannot make dot/dot-dot ids valid.
 export default withWorkspaceRoute(function MobileAgentSessionHistoryScreen() {
   const params = useLocalSearchParams<{
     hostId?: string | string[]
@@ -29,14 +27,7 @@ export default withWorkspaceRoute(function MobileAgentSessionHistoryScreen() {
     ...workspaceRouteParams(executionHost)
   }
 
-  const route =
-    hostId && worktreeId
-      ? shellScreenRoute({
-          pathname: `/h/${encodeURIComponent(hostId)}/agent-history/${encodeURIComponent(worktreeId)}`,
-          // Omit absent name: name= is an explicit label, while absence lets the panel derive one.
-          ...(Object.keys(routeParams).length === 0 ? {} : { params: routeParams })
-        })
-      : null
+  const route = workspaceShellScreenRoute(hostId, 'agent-history', worktreeId, routeParams)
   if (route === null) {
     return <PageRouteUnavailableScreen hostId={hostId} />
   }

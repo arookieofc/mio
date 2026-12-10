@@ -6,7 +6,7 @@ import { claudeBashInputAsTypedCommand } from '../../../shared/agent-hook-listen
 import { asRecord } from '../../ai-vault/parsing/session-record-fields'
 import { extractString } from '../../../shared/text/trimmed-string'
 import { parseJsonObject } from '../../ai-vault/parsing/session-json-object'
-import { timestampMs } from '../../ai-vault/parsing/session-record-time'
+import { nullableTimestampMs as lifecycleTimestamp } from '../../ai-vault/parsing/session-record-time'
 import { decodeClaudeTranscriptLine } from './transcript-line-decoders-claude'
 import {
   claudeInterruptedMessageId,
@@ -125,11 +125,6 @@ function isClaudeBashInputRecord(record: Record<string, unknown>): boolean {
         ? content.map((block) => extractString(asRecord(block)?.text))
         : []
   return texts.some((text) => text != null && claudeBashInputAsTypedCommand(text) !== null)
-}
-
-function lifecycleTimestamp(value: unknown): number | null {
-  const parsed = timestampMs(value)
-  return Number.isFinite(parsed) ? parsed : null
 }
 
 function assistantHasRenderableContent(message: Record<string, unknown> | null): boolean {

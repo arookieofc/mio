@@ -2,7 +2,6 @@ import { parsePairingCode } from '../pairing/pairing'
 
 import {
   getEphemeralVmRecipeResultConnection,
-  type EphemeralVmRecipeConnection,
   type EphemeralVmRecipeResult,
   type JsonValue
 } from './ephemeral-vm-recipes'
@@ -33,39 +32,6 @@ export function getEphemeralVmRecipeResultWarnings(
     })
   }
   return warnings
-}
-
-export function redactEphemeralVmRecipeResultForDiagnostics(
-  result: EphemeralVmRecipeResult
-): EphemeralVmRecipeResult {
-  const userData = result.userData ? redactJsonObject(result.userData) : undefined
-  if ('connection' in result) {
-    return {
-      ...result,
-      connection: redactConnection(result.connection),
-      ...(userData ? { userData } : {})
-    }
-  }
-  return {
-    ...result,
-    pairingCode: 'mio://pair?code=[redacted]',
-    ...(userData ? { userData } : {})
-  }
-}
-
-function redactConnection(connection: EphemeralVmRecipeConnection): EphemeralVmRecipeConnection {
-  if (connection.type === 'mio-server') {
-    return { ...connection, pairingCode: 'mio://pair?code=[redacted]' }
-  }
-  return {
-    ...connection,
-    target: {
-      ...connection.target,
-      ...(connection.target.identityFile ? { identityFile: '[redacted-path]' } : {}),
-      ...(connection.target.identityAgent ? { identityAgent: '[redacted-path]' } : {}),
-      ...(connection.target.proxyCommand ? { proxyCommand: '[redacted]' } : {})
-    }
-  }
 }
 
 function isPublicInsecureWebSocketEndpoint(endpoint: string): boolean {

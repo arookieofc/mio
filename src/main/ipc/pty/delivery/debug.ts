@@ -1,40 +1,11 @@
 import { getPtyPower } from '../pty-host-bindings'
 import {
-  type PtyMainDeliveryDiagnostics,
+  type PtyRendererDeliveryDebugSnapshot,
   EMPTY_PTY_MAIN_DELIVERY_DIAGNOSTICS,
   createPtyDeliveryBreadcrumbRing
 } from '../../../../shared/terminal/pty/diagnostics/pty-delivery-diagnostics'
 
-export type PtyRendererDeliveryDebugSnapshot = {
-  pendingPtyCount: number
-  pendingChars: number
-  maxPendingCharsByPty: number
-  rendererInFlightPtyCount: number
-  rendererInFlightChars: number
-  maxRendererInFlightCharsByPty: number
-  activeRendererPtyCount: number
-  flushScheduled: boolean
-  peakPendingChars: number
-  peakMaxPendingCharsByPty: number
-  peakRendererInFlightChars: number
-  peakMaxRendererInFlightCharsByPty: number
-  ackGatedFlushSkipCount: number
-  hiddenDeliveryGatedPtyCount: number
-  /** Hidden gating contradicting renderer-visible/active state should remain zero. */
-  hiddenDeliveryGatedVisiblePtyCount: number
-  hiddenDeliveryGatedActivePtyCount: number
-  deliveryInterestPtyCount: number
-  hiddenDeliveryDroppedChars: number
-  hiddenDeliveryDroppedChunks: number
-  pendingDroppedChars: number
-  diagnostics: PtyMainDeliveryDiagnostics
-  // Cleared debt reveals whether lifecycle reset recovered leaked accounting.
-  rendererLifecycleResetCount: number
-  lastLifecycleResetClearedChars: number
-  // Boot holds precede flush-skip accounting; expose readiness and forced watchdog recovery separately.
-  rendererPtyDispatcherReady: boolean
-  rendererDispatcherReadyForcedCount: number
-}
+export type { PtyRendererDeliveryDebugSnapshot } from '../../../../shared/terminal/pty/diagnostics/pty-delivery-diagnostics'
 
 // Lifecycle-reset and registration code both write delivery breadcrumbs.
 export const mainDeliveryBreadcrumbs = createPtyDeliveryBreadcrumbRing()

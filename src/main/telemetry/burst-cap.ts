@@ -9,7 +9,6 @@ const PER_EVENT_AGENT_ERROR_CAPACITY = 20
 const WINDOW_MS = 60_000
 
 const PER_SESSION_CEILING = 1_000
-const CONSENT_MUTATION_CEILING = 5
 
 type TokenBucket = {
   tokens: number
@@ -21,8 +20,6 @@ type TokenBucket = {
 const perEventBuckets = new Map<string, TokenBucket>()
 let perSessionCount = 0
 let perSessionWarned = false
-let consentMutationCount = 0
-let consentMutationWarned = false
 
 function capacityFor(name: string): number {
   return name === 'agent_error' ? PER_EVENT_AGENT_ERROR_CAPACITY : PER_EVENT_DEFAULT_CAPACITY
@@ -78,27 +75,4 @@ export function consumeBurstToken(name: EventName): boolean {
   bucket.tokens -= 1
   perSessionCount += 1
   return true
-}
-
-/** Renderer consent mutations share a session cap; main-originated changes bypass this IPC guard. */
-export function consumeConsentMutationToken(): boolean {
-  if (consentMutationCount >= CONSENT_MUTATION_CEILING) {
-    if (!consentMutationWarned) {
-      consentMutationWarned = true
-      console.warn(
-        `[telemetry] consent-mutation rate limit (${CONSENT_MUTATION_CEILING}/session) hit; dropping further mutations`
-      )
-    }
-    return false
-  }
-  consentMutationCount += 1
-  return true
-}
-
-export function resetBurstCapsForSession(): void {
-  perEventBuckets.clear()
-  perSessionCount = 0
-  perSessionWarned = false
-  consentMutationCount = 0
-  consentMutationWarned = false
 }

@@ -12,11 +12,7 @@ import type {
 } from '../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import { RemoteRuntimeRequestConnection } from '../../../../shared/remote-runtime/requests/remote-runtime-request-connection'
 import { RemoteRuntimeSharedControlConnection } from '../../../../shared/remote-runtime/control/remote-runtime-shared-control-connection'
-import { probeAllRemoteRuntimeSocketsNow } from '../../../../shared/remote-runtime/remote-runtime-socket-liveness'
-import type {
-  RemoteRuntimeSharedConnectionDiagnostics,
-  RemoteRuntimeSharedSubscription
-} from '../../../../shared/remote-runtime/control/remote-runtime-shared-control-types'
+import type { RemoteRuntimeSharedConnectionDiagnostics } from '../../../../shared/remote-runtime/control/remote-runtime-shared-control-types'
 import { isRuntimeEnvironmentManuallyDisconnected } from '../connectivity/runtime-environment-manual-disconnect'
 import { publishRuntimeEnvironmentDiagnostics } from '../status/runtime-environment-diagnostics-broadcast'
 import { sharedControlEnvironmentPolicy } from './runtime-environment-shared-control-policy'
@@ -181,45 +177,11 @@ export async function sendRemoteRuntimeSharedControlRequestOnRuntime<TResult>(
   }
 }
 
-export function subscribeRemoteRuntimeSharedControlRequest<TResult>(
-  environmentId: string,
-  pairedConnection: PairedRuntimeConnection,
-  method: string,
-  params: unknown,
-  timeoutMs: number,
-  callbacks: {
-    onResponse: (response: RuntimeRpcResponse<TResult>) => void
-    onBinary?: (bytes: Uint8Array<ArrayBufferLike>) => void
-    onError: (error: { code: string; message: string }) => void
-    onClose?: () => void
-  },
-  signal?: AbortSignal
-): Promise<RemoteRuntimeSharedSubscription> {
-  return getSharedControlConnection(environmentId, pairedConnection).subscribe(
-    method,
-    params,
-    timeoutMs,
-    callbacks,
-    signal
-  )
-}
-
 export function closeRemoteRuntimeSharedControlConnection(environmentId: string): void {
   const cached = sharedControlConnections.get(environmentId)
   sharedControlConnections.delete(environmentId)
   clearSharedControlAnswerSource(environmentId)
   cached?.connection.close()
-}
-
-/** This desktop signed in, out or switched: every paired host it holds open hears the new account. */
-export function redeclarePairedDesktopAccounts(): void {
-  for (const { connection } of sharedControlConnections.values()) {
-    if (connection.getDiagnostics().state === 'ready') {
-      declarePairedDesktopAccount((method, params, timeoutMs) =>
-        connection.request(method, params, timeoutMs)
-      )
-    }
-  }
 }
 
 export function getRemoteRuntimeSharedControlDiagnostics(
@@ -236,6 +198,14 @@ export function pauseRemoteRuntimeSharedControlRetry(environmentId: string): voi
   sharedControlConnections.get(environmentId)?.connection.pauseStandingRetry()
 }
 
+export function retryAllRemoteRuntimeSharedControlConnections(): void {
+  for (const [environmentId, cached] of sharedControlConnections) {
+    if (!isRuntimeEnvironmentManuallyDisconnected(environmentId)) {
+      cached.connection.reconnectNow()
+    }
+  }
+}
+
 export function ensureRemoteRuntimeSharedControlConnection(
   environmentId: string,
   pairedConnection: PairedRuntimeConnection
@@ -247,14 +217,6 @@ export function ensureRemoteRuntimeSharedControlConnection(
 
 // A woken host's held control socket reopens at once, replaying its streams (#46567).
 onWslHostIdleStopCleared(reconnectRemoteRuntimeSharedControlConnection)
-
-export function retryRemoteRuntimeSharedControlConnectionsNow(): void {
-  for (const { connection } of sharedControlConnections.values()) {
-    connection.retryNow()
-  }
-  // OPEN sockets can be dead after suspend with no reconnect timer; probe every socket (#9092).
-  probeAllRemoteRuntimeSocketsNow()
-}
 
 function getSharedControlConnection(
   environmentId: string,

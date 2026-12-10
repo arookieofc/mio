@@ -1,3 +1,4 @@
+import type { WorkspaceReferenceSearchHandle } from './workspace-reference-search'
 import { translate } from '@/i18n/i18n'
 import { invokeNative, isTauriNativeHost } from '@/web/tauri-native-host'
 import {
@@ -19,6 +20,7 @@ type StoreCallbacks = {
   jumpToLocation: (target: SourcePosition, origin?: SourcePosition & { column: number }) => void
   showStatusHint: (hint: CodeStatusHint) => void
   setChooser: (chooser: CodeChooserState | null) => void
+  beginReferenceSearch: (params: CodeNavActionParams) => WorkspaceReferenceSearchHandle | null
   setOutline: (outline: CodeOutlineState | null) => void
   setRenameRequest: (req: CodeRenameRequest | null) => void
 }
@@ -33,7 +35,13 @@ export async function runCodeGotoFlow(
       return
     }
     if (result.incomplete) {
-      cb.showStatusHint({ text: 'Showing available results within this workspace', tone: 'info' })
+      cb.showStatusHint({
+        text: translate(
+          'ideLibrarySource.partialNavigation',
+          'Some navigation results are unavailable.'
+        ),
+        tone: 'info'
+      })
     }
     const locations = dedupeCodeLocations(result.locations)
     if (locations.length === 0) {
@@ -107,8 +115,13 @@ export async function runFindReferencesFlow(
   params: CodeNavActionParams,
   cb: StoreCallbacks
 ): Promise<void> {
+  const search = cb.beginReferenceSearch(params)
   try {
     const result = await executeCodeNavigation(params, 'references')
+    if (search) {
+      search.complete(result)
+      return
+    }
     if (!result) {
       return
     }
@@ -148,10 +161,12 @@ export async function runFindReferencesFlow(
       anchor: params.anchor
     })
   } catch (err) {
-    cb.showStatusHint({
-      text: err instanceof Error ? err.message : String(err),
-      tone: 'warning'
-    })
+    const message = err instanceof Error ? err.message : String(err)
+    if (search) {
+      search.fail(message)
+    } else {
+      cb.showStatusHint({ text: message, tone: 'warning' })
+    }
   }
 }
 

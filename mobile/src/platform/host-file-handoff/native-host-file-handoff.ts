@@ -1,4 +1,5 @@
-import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
+import { useCallback, useMemo } from 'react'
+import { useLatestLayoutRef } from '../../hooks/use-latest-ref'
 import { Platform } from 'react-native'
 import { File as FsFile } from 'expo-file-system'
 import { useFocusEffect, useNavigation } from 'expo-router'
@@ -55,48 +56,58 @@ export function createNativeHostFileHandoff(options: {
   allowEmpty: boolean
   readClient: () => RpcClient | null
   isFocused: () => boolean
+  parseRequest: (params: unknown) => (HostFileRequest & { action: 'open' }) | { action: 'cancel' }
   present: (uri: string, file: FsFile) => Promise<void>
 }) {
   let current: AbortController | null = null
+  const cancel = () => current?.abort()
+
+  async function open({ worktreeId, relativePath, executionHost }: HostFileRequest): Promise<void> {
+    if (!options.isFocused()) {
+      throw new Error(`the ${options.noun} page is not focused`)
+    }
+    const client = options.readClient()
+    if (!client) {
+      throw new Error(`no desktop connection to download the ${options.noun} from`)
+    }
+    cancel()
+    const controller = new AbortController()
+    current = controller
+    const file = new FsFile(freshCacheFolder(options.folder), getRuntimePathBasename(relativePath))
+    const uri = await downloadMobileFileMedia(
+      executionHost ? scopeRpcClientToExecutionHost(client, executionHost) : client,
+      { worktreeId, relativePath },
+      cacheFileSink(file),
+      controller.signal,
+      () => {},
+      { allowEmpty: options.allowEmpty }
+    ).catch((error: unknown) => {
+      if (error instanceof MobileMediaHostOutdatedError) {
+        throw new BridgeNativeVerbRefusedError(options.outdatedHostCode, error.message)
+      }
+      if (error instanceof MobileMediaTooLargeError) {
+        throw new BridgeNativeVerbRefusedError('native_media_too_large', error.message)
+      }
+      throw error
+    })
+    // A page the user left or covered must not have a sheet pop up over whatever came next.
+    if (controller.signal.aborted || !options.isFocused()) {
+      throw new Error(`the ${options.noun} open was cancelled`)
+    }
+    await options.present(uri, file)
+  }
+
   return {
-    open: async ({ worktreeId, relativePath, executionHost }: HostFileRequest): Promise<void> => {
-      if (!options.isFocused()) {
-        throw new Error(`the ${options.noun} page is not focused`)
+    serve: async (params: unknown): Promise<Record<string, never>> => {
+      const request = options.parseRequest(params)
+      if (request.action === 'open') {
+        await open(request)
+      } else {
+        cancel()
       }
-      const client = options.readClient()
-      if (!client) {
-        throw new Error(`no desktop connection to download the ${options.noun} from`)
-      }
-      current?.abort()
-      const controller = new AbortController()
-      current = controller
-      const file = new FsFile(
-        freshCacheFolder(options.folder),
-        getRuntimePathBasename(relativePath)
-      )
-      const uri = await downloadMobileFileMedia(
-        executionHost ? scopeRpcClientToExecutionHost(client, executionHost) : client,
-        { worktreeId, relativePath },
-        cacheFileSink(file),
-        controller.signal,
-        () => {},
-        { allowEmpty: options.allowEmpty }
-      ).catch((error: unknown) => {
-        if (error instanceof MobileMediaHostOutdatedError) {
-          throw new BridgeNativeVerbRefusedError(options.outdatedHostCode, error.message)
-        }
-        if (error instanceof MobileMediaTooLargeError) {
-          throw new BridgeNativeVerbRefusedError('native_media_too_large', error.message)
-        }
-        throw error
-      })
-      // A page the user left or covered must not have a sheet pop up over whatever came next.
-      if (controller.signal.aborted || !options.isFocused()) {
-        throw new Error(`the ${options.noun} open was cancelled`)
-      }
-      await options.present(uri, file)
+      return {}
     },
-    cancel: () => current?.abort()
+    dispose: cancel
   }
 }
 
@@ -108,10 +119,7 @@ export function useNativeHostFileHandoff<Handoff extends { dispose: () => void }
 ): Handoff {
   const { client } = useHostClient(hostId)
   const navigation = useNavigation()
-  const clientRef = useRef(client)
-  useLayoutEffect(() => {
-    clientRef.current = client
-  }, [client])
+  const clientRef = useLatestLayoutRef(client)
   // `create` is module-level, so a new handoff comes only with a new page session.
   const handoff = useMemo(
     () => recomputeOn([sessionId], () => create(() => clientRef.current, navigation.isFocused)),

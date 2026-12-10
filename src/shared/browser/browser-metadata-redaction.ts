@@ -68,27 +68,3 @@ export function redactBrowserMetadata<T extends BrowserUrlMetadata>(metadata: T)
       : {})
   }
 }
-
-export function redactBrowserMetadataGetter(what: unknown, value: unknown): unknown {
-  if (what !== 'url' && what !== 'title') {
-    return value
-  }
-  if (typeof value === 'string') {
-    return redactKagiSessionToken(value)
-  }
-  if (!value || typeof value !== 'object') {
-    return value
-  }
-  // Literal keys narrow `in` for every project's compiler settings.
-  let raw: unknown
-  if (what === 'url' && 'url' in value) {
-    raw = value.url
-  } else if (what === 'title' && 'title' in value) {
-    raw = value.title
-  }
-  if (typeof raw !== 'string') {
-    return value
-  }
-  const safe = redactKagiSessionToken(raw)
-  return safe === raw ? value : { ...value, [what]: safe }
-}

@@ -1,6 +1,9 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { access, readFile } from 'node:fs/promises'
 import { join, win32 as winPath } from 'node:path'
+import { isRecord } from '../../../../shared/validation/is-record'
+
+export { isRecord }
 import {
   buildDaemonHostManifest,
   daemonHostProcessPackageDir,
@@ -14,10 +17,6 @@ import { mapWithConcurrencyUntilFailure } from '../../../../shared/concurrency/m
 import { DAEMON_HOST_FS_CONCURRENCY } from './daemon-host-tree-walk'
 
 export type CodeFileSource = { sourcePath: string; destRel: string }
-
-export function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 export function isSafeRelativePath(value: unknown): value is string {
   return (

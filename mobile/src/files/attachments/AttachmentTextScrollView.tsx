@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useLatestLayoutRefAlways } from '../../hooks/use-latest-ref'
 import { Platform, ScrollView, Text, View, type ScrollViewInstance } from 'react-native'
 import type {
   AttachmentTextSource,
@@ -61,10 +62,7 @@ export function AttachmentTextScrollView({
       demand(window)
     }
   }, [source, demand, window.block, window.row, window.rows, window.fraction, window.tail])
-  const model = useRef(layout)
-  useLayoutEffect(() => {
-    model.current = layout
-  })
+  const model = useLatestLayoutRefAlways(layout)
   useEffect(() => {
     const node = scrollElement(scroll.current)
     if (!node) {

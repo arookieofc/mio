@@ -216,6 +216,8 @@ export async function executeTauriBrowserClientHostPageCommand(
         }
         return { status: 'completed' }
       }
+      case 'switchProfile':
+        return { status: 'failed', errorCode: 'browser_host_profile_switch_unsupported' }
       case 'automation': {
         if (requiresBrowserClientFileChannel(event.command.method)) {
           const channelClient = getTauriBrowserFileChannelClient(record.environmentId)
@@ -300,5 +302,4 @@ export async function executeTauriBrowserClientHostPageCommand(
       errorCode: error instanceof Error ? error.message : 'browser_client_page_command_failed'
     }
   }
-  return { status: 'failed', errorCode: 'browser_client_page_command_unhandled' }
 }

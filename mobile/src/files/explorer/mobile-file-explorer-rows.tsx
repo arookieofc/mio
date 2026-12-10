@@ -6,6 +6,7 @@ import {
   type Dispatch,
   type SetStateAction
 } from 'react'
+import { toggleSetValue } from '../../../../src/shared/collections/toggle-set-value'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { useMobileFileContentSearch } from './use-mobile-file-content-search'
 import {
@@ -117,13 +118,7 @@ export function useMobileFileExplorerRows({
   const toggleDirectory = useCallback(
     (relativePath: string) => {
       setExpanded((prev) => {
-        const next = new Set(prev)
-        if (next.has(relativePath)) {
-          next.delete(relativePath)
-        } else {
-          next.add(relativePath)
-        }
-        return next
+        return toggleSetValue(prev, relativePath)
       })
       const state = getDirectoryCacheState(directoryCache, relativePath)
       if (!expanded.has(relativePath) && !state?.loading && (!state?.entries || state.error)) {

@@ -1,4 +1,5 @@
 import { getLinearSourceScope } from '@/store/slices/linear/linear-slice-scope'
+import { toggleSetValue } from '../../../../../../shared/collections/toggle-set-value'
 import { writeLinearIssue } from '@/lib/work-items/linear/linear-issue-write'
 import { taskProviderErrorMessage } from '@/lib/work-items/task-provider-error-copy'
 import type { TaskPageLinearListProjectionModel } from './use-task-page-linear-list-projection'
@@ -180,13 +181,7 @@ export function useTaskPageLinearBoard(model: TaskPageLinearListProjectionModel)
         setLinearTeamPropertyTouched(true)
       }
       setLinearDisplayProperties((prev) => {
-        const next = new Set(prev)
-        if (next.has(property)) {
-          next.delete(property)
-        } else {
-          next.add(property)
-        }
-        return next
+        return toggleSetValue(prev, property)
       })
     },
     [setLinearTeamPropertyTouched, setLinearDisplayProperties]

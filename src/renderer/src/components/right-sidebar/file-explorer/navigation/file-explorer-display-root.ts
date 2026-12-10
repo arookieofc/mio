@@ -3,6 +3,7 @@ import type { Translate } from '@/i18n/use-translate'
 import { getRelativePathInsideRoot, joinPath } from '@/lib/path'
 import { FILE_EXPLORER_FULL_ROOT } from '../../../../../../shared/file-listing/file-explorer-display-root'
 import { splitPathSegments } from '../../../../../../shared/file-access/cross-platform-path'
+import type { TreeNode } from '../tree/file-explorer-types'
 
 export type ExplorerRootOption = { value: string; label: string }
 
@@ -52,6 +53,46 @@ export function resolveExplorerDisplayRootChoice(
       : FILE_EXPLORER_FULL_ROOT
 }
 
+export function canFocusExplorerFolder(node: TreeNode): boolean {
+  return (
+    node.isDirectory &&
+    !node.isSymlink &&
+    !node.outsideProject &&
+    node.operationOwner !== undefined &&
+    node.operationOwner.kind !== 'unresolved'
+  )
+}
+
+export function getExplorerFolderFocusChoice(worktreePath: string, node: TreeNode): string | null {
+  const path = getRelativePathInsideRoot(node.path, worktreePath)
+  return canFocusExplorerFolder(node) &&
+    path &&
+    !path.split('/').some((part) => !part || part === '.' || part === '..')
+    ? path
+    : null
+}
+
+export function getExplorerFolderFocusOptions(
+  sparseOptions: ExplorerRootOption[] | null,
+  folder: string | undefined
+): ExplorerRootOption[] | null {
+  if (!folder || folder === FILE_EXPLORER_FULL_ROOT) {
+    return sparseOptions
+  }
+  const options = new Map(
+    (sparseOptions ?? [{ value: FILE_EXPLORER_FULL_ROOT, label: '' }]).map((option) => [
+      option.value,
+      option
+    ])
+  )
+  let path = ''
+  for (const segment of folder.split('/')) {
+    path = path ? `${path}/${segment}` : segment
+    options.set(path, { value: path, label: path })
+  }
+  return [...options.values()]
+}
+
 /** Resolves a display choice against the actual workspace root; the full-root sentinel leaves that root intact. */
 export function getExplorerDisplayRootPath(
   worktreePath: string | null,
@@ -68,7 +109,7 @@ export function getExplorerDisplayDepth(
   displayRootPath: string | null
 ): number {
   const relative = displayRootPath ? getRelativePathInsideRoot(displayRootPath, worktreePath) : null
-  return relative ? splitPathSegments(relative).length : 0
+  return relative ? splitPathSegments(relative, worktreePath).length : 0
 }
 
 /** Includes the displayed root for loading and refresh without persisting it as a user-expanded folder. */

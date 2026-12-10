@@ -1,5 +1,6 @@
 import type { RuntimeCapability } from '../../../../../shared/remote-runtime/protocol/protocol-version'
 import type { RuntimeStatus } from '../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
+import { setBoundedMapEntry } from '../../../../../shared/collections/bounded-collection'
 import { isRuntimeStatusCompatible } from './runtime-protocol-compat'
 
 /** The capability as last probed, without waiting (for synchronous terminal replies); null before
@@ -78,15 +79,12 @@ export function rememberRuntimeEnvironmentCompatibility(
 ): void {
   // Why: saved/removed remote runtimes can churn through unique ids in long
   // renderer sessions; compatibility cache entries should not grow forever.
-  runtimeCompatibilityChecks.delete(environmentId)
-  runtimeCompatibilityChecks.set(environmentId, entry)
-  while (runtimeCompatibilityChecks.size > RUNTIME_COMPATIBILITY_CACHE_MAX) {
-    const oldest = runtimeCompatibilityChecks.keys().next().value
-    if (oldest === undefined) {
-      break
-    }
-    runtimeCompatibilityChecks.delete(oldest)
-  }
+  setBoundedMapEntry(
+    runtimeCompatibilityChecks,
+    environmentId,
+    entry,
+    RUNTIME_COMPATIBILITY_CACHE_MAX
+  )
 }
 
 // Why: a live status answer invalidates failures and pending probes from the

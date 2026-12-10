@@ -1,4 +1,5 @@
 import type { AgentCatalogEntry } from '@/lib/agent-catalog/agent-catalog'
+import { isEcmaWhitespace as isAgentPickerWhitespace } from '../../../../shared/text/ecma-whitespace'
 import { isClipboardTextByteLengthOverLimit } from '../../../../shared/clipboard/clipboard-text'
 
 type RankedAgent = {
@@ -229,20 +230,4 @@ function getAgentPickerSearchQuery(rawQuery: string): string | null {
     return null
   }
   return normalizeSearchText(rawQuery)
-}
-
-function isAgentPickerWhitespace(code: number): boolean {
-  return (
-    code === 32 ||
-    (code >= 9 && code <= 13) ||
-    code === 160 ||
-    code === 5760 ||
-    (code >= 8192 && code <= 8202) ||
-    code === 8232 ||
-    code === 8233 ||
-    code === 8239 ||
-    code === 8287 ||
-    code === 12288 ||
-    code === 65279
-  )
 }

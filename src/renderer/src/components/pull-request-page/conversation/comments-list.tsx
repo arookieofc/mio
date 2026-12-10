@@ -1,52 +1,23 @@
-import React, { useId } from 'react'
+import React, { useId, useMemo, useRef, useState } from 'react'
 import { MessageSquare } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
-import {
-  getPRCommentAudienceEmptyLabel,
-  getPrCommentAudienceFilters
-} from '@/lib/source-control/review/comments/pr-comment-audience-labels'
+import { getPRCommentAudienceEmptyLabel } from '@/lib/source-control/review/comments/pr-comment-audience-labels'
 import type { PRCommentAudienceFilter } from '../../../../../shared/source-control/review-comments/pr-comment-audience'
 import type { PRConversationEntry } from '../../../../../shared/source-control/review-comments/pr-conversation-entries'
-import type { GitHubRepositoryIdentity as GitHubOwnerRepo } from '../../../../../shared/github/repositories/repository-identity'
-import type { GitHubPRFile } from '../../../../../shared/github/pull-requests/pull-request-types'
+import { getPRCommentGroupId } from '../../../../../shared/source-control/review-comments/pr-comment-groups'
 import type { PRComment } from '../../../../../shared/github/comments/comment-types'
-import type { TaskSourceContext } from '../../../../../shared/work-items/task-source-context'
-import type { MentionOption } from '../page-types'
 import { useTranslate } from '@/i18n/use-translate'
 import { ConversationCommentGroup } from './comment-group'
 import { CommentAudienceFilterLoading, CommentCardsLoading } from './conversation-loading'
 import { ConversationTabTimelineActivity } from '../../github-item-dialog/discuss-item/conversation-tab-timeline'
-
-type CommentEntry = Extract<PRConversationEntry, { kind: 'comment' }>
-
-function matchReviewBodies(entries: PRConversationEntry[]): {
-  bodiesByReviewId: Map<string, CommentEntry>
-  attachedBodyIds: Set<string>
-} {
-  const bodiesByUrl = new Map<string, CommentEntry>()
-  for (const entry of entries) {
-    if (entry.kind === 'comment' && entry.group.kind === 'standalone' && entry.group.comment.url) {
-      bodiesByUrl.set(entry.group.comment.url, entry)
-    }
-  }
-
-  const bodiesByReviewId = new Map<string, CommentEntry>()
-  const attachedBodyIds = new Set<string>()
-  for (const entry of entries) {
-    if (entry.kind !== 'activity' || entry.activity.event !== 'reviewed' || !entry.activity.url) {
-      continue
-    }
-    const body = bodiesByUrl.get(entry.activity.url)
-    // Reviews and their summaries come from separate reads. Keep each at its own time if they differ.
-    if (body && Date.parse(body.createdAt) === Date.parse(entry.createdAt)) {
-      bodiesByReviewId.set(entry.id, body)
-      attachedBodyIds.add(body.id)
-      bodiesByUrl.delete(entry.activity.url)
-    }
-  }
-  return { bodiesByReviewId, attachedBodyIds }
-}
+import { PRReviewCommentsSummaryBar } from './PRReviewCommentsSummaryBar'
+import {
+  filterPRReviewConversationEntries,
+  matchPRReviewCommentBodies,
+  summarizePRReviewComments,
+  type PRReviewCommentStatusFilter
+} from './pr-review-comments-summary-model'
+import { jumpToReviewThread } from './review-thread-jump-scroll'
 
 export function ConversationCommentsList({
   itemType,
@@ -71,8 +42,10 @@ export function ConversationCommentsList({
   onFilterChange,
   onToggleReply,
   onSubmitReply
-}: {
-  itemType: 'issue' | 'pr'
+}: Omit<
+  React.ComponentProps<typeof ConversationCommentGroup>,
+  'group' | 'expanded' | 'onExpandedChange'
+> & {
   comments: PRComment[]
   /** Cold read: no details yet. Never shows "No comments yet." before a read confirms it. */
   loadingSkeleton?: boolean
@@ -81,25 +54,36 @@ export function ConversationCommentsList({
   timelineItemsLength: number
   commentFilter: PRCommentAudienceFilter
   commentCounts: Record<PRCommentAudienceFilter, number>
-  repoPath: string | null
-  repoId: string
-  sourceContext?: TaskSourceContext | null
-  prNumber: number
-  prRepo: GitHubOwnerRepo | null
-  files: GitHubPRFile[]
-  headSha: string | undefined
-  baseSha: string | undefined
-  markdownGitHubRepo: { owner: string; repo: string; host?: string } | null
-  mentionOptions: MentionOption[]
-  resolvedReplyingTo: number | null
   onFilterChange: (value: PRCommentAudienceFilter) => void
-  onToggleReply: (commentId: number) => void
-  onSubmitReply: (comment: PRComment, replyBody: string) => Promise<boolean>
 }): React.JSX.Element {
   const t = useTranslate()
   const headingId = useId()
+  const listRef = useRef<HTMLOListElement | null>(null)
+  const [statusFilter, setStatusFilter] = useState<PRReviewCommentStatusFilter>('all')
+  const [expandedGroupIds, setExpandedGroupIds] = useState<ReadonlySet<string>>(() => new Set())
   const showAudienceEmpty = !loadingSkeleton && comments.length > 0 && visibleComments.length === 0
-  const { bodiesByReviewId, attachedBodyIds } = matchReviewBodies(conversationEntries)
+  const summary = useMemo(
+    () => summarizePRReviewComments(conversationEntries),
+    [conversationEntries]
+  )
+  const effectiveStatusFilter = summary.hasResolutionState ? statusFilter : 'all'
+  const visibleEntries = useMemo(
+    () => filterPRReviewConversationEntries(conversationEntries, effectiveStatusFilter),
+    [conversationEntries, effectiveStatusFilter]
+  )
+  const { bodiesByReviewId, attachedBodyIds } = useMemo(
+    () => matchPRReviewCommentBodies(conversationEntries),
+    [conversationEntries]
+  )
+  const hasVisibleThread = visibleEntries.some(
+    (entry) => entry.kind === 'comment' && !attachedBodyIds.has(entry.id)
+  )
+  const emptyStatus =
+    effectiveStatusFilter !== 'all' && !hasVisibleThread
+      ? effectiveStatusFilter === 'open'
+        ? t('pullRequestReviewComments.empty.open', 'No open review threads.')
+        : t('pullRequestReviewComments.empty.resolved', 'No resolved review threads.')
+      : null
   return (
     <>
       <h2 id={headingId} className="pt-1 text-sm font-medium text-foreground">
@@ -109,42 +93,43 @@ export function ConversationCommentsList({
       {loadingSkeleton && itemType === 'pr' && <CommentAudienceFilterLoading />}
 
       {!loadingSkeleton && itemType === 'pr' && comments.length > 0 && (
-        <div
-          role="group"
-          aria-label={t('auto.components.PullRequestPage.3463d10a63', 'Comments')}
-          className="grid grid-cols-3 rounded-lg border border-border/50 bg-background p-0.5"
-        >
-          {getPrCommentAudienceFilters().map((filter) => {
-            const isActive = commentFilter === filter.value
-            return (
-              <Button
-                key={filter.value}
-                type="button"
-                variant={isActive ? 'secondary' : 'ghost-muted'}
-                size="toolbar"
-                className="h-auto min-h-8 whitespace-normal"
-                aria-pressed={isActive}
-                onClick={() => onFilterChange(filter.value)}
-              >
-                <span>{filter.label}</span>
-                <span className="tabular-nums">{commentCounts[filter.value]}</span>
-              </Button>
+        <PRReviewCommentsSummaryBar
+          commentFilter={commentFilter}
+          commentCounts={commentCounts}
+          showAudienceFilter
+          summary={summary}
+          statusFilter={effectiveStatusFilter}
+          onAudienceFilterChange={onFilterChange}
+          onStatusFilterChange={setStatusFilter}
+          onJumpToComment={async (entry) => {
+            setStatusFilter('all')
+            setExpandedGroupIds((current) =>
+              current.has(entry.groupId) ? current : new Set(current).add(entry.groupId)
             )
-          })}
-        </div>
+            // The target may have been filtered out; render the full list before scrolling to it.
+            await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+            jumpToReviewThread(listRef, entry.groupId)
+          }}
+        />
       )}
 
-      {showAudienceEmpty && (
+      {showAudienceEmpty && !emptyStatus && (
         <p role="status" className="text-sm text-muted-foreground">
           {getPRCommentAudienceEmptyLabel(commentFilter, t)}
         </p>
       )}
 
+      {emptyStatus && (
+        <p role="status" className="text-sm text-muted-foreground">
+          {emptyStatus}
+        </p>
+      )}
+
       {loadingSkeleton ? (
         <CommentCardsLoading />
-      ) : conversationEntries.length > 0 ? (
-        <ol role="list" aria-labelledby={headingId} className="min-w-0">
-          {conversationEntries.map((entry) => {
+      ) : visibleEntries.length > 0 ? (
+        <ol ref={listRef} role="list" aria-labelledby={headingId} className="min-w-0">
+          {visibleEntries.map((entry) => {
             if (attachedBodyIds.has(entry.id)) {
               return null
             }
@@ -168,6 +153,22 @@ export function ConversationCommentsList({
                   <div className={cn('min-w-0 ps-9', entry.kind === 'activity' && 'pt-2')}>
                     <ConversationCommentGroup
                       group={comment.group}
+                      expanded={expandedGroupIds.has(getPRCommentGroupId(comment.group))}
+                      onExpandedChange={(expanded) => {
+                        const groupId = getPRCommentGroupId(comment.group)
+                        setExpandedGroupIds((current) => {
+                          if (current.has(groupId) === expanded) {
+                            return current
+                          }
+                          const next = new Set(current)
+                          if (expanded) {
+                            next.add(groupId)
+                          } else {
+                            next.delete(groupId)
+                          }
+                          return next
+                        })
+                      }}
                       repoPath={repoPath}
                       repoId={repoId}
                       sourceContext={sourceContext}
@@ -189,7 +190,7 @@ export function ConversationCommentsList({
             )
           })}
         </ol>
-      ) : !showAudienceEmpty ? (
+      ) : !showAudienceEmpty && !emptyStatus ? (
         <p className="text-sm text-muted-foreground">
           {timelineItemsLength > 0 || itemType === 'issue'
             ? t('auto.components.GitHubItemDialog.timeline.noActivity', 'No activity yet.')

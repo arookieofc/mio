@@ -11,8 +11,10 @@ import {
 } from './linear-issue-query-documents'
 import {
   LinearWriteFailure,
+  confirmCreatedLinearWrite,
   confirmLinearWrite,
   mapRawIssueWriteRecord,
+  requireLinearWriteEntry,
   runLinearWrite,
   type LinearIssueWriteRecord
 } from './linear-issue-write-support'
@@ -106,10 +108,7 @@ export async function createIssueForAgent(
     beforeInvoke?: () => void
   }
 ): Promise<LinearIssueWriteRecord> {
-  const entry = (await getClients(workspaceId))[0]
-  if (!entry) {
-    throw new LinearWriteFailure('failed', 'Not connected to Linear')
-  }
+  const entry = await requireLinearWriteEntry(workspaceId)
 
   return runLinearWrite(
     entry,
@@ -133,15 +132,10 @@ export async function createIssueForAgent(
         throw new LinearWriteFailure('failed', 'Linear create failed')
       }
       options.signal?.throwIfAborted()
-      const issue = await confirmLinearWrite(
+      return confirmCreatedLinearWrite(
         'Issue was created but could not be retrieved',
-        async () => result.issue
-      )
-      if (!issue?.id) {
-        throw new LinearWriteFailure('unconfirmed', 'Issue was created but could not be retrieved')
-      }
-      return confirmLinearWrite('Issue was created but could not be retrieved', () =>
-        getCreatedIssueRecord(issue.id, client, options.signal)
+        async () => result.issue,
+        (id) => getCreatedIssueRecord(id, client, options.signal)
       )
     },
     options.beforeInvoke
@@ -235,10 +229,7 @@ export async function updateIssueForAgent(
   workspaceId: string,
   options: { signal?: AbortSignal; beforeInvoke?: () => void } = {}
 ): Promise<LinearIssueWriteRecord> {
-  const entry = (await getClients(workspaceId))[0]
-  if (!entry) {
-    throw new LinearWriteFailure('failed', 'Not connected to Linear')
-  }
+  const entry = await requireLinearWriteEntry(workspaceId)
 
   return runLinearWrite(
     entry,

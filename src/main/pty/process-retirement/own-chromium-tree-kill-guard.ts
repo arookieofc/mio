@@ -4,7 +4,6 @@ import {
   type SelfInitiatedTreeKillScope
 } from '../../crash-reporting/process-exits/self-initiated-tree-kill-log'
 import { readMioChromiumProcessPids } from './mio-chromium-process-pids'
-import { setProcessTreeKillGate } from '@mio/process-host/process-tree-kill-gate'
 
 /** Refusal forbids only the PID-based tree walk; callers must still kill the root through its handle. */
 export function admitSelfInitiatedTreeKill(target: {
@@ -25,9 +24,4 @@ export function admitSelfInitiatedTreeKill(target: {
     // Recording failures must neither interrupt termination nor change the guard’s decision.
   }
   return !isOwnChromiumPid
-}
-
-/** Shared kill sites cannot import main; install the same guard through their hook. */
-export function installMainProcessTreeKillGate(): void {
-  setProcessTreeKillGate((kill) => admitSelfInitiatedTreeKill(kill))
 }

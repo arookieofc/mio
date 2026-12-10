@@ -1,3 +1,4 @@
+import { useLatestLayoutRef } from '@/hooks/useLatestRef'
 import { useGitHubItemTargetIdentity } from './github-work-item-target-context'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { toast } from 'sonner'
@@ -9,15 +10,7 @@ import {
   githubTaskExecutionIdentity,
   captureGitHubTaskTarget
 } from '@/lib/work-items/github/github-task-target'
-import {
-  useCallback,
-  useLayoutEffect,
-  useEffect,
-  useEffectEvent,
-  useMemo,
-  useRef,
-  useState
-} from 'react'
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { useAppStore } from '@/store'
 
 import type { GitHubRepositoryIdentity as GitHubOwnerRepo } from '../../../../../shared/github/repositories/repository-identity'
@@ -113,10 +106,7 @@ export function useGitHubTaskRefresh({
   const [refreshing, setRefreshing] = useState(false)
   const [acceptedRefresh, setAcceptedRefresh] = useState(0)
   const mounted = useMountedRef()
-  const onAcceptedRef = useRef(onAccepted)
-  useLayoutEffect(() => {
-    onAcceptedRef.current = onAccepted
-  }, [onAccepted])
+  const onAcceptedRef = useLatestLayoutRef(onAccepted)
   const intentRef = useRef<(() => void) | null>(null)
   useEffect(
     () => () => {

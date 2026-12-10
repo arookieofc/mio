@@ -89,7 +89,6 @@ export const MouseXY = lazyZodSchema(() =>
 )
 
 const BROWSER_MOUSE_MODIFIERS = ['cmd', 'ctrl', 'alt', 'shift'] as const
-export type BrowserMouseModifier = (typeof BROWSER_MOUSE_MODIFIERS)[number]
 
 export const MouseModifiers = lazyZodSchema(() =>
   z

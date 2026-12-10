@@ -16,6 +16,7 @@ type DiffViewerLargeDiffLifecycleInput = {
   modelOwnerKey?: string
   originalModelKey?: string
   modifiedModelKey?: string
+  disposeOnClose: boolean
   diffEditorRef: RefObject<editor.IStandaloneDiffEditor | null>
   onEnterFallback: () => void
 }
@@ -26,6 +27,7 @@ export function useDiffViewerLargeDiffLifecycle({
   modelOwnerKey,
   originalModelKey,
   modifiedModelKey,
+  disposeOnClose,
   diffEditorRef,
   onEnterFallback
 }: DiffViewerLargeDiffLifecycleInput): {
@@ -49,6 +51,17 @@ export function useDiffViewerLargeDiffLifecycle({
   const currentDiffModelPathsRef = useRef(currentDiffModelPaths)
   currentDiffModelPathsRef.current = currentDiffModelPaths
   const previousDiffModelPathsRef = useRef<typeof currentDiffModelPaths | null>(null)
+
+  useEffect(() => {
+    if (!disposeOnClose) {
+      return
+    }
+    return () => {
+      const modelPaths = currentDiffModelPathsRef.current
+      // Wait for the diff widget to detach both models before disposing either.
+      queueMicrotask(() => disposeUnattachedDiffViewerMonacoModels(monaco, modelPaths))
+    }
+  }, [disposeOnClose])
 
   useEffect(() => {
     const previousModelPaths =

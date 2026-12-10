@@ -1,4 +1,3 @@
-import type { PreparedCheckoutOutcome } from '../../shared/worktree/create-types'
 import { withSpan, type ActiveSpan } from './tracer'
 
 export {
@@ -65,71 +64,9 @@ function measuredWallClockMs(phases: readonly WorktreePhaseInterval[]): number {
 
 type WorktreePhaseInterval = Pick<WorktreeCreatePhaseTiming, 'startedAtMs' | 'durationMs'>
 
-/** Closed phase names exclude user paths and branch names. */
-export function addWorktreeCreatePhaseAttributes(
-  span: ActiveSpan,
-  timing: {
-    totalDurationMs: number
-    phases: readonly WorktreeCreatePhaseTiming[]
-    preparedCheckout?: PreparedCheckoutOutcome
-  }
-): void {
-  span.setAttribute('worktree.create.total_ms', Math.round(timing.totalDurationMs))
-  if (timing.preparedCheckout) {
-    span.setAttribute('worktree.create.prepared_checkout', timing.preparedCheckout.status)
-    if (timing.preparedCheckout.status === 'hit') {
-      span.setAttribute('worktree.create.prepared_checkout_reset', timing.preparedCheckout.reset)
-      span.setAttribute('worktree.create.prepared_checkout_origin', timing.preparedCheckout.origin)
-    } else {
-      span.setAttribute('worktree.create.prepared_checkout_miss', timing.preparedCheckout.reason)
-    }
-  }
-  for (const phase of timing.phases) {
-    span.setAttribute(`worktree.create.phase.${phase.phase}_ms`, Math.round(phase.durationMs))
-  }
-  span.setAttribute('worktree.create.unattributed_ms', worktreeCreateUnattributedMs(timing))
-}
-
 export function worktreeCreateUnattributedMs(timing: {
   totalDurationMs: number
   phases: readonly WorktreePhaseInterval[]
 }): number {
   return Math.max(0, Math.round(timing.totalDurationMs - measuredWallClockMs(timing.phases)))
-}
-
-export type WorktreeRemoveStage =
-  | 'archive_hook'
-  | 'cache_invalidation'
-  | 'git_remove'
-  | 'metadata_purge'
-  | 'pty_sweep'
-  | 'watcher_gate'
-
-/** Share kind with children to retain the tree in filtered views; flow distinguishes removal paths. */
-export async function withWorktreeRemoveStageSpan<T>(
-  stage: WorktreeRemoveStage,
-  flow: 'folder' | 'remote' | 'local',
-  fn: () => Promise<T>
-): Promise<T> {
-  return withSpan(`worktree.remove.${stage}`, fn, {
-    attributes: { kind: 'worktree', 'worktree.flow': flow }
-  })
-}
-
-export type UpdaterSpanArgs = {
-  readonly stage: 'check' | 'download' | 'install'
-}
-
-export async function withUpdaterSpan<T>(
-  meta: UpdaterSpanArgs,
-  fn: (span: ActiveSpan) => Promise<T> | T
-): Promise<T> {
-  return withSpan(
-    `updater.${meta.stage}`,
-    async (span) => {
-      span.setAttribute('updater.stage', meta.stage)
-      return await fn(span)
-    },
-    { attributes: { kind: 'updater' } }
-  )
 }
