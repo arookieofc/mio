@@ -105,8 +105,10 @@ function SidebarWorkflowItem({
           <button
             type="button"
             onClick={onSelect}
+            aria-current={active || undefined}
+            data-current={active || undefined}
             className={cn(
-              'flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-left text-[12px] transition-colors',
+              'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-worktree-sidebar-ring',
               active
                 ? 'bg-worktree-sidebar-accent font-medium text-worktree-sidebar-accent-foreground'
                 : 'text-worktree-sidebar-foreground/60 hover:bg-worktree-sidebar-foreground/8'
@@ -175,8 +177,6 @@ function SidebarWorkflowItem({
 export function SidebarWorkflowList(): React.JSX.Element {
   const t = useTranslate()
   const confirm = useConfirmationDialog()
-  const activeView = useAppStore((s) => s.activeView)
-  const openWorkbenchPage = useAppStore((s) => s.openWorkbenchPage)
   const activeWorktreeId = useAppStore((s) => s.activeWorktreeId)
   const activeWorktree = useAppStore((s) =>
     activeWorktreeId ? (s.getKnownWorktreeById(activeWorktreeId) ?? null) : null
@@ -327,9 +327,9 @@ export function SidebarWorkflowList(): React.JSX.Element {
   )
 
   return (
-    <div className="ml-4 flex flex-col gap-0.5 border-l border-worktree-sidebar-border/60 pl-2">
+    <div className="flex flex-col gap-0.5 px-2 pb-2">
       {items.map((preset) => {
-        const active = activeView === 'workbench' && selectedWorkflowId === preset.id
+        const active = selectedWorkflowId === preset.id
         const label = resolvePresetLabel(preset, t)
         return (
           <SidebarWorkflowItem
@@ -337,10 +337,7 @@ export function SidebarWorkflowList(): React.JSX.Element {
             preset={preset}
             label={label}
             active={active}
-            onSelect={() => {
-              setSelectedWorkflowId(preset.id)
-              openWorkbenchPage()
-            }}
+            onSelect={() => setSelectedWorkflowId(preset.id)}
             onEditYaml={() => {
               if (preset.filePath) {
                 openYamlInEditor(preset.filePath)

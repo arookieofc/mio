@@ -1,5 +1,5 @@
 import React from 'react'
-import { BookOpen, CalendarClock, EyeOff, Files, Search, Smartphone } from 'lucide-react'
+import { BookOpen, CalendarClock, EyeOff, Files, Search, Smartphone, Workflow } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '@/store/index'
 import { cn } from '@/lib/class-names'
@@ -10,8 +10,6 @@ import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { SetupGuideSidebarEntry } from '../../setup-guide/SetupGuideSidebarEntry'
-import { SidebarWorkflowList } from './SidebarWorkflowList'
-import { SidebarWorkflowNavButton } from './SidebarWorkflowNavButton'
 import { HideSidebarMenu, SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME } from './sidebar-nav-controls'
 import { useTranslate } from '@/i18n/use-translate'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
@@ -60,13 +58,20 @@ const LazySidebarTaskNavButton = lazyWithRetry(
   { reloadKey: 'sidebar-task-nav-button' }
 )
 
-const SidebarNav = React.memo(function SidebarNav() {
+const SidebarNav = React.memo(function SidebarNav({
+  onOpenWorkflow,
+  workflowButtonRef
+}: {
+  onOpenWorkflow?: () => void
+  workflowButtonRef?: React.Ref<HTMLButtonElement>
+}) {
   const t = useTranslate()
   const botsEnabled = useBotsEnabled()
   // Subscribe across this memo boundary; translate still handles pseudo-localization.
   useTranslation()
   const worktreePaletteShortcutCombos = useShortcutKeyComboDetails('worktree.palette')
   const openAutomationsPage = useAppStore((s) => s.openAutomationsPage)
+  const openWorkbenchPage = useAppStore((s) => s.openWorkbenchPage)
   const openMobilePage = useAppStore((s) => s.openMobilePage)
   const openArtifactsPage = useAppStore((s) => s.openArtifactsPage)
   const openSkillsPage = useAppStore((s) => s.openSkillsPage)
@@ -137,8 +142,20 @@ const SidebarNav = React.memo(function SidebarNav() {
           ))}
         </span>
       </button>
-      <SidebarWorkflowNavButton />
-      <SidebarWorkflowList />
+      {appRailVisible ? null : (
+        <button
+          ref={workflowButtonRef}
+          type="button"
+          onClick={onOpenWorkflow ?? openWorkbenchPage}
+          className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] font-medium tracking-tight text-worktree-sidebar-foreground/60 transition-colors hover:bg-worktree-sidebar-foreground/8 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-worktree-sidebar-ring"
+        >
+          <Workflow
+            className={`size-4 shrink-0 ${SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME}`}
+            strokeWidth={1.75}
+          />
+          {t('auto.components.sidebar.SidebarNav.workflow', 'Workflow')}
+        </button>
+      )}
       <SetupGuideSidebarEntry />
       {appRailVisible ? null : (
         <React.Suspense fallback={null}>

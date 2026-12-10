@@ -2,6 +2,7 @@ import React from 'react'
 import { cn } from '@/lib/class-names'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { AppRailPopupSide } from './app-rail-popup-side'
+import { APP_RAIL_DESTINATION_IDS } from './app-rail-layout'
 
 export const APP_RAIL_ITEM_ATTRIBUTE = 'data-app-rail-item'
 
@@ -10,13 +11,9 @@ export const APP_RAIL_ICON_STROKE_WIDTH = 1.75
 
 const APP_RAIL_ITEM_IDS = [
   'workspaces',
+  'workbench',
   'bots',
-  'tasks',
-  'automations',
-  'artifacts',
-  'skills',
-  'plugins',
-  'mobile',
+  ...APP_RAIL_DESTINATION_IDS,
   'customize',
   'more',
   'account'

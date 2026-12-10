@@ -1,16 +1,27 @@
 import { useCallback } from 'react'
-import { BookOpen, Plus, RefreshCw, RotateCcw, ShieldCheck, Workflow } from 'lucide-react'
-import { cn } from '@/lib/class-names'
+import {
+  BookOpen,
+  ChevronLeft,
+  Ellipsis,
+  Plus,
+  RefreshCw,
+  RotateCcw,
+  ShieldCheck
+} from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
 import { useActiveRepo } from '@/store/repos/use-repository-catalog'
+import { Button } from '@/components/ui/button'
 import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuSeparator,
-  ContextMenuTrigger
-} from '@/components/ui/context-menu'
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { SidebarWorkflowList } from './SidebarWorkflowList'
+import { SidebarContentViewport } from '../SidebarContentViewport'
 import { useWorkflowSelectionStore } from '../../workbench/workflow-presets'
 import { buildSampleWorkflowYaml } from '../../workbench/workflow-yaml'
 import {
@@ -19,10 +30,9 @@ import {
   saveHarnessPolicy
 } from '../../workbench/harness-policy-io'
 
-export function SidebarWorkflowNavButton(): React.JSX.Element {
+function SidebarWorkflowActions(): React.JSX.Element {
   const t = useTranslate()
-  const activeView = useAppStore((s) => s.activeView)
-  const openWorkbenchPage = useAppStore((s) => s.openWorkbenchPage)
+  const optionsLabel = t('workbench.workflowNavMenu.options', 'Workflow options')
   const activeWorktreeId = useAppStore((s) => s.activeWorktreeId)
   const activeWorktree = useAppStore((s) =>
     activeWorktreeId ? (s.getKnownWorktreeById(activeWorktreeId) ?? null) : null
@@ -32,7 +42,6 @@ export function SidebarWorkflowNavButton(): React.JSX.Element {
   const rootPath = targetDir ?? activeWorktree?.path ?? repo?.path ?? null
   const connectionId =
     targetDir && targetDir !== repo?.path ? undefined : (repo?.connectionId ?? undefined)
-  const workbenchActive = activeView === 'workbench'
 
   const hiddenPresetIds = useWorkflowSelectionStore((s) => s.hiddenPresetIds)
   const setSelectedWorkflowId = useWorkflowSelectionStore((s) => s.setSelectedWorkflowId)
@@ -95,64 +104,83 @@ export function SidebarWorkflowNavButton(): React.JSX.Element {
   }, [openFileInEditor, rootPath])
 
   return (
-    <ContextMenu>
-      <ContextMenuTrigger asChild>
-        <button
-          type="button"
-          onClick={openWorkbenchPage}
-          aria-current={workbenchActive ? 'page' : undefined}
-          className={cn(
-            'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] font-medium tracking-tight transition-colors',
-            workbenchActive
-              ? 'bg-worktree-sidebar-accent text-worktree-sidebar-accent-foreground'
-              : 'text-worktree-sidebar-foreground/60 hover:bg-worktree-sidebar-foreground/8'
-          )}
-        >
-          <Workflow
-            className={cn(
-              'size-4 shrink-0',
-              !workbenchActive && 'text-worktree-sidebar-foreground/30'
-            )}
-            strokeWidth={workbenchActive ? 2.25 : 1.75}
-          />
-          <span className="flex-1">
-            {t('auto.components.sidebar.SidebarNav.workflow', 'Workflow')}
-          </span>
-        </button>
-      </ContextMenuTrigger>
-
-      <ContextMenuContent>
-        <ContextMenuItem disabled={!rootPath} onSelect={() => void handleCreateWorkflow()}>
+    <DropdownMenu>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost-inset" size="icon-xs" aria-label={optionsLabel}>
+              <Ellipsis className="size-3.5" />
+            </Button>
+          </DropdownMenuTrigger>
+        </TooltipTrigger>
+        <TooltipContent>{optionsLabel}</TooltipContent>
+      </Tooltip>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem disabled={!rootPath} onSelect={() => void handleCreateWorkflow()}>
           <Plus className="size-3.5" />
           {t('workbench.workflowNavMenu.newWorkflow', '新建工作流')}
-        </ContextMenuItem>
-        <ContextMenuItem onSelect={triggerWorkflowRefresh}>
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={triggerWorkflowRefresh}>
           <RefreshCw className="size-3.5" />
           {t('workbench.workflowNavMenu.refresh', '刷新工作流列表')}
-        </ContextMenuItem>
-        <ContextMenuItem onSelect={openWorkbenchPage}>
-          <Workflow className="size-3.5" />
-          {t('workbench.workflowNavMenu.openWorkbench', '打开工作台')}
-        </ContextMenuItem>
-        <ContextMenuSeparator />
-        <ContextMenuItem disabled={!rootPath} onSelect={() => void handleEditHarness()}>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem disabled={!rootPath} onSelect={() => void handleEditHarness()}>
           <ShieldCheck className="size-3.5" />
           {t('workbench.workflowNavMenu.editHarness', '编辑 Harness 策略')}
-        </ContextMenuItem>
-        <ContextMenuItem disabled={!rootPath} onSelect={handleOpenGuide}>
+        </DropdownMenuItem>
+        <DropdownMenuItem disabled={!rootPath} onSelect={handleOpenGuide}>
           <BookOpen className="size-3.5" />
           {t('workbench.workflowNavMenu.openGuide', 'YAML 语法文档')}
-        </ContextMenuItem>
+        </DropdownMenuItem>
         {hiddenPresetIds.length > 0 ? (
           <>
-            <ContextMenuSeparator />
-            <ContextMenuItem onSelect={restoreHiddenPresets}>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={restoreHiddenPresets}>
               <RotateCcw className="size-3.5" />
               {t('workbench.workflowNavMenu.restorePresets', '恢复隐藏的预设工作流')}
-            </ContextMenuItem>
+            </DropdownMenuItem>
           </>
         ) : null}
-      </ContextMenuContent>
-    </ContextMenu>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+export function SidebarWorkflowPanel({
+  onBack,
+  backRef
+}: {
+  onBack?: () => void
+  backRef: React.Ref<HTMLButtonElement>
+}): React.JSX.Element {
+  const t = useTranslate()
+  const projectsLabel = t('dashboard.sidebar.projects', 'Projects')
+  return (
+    <SidebarContentViewport>
+      <div className="flex h-9 shrink-0 items-center gap-1.5 px-2">
+        {onBack ? (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                ref={backRef}
+                variant="ghost-inset"
+                size="icon-xs"
+                aria-label={projectsLabel}
+                onClick={onBack}
+              >
+                <ChevronLeft className="size-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>{projectsLabel}</TooltipContent>
+          </Tooltip>
+        ) : null}
+        <h2 className="min-w-0 flex-1 truncate px-2 text-[13px] font-medium text-worktree-sidebar-foreground">
+          {t('auto.components.sidebar.SidebarNav.workflow', 'Workflow')}
+        </h2>
+        <SidebarWorkflowActions />
+      </div>
+      <SidebarWorkflowList />
+    </SidebarContentViewport>
   )
 }

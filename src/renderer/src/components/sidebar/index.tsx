@@ -17,6 +17,8 @@ import SidebarHeader from './chrome/SidebarHeader'
 import { WorkspaceListResizeHandle } from './chrome/WorkspaceListResizeHandle'
 import { SidebarWorkspaceDialogs } from './SidebarWorkspaceDialogs'
 import SidebarNav from './chrome/SidebarNav'
+import { SidebarWorkflowPanel } from './chrome/SidebarWorkflowPanel'
+import { useSidebarWorkflowNavigation } from './chrome/use-sidebar-workflow-navigation'
 import { setSidebarLiveWidth } from './chrome/sidebar-live-width'
 import SetupScriptPromptCard from './setup-script-prompts/SetupScriptPromptCard'
 import WorktreeList from './worktree-list/listing/WorktreeList'
@@ -26,9 +28,9 @@ import SidebarToolbar from './chrome/SidebarToolbar'
 import WorkspaceKanbanDrawer from './workspace-board/surface/WorkspaceKanbanDrawer'
 import type { VirtualizedScrollAnchor } from '@/lib/list-interaction/virtualized-scrolling/useVirtualizedScrollAnchor'
 import { cn } from '@/lib/class-names'
-import { FolderPlus, Loader2 } from 'lucide-react'
 import { ActivityThreadCollapseContext } from '@/components/activity/thread-list/activity-thread-collapse-context'
 import { useSidebarProjectDrop } from './project-admission/drop/useSidebarProjectDrop'
+import { SidebarProjectDropOverlay } from './project-admission/drop/SidebarProjectDropOverlay'
 import { useWorkspaceBoardPanel } from './workspace-board/surface/useWorkspaceBoardPanel'
 import { useWorkspaceRevealBodyRedirect } from './worktree-list/navigation/use-workspace-reveal-body-redirect'
 import { resolveLeftSidebarStyleVariables } from '@/app-shell/appearance/left-sidebar-appearance'
@@ -103,8 +105,12 @@ function Sidebar({
   const setSidebarWidth = useAppStore((s) => s.setSidebarWidth)
   const repos = useAppStore((s) => s.repos)
   const botsEnabled = useBotsEnabled()
+  const appRailVisible = useAppStore(selectAppRailVisible)
+  const workflowsSelected = useAppStore((s) => s.activeView === 'workbench')
   const botsPanelSelected = useAppStore(selectBotsRailPanel)
-  const standaloneBots = useAppStore(selectAppRailVisible) && botsEnabled
+  const standaloneBots = appRailVisible && botsEnabled
+  const workflowNav = useSidebarWorkflowNavigation()
+  const showWorkspaceControls = sidebarOpen && !workflowsSelected
   const startupWorktreeRefreshCompleted = useAppStore((s) => s.startupWorktreeRefreshCompleted)
   const settings = useAppStore((s) => s.settings)
   const sidebarBody = useAppStore((s) => s.sidebarBody ?? 'sessions')
@@ -168,10 +174,10 @@ function Sidebar({
   }, [repoCount, startupWorktreeRefreshCompleted, fetchAllWorktrees])
 
   useEffect(() => {
-    if (!sidebarOpen && workspaceBoardRenderedOpen) {
+    if (!showWorkspaceControls && workspaceBoardRenderedOpen) {
       closeWorkspaceBoard()
     }
-  }, [closeWorkspaceBoard, sidebarOpen, workspaceBoardRenderedOpen])
+  }, [closeWorkspaceBoard, showWorkspaceControls, workspaceBoardRenderedOpen])
 
   useEffect(() => {
     if (!showAgentDashboard && agentDashboardDrawerOpen) {
@@ -193,7 +199,7 @@ function Sidebar({
     workspaceBoardRenderedOpen || (showAgentDashboard && agentDashboardDrawerOpen)
 
   const worktreeListHidden = sidebarBody !== 'workspaces' || botsPanelSelected
-  useWorkspaceRevealBodyRedirect(sidebarOpen && worktreeListHidden, standaloneBots)
+  useWorkspaceRevealBodyRedirect(showWorkspaceControls && worktreeListHidden, standaloneBots)
   const projectsFirst = useAppStore((s) => s.sidebarProjectsFirst)
   const setProjectsFirst = useAppStore((s) => s.setSidebarProjectsFirst)
   const sidebarSectionDragSensors = useSensors(
@@ -208,10 +214,10 @@ function Sidebar({
   const sidebarRef = React.useCallback(
     (node: HTMLDivElement | null) => {
       containerRef.current = node
-      dropOwnerRef(sidebarOpen && !botsPanelSelected ? node : null)
+      dropOwnerRef(showWorkspaceControls && !botsPanelSelected ? node : null)
       setWorkspaceListRegionPresent(node !== null)
     },
-    [containerRef, dropOwnerRef, sidebarOpen, botsPanelSelected]
+    [containerRef, dropOwnerRef, showWorkspaceControls, botsPanelSelected]
   )
 
   const botsSection = botsShown ? (
@@ -318,7 +324,7 @@ function Sidebar({
           // Hidden rows stay mounted but out of the tab order, pointer and accessibility tree.
           inert={hiddenByRailPage || undefined}
           aria-hidden={hiddenByRailPage || undefined}
-          {...(botsPanelSelected ? {} : dropHandlers)}
+          {...(botsPanelSelected || workflowsSelected ? {} : dropHandlers)}
         >
           {rowsMounted && (
             <>
@@ -332,24 +338,32 @@ function Sidebar({
                   }
                 }}
               >
-                <SidebarContentViewport hidden={botsPanelSelected}>
-                  <SidebarNav />
+                <SidebarContentViewport hidden={botsPanelSelected || workflowsSelected}>
+                  <SidebarNav
+                    onOpenWorkflow={workflowNav.open}
+                    workflowButtonRef={workflowNav.buttonRef}
+                  />
                   {projectsFirst ? [projectsSection, botsSection] : [botsSection, projectsSection]}
                 </SidebarContentViewport>
+                {workflowsSelected ? (
+                  <SidebarWorkflowPanel
+                    onBack={appRailVisible ? undefined : workflowNav.back}
+                    backRef={workflowNav.backRef}
+                  />
+                ) : null}
                 {standaloneBots ? (
                   <React.Suspense fallback={null}>
                     <SidebarBotsSection
                       onOpenBot={closeWorkspaceBoard}
                       standalone
-                      hidden={!botsPanelSelected}
+                      hidden={!botsPanelSelected || workflowsSelected}
                     />
                   </React.Suspense>
                 ) : null}
                 <SidebarSectionDragOverlay sidebarStyle={leftSidebarStyle} />
               </DndContext>
 
-              {/* mt-auto keeps the toolbar at the bottom when both sections are folded and nothing grows. */}
-              <div className="relative mt-auto shrink-0">
+              <div className="relative mt-auto shrink-0" hidden={workflowsSelected}>
                 <SetupScriptPromptCard />
 
                 <SidebarToolbar
@@ -361,23 +375,8 @@ function Sidebar({
             </>
           )}
 
-          {sidebarOpen && !botsPanelSelected && affordance.visible ? (
-            <div
-              className={cn(
-                'pointer-events-none absolute inset-2 z-20 flex flex-col items-center justify-center gap-1.5 rounded-md border bg-worktree-sidebar-accent/95 px-4 text-center text-worktree-sidebar-accent-foreground shadow-xs',
-                affordance.tone === 'blocked'
-                  ? 'border-destructive/70'
-                  : 'border-worktree-sidebar-ring/70'
-              )}
-            >
-              {affordance.tone === 'busy' ? (
-                <Loader2 className="size-5 animate-spin text-muted-foreground" />
-              ) : (
-                <FolderPlus className="size-5 text-muted-foreground" />
-              )}
-              <div className="text-sm font-medium">{affordance.label}</div>
-              <div className="text-xs text-muted-foreground">{affordance.description}</div>
-            </div>
+          {showWorkspaceControls && !botsPanelSelected ? (
+            <SidebarProjectDropOverlay affordance={affordance} />
           ) : null}
         </div>
 
@@ -406,7 +405,7 @@ function Sidebar({
       {showAgentDashboard ? (
         <React.Suspense fallback={null}>
           <AgentDashboardSidebarHost
-            sidebarOpen={sidebarOpen}
+            sidebarOpen={showWorkspaceControls}
             workspaceBoardOpen={workspaceBoardOpen}
             closeWorkspaceBoard={closeWorkspaceBoard}
             leftSidebarStyle={leftSidebarStyle}
