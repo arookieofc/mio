@@ -121,6 +121,21 @@ export function activateBotsRailItem(store: RailNavigationStore): void {
   }
 }
 
+export function activateWorkbenchRailItem(store: RailNavigationStore): void {
+  const state = store.getState()
+  if (state.activeView === 'workbench') {
+    state.toggleSidebar()
+    return
+  }
+  if (state.activeView === 'settings') {
+    state.closeSettingsPage()
+  }
+  store.getState().openWorkbenchPage()
+  if (!store.getState().sidebarOpen) {
+    store.getState().setSidebarOpen(true)
+  }
+}
+
 /**
  * On a rail page or the Bots pane, commands about the workspace list (the sidebar toggle, Cmd+B, the Agent Dashboard and the
  * Workspace Board) go to Workspaces with the list showing, then run `action`. Returns false anywhere else, so the
@@ -138,7 +153,11 @@ export function showWorkspaceListThen(store: RailNavigationStore, action?: () =>
 
 /** Workspace shortcuts must not act on rows hidden by another rail destination. */
 export function listHiddenByRailPage(state = useAppStore.getState()): boolean {
-  return selectRailPageHidesWorkspaceList(state) || selectBotsRailPanel(state)
+  return (
+    state.activeView === 'workbench' ||
+    selectRailPageHidesWorkspaceList(state) ||
+    selectBotsRailPanel(state)
+  )
 }
 
 /** Every rail exit from Settings goes through Settings' discard check; Cancel leaves everything as it was. */
