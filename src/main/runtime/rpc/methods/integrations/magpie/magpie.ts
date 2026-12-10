@@ -1,17 +1,27 @@
 import { defineMethod } from '../../../core'
 import {
+  applyMagpieAgentModel,
+  getMagpieAgents,
   getMagpieModels,
   getMagpieQuotas,
   getMagpieStatus,
   getMagpieUsage,
+  removeMagpieAgentConnection,
+  startMagpieGateway,
   startMagpieWeb,
+  stopMagpieGateway,
   stopMagpieWeb
 } from '../../../../../magpie/magpie-service'
 import {
+  MagpieAgentsParams,
+  MagpieDisconnectAgentParams,
   MagpieModelsParams,
   MagpieQuotasParams,
+  MagpieSetAgentModelParams,
+  MagpieStartGatewayParams,
   MagpieStartWebParams,
   MagpieStatusParams,
+  MagpieStopGatewayParams,
   MagpieStopWebParams,
   MagpieUsageParams
 } from '../../../../../../shared/rpc-contract/magpie/magpie-params'
@@ -52,5 +62,35 @@ export const MAGPIE_METHODS = [
     permission: 'host-admin',
     params: MagpieStopWebParams,
     handler: () => stopMagpieWeb()
+  }),
+  defineMethod({
+    name: 'magpie.startGateway',
+    permission: 'host-admin',
+    params: MagpieStartGatewayParams,
+    handler: () => startMagpieGateway()
+  }),
+  defineMethod({
+    name: 'magpie.stopGateway',
+    permission: 'host-admin',
+    params: MagpieStopGatewayParams,
+    handler: () => stopMagpieGateway()
+  }),
+  defineMethod({
+    name: 'magpie.agents',
+    permission: 'workspace',
+    params: MagpieAgentsParams,
+    handler: () => getMagpieAgents()
+  }),
+  defineMethod({
+    name: 'magpie.setAgentModel',
+    permission: 'host-admin',
+    params: MagpieSetAgentModelParams,
+    handler: (params) => applyMagpieAgentModel(params)
+  }),
+  defineMethod({
+    name: 'magpie.disconnectAgent',
+    permission: 'host-admin',
+    params: MagpieDisconnectAgentParams,
+    handler: (params) => removeMagpieAgentConnection(params.agent)
   })
 ] as const

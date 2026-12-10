@@ -1,4 +1,6 @@
 import type {
+  MagpieAgentsResponse,
+  MagpieGatewayControlPlaneInfo,
   MagpieModelsResponse,
   MagpieQuotasResponse,
   MagpieStatusSnapshot,
@@ -6,6 +8,7 @@ import type {
   MagpieUsageSummary,
   MagpieWebControlPlaneInfo
 } from '../../shared/magpie/magpie-types'
+import { disconnectMagpieAgent, listMagpieAgents, setMagpieAgentModel } from './magpie-agents'
 import { findMagpieBinary, resolveMagpieGatewayTarget } from './magpie-discovery'
 import {
   fetchMagpieModels,
@@ -13,6 +16,11 @@ import {
   fetchMagpieUsage,
   probeMagpieGateway
 } from './magpie-gateway-client'
+import {
+  ensureManagedMagpieGateway,
+  getManagedMagpieGatewayState,
+  stopManagedMagpieGateway
+} from './magpie-gateway-supervisor'
 import {
   ensureManagedMagpieWeb,
   getManagedMagpieWebState,
@@ -22,6 +30,7 @@ import {
 export async function getMagpieStatus(signal?: AbortSignal): Promise<MagpieStatusSnapshot> {
   const [binaryPath, target] = await Promise.all([findMagpieBinary(), resolveMagpieGatewayTarget()])
   const probe = await probeMagpieGateway(target.baseUrl, signal)
+  const managedGateway = getManagedMagpieGatewayState()
   return {
     binary: {
       found: binaryPath !== null,
@@ -32,7 +41,10 @@ export async function getMagpieStatus(signal?: AbortSignal): Promise<MagpieStatu
       baseUrl: target.baseUrl,
       reachable: probe.reachable,
       version: probe.version,
-      error: probe.error
+      error: probe.error,
+      managedByMio: probe.reachable && managedGateway.running,
+      role: target.file?.serves ?? null,
+      pid: target.file?.pid ?? null
     },
     web: getManagedMagpieWebState()
   }
@@ -67,4 +79,31 @@ export async function startMagpieWeb(): Promise<MagpieWebControlPlaneInfo> {
 
 export async function stopMagpieWeb(): Promise<MagpieWebControlPlaneInfo> {
   return stopManagedMagpieWeb()
+}
+
+export async function startMagpieGateway(): Promise<MagpieGatewayControlPlaneInfo> {
+  return ensureManagedMagpieGateway()
+}
+
+export async function stopMagpieGateway(): Promise<MagpieGatewayControlPlaneInfo> {
+  return stopManagedMagpieGateway()
+}
+
+export async function getMagpieAgents(): Promise<MagpieAgentsResponse> {
+  const agents = await listMagpieAgents()
+  return { agents }
+}
+
+export async function applyMagpieAgentModel(args: {
+  agent: string
+  model: string
+  effort?: string
+}): Promise<MagpieAgentsResponse> {
+  await setMagpieAgentModel(args)
+  return getMagpieAgents()
+}
+
+export async function removeMagpieAgentConnection(agent: string): Promise<MagpieAgentsResponse> {
+  await disconnectMagpieAgent(agent)
+  return getMagpieAgents()
 }

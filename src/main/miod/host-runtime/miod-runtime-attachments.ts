@@ -139,4 +139,9 @@ export function registerMiodRuntimeShutdownSteps(
     const { stopManagedMagpieWeb } = await import('../../magpie/magpie-web-supervisor')
     await stopManagedMagpieWeb()
   })
+  // Only Mio's own `magpie serve` child is stopped; external Magpie instances are never touched.
+  registerCleanup(async () => {
+    const { stopManagedMagpieGateway } = await import('../../magpie/magpie-gateway-supervisor')
+    await stopManagedMagpieGateway()
+  })
 }
