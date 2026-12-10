@@ -155,8 +155,6 @@ export async function listBotTools(cli: BotToolsHome): Promise<BotTools> {
   }
 }
 
-export { claudeSignInFolder } from './bot-tools-claude-sign-in'
-
 type ProblemsScope = { remote?: boolean; only?: ReadonlySet<string>; signal?: AbortSignal }
 
 /**

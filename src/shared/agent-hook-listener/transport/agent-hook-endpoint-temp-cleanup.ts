@@ -1,6 +1,6 @@
-import { opendir, stat, unlink } from 'node:fs/promises'
-import type { Dir } from 'node:fs'
+import { stat, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
+import { openDirectory, type DirectoryHandle } from '../../open-directory'
 
 export const AGENT_HOOK_ENDPOINT_SWEEP_MAX_ENTRIES = 1024
 const AGENT_HOOK_ENDPOINT_STALE_MS = 5 * 60 * 1000
@@ -9,9 +9,9 @@ export async function sweepStaleAgentHookEndpointTemps(
   endpointDir: string,
   now = Date.now()
 ): Promise<void> {
-  let directory: Dir | undefined
+  let directory: DirectoryHandle | undefined
   try {
-    directory = await opendir(endpointDir, { bufferSize: 32 })
+    directory = await openDirectory(endpointDir, { bufferSize: 32 })
     const cutoff = now - AGENT_HOOK_ENDPOINT_STALE_MS
     for (let scanned = 0; scanned < AGENT_HOOK_ENDPOINT_SWEEP_MAX_ENTRIES; scanned += 1) {
       const entry = await directory.read()

@@ -1,16 +1,7 @@
 import { runProcess } from '@mio/process-host'
-import {
-  access,
-  cp,
-  mkdir,
-  readdir,
-  readFile,
-  realpath,
-  rename,
-  rm,
-  symlink
-} from 'node:fs/promises'
+import { access, mkdir, readdir, readFile, realpath, rename, rm, symlink } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
+import { copyPath } from '../../shared/copy-path'
 
 export type ServeSimRuntimeMaterializerOptions = {
   bundledPackageDir: string
@@ -130,7 +121,7 @@ export async function materializeServeSimRuntime(
     await rm(targetDir, { recursive: true, force: true })
     const stagingPackageDir = join(stagingNodeModulesDir, 'serve-sim')
     // Why realpath: cp copies a symlinked package dir (pnpm layout) as a link back into the bundle.
-    await cp(await realpath(bundledPackageDir), stagingPackageDir, { recursive: true })
+    await copyPath(await realpath(bundledPackageDir), stagingPackageDir, { recursive: true })
     // Why before linking: the recursive xattr walk must not reach into the signed bundle.
     await clearQuarantine(stagingPackageDir)
     for (const { linkPath, targetPath } of await bundledDependencyLinks(

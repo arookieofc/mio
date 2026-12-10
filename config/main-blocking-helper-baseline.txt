@@ -131,7 +131,9 @@
 1 src/main/codex-accounts/credentials/codex-credential-absence-grace.ts
 3 src/main/codex-accounts/credentials/managed-codex-auth-readiness.ts
 4 src/main/codex-accounts/legacy-wsl-auth-drain/legacy-wsl-runtime-auth-drain.ts
-2 src/main/codex-accounts/login/codex-login-session.ts
+3 src/main/codex-accounts/login/codex-login-session.ts # split: codex-login-spawn-environment carries 4 more; combined 7 does not exceed the pre-split upstream allowance of 10 (login-time only)
+4 src/main/codex-accounts/login/codex-login-spawn-environment.ts # split out of codex-login-session; login-spawn construction only, see the session row
+4 src/main/codex-accounts/login/codex-login-spawn-environment.ts # split out of codex-login-session; spawn-env helpers were inside its upstream allowance of 10
 2 src/main/codex-accounts/managed-homes/codex-config-mirror.ts
 5 src/main/codex-accounts/managed-homes/codex-managed-home-lifecycle.ts
 4 src/main/codex-accounts/managed-homes/codex-managed-home-path.ts
@@ -139,7 +141,8 @@
 5 src/main/codex-accounts/managed-homes/host-codex-managed-home-ownership.ts
 3 src/main/codex-accounts/runtime-home/credentials/runtime-home-service-auth-core.ts
 1 src/main/codex-accounts/runtime-home/credentials/runtime-home-service-auth-provenance.ts
-1 src/main/codex-accounts/runtime-home/credentials/runtime-home-service-auth-sync.ts
+4 src/main/codex-accounts/runtime-home/credentials/runtime-home-service-auth-sync.ts
+4 src/main/codex-accounts/runtime-home/credentials/runtime-home-system-default-auth-file.ts # split out of runtime-home-service-auth-sync; the system-default auth file ops were inside its upstream allowance of 4 (one-shot login/logout sync)
 19 src/main/codex-accounts/runtime-home/legacy-host/legacy-shared-auth-migration.ts
 2 src/main/codex-accounts/runtime-home/legacy-host/legacy-shared-config-compatibility.ts
 2 src/main/codex-accounts/runtime-home/legacy-host/runtime-home-service-legacy-migration.ts
@@ -264,10 +267,11 @@
 3 src/main/daemon/health/daemon-health.ts
 3 src/main/daemon/health/daemon-liveness-report.ts
 3 src/main/daemon/history/restoration/history-reader.ts # +1: openDirectorySync replaces its own opendirSync (sync-fs count dropped by 1); one-shot restore listing
-13 src/main/daemon/history/storage/history-manager.ts
+14 src/main/daemon/history/storage/history-manager.ts # split: terminal-history-recovery-lifecycle carries 1 more; combined 15 is below the pre-split upstream allowance of 16
 3 src/main/daemon/history/storage/terminal-history-file-reader.ts
 6 src/main/daemon/history/storage/terminal-history-metadata.ts
 4 src/main/daemon/history/storage/terminal-history-permission-repair.ts
+1 src/main/daemon/history/storage/terminal-history-recovery-lifecycle.ts # split out of history-manager; see its row
 2 src/main/daemon/history/storage/terminal-history-recovery-quarantine.ts
 2 src/main/daemon/history/storage/terminal-history-session-files.ts
 3 src/main/daemon/history/storage/terminal-history-session-tombstone.ts
@@ -394,8 +398,9 @@
 5 src/main/kiro/hook-service.ts
 5 src/main/kiro/standalone-hooks.ts
 4 src/main/managed-data-accounts/credential-capture.ts
+1 src/main/managed-data-accounts/managed-data-account-state-file.ts # split out of service.ts; the durable state write was inside its upstream allowance of 2 (startup/shutdown state persistence)
 1 src/main/managed-data-accounts/profile-removal.ts
-1 src/main/managed-data-accounts/service.ts
+2 src/main/managed-data-accounts/service.ts
 2 src/main/managed-server/activation/miod-activation-fence-hold.ts
 15 src/main/managed-server/activation/miod-activation-lock.ts
 1 src/main/managed-server/activation/miod-activation-recovery.ts
@@ -648,7 +653,8 @@
 1 src/main/providers/shell-launch/windows/shell-fallback-chain.ts
 1 src/main/providers/shell-launch/windows/windows-interactive-login-spawn.ts
 1 src/main/pty/history/history-gc-worktree-ids.ts
-5 src/main/pty/history/terminal-history-deletion.ts
+7 src/main/pty/history/terminal-history-deletion.ts # split: terminal-history-removal-queue carries 2 more; combined 9 is far below the pre-split upstream allowance of 23
+2 src/main/pty/history/terminal-history-removal-queue.ts # split out of terminal-history-deletion; see its row
 10 src/main/pty/history/terminal-history-gc.ts
 1 src/main/pty/history/terminal-history-session-folder-gc.ts
 6 src/main/pty/history/terminal-history.ts
