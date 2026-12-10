@@ -125,7 +125,7 @@ const AGENT_SET_SPEC: CommandSpec = {
   allowedFlags: [...GLOBAL_FLAGS, 'agent', 'model', 'effort'],
   positionalArgs: ['agent', 'model'],
   notes: [
-    '--effort must be one of minimal, low, medium, high, xhigh, max, or ultra.',
+    '--effort must be one of default, minimal, low, medium, high, xhigh, max, or ultra.',
     'Changing an agent model needs host-admin permission on the selected Mio host.'
   ],
   examples: [
@@ -148,6 +148,81 @@ const AGENT_DISCONNECT_SPEC: CommandSpec = {
   examples: ['mio magpie agent disconnect Claude', 'mio magpie agent disconnect Claude --json']
 }
 
+const PROFILES_SPEC: CommandSpec = {
+  path: ['magpie', 'profiles'],
+  summary: 'List saved Magpie agent routing profiles',
+  usage: 'mio magpie profiles [--json]',
+  allowedFlags: [...GLOBAL_FLAGS],
+  notes: [
+    'Each profile shows its name, the agents and models it routes, and any extra agents or library servers.',
+    'Save the current routing with `mio magpie profile save <name>`.'
+  ],
+  examples: ['mio magpie profiles', 'mio magpie profiles --json']
+}
+
+const PROFILE_SAVE_SPEC: CommandSpec = {
+  path: ['magpie', 'profile', 'save'],
+  summary: 'Save the current agent routing as a named profile',
+  usage: 'mio magpie profile save <name> [--json]',
+  allowedFlags: [...GLOBAL_FLAGS, 'name'],
+  positionalArgs: ['name'],
+  notes: [
+    'The name may contain letters, digits, dots, underscores, and dashes (at most 64 characters).',
+    'Saving a profile needs host-admin permission on the selected Mio host.'
+  ],
+  examples: ['mio magpie profile save work', 'mio magpie profile save work --json']
+}
+
+const PROFILE_USE_SPEC: CommandSpec = {
+  path: ['magpie', 'profile', 'use'],
+  summary: 'Apply a saved profile to the agent routing',
+  usage: 'mio magpie profile use <name> [--json]',
+  allowedFlags: [...GLOBAL_FLAGS, 'name'],
+  positionalArgs: ['name'],
+  notes: [
+    'Replaces the current agent models and efforts with the saved profile and prints the resulting agents.',
+    'Applying a profile needs host-admin permission on the selected Mio host.'
+  ],
+  examples: ['mio magpie profile use work', 'mio magpie profile use work --json']
+}
+
+const PROFILE_RM_SPEC: CommandSpec = {
+  path: ['magpie', 'profile', 'rm'],
+  summary: 'Delete a saved profile',
+  usage: 'mio magpie profile rm <name> [--json]',
+  allowedFlags: [...GLOBAL_FLAGS, 'name'],
+  positionalArgs: ['name'],
+  notes: [
+    'Removes the profile and prints the remaining profiles.',
+    'Deleting a profile needs host-admin permission on the selected Mio host.'
+  ],
+  examples: ['mio magpie profile rm work', 'mio magpie profile rm work --json']
+}
+
+const GROUPS_SPEC: CommandSpec = {
+  path: ['magpie', 'groups'],
+  summary: 'List Magpie routing groups and their ready members',
+  usage: 'mio magpie groups [--json]',
+  allowedFlags: [...GLOBAL_FLAGS],
+  notes: [
+    'Each group shows its id, strategy, rule count, ready/total members, and active agents.',
+    'Members that are not served by the gateway are counted as unavailable.'
+  ],
+  examples: ['mio magpie groups', 'mio magpie groups --json']
+}
+
+const SYNC_SPEC: CommandSpec = {
+  path: ['magpie', 'sync'],
+  summary: 'Sync the Magpie catalog of models and providers',
+  usage: 'mio magpie sync [--json]',
+  allowedFlags: [...GLOBAL_FLAGS],
+  notes: [
+    'Runs the Magpie catalog sync and prints its output.',
+    'Syncing the catalog needs host-admin permission on the selected Mio host.'
+  ],
+  examples: ['mio magpie sync', 'mio magpie sync --json']
+}
+
 export const MAGPIE_COMMAND_SPECS: CommandSpec[] = [
   STATUS_SPEC,
   MODELS_SPEC,
@@ -159,5 +234,11 @@ export const MAGPIE_COMMAND_SPECS: CommandSpec[] = [
   GATEWAY_STOP_SPEC,
   AGENTS_SPEC,
   AGENT_SET_SPEC,
-  AGENT_DISCONNECT_SPEC
+  AGENT_DISCONNECT_SPEC,
+  PROFILES_SPEC,
+  PROFILE_SAVE_SPEC,
+  PROFILE_USE_SPEC,
+  PROFILE_RM_SPEC,
+  GROUPS_SPEC,
+  SYNC_SPEC
 ]
