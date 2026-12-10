@@ -12,6 +12,7 @@ import {
   readClaudeUsageBenchmarkBaselineSources,
   verifyClaudeUsageBenchmarkReadAccounting
 } from './claude-usage-benchmark-scanner.mjs'
+import { medianBenchmarkSamples as median } from '../measurement/benchmark-sample-summary.mjs'
 
 const ROUNDS = Number(process.env.MIO_CLAUDE_USAGE_APPEND_BENCH_ROUNDS ?? '8')
 assert(Number.isSafeInteger(ROUNDS) && ROUNDS > 0, 'benchmark rounds must be a positive integer')
@@ -74,12 +75,6 @@ function createAppend(cwd, turnCount) {
   }
   rows.push(usageRecord(cwd, turnCount, 225, 40))
   return { content: rows.join(''), lineCount: rows.length }
-}
-
-function median(values) {
-  const sorted = [...values].sort((left, right) => left - right)
-  const middle = Math.floor(sorted.length / 2)
-  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2
 }
 
 function summarize(samples) {

@@ -78,10 +78,6 @@ export function subscribeKeptBotsFence(listener: () => void): () => void {
   return () => fenceListeners.delete(listener)
 }
 
-export function keptBotsFenceVersion(): number {
-  return fenceVersion
-}
-
 function dropHost(pairedHostId: string): void {
   const prefix = `${pairedHostId}\n`
   for (const key of [...stored.keys(), ...pending.keys(), ...timers.keys()]) {

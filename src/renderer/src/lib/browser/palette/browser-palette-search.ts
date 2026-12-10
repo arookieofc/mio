@@ -15,25 +15,23 @@ import {
 } from '../../../../../shared/palette-match/tab-match'
 import { buildPaletteTabDocument } from '../../../../../shared/palette-match/tab-document'
 import {
+  buildOpenTabPaletteResult,
+  mapPaletteMatchedTexts,
+  NO_TAB_MATCH_RANGES,
+  openTabPaletteMatchFields
+} from '../../workspace/search/palette/open-tab-palette-result'
+import {
   resolveWorktreeBranchLabel,
   resolveWorktreeDisplayName
 } from '../../workspace/display/worktree-default-display-name'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import type { MatchRange } from '../../../../../shared/palette-match/normalized-text'
-import type {
-  PaletteDocument,
-  PaletteDocumentRank
-} from '../../../../../shared/palette-match/palette-document'
-import type { PaletteResultQualityClass } from '../../../../../shared/palette-match/match-quality'
+import type { PaletteDocument } from '../../../../../shared/palette-match/palette-document'
+import type { PaletteSurfaceSearchResult } from '../../../../../shared/palette-match/palette-surface-search-result'
 import {
   createPaletteSearchContext,
-  encodePaletteIdentity,
-  preparePaletteActivity,
-  type PaletteActivityRank,
   type PaletteSearchContext
 } from '../../../../../shared/palette-match/palette-ranking'
-
-const NO_RANGES: readonly MatchRange[] = []
 
 export type SearchableBrowserPage = {
   page: BrowserPage
@@ -51,47 +49,20 @@ export type SearchableBrowserPage = {
   document: PaletteDocument
 }
 
-export type BrowserPaletteSearchResult = {
-  /** Worktree ids collide across hosts; activation must not resolve by id alone. */
-  executionHostId?: ExecutionHostId
-  paletteIdentity: string
+export type BrowserPaletteSearchResult = PaletteSurfaceSearchResult & {
   pageId: string
   workspaceId: string
-  worktreeId: string
-  title: string
   faviconUrl: string | null
   /** Raw page URL, so callers can dedupe a row against another list of destinations. */
   url: string
-  secondaryText: string
   /** Matched formatted/raw URLs with highlight offsets into each `text`; exposes hits beyond the displayed URL. */
-  secondaryMatches: readonly { text: string; ranges: readonly MatchRange[] }[]
+  secondaryMatches: PaletteSurfaceSearchResult['secondaryMatches']
   workspaceLabel: string | null
-  repoName: string
-  worktreeName: string
-  branchName: string
   workspaceRanges: readonly MatchRange[]
-  titleRanges: readonly MatchRange[]
-  secondaryRanges: readonly MatchRange[]
-  repoRanges: readonly MatchRange[]
-  worktreeRanges: readonly MatchRange[]
-  branchRanges: readonly MatchRange[]
   isCurrentPage: boolean
-  isCurrentWorktree: boolean
-  score: number
-  qualityClass: PaletteResultQualityClass | null
-  rank: PaletteDocumentRank | null
-  lastActiveAt?: number | null
-  activity: PaletteActivityRank
 }
 
 export const BROWSER_PALETTE_QUERY_MAX_BYTES = 2 * 1024
-
-function isBrowserPaletteQueryTooLarge(
-  query: string,
-  maxBytes = BROWSER_PALETTE_QUERY_MAX_BYTES
-): boolean {
-  return isClipboardTextByteLengthOverLimit(query, maxBytes)
-}
 
 export function isBlankBrowserUrl(url: string): boolean {
   return url === 'about:blank' || url === MIO_BROWSER_BLANK_URL
@@ -152,56 +123,32 @@ function compareEmptyQueryResults(
   return compareBaseSensitivityLocaleText(a.title, b.title)
 }
 
-// Empty-query order is deterministic/context-first; use recency only to break equally ranked query hits.
-function positionScore(entry: SearchableBrowserPage): number {
-  if (entry.isCurrentPage) {
-    return entry.worktreeSortIndex * 100 - 4000
-  }
-  return entry.worktreeSortIndex * 100 - (entry.isCurrentWorktree ? 1000 : 0)
-}
-
 function baseResult(
   entry: SearchableBrowserPage,
   context: PaletteSearchContext
 ): BrowserPaletteSearchResult {
   const formattedUrl = formatBrowserPaletteUrl(entry.page.url)
-  const executionHostId = entry.executionHostId ?? entry.worktree.hostId
-  const activity = preparePaletteActivity(entry.lastActiveAt, context)
   return {
-    ...(executionHostId ? { executionHostId } : {}),
-    paletteIdentity: encodePaletteIdentity([
-      'browser-page',
-      executionHostId ?? '',
-      entry.worktree.id,
-      entry.workspace.id,
-      entry.page.id
-    ]),
+    ...buildOpenTabPaletteResult(
+      entry,
+      {
+        kind: 'browser-page',
+        resourceIds: [entry.workspace.id, entry.page.id],
+        executionHostId: entry.executionHostId ?? entry.worktree.hostId,
+        title: entry.page.title || formattedUrl,
+        secondaryText: formattedUrl,
+        isCurrentTab: entry.isCurrentPage,
+        lastActiveAt: entry.lastActiveAt
+      },
+      context
+    ),
     pageId: entry.page.id,
     workspaceId: entry.workspace.id,
-    worktreeId: entry.worktree.id,
-    title: entry.page.title || formattedUrl,
     faviconUrl: entry.page.faviconUrl,
     url: entry.page.url,
-    secondaryText: formattedUrl,
-    secondaryMatches: [],
     workspaceLabel: entry.workspace.label ?? null,
-    repoName: entry.repoName,
-    // Why resolve: a cleared display name leaves the raw field undefined at runtime.
-    worktreeName: resolveWorktreeDisplayName(entry.worktree),
-    branchName: resolveWorktreeBranchLabel(entry.worktree),
-    workspaceRanges: NO_RANGES,
-    titleRanges: NO_RANGES,
-    secondaryRanges: NO_RANGES,
-    repoRanges: NO_RANGES,
-    worktreeRanges: NO_RANGES,
-    branchRanges: NO_RANGES,
-    isCurrentPage: entry.isCurrentPage,
-    isCurrentWorktree: entry.isCurrentWorktree,
-    score: positionScore(entry),
-    qualityClass: null,
-    rank: null,
-    lastActiveAt: activity.timestamp || null,
-    activity
+    workspaceRanges: NO_TAB_MATCH_RANGES,
+    isCurrentPage: entry.isCurrentPage
   }
 }
 
@@ -211,7 +158,7 @@ export function searchBrowserPages(
   options: { context?: PaletteSearchContext; fieldMode?: 'all' | 'omnibox' } = {}
 ): BrowserPaletteSearchResult[] {
   const context = options.context ?? createPaletteSearchContext(Date.now())
-  if (isBrowserPaletteQueryTooLarge(query)) {
+  if (isClipboardTextByteLengthOverLimit(query, BROWSER_PALETTE_QUERY_MAX_BYTES)) {
     return []
   }
   const prepared = preparePaletteTabQuery(query)
@@ -236,37 +183,14 @@ export function searchBrowserPages(
       ...base,
       secondaryText:
         match.secondary !== null ? secondaryTexts[match.secondary.index] : base.secondaryText,
-      secondaryMatches: match.secondaryMatches.map((secondary) => ({
-        text: secondaryTexts[secondary.index] ?? '',
-        ranges: secondary.ranges
-      })),
+      secondaryMatches: mapPaletteMatchedTexts(match.secondaryMatches, secondaryTexts),
       workspaceRanges: match.workspaceRanges,
-      titleRanges: match.titleRanges,
-      secondaryRanges: match.secondary?.ranges ?? NO_RANGES,
-      repoRanges: match.repoRanges,
-      worktreeRanges: match.worktreeRanges,
-      branchRanges: match.branchRanges,
-      qualityClass: match.qualityClass,
-      rank: match.rank
+      secondaryRanges: match.secondary?.ranges ?? NO_TAB_MATCH_RANGES,
+      ...openTabPaletteMatchFields(match)
     })
   }
 
-  return results.sort((a, b) =>
-    a.rank && b.rank
-      ? comparePaletteTabResults(
-          {
-            rank: a.rank,
-            positionScore: a.score,
-            identity: a.paletteIdentity,
-            activity: a.activity
-          },
-          {
-            rank: b.rank,
-            positionScore: b.score,
-            identity: b.paletteIdentity,
-            activity: b.activity
-          }
-        )
-      : compareEmptyQueryResults(a, b)
+  return results.sort((left, right) =>
+    comparePaletteTabResults(left, right, compareEmptyQueryResults)
   )
 }

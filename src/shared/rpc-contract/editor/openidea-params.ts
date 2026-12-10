@@ -29,13 +29,14 @@ export type OpenIdeaSymbolSearchResult = {
 
 export type OpenIdeaPosition = { line: number; col: number }
 export type OpenIdeaRange = { start: OpenIdeaPosition; end: OpenIdeaPosition }
+export type OpenIdeaMarkup = { kind?: 'markdown' | 'plaintext'; value: string }
 export type OpenIdeaCompletion = {
   label: string
   filterText?: string | null
   sortText?: string | null
   kind: string | null
   detail: string | null
-  documentation: { value: string } | null
+  documentation: OpenIdeaMarkup | null
   insertText: string
   canResolve?: boolean
   isSnippet: boolean

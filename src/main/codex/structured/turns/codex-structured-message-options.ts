@@ -12,7 +12,6 @@ import type { CodexSession } from '../session-lifecycle/codex-structured-session
 import { captureCodexMessageCompilerInputs } from '../catalog/codex-structured-service-tier'
 import {
   compileCodexMessageOptions,
-  codexMessageInputOptions,
   type StructuredMessageSteeringInputs
 } from '../../../../shared/agent-session/options/codex-message-compiler'
 
@@ -35,30 +34,6 @@ export async function resolvedCodexMessageOptions(
     return undefined
   }
   return compileCodexMessageOptions(captureCodexMessageCompilerInputs(session), choices)
-}
-
-/** Intent belongs to this exact acquisition; catalog/readback differences are not send barriers. */
-export function readCodexAppliedInputOptions(
-  session: CodexSession | undefined,
-  input: {
-    fence: number
-    acquisitionGeneration: string | null
-    next: AgentSessionExecutionOptions | undefined
-  }
-): { active: AgentSessionExecutionOptions; next: AgentSessionExecutionOptions } | null {
-  if (
-    !session ||
-    session.ended ||
-    session.connection.closed ||
-    session.fence !== input.fence ||
-    session.acquisitionGeneration !== input.acquisitionGeneration ||
-    !session.appliedTurnInputOptions
-  ) {
-    return null
-  }
-  const active = session.appliedTurnInputOptions
-  const requested = input.next ?? Object.fromEntries(session.options)
-  return { active, next: codexMessageInputOptions(requested, active, session.appliedTurnOptions) }
 }
 
 /** An exact child-bound observation, with candidate-independent compiler inputs. */

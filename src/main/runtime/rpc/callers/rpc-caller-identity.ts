@@ -11,8 +11,6 @@ export type RpcCallerIdentity =
   /** A paired phone or remote desktop, by its device subject, which survives credential rotation.
    *  `agent`: the mio CLI calling with that device's pairing (`--environment`), not the person using it. */
   | { kind: 'paired-device'; deviceId: string; agent?: true }
-
-export const DESKTOP_RPC_CALLER: RpcCallerIdentity = { kind: 'desktop' }
 /** Stamped by the owner-token runtime socket, which only the local `mio` CLI holds. */
 export const LOCAL_CLI_RPC_CALLER: RpcCallerIdentity = { kind: 'local-cli' }
 

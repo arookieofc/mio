@@ -1,4 +1,4 @@
-import type { JSX, KeyboardEvent, MutableRefObject, ReactNode } from 'react'
+import type { ComponentProps, JSX, KeyboardEvent, MutableRefObject, ReactNode } from 'react'
 import type {
   AgentsStep,
   AgentsStepId
@@ -11,13 +11,10 @@ import type {
   ReviewStep,
   ReviewStepId
 } from '../../../../../shared/feature-education/explore/review-steps'
-import type { FeatureWallOpenSourceTelemetry } from '../../../../../shared/telemetry/schemas/telemetry-property-schemas'
-import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import type {
   WorkbenchStep,
   WorkbenchStepId
 } from '../../../../../shared/feature-education/explore/workbench-steps'
-import type { InstalledAgentSkillState } from '@/hooks/skills/discovery/useInstalledAgentSkills'
 import { cn } from '@/lib/class-names'
 import type { FeatureWallCompletionState } from '../completion/use-feature-wall-completion'
 import { FeatureWallBody } from './FeatureWallBody'
@@ -31,41 +28,30 @@ export type FeatureWallActiveStepCopy = {
   optional: boolean
 }
 
-export function FeatureWallTourPanel(props: {
-  className?: string
-  panelClassName?: string
-  detachedFooter: boolean
-  compactRail: boolean
-  previewPanelId: string
-  previewTitleId: string
-  selected: FeatureWallWorkflow
-  activeStepCopy: FeatureWallActiveStepCopy | null
-  completion: FeatureWallCompletionState
-  railRefs: MutableRefObject<(HTMLButtonElement | null)[]>
-  onSelectWorkflow: (workflow: FeatureWallWorkflow) => void
-  onRailKeyDown: (event: KeyboardEvent<HTMLButtonElement>, index: number) => void
-  agentsSteps: readonly AgentsStep[]
-  agentsActiveStep: AgentsStep | null
-  onSelectAgentsStep: (id: AgentsStepId) => void
-  workbenchSteps: readonly WorkbenchStep[]
-  workbenchActiveStep: WorkbenchStep | null
-  onSelectWorkbenchStep: (id: WorkbenchStepId) => void
-  reviewSteps: readonly ReviewStep[]
-  reviewActiveStep: ReviewStep | null
-  onSelectReviewStep: (id: ReviewStepId) => void
-  posterUrl: string | null
-  gifUrl: string | null
-  showGif: boolean
-  prefersReducedMotion: boolean
-  source: FeatureWallOpenSourceTelemetry
-  orchestrationSkill: InstalledAgentSkillState
-  browserUseSkill: InstalledAgentSkillState
-  settings: GlobalSettings | null
-  updateSettings: (updates: Partial<GlobalSettings>) => void
-  footerText: string | null
-  continueButton: ReactNode
-  leadingFooterContent?: ReactNode
-}): JSX.Element {
+export function FeatureWallTourPanel(
+  props: Omit<ComponentProps<typeof FeatureWallBody>, 'onUsageAccountStateChange'> & {
+    className?: string
+    panelClassName?: string
+    detachedFooter: boolean
+    compactRail: boolean
+    previewPanelId: string
+    previewTitleId: string
+    activeStepCopy: FeatureWallActiveStepCopy | null
+    completion: FeatureWallCompletionState
+    railRefs: MutableRefObject<(HTMLButtonElement | null)[]>
+    onSelectWorkflow: (workflow: FeatureWallWorkflow) => void
+    onRailKeyDown: (event: KeyboardEvent<HTMLButtonElement>, index: number) => void
+    agentsSteps: readonly AgentsStep[]
+    onSelectAgentsStep: (id: AgentsStepId) => void
+    workbenchSteps: readonly WorkbenchStep[]
+    onSelectWorkbenchStep: (id: WorkbenchStepId) => void
+    reviewSteps: readonly ReviewStep[]
+    onSelectReviewStep: (id: ReviewStepId) => void
+    footerText: string | null
+    continueButton: ReactNode
+    leadingFooterContent?: ReactNode
+  }
+): JSX.Element {
   const t = useTranslate()
   // Keep the page anchor fixed while individual visuals change size.
   const contentStageClassName = 'mx-auto w-full max-w-[940px]'

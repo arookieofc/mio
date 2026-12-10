@@ -40,12 +40,6 @@ function alreadyRestored(targetId: string): boolean {
   return Date.now() - last.at < RESTORE_MIN_INTERVAL_MS || savedPortForwardsAllLive(targetId)
 }
 
-/** Forgets a host's restore pacing and failures when its transport is torn down or it is removed. */
-export function forgetPortForwardRestoreState(targetId: string): void {
-  restoredOn.delete(targetId)
-  forgetForwardFailures(targetId)
-}
-
 export function restoreManagedHostPortForwards(
   targetId: string,
   options: ManagedHostPortForwardRestoreOptions = {}

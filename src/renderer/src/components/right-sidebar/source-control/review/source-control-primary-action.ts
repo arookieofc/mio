@@ -1,7 +1,4 @@
-import {
-  resolveSourceControlDesktopCommitAreaPrimaryActionDecision,
-  resolveSourceControlPrimaryActionDecision
-} from '../../../../../../shared/source-control/decisions/source-control-primary-action-decision'
+import { resolveSourceControlDesktopCommitAreaPrimaryActionDecision } from '../../../../../../shared/source-control/decisions/source-control-primary-action-decision'
 import type { SourceControlPrimaryActionDecision } from '../../../../../../shared/source-control/decisions/source-control-primary-action-decision-types'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
@@ -16,13 +13,6 @@ import {
   localizedPushCount,
   localizedSyncCounts
 } from '../panel/source-control-count-localized-copy'
-
-// Shared code owns the state machine; this adapter preserves localized copy and renderer exports.
-
-/** Keep action priority in the shared resolver; undefined upstream remains loading to avoid transient Publish labels on switches. */
-export function resolvePrimaryAction(inputs: PrimaryActionInputs): PrimaryAction {
-  return toRendererPrimaryAction(resolveSourceControlPrimaryActionDecision(inputs), inputs)
-}
 
 export function resolveCommitAreaPrimaryAction(
   inputs: PrimaryActionInputs,

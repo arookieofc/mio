@@ -1,4 +1,5 @@
 import type { AiVaultListResult } from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
+import { trimBoundedCollection } from '../../../../../../shared/collections/bounded-collection'
 import type { ExecutionHostScope } from '../../../../../../shared/execution-host/execution-host'
 import {
   aiVaultCachedDepthServes,
@@ -91,13 +92,7 @@ export function cacheAiVaultSessionResult(args: {
     result: args.result,
     stale: false
   })
-  while (cachedSessionResults.size > MAX_CACHED_SESSION_SCOPES) {
-    const oldestKey = cachedSessionResults.keys().next().value
-    if (oldestKey === undefined) {
-      break
-    }
-    cachedSessionResults.delete(oldestKey)
-  }
+  trimBoundedCollection(cachedSessionResults, MAX_CACHED_SESSION_SCOPES)
 }
 
 function markAiVaultSessionResultsStale(matches: (host: ExecutionHostScope) => boolean): void {

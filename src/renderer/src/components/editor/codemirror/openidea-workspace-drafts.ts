@@ -18,7 +18,7 @@ export type EditorEditTarget = NonNullable<
 type Draft = { relativePath: string; text: string }
 export const changed = 'A workspace draft changed. Refresh the edit preview.'
 
-export function captureDrafts(workspace: EditorSourceWorkspace) {
+export function captureDrafts(workspace: EditorSourceWorkspace, paths?: ReadonlySet<string>) {
   const state = useAppStore.getState()
   const drafts = new Map<string, Draft>()
   for (const file of openEditorFilesOnHost(
@@ -26,11 +26,14 @@ export function captureDrafts(workspace: EditorSourceWorkspace) {
     workspace.root,
     workspace.worktreeId
   )) {
+    const key = normalizeRuntimePathForComparison(file.filePath)
+    if (paths && !paths.has(key)) {
+      continue
+    }
     const text = state.editorDrafts[file.id]
     if (text === undefined && !file.isDirty) {
       continue
     }
-    const key = normalizeRuntimePathForComparison(file.filePath)
     if (text === undefined || (drafts.has(key) && drafts.get(key)?.text !== text)) {
       throw new Error('Resolve the divergent workspace drafts before applying edits.')
     }
@@ -41,9 +44,10 @@ export function captureDrafts(workspace: EditorSourceWorkspace) {
 
 export function assertDraftsCurrent(
   workspace: EditorSourceWorkspace,
-  expected: Map<string, Draft>
+  expected: Map<string, Draft>,
+  paths?: ReadonlySet<string>
 ) {
-  const current = captureDrafts(workspace)
+  const current = captureDrafts(workspace, paths)
   if (
     current.size !== expected.size ||
     Array.from(current).some(([key, draft]) => expected.get(key)?.text !== draft.text)

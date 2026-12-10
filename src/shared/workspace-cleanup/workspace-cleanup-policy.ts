@@ -1,3 +1,5 @@
+import { isRecord } from '../validation/is-record'
+
 export const WORKSPACE_CLEANUP_POLICY_MIN_DAYS = 1
 export const WORKSPACE_CLEANUP_POLICY_MAX_DAYS = 3650
 
@@ -60,10 +62,6 @@ export function getDefaultWorkspaceCleanupRules(): WorkspaceCleanupRules {
     orchestrationWorkers: { enabled: false },
     keepWhen: 'any-local-files'
   }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function readRule(value: unknown, key: keyof WorkspaceCleanupRules): Record<string, unknown> {

@@ -1,3 +1,5 @@
+import { createListenerSubscription } from '../../../../../shared/events/listener-set'
+
 // Which Add to chat target list is open at a screen point; kept apart from the menu so editors
 // can open it without loading the menu's components.
 import type { LaunchSource } from '../../../../../shared/telemetry/schemas/telemetry-property-schemas'
@@ -19,10 +21,7 @@ export function readPointMenu(): OpenPointMenu | null {
   return pointMenu
 }
 
-export function subscribePointMenu(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+export const subscribePointMenu = createListenerSubscription(listeners)
 
 /** Opens the target list at a screen point, for surfaces with no menu of their own to nest it in. */
 export function openAddToChatMenuAt(menu: PointMenu): void {

@@ -27,6 +27,14 @@ import {
   selectFolderWorkspaces,
   selectWorktreesByRepo
 } from '@/store/workspaces/catalog/workspace-record-fields'
+import { DashboardAwaySummaryBanner } from '../dashboard/inbox/DashboardAwaySummaryBanner'
+import {
+  awaySummaryGroupsAreEmpty,
+  buildAttentionInboxItems,
+  buildAwaySummaryGroups,
+  type AttentionInboxItem
+} from '../dashboard/inbox/attention-inbox-projection'
+import { readAwaySeenAt, writeAwaySeenAt } from '../dashboard/inbox/attention-inbox-seen-cursor'
 
 export default function ActivityPrototypePage(): React.JSX.Element {
   const [query, setQuery] = useState('')
@@ -282,6 +290,38 @@ export default function ActivityPrototypePage(): React.JSX.Element {
     ]
   )
 
+  // Read once per mount; explicit marking persists the cursor.
+  const [awaySeenAt, setAwaySeenAt] = useState(() => readAwaySeenAt('activity'))
+  const awayItems = useMemo(
+    () => buildAttentionInboxItems([], allThreads, storeData.defaultHostId),
+    [allThreads, storeData.defaultHostId]
+  )
+  const awayGroups = useMemo(
+    () => buildAwaySummaryGroups(awayItems, awaySeenAt),
+    [awayItems, awaySeenAt]
+  )
+  const markAwaySeen = useCallback(() => {
+    const seenAt = Date.now()
+    setAwaySeenAt(seenAt)
+    writeAwaySeenAt('activity', seenAt)
+    markAllThreadsRead()
+  }, [markAllThreadsRead])
+  const handleAwayOpen = useCallback(
+    (item: AttentionInboxItem) => {
+      const thread = allThreads.find((candidate) => candidate.paneKey === item.paneKey)
+      if (!thread) {
+        return
+      }
+      // Jump only when the workspace still exists; otherwise select the retained thread detail.
+      if (canJumpToWorkspace(thread)) {
+        jumpToWorkspace(thread)
+      } else {
+        selectThread(thread)
+      }
+    },
+    [allThreads, canJumpToWorkspace, jumpToWorkspace, selectThread]
+  )
+
   useEffect(() => {
     if (
       !selectedThread ||
@@ -317,6 +357,16 @@ export default function ActivityPrototypePage(): React.JSX.Element {
   // Page content reaches window edges; titlebars supply top spacing.
   return (
     <div ref={setActivityPageRef} className="flex h-full min-h-0 flex-col bg-background pb-3">
+      {awaySummaryGroupsAreEmpty(awayGroups) ? null : (
+        <div className="shrink-0 px-3 pt-2">
+          <DashboardAwaySummaryBanner
+            groups={awayGroups}
+            seenAt={awaySeenAt}
+            onOpen={handleAwayOpen}
+            onMarkSeen={markAwaySeen}
+          />
+        </div>
+      )}
       <main className="flex min-h-0 flex-1 overflow-hidden">
         <ActivityThreadListPane
           threadListRef={threadListRef}

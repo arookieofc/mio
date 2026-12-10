@@ -8,7 +8,9 @@ export function NativeChatReasoningBody({
   markdown,
   rowKey,
   streaming = false,
-  savedRevision
+  savedRevision,
+  summary,
+  bodyRef
 }: {
   markdown: string
   /** The reasoning block's disclosure key, shared by its live line and finished row. */
@@ -17,6 +19,10 @@ export function NativeChatReasoningBody({
   streaming?: boolean
   /** The reasoning row's saved journal revision, while it streams. */
   savedRevision?: number
+  /** Quiet outline of headings/steps, drawn above the bounded body. */
+  summary?: React.ReactNode
+  /** The scroll container itself, so the summary's heading pills can jump within it. */
+  bodyRef?: React.RefObject<HTMLDivElement | null>
 }): React.JSX.Element {
   const markdownProps = {
     variant: 'document' as const,
@@ -25,23 +31,26 @@ export function NativeChatReasoningBody({
     linkifyFilePaths: true
   }
   return (
-    <div
-      data-native-chat-message-tone="faint"
-      className="scrollbar-sleek mt-1 max-h-80 overflow-y-auto pl-5.5 text-chat-foreground-faint"
-    >
-      {/* Reasoning steps on the reveal clock, so a slow-to-draw block backs off as replies do; it
+    <div data-native-chat-message-tone="faint" className="mt-1 pl-5.5">
+      {summary}
+      <div
+        ref={bodyRef}
+        className="scrollbar-sleek max-h-80 overflow-y-auto text-chat-foreground-faint"
+      >
+        {/* Reasoning steps on the reveal clock, so a slow-to-draw block backs off as replies do; it
           stays mounted as it ends, keeping a reader's selection. */}
-      {rowKey !== undefined ? (
-        <NativeChatPacedMarkdown
-          {...markdownProps}
-          rowKey={rowKey}
-          content={markdown}
-          streaming={streaming}
-          savedRevision={savedRevision}
-        />
-      ) : (
-        <NativeChatMarkdown {...markdownProps} content={markdown} streaming={streaming} />
-      )}
+        {rowKey !== undefined ? (
+          <NativeChatPacedMarkdown
+            {...markdownProps}
+            rowKey={rowKey}
+            content={markdown}
+            streaming={streaming}
+            savedRevision={savedRevision}
+          />
+        ) : (
+          <NativeChatMarkdown {...markdownProps} content={markdown} streaming={streaming} />
+        )}
+      </div>
     </div>
   )
 }

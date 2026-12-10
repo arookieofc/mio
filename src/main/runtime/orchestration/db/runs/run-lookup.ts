@@ -263,38 +263,25 @@ export function requireRun(this: Pick<OrchestrationDb, 'db' | 'getRunRaw'>, runI
   }
 }
 
-export type RunLookupMethods = {
-  getRun: typeof getRun
-  getLegacyAdoptedRunMailboxOwner: typeof getLegacyAdoptedRunMailboxOwner
-  getRunMailboxOwnerIdsForHandle: typeof getRunMailboxOwnerIdsForHandle
-  listRuns: typeof listRuns
-  getCurrentRunForPane: typeof getCurrentRunForPane
-  runsBoundToPane: typeof runsBoundToPane
-  firstRunBoundToPane: typeof firstRunBoundToPane
-  runIdsWithPointerWorkBoundToPane: typeof runIdsWithPointerWorkBoundToPane
-  getCurrentRunForCoordinator: typeof getCurrentRunForCoordinator
-  getCoordinatedRun: typeof getCoordinatedRun
-  runsBoundToCoordinator: typeof runsBoundToCoordinator
-  getRunRaw: typeof getRunRaw
-  unbindOtherRunsForCoordinator: typeof unbindOtherRunsForCoordinator
-  requireRun: typeof requireRun
+const runLookupMethods = {
+  getRun,
+  getLegacyAdoptedRunMailboxOwner,
+  getRunMailboxOwnerIdsForHandle,
+  listRuns,
+  getCurrentRunForPane,
+  runsBoundToPane,
+  firstRunBoundToPane,
+  runIdsWithPointerWorkBoundToPane,
+  getCurrentRunForCoordinator,
+  getCoordinatedRun,
+  runsBoundToCoordinator,
+  getRunRaw,
+  unbindOtherRunsForCoordinator,
+  requireRun
 }
 
+export type RunLookupMethods = typeof runLookupMethods
+
 export function attachRunLookup(ctor: { prototype: object }): void {
-  Object.assign(ctor.prototype, {
-    getRun,
-    getLegacyAdoptedRunMailboxOwner,
-    getRunMailboxOwnerIdsForHandle,
-    listRuns,
-    getCurrentRunForPane,
-    runsBoundToPane,
-    firstRunBoundToPane,
-    runIdsWithPointerWorkBoundToPane,
-    getCurrentRunForCoordinator,
-    getCoordinatedRun,
-    runsBoundToCoordinator,
-    getRunRaw,
-    unbindOtherRunsForCoordinator,
-    requireRun
-  })
+  Object.assign(ctor.prototype, runLookupMethods)
 }

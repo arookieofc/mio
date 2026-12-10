@@ -34,13 +34,7 @@ export abstract class RuntimeHeadlessTabGroups extends RuntimeHeadlessTabPropert
     snapshot: RuntimeMobileSessionTabsSnapshot,
     move: RuntimeMobileSessionTabMove
   ): RuntimeMobileSessionTabMoveResult {
-    if (move.kind === 'split') {
-      return this.splitHeadlessMobileSessionTabGroup(worktreeId, snapshot, move)
-    }
-    if (move.kind === 'move-to-group') {
-      return this.moveHeadlessMobileSessionTabToGroup(worktreeId, snapshot, move)
-    }
-    if (move.kind !== 'reorder') {
+    if (move.kind !== 'reorder' && move.kind !== 'split' && move.kind !== 'move-to-group') {
       throw new Error('renderer_unavailable')
     }
     const hostTabId = this.resolveMobileSessionHostTabId(snapshot, move.tabId)
@@ -48,6 +42,34 @@ export abstract class RuntimeHeadlessTabGroups extends RuntimeHeadlessTabPropert
       throw new Error('tab_not_found')
     }
     const targetGroup = this.requireHeadlessTargetGroup(snapshot, move.targetGroupId)
+    const existingGroups = snapshot.tabGroups ?? []
+    if (move.kind !== 'reorder') {
+      const layoutInput = {
+        groups: existingGroups,
+        layout: snapshot.tabGroupLayout,
+        tabId: hostTabId,
+        targetGroupId: move.targetGroupId
+      }
+      const activeGroupId = move.kind === 'split' ? randomUUID() : move.targetGroupId
+      const changed =
+        move.kind === 'split'
+          ? buildHeadlessTabGroupSplit({
+              ...layoutInput,
+              splitDirection: move.splitDirection,
+              newGroupId: activeGroupId
+            })
+          : buildHeadlessTabGroupMove({ ...layoutInput, index: move.index })
+      if (!changed) {
+        // Mirror renderer no-op drops without churning the snapshot.
+        return { moved: true }
+      }
+      // Selection follows the destination so Home placement on store cannot reclaim focus.
+      return this.publishHeadlessTabMove(worktreeId, snapshot, {
+        activeGroupId,
+        tabGroups: withSelectedTabs(existingGroups, changed.groups, hostTabId),
+        tabGroupLayout: changed.layout ?? { type: 'leaf', groupId: move.targetGroupId }
+      })
+    }
     const tabOrder = this.normalizeMobileSessionTabOrder(snapshot, targetGroup, move.tabOrder)
     const orderIndexByParentTabId = new Map(tabOrder.map((tabId, index) => [tabId, index]))
     const nextTabs = [...snapshot.tabs].sort((a, b) => {
@@ -58,97 +80,32 @@ export abstract class RuntimeHeadlessTabGroups extends RuntimeHeadlessTabPropert
       return aIndex - bIndex
     })
     // Reorder only the addressed group or multi-group siblings disappear.
-    const existingGroups = snapshot.tabGroups ?? []
     const nextGroups = existingGroups.some((group) => group.id === targetGroup.id)
       ? existingGroups.map((group) =>
           group.id === targetGroup.id ? { ...group, tabOrder } : group
         )
       : [{ ...targetGroup, tabOrder }]
+    return this.publishHeadlessTabMove(worktreeId, snapshot, {
+      tabGroups: nextGroups,
+      tabs: nextTabs
+    })
+  }
+
+  private publishHeadlessTabMove(
+    worktreeId: string,
+    snapshot: RuntimeMobileSessionTabsSnapshot,
+    change: { tabGroups: RuntimeMobileSessionTabGroup[] } & Partial<
+      Pick<RuntimeMobileSessionTabsSnapshot, 'activeGroupId' | 'tabs' | 'tabGroupLayout'>
+    >
+  ): RuntimeMobileSessionTabMoveResult {
     const nextSnapshot = normalizeMobileSessionTabSelection({
       ...snapshot,
       publicationEpoch: `headless:${Date.now().toString(36)}`,
       snapshotVersion: snapshot.snapshotVersion + 1,
-      tabGroups: nextGroups,
-      tabs: nextTabs
+      ...change
     })
-    this.persistHeadlessTabGroups(worktreeId, nextGroups, snapshot.tabGroupLayout)
+    this.persistHeadlessTabGroups(worktreeId, change.tabGroups, nextSnapshot.tabGroupLayout)
     // Storing can place a bot's Home; publish what was stored.
-    this.emitMobileSessionTabsSnapshot(this.storeMobileSessionSnapshot(worktreeId, nextSnapshot))
-    return { moved: true }
-  }
-
-  // Persist headless split groups or snapshot rebuilds coalesce them back into one.
-  protected splitHeadlessMobileSessionTabGroup(
-    worktreeId: string,
-    snapshot: RuntimeMobileSessionTabsSnapshot,
-    move: Extract<RuntimeMobileSessionTabMove, { kind: 'split' }>
-  ): RuntimeMobileSessionTabMoveResult {
-    const hostTabId = this.resolveMobileSessionHostTabId(snapshot, move.tabId)
-    if (!hostTabId) {
-      throw new Error('tab_not_found')
-    }
-    this.requireHeadlessTargetGroup(snapshot, move.targetGroupId)
-    const split = buildHeadlessTabGroupSplit({
-      groups: snapshot.tabGroups ?? [],
-      layout: snapshot.tabGroupLayout,
-      tabId: hostTabId,
-      targetGroupId: move.targetGroupId,
-      splitDirection: move.splitDirection,
-      newGroupId: randomUUID()
-    })
-    if (!split) {
-      // Renderer treats an unsplittable drop (e.g. last tab onto its own group)
-      // as a no-op; mirror that instead of churning the snapshot.
-      return { moved: true }
-    }
-    const groups = withSelectedTabs(snapshot.tabGroups ?? [], split.groups, hostTabId)
-    // Top-level selection follows the new group's, so Home placement on store cannot reclaim focus.
-    const nextSnapshot: RuntimeMobileSessionTabsSnapshot = normalizeMobileSessionTabSelection({
-      ...snapshot,
-      publicationEpoch: `headless:${Date.now().toString(36)}`,
-      snapshotVersion: snapshot.snapshotVersion + 1,
-      activeGroupId: split.newGroupId,
-      tabGroups: groups,
-      tabGroupLayout: split.layout
-    })
-    this.persistHeadlessTabGroups(worktreeId, groups, split.layout)
-    this.emitMobileSessionTabsSnapshot(this.storeMobileSessionSnapshot(worktreeId, nextSnapshot))
-    return { moved: true }
-  }
-
-  // Move a tab into an existing group on a headless serve (non-split drop).
-  protected moveHeadlessMobileSessionTabToGroup(
-    worktreeId: string,
-    snapshot: RuntimeMobileSessionTabsSnapshot,
-    move: Extract<RuntimeMobileSessionTabMove, { kind: 'move-to-group' }>
-  ): RuntimeMobileSessionTabMoveResult {
-    const hostTabId = this.resolveMobileSessionHostTabId(snapshot, move.tabId)
-    if (!hostTabId) {
-      throw new Error('tab_not_found')
-    }
-    this.requireHeadlessTargetGroup(snapshot, move.targetGroupId)
-    const moved = buildHeadlessTabGroupMove({
-      groups: snapshot.tabGroups ?? [],
-      layout: snapshot.tabGroupLayout,
-      tabId: hostTabId,
-      targetGroupId: move.targetGroupId,
-      index: move.index
-    })
-    if (!moved) {
-      // Same-group drop is a renderer no-op; mirror that.
-      return { moved: true }
-    }
-    const layout = moved.layout ?? { type: 'leaf' as const, groupId: move.targetGroupId }
-    const groups = withSelectedTabs(snapshot.tabGroups ?? [], moved.groups, hostTabId)
-    const nextSnapshot: RuntimeMobileSessionTabsSnapshot = normalizeMobileSessionTabSelection({
-      ...snapshot,
-      publicationEpoch: `headless:${Date.now().toString(36)}`,
-      snapshotVersion: snapshot.snapshotVersion + 1,
-      activeGroupId: move.targetGroupId,
-      tabGroups: groups,
-      tabGroupLayout: layout
-    })
-    this.persistHeadlessTabGroups(worktreeId, groups, layout)
     this.emitMobileSessionTabsSnapshot(this.storeMobileSessionSnapshot(worktreeId, nextSnapshot))
     return { moved: true }
   }

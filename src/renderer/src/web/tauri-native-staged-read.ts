@@ -7,6 +7,7 @@ import type {
   StagedRuntimeUploadFileIdentity,
   StagedRuntimeUploadSource as StagedExternalImportSource
 } from '../../../shared/file-import/runtime-upload-staging-contract'
+import { decodeBase64Bytes as base64ToBytes } from '@/lib/base64-bytes'
 import { invokeNative } from './tauri-native-host'
 
 const READ_CHUNK_BYTES = 512 * 1024
@@ -67,13 +68,4 @@ export async function readStagedFileText(
     offset += chunk.byteLength
   }
   return new TextDecoder('utf-8').decode(bytes.subarray(0, offset))
-}
-
-function base64ToBytes(base64: string): Uint8Array {
-  const binary = atob(base64)
-  const bytes = new Uint8Array(binary.length)
-  for (let i = 0; i < binary.length; i++) {
-    bytes[i] = binary.charCodeAt(i)
-  }
-  return bytes
 }

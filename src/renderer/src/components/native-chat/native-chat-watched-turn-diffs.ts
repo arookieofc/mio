@@ -16,8 +16,6 @@ import type { NativeChatTurnDiff } from '../../../../shared/native-chat/tools/na
 
 /** Files a turn's watcher diff never attributes to the agent. */
 const WATCHED_DIFF_EXCLUDED_SEGMENTS = new Set(['.git', 'node_modules'])
-/** Resolved per-file diffs kept per turn; a long turn stays bounded. */
-export const MAX_WATCHED_DIFF_FILES_PER_TURN = 100
 /** Context rows kept around each change so settled cards stay scannable. */
 export const WATCHED_DIFF_CONTEXT_LINES = 3
 

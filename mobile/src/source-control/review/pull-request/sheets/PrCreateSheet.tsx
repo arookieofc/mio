@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useLatestLayoutRefAlways } from '../../../../hooks/use-latest-ref'
 import { ActivityIndicator, Text, View } from 'react-native'
 import { ChevronsUpDown } from 'lucide-react-native'
 import { spacing } from '../../../../theme/mobile-theme'
@@ -99,14 +100,8 @@ export function PrCreateSheet({ tab }: { tab: MobilePrTab }) {
     workspaceLabel: tab.workspaceLabel,
     failure: commitFailure
   })
-  const statusRef = useRef(tab.gitStatus)
-  useLayoutEffect(() => {
-    statusRef.current = tab.gitStatus
-  })
-  const commitsAheadRef = useRef(tab.commitsAhead)
-  useLayoutEffect(() => {
-    commitsAheadRef.current = tab.commitsAhead
-  })
+  const statusRef = useLatestLayoutRefAlways(tab.gitStatus)
+  const commitsAheadRef = useLatestLayoutRefAlways(tab.commitsAhead)
   // Seed once per open, and not over a kept draft: a reconnect or a status reload must not overwrite what was typed.
   const seedRef = useRef(kept !== null)
 
@@ -148,10 +143,7 @@ export function PrCreateSheet({ tab }: { tab: MobilePrTab }) {
   })
   // The first edit turns the seeded fields into a kept draft. Later ones write only what they change, so a
   // late Write with AI answer can't undo a toggle made meanwhile.
-  const keptRef = useRef(kept)
-  useLayoutEffect(() => {
-    keptRef.current = kept
-  })
+  const keptRef = useLatestLayoutRefAlways(kept)
   const update = (patch: Partial<Fields>) => {
     if (!keptKey || !fields) {
       return
@@ -169,10 +161,7 @@ export function PrCreateSheet({ tab }: { tab: MobilePrTab }) {
   useLayoutEffect(() => {
     generatingRef.current = generating
   })
-  const closeTargetRef = useRef({ client, worktreeId })
-  useLayoutEffect(() => {
-    closeTargetRef.current = { client, worktreeId }
-  })
+  const closeTargetRef = useLatestLayoutRefAlways({ client, worktreeId })
   useEffect(
     () => () => {
       generationRef.current += 1

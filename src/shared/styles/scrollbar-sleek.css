@@ -56,3 +56,11 @@
 :where([data-mio-scrollbars='sleek'] *:hover) {
   scrollbar-color: color-mix(in srgb, var(--muted-foreground, #737373) 48%, transparent) transparent;
 }
+
+/* Opt-out of the thin hover reveal: keep classic scrollbars visible (dense boards). */
+.scrollbar-sleek.scrollbar-sleek-persistent,
+.scrollbar-sleek.scrollbar-sleek-persistent:hover,
+.scrollbar-sleek-parent:hover .scrollbar-sleek.scrollbar-sleek-persistent {
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+}

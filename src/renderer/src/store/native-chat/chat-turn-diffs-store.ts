@@ -1,11 +1,19 @@
+import { clearChatDiffRevealsForTab } from './chat-diff-reveal-registry'
 import { computeSessionSummary } from './chat-turn-diffs-summary'
 import { useCallback, useSyncExternalStore } from 'react'
 import type {
-  NativeChatDiffTarget,
   NativeChatTurnDiff,
   NativeChatTurnDiffSummary
 } from '../../../../shared/native-chat/tools/native-chat-turn-diffs'
 import type { NativeChatFileLinkContext } from '@/components/native-chat/links/actions/native-chat-file-link-context'
+
+export {
+  dispatchChatDiffReveal,
+  dispatchSubagentDiffReveal,
+  registerChatDiffRevealHandler,
+  registerSubagentDiffRevealHandler,
+  type ChatDiffRevealHandler
+} from './chat-diff-reveal-registry'
 
 export type ChatTurnDiffTurnMeta = {
   turnKey: string
@@ -27,25 +35,16 @@ export type ChatTurnDiffSessionRecord = {
   revision: number
 }
 
-export type ChatDiffRevealHandler = (target: NativeChatDiffTarget, turnKey?: string) => void
-
-type PendingChatDiffReveal = {
-  target: NativeChatDiffTarget
-  turnKey?: string
-}
-
 const NOOP_SUBSCRIBE = (): (() => void) => () => {}
 
 const recordsByTabId = new Map<string, ChatTurnDiffSessionRecord>()
+const recordsSnapshots = new Map<string, readonly ChatTurnDiffSessionRecord[]>()
+const EMPTY_RECORDS: readonly ChatTurnDiffSessionRecord[] = []
 const tabListeners = new Map<string, Set<() => void>>()
 const worktreeListeners = new Map<string, Set<() => void>>()
 const worktreeVersions = new Map<string, number>()
 const chatScopeListeners = new Map<string, Set<() => void>>()
 const lastFocusedChatTabIdByWorktree = new Map<string, string>()
-const revealHandlersByTabId = new Map<string, ChatDiffRevealHandler>()
-const pendingRevealByTabId = new Map<string, PendingChatDiffReveal>()
-const subagentRevealHandlers = new Map<string, (target: NativeChatDiffTarget) => void>()
-const pendingSubagentReveal = new Map<string, PendingChatDiffReveal>()
 const activeChatSessionScopeWorktrees = new Set<string>()
 
 function addListener(
@@ -116,6 +115,9 @@ export function publishChatTurnDiffs(input: {
       return
     }
     recordsByTabId.delete(input.tabId)
+    if (prev.worktreeId) {
+      recordsSnapshots.delete(prev.worktreeId)
+    }
     notifyRegistry(tabListeners, input.tabId)
     notifyWorktree(prev.worktreeId)
     return
@@ -140,6 +142,12 @@ export function publishChatTurnDiffs(input: {
     turnOrder: [...input.turnDiffs.keys()],
     revision: (prev?.revision ?? 0) + 1
   })
+  if (input.worktreeId) {
+    recordsSnapshots.delete(input.worktreeId)
+  }
+  if (prev?.worktreeId) {
+    recordsSnapshots.delete(prev.worktreeId)
+  }
   notifyRegistry(tabListeners, input.tabId)
   if (prev && prev.worktreeId !== input.worktreeId) {
     notifyWorktree(prev.worktreeId)
@@ -151,6 +159,9 @@ export function resetChatTurnDiffs(tabId: string) {
   const previous = recordsByTabId.get(tabId)
   if (previous) {
     recordsByTabId.delete(tabId)
+    if (previous.worktreeId) {
+      recordsSnapshots.delete(previous.worktreeId)
+    }
     notifyRegistry(tabListeners, tabId)
     notifyWorktree(previous.worktreeId)
   }
@@ -158,15 +169,7 @@ export function resetChatTurnDiffs(tabId: string) {
 
 export function clearChatTurnDiffsForTab(tabId: string): void {
   resetChatTurnDiffs(tabId)
-  revealHandlersByTabId.delete(tabId)
-  pendingRevealByTabId.delete(tabId)
-  for (const registry of [pendingSubagentReveal, subagentRevealHandlers]) {
-    for (const key of registry.keys()) {
-      if (key.startsWith(`${tabId}\0`)) {
-        registry.delete(key)
-      }
-    }
-  }
+  clearChatDiffRevealsForTab(tabId)
   for (const [id, last] of lastFocusedChatTabIdByWorktree) {
     if (last === tabId) {
       lastFocusedChatTabIdByWorktree.delete(id)
@@ -191,6 +194,28 @@ export function clearChatTurnDiffsForWorktree(id: string): void {
 }
 export function getChatTurnDiffRecord(id: string) {
   return recordsByTabId.get(id) ?? null
+}
+export function listChatTurnDiffRecordsForWorktree(
+  worktreeId: string
+): readonly ChatTurnDiffSessionRecord[] {
+  const cached = recordsSnapshots.get(worktreeId)
+  if (cached) {
+    return cached
+  }
+  const records = [...recordsByTabId.values()].filter((record) => record.worktreeId === worktreeId)
+  if (records.length === 0) {
+    return EMPTY_RECORDS
+  }
+  recordsSnapshots.set(worktreeId, records)
+  return records
+}
+export function useWorktreeChatTurnDiffRecords(
+  worktreeId: string | null
+): readonly ChatTurnDiffSessionRecord[] {
+  return useSyncExternalStore(
+    useCallback((listener) => subscribeChatTurnDiffWorktree(worktreeId, listener), [worktreeId]),
+    () => (worktreeId ? listChatTurnDiffRecordsForWorktree(worktreeId) : EMPTY_RECORDS)
+  )
 }
 export function hasChatTurnDiffRecord(id: string) {
   return recordsByTabId.has(id)
@@ -252,53 +277,4 @@ export function useWorktreeSourceControlChatScopeActive(id: string | null) {
     ),
     () => Boolean(id && activeChatSessionScopeWorktrees.has(id))
   )
-}
-function registerReveal(
-  key: string,
-  handler: ChatDiffRevealHandler,
-  handlers: Map<string, ChatDiffRevealHandler>,
-  pending: Map<string, PendingChatDiffReveal>
-) {
-  handlers.set(key, handler)
-  const request = pending.get(key)
-  if (request) {
-    pending.delete(key)
-    handler(request.target, request.turnKey)
-  }
-  return () => {
-    if (handlers.get(key) === handler) {
-      handlers.delete(key)
-    }
-  }
-}
-export function registerChatDiffRevealHandler(id: string, handler: ChatDiffRevealHandler) {
-  return registerReveal(id, handler, revealHandlersByTabId, pendingRevealByTabId)
-}
-export function registerSubagentDiffRevealHandler(
-  id: string,
-  agent: string,
-  handler: ChatDiffRevealHandler
-) {
-  return registerReveal(`${id}\0${agent}`, handler, subagentRevealHandlers, pendingSubagentReveal)
-}
-export function dispatchChatDiffReveal(id: string, target: NativeChatDiffTarget, turnKey?: string) {
-  const handler = revealHandlersByTabId.get(id)
-  if (handler) {
-    handler(target, turnKey)
-  } else {
-    pendingRevealByTabId.set(id, { target, turnKey })
-  }
-}
-export function dispatchSubagentDiffReveal(
-  id: string,
-  agent: string,
-  target: NativeChatDiffTarget
-) {
-  const key = `${id}\0${agent}`
-  const handler = subagentRevealHandlers.get(key)
-  if (handler) {
-    handler(target)
-  } else {
-    pendingSubagentReveal.set(key, { target })
-  }
 }

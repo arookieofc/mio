@@ -1,5 +1,6 @@
 import { captureNativeChatEditDraftDestination } from '../../drafts/native-chat-composer-draft-memory'
 import { useCallback, useLayoutEffect, useRef } from 'react'
+import { useLatestLayoutRefEffect } from '@/hooks/useLatestRef'
 import { useAppStore } from '@/store/index'
 import { NATIVE_FILE_DROP_MAX_PATHS } from '../../../../../../shared/file-import/native-file-drop'
 import {
@@ -83,9 +84,7 @@ export function useNativeChatExternalAttachments({
 } {
   const mountedRef = useNativeChatPaneMountedRef()
   const disabledRef = useRef(disabled)
-  useLayoutEffect(() => {
-    disabledRef.current = disabled
-  }, [disabled])
+  useLatestLayoutRefEffect(disabledRef, disabled)
 
   // Read the current pane through a ref after awaits; closure-based lookup would compare the original workspace to itself.
   const workspaceRef = useRef<ComposerWorkspace>({
@@ -97,9 +96,7 @@ export function useNativeChatExternalAttachments({
     workspaceRef.current = { structuredWorktreeId, terminalTabId, structuredSession }
   }, [structuredSession, structuredWorktreeId, terminalTabId])
   const pendingChipsRef = useRef(pendingChips)
-  useLayoutEffect(() => {
-    pendingChipsRef.current = pendingChips
-  }, [pendingChips])
+  useLatestLayoutRefEffect(pendingChipsRef, pendingChips)
 
   const resolveAttachmentOwner = useCallback((): NativeChatAttachmentOwner => {
     const { structuredWorktreeId, structuredSession, terminalTabId } = workspaceRef.current

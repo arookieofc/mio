@@ -314,11 +314,3 @@ export async function getWslHomeAsync(distro: string): Promise<string | null> {
   wslHomeProbeCache.set(distro, probe)
   return probe
 }
-
-/** UNC home roots for distros that are running at discovery time. */
-export async function listRunningWslHomeDirsAsync(): Promise<string[]> {
-  const homes = await Promise.all(
-    (await listRunningWslDistrosAsync()).map((distro) => getWslHomeAsync(distro))
-  )
-  return homes.filter((home): home is string => Boolean(home))
-}

@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 import { Loader2 } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
@@ -62,9 +63,7 @@ export function PluginUpdateAllDialog({
   // Why frozen: each update reloads the list mid-run; the rows belong to the set the user opened.
   const [plugins] = useState(entries)
   const mioVersionRef = useRef(mioVersion)
-  useLayoutEffect(() => {
-    mioVersionRef.current = mioVersion
-  })
+  useLatestLayoutRefEffectAlways(mioVersionRef, mioVersion)
 
   useEffect(() => {
     if (!open) {

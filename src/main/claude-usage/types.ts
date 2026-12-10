@@ -7,17 +7,12 @@ export type ClaudeUsageProcessedFile = {
   ctimeMs?: number
 }
 
-export type ClaudeUsageLocationBreakdown = {
+export type ClaudeUsageLocationBreakdown = ClaudeUsageTokenTotals & {
   locationKey: string
   projectLabel: string
   repoId: string | null
   worktreeId: string | null
   turnCount: number
-  inputTokens: number
-  outputTokens: number
-  cacheReadTokens: number
-  cacheWriteTokens: number
-  cacheWrite1hTokens: number
   /** Subset from requests over the model's long-context threshold. */
   longContext?: ClaudeUsageTokenTotals
 }
@@ -40,7 +35,7 @@ export type ClaudeUsageSession = {
   locationBreakdown: ClaudeUsageLocationBreakdown[]
 }
 
-export type ClaudeUsageDailyAggregate = {
+export type ClaudeUsageDailyAggregate = ClaudeUsageTokenTotals & {
   day: string
   model: string | null
   projectKey: string
@@ -49,11 +44,6 @@ export type ClaudeUsageDailyAggregate = {
   worktreeId: string | null
   turnCount: number
   zeroCacheReadTurnCount: number
-  inputTokens: number
-  outputTokens: number
-  cacheReadTokens: number
-  cacheWriteTokens: number
-  cacheWrite1hTokens: number
   /** Subset from requests over the model's long-context threshold. */
   longContext?: ClaudeUsageTokenTotals
 }

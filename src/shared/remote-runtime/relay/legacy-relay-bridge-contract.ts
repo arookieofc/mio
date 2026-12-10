@@ -29,17 +29,3 @@ export type LegacyRelayBridgeCloseResult =
   | { status: 'not-bridged' }
   /** The relay can't be asked now; the stop is sent once it can. Never read as exited. */
   | { status: 'unverifiable' }
-
-export const LEGACY_RELAY_BRIDGE_CHANNELS = {
-  listPanes: 'legacyRelayBridge:listPanes',
-  attach: 'legacyRelayBridge:attach',
-  write: 'legacyRelayBridge:write',
-  resize: 'legacyRelayBridge:resize',
-  detach: 'legacyRelayBridge:detach',
-  close: 'legacyRelayBridge:close',
-  setOutputPaused: 'legacyRelayBridge:setOutputPaused',
-  panes: 'legacyRelayBridge:panes',
-  data: 'legacyRelayBridge:data',
-  replay: 'legacyRelayBridge:replay',
-  exit: 'legacyRelayBridge:exit'
-} as const

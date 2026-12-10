@@ -1,4 +1,5 @@
 import type { DiffComment } from '../../../../../../shared/file-review/diff-comment-types'
+import { isEcmaWhitespace as isMarkdownReviewCardQuoteWhitespace } from '../../../../../../shared/text/ecma-whitespace'
 import { quoteMarkdownNoteExcerpt } from '../../../../../../shared/file-review/diff-comments-format'
 import { getDiffCommentLineLabel } from '../../../source-control/review/comments/diff-comment-compat'
 
@@ -145,22 +146,6 @@ function formatBoundedMarkdownReviewCardQuote(text: string): string | undefined 
     }
   }
   return normalized.length > 0 ? normalized : undefined
-}
-
-function isMarkdownReviewCardQuoteWhitespace(code: number): boolean {
-  return (
-    code === 32 ||
-    (code >= 9 && code <= 13) ||
-    code === 160 ||
-    code === 5760 ||
-    (code >= 8192 && code <= 8202) ||
-    code === 8232 ||
-    code === 8233 ||
-    code === 8239 ||
-    code === 8287 ||
-    code === 12288 ||
-    code === 65279
-  )
 }
 
 export function getMarkdownReviewCardQuote(

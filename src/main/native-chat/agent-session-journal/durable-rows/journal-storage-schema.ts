@@ -6,12 +6,7 @@ import {
 } from '../../../../shared/agent-session/journal/agent-session-journal-schemas'
 import { AgentJournalSubmissionSchema } from '../../../../shared/agent-session/journal/agent-session-journal-submission-schema'
 import { AgentSessionFailureFactSchema } from '../../../../shared/agent-session/failures/agent-session-failure-fact-schema'
-import type { AgentSessionFailureFact } from '../../../../shared/agent-session/failures/agent-session-failure'
-import type {
-  AgentJournalRenderItem,
-  AgentJournalSubmission
-} from '../../../../shared/agent-session/journal/agent-session-journal-types'
-import type { StorageDeclaresAll, UndeclaredStorageKeys } from './journal-storage-strict'
+
 import { storedRefusalReference } from './journal-storage-refusal-schema'
 import {
   storedAutomationSaved,
@@ -275,13 +270,3 @@ export const storedSubmission = lazyZodSchema(() =>
     origin: z.enum(['client', 'host']).optional()
   })
 )
-
-export type StoredValuesAreDeclared = [
-  StorageDeclaresAll<UndeclaredStorageKeys<AgentJournalRenderItem, z.output<typeof storedItem>>>,
-  StorageDeclaresAll<
-    UndeclaredStorageKeys<AgentJournalSubmission, z.output<typeof storedSubmission>>
-  >,
-  StorageDeclaresAll<
-    UndeclaredStorageKeys<AgentSessionFailureFact, z.output<typeof storedFailureFact>>
-  >
-]

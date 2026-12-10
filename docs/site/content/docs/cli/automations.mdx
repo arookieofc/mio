@@ -247,6 +247,25 @@ Managed shell steps on Linux can also show successful workspace file opens from 
 
 Add a stdio MCP entry with command `mio` and arguments `["mcp", "task-debug"]` to the worker agent's MCP configuration. Start an OpenIDEA debug session in the worker's workspace. Open the Run and choose **Let worker control debugger** on the active structured worker. The worker can then set line breakpoints, pause or step, and inspect frames and variables through the `xdebug_*` tools. Use **Take over debugger** to revoke control and keep the same live session for the engineer. The grant belongs to the active attempt on that host. A retry needs a new grant.
 
+## Verify a defect in a local project
+
+Open the task branch in Workbench and select **Bugfix Flow**. **Edit YAML** opens the project workflow. A project can enable paired regression evidence by saving a file like this at `.mio/workflows/bugfix.yml` and committing it. Name the assertion and its expected output precisely. Include every test script, fixture and configuration file that defines the assertion in `inputs`.
+
+```yaml
+name: Verify import count
+regression:
+  criterion: Importing the same record twice stores one record.
+  command: node tests/reproduce-import.cjs
+  inputs: [tests/reproduce-import.cjs, tests/fixtures/record.json]
+  failure: 'records after repeat import = 2'
+  success: 'records after repeat import = 1'
+  verify: npm test
+```
+
+Start in a clean Git checkout. The reproduction worker may commit the declared test inputs. Mio checks that the implementation still matches the baseline and requires both a nonzero exit and the exact failure line. After the fix worker commits, Mio checks the same inputs, requires exit zero and the success line, and runs the project verification command. If the assertion changes, Mio tries it against the original implementation in a temporary checkout before accepting the candidate.
+
+The Run shows the original request, assertion, tested commits, command output and outstanding decisions. Use **Recheck checkout** to compare the current workspace with the recorded candidate. A later commit needs fresh verification.
+
 ## Run the GitHub bug workflow
 
 The repository includes [a GitHub bug workflow example](https://github.com/arookieofc/mio/blob/main/examples/automations/github-bug.json). Copy it into your automation configuration. Set `testGate.command` to the repository's test command for the execution host and set `githubGate.base` and `githubGate.required` to the target branch and required CI check names. Use a bot configured to work in that repository. The execution host needs a signed-in `gh` client and the bot needs the GitHub connector.

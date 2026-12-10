@@ -1,6 +1,7 @@
 import type { LinearIssueData } from '@/store/slices/linear/linear-issue-read'
 import type { LinearIssueView } from '@/store/slices/linear/linear-issue-read-lifecycle'
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 import { linearStatus } from '@/runtime/linear/runtime-linear-client'
 import { useAppStore } from '@/store'
 import { useRuntimeHostStatusSelector } from '@/store/slices/runtime-status/views/use-runtime-status-view'
@@ -43,9 +44,7 @@ export function useLinearSourceConnection(args: {
   // Why: Linear status is per host, so switching repos on one host keeps the loaded status.
   const scope = args.sourceContext ? statusContextKey : null
   const sourceRef = useRef(args.sourceContext)
-  useLayoutEffect(() => {
-    sourceRef.current = args.sourceContext
-  })
+  useLatestLayoutRefEffectAlways(sourceRef, args.sourceContext)
   const [state, setState] = useState<{
     scope: string | null
     status: LinearConnectionStatus | null

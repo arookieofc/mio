@@ -3,19 +3,19 @@ import {
   restOfLineWithinEmbedBudget,
   tagCloseWithinEmbedBudget
 } from './monarch-embed-entry-budget'
-
-type MonacoModule = typeof Monaco
+import {
+  createComponentBlockRules,
+  createComponentBrackets,
+  createComponentExpressionRules,
+  createComponentLanguageConfiguration
+} from './component-markup-rules'
+import { createMonarchLanguageRegistration } from './monarch-language-registration'
 
 export const vueMonarchLanguage: Monaco.languages.IMonarchLanguage = {
   defaultToken: '',
   tokenPostfix: '.vue',
   ignoreCase: true,
-  brackets: [
-    { open: '{', close: '}', token: 'delimiter.curly' },
-    { open: '[', close: ']', token: 'delimiter.square' },
-    { open: '(', close: ')', token: 'delimiter.parenthesis' },
-    { open: '<', close: '>', token: 'delimiter.angle' }
-  ],
+  brackets: createComponentBrackets(),
   tokenizer: {
     root: [
       [/<template(?=\s|>)/, 'tag', '@templateOpen'],
@@ -67,161 +67,20 @@ export const vueMonarchLanguage: Monaco.languages.IMonarchLanguage = {
       [/[^<{]+/, ''],
       [/./, '']
     ],
-    templateExpressionEnter: [
-      [/\}\}/, { token: 'delimiter.curly', switchTo: '@templateBodyReenter' }],
-      [
-        restOfLineWithinEmbedBudget,
-        { token: '@rematch', switchTo: '@templateExpression', nextEmbedded: 'typescript' }
-      ],
-      [/(?=.)/, { token: '@rematch', switchTo: '@templateExpressionPlain' }]
-    ],
-    templateExpression: [
-      [/\}\}/, { token: 'delimiter.curly', switchTo: '@templateBodyReenter', nextEmbedded: '@pop' }]
-    ],
-    // Same expression, no typescript embed: reached only past the budget.
-    templateExpressionPlain: [
-      [/\}\}/, { token: 'delimiter.curly', switchTo: '@templateBodyReenter' }],
-      [/[^}]+/, ''],
-      [/./, '']
-    ],
-    scriptOpen: [
-      [/\/>/, 'tag', '@pop'],
-      [
-        tagCloseWithinEmbedBudget,
-        { token: 'tag', switchTo: '@scriptBody.$S2', nextEmbedded: '$S2' }
-      ],
-      [/>/, { token: 'tag', switchTo: '@scriptBodyPlain.$S2' }],
-      [/lang(?=\s*=)/, { token: 'attribute.name', switchTo: '@scriptLangBeforeEquals.$S2' }],
-      { include: '@tagAttributes' }
-    ],
-    scriptLangBeforeEquals: [
-      [/=/, { token: 'delimiter', switchTo: '@scriptLangValue.$S2' }],
-      [/\s+/, 'white'],
-      [/(?=.)/, { token: '', switchTo: '@scriptOpen.$S2' }]
-    ],
-    scriptLangValue: [
-      [/"(?:js|javascript)"/, { token: 'attribute.value', switchTo: '@scriptOpen.javascript' }],
-      [/'(?:js|javascript)'/, { token: 'attribute.value', switchTo: '@scriptOpen.javascript' }],
-      [
-        /(?:js|javascript)(?=\s|\/|>|$)/,
-        { token: 'attribute.value', switchTo: '@scriptOpen.javascript' }
-      ],
-      [/"(?:ts|typescript)"/, { token: 'attribute.value', switchTo: '@scriptOpen.typescript' }],
-      [/'(?:ts|typescript)'/, { token: 'attribute.value', switchTo: '@scriptOpen.typescript' }],
-      [
-        /(?:ts|typescript)(?=\s|\/|>|$)/,
-        { token: 'attribute.value', switchTo: '@scriptOpen.typescript' }
-      ],
-      [/[^\s/>]+/, { token: 'attribute.value', switchTo: '@scriptOpen.$S2' }],
-      [/"[^"]*"/, { token: 'attribute.value', switchTo: '@scriptOpen.$S2' }],
-      [/'[^']*'/, { token: 'attribute.value', switchTo: '@scriptOpen.$S2' }],
-      [/\s+/, 'white']
-    ],
-    scriptBody: [[/<\/script\s*>/, { token: 'tag', next: '@pop', nextEmbedded: '@pop' }]],
-    // Re-enter $S2 when the remaining line fits so long openers cannot leave whole blocks unhighlighted.
-    scriptBodyPlain: [
-      [/<\/script\s*>/, { token: 'tag', next: '@pop' }],
-      [
-        restOfLineWithinEmbedBudget,
-        { token: '@rematch', switchTo: '@scriptBody.$S2', nextEmbedded: '$S2' }
-      ],
-      [/[^<]+/, ''],
-      [/./, '']
-    ],
-    styleOpen: [
-      [/\/>/, 'tag', '@pop'],
-      [
-        tagCloseWithinEmbedBudget,
-        { token: 'tag', switchTo: '@styleBody.$S2', nextEmbedded: '$S2' }
-      ],
-      [/>/, { token: 'tag', switchTo: '@styleBodyPlain.$S2' }],
-      [/lang(?=\s*=)/, { token: 'attribute.name', switchTo: '@styleLangBeforeEquals.$S2' }],
-      { include: '@tagAttributes' }
-    ],
-    styleLangBeforeEquals: [
-      [/=/, { token: 'delimiter', switchTo: '@styleLangValue.$S2' }],
-      [/\s+/, 'white'],
-      [/(?=.)/, { token: '', switchTo: '@styleOpen.$S2' }]
-    ],
-    styleLangValue: [
-      [/"scss"/, { token: 'attribute.value', switchTo: '@styleOpen.scss' }],
-      [/'scss'/, { token: 'attribute.value', switchTo: '@styleOpen.scss' }],
-      [/scss(?=\s|\/|>|$)/, { token: 'attribute.value', switchTo: '@styleOpen.scss' }],
-      [/"sass"/, { token: 'attribute.value', switchTo: '@styleOpen.scss' }],
-      [/'sass'/, { token: 'attribute.value', switchTo: '@styleOpen.scss' }],
-      [/sass(?=\s|\/|>|$)/, { token: 'attribute.value', switchTo: '@styleOpen.scss' }],
-      [/"less"/, { token: 'attribute.value', switchTo: '@styleOpen.less' }],
-      [/'less'/, { token: 'attribute.value', switchTo: '@styleOpen.less' }],
-      [/less(?=\s|\/|>|$)/, { token: 'attribute.value', switchTo: '@styleOpen.less' }],
-      [/"css"/, { token: 'attribute.value', switchTo: '@styleOpen.css' }],
-      [/'css'/, { token: 'attribute.value', switchTo: '@styleOpen.css' }],
-      [/css(?=\s|\/|>|$)/, { token: 'attribute.value', switchTo: '@styleOpen.css' }],
-      [/[^\s/>]+/, { token: 'attribute.value', switchTo: '@styleOpen.$S2' }],
-      [/"[^"]*"/, { token: 'attribute.value', switchTo: '@styleOpen.$S2' }],
-      [/'[^']*'/, { token: 'attribute.value', switchTo: '@styleOpen.$S2' }],
-      [/\s+/, 'white']
-    ],
-    styleBody: [[/<\/style\s*>/, { token: 'tag', next: '@pop', nextEmbedded: '@pop' }]],
-    styleBodyPlain: [
-      [/<\/style\s*>/, { token: 'tag', next: '@pop' }],
-      [
-        restOfLineWithinEmbedBudget,
-        { token: '@rematch', switchTo: '@styleBody.$S2', nextEmbedded: '$S2' }
-      ],
-      [/[^<]+/, ''],
-      [/./, '']
-    ],
-    tagAttributes: [
-      [/[^\s/>=]+/, 'attribute.name'],
-      [/=/, 'delimiter'],
-      [/"[^"]*"/, 'attribute.value'],
-      [/'[^']*'/, 'attribute.value'],
-      [/\s+/, 'white']
-    ]
+    ...createComponentExpressionRules(
+      'templateExpression',
+      /\}\}/,
+      'delimiter.curly',
+      '@templateBodyReenter'
+    ),
+    ...createComponentBlockRules('@pop')
   }
 }
 
-export const vueLanguageConfiguration: Monaco.languages.LanguageConfiguration = {
-  comments: { blockComment: ['<!--', '-->'] },
-  brackets: [
-    ['{', '}'],
-    ['[', ']'],
-    ['(', ')'],
-    ['<', '>']
-  ],
-  autoClosingPairs: [
-    { open: '{', close: '}' },
-    { open: '[', close: ']' },
-    { open: '(', close: ')' },
-    { open: '"', close: '"' },
-    { open: "'", close: "'" },
-    { open: '`', close: '`' },
-    { open: '<', close: '>' }
-  ],
-  surroundingPairs: [
-    { open: '{', close: '}' },
-    { open: '[', close: ']' },
-    { open: '(', close: ')' },
-    { open: '"', close: '"' },
-    { open: "'", close: "'" },
-    { open: '`', close: '`' },
-    { open: '<', close: '>' }
-  ]
-}
+export const vueLanguageConfiguration = createComponentLanguageConfiguration()
 
-export function registerVueLanguage(monaco: MonacoModule): void {
-  const vueAlreadyRegistered = monaco.languages
-    .getLanguages()
-    .some((language) => language.id === 'vue')
-  if (vueAlreadyRegistered) {
-    return
-  }
-
-  monaco.languages.register({
-    id: 'vue',
-    extensions: ['.vue'],
-    aliases: ['Vue']
-  })
-  monaco.languages.setMonarchTokensProvider('vue', vueMonarchLanguage)
-  monaco.languages.setLanguageConfiguration('vue', vueLanguageConfiguration)
-}
+export const registerVueLanguage = createMonarchLanguageRegistration(
+  { id: 'vue', extensions: ['.vue'], aliases: ['Vue'] },
+  vueLanguageConfiguration,
+  vueMonarchLanguage
+)

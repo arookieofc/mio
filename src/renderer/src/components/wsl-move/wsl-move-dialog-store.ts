@@ -68,8 +68,6 @@ type Store = {
   unfinished: WslMoveUnfinished[]
 }
 
-export type WslMoveReloadState = Extract<WslMoveDialogState, { stage: 'result' }>['reload']
-
 export const useWslMoveDialogStore = create<Store>()(() => ({
   dialog: { stage: 'closed' },
   unfinished: []

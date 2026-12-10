@@ -7,8 +7,6 @@ import { webhookRuleId } from './webhook-names.js'
 import { CONNECTOR_PLACE_SOURCES, ConnectorHostDescription } from './connector-wire-scalars.js'
 import { AgentCardSchema, BotPurposeSchema, ConnectorBotShareSchema, SharePublicKeySchema } from './share-messages.js'
 import { ConnectorHelloWakeOfferSchema } from './wake-messages.js'
-
-export const CONNECTOR_PROMPT_KINDS = ['approval', 'question'] as const
 // trigger: takes trigger deliveries, which start its bot automations. webhook: also those of its hooks'
 // calls, and it fetches each call and asks to start its run. triggerInTurn: a bot's start or send may
 // carry the automations its message also matches, which run in that turn. prEvents: takes pr_event
@@ -192,8 +190,6 @@ export const CONNECTOR_CLOUD_FEATURES = [
   // upload URL, attach takes staged `files`, and read's `stream` answers a link to the bytes.
   'files.direct'
 ] as const
-// Hooks can be made. Listed only while webhooks are switched on and the cloud's sealing keys are valid.
-export const CONNECTOR_CLOUD_WEBHOOKS_FEATURE = 'webhooks'
 // The cloud reads a prompt's raisedBy and routes or masks it by it, so a bot link's prompts from turns
 // its conversation didn't ask for may be sent. Kept out of CONNECTOR_CLOUD_FEATURES: only the code
 // that honours raisedBy lists it, so a contract bump alone never advertises it.

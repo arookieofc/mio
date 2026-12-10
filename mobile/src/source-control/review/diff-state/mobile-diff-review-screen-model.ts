@@ -171,16 +171,3 @@ export function mobileDiffReviewFilesSubtitle(
     count
   })
 }
-
-export function mobileReviewScopeLabel(item: MobileDiffReviewQueueItem, t: Translate): string {
-  if (item.scope === 'branch') {
-    return t('session.diffReviewScreenModel.branch', 'Branch')
-  }
-  return item.scope === 'staged'
-    ? t('session.diffReviewScreenModel.staged', 'Staged')
-    : t('session.diffReviewScreenModel.unstaged', 'Unstaged')
-}
-
-export function mobileReviewCountLabel(count: number, singular: string, plural: string): string {
-  return `${count} ${count === 1 ? singular : plural}`
-}

@@ -12,7 +12,7 @@ import {
 } from '../delivery/pty-hidden-delivery-gate'
 import { agentSessionOwners } from '../pane/agent-session-owners'
 import { paneKeyPtyId, paneKeyTeardownListeners, ptyPaneKey } from '../pane/key-state'
-import { getPtyIdsForConnection, ptyIncarnationById, ptyOwnership } from './ownership-state'
+import { ptyIncarnationById } from './ownership-state'
 import { clearBackgroundedDeliverySyncForPty } from './listener-lifecycle'
 import {
   activeRendererPtys,
@@ -116,13 +116,5 @@ export function clearProviderPtyState(
         }
       }
     }
-  }
-}
-
-export function clearPtyOwnershipForConnection(connectionId: string): void {
-  for (const ptyId of getPtyIdsForConnection(connectionId)) {
-    // Disconnect clears unroutable pane caches while claim fences survive until authoritative reconnect.
-    clearProviderPtyState(ptyId, { preserveAgentSessionOwners: true })
-    ptyOwnership.delete(ptyId)
   }
 }

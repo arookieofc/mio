@@ -1,5 +1,6 @@
 // The visible lines a sent connector call put in a conversation, read from its request: a bot's
 // answer, reply or post there, or one of Mio's own status lines. Nothing counts unless it was taken.
+import { isNonNullObject as isRecord } from '../../../shared/validation/is-record'
 import { CONNECTOR_ACTIONS_PATH } from '../../../shared/connector-action-contract'
 import { CONNECTOR_PATHS } from '../../../shared/connectors/connector-cloud-contract'
 import {
@@ -129,8 +130,4 @@ function conversationOf(value: unknown): ThreadConversation | null {
 
 function sameConversation(a: ThreadConversation, b: ThreadConversation): boolean {
   return a.source === b.source && a.externalId === b.externalId
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
 }

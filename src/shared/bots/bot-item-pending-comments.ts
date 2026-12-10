@@ -10,6 +10,7 @@ import {
   type BotItemEvent
 } from './bot-items'
 import type { BotItemQuestionShape } from './bot-item-ask'
+import { errorCode as hostCode } from '../errors/errno-code'
 
 export type BotItemPendingComment = {
   /** The comment as the host will show it, the owner's; `at` is this machine's send time. */
@@ -200,10 +201,6 @@ function update(key: string, id: string, change: Partial<BotItemPendingComment> 
       ? prev.filter((entry) => entry.event.id !== id)
       : prev.map((entry) => (entry.event.id === id ? { ...entry, ...change } : entry))
   )
-}
-
-function hostCode(error: unknown): unknown {
-  return typeof error === 'object' && error !== null && 'code' in error ? error.code : undefined
 }
 
 function deliver(

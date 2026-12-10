@@ -7,9 +7,7 @@ import { useVisibleTerminalQuickCommandHosts } from '@/lib/terminal/quick-comman
 
 export function useTerminalPaneContextActions(controller: TerminalPaneMountedController) {
   const {
-    cancelPendingRenameFrames,
     clearPaneScrollback,
-    closeRenameSession,
     containerRef,
     cwd,
     forceBracketedMultilineTextPaste,
@@ -18,50 +16,19 @@ export function useTerminalPaneContextActions(controller: TerminalPaneMountedCon
     handleStartRename,
     managerRef,
     paneCwdRef,
-    paneTitlesRef,
     paneTransportsRef,
     quickCommandGroupId,
     quickCommandRepoId,
-    removePaneTitle,
-    changePaneTitle,
-    renameBlurCommitEnabledRef,
-    renameEnableBlurFrameRef,
-    renameFocusFrameRef,
-    renameInputRef,
-    renameRefocusFrameRef,
-    renameSessionIdRef,
-    renameSubmittedRef,
-    renameUserRequestedBlurCommitRef,
-    renameValue,
-    renamingPaneId,
     rightClickToPaste,
     setAgentSessionContinuation,
     setAgentSessionFork,
-    setRenamingPaneId,
     setTerminalError,
     tabId,
     toggleExpandPane,
     worktreeId
   } = controller
   const { handleRenameSubmit, handleRenameCancel, handleRenameBlur, handleRemoveTitle } =
-    usePaneTitleRenameActions({
-      renamingPaneId,
-      renameSubmittedRef,
-      renameValue,
-      paneTitlesRef,
-      removePaneTitle,
-      closeRenameSession,
-      setRenamingPaneId,
-      changePaneTitle,
-      renameBlurCommitEnabledRef,
-      renameUserRequestedBlurCommitRef,
-      renameRefocusFrameRef,
-      renameSessionIdRef,
-      renameInputRef,
-      renameFocusFrameRef,
-      renameEnableBlurFrameRef,
-      cancelPendingRenameFrames
-    })
+    usePaneTitleRenameActions(controller)
 
   const contextMenu = useTerminalPaneContextMenu({
     tabId,

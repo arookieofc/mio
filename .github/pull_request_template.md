@@ -15,6 +15,7 @@
 _If you do not have one and are an outside contributor, your PR **will** be ignored. Refs is not sufficient. Link an actual issue_
 <!-- Link the issue this PR addresses, there should ALWAYS be one (for outside contributors) -->
 <!-- SPECIAL CASE: If you are a maintainer (member of stablyai org) AVOID opening needless issues. Only attach pre-existing ones -->
+<!-- Porting an upstream fix? Keep the upstream issue and pull request in backticks as a reference; `Fixes owner/repo#123` would close that issue on merge and notify everyone watching it. -->
 
 Fixes #
 
@@ -30,7 +31,7 @@ Fixes #
 
 - [ ] I manually tested these changes locally
 - [ ] Automated tests added/updated, or explained why not below
-- [ ] Every added test fails without this change and avoids the [test anti-patterns](https://github.com/stablyai/orca/blob/main/docs/agents-md-refs/test-antipatterns.md)
+- [ ] Every added test fails without this change and avoids the [test anti-patterns](https://github.com/arookieofc/mio/blob/main/docs/agents-md-refs/test-antipatterns.md)
 
 ## Performance
 
@@ -74,4 +75,4 @@ Ensure no issues in: Security, Cross-platform support (Linux, Windows, Mac), Rem
 - [ ] Before/after screenshots or videos attached for UI changes, or `N/A` with reason
 - [ ] Self-reviewed for correctness, security, and performance
 - [ ] Cross-platform, SSH/remote, and path/shortcut impact considered (or N/A)
-- [ ] `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build` pass (or CI will cover; local preferred)
+- [ ] `pnpm check:changed` passes (or full `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build`)

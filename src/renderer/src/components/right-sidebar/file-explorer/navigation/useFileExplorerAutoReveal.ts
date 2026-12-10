@@ -1,17 +1,14 @@
 import { useCallback, useEffect, useRef } from 'react'
 import type { Virtualizer } from '@tanstack/react-virtual'
-import { getRelativePathInsideRoot } from '@/lib/path'
 import { useAppStore } from '@/store/index'
-import type { OpenFile } from '@/store/slices/editor/types/open-file'
 import type { FileExplorerRowProjection } from '../tree/file-explorer-row-projection'
+import { useExplorerEditorFilePath } from './use-explorer-editor-file-path'
 
 type UseFileExplorerAutoRevealParams = {
-  activeFileId: string | null
   activeWorktreeId: string | null
   worktreePath: string | null
   displayRootPath?: string | null
-  pendingExplorerReveal: { worktreeId: string; filePath: string; requestId: number } | null
-  openFiles: OpenFile[]
+  pendingExplorerReveal: ReturnType<typeof useAppStore.getState>['pendingExplorerReveal']
   hasNameFilterQuery: boolean
   rowProjection: FileExplorerRowProjection
   selectedPath: string | null
@@ -21,20 +18,20 @@ type UseFileExplorerAutoRevealParams = {
 
 /** Follow active editor files without flashing; expand collapsed ancestors through the reveal machinery. */
 export function useFileExplorerAutoReveal({
-  activeFileId,
   activeWorktreeId,
   worktreePath,
   displayRootPath = worktreePath,
   pendingExplorerReveal,
-  openFiles,
   hasNameFilterQuery,
   rowProjection,
   selectedPath,
   setSelectedPath,
   virtualizer
 }: UseFileExplorerAutoRevealParams): void {
-  const prevActiveFileIdRef = useRef<string | null>(null)
-  const realTreeRevealedFileIdRef = useRef<string | null>(null)
+  const activeFilePath = useExplorerEditorFilePath(activeWorktreeId, displayRootPath)
+  const followActiveFile = useAppStore((s) => s.settings?.fileExplorerFollowActiveFile ?? true)
+  const prevActiveFilePathRef = useRef<string | null>(null)
+  const realTreeRevealedFilePathRef = useRef<string | null>(null)
   const handledSelectionRef = useRef<string | null>(null)
   const scrollFrameRef = useRef<number | null>(null)
 
@@ -49,24 +46,36 @@ export function useFileExplorerAutoReveal({
   useEffect(() => cancelScrollFrame, [cancelScrollFrame])
 
   useEffect(() => {
+    if (!followActiveFile) {
+      cancelScrollFrame()
+      prevActiveFilePathRef.current = null
+      realTreeRevealedFilePathRef.current = null
+      if (
+        pendingExplorerReveal?.flash === false &&
+        pendingExplorerReveal === useAppStore.getState().pendingExplorerReveal
+      ) {
+        useAppStore.getState().clearPendingExplorerReveal()
+      }
+      return
+    }
     const realTreeVisible = Boolean(worktreePath) && !hasNameFilterQuery
     // Why: a file handled among name-filter rows is revealed in the real tree once the filter clears.
     // A hidden tree leaves it unhandled, unless a kept name filter would be cleared by that reveal.
-    const sameActiveFile = activeFileId === prevActiveFileIdRef.current
+    const sameActiveFile = activeFilePath === prevActiveFilePathRef.current
     if (sameActiveFile) {
-      if (!realTreeVisible || realTreeRevealedFileIdRef.current === activeFileId) {
+      if (!realTreeVisible || realTreeRevealedFilePathRef.current === activeFilePath) {
         return
       }
     } else if (!worktreePath && !hasNameFilterQuery) {
-      prevActiveFileIdRef.current = null
+      prevActiveFilePathRef.current = null
       return
     } else {
       handledSelectionRef.current = selectedPath
     }
-    prevActiveFileIdRef.current = activeFileId
-    realTreeRevealedFileIdRef.current = realTreeVisible ? activeFileId : null
+    prevActiveFilePathRef.current = activeFilePath
+    realTreeRevealedFilePathRef.current = realTreeVisible ? activeFilePath : null
 
-    if (!activeFileId || !activeWorktreeId || !worktreePath) {
+    if (!activeFilePath || !activeWorktreeId || !worktreePath) {
       return
     }
 
@@ -75,20 +84,7 @@ export function useFileExplorerAutoReveal({
       return
     }
 
-    // Markdown previews own concrete files and sync selection; diff/conflict surfaces do not.
-    const activeFile = openFiles.find((f) => f.id === activeFileId)
-    if (
-      !activeFile ||
-      activeFile.worktreeId !== activeWorktreeId ||
-      (activeFile.mode !== 'edit' && activeFile.mode !== 'markdown-preview')
-    ) {
-      return
-    }
-
-    const filePath = activeFile.filePath
-    if (getRelativePathInsideRoot(filePath, displayRootPath) === null) {
-      return
-    }
+    const filePath = activeFilePath
     // Why: after the name filter clears, keep a row the user selected since the file was handled.
     if (
       sameActiveFile &&
@@ -111,7 +107,7 @@ export function useFileExplorerAutoReveal({
       }
     } else {
       // Queuing the reveal expands the real tree and clears a name filter, so it is handled.
-      realTreeRevealedFileIdRef.current = activeFileId
+      realTreeRevealedFilePathRef.current = activeFilePath
       useAppStore.setState({
         pendingExplorerReveal: {
           worktreeId: activeWorktreeId,
@@ -122,13 +118,12 @@ export function useFileExplorerAutoReveal({
       })
     }
   }, [
-    activeFileId,
+    activeFilePath,
     activeWorktreeId,
     cancelScrollFrame,
     worktreePath,
-    displayRootPath,
+    followActiveFile,
     pendingExplorerReveal,
-    openFiles,
     hasNameFilterQuery,
     rowProjection,
     selectedPath,

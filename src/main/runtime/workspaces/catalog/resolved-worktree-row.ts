@@ -1,12 +1,30 @@
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import type { WorktreeMeta } from '../../../../shared/worktree/meta-types'
+import type { Worktree } from '../../../../shared/worktree/types'
 import { splitWorktreeIdForFilesystem } from '../../../../shared/worktree/id'
 import { areWorktreePathsEqual } from '../../../git/worktrees/catalog/worktree-path-comparison'
 import { mergeWorktree } from '../../../ipc/worktrees/metadata/worktree-metadata-merge'
 import { readWorktreeMetaForHost } from '../../../persistence/host-qualified-worktree-meta'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import type { ResolvedWorktree } from './runtime-worktree-path-identity'
+
+/** Folder and floating workspaces have no lineage row. */
+export function resolvedWorktreeWithoutLineage(worktree: Worktree): ResolvedWorktree {
+  return {
+    ...worktree,
+    parentWorktreeId: null,
+    childWorktreeIds: [],
+    lineage: null,
+    git: {
+      path: worktree.path,
+      head: worktree.head,
+      branch: worktree.branch,
+      isBare: worktree.isBare,
+      isMainWorktree: worktree.isMainWorktree
+    }
+  }
+}
 
 /** One place's row from its own host's records, by key: the repo registered on that host and
  *  that host's metadata. Null when no repo is registered there. */

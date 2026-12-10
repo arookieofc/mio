@@ -12,6 +12,7 @@ import {
 } from './skill-package-download-availability'
 import { startSkillPhaseOperation } from '../observability/skill-operation-observability'
 import { cancelUnreadResponseBody } from '../../lib/unread-response-body'
+import { processMayBeAlive as processIsAlive } from '../../../shared/process-observation/process-may-be-alive'
 
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308])
 const MAX_REDIRECTS = 3
@@ -128,15 +129,6 @@ async function fetchWithoutCredentialRedirect(
 
 function hashesEqual(actual: string, expected: string): boolean {
   return timingSafeEqual(Buffer.from(actual, 'hex'), Buffer.from(expected, 'hex'))
-}
-
-function processIsAlive(pid: number): boolean {
-  try {
-    process.kill(pid, 0)
-    return true
-  } catch (error) {
-    return (error as NodeJS.ErrnoException).code !== 'ESRCH'
-  }
 }
 
 async function prepareTemporaryRoot(path: string): Promise<string> {

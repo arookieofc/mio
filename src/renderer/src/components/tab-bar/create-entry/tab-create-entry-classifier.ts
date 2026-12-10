@@ -1,3 +1,4 @@
+import { errorMessage } from '../../../../../shared/errors/error-message'
 import {
   getPreparedQuickOpenFiles,
   isQuickOpenQueryTooLarge
@@ -85,10 +86,6 @@ function emptyOption(t?: Translate): TabEntryOption {
 
 function blockedOption(id: string, message: string): TabEntryOption {
   return { id, classification: { kind: 'blocked', message } }
-}
-
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }
 
 function invalidPathOption(error: unknown): TabEntryOption {

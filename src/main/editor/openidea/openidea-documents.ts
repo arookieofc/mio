@@ -1,12 +1,19 @@
+import { OpenIdeaEditHistoryLeases } from './openidea-edit-history-leases'
 import { OpenIdeaCompletionList } from './openidea-completion-list'
 import { queryHierarchy } from './openidea-hierarchy'
-import { queryOpenIdeaDocument } from './openidea-document-queries'
-import {
-  OpenIdeaWorkspaceEdit,
-  commitDocumentEdit,
-  readWorkspaceEditDraft
-} from './openidea-workspace-edit'
+import { queryOpenIdeaDocument, type OpenIdeaDocumentSnapshot } from './openidea-document-queries'
+import { OpenIdeaWorkspaceEdit } from './openidea-workspace-edit'
+import { runDocumentEditOperation } from './openidea-document-edit-operations'
+import { runChangeSignature, type SignatureRefactoringLease } from './openidea-change-signature'
+import { pinInspectionDraft, type InspectionDraftTarget } from './openidea-file-diagnostics'
 import { OpenIdeaQuickFixes } from './openidea-quick-fixes'
+import {
+  isPinnedDocumentQuery,
+  runPinnedDocumentQuery,
+  type PinnedDocumentQuery
+} from './openidea-pinned-document-query'
+import { prepareStructuralReplace } from './openidea-structural-replace'
+import { prepareWorkspaceReplace } from './openidea-workspace-replace'
 import { randomUUID } from 'node:crypto'
 import { runKeyedSerializedOperation } from '../../../shared/concurrency/keyed-serialized-operations'
 import type { OpenIdeaRange } from '../../../shared/rpc-contract/editor/openidea-params'
@@ -16,20 +23,12 @@ import type {
 } from '../../../shared/rpc-contract/editor/openidea-document'
 import type { startOpenIdeaServer } from './openidea-server'
 
-type DocumentSnapshot = {
-  id: number
-  version: number
-  text: string
-  large: boolean
-  readOnly: boolean
-}
 type Server = ReturnType<typeof startOpenIdeaServer>
-type Lease = {
+type Lease = SignatureRefactoringLease & {
   doc: number
   path: string
   workspace: string
   lastUsed: number
-  edit?: OpenIdeaWorkspaceEdit
   fixes?: OpenIdeaQuickFixes
   completions?: OpenIdeaCompletionList
 }
@@ -38,6 +37,7 @@ const LEASE_TTL_MS = 180_000
 export class OpenIdeaDocuments {
   private readonly leases = new Map<string, Lease>()
   private readonly queues = new Map<string, Promise<void>>()
+  readonly editHistory = new OpenIdeaEditHistoryLeases()
   private nextRequest = 1
 
   private nextSweep = 0
@@ -53,12 +53,17 @@ export class OpenIdeaDocuments {
     const now = Date.now()
     if (now >= this.nextSweep) {
       this.nextSweep = now + 60_000
+      const pinned = this.editHistory.pinned(now)
       await Promise.all(
         Array.from(this.leases)
-          .filter(([, lease]) => now - lease.lastUsed >= LEASE_TTL_MS)
+          .filter(([handle, lease]) => !pinned.has(handle) && now - lease.lastUsed >= LEASE_TTL_MS)
           .map(([handle, lease]) => {
             return runKeyedSerializedOperation(this.queues, lease.path, async () => {
-              if (this.leases.has(handle) && now - lease.lastUsed >= LEASE_TTL_MS) {
+              if (
+                this.leases.has(handle) &&
+                now - lease.lastUsed >= LEASE_TTL_MS &&
+                !this.editHistory.isPinned(handle, now)
+              ) {
                 this.leases.delete(handle)
                 await server.invoke('doc_close', { doc: lease.doc })
               }
@@ -71,37 +76,31 @@ export class OpenIdeaDocuments {
     if (!key) {
       return { kind: 'expired' }
     }
+    if (isPinnedDocumentQuery(op)) {
+      const target = { ...op, workspace, path: key }
+      const firstRequest = this.nextRequest
+      this.nextRequest += op.kind === 'referenceCounts' ? op.positions.length : 0
+      return runPinnedDocumentQuery(server, key, this.root, op, firstRequest, () =>
+        this.retainInspectionDraft(server, target)
+      )
+    }
     return runKeyedSerializedOperation(this.queues, key, () =>
       this.execute(server, key, op, workspace)
     )
   }
 
-  async retainInspectionDraft(server: Server, workspace: string, handle: string, version: number) {
-    const lease = this.leases.get(handle)
-    if (!lease || lease.workspace !== workspace) {
-      throw new Error('The inspection draft expired.')
-    }
-    return runKeyedSerializedOperation(this.queues, lease.path, async () => {
-      if (this.leases.get(handle) !== lease) {
-        throw new Error('The inspection draft expired.')
-      }
-      const snapshot = await server.invoke<DocumentSnapshot>('doc_open', { path: lease.path })
-      if (snapshot.id !== lease.doc || snapshot.version !== version) {
-        await server.invoke('doc_close', { doc: snapshot.id })
-        throw new Error('A draft changed. Inspect the workspace again.')
-      }
-      return snapshot.id
-    })
+  retainInspectionDraft(server: Server, target: InspectionDraftTarget) {
+    return pinInspectionDraft(server, this.queues, this.leases, target)
   }
 
   private async execute(
     server: Server,
     path: string,
-    op: OpenIdeaDocumentOperation,
+    op: Exclude<OpenIdeaDocumentOperation, PinnedDocumentQuery>,
     workspace: string
   ): Promise<OpenIdeaDocumentResult> {
     if (op.kind === 'inspectCalls' || op.kind === 'inspectTypes') {
-      const opened = await server.invoke<DocumentSnapshot>('doc_open', { path })
+      const opened = await server.invoke<OpenIdeaDocumentSnapshot>('doc_open', { path })
       try {
         if (opened.large || opened.text.length > 1_000_000) {
           throw new Error('Document exceeds the IDE text limit')
@@ -111,24 +110,25 @@ export class OpenIdeaDocuments {
         await server.invoke('doc_close', { doc: opened.id })
       }
     }
-    if (op.kind === 'open') {
-      const snapshot = await server.invoke<DocumentSnapshot>('doc_open', { path })
+    if (op.kind === 'open' || op.kind === 'openDisk') {
+      const snapshot = await server.invoke<OpenIdeaDocumentSnapshot>('doc_open', { path })
       const occupied = [...this.leases.values()].some((lease) => lease.doc === snapshot.id)
       if (snapshot.large || snapshot.text.length > 1_000_000) {
         await server.invoke('doc_close', { doc: snapshot.id })
         throw new Error('Document exceeds the IDE text limit')
       }
-      if (op.text !== snapshot.text && (occupied || snapshot.readOnly)) {
+      const text = op.kind === 'open' ? op.text : snapshot.text
+      if (text !== snapshot.text && (occupied || snapshot.readOnly)) {
         await server.invoke('doc_close', { doc: snapshot.id })
         return { kind: 'conflict', version: snapshot.version, text: snapshot.text }
       }
       try {
         let version = snapshot.version
-        if (op.text !== snapshot.text) {
+        if (text !== snapshot.text) {
           version = await server.invoke<number>('doc_edit', {
             doc: snapshot.id,
             baseVersion: version,
-            changes: { changes: [{ from: 0, to: snapshot.text.length, insert: op.text }] }
+            changes: { changes: [{ from: 0, to: snapshot.text.length, insert: text }] }
           })
         }
         const handle = randomUUID()
@@ -155,39 +155,23 @@ export class OpenIdeaDocuments {
     }
     const doc = lease.doc
     if (op.kind === 'close') {
+      this.editHistory.release(op.handle)
       this.leases.delete(op.handle)
       await server.invoke('doc_close', { doc })
       return { kind: 'closed' }
     }
-    const edit = 'ticket' in op && lease.edit?.ticket === op.ticket ? lease.edit : undefined
-    if (
-      op.kind === 'workspaceEditStatus' ||
-      op.kind === 'undoWorkspaceEdit' ||
-      op.kind === 'renameStatus'
-    ) {
-      if (!edit) {
-        return { kind: 'expired' }
-      }
-      if (op.kind === 'undoWorkspaceEdit' && !(edit.phase === 'undone' && edit.drafts)) {
-        await commitDocumentEdit(server, edit, this.queues, this.leases, workspace, op.drafts, true)
-      }
-      return op.kind === 'renameStatus'
-        ? { kind: 'renameStatus', applied: edit.applied }
-        : edit.status()
+    if ('ticket' in op) {
+      return runDocumentEditOperation(
+        { server, queues: this.queues, leases: this.leases, history: this.editHistory },
+        lease,
+        op
+      )
     }
-    if (op.kind === 'renameDraft' || op.kind === 'workspaceEditDraft') {
-      return readWorkspaceEditDraft(lease.edit, op)
-    }
-    const committed =
-      (op.kind === 'applyRename' || op.kind === 'applyWorkspaceEdit') && edit?.applied
-    if (committed && edit.drafts) {
-      return op.kind === 'applyRename' ? { kind: 'renameApplied' } : edit.status()
-    }
-    const snapshot = await server.invoke<DocumentSnapshot>('doc_snapshot', { doc })
+    const snapshot = await server.invoke<OpenIdeaDocumentSnapshot>('doc_snapshot', { doc })
     if (snapshot.large || snapshot.text.length > 1_000_000) {
       throw new Error('Document exceeds the IDE text limit')
     }
-    if (op.version !== snapshot.version && !committed) {
+    if (op.version !== snapshot.version) {
       return { kind: 'conflict', version: snapshot.version, text: snapshot.text }
     }
     switch (op.kind) {
@@ -228,10 +212,9 @@ export class OpenIdeaDocuments {
         lease.completions = undefined
         return { kind: 'updated', version }
       }
-      case 'quickFixes': {
-        lease.fixes = new OpenIdeaQuickFixes(op.version)
+      case 'quickFixes':
+        lease.fixes = new OpenIdeaQuickFixes(op.version, op.scope)
         return { kind: 'quickFixes', actions: await lease.fixes.list(server, doc, op.range) }
-      }
       case 'previewQuickFix': {
         if (!lease.fixes) {
           throw new Error('The list of fixes has expired.')
@@ -241,11 +224,15 @@ export class OpenIdeaDocuments {
           this.root,
           doc,
           op.version,
-          op.action
+          op.action,
+          op.resourcePreview
         )
         lease.edit = edit
-        return { kind: 'workspaceEditPreview', ticket: edit.ticket, files: edit.files, hasCommand }
+        return { ...edit.describe(), kind: 'workspaceEditPreview', hasCommand }
       }
+      case 'prepareChangeSignature':
+      case 'previewChangeSignature':
+        return runChangeSignature(server, this.root, lease, doc, op, this.nextRequest++)
       case 'prepareRename':
         return {
           kind: 'renameRange',
@@ -262,25 +249,20 @@ export class OpenIdeaDocuments {
           doc,
           op.pos,
           op.newName,
-          this.nextRequest++
+          this.nextRequest++,
+          op.resourcePreview
         )
         return lease.edit.describe()
       }
-      case 'applyRename':
-      case 'applyWorkspaceEdit': {
-        if (!edit) {
-          throw new Error('The workspace edit preview has expired.')
-        }
-        await commitDocumentEdit(
-          server,
-          edit,
-          this.queues,
-          this.leases,
-          workspace,
-          op.drafts ?? [],
-          false
-        )
-        return op.kind === 'applyRename' ? { kind: 'renameApplied' } : edit.status()
+      case 'previewReplace':
+      case 'previewStructuralReplace': {
+        lease.edit = undefined
+        const result =
+          op.kind === 'previewReplace'
+            ? await prepareWorkspaceReplace(server, this.root, op.request)
+            : await prepareStructuralReplace(server, this.root, op.request)
+        lease.edit = result?.edit
+        return result?.reply ?? { kind: 'replaceNeedsTrust' }
       }
       case 'callHierarchy':
       case 'typeHierarchy':
@@ -289,10 +271,9 @@ export class OpenIdeaDocuments {
       case 'navigate':
       case 'hover':
       case 'signature':
-      case 'diagnostics':
       case 'format':
       case 'organizeImports':
-        return queryOpenIdeaDocument(server, doc, path, snapshot.text, op, this.nextRequest++)
+        return queryOpenIdeaDocument(server, doc, path, op, this.nextRequest++)
     }
   }
 }

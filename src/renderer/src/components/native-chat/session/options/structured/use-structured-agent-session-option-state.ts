@@ -6,6 +6,7 @@ import { useStructuredSessionSelectionReads } from './use-structured-session-sel
 import { applyRuntimePermissionReport } from '../../../../../../../shared/agent-session/options/permissions/structured-agent-session-permission-option'
 import { useStructuredAgentSessionPermissionStatus } from '../../status/structured-agent-session-status-hooks'
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useLatestRefEffect } from '@/hooks/useLatestRef'
 import type { AgentSessionOptionsResult } from '../../../../../../../shared/agent-session/options/protocol/agent-session-options-result'
 import type { AgentType } from '../../../../../../../shared/agent-status/contracts/agent-status-types'
 import type { AgentSessionOptionCatalog } from '../../../../../../../shared/agent-session/options/catalog-providers/agent-session-option-catalog-types'
@@ -126,9 +127,7 @@ export function useStructuredAgentSessionOptionState(args: {
   )
   const contextKey = JSON.stringify([identity, hostKey, newLaunch, worktree, fence, observation])
   const contextRef = useRef(contextKey)
-  useEffect(() => {
-    contextRef.current = contextKey
-  }, [contextKey])
+  useLatestRefEffect(contextRef, contextKey)
   const isCurrentContext = useCallback(() => contextRef.current === contextKey, [contextKey])
   const coherentCatalog = usesInstalledAgentModelCatalog(
     agent,

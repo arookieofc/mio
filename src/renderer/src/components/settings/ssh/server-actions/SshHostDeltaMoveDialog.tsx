@@ -1,5 +1,6 @@
 import { Loader2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { errorMessage as messageOf } from '../../../../../../shared/errors/error-message'
 import type { MiodDeltaMovePreview } from '../../../../../../shared/remote-runtime/miod-lifecycle/miod-managed-runtime'
 import type { SshTarget } from '../../../../../../shared/remote-runtime/ssh/ssh-types'
 import type { ManagedMiodPreloadApi } from '../../../../../../shared/desktop-api/api/runtime/managed-miod-api'
@@ -161,8 +162,4 @@ export function SshHostDeltaMoveDialog({
       </DialogContent>
     </Dialog>
   )
-}
-
-function messageOf(cause: unknown): string {
-  return cause instanceof Error ? cause.message : String(cause)
 }

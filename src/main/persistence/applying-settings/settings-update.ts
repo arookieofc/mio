@@ -47,6 +47,8 @@ import {
   stripRetiredGlobalSettings
 } from './terminal-settings-migrations'
 
+import { applyProviderAccountOrderUpdate } from './provider-account-order-update'
+
 export type SettingsMutationOperations = {
   state: PersistedState
   bumpLocalWorktreeScanGeneration: (repoId: string) => void
@@ -61,6 +63,14 @@ export function updateSettings(
   options: { notifyListeners?: boolean; originWebContentsId?: number } = {}
 ): GlobalSettings {
   const sanitizedUpdates = normalizeWorkspaceDirSetting(stripRetiredGlobalSettings(updates))
+  applyProviderAccountOrderUpdate(operations.state.settings, sanitizedUpdates)
+  if (
+    'providerAccountOrder' in updates &&
+    sanitizedUpdates.providerAccountOrder === undefined &&
+    Object.keys(updates).length === 1
+  ) {
+    return operations.state.settings
+  }
   const linkBehavior = updates.terminalLinkClickBehavior
   if (linkBehavior === 'actions' || linkBehavior === 'open' || linkBehavior === 'none') {
     // Loaded defaults are ambiguous; synchronize the legacy switch only on an explicit write.

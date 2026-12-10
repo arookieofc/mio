@@ -3,10 +3,13 @@ import {
   deriveFallbackToolInputPreview,
   deriveToolInputPreview,
   hasAnyOwnField,
-  readString,
   toolUpdate
 } from '../../tool-input-preview'
-import { extractToolResponseText } from '../../interactive-tool'
+import {
+  extractToolResponseText,
+  readFirstString,
+  setToolOutputMessage
+} from '../../interactive-tool'
 
 export function extractHermesToolFields(
   eventName: unknown,
@@ -19,8 +22,7 @@ export function extractHermesToolFields(
     eventName === 'post_approval_response'
   ) {
     const toolName =
-      readString(hookPayload, 'tool_name') ??
-      readString(hookPayload, 'name') ??
+      readFirstString(hookPayload, ['tool_name', 'name']) ??
       (eventName === 'pre_approval_request' || eventName === 'post_approval_response'
         ? 'approval'
         : undefined)
@@ -32,8 +34,7 @@ export function extractHermesToolFields(
       deriveFallbackToolInputPreview(hookPayload.tool_input) ??
       deriveFallbackToolInputPreview(hookPayload.args) ??
       deriveFallbackToolInputPreview(hookPayload.input) ??
-      readString(hookPayload, 'command') ??
-      readString(hookPayload, 'description')
+      readFirstString(hookPayload, ['command', 'description'])
     const update: ToolSnapshot = toolUpdate(
       { toolName, toolInput },
       {
@@ -47,22 +48,21 @@ export function extractHermesToolFields(
       }
     )
     if (eventName === 'post_tool_call') {
-      const responseText =
+      setToolOutputMessage(
+        update,
         extractToolResponseText(hookPayload.result) ??
-        extractToolResponseText(hookPayload.tool_response) ??
-        extractToolResponseText(hookPayload.output)
-      if (responseText) {
-        update.lastAssistantMessage = responseText
-        update.lastAssistantMessageIsToolOutput = true
-      }
+          extractToolResponseText(hookPayload.tool_response) ??
+          extractToolResponseText(hookPayload.output)
+      )
     }
     return update
   }
   if (eventName === 'post_llm_call') {
-    const message =
-      readString(hookPayload, 'last_assistant_message') ??
-      readString(hookPayload, 'assistant_response') ??
-      readString(hookPayload, 'response_text')
+    const message = readFirstString(hookPayload, [
+      'last_assistant_message',
+      'assistant_response',
+      'response_text'
+    ])
     if (message) {
       return { lastAssistantMessage: message }
     }

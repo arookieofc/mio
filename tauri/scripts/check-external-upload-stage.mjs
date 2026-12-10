@@ -1,19 +1,13 @@
 import assert from 'node:assert/strict'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import {
-  assertReadyHidden,
-  connectDevelopmentRenderer
-} from '../scripts/hidden-renderer-connection.mjs'
+import { join } from 'node:path'
+import { assertReadyHidden, createDevelopmentRendererProbe } from './hidden-renderer-connection.mjs'
 
 // Live Windows proof for staged external upload parity: the Rust stage command
 // speaks the renderer camelCase wire shape (sourcePath, relativePath, byteLength)
 // and a staged slice reads back through the chunk command. Refuses visible
 // windows and foreign checkouts like the sibling checks.
-const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
-const connections = new Set()
+const { root, connections, connectRenderer } = createDevelopmentRendererProbe()
 let page
 const dir = mkdtempSync(join(root, '.cache', 'upload-stage-check-'))
 const invoke = (command, args) =>
@@ -23,7 +17,7 @@ const invoke = (command, args) =>
   })
 try {
   writeFileSync(join(dir, 'note.txt'), 'hello from tauri')
-  page = await connectDevelopmentRenderer(endpoint, connections)
+  page = await connectRenderer()
   await assertReadyHidden(page, root)
   const staged = await invoke('mio_stage_external_paths', {
     args: { sourcePaths: [join(dir, 'note.txt')] }

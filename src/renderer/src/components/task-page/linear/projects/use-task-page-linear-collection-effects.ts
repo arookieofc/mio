@@ -1,6 +1,7 @@
-import { observeLinearIssueRead } from '@/store/slices/linear/linear-issue-read-lifecycle'
-import { linearIssueReadError } from '@/lib/work-items/linear/linear-read-error'
-import { taskProviderErrorText } from '@/lib/work-items/task-provider-error-copy'
+import {
+  observeTaskPageLinearIssueCollection,
+  observeTaskPageLinearMetadata
+} from '../task-page-linear-collection-observers'
 import { translate } from '@/i18n/i18n'
 import type { TaskPageLinearInMioEffectsModel } from '../issues/use-task-page-linear-in-mio-effects'
 import { useEffect } from 'react'
@@ -9,7 +10,7 @@ import { useTaskSearchDebouncedApply } from '../../use-task-search-debounced-app
 import { clampLinearIssueListLimit } from '../../../../../../shared/linear/issue-read-limits'
 import { useTaskPageLinearCustomViewEffects } from '../views/use-task-page-linear-custom-view-effects'
 
-export function useTaskPageLinearCollectionEffectsPrelude(model: TaskPageLinearInMioEffectsModel) {
+export function useTaskPageLinearCollectionEffects(model: TaskPageLinearInMioEffectsModel) {
   const {
     setTaskResumeState,
     getCachedLinearProjects,
@@ -54,7 +55,6 @@ export function useTaskPageLinearCollectionEffectsPrelude(model: TaskPageLinearI
     if (!linearConnected || selectedLinearProject) {
       return
     }
-    let cancelled = false
     const query = appliedLinearProjectSearch.trim()
     const cached = getCachedLinearProjects(query || undefined, LINEAR_ITEM_LIMIT, undefined, {
       sourceContext: linearTaskSourceContext
@@ -65,25 +65,15 @@ export function useTaskPageLinearCollectionEffectsPrelude(model: TaskPageLinearI
     const force = linearRefreshNonce > 0
     setLinearProjectsLoading(force || cached === null)
     setLinearProjectsError(null)
-    void listLinearProjectsFromStore(query || undefined, LINEAR_ITEM_LIMIT, undefined, {
-      force,
-      sourceContext: linearTaskSourceContext
-    })
-      .then((result) => {
-        if (!cancelled) {
-          setLinearProjectsResult(result)
-          setLinearProjectsLoading(false)
-        }
-      })
-      .catch((error) => {
-        if (!cancelled) {
-          setLinearProjectsError(taskProviderErrorText(linearIssueReadError(error)))
-          setLinearProjectsLoading(false)
-        }
-      })
-    return () => {
-      cancelled = true
-    }
+    return observeTaskPageLinearMetadata(
+      listLinearProjectsFromStore(query || undefined, LINEAR_ITEM_LIMIT, undefined, {
+        force,
+        sourceContext: linearTaskSourceContext
+      }),
+      setLinearProjectsResult,
+      setLinearProjectsLoading,
+      setLinearProjectsError
+    )
   }, [
     taskResumeApplied,
     taskSource,
@@ -105,39 +95,28 @@ export function useTaskPageLinearCollectionEffectsPrelude(model: TaskPageLinearI
       setSelectedLinearProjectDetail(null)
       return
     }
-    let cancelled = false
     setLinearProjectDetailLoading(true)
     setLinearProjectDetailError(null)
-    void fetchLinearProject(selectedLinearProject.id, selectedLinearProject.workspaceId, {
-      force: linearRefreshNonce > 0,
-      sourceContext: linearTaskSourceContext
-    })
-      .then((project) => {
-        if (!cancelled) {
-          setSelectedLinearProjectDetail(project)
-          setLinearProjectDetailLoading(false)
-          if (!project) {
-            setSelectedLinearProject(null)
-            setLinearProjectParentView(null)
-            setLinearProjectDetailError(null)
-            setLinearProjectsError(
-              translate('taskProviders.linear.projectNotFound', 'Project was not found.')
-            )
-            setTaskResumeState({
-              linearContext: undefined
-            })
-          }
+    return observeTaskPageLinearMetadata(
+      fetchLinearProject(selectedLinearProject.id, selectedLinearProject.workspaceId, {
+        force: linearRefreshNonce > 0,
+        sourceContext: linearTaskSourceContext
+      }),
+      setSelectedLinearProjectDetail,
+      setLinearProjectDetailLoading,
+      setLinearProjectDetailError,
+      (project) => {
+        if (!project) {
+          setSelectedLinearProject(null)
+          setLinearProjectParentView(null)
+          setLinearProjectDetailError(null)
+          setLinearProjectsError(
+            translate('taskProviders.linear.projectNotFound', 'Project was not found.')
+          )
+          setTaskResumeState({ linearContext: undefined })
         }
-      })
-      .catch((error) => {
-        if (!cancelled) {
-          setLinearProjectDetailError(taskProviderErrorText(linearIssueReadError(error)))
-          setLinearProjectDetailLoading(false)
-        }
-      })
-    return () => {
-      cancelled = true
-    }
+      }
+    )
   }, [
     fetchLinearProject,
     linearRefreshNonce,
@@ -155,7 +134,6 @@ export function useTaskPageLinearCollectionEffectsPrelude(model: TaskPageLinearI
     if (!selectedLinearProject?.workspaceId || linearProjectTab !== 'issues') {
       return
     }
-    let cancelled = false
     setLinearProjectIssuesLoading(true)
     setLinearProjectIssuesError(null)
     const effectiveLimit = clampLinearIssueListLimit(linearProjectIssueLimit)
@@ -168,32 +146,10 @@ export function useTaskPageLinearCollectionEffectsPrelude(model: TaskPageLinearI
         sourceContext: linearTaskSourceContext
       }
     )
-    const release = observeLinearIssueRead(
-      request,
-      () => !cancelled,
-      (lease, view) => {
-        if (view.kind === 'abandoned') {
-          if (!cancelled) {
-            finishLinearLoading(false)
-          }
-          return
-        }
-        consumeLinearRead(lease, view, {
-          ...(view.data ? { data: view.data } : {}),
-          error:
-            view.kind === 'error'
-              ? taskProviderErrorText(linearIssueReadError(view.error))
-              : view.data?.errors?.length
-                ? taskProviderErrorText(linearIssueReadError(view.data.errors[0].message))
-                : null,
-          loading: view.kind === 'loading'
-        })
-      }
-    )
-    return () => {
-      cancelled = true
-      release()
-    }
+    return observeTaskPageLinearIssueCollection(request, {
+      read: consumeLinearRead,
+      setLoading: finishLinearLoading
+    })
   }, [
     consumeLinearRead,
     finishLinearLoading,
@@ -207,11 +163,7 @@ export function useTaskPageLinearCollectionEffectsPrelude(model: TaskPageLinearI
     setLinearProjectIssuesResult,
     setLinearProjectIssuesLoading
   ])
-  return model
-}
-export function useTaskPageLinearCollectionEffects(model: TaskPageLinearInMioEffectsModel) {
-  const preludeModel = useTaskPageLinearCollectionEffectsPrelude(model)
-  return useTaskPageLinearCustomViewEffects(preludeModel)
+  return useTaskPageLinearCustomViewEffects(model)
 }
 export type TaskPageLinearCollectionEffectsModel = ReturnType<
   typeof useTaskPageLinearCollectionEffects

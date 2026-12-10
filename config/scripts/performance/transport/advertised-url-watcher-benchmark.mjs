@@ -1,47 +1,26 @@
 #!/usr/bin/env node
 // Measures the no-URL PTY path that every terminal chunk enters.
-import { spawnSync } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
-import nodeModule from 'node:module'
+import { readFileSync } from 'node:fs'
 import { performance } from 'node:perf_hooks'
-import { fileURLToPath } from 'node:url'
+import { medianBenchmarkSamples as median } from '../measurement/benchmark-sample-summary.mjs'
+import { registerBenchmarkTypeScriptImports } from '../measurement/benchmark-typescript-imports.mjs'
 
-if (!process.execArgv.includes('--experimental-transform-types')) {
-  const result = spawnSync(
-    process.execPath,
-    ['--experimental-transform-types', '--no-warnings', import.meta.filename],
-    { stdio: 'inherit' }
-  )
-  process.exit(result.status ?? 1)
-}
+registerBenchmarkTypeScriptImports(import.meta.filename)
 
-nodeModule.registerHooks({
-  resolve(specifier, context, nextResolve) {
-    if (specifier.startsWith('.') && !/\.[cm]?[jt]s$/.test(specifier) && context.parentURL) {
-      const candidate = new URL(`${specifier}.ts`, context.parentURL)
-      if (existsSync(fileURLToPath(candidate))) {
-        return { url: candidate.href, shortCircuit: true }
-      }
-    }
-    return nextResolve(specifier, context)
-  }
-})
-
-const source = readFileSync(
-  new URL('../../../../src/main/ports/advertised-url-watcher.ts', import.meta.url),
-  'utf8'
-)
+const parsingUrl = new URL('../../../../src/main/ports/advertised-url-parsing.ts', import.meta.url)
+const source = readFileSync(parsingUrl, 'utf8')
 for (const marker of [
   "return mayContainHttpUrl(finalized) ? stripTerminalControls(finalized) : ''",
   'if (chunk.length >= PER_PTY_BUFFER_LIMIT)',
   'this.raw.length + chunk.length > PER_PTY_BUFFER_LIMIT'
 ]) {
   if (!source.includes(marker)) {
-    throw new Error(`advertised-url-watcher.ts no longer contains \`${marker}\``)
+    throw new Error(`advertised-url-parsing.ts no longer contains \`${marker}\``)
   }
 }
 
-const { AdvertisedUrlWatcher, extractUrlCandidates, stripTerminalControls } = await import(
+const { extractUrlCandidates, stripTerminalControls } = await import(parsingUrl.href)
+const { AdvertisedUrlWatcher } = await import(
   new URL('../../../../src/main/ports/advertised-url-watcher.ts', import.meta.url).href
 )
 
@@ -203,12 +182,6 @@ function runAfter(chunks, iterations) {
   }
   const buffer = watcher.buffers.get('pty')
   checksum = Math.imul(checksum ^ (buffer?.raw.length ?? 0), 16777619) >>> 0
-}
-
-function median(values) {
-  const sorted = [...values].sort((left, right) => left - right)
-  const middle = Math.floor(sorted.length / 2)
-  return sorted.length % 2 === 0 ? (sorted[middle - 1] + sorted[middle]) / 2 : sorted[middle]
 }
 
 function measure(fixture) {

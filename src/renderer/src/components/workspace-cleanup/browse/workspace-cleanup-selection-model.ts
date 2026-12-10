@@ -1,4 +1,5 @@
 import { translate } from '@/i18n/i18n'
+import { toggleSetValue } from '../../../../../shared/collections/toggle-set-value'
 import {
   canQueueWorkspaceCleanupCandidate,
   type WorkspaceCleanupCandidate
@@ -26,13 +27,7 @@ export function formatWithheldSelectionNotice(count: number): string {
 }
 
 export function toggleSetMember(current: Set<string>, value: string): Set<string> {
-  const next = new Set(current)
-  if (next.has(value)) {
-    next.delete(value)
-  } else {
-    next.add(value)
-  }
-  return next
+  return toggleSetValue(current, value)
 }
 
 /** Ticked rows delete can queue and that are not already being deleted, from live row data. */

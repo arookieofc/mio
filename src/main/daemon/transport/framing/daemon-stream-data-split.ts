@@ -1,4 +1,5 @@
 import { resolveSynchronizedOutputSafeSplit } from '../../../../shared/terminal/protocol/escape/terminal-synchronized-output-scan'
+import { isHighSurrogate, isLowSurrogate } from '../../../../shared/text/surrogate-safe-text-slice'
 import {
   BINARY_STREAM_FRAMING,
   binaryStreamDataFrameOverheadBytes,
@@ -34,14 +35,6 @@ export function encodeStreamDataEvent(
 
 function streamDataEventLineBytes(sessionId: string, data: string, rawLength?: number): number {
   return Buffer.byteLength(encodeStreamDataEvent(sessionId, data, rawLength), 'utf8')
-}
-
-function isHighSurrogate(value: number): boolean {
-  return value >= 0xd800 && value <= 0xdbff
-}
-
-function isLowSurrogate(value: number): boolean {
-  return value >= 0xdc00 && value <= 0xdfff
 }
 
 /** Align synchronized-output frames before clamping surrogates so held tails cannot strand the closing DEC 2026 marker. */

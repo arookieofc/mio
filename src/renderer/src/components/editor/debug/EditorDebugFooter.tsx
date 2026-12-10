@@ -9,11 +9,13 @@ import { DebugActiveControls } from './DebugActiveControls'
 
 export function EditorDebugFooter({
   context,
+  viewId,
   language,
   onOpenOutline,
   onSmartStepInto
 }: {
   context: OpenIdeaEditorContext
+  viewId: string
   language: string
   onOpenOutline: () => void
   onSmartStepInto: () => void
@@ -25,7 +27,7 @@ export function EditorDebugFooter({
     <div className="@container/debug flex shrink-0 flex-col border-t border-border bg-card/80">
       <div className="flex flex-wrap items-center gap-2 px-3 py-1">
         <EditorLspStatusControls
-          filePath={context.filePath}
+          viewId={viewId}
           context={context}
           language={language}
           onOpenOutline={onOpenOutline}

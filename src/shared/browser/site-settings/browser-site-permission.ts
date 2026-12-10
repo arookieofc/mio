@@ -29,10 +29,6 @@ const EXTERNAL_APP_PERMISSION_PREFIX = 'external-app:'
 // URL scheme syntax (RFC 3986), lowercased as WHATWG URL reports it.
 const URL_SCHEME_RE = /^[a-z][a-z0-9+.-]*$/
 
-export function browserExternalAppPermission(scheme: string): BrowserExternalAppPermission {
-  return `${EXTERNAL_APP_PERMISSION_PREFIX}${scheme}`
-}
-
 export function browserExternalAppPermissionScheme(
   permission: BrowserExternalAppPermission
 ): string {
@@ -62,26 +58,8 @@ export type BrowserSitePermissionEntry = {
   decisions: Partial<Record<BrowserSitePermissionKey, BrowserSitePermissionDecision>>
 }
 
-export function isBrowserSitePermission(value: unknown): value is BrowserSitePermission {
-  return BROWSER_SITE_PERMISSIONS.some((permission) => permission === value)
-}
-
 export function isBrowserSitePermissionDecision(
   value: unknown
 ): value is BrowserSitePermissionDecision {
   return value === 'allow' || value === 'block'
-}
-
-export function isBrowserSitePermissionKey(value: unknown): value is BrowserSitePermissionKey {
-  return isBrowserSitePermission(value) || isBrowserExternalAppPermission(value)
-}
-
-/** External-app permissions are never blocked: Cancel already quiets a page that keeps asking. */
-export function isValidBrowserSitePermissionDecision(
-  permission: BrowserSitePermissionKey,
-  decision: unknown
-): decision is BrowserSitePermissionDecision {
-  return isBrowserSitePermission(permission)
-    ? isBrowserSitePermissionDecision(decision)
-    : decision === 'allow'
 }

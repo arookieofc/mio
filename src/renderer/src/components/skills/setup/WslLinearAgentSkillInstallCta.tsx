@@ -1,7 +1,6 @@
 // COMPAT(wsl-bridge): removed when WSL runs as an miod host.
 import { useMemo } from 'react'
 import { Copy, RefreshCw } from 'lucide-react'
-import { toast } from 'sonner'
 import { IntegrationStatusPill } from '@/components/integrations/presentation/integration-status-pill'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -34,6 +33,7 @@ import {
   useIntegrationSubordinateRowClass
 } from '../../integrations/presentation/integration-card-presentation'
 import { useTranslate } from '@/i18n/use-translate'
+import { copyTextWithErrorToast } from '@/components/clipboard/copy-text-with-toast'
 
 type LinearAgentSkillInstallCtaProps = {
   settings: LinearAgentSkillPromptSettings | null | undefined
@@ -69,26 +69,15 @@ export function WslLinearAgentSkillInstallCta({
   const subordinateRowClass = useIntegrationSubordinateRowClass('space-y-1.5')
   const commandRowClass = useIntegrationCommandRowClass()
 
-  const copyCommand = async (): Promise<void> => {
-    try {
-      await window.api.ui.writeClipboardText(command)
-      toast.success(
-        t(
-          'auto.components.settings.linear.agent.skill.install.cta.copiedCommand',
-          'Copied command.'
-        )
+  const copyCommand = (): Promise<void> =>
+    copyTextWithErrorToast(
+      command,
+      t('auto.components.settings.linear.agent.skill.install.cta.copiedCommand', 'Copied command.'),
+      t(
+        'auto.components.settings.linear.agent.skill.install.cta.copyFailed',
+        'Failed to copy command.'
       )
-    } catch (error) {
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : t(
-              'auto.components.settings.linear.agent.skill.install.cta.copyFailed',
-              'Failed to copy command.'
-            )
-      )
-    }
-  }
+    )
 
   return (
     <div className={subordinateRowClass}>

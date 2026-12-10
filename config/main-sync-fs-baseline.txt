@@ -16,7 +16,6 @@
 1 src/main/ai-vault-search/worker/session-search-worker-client.ts
 4 src/main/ai-vault/parse-cache/session-parse-cache-legacy-json.ts
 2 src/main/ai-vault/parse-cache/session-parse-cache-version-files.ts # once per scanner-child database open: list and stat the few cache files; not Electron main
-2 src/main/ai-vault/scan-service/session-scanner-service-entry-path.ts
 1 src/main/ai-vault/scan-service/session-scanner-service-spawn.ts
 3 src/main/ai-vault/scanners/omp/omp-session-root.ts # small fixed profile-dir probes mirroring OMP dirs.ts; one readdir + per-profile candidate checks, not a per-file sweep
 1 src/main/ai-vault/scanners/opencode/reader-transport/opencode-wsl-runtime-preparation.ts
@@ -34,8 +33,6 @@
 1 src/main/bots/bot-tools-host.ts
 2 src/main/bots/bot-work-runtime.ts
 2 src/main/browser-passwords/browser-password-vault-file.ts
-2 src/main/browser/agent-browser/helper-process/agent-browser-dependency-binary.ts
-1 src/main/browser/identity/mode/browser-identity-mode-record.ts
 2 src/main/browser/identity/mode/browser-identity-mode-store.ts
 4 src/main/browser/network/execution-routes/wsl-browser-network-relay-launch.ts
 2 src/main/claude-accounts/profiles/claude-profile-homes.ts
@@ -51,7 +48,6 @@
 1 src/main/claude-accounts/profiles/setup/claude-profile-setup.ts
 12 src/main/claude-accounts/profiles/setup/claude-profile-sharing.ts
 2 src/main/claude-accounts/runtime-auth/keychain.ts
-1 src/main/claude-accounts/runtime-auth/runtime-paths.ts
 7 src/main/claude-accounts/sign-in/claude-account-folder.ts
 3 src/main/claude/agent-view/agent-view-install.ts
 1 src/main/claude/configuration/claude-diff-panel-auto-open.ts
@@ -62,7 +58,6 @@
 3 src/main/claude/hooks/statusline-install.ts
 6 src/main/claude/hooks/windows-hook-files.ts
 1 src/main/claude/transcripts/claude-rewind-transcript.ts
-1 src/main/cli/appimage/appimage-copy-pre-extraction.ts
 3 src/main/cli/appimage/appimage-extracted-root.ts
 1 src/main/cli/appimage/appimage-extraction-pruning.ts
 2 src/main/cli/appimage/appimage-generation-lease.ts
@@ -71,15 +66,12 @@
 1 src/main/cli/installation/cli-command-inspection.ts
 1 src/main/cli/installation/cli-install-location.ts
 1 src/main/cli/launchers/cli-dev-launcher.ts
-2 src/main/cli/launchers/linux-bare-mio-dispatcher.ts
 6 src/main/cli/launchers/linux-terminal-mio-cli-shim.ts
 2 src/main/cli/wsl/wsl-managed-cli.ts
 3 src/main/codex-accounts/account-management/codex-account-registration.ts
 2 src/main/codex-accounts/credentials/codex-account-identity.ts
 1 src/main/codex-accounts/credentials/codex-credential-absence-grace.ts
 1 src/main/codex-accounts/credentials/managed-codex-auth-readiness.ts
-36 src/main/codex-accounts/legacy-wsl-auth-drain/legacy-wsl-runtime-auth-drain-script-harness.ts
-6 src/main/codex-accounts/legacy-wsl-auth-drain/legacy-wsl-runtime-auth-drain-script-interference-shims.ts
 1 src/main/codex-accounts/login/codex-login-auth-snapshot.ts
 2 src/main/codex-accounts/managed-homes/codex-config-mirror.ts
 5 src/main/codex-accounts/managed-homes/codex-managed-home-lifecycle.ts
@@ -108,7 +100,6 @@
 7 src/main/codex/configuration/toml/config-toml-atomic-write.ts # compare-before-publish re-read of config.toml so a save made after Mio read it is never overwritten (moved here from the worker-only trust transaction)
 4 src/main/codex/history/backfill/codex-session-backfill-marker.ts
 14 src/main/codex/history/bridges/codex-session-bridge.ts
-5 src/main/codex/history/index/codex-session-index-heal-state.ts
 2 src/main/codex/history/index/codex-state-db.ts
 2 src/main/codex/history/resume/codex-session-resume-home.ts
 1 src/main/codex/history/rollouts/codex-session-file-listing.ts
@@ -130,7 +121,6 @@
 1 src/main/computer/sidecar-transport/sidecar-client.ts
 1 src/main/connector-cloud/connector-turn-outbox-file.ts
 1 src/main/copilot/hook-service.ts
-4 src/main/crash-reporting/capture/appimage-crashpad-handler-exit.ts
 2 src/main/daemon/admission/automatic-work-run-marker-store.ts
 5 src/main/daemon/admission/host-terminal-ledger.ts
 1 src/main/daemon/admission/legacy-restore-records.ts
@@ -196,7 +186,7 @@
 2 src/main/emulator/serve-sim-detached-session.ts
 7 src/main/emulator/serve-sim-execution.ts
 17 src/main/emulator/serve-sim-runtime-materializer.ts
-12 src/main/external-editors/external-editor-launch.ts
+9 src/main/external-editors/external-editor-launch.ts
 13 src/main/filesystem/atomic-file-publication.ts
 9 src/main/filesystem/durable-file-write.ts
 3 src/main/filesystem/file-content-observation.ts # Existing reads/existence checks relocated from observed callers; no new synchronous I/O.
@@ -204,9 +194,8 @@
 2 src/main/filesystem/rolling-file-backup.ts # +1 Windows-only chmod inside the existing sync backup copy: clears the read-only attribute so a later rename over the backup cannot fail (STA-16113)
 2 src/main/foreign-sqlite-readers/foreign-sqlite-reader-entry-path.ts
 1 src/main/foreign-sqlite-readers/foreign-sqlite-reader-spawn.ts
-5 src/main/git/repositories/discovery/repo-detection.ts
+4 src/main/git/repositories/discovery/repo-detection.ts
 13 src/main/git/repositories/discovery/repo-git-marker-scan.ts
-1 src/main/git/source-control/ignores/huge-folder-ignore.ts
 3 src/main/git/worktrees/catalog/worktree-git-path.ts
 1 src/main/github/client/check/check-job-log-cache-retention-child.mjs
 1 src/main/google/google-pdf-text-client.ts
@@ -225,15 +214,12 @@
 2 src/main/ipc/filesystem/watcher-process/child-lifecycle/parcel-watcher-canary-directory.ts
 1 src/main/ipc/filesystem/watcher-process/child-lifecycle/parcel-watcher-child-launch.ts
 4 src/main/ipc/filesystem/watcher-process/event-delivery/parcel-watcher-delivery-canary.ts
-3 src/main/ipc/filesystem/watcher-process/parcel-watcher-entry-path.ts
+2 src/main/ipc/filesystem/watcher-process/parcel-watcher-entry-path.ts
 1 src/main/ipc/filesystem/watcher-process/root-paths/watcher-event-root-path-rewrite.ts
 1 src/main/ipc/filesystem/watcher-process/supervision/parcel-watcher-supervisor-subscribe.ts
 1 src/main/ipc/pty/host-env/spawn-pane-env.ts
 1 src/main/ipc/worktrees/floating-workspace-directory.ts
-2 src/main/ipc/worktrees/worktree-remote.ts
 7 src/main/jcode/hook-service.ts
-7 src/main/keybindings/keybinding-file-parser.ts
-1 src/main/keybindings/keybinding-file.ts
 13 src/main/kimi/hook-service.ts
 3 src/main/kiro/hook-service.ts
 1 src/main/kiro/standalone-hooks.ts
@@ -246,37 +232,18 @@
 1 src/main/managed-server/install/miod-deployment-target.ts
 2 src/main/managed-server/install/remote-versioned-install.ts
 13 src/main/mimo/hook-service.ts
-1 src/main/muse/hook-config-json.ts
-4 src/main/muse/hook-service.ts
-2 src/main/native-chat/agent-session-attachments/agent-session-attachment-claims.ts
-1 src/main/native-chat/agent-session-journal/database/journal-host-database.ts
-2 src/main/native-chat/transcript-filesystem/process/wsl-transcript-fs-process-spawn.ts
-2 src/main/node-runtime/managed-runtime-release-install.ts
-7 src/main/node-runtime/managed-runtime-release.ts
-11 src/main/notebook/python-environments.ts
-1 src/main/observability/bounded-log-file-writer.ts
-2 src/main/observability/bundle.ts
-6 src/main/observability/local-file-sink.ts
-1 src/main/opencode/opencode-private-server.ts
-14 src/main/opencode/status-hooks/hook-service.ts
-1 src/main/opencode/status-hooks/legacy-plugin-acl-retry.ts
-2 src/main/opencode/status-hooks/opencode-overlay-manifest.ts
-1 src/main/opencode/status-hooks/opencode-plugin-config-writer.ts
-1 src/main/opencode/text-tasks/wsl/opencode-wsl-text-task.ts
 3 src/main/mio-profiles/catalog/other-profile-workspace-catalog.ts
 3 src/main/mio-profiles/cloud-auth/profile-artifact-cloud-cleanup.ts
 1 src/main/mio-profiles/cloud-auth/profile-cloud-index.ts
 4 src/main/mio-profiles/cloud-session/profile-cloud-session-store.ts # superseded-session unlink on a rare memory-only sign-in or rotation stays ordered with the sync saves, sign-out and quit flush (#44285)
 11 src/main/mio-profiles/profile-index-store.ts
-4 src/main/mio-profiles/project-transfer/profile-project-move-intent.ts
 3 src/main/mio-profiles/project-transfer/profile-project-move-record.ts
-4 src/main/mio-profiles/project-transfer/profile-project-state-file.ts
 2 src/main/mio-profiles/storage/new-profile-state.ts
 5 src/main/mio-profiles/storage/profile-legacy-state-import.ts
 4 src/main/miod/account-launch/miod-host-account-launch-env-store.ts
 2 src/main/miod/account-launch/miod-wsl-host-claude-profile-refresh.ts
 1 src/main/miod/artifact-slots/miod-artifact-identity.ts
-2 src/main/miod/artifact-slots/miod-artifact-materializer.ts
+1 src/main/miod/artifact-slots/miod-artifact-materializer.ts
 2 src/main/miod/browser-providers/miod-agent-browser-binary.ts
 4 src/main/miod/credentials/miod-plaintext-credential-migration.ts
 11 src/main/miod/credentials/miod-secret-key-record.ts
@@ -305,8 +272,22 @@
 8 src/main/miod/runtime-launch/windows-breakaway-launcher.ts
 2 src/main/miod/serve-startup/miod-cli-launcher.ts
 1 src/main/miod/serve-startup/miod-command-arguments.ts
+1 src/main/muse/hook-config-json.ts
+4 src/main/muse/hook-service.ts
+2 src/main/native-chat/agent-session-attachments/agent-session-attachment-claims.ts
+1 src/main/native-chat/agent-session-journal/database/journal-host-database.ts
+2 src/main/native-chat/transcript-filesystem/process/wsl-transcript-fs-process-spawn.ts
+2 src/main/node-runtime/managed-runtime-release-install.ts
+7 src/main/node-runtime/managed-runtime-release.ts
+1 src/main/observability/bounded-log-file-writer.ts
+3 src/main/observability/local-file-sink.ts
+1 src/main/opencode/opencode-private-server.ts
+14 src/main/opencode/status-hooks/hook-service.ts
+1 src/main/opencode/status-hooks/legacy-plugin-acl-retry.ts
+2 src/main/opencode/status-hooks/opencode-overlay-manifest.ts
+1 src/main/opencode/status-hooks/opencode-plugin-config-writer.ts
+1 src/main/opencode/text-tasks/wsl/opencode-wsl-text-task.ts
 6 src/main/persistence/atomic-snapshot-writer.ts
-5 src/main/persistence/loading-store/user-data-path.ts
 4 src/main/persistence/migrating-miod-catalog/blob-transfer/miod-migration-blob-installers.ts
 3 src/main/persistence/migrating-miod-catalog/blob-transfer/miod-migration-blob-staging.ts
 17 src/main/persistence/migrating-miod-catalog/blob-transfer/miod-migration-staged-file.ts
@@ -315,10 +296,7 @@
 11 src/main/persistence/migrating-miod-catalog/terminal-history/miod-shell-history-installer.ts
 7 src/main/persistence/migrating-miod-catalog/terminal-history/miod-terminal-history-installer.ts
 1 src/main/persistence/migrating-miod-catalog/terminal-history/miod-terminal-restore-hint-store.ts
-1 src/main/persistence/moving-wsl-projects/desktop-state/wsl-move-orchestration-history-rewrite.ts
 2 src/main/persistence/moving-wsl-projects/orchestration/wsl-move-orchestrator-store.ts # one read per load (retried on a wake only while unreadable) and one rename setting an unparseable file aside (#49980)
-6 src/main/persistence/moving-wsl-projects/terminal-state/wsl-move-slept-scrollback.ts
-2 src/main/persistence/moving-wsl-projects/terminal-state/wsl-move-slept-spool-sweep.ts
 5 src/main/persistence/preferences/active-view-preference.ts
 5 src/main/persistence/profile-state/access/profile-state-access-identity.ts
 12 src/main/persistence/profile-state/access/profile-state-access-owner.ts
@@ -341,7 +319,6 @@
 9 src/main/persistence/profile-state/recovery/profile-state-database-recovery.ts
 6 src/main/persistence/profile-state/recovery/profile-state-recovery-command.ts
 8 src/main/persistence/profile-state/recovery/profile-state-recovery-copy.ts
-2 src/main/persistence/profile-state/recovery/profile-state-recovery-crash-process.ts
 1 src/main/persistence/profile-state/recovery/profile-state-recovery-required.ts
 2 src/main/persistence/profile-state/recovery/profile-state-section-repair.ts
 5 src/main/persistence/profile-state/startup/profile-state-authority-bootstrap.ts
@@ -349,7 +326,6 @@
 1 src/main/persistence/profile-state/writer/profile-state-writer-worker-path.ts
 2 src/main/persistence/restoring-sessions/floating-workspace-normalization.ts
 1 src/main/persistence/tracking-repos/worktree-metadata-normalization.ts
-1 src/main/persistence/window-save-divergence.ts
 8 src/main/pi/managed-extensions/legacy-omp-overlay-migration.ts
 5 src/main/pi/managed-extensions/titlebar-extension-service.ts
 3 src/main/plugins/appearance/plugin-appearance-service.ts
@@ -360,7 +336,6 @@
 3 src/main/plugins/storage/plugin-secrets-store.ts
 3 src/main/plugins/storage/plugin-storage-store.ts
 1 src/main/plugins/testing/plugin-editor-static-check.ts
-1 src/main/plugins/workers/parent-process/plugin-host-process.ts
 1 src/main/ports/port-scan-command-client.ts
 2 src/main/provider-process/provider-executable-missing.ts
 3 src/main/provider-process/provider-ownership-journal.ts
@@ -387,7 +362,6 @@
 1 src/main/pty/shell-startup/powershell-profile-env.ts
 3 src/main/pty/shell-startup/shell-startup-env.ts
 5 src/main/pty/shell-startup/shell-wrapper-file-writer.ts
-6 src/main/pty/shell-startup/zsh-startup-hook-pty-harness.ts
 2 src/main/pty/shell-startup/zsh-wrapper-dir-ownership.ts
 1 src/main/qoder/workspace-trust.ts
 1 src/main/qwen-code/workspace-trust.ts # Qwen fresh-launch trust (#43989): sync read-modify-write like qoder/workspace-trust.ts so concurrent launches and the sync Qwen hook install cannot lose entries
@@ -395,12 +369,11 @@
 2 src/main/rate-limits/providers/grok/grok-auth.ts
 2 src/main/rate-limits/providers/opencode-go/opencode-go-api-key-source.ts
 1 src/main/rate-limits/providers/zcode/zcode-usage-credentials.ts
-3 src/main/ripgrep/bundled-ripgrep-path.ts
+2 src/main/ripgrep/bundled-ripgrep-path.ts
 1 src/main/runtime/agent-session/installation/structured-agent-session-attachment-wiring.ts
 8 src/main/runtime/agent-session/ownership/agent-session-claim-identity.ts
 1 src/main/runtime/agent-session/records/agent-session-record-store-slot.ts
 7 src/main/runtime/agent-session/records/agent-session-runtime-end-record.ts
-1 src/main/runtime/client/navigation/desktop-chat-creation-history.ts
 9 src/main/runtime/host-instance-identity.ts
 3 src/main/runtime/hosts/platform-probe/host-descriptor.ts
 2 src/main/runtime/mobile-cloud-relay/pairing/relay-revoke-outbox.ts
@@ -414,7 +387,7 @@
 2 src/main/runtime/rpc/server/pairing/device-registry-disk-merge.ts
 1 src/main/runtime/rpc/server/pairing/device-registry-file-read.ts
 3 src/main/runtime/rpc/server/pairing/e2ee-keypair.ts
-3 src/main/runtime/rpc/server/runtime-metadata.ts
+2 src/main/runtime/rpc/server/runtime-metadata.ts
 2 src/main/runtime/rpc/server/runtime-rpc-socket-metadata.ts
 5 src/main/runtime/rpc/transports/unix-socket-transport.ts
 3 src/main/runtime/rpc/transports/websocket/ws-fallback-port-store.ts
@@ -450,7 +423,6 @@
 9 src/main/updater/linux-package/appimage-runtime-identity.ts
 2 src/main/usage/provider-lifecycle/usage-provider-store-lifecycle.ts
 1 src/main/usage/scan-worker/usage-scan-worker-spawn.ts
-1 src/main/warp-themes/discovery.ts
 1 src/main/webhooks/webhook-call-file.ts
 2 src/main/webhooks/webhook-host-ledger.ts
 1 src/main/webhooks/webhook-host-newer-agent-hooks.ts # one read of the small newer-agent hooks file per signed-in account, next to the ledger's own read (STA-16837)
@@ -462,19 +434,11 @@
 10 src/main/workspace-hooks/issue-command-file.ts
 1 src/main/workspaces/catalog/folder-repo-git-conversion.ts
 2 src/main/workspaces/catalog/folder-upgrade-worktree-path.ts
-3 src/main/workspaces/execution-host/project-runtime-git-router.ts
-1 src/main/workspaces/space-analysis/workspace-space-scan-worker-client.ts
 1 src/main/wsl/execution/wsl-executable-path.ts
 1 src/main/wsl/execution/wsl-interop-spawn-directory.ts
-1 src/main/wsl/execution/wsl-node-runtime-prefetch.ts
 3 src/main/wsl/filesystem/wsl-drive-project-new-default.ts
-9 src/main/wsl/filesystem/wsl-drive-unc-conversion-stores.ts
 2 src/main/wsl/filesystem/wsl-guest-windows-drive-path.ts
 1 src/main/wsl/filesystem/wsl-share-path-resolution.ts # realpathSync.native of a drive root, only on Windows for a drive-letter config target in a promotion pass that writes back or holds values back, so a drive mapped to a distro share is never written (#45247)
-2 src/main/wsl/host-lifecycle/wsl-host-automation-wake-store.ts
-4 src/main/wsl/host-lifecycle/wsl-host-e2e-fake-connector.ts
-1 src/main/wsl/host-lifecycle/wsl-host-early-wake.ts
-1 src/main/wsl/host-lifecycle/wsl-orphan-holder-release.ts
 1 src/main/zcode/hook-config-json.ts
 6 src/shared/agent-hook-listener/claude-session-continuation.ts
 9 src/shared/agent-hook-listener/providers/codex/codex-rollout-jsonl-cursor.ts
@@ -496,7 +460,6 @@
 2 src/shared/file-access/real-path-sync.ts
 6 src/shared/file-content/node-bounded-file-reader.ts
 5 src/shared/file-content/node-file-content-equality.ts
-6 src/shared/file-content/node-source-copy-content-equality.ts
 3 src/shared/file-write/windows-retry-file-operations.ts # removeFileWithWindowsRetry: the rmSync moved here from rolling-file-backup.ts, which dropped one
 1 src/shared/file-write/windows-transient-lock-removal.ts
 2 src/shared/open-directory.ts # opendirSync/readdirSync moved from history-reader.ts and agent-hook-endpoint-temp-cleanup.ts (each dropped by 1); Windows lists with readdir (#50997)
@@ -520,7 +483,6 @@
 5 src/shared/shell/command-resolution/cli-fs-reads.ts
 3 src/shared/shell/launch/cli-runtime-pairing-inputs.ts
 5 src/shared/shell/launch/startup-command-staging.ts
-3 src/shared/source-scan/source-tree-scan.ts
 2 src/shared/speech/native-recognizer/speech-recognizer-package.ts
 1 src/shared/terminal/pty/native-process/pty-process-ceiling-state.ts
 2 src/shared/web-client/bundled-web-client-manifest.ts

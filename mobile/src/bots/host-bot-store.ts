@@ -1,3 +1,4 @@
+import { createListenerSubscription } from '../../../src/shared/events/listener-set'
 import { useSyncExternalStore } from 'react'
 import type { BotRowStatus } from '../../../src/shared/bots/bot-row-status'
 import type { ConnectorCloudStatus } from '../../../src/shared/bots/connector-cloud-status'
@@ -24,10 +25,7 @@ function notify(): void {
   listeners.forEach((listener) => listener())
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+const subscribe = createListenerSubscription(listeners)
 
 export function publishHostBots(
   key: string,

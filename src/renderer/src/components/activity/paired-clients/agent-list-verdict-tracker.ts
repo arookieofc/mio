@@ -256,5 +256,3 @@ export function createAgentListVerdictTracker() {
     }
   }
 }
-
-export type AgentListVerdictTracker = ReturnType<typeof createAgentListVerdictTracker>

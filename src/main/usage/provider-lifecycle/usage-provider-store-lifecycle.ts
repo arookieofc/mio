@@ -15,6 +15,7 @@ import type {
   UsageProviderStoreLifecycleConfig,
   PublicUsageProviderScanState
 } from './usage-provider-store-contract'
+import { isMissingPathError as isMissingFileError } from '../../../shared/filesystem/missing-path-error'
 
 const STALE_MS = 5 * 60_000
 // Keep large cache parsing on the worker; small reports retain synchronous reads.
@@ -298,8 +299,4 @@ export abstract class UsageProviderStoreLifecycle<
       )
     }
   }
-}
-
-function isMissingFileError(error: unknown): boolean {
-  return error instanceof Error && 'code' in error && error.code === 'ENOENT'
 }

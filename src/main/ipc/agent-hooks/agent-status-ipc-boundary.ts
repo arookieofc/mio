@@ -4,7 +4,6 @@ import {
   type FleetAgentStatusEvidence,
   type FleetEvidenceBinding
 } from '../../../shared/orchestration/fleet/orchestration-fleet-agent-status-evidence'
-import { isValidTerminalTabId } from '../../../shared/workspace-layout/terminal-surfaces/terminal-tab-id'
 import type { MioRuntimeService } from '../../runtime/mio-runtime'
 
 export type AgentStatusRuntimeEnrichment = Pick<
@@ -14,8 +13,6 @@ export type AgentStatusRuntimeEnrichment = Pick<
   | 'getTerminalProcessIncarnation'
 > &
   Partial<Pick<MioRuntimeService, 'getLaunchStatementForPaneKey'>>
-
-const MAX_AGENT_STATUS_DROP_TAB_ID_LENGTH = 160
 
 /** Identity at ingestion, captured by AgentStatusObservedPaneIdentities. */
 export type ObservedAgentStatusPaneIdentity =
@@ -82,33 +79,5 @@ export function mintAgentStatusFleetEvidence(
   return mintFleetAgentStatusEvidence(
     data,
     resolveObservedAgentStatusBinding(data.paneKey, runtime, observed)
-  )
-}
-
-/** Share identity lookup while preserving optional wire fields understood by older renderers. */
-export function enrichAgentStatusIpcPayload(
-  data: AgentStatusIpcPayload,
-  runtime: AgentStatusRuntimeEnrichment | undefined
-): AgentStatusIpcPayload {
-  if (!runtime) {
-    return data
-  }
-  const terminalHandle = runtime.getAgentStatusTerminalHandleForPaneKey(data.paneKey)
-  const orchestration = runtime.getAgentStatusOrchestrationContextForPaneKey(data.paneKey)
-  const launchConfig = runtime.getLaunchStatementForPaneKey?.(data.paneKey, data.agentType)
-  return {
-    ...data,
-    ...(terminalHandle ? { terminalHandle } : {}),
-    ...(launchConfig !== undefined ? { launchConfig } : {}),
-    ...(orchestration ? { orchestration } : {})
-  }
-}
-
-export function isValidAgentStatusDropTabId(value: unknown): value is string {
-  return (
-    typeof value === 'string' &&
-    value.length <= MAX_AGENT_STATUS_DROP_TAB_ID_LENGTH &&
-    value.trim() === value &&
-    isValidTerminalTabId(value)
   )
 }

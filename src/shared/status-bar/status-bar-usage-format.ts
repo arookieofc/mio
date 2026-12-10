@@ -1,3 +1,4 @@
+import { isRecord } from '../validation/is-record'
 import type { ProviderRateLimits } from '../agent-usage/rate-limits/rate-limit-types'
 
 export type StatusBarUsageProvider = ProviderRateLimits['provider']
@@ -25,10 +26,6 @@ export type StatusBarUsageFormat = {
 export const DEFAULT_STATUS_BAR_USAGE_FORMAT: StatusBarUsageFormat = { template: '' }
 
 /** Plain-object guard for persisted JSON. */
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
 function isStatusBarUsageProvider(value: string): value is StatusBarUsageProvider {
   return STATUS_BAR_USAGE_PROVIDERS.has(value)
 }

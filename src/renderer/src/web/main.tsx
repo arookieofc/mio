@@ -34,6 +34,12 @@ import { invokeNative, isTauriNativeHost } from './tauri-native-host'
 import { installTauriWindowDragBridge } from './tauri-native-bridge'
 import { readJson, SETTINGS_STORAGE_KEY } from './preload-api/web-storage'
 import { getTauriRuntimeInitFailure, initializeTauriRuntime } from './tauri-runtime-startup'
+import { consumeElevationRestartRequest } from './tauri-native-elevation-restart'
+import { ensureTauriSystemTray } from './tauri-native-tray-api'
+import {
+  installTauriMinimizeToTrayNotice,
+  syncTauriMinimizeToTray
+} from './tauri-native-tray-close'
 import TauriRuntimeInitFailure from './TauriRuntimeInitFailure'
 
 const disposeOsFileDropGuard = installOsFileDropCancellationGuard()
@@ -187,6 +193,13 @@ async function bootstrap(): Promise<void> {
   }
 
   installWebPreloadApi()
+
+  if (isTauriNativeHost()) {
+    installTauriMinimizeToTrayNotice()
+    void syncTauriMinimizeToTray(window.api.settings.getSync()?.minimizeToTrayOnClose === true)
+    void consumeElevationRestartRequest()
+    void ensureTauriSystemTray()
+  }
 
   ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
     <I18nProvider>

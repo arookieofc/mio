@@ -2,6 +2,7 @@
 // content that was shown and the renderer never sends content of its own.
 import { randomUUID } from 'node:crypto'
 import type { BotRecipientContent } from './bot-share-recipient'
+import { trimBoundedCollection } from '../../../shared/collections/bounded-collection'
 
 const REVIEW_TTL_MS = 30 * 60 * 1000
 const MAX_REVIEWS = 8
@@ -14,10 +15,7 @@ export class BotShareReviews {
   /** Keeps a review; the oldest goes when there are too many. */
   put(content: BotRecipientContent): string {
     this.prune()
-    while (this.reviews.size >= MAX_REVIEWS) {
-      const [oldest] = this.reviews.keys()
-      this.reviews.delete(oldest)
-    }
+    trimBoundedCollection(this.reviews, MAX_REVIEWS - 1)
     const reviewId = randomUUID()
     this.reviews.set(reviewId, { content, expiresAt: this.now() + REVIEW_TTL_MS })
     return reviewId

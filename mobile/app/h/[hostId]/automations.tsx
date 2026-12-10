@@ -1,25 +1,3 @@
-import { useLocalSearchParams } from 'expo-router'
-import { MobileWebShellScreen } from '../../../src/mobile-web-shell/MobileWebShellScreen'
-import {
-  shellScreenRoute,
-  shellScreenRouteKey
-} from '../../../src/mobile-web-shell/routing/shell-screen-route'
-import { PageRouteUnavailableScreen } from '../../../src/mobile-web-shell/presentation/PageRouteUnavailableScreen'
-import { firstParam } from '../../../src/navigation/route-param-reader'
+import { createHostShellRoute } from '../../../src/mobile-web-shell/routing/host-shell-route'
 
-export default function MobileAutomationsRoute() {
-  const params = useLocalSearchParams<{ hostId?: string | string[]; new?: string | string[] }>()
-  const hostId = firstParam(params.hostId)
-  // new=1 opens the page on a new automation's editor.
-  const create = firstParam(params.new)
-  const route = hostId
-    ? shellScreenRoute({
-        pathname: `/h/${encodeURIComponent(hostId)}/automations`,
-        ...(create === '' ? {} : { params: { new: create } })
-      })
-    : null
-  if (!route) {
-    return <PageRouteUnavailableScreen hostId={hostId} />
-  }
-  return <MobileWebShellScreen key={shellScreenRouteKey(route)} hostId={hostId} route={route} />
-}
+export default createHostShellRoute({ page: 'automations', queryKey: 'new', keyByRoute: true })

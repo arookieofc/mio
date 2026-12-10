@@ -65,13 +65,6 @@ export function rememberMailWakeLaunchToken(
   }
 }
 
-export function forgetMailWakeLaunchToken(paneKey: string, launchToken: string): void {
-  const record = useAppStore.getState().sleepingAgentSessionsByPaneKey[paneKey]
-  if (record && mailWakeLaunchTokens.get(record) === launchToken) {
-    mailWakeLaunchTokens.delete(record)
-  }
-}
-
 /** Read, not taken: every startup built for this wake (probes included) launches under main's id
  *  until the wake settles or the record is replaced. */
 export function mailWakeLaunchToken(

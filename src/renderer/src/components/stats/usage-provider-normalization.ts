@@ -2,7 +2,11 @@ import type { CodexUsageSummary } from '../../../../shared/agent-usage/analytics
 import type { OpenCodeUsageSummary } from '../../../../shared/agent-usage/analytics/opencode-usage-types'
 import type { MuseUsageSummary } from '../../../../shared/agent-usage/analytics/muse-usage-types'
 import { countActiveDays, getClaudeDailyTotal } from './usage-overview-daily-series'
-import type { UsageOverviewInput, UsageProviderOverview } from './usage-overview-types'
+import type {
+  UsageOverviewInput,
+  UsageProviderModelRow,
+  UsageProviderOverview
+} from './usage-overview-types'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 
@@ -25,6 +29,34 @@ function getOpenCodeNewInputTokens(summary: OpenCodeUsageSummary | null): number
     return 0
   }
   return Math.max(summary.inputTokens - summary.cachedInputTokens, 0)
+}
+
+// Why: aliased or blank model names still need a stable, readable row instead of an empty label.
+function modelRowLabel(label: string, t: Translate): string {
+  const trimmed = label.trim()
+  return trimmed || t('auto.components.stats.usage.overview.model.unknownModel', 'Unknown model')
+}
+
+function dedupeModelRows(rows: UsageProviderModelRow[]): UsageProviderModelRow[] {
+  // Why: two aliases can map to the same display label; summing them keeps the split honest.
+  const byLabel = new Map<string, UsageProviderModelRow>()
+  for (const row of rows) {
+    const existing = byLabel.get(row.label)
+    if (!existing) {
+      byLabel.set(row.label, row)
+      continue
+    }
+    const costKnown = existing.estimatedCostUsd !== null || row.estimatedCostUsd !== null
+    byLabel.set(row.label, {
+      ...existing,
+      tokens: existing.tokens + row.tokens,
+      estimatedCostUsd: costKnown
+        ? (existing.estimatedCostUsd ?? 0) + (row.estimatedCostUsd ?? 0)
+        : null,
+      hasInferredPricing: existing.hasInferredPricing || row.hasInferredPricing
+    })
+  }
+  return [...byLabel.values()]
 }
 
 export function createClaudeProvider(
@@ -60,7 +92,15 @@ export function createClaudeProvider(
     hasPartialCost: summary?.hasUnpricedModels ?? false,
     topModel: summary?.topModel ?? null,
     topProject: summary?.topProject ?? null,
-    activeDays: countActiveDays(dailyActiveDays)
+    activeDays: countActiveDays(dailyActiveDays),
+    models: dedupeModelRows(
+      (input.modelBreakdown ?? []).map((row) => ({
+        key: row.key,
+        label: modelRowLabel(row.label, t),
+        tokens: row.inputTokens + row.outputTokens + row.cacheReadTokens + row.cacheWriteTokens,
+        estimatedCostUsd: row.estimatedCostUsd
+      }))
+    )
   }
 }
 
@@ -92,7 +132,16 @@ export function createCodexProvider(
     hasPartialCost: summary?.hasUnpricedModels ?? false,
     topModel: summary?.topModel ?? null,
     topProject: summary?.topProject ?? null,
-    activeDays: countActiveDays(dailyActiveDays)
+    activeDays: countActiveDays(dailyActiveDays),
+    models: dedupeModelRows(
+      (input.modelBreakdown ?? []).map((row) => ({
+        key: row.key,
+        label: modelRowLabel(row.label, t),
+        tokens: row.totalTokens,
+        estimatedCostUsd: row.estimatedCostUsd,
+        hasInferredPricing: row.hasInferredPricing
+      }))
+    )
   }
 }
 
@@ -124,7 +173,15 @@ export function createOpenCodeProvider(
     hasPartialCost: false,
     topModel: summary?.topModel ?? null,
     topProject: summary?.topProject ?? null,
-    activeDays: countActiveDays(dailyActiveDays)
+    activeDays: countActiveDays(dailyActiveDays),
+    models: dedupeModelRows(
+      (input.modelBreakdown ?? []).map((row) => ({
+        key: row.key,
+        label: modelRowLabel(row.label, t),
+        tokens: row.totalTokens,
+        estimatedCostUsd: row.estimatedCostUsd
+      }))
+    )
   }
 }
 
@@ -157,6 +214,14 @@ export function createMuseProvider(
     hasPartialCost: false,
     topModel: summary?.topModel ?? null,
     topProject: summary?.topProject ?? null,
-    activeDays: countActiveDays(dailyActiveDays)
+    activeDays: countActiveDays(dailyActiveDays),
+    models: dedupeModelRows(
+      (input.modelBreakdown ?? []).map((row) => ({
+        key: row.key,
+        label: modelRowLabel(row.label, t),
+        tokens: row.totalTokens,
+        estimatedCostUsd: null
+      }))
+    )
   }
 }

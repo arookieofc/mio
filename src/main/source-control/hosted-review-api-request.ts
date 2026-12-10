@@ -19,6 +19,17 @@ async function readResponseText(response: Response): Promise<string> {
   }
 }
 
+export function hostedReviewJsonPost(
+  authHeaders: Record<string, string>,
+  body: string
+): Omit<RequestInit, 'signal'> {
+  return {
+    method: 'POST',
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...authHeaders },
+    body
+  }
+}
+
 export async function requestHostedReviewJson<T>(
   url: URL,
   init: Omit<RequestInit, 'signal'>,

@@ -94,6 +94,17 @@ async function ensureInstalled(target, filename, linuxRelease) {
   if (linuxRelease) {
     await mkdir(install, { recursive: true })
     program = 'docker'
+    // Bullseye moved to the archive. The build still targets glibc 2.31.
+    const aptSources = [
+      'deb https://archive.debian.org/debian bullseye main',
+      'deb https://archive.debian.org/debian-security bullseye-security main'
+    ]
+    const installDependencies = [
+      `printf '%s\\n' ${aptSources.map((source) => `'${source}'`).join(' ')} > /etc/apt/sources.list`,
+      'apt-get update -qq',
+      'apt-get install -y --no-install-recommends cmake clang libclang-dev',
+      'exec cargo "$@"'
+    ].join(' && ')
     args = [
       'run',
       '--rm',
@@ -102,7 +113,7 @@ async function ensureInstalled(target, filename, linuxRelease) {
       'rust:1.96-bullseye@sha256:21d112adb6ab370d39eef8f861f10b42342419b9569e7a05dac15e19eb65a3b4',
       'sh',
       '-ec',
-      'apt-get update -qq && apt-get install -y --no-install-recommends cmake clang libclang-dev && exec cargo "$@"',
+      installDependencies,
       'cargo',
       ...openIdeaCargoInstallArgs('/install', triple)
     ]

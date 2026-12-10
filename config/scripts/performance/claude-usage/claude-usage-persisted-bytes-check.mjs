@@ -5,7 +5,7 @@ import { appendFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/pro
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
-import { runProcessSync } from '@mio/process-host'
+import { runBenchmarkGit } from '../measurement/pinned-benchmark-source.mjs'
 import { loadClaudeUsageBenchmarkScanner } from './claude-usage-benchmark-scanner.mjs'
 import {
   claudeBenchmarkSha256,
@@ -50,14 +50,7 @@ function readStore(mode, commit) {
   if (!commit) {
     return readFile(join(ROOT, 'src/main/claude-usage/store.ts'), 'utf8')
   }
-  const result = runProcessSync({
-    program: 'git',
-    args: ['show', `${commit}:src/main/claude-usage/store.ts`],
-    cwd: ROOT,
-    timeoutMs: 10_000,
-    maxOutputBytes: 1024 * 1024,
-    env: { ...process.env, MIO_BACKGROUND_LAUNCH: '1' }
-  })
+  const result = runBenchmarkGit(ROOT, ['show', `${commit}:src/main/claude-usage/store.ts`])
   assert.equal(result.code, 0, `${mode}: ${result.stderr}`)
   return result.stdout
 }

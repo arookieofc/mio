@@ -3,6 +3,7 @@ import type {
   AgentSessionBackgroundTaskRunState,
   AgentSessionBackgroundTaskState
 } from '../../../shared/agent-session/background-tasks/agent-session-background-task-wire'
+import { addBoundedSetEntry } from '../../../shared/collections/bounded-collection'
 import { classifyClaudeBackgroundTaskKind } from '../../../shared/agent-hook-listener/providers/claude/background-tasks/claude-background-task-kind'
 import {
   liveClaudeTaskRunState,
@@ -274,14 +275,7 @@ export class ClaudeBackgroundTaskTracker {
 
   private finish(id: string): void {
     this.tasks.delete(id)
-    this.terminalTaskIds.delete(id)
-    this.terminalTaskIds.add(id)
-    if (this.terminalTaskIds.size > MAX_TERMINAL_TASK_IDS) {
-      const oldest = this.terminalTaskIds.values().next()
-      if (!oldest.done) {
-        this.terminalTaskIds.delete(oldest.value)
-      }
-    }
+    addBoundedSetEntry(this.terminalTaskIds, id, MAX_TERMINAL_TASK_IDS)
   }
 
   private refreshMonitoring(): boolean {

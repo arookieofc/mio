@@ -1,6 +1,7 @@
 // Reobserve the prefetch sentinel after each page/reset to keep loading until prepends move it out; the virtualizer preserves position.
 
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useLatestRefEffectAlways } from '@/hooks/useLatestRef'
 import type { NativeChatOlderPageResult } from './native-chat-pagination'
 
 export const NATIVE_CHAT_OLDER_HISTORY_PREFETCH_PX = 600
@@ -44,9 +45,7 @@ export function useNativeChatOlderHistoryAutoload({
   const [readFailedHistoryKey, setReadFailedHistoryKey] = useState<string | null>(null)
   // A result for a history that's no longer shown must not touch the current one's state.
   const currentKey = useRef(historyKey)
-  useEffect(() => {
-    currentKey.current = historyKey
-  })
+  useLatestRefEffectAlways(currentKey, historyKey)
   // Any page load (a retry, a history jump) starts fresh; only a failure brings the error back.
   const [wasLoading, setWasLoading] = useState(loadingEarlier)
   if (loadingEarlier !== wasLoading) {

@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { createVoidListenerSubscription } from '../../../src/shared/events/listener-set'
 
 // Text a draft-mode write could not send yet. Page memory only: it outlives the sheet, not the app.
 let drafts: ReadonlyMap<string, string> = new Map()
@@ -24,12 +25,7 @@ export function setHostMutationDraft(key: string, text: string | null): void {
   }
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => {
-    listeners.delete(listener)
-  }
-}
+const subscribe = createVoidListenerSubscription(listeners)
 
 export function useHostMutationDrafts(): ReadonlyMap<string, string> {
   return useSyncExternalStore(subscribe, () => drafts)

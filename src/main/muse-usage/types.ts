@@ -1,17 +1,8 @@
-import type {
-  UsageDailyAggregate,
-  UsageLocationBreakdown,
-  UsageLocationModelBreakdown,
-  UsageModelBreakdown,
-  UsageSession
-} from '../usage/rollups/usage-rollup-records'
+import type { UsageDailyAggregate, UsageSession } from '../usage/rollups/usage-rollup-records'
+import type { AgentUsageTokenTotals } from '../../shared/agent-usage/analytics/usage-analytics-types'
 
 // Muse supplies no prices for rollups.
 export type MuseUsageMetric = Record<never, never>
-
-export type MuseUsageLocationBreakdown = UsageLocationBreakdown<MuseUsageMetric>
-export type MuseUsageModelBreakdown = UsageModelBreakdown<MuseUsageMetric>
-export type MuseUsageLocationModelBreakdown = UsageLocationModelBreakdown<MuseUsageMetric>
 export type MuseUsageSession = UsageSession<MuseUsageMetric>
 export type MuseUsageDailyAggregate = UsageDailyAggregate<MuseUsageMetric>
 
@@ -48,17 +39,12 @@ export type MuseUsagePersistedState = {
   }
 }
 
-export type MuseUsageParsedEvent = {
+export type MuseUsageParsedEvent = AgentUsageTokenTotals & {
   sessionId: string
   timestamp: string
   eventKey: string
   model: string | null
   cwd: string | null
-  inputTokens: number
-  cachedInputTokens: number
-  outputTokens: number
-  reasoningOutputTokens: number
-  totalTokens: number
 }
 
 export type MuseUsageAttributedEvent = MuseUsageParsedEvent & {

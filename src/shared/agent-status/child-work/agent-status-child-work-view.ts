@@ -8,38 +8,20 @@ import {
   type AgentChildWorkId,
   type AgentChildWorkInput,
   type AgentChildWorkInvocationFence,
-  type AgentChildWorkKind,
-  type AgentChildWorkMembership,
-  type AgentChildWorkOperation,
-  type AgentChildWorkOutcome,
-  type AgentChildWorkState
+  type AgentChildWorkVisibleFacts
 } from './agent-status-child-work'
 import { agentStatusSubjectsEqual } from '../contracts/agent-status-subject'
 import { groupedBy } from '../../collections/grouped-by'
 
 /** Publish read-only child views without host bookkeeping. Decode foreign versions permissively or gate by capability, never with the strict record codec. */
-export type AgentChildWorkView = {
+export type AgentChildWorkView = AgentChildWorkVisibleFacts & {
   id: AgentChildWorkId
   /** Provider ID for tasks/subagents; absent without a current-invocation handle, so legacy projections omit the row. */
   providerId?: string
-  kind: AgentChildWorkKind
-  name?: string
-  description?: string
-  agentType?: string
-  model?: string
-  effort?: string
-  state: AgentChildWorkState
-  membership: AgentChildWorkMembership
-  outcome?: AgentChildWorkOutcome
-  operation?: AgentChildWorkOperation
-  lastMessage?: string
   /** Present only when the owner is in the same projection; otherwise the main agent owns it. */
   parentChildWorkId?: AgentChildWorkId
   firstObservedAt: number
-  observedAt: number
   settledAt?: number
-  totalTokens?: number
-  stoppable: boolean
   invocation: AgentChildWorkInvocationFence
 }
 

@@ -93,5 +93,3 @@ export function useWorktreeJumpPaletteCreateAction({
     handleOpenAutoFocus
   }
 }
-
-export type WorktreeJumpPaletteCreateAction = ReturnType<typeof useWorktreeJumpPaletteCreateAction>

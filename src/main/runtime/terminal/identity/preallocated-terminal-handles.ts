@@ -1,3 +1,4 @@
+import { trimBoundedCollection } from '../../../../shared/collections/bounded-collection'
 import type { MioRuntimeWithBindPtyIncarnationHandle } from './terminal-handle-bindings'
 import type { MioRuntimeWithInvalidateAllHandlesForPty } from '../lifecycle/pty-handle-invalidation'
 import { randomUUID } from 'node:crypto'
@@ -55,13 +56,7 @@ export abstract class RuntimePreallocatedTerminalHandles extends RuntimeMobileSe
       merged.add(handle)
     }
     // Bound aliases in case a malformed provider emits an unbounded stream.
-    while (merged.size > 16) {
-      const oldest = merged.values().next().value
-      if (typeof oldest !== 'string') {
-        break
-      }
-      merged.delete(oldest)
-    }
+    trimBoundedCollection(merged, 16)
     this.pendingPtyHandleReplacementFences.set(ptyId, {
       incarnationId,
       staleHandles: merged,

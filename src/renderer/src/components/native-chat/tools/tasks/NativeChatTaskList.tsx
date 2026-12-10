@@ -13,6 +13,7 @@ import {
   type NativeChatTaskChange,
   type NativeChatTaskList as TaskList
 } from '../../../../../../shared/native-chat/input/task-lists/native-chat-task-list'
+import { NativeChatPlanRevisionDraft } from './NativeChatPlanRevisionDraft'
 
 function statusLabel(task: NativeChatTask, t: Translate = translate): string {
   if (task.status === 'completed') {
@@ -82,6 +83,11 @@ function Checklist({ list }: { list: TaskList }): React.JSX.Element {
   )
 }
 
+/** The list's own steps as a plan revision draft, without touching the provider's list. */
+function listPlanText(list: TaskList): string {
+  return list.tasks.map((task) => `- ${nativeChatTaskLabel(task)}`).join('\n')
+}
+
 function taskProgressLabel(completed: number, total: number, t: Translate = translate): string {
   return t(
     'components.native-chat.taskList.progress',
@@ -129,6 +135,7 @@ export function NativeChatTaskList({
                 {list.explanation}
               </p>
             ) : null}
+            <NativeChatPlanRevisionDraft planText={listPlanText(list)} />
           </div>
         </CollapsibleContent>
       </Collapsible>
@@ -187,6 +194,7 @@ export function NativeChatTaskList({
           {list.explanation}
         </p>
       ) : null}
+      <NativeChatPlanRevisionDraft planText={listPlanText(list)} />
     </div>
   )
 }

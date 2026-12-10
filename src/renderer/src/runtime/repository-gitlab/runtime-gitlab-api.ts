@@ -3,7 +3,9 @@ import {
   GITLAB_MR_INVOLVEMENT_RUNTIME_CAPABILITY,
   GITLAB_MR_INVOLVEMENT_UPDATE_REQUIRED_MESSAGE,
   GITLAB_READY_FOR_REVIEW_RUNTIME_CAPABILITY,
-  GITLAB_READY_FOR_REVIEW_UPDATE_REQUIRED_MESSAGE
+  GITLAB_READY_FOR_REVIEW_UPDATE_REQUIRED_MESSAGE,
+  GITLAB_TODOS_MANAGEMENT_RUNTIME_CAPABILITY,
+  GITLAB_TODOS_MANAGEMENT_UPDATE_REQUIRED_MESSAGE
 } from '../../../../shared/source-control/runtime/source-control-runtime-capabilities'
 import type { RuntimeCapability } from '../../../../shared/remote-runtime/protocol/protocol-version'
 import {
@@ -91,7 +93,53 @@ export function createRuntimeGitLabApi(transport: RuntimeGitLabTransport): GitLa
         }
         throw error
       }),
-    todos: (args) => route<GitLabApiResult<'todos'>>(GITLAB_WEB_RPC_METHODS.todos, args),
+    todos: async ({ repoOwnerExecutionHostId: _owner, background: _background, ...args }) => {
+      const needsCapability =
+        (args.state !== undefined && args.state !== 'pending') || args.action !== undefined
+      if (!needsCapability) {
+        return route<GitLabApiResult<'todos'>>(GITLAB_WEB_RPC_METHODS.todos, args)
+      }
+      try {
+        return await transport.call<GitLabApiResult<'todos'>>(
+          GITLAB_WEB_RPC_METHODS.todos,
+          mapRepoPathArg(args),
+          { requiredCapability: GITLAB_TODOS_MANAGEMENT_RUNTIME_CAPABILITY }
+        )
+      } catch (error) {
+        if (error instanceof RuntimeCapabilityMissingError) {
+          throw new Error(GITLAB_TODOS_MANAGEMENT_UPDATE_REQUIRED_MESSAGE)
+        }
+        throw error
+      }
+    },
+    markTodoAsDone: async ({ repoOwnerExecutionHostId: _owner, ...args }) => {
+      try {
+        return await transport.call<GitLabApiResult<'markTodoAsDone'>>(
+          GITLAB_WEB_RPC_METHODS.markTodoAsDone,
+          mapRepoPathArg(args),
+          { requiredCapability: GITLAB_TODOS_MANAGEMENT_RUNTIME_CAPABILITY }
+        )
+      } catch (error) {
+        if (error instanceof RuntimeCapabilityMissingError) {
+          return { ok: false, error: GITLAB_TODOS_MANAGEMENT_UPDATE_REQUIRED_MESSAGE }
+        }
+        throw error
+      }
+    },
+    markAllTodosAsDone: async ({ repoOwnerExecutionHostId: _owner, ...args }) => {
+      try {
+        return await transport.call<GitLabApiResult<'markAllTodosAsDone'>>(
+          GITLAB_WEB_RPC_METHODS.markAllTodosAsDone,
+          mapRepoPathArg(args),
+          { requiredCapability: GITLAB_TODOS_MANAGEMENT_RUNTIME_CAPABILITY }
+        )
+      } catch (error) {
+        if (error instanceof RuntimeCapabilityMissingError) {
+          return { ok: false, error: GITLAB_TODOS_MANAGEMENT_UPDATE_REQUIRED_MESSAGE }
+        }
+        throw error
+      }
+    },
     // Why: the owner guard names a host as this client sees it; the server resolves the repo itself.
     // A remote host gates its own polls; `background` is a local IPC hint only.
     workItemDetails: ({ repoOwnerExecutionHostId: _owner, background: _background, ...args }) =>

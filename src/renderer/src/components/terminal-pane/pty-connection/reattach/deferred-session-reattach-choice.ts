@@ -2,7 +2,6 @@ import { isRemoteRuntimePtyId } from '../../../../../../shared/remote-runtime/re
 import { scheduleRuntimeGraphSync } from '@/runtime/sync-runtime-graph/graph-sync-scheduler'
 import { useAppStore } from '@/store/index'
 import { isWebTerminalSurfaceTabId } from '../../../../../../shared/workspace-layout/terminal-surface-id'
-import { getEagerPtyBufferHandle } from '../../pty-transport/delivery/pty-dispatcher'
 
 import { pendingSpawnByPaneKey, pendingSpawnGenerationByPaneKey } from '../spawn/pending-pane-spawn'
 import { recordPtyConnectDiagnostic } from '../instrumentation/pty-connect-diagnostics'
@@ -76,19 +75,6 @@ export function runDeferredSessionReattachChoice(session: ConnectPanePtySession)
     session.syncPanePtyLayoutBinding(null)
     session.deps.clearTabPtyId(session.deps.tabId, sleptRemoteRuntimeSessionId)
   }
-  const currentTabLivePtyIds = storeSnapshot.ptyIdsByTabId[session.deps.tabId] ?? []
-  const candidateHasEagerBuffer = Boolean(
-    candidateReattachSessionId &&
-    !isRemoteRuntimePtyId(candidateReattachSessionId) &&
-    getEagerPtyBufferHandle(candidateReattachSessionId)
-  )
-  // Adopt live eager PTYs via attach+replay; session connect with their non-session ID would orphan the agent behind a fresh shell.
-  const eagerLivePtyId =
-    candidateReattachSessionId &&
-    candidateHasEagerBuffer &&
-    currentTabLivePtyIds.includes(candidateReattachSessionId)
-      ? candidateReattachSessionId
-      : null
   // Reject stale cross-worktree PTY mappings after daemon restore so replay cannot paint another workspace’s terminal.
   const pairedParkedReattachSessionId =
     session.mountFollowsTerminalPark &&
@@ -102,7 +88,6 @@ export function runDeferredSessionReattachChoice(session: ConnectPanePtySession)
     pairedParkedReattachSessionId ??
     (candidateReattachSessionId &&
     !isRemoteRuntimePtyId(candidateReattachSessionId) &&
-    !candidateHasEagerBuffer &&
     isSessionOwnedByWorktree(candidateReattachSessionId, session.deps.worktreeId)
       ? candidateReattachSessionId
       : null)
@@ -112,9 +97,9 @@ export function runDeferredSessionReattachChoice(session: ConnectPanePtySession)
 
   if (deferredReattachSessionId) {
     startDeferredSessionReattachUnlessHiddenAgentResume(session, deferredReattachSessionId)
-  } else if (detachedRemoteLeafPtyId || detachedLivePtyId || eagerLivePtyId) {
-    // Attach exact mirrored-leaf PTYs or adopt live eager agents; neither should spawn a replacement host tab.
-    const attachPtyId = detachedRemoteLeafPtyId ?? detachedLivePtyId ?? eagerLivePtyId!
+  } else if (detachedRemoteLeafPtyId || detachedLivePtyId) {
+    // Attach exact mirrored-leaf or detached live PTYs rather than spawning a replacement host tab.
+    const attachPtyId = detachedRemoteLeafPtyId ?? detachedLivePtyId!
     recordPtyConnectDiagnostic(`pane=${session.pane.id} -> ATTACH detached=${attachPtyId}`)
     session.allowInitialIdleCacheSeed = false
     // Report synchronous attach failure and clear its stale binding before fresh spawn, or every remount retries the dead ID.
@@ -133,7 +118,7 @@ export function runDeferredSessionReattachChoice(session: ConnectPanePtySession)
         updateTabPtyId: 'if-missing',
         sampleVisibleForegroundAgent: true
       })
-      if (attachPtyId === eagerLivePtyId || isRemoteRuntimePtyId(attachedPtyId)) {
+      if (isRemoteRuntimePtyId(attachedPtyId)) {
         session.registerPaneSerializerFor(attachedPtyId)
       }
     } catch (err) {

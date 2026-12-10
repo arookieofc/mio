@@ -1,6 +1,7 @@
 import { useAppStore } from '@/store/index'
 import { detectLanguage } from '../../../../../../shared/editor-language/editor-language-detect'
 import { buildMarkdownExportHtml } from './markdown-export-html'
+import { encodeBase64Bytes as bytesToBase64 } from '@/lib/base64-bytes'
 
 export type MarkdownExportPayload = {
   title: string
@@ -101,13 +102,4 @@ async function readBlobImageAsDataUrl(src: string): Promise<string> {
     const message = error instanceof Error ? error.message : String(error)
     throw new Error(`Failed to inline image for PDF export: ${message}`)
   }
-}
-
-function bytesToBase64(bytes: Uint8Array): string {
-  let binary = ''
-  const chunkSize = 0x8000
-  for (let index = 0; index < bytes.length; index += chunkSize) {
-    binary += String.fromCharCode(...bytes.subarray(index, index + chunkSize))
-  }
-  return btoa(binary)
 }

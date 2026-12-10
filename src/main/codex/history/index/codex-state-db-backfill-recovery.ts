@@ -311,12 +311,3 @@ export async function stopCodexStateDbBackfillRecoveries(): Promise<void> {
   }
   await Promise.allSettled(recoveries.map(({ task }) => task))
 }
-
-export const _internals = {
-  resetForTests(): void {
-    stopping = false
-    activeRecoveries.clear()
-    coordinatorFailureCounts.clear()
-    gaveUpRecoveryKeys.clear()
-  }
-}

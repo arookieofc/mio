@@ -1,3 +1,4 @@
+import { isRecord } from '../../../../shared/validation/is-record'
 import type { RuntimeWorktreeTerminalSleepResult } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
 
 /** One RPC to the paired server; rejects with the server's error `code` on a refusal. */
@@ -20,10 +21,6 @@ const LEGACY_SLEEP_VERIFY_ATTEMPTS = 8
 const LEGACY_SLEEP_VERIFY_INTERVAL_MS = 250
 const LEGACY_SLEEP_TIMEOUT_MS = 15_000
 const LEGACY_SLEEP_RPC_TIMEOUT_MS = 5_000
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 function isStringArray(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((entry) => typeof entry === 'string')

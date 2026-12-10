@@ -2,6 +2,7 @@ import { getTaskSourceCacheScope } from '../../../../../shared/work-items/task-s
 import { GitHubWorkItemTargetContext } from '../load-item-details/github-work-item-target-context'
 import { ReadingTranslationProvider } from '@/components/github/reading-translation/ReadingTranslation'
 import React, { useCallback, useEffect, useEffectEvent, useMemo, useState } from 'react'
+import { useClearBodyPointerEvents } from '@/hooks/use-clear-body-pointer-events'
 import { toast } from 'sonner'
 import { useAllWorktrees } from '@/store/slices/worktrees/listing/use-worktree-catalog'
 import { useAppStore } from '@/store/index'
@@ -149,34 +150,7 @@ function GitHubItemDialogItem({
   const displayedLabelsKey = displayedLabels?.join('\0')
   useEffect(() => syncLabels(), [workItemId, displayedLabelsKey])
 
-  // Why: a just-closed Radix overlay can leave `pointer-events: none` on <body>, killing header button clicks; poll a few frames to clear it.
-  useEffect(() => {
-    if (!workItem) {
-      return
-    }
-    let cancelled = false
-    let count = 0
-    let frameId: number | null = null
-    const tick = (): void => {
-      frameId = null
-      if (cancelled) {
-        return
-      }
-      if (document.body.style.pointerEvents === 'none') {
-        document.body.style.pointerEvents = ''
-      }
-      if (count++ < 5) {
-        frameId = requestAnimationFrame(tick)
-      }
-    }
-    tick()
-    return () => {
-      cancelled = true
-      if (frameId !== null) {
-        cancelAnimationFrame(frameId)
-      }
-    }
-  }, [workItem])
+  useClearBodyPointerEvents(workItem)
 
   const content = workItem ? (
     <div className="flex h-full min-h-0 flex-col">

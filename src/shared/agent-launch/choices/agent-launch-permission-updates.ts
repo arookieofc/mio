@@ -138,6 +138,7 @@ export function legacyLaunchTextUpdates(
   const same = (left: Record<string, unknown>, right: Record<string, unknown>) =>
     Object.keys(left).length === Object.keys(right).length &&
     Object.entries(left).every(([key, value]) => value === right[key])
+  const publishedEnvByAgent = new Map(Object.entries(published.agentDefaultEnv))
   if (
     (updates.agentDefaultArgs === undefined ||
       same(updates.agentDefaultArgs, published.agentDefaultArgs)) &&
@@ -145,7 +146,7 @@ export function legacyLaunchTextUpdates(
       (Object.keys(updates.agentDefaultEnv).length ===
         Object.keys(published.agentDefaultEnv).length &&
         Object.entries(updates.agentDefaultEnv).every(([agent, env]) =>
-          same(env ?? {}, published.agentDefaultEnv[agent] ?? {})
+          same(env ?? {}, publishedEnvByAgent.get(agent) ?? {})
         )))
   ) {
     return {}

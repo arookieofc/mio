@@ -12,28 +12,24 @@ use std::sync::LazyLock;
 use std::sync::Mutex;
 use std::time::Duration;
 use tauri::menu::ContextMenu;
-// Tray is removed: no TrayIconEvent handling needed.
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconEvent};
 use tauri::{AppHandle, Emitter, Manager, State, WebviewWindow, WindowEvent};
 
 mod application_menu_spec;
 mod authorized_roots;
-// Disabled in this fork — the `poc_*` commands that would consume these
-// modules are commented out of `invoke_handler!`. Keeping the files on disk
-// makes a targeted revert cheap; removing them from compilation keeps the
-// binary small.
-// mod agent_awake;
-// mod ai_vault_delete;
+mod agent_awake;
+mod ai_vault_delete;
 mod browser_cdp_events;
-// mod browser_client_route_authority;
-// mod browser_client_route_partitions;
-// mod browser_client_route_sources;
-// mod browser_cookie_import;
-// mod browser_cookie_source_import;
+mod browser_client_route_authority;
+mod browser_client_route_partitions;
+mod browser_client_route_sources;
+mod browser_cookie_import;
+mod browser_cookie_source_import;
 mod browser_identity;
 mod browser_partition_dir;
-// mod browser_session;
-// mod browser_session_detection;
-// mod browser_upload_staging;
+mod browser_session;
+mod browser_session_detection;
+mod browser_upload_staging;
 mod browser_webview;
 mod clipboard_files;
 mod code_lsp;
@@ -49,7 +45,7 @@ mod desktop_away_state;
 mod diagnostics;
 mod doc_preview;
 mod external_editor;
-// mod feature_wall;
+mod feature_wall;
 mod filesystem_download;
 mod filesystem_import;
 mod filesystem_io;
@@ -57,7 +53,7 @@ mod filesystem_search;
 mod filesystem_upload;
 mod git_inspection;
 // mod keybindings_file;
-// mod local_log_tail;
+mod local_log_tail;
 mod menu_appearance;
 // mod host_memory;
 mod menu_hints;
@@ -67,16 +63,16 @@ mod runtime_pairing_pipe;
 mod runtime_process;
 mod runtime_readiness;
 mod second_instance;
-// mod settings_theme_directories;
+mod settings_theme_directories;
 mod shell_availability;
 mod system_fonts;
 mod workflow_command;
-// mod system_tray;
-// mod terminal_desync;
+mod system_tray;
+mod terminal_desync;
 mod updater;
 mod window_state;
-// mod windows_admin;
-// mod workspace_space;
+mod windows_admin;
+mod workspace_space;
 
 use application_menu_spec::{application_menu_bar, ids, MenuEntry, MenuPlatform};
 use runtime_process::MiodRuntime;
@@ -90,6 +86,7 @@ use window_state::WindowStateSaver;
 const EVENT_MAXIMIZE_CHANGED: &str = "window:maximize-changed";
 const EVENT_FULLSCREEN_CHANGED: &str = "window:fullscreen-changed";
 const EVENT_WINDOW_CLOSE_REQUESTED: &str = "window:close-requested";
+const EVENT_MINIMIZED_TO_TRAY: &str = "window:minimized-to-tray";
 const EVENT_TERMINAL_ZOOM: &str = "terminal:zoom";
 
 /// UI zoom level bookkeeping for non-main windows (Workspace Space, dashboard
@@ -204,6 +201,7 @@ struct NativeWindowState {
     close_request_sequence: AtomicU64,
     last_maximized: AtomicBool,
     last_fullscreen: AtomicBool,
+    minimize_to_tray: AtomicBool,
     /// Set once the native window is destroyed so a racing debounce save
     /// cannot resurrect bounds after teardown, like Electron freeze on quit.
     window_closed: AtomicBool,
@@ -222,6 +220,7 @@ impl Default for NativeWindowState {
             close_request_sequence: AtomicU64::new(0),
             last_maximized: AtomicBool::new(false),
             last_fullscreen: AtomicBool::new(false),
+            minimize_to_tray: AtomicBool::new(false),
             window_closed: AtomicBool::new(false),
             initial_window_revealed: AtomicBool::new(false),
             pending_maximize_on_reveal: AtomicBool::new(false),
@@ -488,15 +487,23 @@ fn mio_minimize(window: WebviewWindow) -> Result<(), String> {
     window.minimize().map_err(|error| error.to_string())
 }
 
+#[tauri::command]
+fn mio_hide_to_tray(window: WebviewWindow) -> Result<(), String> {
+    window.hide().map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+fn mio_set_minimize_to_tray(state: State<Arc<NativeWindowState>>, enabled: bool) {
+    state.minimize_to_tray.store(enabled, Ordering::SeqCst);
+}
+
 /// Native OS close path consults this before prompting, mirroring the Electron
 /// hideToTrayIfEnabled guard: Windows only, setting pushed from the renderer,
 /// and no confirmed close pending.
-#[allow(dead_code)]
 fn close_should_hide_to_tray(state: &NativeWindowState) -> bool {
-    // Tray removed: never hide on close. Kept so the CloseRequested branch and
-    // unit tests keep compiling — just returns false.
-    let _ = state;
-    false
+    cfg!(target_os = "windows")
+        && state.minimize_to_tray.load(Ordering::SeqCst)
+        && !state.close_confirmed.load(Ordering::SeqCst)
 }
 
 #[tauri::command]
@@ -577,6 +584,11 @@ fn mio_request_close(
     // Save live bounds immediately before the close handshake so a fast close
     // never loses moves/resizes still inside the 500ms debounce window.
     save_window_state_if_ready(&saver, &window, &state, false);
+    if close_should_hide_to_tray(&state) {
+        let _ = window.hide();
+        let _ = window.emit(EVENT_MINIMIZED_TO_TRAY, ());
+        return;
+    }
     // Why: the renderer-drawn X never reaches the native close event, so the
     // handshake starts here exactly as Electron's `window:request-close` does.
     emit_close_request(&window, &state, false);
@@ -678,9 +690,14 @@ fn install_window_state_bridge(
                 return;
             }
             save_window_state_if_ready(&saver_handle, &window_handle, &state, false);
+            api.prevent_close();
+            if close_should_hide_to_tray(&state) {
+                let _ = window_handle.hide();
+                let _ = window_handle.emit(EVENT_MINIMIZED_TO_TRAY, ());
+                return;
+            }
             // Why: Electron lets the renderer protect running terminals and
             // unsaved editors; Alt+F4 and OS close must go through the same gate.
-            api.prevent_close();
             emit_close_request(&window_handle, &state, false);
         }
         WindowEvent::Resized(_) => {
@@ -927,6 +944,42 @@ fn handle_menu_event(app: &AppHandle, event: &tauri::menu::MenuEvent) {
     // Why: every spec entry either acts on the window directly or forwards to
     // the renderer event the Tauri preload bridge already listens for.
     let id = event.id();
+    if let Some(route) = system_tray::tray_menu_route(id.as_ref()) {
+        match route {
+            system_tray::TrayMenuRoute::Open => {
+                reveal_main_window(app);
+            }
+            system_tray::TrayMenuRoute::OpenSettings => {
+                reveal_main_window(app);
+                if let Some(pending) = app.try_state::<PendingOpenSettingsState>() {
+                    pending.mark();
+                }
+                emit_menu_event(app, "mio:tauri-ui:openSettings", ());
+            }
+            system_tray::TrayMenuRoute::CheckForUpdates => {
+                reveal_main_window(app);
+                emit_menu_event_focused(
+                    app,
+                    "mio:tauri-ui:checkForUpdates",
+                    check_for_updates_menu_options(),
+                );
+            }
+            system_tray::TrayMenuRoute::Quit => {
+                if let (Some(window), Some(state)) = (
+                    app.get_webview_window("main"),
+                    app.try_state::<Arc<NativeWindowState>>(),
+                ) {
+                    emit_close_request(&window, &state, true);
+                } else {
+                    if let Some(runtime) = app.try_state::<Arc<MiodRuntime>>() {
+                        runtime.close_owner();
+                    }
+                    app.exit(0);
+                }
+            }
+        }
+        return;
+    }
     if id == ids::FILE_SETTINGS {
         if let Some(pending) = app.try_state::<PendingOpenSettingsState>() {
             pending.mark();
@@ -1142,10 +1195,21 @@ fn main() {
         .on_menu_event(|app, event| {
             handle_menu_event(app, &event);
         })
+        .on_tray_icon_event(|app, event| {
+            if let TrayIconEvent::Click {
+                button: MouseButton::Left,
+                button_state: MouseButtonState::Up,
+                ..
+            } = event
+            {
+                reveal_main_window(app);
+            }
+        })
         .on_window_event(|window, event| {
             // Why: the owned Node runtime shuts down gracefully on stdin EOF,
             // so closing its owner here keeps a window close from orphaning it.
             if matches!(event, WindowEvent::Destroyed) && window.label() == "main" {
+                agent_awake::release_agent_awake_blocker(window.app_handle());
                 // Why: temp-file downloads must not outlive the window that
                 // started them; the runtime gets the same graceful EOF close.
                 if let Some(sessions) = window
@@ -1173,17 +1237,14 @@ fn main() {
             mio_read_file_data_url,
             mio_platform_info,
             mio_app_identity,
-            // Removed for this single-developer fork: feature wall, Windows
-            // admin elevation, elevation restart.
-            // feature_wall::mio_get_feature_wall_asset_base_url,
-            // windows_admin::mio_get_windows_administrator_status,
-            // windows_admin::mio_restart_as_administrator,
-            // windows_admin::mio_take_elevation_restart_request,
+            feature_wall::mio_get_feature_wall_asset_base_url,
+            windows_admin::mio_get_windows_administrator_status,
+            windows_admin::mio_restart_as_administrator,
+            windows_admin::mio_take_elevation_restart_request,
             mio_is_maximized,
             mio_is_minimized,
             mio_minimize,
-            // Tray removed: no hide-to-tray, no tray commands.
-            // mio_hide_to_tray,
+            mio_hide_to_tray,
             mio_toggle_maximize,
             window_state::mio_window_get_bounds,
             window_state::mio_window_set_bounds,
@@ -1199,45 +1260,40 @@ fn main() {
             mio_resolve_opened_documents,
             mio_request_close,
             mio_confirm_close,
-            // Tray removed: no minimize-to-tray setting.
-            // mio_set_minimize_to_tray,
+            mio_set_minimize_to_tray,
             mio_popup_menu,
             notification_sound::mio_notification_sound_path,
             mio_validate_dropped_paths,
             menu_appearance::mio_menu_set_appearance_checks,
             menu_hints::mio_menu_set_hints,
-            // Tray, AI-vault delete removed.
-            // system_tray::mio_tray_ensure,
-            // system_tray::mio_tray_set_attention,
-            // system_tray::mio_tray_rebuild,
-            // system_tray::mio_tray_set_visible,
-            // ai_vault_delete::mio_trash_ai_vault_session,
+            system_tray::mio_tray_ensure,
+            system_tray::mio_tray_set_attention,
+            system_tray::mio_tray_rebuild,
+            system_tray::mio_tray_set_visible,
+            ai_vault_delete::mio_trash_ai_vault_session,
             browser_cdp_events::mio_browser_cdp_subscribe,
             browser_cdp_events::mio_browser_cdp_unsubscribe,
             browser_identity::mio_browser_identity_get,
             browser_identity::mio_browser_identity_set,
             browser_identity::mio_browser_identity_set_renderer_user_agent,
-            // Browser cookie profiles, client-route authority/partitions, and
-            // upload staging/relay removed. Cross-partition isolation is
-            // Windows-blocked anyway; client-hosted remote pages not needed.
-            // browser_session::mio_browser_session_list_profiles,
-            // browser_session::mio_browser_session_create_profile,
-            // browser_session::mio_browser_session_delete_profile,
-            // browser_session::mio_browser_session_resolve_partition,
-            // browser_session::mio_browser_session_detect_browsers,
-            // browser_session::mio_browser_session_import_cookies,
-            // browser_session::mio_browser_session_import_from_browser,
-            // browser_session::mio_browser_session_clear_default_cookies,
-            // browser_client_route_sources::mio_browser_client_route_list_sources,
-            // browser_client_route_sources::mio_browser_client_route_record_source,
-            // browser_client_route_authority::mio_browser_client_route_close_authority,
-            // browser_client_route_authority::mio_browser_client_route_note_authority,
-            // browser_client_route_partitions::mio_browser_client_route_resolve_partition,
-            // browser_client_route_partitions::mio_browser_client_route_import_from_browser,
-            // browser_upload_staging::mio_browser_stage_upload_chunk,
-            // browser_upload_staging::mio_browser_discard_staged_upload,
-            // browser_upload_staging::mio_browser_relay_download_chunk,
-            // browser_upload_staging::mio_browser_cleanup_relayed_download,
+            browser_session::mio_browser_session_list_profiles,
+            browser_session::mio_browser_session_create_profile,
+            browser_session::mio_browser_session_delete_profile,
+            browser_session::mio_browser_session_resolve_partition,
+            browser_session::mio_browser_session_detect_browsers,
+            browser_session::mio_browser_session_import_cookies,
+            browser_session::mio_browser_session_import_from_browser,
+            browser_session::mio_browser_session_clear_default_cookies,
+            browser_client_route_sources::mio_browser_client_route_list_sources,
+            browser_client_route_sources::mio_browser_client_route_record_source,
+            browser_client_route_authority::mio_browser_client_route_close_authority,
+            browser_client_route_authority::mio_browser_client_route_note_authority,
+            browser_client_route_partitions::mio_browser_client_route_resolve_partition,
+            browser_client_route_partitions::mio_browser_client_route_import_from_browser,
+            browser_upload_staging::mio_browser_stage_upload_chunk,
+            browser_upload_staging::mio_browser_discard_staged_upload,
+            browser_upload_staging::mio_browser_relay_download_chunk,
+            browser_upload_staging::mio_browser_cleanup_relayed_download,
             browser_webview::mio_browser_create,
             browser_webview::mio_browser_close,
             browser_webview::mio_browser_proceed_certificate,
@@ -1256,9 +1312,8 @@ fn main() {
             browser_webview::mio_browser_guest_edit,
             browser_webview::mio_browser_set_zoom,
             browser_webview::mio_browser_set_handled_shortcuts,
-            // Agent-input automation marking removed.
-            // browser_webview::mio_browser_agent_input_begin,
-            // browser_webview::mio_browser_agent_input_end,
+            browser_webview::mio_browser_agent_input_begin,
+            browser_webview::mio_browser_agent_input_end,
             browser_webview::mio_browser_get_handled_shortcuts,
             browser_webview::mio_browser_cdp,
             browser_webview::mio_browser_cdp_session,
@@ -1271,40 +1326,35 @@ fn main() {
             clipboard_files::mio_clipboard_read_file_paths,
             clipboard_files::mio_clipboard_write_file,
             clipboard_files::mio_clipboard_restore_native_chat_pastes,
-            // Keep-awake, crash reports + minidump, diagnostics bundle, and
-            // desktop-away removed.
-            // agent_awake::mio_agent_awake_set_active,
-            // agent_awake::mio_agent_awake_status,
-            // crash_reports::mio_crash_reports_get_latest_pending,
-            // crash_reports::mio_crash_reports_get_latest,
-            // crash_reports::mio_crash_reports_get_requested,
-            // crash_reports::mio_crash_reports_dismiss,
-            // crash_reports::mio_crash_reports_record_breadcrumb,
-            // crash_reports::mio_crash_reports_record_renderer_error,
-            // crash_reports::mio_crash_reports_submit,
-            // crash_reports::mio_crash_reports_capture_minidump,
-            // diagnostics::mio_diagnostics_get_status,
-            // diagnostics::mio_diagnostics_collect_bundle,
-            // diagnostics::mio_diagnostics_open_bundle_preview,
-            // diagnostics::mio_diagnostics_upload_bundle,
-            // diagnostics::mio_diagnostics_delete_bundle,
-            // diagnostics::mio_diagnostics_discard_bundle_preview,
+            agent_awake::mio_agent_awake_set_active,
+            agent_awake::mio_agent_awake_status,
+            crash_reports::mio_crash_reports_get_latest_pending,
+            crash_reports::mio_crash_reports_get_latest,
+            crash_reports::mio_crash_reports_get_requested,
+            crash_reports::mio_crash_reports_dismiss,
+            crash_reports::mio_crash_reports_record_breadcrumb,
+            crash_reports::mio_crash_reports_record_renderer_error,
+            crash_reports::mio_crash_reports_submit,
+            crash_reports::mio_crash_reports_capture_minidump,
+            diagnostics::mio_diagnostics_get_status,
+            diagnostics::mio_diagnostics_collect_bundle,
+            diagnostics::mio_diagnostics_open_bundle_preview,
+            diagnostics::mio_diagnostics_upload_bundle,
+            diagnostics::mio_diagnostics_delete_bundle,
+            diagnostics::mio_diagnostics_discard_bundle_preview,
             desktop_away_state::mio_desktop_away_state,
             shell_availability::mio_shell_availability,
             system_fonts::mio_list_system_fonts,
-            // Theme-import directory listing removed (Ghostty/Warp scanners
-            // were deleted; the command is unused by this renderer build).
-            // settings_theme_directories::mio_list_directory,
-            // Keybindings file, host-memory snapshot, terminal desync
-            // evidence, and doc preview removed.
+            settings_theme_directories::mio_list_directory,
+            // Keybindings file and host-memory snapshot remain unused in web build.
             // keybindings_file::mio_read_keybindings_file,
             // keybindings_file::mio_write_keybindings_file,
             // host_memory::mio_memory_snapshot,
-            // terminal_desync::mio_write_terminal_render_desync_evidence,
-            // doc_preview::mio_doc_preview_mint_grant,
-            // doc_preview::mio_doc_preview_revoke_grant,
-            // doc_preview::mio_doc_preview_authorize_directory,
-            // doc_preview::mio_doc_preview_cache_file,
+            terminal_desync::mio_write_terminal_render_desync_evidence,
+            doc_preview::mio_doc_preview_mint_grant,
+            doc_preview::mio_doc_preview_revoke_grant,
+            doc_preview::mio_doc_preview_authorize_directory,
+            doc_preview::mio_doc_preview_cache_file,
             external_editor::mio_open_external_editor,
             filesystem_download::mio_start_downloaded_folder,
             filesystem_download::mio_finish_downloaded_folder,
@@ -1328,11 +1378,10 @@ fn main() {
             git_inspection::mio_git_status,
             git_inspection::mio_git_diff,
             git_inspection::mio_git_check_ignored,
-            // Local log tail removed.
-            // local_log_tail::mio_read_local_log_tail,
-            // local_log_tail::mio_read_local_log_snapshot,
-            // local_log_tail::mio_start_local_log_tail,
-            // local_log_tail::mio_stop_local_log_tail,
+            local_log_tail::mio_read_local_log_tail,
+            local_log_tail::mio_read_local_log_snapshot,
+            local_log_tail::mio_start_local_log_tail,
+            local_log_tail::mio_stop_local_log_tail,
             runtime_process::mio_runtime_pairing,
             runtime_process::mio_mobile_pairing,
             runtime_process::mio_runtime_status,
@@ -1357,6 +1406,7 @@ fn main() {
             debug_dap::mio_debug_run_to,
             debug_dap::mio_debug_step_in_targets,
             debug_dap::mio_debug_step_in_target,
+            debug_dap::mio_debug_restart_frame,
             debug_dap::mio_debug_exception_filters,
             debug_dap::mio_debug_set_exception_breakpoints,
             debug_dap::mio_debug_set_function_breakpoints,
@@ -1392,21 +1442,31 @@ fn main() {
             updater::mio_updater_quit_and_install,
             updater::mio_updater_dismiss_nudge,
             updater::mio_updater_dismiss_available_update,
-            // workspace_space::mio_workspace_space_open,
-            // workspace_space::mio_workspace_space_close,
-            // workspace_space::mio_workspace_space_publish_window_state,
-            // workspace_space::mio_workspace_space_request_window_state,
-            // workspace_space::mio_workspace_space_reveal_worktree,
-            // workspace_space::mio_workspace_space_request_worktree_refresh,
-            // workspace_space::mio_workspace_space_publish_window_analysis,
-            // workspace_space::mio_workspace_space_analyze,
-            // workspace_space::mio_workspace_space_cancel,
-            // workspace_space::mio_workspace_space_get_cached_analysis
+            workspace_space::mio_workspace_space_open,
+            workspace_space::mio_workspace_space_close,
+            workspace_space::mio_workspace_space_publish_window_state,
+            workspace_space::mio_workspace_space_request_window_state,
+            workspace_space::mio_workspace_space_reveal_worktree,
+            workspace_space::mio_workspace_space_request_worktree_refresh,
+            workspace_space::mio_workspace_space_publish_window_analysis,
+            workspace_space::mio_workspace_space_analyze,
+            workspace_space::mio_workspace_space_cancel,
+            workspace_space::mio_workspace_space_get_cached_analysis
         ])
         .setup(|app| {
+            app.manage(agent_awake::AgentAwakeState::default());
             app.manage(browser_webview::BrowserWebviewState::default());
             app.manage(doc_preview::DocPreviewState::default());
             app.manage(browser_cdp_events::BrowserCdpEventState::default());
+            app.manage(browser_session::BrowserSessionState::from_app(app.handle()));
+            app.manage(browser_client_route_authority::ClientRouteAuthorityState::default());
+            app.manage(browser_client_route_partitions::ClientRoutePartitionStore::from_app(app.handle()));
+            app.manage(browser_client_route_sources::ClientRouteImportSourceState::from_app(app.handle()));
+            app.manage(browser_upload_staging::BrowserUploadStagingState::default());
+            app.manage(system_tray::SystemTrayState::default());
+            app.manage(crash_reports::CrashReportState::default());
+            app.manage(diagnostics::DiagnosticsState::default());
+            app.manage(local_log_tail::LocalLogTailState::default());
             // Browser identity is still registered: webview.rs needs the
             // state to answer `mio_browser_identity_*` and to stamp the
             // renderer user agent on every page load.
@@ -1554,9 +1614,12 @@ mod tests {
     }
 
     #[test]
-    fn close_tray_guard_always_false_after_removal() {
-        // Tray is removed: the guard is a compile-time stub returning false.
+    fn close_tray_guard_respects_minimize_to_tray_setting() {
         let state = NativeWindowState::default();
+        assert!(!close_should_hide_to_tray(&state));
+        state.minimize_to_tray.store(true, Ordering::SeqCst);
+        assert_eq!(close_should_hide_to_tray(&state), cfg!(target_os = "windows"));
+        state.confirm_close();
         assert!(!close_should_hide_to_tray(&state));
     }
 

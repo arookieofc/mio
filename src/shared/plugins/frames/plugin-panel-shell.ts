@@ -290,13 +290,6 @@ export function buildPluginPanelShellHtml(
   return `${prelude}${frameApiScript(surface, 'parent')}</script>\n</head>\n${pluginHtml}`
 }
 
-/** CSP header for every response of an isolated guest; the session, not CSP, denies the network. */
-export const PLUGIN_GUEST_CSP =
-  "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; " +
-  "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; " +
-  "media-src 'self' data: blob:; connect-src 'self' data: blob:; worker-src 'self' blob:; " +
-  "frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
-
 /** An HTML document served to an isolated guest. Navigation, popups and WebRTC are fenced by
  *  main per guest, so only the frame API is injected; the theme arrives with `hello`. */
 export function buildPluginGuestShellHtml(

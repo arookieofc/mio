@@ -1,5 +1,8 @@
 // Share query ranking between create-menu actions and agent launch options.
 
+import { isEcmaWhitespace as isMatchQueryWhitespace } from '../../../../../shared/text/ecma-whitespace'
+import { foldWhitespace } from '../../../../../shared/text/fold-whitespace'
+
 export type QueryTokenMatch = {
   allTokensMatched: boolean
   score: number
@@ -11,37 +14,7 @@ export function normalizeMatchQuery(value: string): string {
 
 // Keep whitespace folding linear for large pasted queries.
 function foldMatchQueryWhitespace(value: string): string {
-  let normalized = ''
-  let pendingWhitespace = false
-  for (let index = 0; index < value.length; index += 1) {
-    const code = value.charCodeAt(index)
-    if (isMatchQueryWhitespace(code)) {
-      pendingWhitespace = normalized.length > 0
-      continue
-    }
-    if (pendingWhitespace) {
-      normalized += ' '
-      pendingWhitespace = false
-    }
-    normalized += value.charAt(index)
-  }
-  return normalized
-}
-
-function isMatchQueryWhitespace(code: number): boolean {
-  return (
-    code === 32 ||
-    (code >= 9 && code <= 13) ||
-    code === 160 ||
-    code === 5760 ||
-    (code >= 8192 && code <= 8202) ||
-    code === 8232 ||
-    code === 8233 ||
-    code === 8239 ||
-    code === 8287 ||
-    code === 12288 ||
-    code === 65279
-  )
+  return foldWhitespace(value, isMatchQueryWhitespace)
 }
 
 export function tokenizeMatchValue(value: string): string[] {

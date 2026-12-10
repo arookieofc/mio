@@ -1,5 +1,9 @@
 import type { MioSessionId } from '../../../../../shared/agent-session/identity/mio-session-address'
 import {
+  bindRunRegressionAcceptance,
+  declinedDefectReason
+} from '../../../../automations/observation/run-regression-acceptance'
+import {
   AutomationPipelineSchema,
   pipelineGraph,
   pipelineWorkerFailureStops,
@@ -35,6 +39,7 @@ import type {
 import { assertPipelineCoordinatorFence } from './pipeline-node-override'
 import {
   eventContext,
+  assertRecordedRoute,
   retryFailedWorker,
   saveVisits,
   startVisit,
@@ -175,9 +180,7 @@ export function routePipelineVisit(
     const next = 'next' in decision ? [...decision.next].sort() : undefined
     const recorded = visit.rejected ?? visit.next
     if (recorded) {
-      if (JSON.stringify(recorded) !== JSON.stringify(next)) {
-        throw new Error('This visit already has a different route.')
-      }
+      assertRecordedRoute(visit, recorded, next, decision)
       return { task, stopped: state.stopped, github: visit.github }
     }
     if (state.stopped) {
@@ -242,9 +245,14 @@ export function routePipelineVisit(
     }
     visit.routeEvidence = { by: automatic || github ? 'mio' : 'coordinator', at: Date.now() }
     delete visit.awaitingGitHubChecks
-    if ('stopTest' in decision) {
+    const stop =
+      'stopTest' in decision
+        ? decision.stopTest
+        : !automatic && 'next' in decision && declinedDefectReason(state, visit, decision)
+    if (stop) {
       visit.rejected = []
-      state.stopped = decision.stopTest
+      state.stopped = stop
+      delete visit.hold
     } else if ('hold' in decision) {
       visit.hold = decision.hold
       if (github?.kind === 'checks' && github.state === 'pending') {
@@ -257,6 +265,10 @@ export function routePipelineVisit(
       ) {
         throw new Error('Choose distinct targets of outgoing edges.')
       }
+      if (!automatic && 'next' in decision) {
+        bindRunRegressionAcceptance(state, visit, next, decision.acceptance, task.result)
+      }
+      const question = visit.hold
       visit.next = next
       delete visit.hold
       const starts = next.flatMap((id) => {
@@ -268,7 +280,7 @@ export function routePipelineVisit(
         visit.rejected = next
         state.stopped = `The requested route would exceed the workflow limit of ${state.graph.maxSteps} visits. No visits were added.`
       } else if (starts.length) {
-        const context = eventContext(db, runId)
+        const context = eventContext(db, runId, question, decision)
         for (const { id, parents } of starts) {
           startVisit(db, runId, state, context, id, parents)
         }

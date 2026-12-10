@@ -1,4 +1,3 @@
-import type { useVisibleSidebarWorktrees } from './use-visible-worktrees'
 import type { useSidebarSectionRows } from './use-section-rows'
 import { makeRepo, makeWorktree } from '../../../worktree-jump/worktree-jump-palette-test-fixtures'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
@@ -50,66 +49,12 @@ export function ssh(status: SshConnectionStatus, targetId = 'target') {
   return { targetId, status, error: null, reconnectAttempt: 0 }
 }
 
-export function countArrayEntries<T>(values: readonly T[], visit: () => void): T[] {
-  const entries = [...values]
-  for (let index = 0; index < entries.length; index++) {
-    const entry = entries[index]!
-    Object.defineProperty(entries, index, {
-      get: () => {
-        visit()
-        return entry
-      }
-    })
-  }
-  return entries
-}
-export function countMapEntries<K, V>(values: ReadonlyMap<K, V>, visit: () => void): Map<K, V> {
-  const entries = new Map(values)
-  const keys = entries.keys.bind(entries)
-  const items = entries.values.bind(entries)
-  entries.keys = function* () {
-    for (const key of keys()) {
-      visit()
-      yield key
-    }
-    return undefined
-  }
-  entries.values = function* () {
-    for (const item of items()) {
-      visit()
-      yield item
-    }
-    return undefined
-  }
-  return entries
-}
-
 export const repo = { ...makeRepo(), executionHostId: 'runtime:A' as const, connectionId: 'target' }
 export const repoMap = new Map<string, Repo>([[repo.id, repo]])
 export const worktree = makeWorktree('workspace', 'Workspace', {
   runtimeOwnerEnvironmentId: 'A',
   creatorProvenance: { kind: 'paired-device', deviceId: 'mine' }
 })
-export const visibilityArgs: Parameters<typeof useVisibleSidebarWorktrees>[0] = {
-  filterState: {
-    showSleepingWorkspaces: true,
-    filterRepoIds: [],
-    hideDefaultBranchWorkspace: false,
-    hideAutomationGeneratedWorkspaces: false,
-    hideCliCreatedWorkspaces: false,
-    hideDetachedHeadWorkspaces: false,
-    hideWorkspacesFromOtherDevices: false,
-    alwaysShowDefaultBranchWorkspace: true,
-    visibleWorkspaceHostIds: null,
-    workspaceHostScope: 'all'
-  },
-  sortBy: 'recent',
-  sortedIds: [worktree.id],
-  repoMap,
-  worktreeLineageById: {},
-  defaultHostId: 'local',
-  agentSendTargetWorktreeId: null
-}
 export function sectionArgs(): Parameters<typeof useSidebarSectionRows>[0] {
   return {
     groupBy: 'repo',

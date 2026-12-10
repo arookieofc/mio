@@ -8,11 +8,7 @@ import {
   readTextFileRemote,
   writeTextFileRemoteAtomic
 } from '../agent-hooks/installation/remote/hook-text-files-remote'
-import {
-  AMP_PLUGIN_FILE,
-  AMP_PLUGIN_MARKER,
-  getAmpPluginSource
-} from './agent-status-plugin-source'
+import { getAmpPluginSource } from './agent-status-plugin-source'
 import {
   getPluginPath,
   getRemotePluginPath,
@@ -99,12 +95,3 @@ export class AmpHookService {
 }
 
 export const ampHookService = new AmpHookService()
-
-export const _internals = {
-  AMP_PLUGIN_FILE,
-  AMP_PLUGIN_MARKER,
-  getAmpPluginSource,
-  getPluginPath,
-  getRemotePluginPath,
-  isManagedPlugin
-}

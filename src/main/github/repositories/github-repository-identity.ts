@@ -1,3 +1,4 @@
+import { pruneExpiringMap } from '../../../shared/cache/expiring-map'
 import type { GitHubRepositoryIdentity as OwnerRepo } from '../../../shared/github/repositories/repository-identity'
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { runCoalescedProbe, type CoalescedProbes } from '../../git/remotes/coalesced-probe'
@@ -135,30 +136,8 @@ type OwnerRepoCacheEntry = {
 const ownerRepoCache = new Map<string, OwnerRepoCacheEntry>()
 const ownerRepoInFlight: CoalescedProbes<OwnerRepo | null> = new Map()
 
-/** @internal - exposed for tests only */
-export function _resetOwnerRepoCache(): void {
-  ownerRepoCache.clear()
-  ownerRepoInFlight.clear()
-}
-
-/** @internal - exposed for tests only */
-export function _getOwnerRepoCacheSize(): number {
-  return ownerRepoCache.size
-}
-
 function pruneOwnerRepoCache(now: number): void {
-  for (const [key, entry] of ownerRepoCache) {
-    if (entry.expiresAt <= now) {
-      ownerRepoCache.delete(key)
-    }
-  }
-  while (ownerRepoCache.size > OWNER_REPO_CACHE_MAX_ENTRIES) {
-    const oldestKey = ownerRepoCache.keys().next().value
-    if (oldestKey === undefined) {
-      return
-    }
-    ownerRepoCache.delete(oldestKey)
-  }
+  pruneExpiringMap(ownerRepoCache, OWNER_REPO_CACHE_MAX_ENTRIES, now)
 }
 
 export async function getRemoteUrlForRepo(
@@ -194,7 +173,7 @@ export async function getOwnerRepoForRemote(
   const now = Date.now()
   pruneOwnerRepoCache(now)
   const cached = ownerRepoCache.get(cacheKey)
-  if (cached && cached.expiresAt > now) {
+  if (cached) {
     // Revalidate signed hits so remote changes are immediately visible.
     if (cached.configSignature !== undefined) {
       const currentSignature = await readLocalGitConfigSignature(context)
@@ -207,10 +186,6 @@ export async function getOwnerRepoForRemote(
       return cached.value
     }
   }
-  if (cached && cached.expiresAt <= now) {
-    ownerRepoCache.delete(cacheKey)
-  }
-
   const nextConfigSignature = await readLocalGitConfigSignature(context)
   const refreshedNow = Date.now()
   const refreshedCached = ownerRepoCache.get(cacheKey)

@@ -1,10 +1,7 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React from 'react'
 import { Gauge, RefreshCw } from 'lucide-react'
 import { cn } from '@/lib/class-names'
-import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
-import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import { isWslDistroNotRunningRefusal } from '../../../../shared/remote-runtime/wsl-hosts/wsl-distro-not-running-refusal'
 import type {
   GetRateLimitResult,
   GitHubRateLimitSnapshot
@@ -13,8 +10,11 @@ import { useProviderRateLimitScope } from '@/components/provider-accounts/use-pr
 import { ProviderHostScopeControl } from '@/components/provider-accounts/ProviderHostScopeControl'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
-
-const REFRESH_INTERVAL_MS = 60_000
+import {
+  useRateLimitSnapshot,
+  type RateLimitSnapshotState
+} from '@/components/provider-accounts/use-rate-limit-snapshot'
+import { rateLimitBucketTone } from '../../../../shared/rate-limit-bucket-tone'
 
 type BucketKey = 'core' | 'search' | 'graphql'
 
@@ -64,84 +64,20 @@ export function formatGitHubRateLimitReset(resetAt: number): string {
 }
 
 export function toneForGitHubBucket(remaining: number, limit: number): 'ok' | 'warn' | 'crit' {
-  if (limit <= 0) {
-    return 'ok'
-  }
-  const pct = remaining / limit
-  if (pct < 0.1) {
-    return 'crit'
-  }
-  if (pct < 0.25) {
-    return 'warn'
-  }
-  return 'ok'
+  return rateLimitBucketTone(remaining, limit)
 }
 
 export function useGitHubRateLimitSnapshot(
   target: RuntimeClientTarget,
   options?: { autoRefresh?: boolean }
-): {
-  snapshot: GitHubRateLimitSnapshot | null
-  hasError: boolean
-  isFetching: boolean
-  refresh: (force?: boolean) => Promise<void>
-} {
-  const [snapshot, setSnapshot] = useState<GitHubRateLimitSnapshot | null>(null)
-  const [hasError, setHasError] = useState(false)
-  const [isFetching, setIsFetching] = useState(false)
-  const latestToken = useRef(0)
-  const hasSnapshot = useRef(false)
-  const autoRefresh = options?.autoRefresh ?? true
+): RateLimitSnapshotState<GitHubRateLimitSnapshot> {
+  return useRateLimitSnapshot(target, 'github.rateLimit', readGitHubRateLimit, options)
+}
 
-  const refresh = useCallback(
-    async (force = false): Promise<void> => {
-      const token = ++latestToken.current
-      // A stopped WSL distro (where the CLI lives) is no failure: keep the last numbers if any.
-      const keepsLastSnapshot = (error: unknown): boolean =>
-        hasSnapshot.current && isWslDistroNotRunningRefusal(error)
-      setIsFetching(true)
-      try {
-        const params = force ? { force: true } : undefined
-        const res =
-          target.kind === 'environment'
-            ? await callRuntimeRpc<GetRateLimitResult>(target, 'github.rateLimit', params ?? {}, {
-                timeoutMs: 30_000
-              })
-            : ((await window.api.gh.rateLimit(params)) as GetRateLimitResult | undefined)
-        if (token !== latestToken.current) {
-          return
-        }
-        if (res?.ok) {
-          hasSnapshot.current = true
-          setSnapshot(res.snapshot)
-          setHasError(false)
-        } else if (!keepsLastSnapshot(res?.error)) {
-          setHasError(true)
-        }
-      } catch (error) {
-        if (token === latestToken.current && !keepsLastSnapshot(error)) {
-          setHasError(true)
-        }
-      } finally {
-        if (token === latestToken.current) {
-          setIsFetching(false)
-        }
-      }
-    },
-    [target]
-  )
-
-  useEffect(() => {
-    if (!autoRefresh) {
-      return
-    }
-    return installWindowVisibilityInterval({
-      run: () => void refresh(false),
-      intervalMs: REFRESH_INTERVAL_MS
-    })
-  }, [autoRefresh, refresh])
-
-  return { snapshot, hasError, isFetching, refresh }
+function readGitHubRateLimit(params?: {
+  force?: boolean
+}): Promise<GetRateLimitResult | undefined> {
+  return window.api.gh.rateLimit(params)
 }
 
 function GitHubRateLimitRows({

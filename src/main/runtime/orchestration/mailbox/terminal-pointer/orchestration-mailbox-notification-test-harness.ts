@@ -10,10 +10,7 @@ import { MioRuntimeService } from '../../../mio-runtime'
 import { OrchestrationDb } from '../../db/orchestration-db'
 import type { RuntimeStore } from '../../../construction/runtime-store-contract'
 import { MIO_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
-import {
-  bindPaneFirst,
-  registerBoundPty
-} from '../../../terminal/layout/bind-first-pane.test-fixture'
+import { bindPaneFirst } from '../../../terminal/layout/bind-first-pane.test-fixture'
 import { publishHeadlessRuntimeGraph } from '../../../session-graph/headless-runtime-graph'
 
 export const TAB_ID = '11111111-1111-4111-8111-111111111111'
@@ -22,11 +19,6 @@ export const PANE_KEY = `${TAB_ID}:${LEAF_ID}`
 export const PTY_ID = 'pty-mailbox'
 export const TERMINAL_HANDLE = 'term_mailbox_consistency'
 export const SECOND_TAB_ID = '33333333-3333-4333-8333-333333333333'
-export const SECOND_LEAF_ID = '44444444-4444-4444-8444-444444444444'
-export const SECOND_PANE_KEY = `${SECOND_TAB_ID}:${SECOND_LEAF_ID}`
-export const SECOND_PTY_ID = 'pty-mailbox-second'
-export const SECOND_TERMINAL_HANDLE = 'term_mailbox_consistency_second'
-export const SECOND_LAUNCH_TOKEN = 'mailbox-consistency-second-launch'
 export const WORKTREE_ID = 'repo-mailbox::/tmp/mailbox'
 export const LAUNCH_TOKEN = 'mailbox-consistency-launch'
 export const temporaryDirectories: string[] = []
@@ -194,62 +186,6 @@ export async function createRuntime(
     ]
   })
   return { runtime, write, requestRepaint }
-}
-
-export async function registerSecondPane(
-  runtime: MioRuntimeService,
-  leafId = SECOND_LEAF_ID,
-  includeFirstPane = true
-): Promise<void> {
-  registerBoundPty(runtime, SECOND_PTY_ID, WORKTREE_ID, null, {
-    tabId: SECOND_TAB_ID,
-    leafId,
-    incarnationId: 'mailbox-second-incarnation',
-    agentLaunchAuthority: { launchToken: SECOND_LAUNCH_TOKEN, launchAgent: 'codex' }
-  })
-  runtime.registerPreAllocatedHandleForPty(SECOND_PTY_ID, SECOND_TERMINAL_HANDLE)
-  await runtime.syncWindowGraph(1, {
-    tabs: [
-      ...(includeFirstPane
-        ? [
-            {
-              tabId: TAB_ID,
-              worktreeId: WORKTREE_ID,
-              title: 'Codex',
-              activeLeafId: LEAF_ID,
-              layout: null
-            }
-          ]
-        : []),
-      {
-        tabId: SECOND_TAB_ID,
-        worktreeId: WORKTREE_ID,
-        title: 'Codex',
-        activeLeafId: leafId,
-        layout: null
-      }
-    ],
-    leaves: [
-      ...(includeFirstPane
-        ? [
-            {
-              tabId: TAB_ID,
-              worktreeId: WORKTREE_ID,
-              leafId: LEAF_ID,
-              paneRuntimeId: 1,
-              ptyId: PTY_ID
-            }
-          ]
-        : []),
-      {
-        tabId: SECOND_TAB_ID,
-        worktreeId: WORKTREE_ID,
-        leafId,
-        paneRuntimeId: 2,
-        ptyId: SECOND_PTY_ID
-      }
-    ]
-  })
 }
 
 export async function driveToLiveIdle(runtime: MioRuntimeService): Promise<void> {

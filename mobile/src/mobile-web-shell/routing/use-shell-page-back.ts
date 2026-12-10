@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
+import { useLatestRefAlways } from '../../hooks/use-latest-ref'
 import { BackHandler, Platform } from 'react-native'
 
 type GestureOptions = { setOptions: (options: { gestureEnabled: boolean }) => void }
@@ -18,11 +19,8 @@ export function useShellPageBack(args: {
 }): void {
   const { claimed } = args
   // Hold fresh caller callbacks without tearing down key registration on every render.
-  const latest = useRef(args)
   // Update after commit rather than replayable render; declare first so registration effects see current callbacks.
-  useEffect(() => {
-    latest.current = args
-  })
+  const latest = useLatestRefAlways(args)
 
   useEffect(() => {
     if (!claimed || Platform.OS !== 'android') {

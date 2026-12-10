@@ -28,7 +28,6 @@ export function createIpcPtyTransport(opts: IpcPtyTransportOptions = {}): PtyTra
   let lifecycleGeneration = 0
   let pendingConnectGeneration: number | null = null
   let lastExitGeneration: number | null = null
-  let suppressAttentionEvents = false
   let storedCallbacks: Parameters<PtyTransport['connect']>[0]['callbacks'] = {}
   const preconnectInputBuffer =
     opts.bufferInputUntilConnect || opts.preconnectInput?.length
@@ -54,11 +53,7 @@ export function createIpcPtyTransport(opts: IpcPtyTransportOptions = {}): PtyTra
   const outputProcessor = createPtyOutputProcessor({
     onTitleChange,
     onBell,
-    onAgentBecameIdle: (title, meta) => {
-      if (!suppressAttentionEvents) {
-        onAgentBecameIdle?.(title, meta)
-      }
-    },
+    onAgentBecameIdle,
     onAgentBecameWorking,
     onAgentExited,
     onAgentStatus
@@ -67,7 +62,6 @@ export function createIpcPtyTransport(opts: IpcPtyTransportOptions = {}): PtyTra
     outputProcessor,
     getPtyId: () => ptyId,
     getCallbacks: () => storedCallbacks,
-    getSuppressAttentionEvents: () => suppressAttentionEvents,
     markExited: () => {
       advancePtyLifecycle()
       lastExitGeneration = lifecycleGeneration
@@ -163,14 +157,10 @@ export function createIpcPtyTransport(opts: IpcPtyTransportOptions = {}): PtyTra
       try {
         attachIpcPty(options, {
           handlers,
-          outputProcessor,
           isDestroyed: () => destroyed || lifecycleGeneration !== attachGeneration,
           bind,
           isCurrent: (id) => lifecycleGeneration === attachGeneration && connected && ptyId === id,
-          setCallbacks,
-          setSuppressAttentionEvents: (value) => {
-            suppressAttentionEvents = value
-          }
+          setCallbacks
         })
       } catch (error) {
         preconnectInputBuffer?.clear()

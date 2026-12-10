@@ -1,4 +1,3 @@
-import type { FreshWorkspaceAgentLaunch } from '@/lib/workspace/creation/worktree-startup-payload'
 import type { TerminalState } from './terminal-state'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import type { TabSplitTarget } from '../slices/tabs/tabs-slice-contract'
@@ -8,14 +7,7 @@ import type {
 } from '../../../../shared/workspace-layout/terminal-tab-types'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
-import type {
-  AgentProviderSessionMetadata,
-  SleepingAgentLaunchConfig,
-  SleepingAgentSessionRecord
-} from '../../../../shared/agent-session/lifecycle/agent-session-resume'
-import type { StartupCommandDelivery } from '../../../../shared/agent-launch/startup/codex-startup-delivery'
-import type { SessionOptionValue } from '../../../../shared/native-chat/input/native-chat-session-options'
-import type { AgentStartedTelemetry } from '../../lib/workspace/creation/worktree-startup-payload'
+import type { SleepingAgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-resume'
 import type { AiVaultSessionTitle } from '../../../../shared/ai-vault/contracts/ai-vault-session-title'
 import type {
   GeneratedTabTitleUpdate,
@@ -42,6 +34,11 @@ import type {
 export type HostTerminalStop =
   | { failed: false; records: readonly SleepingAgentSessionRecord[] | null }
   | { failed: true; stoppedPtyIds: readonly string[] }
+
+type QueuedTerminalStartup = Omit<
+  TerminalState['pendingStartupByTabId'][string],
+  'resumeSource' | 'trustWorktreeId' | 'agentLaunch'
+>
 
 export type TerminalActions = {
   setTerminalStartupRestorationReady: (value: boolean) => void
@@ -219,58 +216,13 @@ export type TerminalActions = {
     sourceTabId: string
     targetTabId: string
   }) => void
-  queueTabStartupCommand: (
-    tabId: string,
-    startup: {
-      command?: string
-      delivery?: 'terminal-paste'
-      startupCommandDelivery?: StartupCommandDelivery
-      env?: Record<string, string>
-      envToDelete?: string[]
-      launchConfig?: SleepingAgentLaunchConfig
-      resumeProviderSession?: AgentProviderSessionMetadata
-      resumeOrigin?: 'saved'
-      launchToken?: string
-      launchAgent?: TuiAgent
-      freshAgentLaunch?: FreshWorkspaceAgentLaunch
-      agentArgsOverride?: string | null
-      draftPrompt?: string
-      sessionOptions?: Record<string, SessionOptionValue>
-      initialAgentStatus?: {
-        agent: TuiAgent
-        prompt: string
-      }
-      showSessionRestoredBanner?: boolean
-      telemetry?: AgentStartedTelemetry
-    }
-  ) => void
+  queueTabStartupCommand: (tabId: string, startup: QueuedTerminalStartup) => void
   queueTabInitialCwd: (tabId: string, cwd: string) => void
   consumeTabInitialCwd: (tabId: string) => string | null
   consumeTabStartupCommand: (
     tabId: string,
     expected?: TerminalState['pendingStartupByTabId'][string]
-  ) => {
-    command?: string
-    delivery?: 'terminal-paste'
-    startupCommandDelivery?: StartupCommandDelivery
-    env?: Record<string, string>
-    envToDelete?: string[]
-    launchConfig?: SleepingAgentLaunchConfig
-    resumeProviderSession?: AgentProviderSessionMetadata
-    resumeOrigin?: 'saved'
-    launchToken?: string
-    launchAgent?: TuiAgent
-    freshAgentLaunch?: FreshWorkspaceAgentLaunch
-    agentArgsOverride?: string | null
-    draftPrompt?: string
-    sessionOptions?: Record<string, SessionOptionValue>
-    initialAgentStatus?: {
-      agent: TuiAgent
-      prompt: string
-    }
-    showSessionRestoredBanner?: boolean
-    telemetry?: AgentStartedTelemetry
-  } | null
+  ) => QueuedTerminalStartup | null
   queueTabIssueCommandSplit: (
     tabId: string,
     issueCommand: {

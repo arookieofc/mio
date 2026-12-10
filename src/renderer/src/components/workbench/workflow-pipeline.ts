@@ -1,3 +1,5 @@
+import { workflowStepGroups } from './workflow-step-groups'
+import { compileBugfixPipeline } from './bugfix-pipeline'
 import {
   AutomationPipelineSchema,
   type AutomationPipelineNode,
@@ -31,29 +33,6 @@ function workerNode(
   }
 }
 
-function primaryNodes(nodes: readonly WorkflowNodeDef[]) {
-  const repairFor = new Map<string, WorkflowNodeDef>()
-  const primary = nodes.filter((node, index) => {
-    const owner =
-      node.kind === 'implement'
-        ? (node.repairFor ??
-          (node.id === 'fix-ci' && nodes[index - 1]?.id === 'ci' ? 'ci' : undefined))
-        : undefined
-    if (
-      !owner ||
-      !nodes.some((candidate) => candidate.id === owner && candidate.kind === 'verify')
-    ) {
-      return true
-    }
-    if (repairFor.has(owner)) {
-      throw new Error(`Check ${owner} has more than one repair step.`)
-    }
-    repairFor.set(owner, node)
-    return false
-  })
-  return { primary, repairFor }
-}
-
 /** Legacy Workbench YAML stays a list of steps; the host executes its compiled Run graph. */
 export function compileWorkflowPipeline(
   preset: WorkflowPreset,
@@ -61,10 +40,24 @@ export function compileWorkflowPipeline(
   selection: WorkflowAgentSelection,
   labelOf: (node: WorkflowNodeDef) => string
 ) {
+  if (preset.configurationError) {
+    throw new Error(preset.configurationError)
+  }
+  if (preset.id === 'bugfix' || preset.projectVerify || preset.regression) {
+    return compileBugfixPipeline(
+      preset.regression ?? 'from-run',
+      selection,
+      harnessPolicy,
+      preset.projectVerify
+    )
+  }
   if (new Set(preset.nodes.map((node) => node.id)).size !== preset.nodes.length) {
     throw new Error('Each workflow step needs a unique ID.')
   }
-  const { primary, repairFor } = primaryNodes(preset.nodes)
+  const { primary, repairFor, duplicateRepair } = workflowStepGroups(preset.nodes)
+  if (duplicateRepair) {
+    throw new Error(`Check ${duplicateRepair} has more than one repair step.`)
+  }
   const nodes: AutomationPipelineNode[] = []
   const edges: PipelineEdge[] = []
   const needCompletion = harnessPolicy.rules.commitPerFeature.mode === 'block'

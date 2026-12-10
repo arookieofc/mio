@@ -204,6 +204,7 @@ export function AppWorkspaceShell(props: {
   const toolsOnLeft = layout.toolsOnLeft
   const [leftToolsDock, setLeftToolsDock] = useState<HTMLDivElement | null>(null)
   const [rightToolsDock, setRightToolsDock] = useState<HTMLDivElement | null>(null)
+  const [rightRailToolsDock, setRightRailToolsDock] = useState<HTMLDivElement | null>(null)
   const toolsSidebar = layout.showRightSidebarControls ? (
     <RecoverableRenderErrorBoundary
       boundaryId="right-sidebar"
@@ -223,6 +224,7 @@ export function AppWorkspaceShell(props: {
         defaultSide={layout.toolsSidebarSide}
         leftDock={leftToolsDock}
         rightDock={rightToolsDock}
+        rightRailDock={layout.appRailVisible ? rightRailToolsDock : undefined}
       />
     </RecoverableRenderErrorBoundary>
   ) : null
@@ -306,7 +308,8 @@ export function AppWorkspaceShell(props: {
               {layout.stackedSidebarOpen ? (
                 <div className="titlebar">{titlebarMainStrip}</div>
               ) : null}
-              <div className="relative flex flex-1 min-w-0 min-h-0 overflow-hidden">
+              {/* Why: overflow-clip (not hidden) so focus or scrollIntoView can't scroll the frame and expose a strip below the page. */}
+              <div className="relative flex flex-1 min-w-0 min-h-0 overflow-clip">
                 {/* Match the open sidebar header’s alignment to prevent toggle jitter. */}
                 {layout.showToolsSidebarToggle &&
                   !toolsOnLeft &&
@@ -386,6 +389,7 @@ export function AppWorkspaceShell(props: {
               <AppRail
                 listVisible={layout.showSidebar && layout.sidebarOpen}
                 style={layout.leftSidebarStyle}
+                toolsDockRef={setRightRailToolsDock}
               />
             </AppRailPopupSide.Provider>
           </div>

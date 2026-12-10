@@ -1,5 +1,10 @@
 import * as path from 'node:path'
 
+import { setBoundedMapEntry } from '../../../../shared/collections/bounded-collection'
+import {
+  pruneExpiredMapEntries,
+  readUnexpiredMapEntry
+} from '../../../../shared/cache/expiring-map'
 import {
   type GitRuntimeOptions,
   gitOptionsForWorktree
@@ -28,30 +33,12 @@ function getSubmodulePathsCacheKey(worktreePath: string, options: GitRuntimeOpti
 }
 
 function pruneExpiredSubmodulePathsCache(now: number): void {
-  for (const [cacheKey, entry] of submodulePathsCache) {
-    if (entry.expiresAt <= now) {
-      submodulePathsCache.delete(cacheKey)
-    }
-  }
-}
-
-function trimSubmodulePathsCache(): void {
-  while (submodulePathsCache.size > MAX_SUBMODULE_PATHS_CACHE_ENTRIES) {
-    const oldestKey = submodulePathsCache.keys().next().value
-    if (oldestKey === undefined) {
-      break
-    }
-    submodulePathsCache.delete(oldestKey)
-  }
+  pruneExpiredMapEntries(submodulePathsCache, now)
 }
 
 function getCachedSubmodulePaths(cacheKey: string, now: number): string[] | null {
-  const cached = submodulePathsCache.get(cacheKey)
+  const cached = readUnexpiredMapEntry(submodulePathsCache, cacheKey, now)
   if (!cached) {
-    return null
-  }
-  if (cached.expiresAt <= now) {
-    submodulePathsCache.delete(cacheKey)
     return null
   }
   submodulePathsCache.delete(cacheKey)
@@ -60,9 +47,12 @@ function getCachedSubmodulePaths(cacheKey: string, now: number): string[] | null
 }
 
 function rememberSubmodulePaths(cacheKey: string, paths: string[], now: number): void {
-  submodulePathsCache.delete(cacheKey)
-  submodulePathsCache.set(cacheKey, { paths, expiresAt: now + SUBMODULE_PATHS_CACHE_TTL_MS })
-  trimSubmodulePathsCache()
+  setBoundedMapEntry(
+    submodulePathsCache,
+    cacheKey,
+    { paths, expiresAt: now + SUBMODULE_PATHS_CACHE_TTL_MS },
+    MAX_SUBMODULE_PATHS_CACHE_ENTRIES
+  )
 }
 
 /** Reject submodule paths that escape the parent worktree. */

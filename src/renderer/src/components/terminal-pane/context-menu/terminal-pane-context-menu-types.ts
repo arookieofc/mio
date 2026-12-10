@@ -5,6 +5,28 @@ import type { PaneCwdMap } from '../layout/split/resolve-split-cwd'
 import type { PreparedAgentSessionFork } from '../session-fork/terminal-agent-session-fork'
 import type { AgentSessionContinuationRequest } from '../../../../../shared/agent-session/conversation-context/agent-session-continuation'
 
+export type PaneContextMenuActions = {
+  onPaste: () => void
+  onSplitRight: () => void
+  onSplitDown: () => void
+  canEqualizePaneSizes: boolean
+  onEqualizePaneSizes: () => void
+  canExpandPane: boolean
+  onToggleExpand: () => void
+  canContinueAgentSessionInNewSession: boolean
+  onContinueAgentSessionInNewSession: () => void
+  onCopyAgentSessionContext: () => void
+  onSetTitle: () => void
+  canClearPaneTitle: boolean
+  onClearPaneTitle: () => void
+  onCopyTerminalId: () => void
+  onCopyPaneId: () => void
+  canCopyAgentSessionId: boolean
+  onCopyAgentSessionId: () => void
+  canClosePane: boolean
+  onClosePane: () => void
+}
+
 export type UseTerminalPaneContextMenuDeps = {
   managerRef: React.RefObject<PaneManager | null>
   paneTransportsRef: React.RefObject<Map<number, PtyTransport>>

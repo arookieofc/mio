@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { lstat, mkdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { openDirectory } from '../../../shared/open-directory'
+import { processMayBeAlive as processIsAlive } from '../../../shared/process-observation/process-may-be-alive'
 
 const OWNER_DIRECTORY_PREFIX = 'owner-'
 const OWNER_DIRECTORY_PATTERN =
@@ -73,13 +74,4 @@ function parseOwnerPid(name: string): number | null {
   }
   const pid = Number(match[1])
   return Number.isSafeInteger(pid) && pid > 0 ? pid : null
-}
-
-function processIsAlive(pid: number): boolean {
-  try {
-    process.kill(pid, 0)
-    return true
-  } catch (error) {
-    return (error as NodeJS.ErrnoException).code !== 'ESRCH'
-  }
 }

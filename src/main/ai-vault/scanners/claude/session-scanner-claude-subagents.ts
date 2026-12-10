@@ -12,13 +12,16 @@ import {
 } from '../../../../shared/agent-hook-listener/providers/claude/background-tasks/claude-task-notification-text'
 import {
   openTranscriptReadStream,
-  wslGatedReaddir,
   wslGatedReadFile,
   wslGatedStat
 } from '../../../native-chat/transcript-filesystem/wsl-transcript-fs-access'
-import { WslTranscriptFsError } from '../../../native-chat/transcript-filesystem/wsl-transcript-fs-error'
 import { recordSessionScanIssue, scanIssueTextFromError } from '../../parsing/session-scan-issues'
-import { sessionIdFromFileName, sessionSortTime } from '../../parsing/session-scanner-accumulator'
+import { sessionIdFromFileName } from '../../parsing/session-scanner-accumulator'
+import {
+  parseSubagentTranscriptBatches,
+  readSubagentTranscriptNames,
+  SUBAGENT_FS_PRIORITY
+} from '../session-scanner-subagent-listing'
 import { parseClaudeSessionFile } from './session-scanner-primary-parsers'
 import {
   isSubagentTranscriptFileName,
@@ -32,10 +35,6 @@ import { normalizeTitleText } from '../../parsing/session-scanner-text-normaliza
 
 // Without a terminal report, old transcripts have unknown status rather than remaining running.
 const SUBAGENT_RUNNING_RECENCY_MS = 5 * 60_000
-// Bound simultaneous streams to avoid stalling SSH/WSL reads.
-const SUBAGENT_PARSE_CONCURRENCY = 8
-// Bulk subagent reads use scan priority; reserve the exact lane for live transcript probes.
-const SUBAGENT_FS_PRIORITY = 'scan'
 
 const TOOL_USE_RESULT_MARKER = '"toolUseResult"'
 // Require agentId to avoid decoding large ordinary tool outputs during the status pass.
@@ -64,24 +63,12 @@ export async function listClaudeSubagentSessions(args: {
   const issues: AiVaultScanIssue[] = []
   const subagentsDir = subagentTranscriptsDirFor(args.parentFilePath)
 
-  let entries
-  try {
-    entries = await wslGatedReaddir(subagentsDir, SUBAGENT_FS_PRIORITY)
-  } catch (err) {
-    // Surface WSL gate refusal so the panel can retry instead of reporting no subagents.
-    if (err instanceof WslTranscriptFsError) {
-      recordSessionScanIssue(issues, {
-        agent: 'claude',
-        path: subagentsDir,
-        ...scanIssueTextFromError(err)
-      })
-    }
-    return { sessions: [], issues }
-  }
-
-  const transcriptNames = entries
-    .filter((entry) => isSubagentTranscriptFileName(entry.name, entry.isFile()))
-    .map((entry) => entry.name)
+  const transcriptNames = await readSubagentTranscriptNames(
+    subagentsDir,
+    'claude',
+    isSubagentTranscriptFileName,
+    issues
+  )
   if (transcriptNames.length === 0) {
     return { sessions: [], issues }
   }
@@ -89,31 +76,18 @@ export async function listClaudeSubagentSessions(args: {
   const statusByAgentId = await collectSubagentTaskStatuses(args.parentFilePath)
   // Derive parent identity from the layout; missing subagent sessionId must not substitute its own filename.
   const parentSessionId = sessionIdFromFileName(args.parentFilePath)
-  const parsed: (AiVaultSession | null)[] = []
-  for (let index = 0; index < transcriptNames.length; index += SUBAGENT_PARSE_CONCURRENCY) {
-    const batch = transcriptNames.slice(index, index + SUBAGENT_PARSE_CONCURRENCY)
-    const batchResults = await Promise.all(
-      batch.map((name) =>
-        parseSubagentTranscript({
-          filePath: join(subagentsDir, name),
-          agentId: subagentIdFromFileName(name),
-          parentSessionId,
-          statusByAgentId,
-          now,
-          platform,
-          issues
-        })
-      )
-    )
-    parsed.push(...batchResults)
-  }
-
-  return {
-    sessions: parsed
-      .filter((session): session is AiVaultSession => session !== null)
-      .sort((left, right) => sessionSortTime(right) - sessionSortTime(left)),
-    issues
-  }
+  const sessions = await parseSubagentTranscriptBatches(transcriptNames, (name) =>
+    parseSubagentTranscript({
+      filePath: join(subagentsDir, name),
+      agentId: subagentIdFromFileName(name),
+      parentSessionId,
+      statusByAgentId,
+      now,
+      platform,
+      issues
+    })
+  )
+  return { sessions, issues }
 }
 
 function subagentIdFromFileName(name: string): string {

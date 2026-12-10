@@ -1,3 +1,4 @@
+import { pruneExpiringMap } from '../../../shared/cache/expiring-map'
 // Resolve bound credentials into child environments only; never mutate process-wide auth or log tokens.
 import { ghExecFileAsync } from '../../git/command-runner/hosted-cli/gh-exec-file'
 import {
@@ -77,18 +78,7 @@ function stderrFromUnknown(error: unknown): string {
 }
 
 function pruneTokenCache(now: number): void {
-  for (const [key, entry] of tokenCache) {
-    if (entry.expiresAt <= now) {
-      tokenCache.delete(key)
-    }
-  }
-  while (tokenCache.size > CACHE_MAX_ENTRIES) {
-    const oldest = tokenCache.keys().next().value
-    if (oldest === undefined) {
-      return
-    }
-    tokenCache.delete(oldest)
-  }
+  pruneExpiringMap(tokenCache, CACHE_MAX_ENTRIES, now)
 }
 
 export function createGhBoundAccountUnavailableError(

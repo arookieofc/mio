@@ -120,8 +120,3 @@ export function noteTelemetryEventQueued(
     console.warn('[telemetry] failed to persist chat sampling day', err)
   }
 }
-
-export function resetEventSamplingForSession(): void {
-  chatMessageSentDay.clear()
-  unattributedHookReasonsSeen.clear()
-}

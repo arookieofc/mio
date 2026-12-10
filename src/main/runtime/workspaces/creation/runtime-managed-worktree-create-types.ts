@@ -2,12 +2,11 @@ import type { SessionOptionValue } from '../../../../shared/native-chat/input/na
 import type { RuntimeTerminalCreate } from '../../../../shared/terminal/runtime/runtime-terminal-create-contract'
 import type { AgentLaunchPreferences } from '../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import type { CreateWorktreeArgs } from '../../../../shared/worktree/create-types'
+import type { WorktreeCreationLinks } from '../../../../shared/worktree/creation/worktree-creation-links'
 import type {
   AutomationWorkspaceProvenance,
   CliWorkspaceProvenance,
   GitPushTarget,
-  WorkspaceLinkedItem,
-  WorkspaceAttachment,
   Worktree
 } from '../../../../shared/worktree/types'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
@@ -17,12 +16,11 @@ import type {
   CrossStoreInferredSource,
   CrossStoreParentRef
 } from '../../../../shared/worktree/lineage-types'
-import type { TaskSourceContext } from '../../../../shared/work-items/task-source-context'
 import type { WorktreeStartupDraftPaste } from '../startup/runtime-worktree-agent-startup'
 import type { RuntimeNavigationTarget } from '../../../../shared/remote-runtime/session-graph/runtime-navigation'
 import type { RuntimeRepoSelector } from '../catalog/runtime-repo-selector'
 
-export type RuntimeManagedWorktreeCreateArgs = {
+export type RuntimeManagedWorktreeCreateArgs = WorktreeCreationLinks & {
   /** A create someone asked for (UI, CLI, agent or paired client): its terminals may start a stopped WSL distro. */
   wslUserAct?: true
   repoSelector: RuntimeRepoSelector
@@ -33,19 +31,7 @@ export type RuntimeManagedWorktreeCreateArgs = {
   compareBaseRef?: string
   branchNameOverride?: string
   branchIntent?: CreateWorktreeArgs['branchIntent']
-  linkedIssue?: number | null
-  linkedPR?: number | null
   linkedLinearIssue?: string
-  linkedLinearIssueWorkspaceId?: string | null
-  linkedLinearIssueOrganizationUrlKey?: string | null
-  linkedGitLabMR?: number | null
-  linkedGitLabIssue?: number | null
-  linkedBitbucketPR?: number | null
-  linkedAzureDevOpsPR?: number | null
-  linkedGiteaPR?: number | null
-  linkedWorkItem?: WorkspaceLinkedItem | null
-  linkedItems?: WorkspaceAttachment[]
-  linkedTaskSourceContext?: TaskSourceContext | null
   comment?: string
   displayName?: string
   displayNameKind?: CreateWorktreeArgs['displayNameKind']

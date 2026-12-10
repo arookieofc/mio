@@ -2,22 +2,13 @@ import { useCallback, useDeferredValue, useMemo, useState } from 'react'
 import { isWorktreePaletteQueryTooLarge } from '../../../../../../shared/palette-match/worktree-palette-query-bounds'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { Worktree } from '../../../../../../shared/worktree/types'
+import { setsEqual } from '../../../../../../shared/collections/sets-equal'
 import {
   buildWorkspaceBoardPaletteDocuments,
   matchWorkspaceBoardWorktrees
 } from './workspace-kanban-search'
 
-function areWorktreeIdSetsEqual(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean {
-  if (a.size !== b.size) {
-    return false
-  }
-  for (const id of a) {
-    if (!b.has(id)) {
-      return false
-    }
-  }
-  return true
-}
+const areWorktreeIdSetsEqual = setsEqual
 
 export function useWorkspaceKanbanSearch(args: {
   open: boolean

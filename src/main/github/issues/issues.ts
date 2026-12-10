@@ -7,11 +7,11 @@ import type { LocalGitExecOptions } from '../repositories/github-repository-iden
 import {
   getIssueGitHubApiRepository,
   resolveGitHubRepoExecution,
-  resolveIssueGitHubApiRepositorySource
+  resolveIssueGitHubRepoExecution
 } from '../repositories/github-api-repository'
 // prettier-ignore
 import { ghExecFileAsync } from '../../git/command-runner/hosted-cli/gh-exec-file'
-import { acquire, release } from '../execution/github-operation-slots'
+import { withGitHubOperationSlot } from '../execution/github-operation-slots'
 import { classifyListIssuesError } from '../api/gh-error-classification'
 
 // Keep successful-empty and failed listings distinguishable; fallback toasts belong to the Tasks envelope.
@@ -39,33 +39,31 @@ export async function getIssue(
   if ((connectionId || repositoryOverride) && !ownerRepo) {
     return null
   }
-  await acquire()
-  try {
-    if (ownerRepo) {
+  return withGitHubOperationSlot(
+    async () => {
+      if (ownerRepo) {
+        const { stdout } = await ghExecFileAsync(
+          [
+            'api',
+            '--cache',
+            '300s',
+            `repos/${ownerRepo.owner}/${ownerRepo.repo}/issues/${issueNumber}`
+          ],
+          ghOptions
+        )
+        const data = JSON.parse(stdout)
+        return mapIssueInfo(data)
+      }
+      // Local compatibility path relies on gh repository discovery.
       const { stdout } = await ghExecFileAsync(
-        [
-          'api',
-          '--cache',
-          '300s',
-          `repos/${ownerRepo.owner}/${ownerRepo.repo}/issues/${issueNumber}`
-        ],
+        ['issue', 'view', String(issueNumber), '--json', 'number,title,state,url,labels,body'],
         ghOptions
       )
       const data = JSON.parse(stdout)
       return mapIssueInfo(data)
-    }
-    // Local compatibility path relies on gh repository discovery.
-    const { stdout } = await ghExecFileAsync(
-      ['issue', 'view', String(issueNumber), '--json', 'number,title,state,url,labels,body'],
-      ghOptions
-    )
-    const data = JSON.parse(stdout)
-    return mapIssueInfo(data)
-  } catch {
-    return null
-  } finally {
-    release()
-  }
+    },
+    () => null
+  )
 }
 
 /** Return classified failures separately so unavailable repositories cannot look like empty backlogs. */
@@ -76,17 +74,9 @@ export async function listIssues(
   connectionId?: string | null,
   localGitOptions: LocalGitExecOptions = {}
 ): Promise<IssueListResult> {
-  const { ownerRepo, ghOptions } = await resolveGitHubRepoExecution(
+  const { ownerRepo, ghOptions } = await resolveIssueGitHubRepoExecution(
     repoPath,
-    async () =>
-      (
-        await resolveIssueGitHubApiRepositorySource(
-          repoPath,
-          preference,
-          connectionId,
-          localGitOptions
-        )
-      ).source,
+    preference,
     connectionId,
     localGitOptions
   )
@@ -100,42 +90,42 @@ export async function listIssues(
       }
     }
   }
-  await acquire()
-  try {
-    if (ownerRepo) {
+  return withGitHubOperationSlot(
+    async () => {
+      if (ownerRepo) {
+        const { stdout } = await ghExecFileAsync(
+          [
+            'api',
+            '--cache',
+            '120s',
+            `repos/${ownerRepo.owner}/${ownerRepo.repo}/issues?per_page=${limit}&state=open&sort=updated&direction=desc`
+          ],
+          ghOptions
+        )
+        const data = JSON.parse(stdout) as Record<string, unknown>[]
+        // GitHub REST issues includes PRs; exclude them from this issue-only result.
+        return {
+          items: data
+            .filter((d) => !('pull_request' in d))
+            .map((d) => mapIssueInfo(d as Parameters<typeof mapIssueInfo>[0]))
+        }
+      }
+      // Local compatibility path relies on gh repository discovery.
       const { stdout } = await ghExecFileAsync(
-        [
-          'api',
-          '--cache',
-          '120s',
-          `repos/${ownerRepo.owner}/${ownerRepo.repo}/issues?per_page=${limit}&state=open&sort=updated&direction=desc`
-        ],
+        ['issue', 'list', '--json', 'number,title,state,url,labels', '--limit', String(limit)],
         ghOptions
       )
-      const data = JSON.parse(stdout) as Record<string, unknown>[]
-      // GitHub REST issues includes PRs; exclude them from this issue-only result.
+      const data = JSON.parse(stdout) as unknown[]
       return {
-        items: data
-          .filter((d) => !('pull_request' in d))
-          .map((d) => mapIssueInfo(d as Parameters<typeof mapIssueInfo>[0]))
+        items: data.map((d) => mapIssueInfo(d as Parameters<typeof mapIssueInfo>[0]))
+      }
+    },
+    (err) => {
+      const stderr = err instanceof Error ? err.message : String(err)
+      return {
+        items: [],
+        error: classifyListIssuesError(stderr)
       }
     }
-    // Local compatibility path relies on gh repository discovery.
-    const { stdout } = await ghExecFileAsync(
-      ['issue', 'list', '--json', 'number,title,state,url,labels', '--limit', String(limit)],
-      ghOptions
-    )
-    const data = JSON.parse(stdout) as unknown[]
-    return {
-      items: data.map((d) => mapIssueInfo(d as Parameters<typeof mapIssueInfo>[0]))
-    }
-  } catch (err) {
-    const stderr = err instanceof Error ? err.message : String(err)
-    return {
-      items: [],
-      error: classifyListIssuesError(stderr)
-    }
-  } finally {
-    release()
-  }
+  )
 }

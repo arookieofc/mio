@@ -11,7 +11,7 @@ import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent
 import { getStagedCommitContext } from '../../../git/source-control/mutations/staged-commit-context'
 import { SSH_HOST_NOT_SERVED_MESSAGE } from '../../../providers/ssh-host-not-served-error'
 import { loadPullRequestLinkedIssue } from '../../../source-control/pull-request-linked-issue'
-import { resolveHostedReviewBodyForGeneration } from '../../../source-control/pull-request-template'
+import { resolveHostedReviewBody } from '../../../source-control/pull-request-template'
 import { prepareLocalCommitMessageAgentEnv } from '../../../text-generation/execution/commit-message-agent-environment'
 import {
   cancelGenerateCommitMessageLocal,
@@ -197,11 +197,8 @@ export class RuntimeGitGenerationCommands {
     void linkedIssueDetailsPromise.catch(() => undefined)
     let context: Awaited<ReturnType<typeof getPullRequestDraftContext>>
     try {
-      const currentBody = await resolveHostedReviewBodyForGeneration({
-        body: input.body,
-        repoPath: target.worktree.path,
-        provider: input.provider,
-        useTemplate: input.useTemplate
+      const currentBody = await resolveHostedReviewBody(input, target.worktree.path, {
+        forGeneration: true
       })
       context = await getPullRequestDraftContext(pullRequestDraftGitExec(target), {
         base: input.base,

@@ -11,16 +11,22 @@ import { Input } from '../../ui/input'
 import { Label } from '../../ui/label'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { CollapseUnchangedRegionsSetting } from './CollapseUnchangedRegionsSetting'
-import { SettingsSegmentedControl, SettingsSwitchRow } from '../form-controls/SettingsFormControls'
+import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 import { useTranslate } from '@/i18n/use-translate'
 import { RichMarkdownSpellcheckSetting } from './RichMarkdownSpellcheckSetting'
 import { MarkdownDefaultViewSetting } from './MarkdownDefaultViewSetting'
+import { EditorOnOffSetting, EditorSegmentedSetting } from './EditorSegmentedSetting'
 import { DiffShowWhitespaceSetting } from './DiffShowWhitespaceSetting'
 import { EditorSaveBeforeRunSetting } from './EditorSaveBeforeRunSetting'
+import { EditorLiveTemplatesSetting } from './EditorLiveTemplatesSetting'
 import { EditorInlayHintsSetting } from './EditorInlayHintsSetting'
+import { EditorUsageHintsSetting } from './EditorUsageHintsSetting'
+import { EditorBreadcrumbsSetting } from './EditorBreadcrumbsSetting'
+import { EditorStickyScrollSetting } from './EditorStickyScrollSetting'
+import { EditorHighlightingSettings } from './EditorHighlightingSettings'
 import { EditorWordWrapSetting } from './EditorWordWrapSetting'
 import { EditorFontFamilySetting } from './EditorFontFamilySetting'
-import { EditorFormatOnSaveSetting } from './EditorFormatOnSaveSetting'
+import { EditorSourceSaveActionSettings } from './EditorFormatOnSaveSetting'
 import { EditorInsertFinalNewlineSetting } from './EditorInsertFinalNewlineSetting'
 import { EditorEndOfLineSetting } from './EditorEndOfLineSetting'
 import { EditorTypographySettings } from './EditorTypographySettings'
@@ -97,7 +103,7 @@ export function GeneralEditorSettingsSection({
       className="space-y-6"
     >
       <SettingsGroup title={t('settings.general.editorGroups.saving', 'Saving')}>
-        <EditorFormatOnSaveSetting settings={settings} updateSettings={updateSettings} />
+        <EditorSourceSaveActionSettings settings={settings} updateSettings={updateSettings} />
         <EditorInsertFinalNewlineSetting settings={settings} updateSettings={updateSettings} />
         <EditorEndOfLineSetting settings={settings} updateSettings={updateSettings} />
         <SearchableSetting
@@ -165,6 +171,10 @@ export function GeneralEditorSettingsSection({
         />
         <EditorTypographySettings settings={settings} updateSettings={updateSettings} />
         <EditorInlayHintsSetting settings={settings} updateSettings={updateSettings} />
+        <EditorHighlightingSettings settings={settings} updateSettings={updateSettings} />
+        <EditorBreadcrumbsSetting settings={settings} updateSettings={updateSettings} />
+        <EditorStickyScrollSetting settings={settings} updateSettings={updateSettings} />
+        <EditorUsageHintsSetting settings={settings} updateSettings={updateSettings} />
         <EditorWordWrapSetting settings={settings} updateSettings={updateSettings} />
         <SearchableSetting
           id={GENERAL_SETTING_ANCHORS.minimap}
@@ -208,7 +218,7 @@ export function GeneralEditorSettingsSection({
         </SearchableSetting>
       </SettingsGroup>
       <SettingsGroup title={t('settings.general.editorGroups.diffs', 'Diffs')}>
-        <SearchableSetting
+        <EditorSegmentedSetting
           id={GENERAL_SETTING_ANCHORS.diffView}
           title={t(
             'auto.components.settings.GeneralEditorSettingsSection.b11d620d45',
@@ -219,50 +229,25 @@ export function GeneralEditorSettingsSection({
             'Preferred presentation format for showing git diffs by default.'
           )}
           keywords={['diff', 'view', 'inline', 'side-by-side', 'split']}
-          className="flex items-center justify-between gap-4 py-3"
-        >
-          <div className="min-w-0 flex-1 space-y-0.5">
-            <Label>
-              {t(
-                'auto.components.settings.GeneralEditorSettingsSection.b11d620d45',
-                'Default diff view'
-              )}
-            </Label>
-            <p className="text-xs text-muted-foreground">
-              {t(
-                'auto.components.settings.GeneralEditorSettingsSection.b492397d34',
-                'Preferred presentation format for showing git diffs by default.'
-              )}
-            </p>
-          </div>
-          <SettingsSegmentedControl
-            ariaLabel={t(
-              'auto.components.settings.GeneralEditorSettingsSection.b11d620d45',
-              'Default diff view'
-            )}
-            value={settings.diffDefaultView}
-            onChange={(option) => updateSettings({ diffDefaultView: option })}
-            options={[
-              {
-                value: 'inline',
-                label: t(
-                  'auto.components.settings.GeneralEditorSettingsSection.05b6df93b3',
-                  'Inline'
-                )
-              },
-              {
-                value: 'side-by-side',
-                label: t(
-                  'auto.components.settings.GeneralEditorSettingsSection.12cbc0d0d6',
-                  'Side-by-side'
-                )
-              }
-            ]}
-          />
-        </SearchableSetting>
+          value={settings.diffDefaultView}
+          onChange={(option) => updateSettings({ diffDefaultView: option })}
+          options={[
+            {
+              value: 'inline',
+              label: t('auto.components.settings.GeneralEditorSettingsSection.05b6df93b3', 'Inline')
+            },
+            {
+              value: 'side-by-side',
+              label: t(
+                'auto.components.settings.GeneralEditorSettingsSection.12cbc0d0d6',
+                'Side-by-side'
+              )
+            }
+          ]}
+        />
         <DiffShowWhitespaceSetting settings={settings} updateSettings={updateSettings} />
         <CollapseUnchangedRegionsSetting settings={settings} updateSettings={updateSettings} />
-        <SearchableSetting
+        <EditorOnOffSetting
           id={GENERAL_SETTING_ANCHORS.diffWrap}
           title={t(
             'auto.components.settings.GeneralEditorSettingsSection.6f33c2a32f',
@@ -273,42 +258,10 @@ export function GeneralEditorSettingsSection({
             'Wrap long lines in diff editors instead of requiring horizontal scrolling.'
           )}
           keywords={['diff', 'word wrap', 'wrap', 'markdown', 'long lines']}
-          className="flex items-center justify-between gap-4 py-3"
-        >
-          <div className="min-w-0 flex-1 space-y-0.5">
-            <Label>
-              {t(
-                'auto.components.settings.GeneralEditorSettingsSection.6f33c2a32f',
-                'Diff word wrap'
-              )}
-            </Label>
-            <p className="text-xs text-muted-foreground">
-              {t(
-                'auto.components.settings.GeneralEditorSettingsSection.4aa4d9fb73',
-                'Wrap long lines in diff editors instead of requiring horizontal scrolling.'
-              )}
-            </p>
-          </div>
-          <SettingsSegmentedControl
-            ariaLabel={t(
-              'auto.components.settings.GeneralEditorSettingsSection.6f33c2a32f',
-              'Diff word wrap'
-            )}
-            value={settings.diffWordWrap ? 'on' : 'off'}
-            onChange={(option) => updateSettings({ diffWordWrap: option === 'on' })}
-            options={[
-              {
-                value: 'off',
-                label: t('auto.components.settings.GeneralEditorSettingsSection.bf16ef0af2', 'Off')
-              },
-              {
-                value: 'on',
-                label: t('auto.components.settings.GeneralEditorSettingsSection.3f6892f307', 'On')
-              }
-            ]}
-          />
-        </SearchableSetting>
-        <SearchableSetting
+          enabled={Boolean(settings.diffWordWrap)}
+          onChange={(enabled) => updateSettings({ diffWordWrap: enabled })}
+        />
+        <EditorSegmentedSetting
           id={GENERAL_SETTING_ANCHORS.diffTree}
           title={t(
             'auto.components.settings.GeneralEditorSettingsSection.3f63d16992',
@@ -319,50 +272,23 @@ export function GeneralEditorSettingsSection({
             'Show or hide the file tree when opening combined diff views.'
           )}
           keywords={['diff', 'tree', 'file tree', 'combined diff', 'sidebar']}
-          className="flex items-center justify-between gap-4 py-3"
-        >
-          <div className="min-w-0 flex-1 space-y-0.5">
-            <Label>
-              {t(
-                'auto.components.settings.GeneralEditorSettingsSection.3f63d16992',
-                'Default diff file tree'
-              )}
-            </Label>
-            <p className="text-xs text-muted-foreground">
-              {t(
-                'auto.components.settings.GeneralEditorSettingsSection.1b87897af9',
-                'Show or hide the file tree when opening combined diff views.'
-              )}
-            </p>
-          </div>
-          <SettingsSegmentedControl
-            ariaLabel={t(
-              'auto.components.settings.GeneralEditorSettingsSection.3f63d16992',
-              'Default diff file tree'
-            )}
-            value={settings.combinedDiffFileTreeVisibleByDefault ? 'shown' : 'hidden'}
-            onChange={(option) =>
-              updateSettings({ combinedDiffFileTreeVisibleByDefault: option === 'shown' })
+          value={settings.combinedDiffFileTreeVisibleByDefault ? 'shown' : 'hidden'}
+          onChange={(option) =>
+            updateSettings({ combinedDiffFileTreeVisibleByDefault: option === 'shown' })
+          }
+          options={[
+            {
+              value: 'shown',
+              label: t('auto.components.settings.GeneralEditorSettingsSection.73a09aad63', 'Shown')
+            },
+            {
+              value: 'hidden',
+              label: t('auto.components.settings.GeneralEditorSettingsSection.5a1ea6eaa2', 'Hidden')
             }
-            options={[
-              {
-                value: 'shown',
-                label: t(
-                  'auto.components.settings.GeneralEditorSettingsSection.73a09aad63',
-                  'Shown'
-                )
-              },
-              {
-                value: 'hidden',
-                label: t(
-                  'auto.components.settings.GeneralEditorSettingsSection.5a1ea6eaa2',
-                  'Hidden'
-                )
-              }
-            ]}
-          />
-        </SearchableSetting>
+          ]}
+        />
       </SettingsGroup>
+      <EditorLiveTemplatesSetting settings={settings} updateSettings={updateSettings} />
       <SettingsGroup title={t('settings.general.editorGroups.markdown', 'Markdown')}>
         <MarkdownDefaultViewSetting settings={settings} />
         <RichMarkdownSpellcheckSetting settings={settings} updateSettings={updateSettings} />

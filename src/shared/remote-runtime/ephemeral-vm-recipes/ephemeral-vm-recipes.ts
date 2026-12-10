@@ -227,13 +227,6 @@ export function getEphemeralVmRecipeResultCheckoutMode(
   return result.schemaVersion === 2 ? 'provisioned-root' : 'mio-worktree'
 }
 
-export function getEphemeralVmRecipeResultPairingCode(
-  result: EphemeralVmRecipeResult
-): string | null {
-  const connection = getEphemeralVmRecipeResultConnection(result)
-  return connection.type === 'mio-server' ? connection.pairingCode : null
-}
-
 export function isAbsoluteRuntimePath(path: string): boolean {
   return (
     path.startsWith('/') ||

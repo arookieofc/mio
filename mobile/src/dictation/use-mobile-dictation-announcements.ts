@@ -1,5 +1,6 @@
 import { translate } from '../i18n/mobile-i18n'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useLatestLayoutRefAlways } from '../hooks/use-latest-ref'
 import type { UseMobileDictationResult } from '../hooks/mobile-dictation-session-state'
 import { useAccessibilityAnnouncer } from '../platform/accessibility/accessibility-announcer'
 import { dictationAnnounceCopy } from './mobile-dictation-announce-copy'
@@ -17,10 +18,7 @@ export function useMobileDictationSpeech(): {
   liveText: MobileDictationLiveText
 } {
   const announce = useAccessibilityAnnouncer()
-  const announceRef = useRef(announce)
-  useLayoutEffect(() => {
-    announceRef.current = announce
-  })
+  const announceRef = useLatestLayoutRefAlways(announce)
   const [liveText, setLiveText] = useState<MobileDictationLiveText>({ text: '', id: 0 })
   const say = useCallback((message: string) => {
     void announceRef.current(message).then((spoken) => {

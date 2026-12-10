@@ -1,6 +1,6 @@
 import { useCallback, type Dispatch, type MutableRefObject, type SetStateAction } from 'react'
 import { translate } from '@/i18n/i18n'
-import { removeDiffSectionMeasuredHeight } from '@/components/editor/diff/sections/diff-section-height-cache'
+import { usePRFileSectionControls } from '@/components/github/pr-file-section-controls'
 import {
   getPRFileContentsRenderLimit,
   getPRFileDiffResult
@@ -198,57 +198,13 @@ export function usePRFileSectionLoader(args: {
     ]
   )
 
-  const retrySection = useCallback(
-    (index: number) => {
-      loadedIndicesRef.current.delete(index)
-      loadingIndicesRef.current.delete(index)
-      setSectionHeights((prev) => removeDiffSectionMeasuredHeight(prev, index))
-      setSections((prev) =>
-        prev.map((section, sectionIndex) =>
-          sectionIndex === index
-            ? {
-                ...section,
-                diffResult: null,
-                originalContent: '',
-                modifiedContent: '',
-                loading: true,
-                error: undefined,
-                largeDiffRenderLimit: null
-              }
-            : section
-        )
-      )
-      loadSection(index)
-    },
-    [loadSection, loadedIndicesRef, loadingIndicesRef, setSectionHeights, setSections]
-  )
-
-  const toggleSection = useCallback(
-    (index: number) => {
-      const shouldLoadAfterExpand = sectionsRef.current[index]?.collapsed ?? false
-      setSections((prev) =>
-        prev.map((section, sectionIndex) =>
-          sectionIndex === index ? { ...section, collapsed: !section.collapsed } : section
-        )
-      )
-      if (shouldLoadAfterExpand) {
-        window.requestAnimationFrame(() => loadSection(index))
-      }
-    },
-    [loadSection, sectionsRef, setSections]
-  )
-
-  const setAllSectionsCollapsed = useCallback(
-    (collapsed: boolean) => {
-      setSections((prev) => prev.map((section) => ({ ...section, collapsed })))
-      if (!collapsed) {
-        window.requestAnimationFrame(() => {
-          sectionsRef.current.forEach((_, index) => loadSection(index))
-        })
-      }
-    },
-    [loadSection, sectionsRef, setSections]
-  )
-
-  return { loadSection, retrySection, toggleSection, setAllSectionsCollapsed }
+  const controls = usePRFileSectionControls({
+    sectionsRef,
+    loadedIndicesRef,
+    loadingIndicesRef,
+    setSectionHeights,
+    setSections,
+    loadSection
+  })
+  return { loadSection, ...controls }
 }

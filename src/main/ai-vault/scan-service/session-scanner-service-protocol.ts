@@ -193,6 +193,7 @@ export function cacheServiceTitle(
   maxEntries = 4_096
 ): void {
   const key = `${title.agent}\0${title.sessionId}`
+  // Inline on purpose: the miod build smoke-imports this file with native Node type stripping, which cannot resolve extensionless value imports.
   titleIndex.delete(key)
   titleIndex.set(key, title)
   while (titleIndex.size > maxEntries) {

@@ -57,6 +57,18 @@ describe('terminal path helpers', () => {
     )
   })
 
+  it('keeps files of a workspace at a drive or filesystem root inside it', () => {
+    for (const [file, root, relative] of [
+      ['D:\\notes\\a.md', 'D:\\', 'notes/a.md'],
+      ['d:/notes/a.md', 'D:', 'notes/a.md'],
+      ['/etc/hosts', '/', 'etc/hosts']
+    ]) {
+      expect(isPathInsideWorktree(file, root)).toBe(true)
+      expect(toWorktreeRelativePath(file, root)).toBe(relative)
+    }
+    expect(isPathInsideWorktree('E:\\notes\\a.md', 'D:\\')).toBe(false)
+  })
+
   describe('extractTerminalFileLinks bare-filename tokens', () => {
     it('does not treat regular URL hosts as local file paths', () => {
       expect(
@@ -70,6 +82,25 @@ describe('terminal path helpers', () => {
       const paths = pathTexts('./src/file.ts is the entry point')
       expect(paths).toContain('./src/file.ts')
       expect(paths).not.toContain('file.ts')
+    })
+
+    it('links compiler and test-runner locations that end in a colon', () => {
+      const location = (lineText: string) =>
+        extractTerminalFileLinks(lineText).map(({ pathText, line, column, displayText }) => ({
+          pathText,
+          line,
+          column,
+          displayText
+        }))
+      expect(location('    main_test.go:15: expected 1, got 2')).toEqual([
+        { pathText: 'main_test.go', line: 15, column: null, displayText: 'main_test.go:15' }
+      ])
+      expect(location('foo.c:10:5: error: expected ;')).toEqual([
+        { pathText: 'foo.c', line: 10, column: 5, displayText: 'foo.c:10:5' }
+      ])
+      expect(location('Makefile:12: *** missing separator.  Stop.')).toEqual([
+        { pathText: 'Makefile', line: 12, column: null, displayText: 'Makefile:12' }
+      ])
     })
   })
 

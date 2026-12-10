@@ -1,3 +1,5 @@
+import { createRelease } from '../../../../shared/callbacks/create-release'
+
 export const BROWSER_NETWORK_TUNNEL_HOST_MAX_OUTBOUND_BYTES = 32 * 1024 * 1024
 export const BROWSER_NETWORK_TUNNEL_PROCESS_MAX_OUTBOUND_BYTES = 128 * 1024 * 1024
 
@@ -233,15 +235,4 @@ function readBufferedBytes(sources: Set<() => number>): number {
     }
   }
   return total
-}
-
-function createRelease(release: () => void): () => void {
-  let released = false
-  return () => {
-    if (released) {
-      return
-    }
-    released = true
-    release()
-  }
 }

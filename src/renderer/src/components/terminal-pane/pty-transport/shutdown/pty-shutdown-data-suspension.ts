@@ -1,3 +1,4 @@
+import { trimBoundedCollection } from '../../../../../../shared/collections/bounded-collection'
 import { clearPreHandlerPtyState, drainPreHandlerPtyData } from '../delivery/pty-pre-handler-buffer'
 import type { PtyDataMeta } from '../delivery/pty-dispatcher'
 import { PtyShutdownOutputQueue, type PtyShutdownOutputEvent } from './pty-shutdown-output-queue'
@@ -159,13 +160,7 @@ function settlePtyDataHandlerShutdown(ptyId: string, committed: boolean): void {
   } else if (pending.outputQueue.length > 0) {
     // Why: a hidden pane can detach during the RPC; retain rollback output until both ordered channels reattach.
     rolledBackShutdownEvents.set(ptyId, pending.outputQueue)
-    while (rolledBackShutdownEvents.size > ROLLED_BACK_SHUTDOWN_REPLAY_MAX_PTYS) {
-      const oldestPtyId = rolledBackShutdownEvents.keys().next().value
-      if (typeof oldestPtyId !== 'string') {
-        break
-      }
-      rolledBackShutdownEvents.delete(oldestPtyId)
-    }
+    trimBoundedCollection(rolledBackShutdownEvents, ROLLED_BACK_SHUTDOWN_REPLAY_MAX_PTYS)
   }
 }
 

@@ -139,6 +139,23 @@ test(
           }
         })
       )
+      writeFileSync(
+        output,
+        JSON.stringify({
+          auto: {
+            components: {
+              status: {
+                bar: {
+                  StatusBar: {
+                    '6d1042aa6f':
+                      '활성 계정의 Codex 사용량 한도 재설정 크레딧 1회를 사용해 재설정 가능한 사용량 구간을 즉시 초기화합니다.'
+                  }
+                }
+              }
+            }
+          }
+        })
+      )
       writeFileSync(cache, JSON.stringify({ 'test pin': 'cached', 'Example agent': '가짜' }))
       result = run()
       expect(result.status, result.stderr).toBe(0)

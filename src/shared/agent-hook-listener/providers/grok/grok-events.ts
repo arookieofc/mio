@@ -29,7 +29,8 @@ import {
   getGrokNotificationType,
   isGrokSubagentEvent,
   isGrokPermissionNotification,
-  isGrokRoutinePermissionPromptNotification
+  isGrokRoutinePermissionPromptNotification,
+  readGrokToolName
 } from './grok-tool-fields'
 
 function aliasedField(
@@ -156,10 +157,7 @@ export function normalizeGrokEvent(
   const notificationMessage = readString(hookPayload, 'message')
   const notificationType = getGrokNotificationType(hookPayload)
   const notificationLevel = readString(hookPayload, 'level')
-  const preToolName =
-    readString(hookPayload, 'toolName') ??
-    readString(hookPayload, 'tool_name') ??
-    readString(hookPayload, 'name')
+  const preToolName = readGrokToolName(hookPayload)
   // Why: Grok's ask_user_question is auto-allowed, so it fires PreToolUse while blocked on a human answer; map to waiting.
   const isUserInputPreTool =
     isGrokEvent(eventName, 'pre_tool_use') && isAskUserQuestionTool(preToolName)
@@ -264,11 +262,7 @@ export function normalizeGrokEvent(
       resetOnNewTurn: isNewTurnEvent('grok', eventName)
     }),
     agentType: 'grok',
-    toolName: snapshot.toolName,
-    toolInput: snapshot.toolInput,
-    interactivePrompt: snapshot.interactivePrompt,
-    lastAssistantMessage: snapshot.lastAssistantMessage,
-    lastAssistantMessageIsToolOutput: snapshot.lastAssistantMessageIsToolOutput,
+    ...snapshot,
     ...(resolution.workingMode ? { workingMode: resolution.workingMode } : {}),
     // Why: derived from the main agent, so the idle backstop that settles a cancelled turn held open by a task still reads interrupted.
     ...(mainAgent.outcome === 'cancellation' ? { interrupted: true } : {}),

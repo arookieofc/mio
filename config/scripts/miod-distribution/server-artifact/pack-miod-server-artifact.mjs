@@ -10,10 +10,11 @@ import {
   readFileSync,
   readdirSync,
   rmSync,
+  statSync,
   writeFileSync
 } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
-import { c as createTar } from 'tar'
+import { createSync as createTar } from 'tar'
 import {
   MIOD_NODE_RUNTIME_DIR_PREFIX,
   MIOD_RUNTIMES_DIRNAME,
@@ -232,7 +233,6 @@ export async function packMioServerArtifact({ templateDir, target, outDir }) {
   createTar(
     {
       file: archive,
-      sync: true,
       cwd: stagingRoot,
       gzip: { level: 9 },
       portable: true,
@@ -243,6 +243,9 @@ export async function packMioServerArtifact({ templateDir, target, outDir }) {
     [topDir, ...listEntries(staging).map((entry) => `${topDir}/${entry}`)]
   )
   rmSync(stagingRoot, { recursive: true, force: true })
+  if (statSync(archive).size === 0) {
+    throw new Error(`Packing ${name} produced an empty archive`)
+  }
   const digest = sha256(archive)
   writeFileSync(`${archive}.sha256`, `${digest}  ${name}.tar.gz\n`)
   return { archive, sha256: digest, topDir, miodVersion }

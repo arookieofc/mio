@@ -290,8 +290,8 @@ export function useFileExplorerTree(
 
   const rootCache = worktreePath ? dirCache[worktreePath] : undefined
 
-  const resetAndLoad = useCallback(
-    (options?: { wakeWslDistro?: boolean }) => {
+  const resetAndLoad: UseFileExplorerTreeResult['resetAndLoad'] = useCallback(
+    ({ wakeWslDistro, reloadExpanded } = {}) => {
       refreshGenerationRef.current++
       // Reset tokens so previous-worktree responses cannot repopulate the cleared tree.
       dirLoadTrackerRef.current.reset()
@@ -305,11 +305,10 @@ export function useFileExplorerTree(
       setSourceWorkspaceId(snapshot ? activeWorktreeId?.trim() || null : null)
       updateLoadingDirPaths(() => EMPTY_FILE_EXPLORER_LOADING_DIRS)
       setRootError(null)
-      if (snapshot) {
-        // Nothing applied this workspace's file changes while it was away, so recheck the snapshot.
-        void refreshTree({ wakeWslDistro: options?.wakeWslDistro, restoredSnapshot: true })
+      if (snapshot || reloadExpanded) {
+        void refreshTree({ wakeWslDistro, restoredSnapshot: Boolean(snapshot) })
       } else if (worktreePath) {
-        void loadDir(worktreePath, -1, { force: true, wakeWslDistro: options?.wakeWslDistro })
+        void loadDir(worktreePath, -1, { force: true, wakeWslDistro })
       }
     },
     [activeWorktreeId, worktreePath, loadDir, refreshTree, updateLoadingDirPaths]

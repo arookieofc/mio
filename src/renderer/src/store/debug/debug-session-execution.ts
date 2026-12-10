@@ -1,4 +1,9 @@
-import { invokeDebug, hasDebugTransport, type DebugCommand } from './debug-runtime-connection'
+import {
+  debugCapabilities,
+  invokeDebug,
+  hasDebugTransport,
+  type DebugCommand
+} from './debug-runtime-connection'
 import {
   captureDebugFrame,
   clearDebugFrameValues,
@@ -9,8 +14,8 @@ import {
 import { navigateToDebugSource, sessionFileKey, isSessionFile } from './debug-file-owner'
 import { normalizeDebugPathKey } from './debug-session-paths'
 import { createDebugSmartStepActions } from './debug-session-smart-step'
+import { restartSelectedFrame } from './debug-session-restart-frame'
 import type {
-  DebugCapabilities,
   DebugScope,
   DebugStackFrame,
   DebugThreadInfo,
@@ -18,8 +23,8 @@ import type {
 } from './debug-session-types'
 
 async function runThreadStep(command: DebugCommand, get: DebugGet, set: DebugSet): Promise<void> {
-  const { activeSessionId, activeThreadId } = get()
-  if (activeSessionId === null) {
+  const { activeSessionId, activeThreadId, restartingFrame } = get()
+  if (activeSessionId === null || restartingFrame) {
     return
   }
   await invokeDebug(command, {
@@ -37,6 +42,7 @@ export type DebugExecutionActions = Pick<
   | 'stepOver'
   | 'stepInto'
   | 'stepOut'
+  | 'restartFrame'
   | 'runToCursor'
   | 'startSmartStepInto'
   | 'selectSmartStepIndex'
@@ -73,7 +79,7 @@ export function createDebugExecutionActions(set: DebugSet, get: DebugGet): Debug
       const current = captureDebugFrame(get)
       const [threads, capabilities] = await Promise.all([
         invokeDebug<DebugThreadInfo[]>('threads', { session: sessionId }).catch(() => []),
-        invokeDebug<DebugCapabilities>('capabilities', { session: sessionId }).catch(() => null)
+        debugCapabilities(sessionId).catch(() => null)
       ])
       if (!current()) {
         return
@@ -124,6 +130,9 @@ export function createDebugExecutionActions(set: DebugSet, get: DebugGet): Debug
     },
 
     resume: async () => {
+      if (get().restartingFrame) {
+        return
+      }
       set({ status: 'running', stoppedLocation: null, smartStep: null })
       await runThreadStep('resume', get, set)
     },
@@ -140,6 +149,7 @@ export function createDebugExecutionActions(set: DebugSet, get: DebugGet): Debug
       set({ smartStep: null })
       return runThreadStep('step_out', get, set)
     },
+    restartFrame: () => restartSelectedFrame(get, set),
 
     runToCursor: async (
       filePath,
@@ -150,8 +160,8 @@ export function createDebugExecutionActions(set: DebugSet, get: DebugGet): Debug
       if (!isSessionFile(filePath, key)) {
         return
       }
-      const { activeSessionId, activeThreadId } = get()
-      if (activeSessionId === null || !hasDebugTransport()) {
+      const { activeSessionId, activeThreadId, restartingFrame } = get()
+      if (activeSessionId === null || restartingFrame || !hasDebugTransport()) {
         return
       }
       set({ status: 'running', stoppedLocation: null, smartStep: null })

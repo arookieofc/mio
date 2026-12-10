@@ -132,7 +132,7 @@ export const ORCHESTRATION_COMMAND_SPECS: CommandSpec[] = [
     summary: 'Route a completed workflow visit',
     booleanFlags: ['finish', 'verify-github'],
     usage:
-      'mio orchestration task-route --id <task_id> (--next <node[,node...]> | --finish | --hold <reason> | --verify-github [--pr <number>]) [--reason <text>] [--run <run_id>] [--from <handle>] [--retry-request <id>] [--json]',
+      'mio orchestration task-route --id <task_id> (--next <node[,node...]> [--acceptance-file <path|->] | --finish | --hold <reason> | --verify-github [--pr <number>]) [--reason <text>] [--run <run_id>] [--from <handle>] [--retry-request <id>] [--json]',
     allowedFlags: [
       ...GLOBAL_FLAGS,
       'id',
@@ -141,6 +141,7 @@ export const ORCHESTRATION_COMMAND_SPECS: CommandSpec[] = [
       'hold',
       'verify-github',
       'reason',
+      'acceptance-file',
       'pr',
       'run',
       'from',

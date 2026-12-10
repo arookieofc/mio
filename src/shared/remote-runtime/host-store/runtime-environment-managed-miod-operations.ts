@@ -20,7 +20,11 @@ import {
   writeRuntimeEnvironmentSidecarEntry
 } from './runtime-environment-sidecar'
 import { resolveEnvironmentFromStore } from './runtime-environment-store-operations'
-import { findCollidingEnvironmentName } from '../host-catalog/runtime-environment-name-collision'
+import {
+  assertNewManagedEnvironmentAvailable,
+  rebuildManagedRuntimePairing,
+  sameManagedPairing
+} from './runtime-environment-managed-pairing'
 
 /** Registers a server Mio deployed over SSH, paired through its own loopback tunnel. */
 export function addManagedMiodEnvironment(
@@ -38,19 +42,7 @@ export function addManagedMiodEnvironment(
     throw new RuntimeEnvironmentStoreError('invalid_argument', 'Invalid managed pairing code.')
   }
   const known = readEnvironmentStore(userDataPath, { recoverBlankStore: true }).environments
-  if (known.some((entry) => entry.id === args.id)) {
-    throw new RuntimeEnvironmentStoreError(
-      'invalid_argument',
-      `A server with id "${args.id}" already exists.`
-    )
-  }
-  const namesake = findCollidingEnvironmentName(known, args.name)
-  if (namesake) {
-    throw new RuntimeEnvironmentStoreError(
-      'invalid_argument',
-      `A server named "${namesake.name}" already exists.`
-    )
-  }
+  assertNewManagedEnvironmentAvailable(known, args)
   const environment = createEnvironmentFromPairingOffer({
     id: args.id,
     name: args.name,
@@ -155,25 +147,13 @@ function rebindManagedMiodPairing(
   const offer = nextOffer(current)
   const nextDeployment = { ...deployment, localPort: localPort ?? deployment.localPort }
   // Unchanged enrolled offers need no rewrite; each rewrite rebinds the sidecar.
-  if (samePairing(getPreferredPairingOffer(current), offer)) {
+  if (sameManagedPairing(getPreferredPairingOffer(current), offer)) {
     return current
   }
   const store = readPersistedEnvironmentStore(userDataPath)
   const existing = resolveEnvironmentFromStore(store, environmentId)
   const entry = readCurrentRuntimeEnvironmentSidecarEntry(userDataPath, existing)
-  const next = PersistedRuntimeEnvironmentSchema.parse({
-    ...createEnvironmentFromPairingOffer({
-      id: existing.id,
-      name: existing.name,
-      now: existing.createdAt,
-      offer,
-      runtimeId: existing.runtimeId,
-      connectionDependency: 'ssh-tunnel'
-    }),
-    updatedAt: now,
-    pairingRevision: Math.max(now, (existing.pairingRevision ?? existing.createdAt) + 1),
-    lastUsedAt: existing.lastUsedAt
-  })
+  const next = rebuildManagedRuntimePairing(existing, offer, now, 'ssh-tunnel')
   if (getPreferredLoopbackRuntimePort(next) !== nextDeployment.localPort) {
     throw new RuntimeEnvironmentStoreError(
       'invalid_argument',
@@ -198,15 +178,6 @@ function rebindManagedMiodPairing(
     miodDeployment: nextDeployment
   })
   return resolveEnvironmentFromStore(readEnvironmentStore(userDataPath), environmentId)
-}
-
-function samePairing(left: PairingOffer, right: PairingOffer): boolean {
-  return (
-    left.endpoint === right.endpoint &&
-    left.deviceToken === right.deviceToken &&
-    left.publicKeyB64 === right.publicKeyB64 &&
-    left.pairedDeviceId === right.pairedDeviceId
-  )
 }
 
 /** Mark migration before attempting commit so a crash cannot leave rollback to a premigration snapshot enabled. */

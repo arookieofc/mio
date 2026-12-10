@@ -1,18 +1,15 @@
 import assert from 'node:assert/strict'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
-import { fileURLToPath } from 'node:url'
-import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
+import { assertReadyHidden, createDevelopmentRendererProbe } from './hidden-renderer-connection.mjs'
 
 // Live Windows proof that viewport geometry on the Tauri path reaches ConPTY
 // like Electron's pty.resize: the shell itself must report the spawned size
 // and the resized size through $Host.UI.RawUI.WindowSize, and the renderer
 // bookkeeping (getSize) must agree. Refuses visible windows and foreign
 // checkouts, and kills only its own pane.
-const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
-const connections = new Set()
+const { root, connections, connectRenderer } = createDevelopmentRendererProbe()
 let page
 let id
 
@@ -52,7 +49,7 @@ async function readRawUiSize(marker, cols, rows, attempts = 15) {
 }
 
 try {
-  page = await connectDevelopmentRenderer(endpoint, connections)
+  page = await connectRenderer()
   await assertReadyHidden(page, root)
   const directory = await mkdtemp(join(root, '.cache', 'tauri-viewport-check-'))
   await mkdir(directory, { recursive: true })

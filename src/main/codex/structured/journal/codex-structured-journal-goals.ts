@@ -1,4 +1,5 @@
 import { AGENT_SESSION_THREAD_GOAL_ACCOUNTING_REVISION_SECONDS } from '../../../../shared/agent-session/thread-goals/agent-session-thread-goal'
+import { setBoundedMapEntry } from '../../../../shared/collections/bounded-collection'
 import { unhandledProviderFrameJournalItem } from '../../../native-chat/agent-session-wire/providers/unhandled-provider-frame'
 import type { StructuredAgentSessionEventSink } from '../../../native-chat/agent-session-wire/journal-ingress/structured-agent-session-event-sink'
 import {
@@ -123,15 +124,7 @@ export class CodexJournalGoals {
   }
 
   private remember(thread: string, state: GoalThreadState): void {
-    this.stateByThread.delete(thread)
-    this.stateByThread.set(thread, state)
-    while (this.stateByThread.size > MAX_CODEX_GOAL_THREADS) {
-      const oldest = this.stateByThread.keys().next().value
-      if (typeof oldest !== 'string') {
-        break
-      }
-      this.stateByThread.delete(oldest)
-    }
+    setBoundedMapEntry(this.stateByThread, thread, state, MAX_CODEX_GOAL_THREADS)
   }
 
   private synchronizeTransientEpoch(): void {

@@ -2,7 +2,7 @@ import { updateIssueForAgent as updateLinearIssueForAgent } from '../../../linea
 import { LinearWriteFailure } from '../../../linear/issues/linear-issue-write-support'
 import { writeIssueRelation } from '../../../linear/issues/issue-relation-write'
 import { linearError } from '../../../linear/issues/context/linear-access-errors'
-import type { LinearCurrentIssueContextHints } from '../../../../shared/linear/agent-access'
+import type { LinearStatusSetRequest } from '../../../../shared/linear/agent-access'
 import type {
   LinearIssueRelationWriteRequest,
   LinearIssueRelationWriteResult
@@ -12,13 +12,7 @@ import { RuntimeLinearSaveCommands } from './runtime-linear-save-commands'
 
 export class RuntimeLinearStateCommands extends RuntimeLinearSaveCommands {
   async linearIssueSetState(
-    params: {
-      input?: string
-      current?: boolean
-      workspaceId?: string
-      to: string
-      context?: LinearCurrentIssueContextHints
-    },
+    params: LinearStatusSetRequest,
     cancellation?: AbortSignal
   ): Promise<LinearStatusSetResult> {
     const {

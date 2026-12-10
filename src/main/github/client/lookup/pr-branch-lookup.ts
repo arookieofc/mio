@@ -12,10 +12,7 @@ import {
 } from '../../repositories/github-repository-host'
 
 import type { GhExecOptions } from './../github-exec-scope'
-import { isNoPullRequestError } from './../gh-error-predicates'
 import {
-  PR_LOOKUP_JSON_FIELDS,
-  normalizePullRequestLookupData,
   PR_BRANCH_LIST_JSON_FIELDS,
   mapRestPullRequest,
   pullRequestMatchesHeadRepository,
@@ -24,11 +21,10 @@ import {
   type RestPullRequest
 } from './pull-request-lookup-data'
 import { getPRByNumber } from './pr-number-lookup'
-import { hydratePullRequestLookupData } from './pull-request-lookup-hydration'
+import { lookupPRInGitContext } from './pull-request-lookup-hydration'
 import type { PRProviderReadOptions } from './shared-pr-provider-reads'
 import { revalidateGitHubRestJson } from '../../api/github-rest-revalidation'
 import { noteRepositoryRateLimitSpend } from '../../api/rate-limit'
-import { ownerRepoFromPullRequestUrl } from '../github-exec-scope'
 
 const BRANCH_PR_LOOKUP_PAGE_SIZE = 10
 
@@ -223,35 +219,5 @@ export async function lookupPRByBranchName(args: {
       : { data: null, dataRepo: null }
   }
 
-  try {
-    noteRepositoryRateLimitSpend(null, 'graphql', 1, args.ghOptions)
-    const { stdout } = await ghExecFileAsync(
-      ['pr', 'view', args.branchName, '--json', PR_LOOKUP_JSON_FIELDS],
-      args.ghOptions
-    )
-    const parsedData: PullRequestLookupData = JSON.parse(stdout)
-    const repository = ownerRepoFromPullRequestUrl(parsedData.url)
-    const data = repository
-      ? await hydratePullRequestLookupData(
-          repository,
-          { ...parsedData, checksUnavailable: true },
-          args.ghOptions,
-          args.executionScope,
-          args.reads
-        )
-      : {
-          ...normalizePullRequestLookupData(parsedData),
-          statusCheckRollup: [],
-          checksUnavailable: true
-        }
-    const lookup = { data, dataRepo: null }
-    return !args.policy || (await args.policy.accepts(lookup.data, null))
-      ? lookup
-      : { data: null, dataRepo: null }
-  } catch (err) {
-    if (isNoPullRequestError(err)) {
-      return { data: null, dataRepo: null }
-    }
-    throw err
-  }
+  return lookupPRInGitContext(args, () => args.branchName)
 }

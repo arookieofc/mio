@@ -2,6 +2,7 @@ import type {
   BranchAutoRenameAttemptEvent,
   BranchAutoRenameOutcome
 } from '../../../shared/worktree/branch-auto-rename-attempt'
+import { setBoundedMapEntry } from '../../../shared/collections/bounded-collection'
 import {
   clearFirstWorkGenerationFailures,
   recordFirstWorkGenerationFailure,
@@ -38,13 +39,6 @@ export type FirstWorkAttemptDeps = {
 }
 
 let notifyAttempt: (event: BranchAutoRenameAttemptEvent) => void = () => {}
-
-/** The desktop UI installs this; headless serve has no listener. */
-export function installFirstWorkAttemptNotifier(
-  notifier: (event: BranchAutoRenameAttemptEvent) => void
-): void {
-  notifyAttempt = notifier
-}
 
 type AttemptEntry = {
   incarnation: string
@@ -106,15 +100,7 @@ export function waitForFirstWorkAttempt(
 
 function rememberSettled(worktreeId: string, incarnation: string): void {
   // Bound long-lived deduplication at the cost of occasional re-probes.
-  settled.delete(worktreeId)
-  settled.set(worktreeId, incarnation)
-  while (settled.size > FIRST_WORK_BRANCH_RENAME_SETTLED_CACHE_LIMIT) {
-    const oldest = settled.keys().next().value
-    if (typeof oldest !== 'string') {
-      return
-    }
-    settled.delete(oldest)
-  }
+  setBoundedMapEntry(settled, worktreeId, incarnation, FIRST_WORK_BRANCH_RENAME_SETTLED_CACHE_LIMIT)
 }
 
 /** Admits one attempt; a stale entry for another incarnation is superseded, never joined. */

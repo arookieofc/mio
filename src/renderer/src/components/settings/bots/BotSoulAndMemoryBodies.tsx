@@ -1,14 +1,16 @@
 // A bot's SOUL.md editor and MEMORY.md panel, read from its home on the computer that runs it.
 import { Loader2 } from 'lucide-react'
-import type { BotRef } from '@/lib/bot-hosts'
+import type { Bot } from '../../../../../shared/bot-types'
 import { Button } from '@/components/ui/button'
 import { useBotHostOffline } from '@/lib/bot-host-views'
 import { useTranslate } from '@/i18n/use-translate'
 import { useBotHostLabel } from '../../bots/use-bot-host-label'
+import { BotMemoryTopicFiles } from '../../bots/settings-view/BotMemoryTopicFiles'
 import { BotMemoryPanel } from './BotMemoryPanel'
 import { BotSoulEditor } from './BotSoulEditor'
 import type { BotHome } from './bot-home-files'
 import { type BotHomeFile, useBotHomeFile } from './use-bot-home-file'
+import { useBotMemoryTopics } from './use-bot-memory-topics'
 
 function BotHomeFileBody({
   home,
@@ -88,23 +90,34 @@ export function BotMemoryBody({
   bot,
   home,
   defaultTab,
-  onOpenAsFile,
-  children
+  onOpenAsFile
 }: {
-  bot: BotRef
+  bot: Bot
   home: BotHome
   defaultTab?: 'facts' | 'history'
   onOpenAsFile?: () => void
-  /** After the facts: the topic files. */
-  children?: React.ReactNode
 }): React.ReactNode {
   const memory = useBotHomeFile(home, 'MEMORY.md')
+  const topics = useBotMemoryTopics(home)
   return (
     <BotHomeFileBody home={home} file={memory} name="MEMORY.md">
       {(file) => (
-        <BotMemoryPanel bot={bot} file={file} defaultTab={defaultTab} onOpenAsFile={onOpenAsFile}>
-          {children}
-        </BotMemoryPanel>
+        <BotMemoryPanel
+          bot={bot}
+          file={file}
+          defaultTab={defaultTab}
+          onOpenAsFile={onOpenAsFile}
+          topics={topics?.topics}
+          renderTopics={(names, showArchive) => (
+            <BotMemoryTopicFiles
+              bot={bot}
+              home={home}
+              listing={topics}
+              topics={names}
+              showArchive={showArchive}
+            />
+          )}
+        />
       )}
     </BotHomeFileBody>
   )

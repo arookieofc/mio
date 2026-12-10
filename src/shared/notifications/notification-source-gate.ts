@@ -1,7 +1,7 @@
 import { isAgentNeedsInputAlert } from './mobile-push-alert'
 import type { HostNotificationSettings } from './notification-settings-types'
 
-type SourceGateSettings = HostNotificationSettings
+type SourceGateSettings = HostNotificationSettings & { gitlabTodos?: boolean }
 
 /** The desktop's per-source preferences; paired phones receive an alert only when this allows it. */
 export function isNotificationSourceEnabled(
@@ -14,6 +14,9 @@ export function isNotificationSourceEnabled(
   }
   if (source === 'terminal-bell') {
     return settings.terminalBell
+  }
+  if (source === 'gitlab-todo') {
+    return settings.gitlabTodos !== false
   }
   if (source !== 'agent-task-complete') {
     return true

@@ -6,12 +6,9 @@ import type {
   RuntimeFileReadChunkResult
 } from '../../../shared/file-content/runtime-file-read'
 import { callRuntimeRpc } from './rpc/calls/runtime-rpc-call'
-import type {
-  RuntimeFileOperationArgs,
-  RuntimeFileReadArgs,
-  RuntimeReadableFileContent
-} from './files/runtime-file-client-types'
+import type { RuntimeFileOperationArgs } from './files/runtime-file-client-types'
 import { isTauriNativeHost } from '@/web/tauri-native-bridge'
+import { decodeBase64Bytes, encodeBase64Bytes as bytesToBase64 } from '@/lib/base64-bytes'
 
 const DIRECT_SSH_READ_CHUNK_BYTES = 384 * 1024
 const DIRECT_SSH_MAX_FILE_BYTES = 50 * 1024 * 1024
@@ -71,13 +68,6 @@ export async function statDirectSshFile(
   return { size: chunk.size, isDirectory: false, mtime: chunk.mtime }
 }
 
-export async function readDirectSshFileContent(
-  context: RuntimeFileReadArgs
-): Promise<RuntimeReadableFileContent> {
-  const result = await readDirectSshFileBytes(context, context.filePath)
-  return directSshPreviewResult(context.filePath, result)
-}
-
 export async function readDirectSshFilePreview(
   context: DirectSshFileContext,
   filePath: string
@@ -106,53 +96,6 @@ export async function cacheDirectSshFilePreview(
     contentBase64,
     ...(preview.mimeType ? { contentType: preview.mimeType } : {})
   })
-}
-
-export async function downloadDirectSshFile(
-  context: DirectSshFileContext,
-  filePath: string,
-  suggestedName: string
-): Promise<{ canceled: true } | { canceled: false; destinationPath: string }> {
-  const download = await window.api.fs.startDownloadedFile({ suggestedName })
-  if (download.canceled) {
-    return download
-  }
-
-  let finished = false
-  try {
-    let offset = 0
-    for (;;) {
-      const chunk = await readDirectSshFileChunk(
-        context,
-        filePath,
-        offset,
-        DIRECT_SSH_READ_CHUNK_BYTES
-      )
-      if (chunk.bytesRead > 0) {
-        await window.api.fs.appendDownloadedFileChunk({
-          transferId: download.transferId,
-          contentBase64: chunk.contentBase64
-        })
-      }
-      if (offset + chunk.bytesRead > chunk.size) {
-        throw new Error('Remote file download returned more bytes than its reported size')
-      }
-      offset += chunk.bytesRead
-      if (chunk.eof) {
-        break
-      }
-      if (chunk.bytesRead <= 0) {
-        throw new Error('Remote file download stalled before reaching EOF')
-      }
-    }
-    const result = await window.api.fs.finishDownloadedFile({ transferId: download.transferId })
-    finished = true
-    return result
-  } finally {
-    if (!finished) {
-      await window.api.fs.cancelDownloadedFile({ transferId: download.transferId }).catch(() => {})
-    }
-  }
 }
 
 async function readDirectSshFileBytes(
@@ -233,19 +176,9 @@ function decodeChunk(contentBase64: unknown, bytesRead: unknown): Uint8Array {
   ) {
     throw new Error('Remote file read returned an invalid chunk')
   }
-  const binary = atob(contentBase64)
-  const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0))
+  const bytes = decodeBase64Bytes(contentBase64)
   if (bytes.length !== bytesRead) {
     throw new Error('Remote file read returned an invalid chunk')
   }
   return bytes
-}
-
-function bytesToBase64(bytes: Uint8Array): string {
-  const parts: string[] = []
-  const slice = 0x2000 * 3
-  for (let start = 0; start < bytes.length; start += slice) {
-    parts.push(btoa(String.fromCharCode(...bytes.subarray(start, start + slice))))
-  }
-  return parts.join('')
 }

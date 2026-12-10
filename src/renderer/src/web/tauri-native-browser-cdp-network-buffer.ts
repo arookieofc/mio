@@ -35,7 +35,9 @@ function pushCompletedNetworkEntry(
   }
 }
 
-function normalizeTimestamp(value: unknown): number {
+// CDP timestamps mix wall-ms and monotonic seconds across domains; normalize
+// to wall-ms so log consumers see the same clock as the rest of the result.
+export function normalizeCdpTimestamp(value: unknown): number {
   if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
     return Date.now()
   }
@@ -67,7 +69,7 @@ export function recordNetworkEvent(
     buffers.networkPending.set(requestId, {
       url: typeof request.url === 'string' ? request.url : '',
       method: typeof request.method === 'string' ? request.method : '',
-      timestamp: normalizeTimestamp(params.timestamp),
+      timestamp: normalizeCdpTimestamp(params.timestamp),
       status: 0,
       mimeType: ''
     })

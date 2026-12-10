@@ -1,4 +1,9 @@
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml'
+import {
+  bugfixRegressionSchema,
+  type BugfixRegression
+} from '../../../../shared/automations/bugfix-regression'
+import { WORKFLOW_PRESETS } from './workflow-presets'
 import type {
   WorkflowCliShell,
   WorkflowNodeDef,
@@ -20,9 +25,35 @@ type RawYamlStep = {
 }
 
 type RawYamlWorkflow = {
+  regression?: unknown
+  verify?: unknown
   name?: unknown
   description?: unknown
   steps?: unknown
+}
+
+export function projectBugfixPreset(workflows: readonly WorkflowPreset[], rootPath: string | null) {
+  const root = rootPath?.replace(/[\\/]+$/, '').replaceAll('\\', '/')
+  const project =
+    (root &&
+      workflows.find(
+        (workflow) =>
+          (workflow.regression || workflow.projectVerify || workflow.configurationError) &&
+          ['bugfix.yml', 'bugfix.yaml'].some(
+            (name) => workflow.filePath?.replaceAll('\\', '/') === `${root}/.mio/workflows/${name}`
+          )
+      )) ||
+    undefined
+  if (!project) {
+    return undefined
+  }
+  const builtin = WORKFLOW_PRESETS.find((preset) => preset.id === 'bugfix')!
+  return {
+    ...builtin,
+    filePath: project.filePath,
+    projectVerify: project.projectVerify ?? project.regression?.verify,
+    configurationError: project.configurationError
+  }
 }
 
 function normalizeShell(raw: unknown): WorkflowCliShell | undefined {
@@ -68,7 +99,28 @@ export function parseWorkflowYaml(
 ): WorkflowPreset | null {
   try {
     const doc: RawYamlWorkflow | null = parseYaml(content)
-    if (!doc || typeof doc !== 'object' || !Array.isArray(doc.steps)) {
+    if (!doc || typeof doc !== 'object') {
+      return null
+    }
+    const projectVerify =
+      /^bugfix\.ya?ml$/i.test(fileName) && !doc.steps && typeof doc.verify === 'string'
+        ? doc.verify.trim()
+        : undefined
+    if (doc.regression !== undefined || (projectVerify && projectVerify.length <= 4000)) {
+      const preset = WORKFLOW_PRESETS.find((item) => item.id === 'bugfix')!
+      return {
+        ...preset,
+        id: `yaml:${fileName}`,
+        filePath,
+        custom: true,
+        nameKey: undefined,
+        defaultName: typeof doc.name === 'string' ? doc.name : preset.defaultName,
+        ...(doc.regression !== undefined
+          ? { regression: bugfixRegressionSchema.parse(doc.regression) }
+          : { projectVerify })
+      }
+    }
+    if (!Array.isArray(doc.steps)) {
       return null
     }
     const nodes: WorkflowNodeDef[] = doc.steps
@@ -132,11 +184,17 @@ export function parseWorkflowYaml(
 
 export async function loadRepoYamlWorkflows(
   rootPath: string,
-  connectionId?: string
+  connectionId?: string,
+  reader?: {
+    list: (dir: string) => Promise<{ name: string; isDirectory: boolean }[]>
+    read: (file: string) => Promise<{ content: string; isBinary: boolean }>
+  }
 ): Promise<WorkflowPreset[]> {
   const workflowsDir = `${rootPath.replace(/[\\/]+$/, '')}/.mio/workflows`
   try {
-    const entries = await window.api.fs.readDir({ dirPath: workflowsDir, connectionId })
+    const entries = await (reader
+      ? reader.list(workflowsDir)
+      : window.api.fs.readDir({ dirPath: workflowsDir, connectionId }))
     const yamlFiles = entries.filter(
       (entry) => !entry.isDirectory && /\.(ya?ml)$/i.test(entry.name)
     )
@@ -144,11 +202,26 @@ export async function loadRepoYamlWorkflows(
       yamlFiles.map(async (entry) => {
         const filePath = `${workflowsDir}/${entry.name}`
         try {
-          const file = await window.api.fs.readFile({ filePath, connectionId })
+          const file = await (reader
+            ? reader.read(filePath)
+            : window.api.fs.readFile({ filePath, connectionId }))
           if (file.isBinary) {
             return null
           }
-          return parseWorkflowYaml(file.content, entry.name, filePath)
+          const workflow = parseWorkflowYaml(file.content, entry.name, filePath)
+          if (!workflow && /^bugfix\.ya?ml$/i.test(entry.name)) {
+            const configurationError = `Check the workflow configuration in ${filePath}. Supply valid regression settings or workflow steps.`
+            return {
+              id: `yaml:${entry.name}`,
+              defaultName: entry.name,
+              defaultDescription: configurationError,
+              configurationError,
+              filePath,
+              custom: true,
+              nodes: []
+            } satisfies WorkflowPreset
+          }
+          return workflow
         } catch {
           return null
         }
@@ -163,8 +236,12 @@ export async function loadRepoYamlWorkflows(
 export function serializeWorkflowYaml(
   name: string,
   description: string,
-  nodes: readonly WorkflowNodeDef[]
+  nodes: readonly WorkflowNodeDef[],
+  regression?: BugfixRegression
 ): string {
+  if (regression) {
+    return stringifyYaml({ name, description, regression })
+  }
   const doc = {
     name,
     description,

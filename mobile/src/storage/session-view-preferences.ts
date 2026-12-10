@@ -128,14 +128,6 @@ async function readSessionViewOverridesStorage(
   return { overrides: new Map(), loaded: true }
 }
 
-// Scope overrides by host/worktree so colliding tab ids cannot activate another host’s transcript watcher.
-export async function loadSessionViewOverrides(
-  hostId: string,
-  worktreeId: string
-): Promise<Map<string, MobileSessionView>> {
-  return (await readSessionViewOverridesPreference(hostId, worktreeId)).overrides
-}
-
 // Distinguish empty preferences from unavailable storage.
 export async function readSessionViewOverridesPreference(
   hostId: string,

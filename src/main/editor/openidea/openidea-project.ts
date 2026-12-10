@@ -9,9 +9,12 @@ import type {
 import { getAppEnvironment, hasAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { OpenIdeaDocuments } from './openidea-documents'
 import { startOpenIdeaServer } from './openidea-server'
+import { OpenIdeaLibrarySources } from './openidea-library-sources'
+import type { OpenIdeaLibrarySourceResult } from '../../../shared/rpc-contract/editor/openidea-library-source'
+import type { OpenIdeaLibraryTreeOperation } from '../../../shared/rpc-contract/editor/openidea-library-tree'
 
-async function openProject(binary: string, root: string) {
-  const server = startOpenIdeaServer(binary)
+async function openProject(binary: string, root: string, dedicatedDebugger: boolean) {
+  const server = startOpenIdeaServer(binary, dedicatedDebugger)
   try {
     await server.initialize()
     await server.invoke('open_project', { path: root })
@@ -27,6 +30,7 @@ type Project = {
   users: number
   idle?: NodeJS.Timeout
   documents: OpenIdeaDocuments
+  libraries: OpenIdeaLibrarySources
   nextRequest: number
 }
 const projects = new Map<string, Project>()
@@ -44,8 +48,14 @@ function closeProjects(): void {
   registeredShutdown = false
 }
 
-export async function acquireOpenIdeaProject(binary: string, root: string, owner: string) {
-  const key = JSON.stringify([root, owner])
+export async function acquireOpenIdeaProject(
+  binary: string,
+  root: string,
+  owner: string,
+  purpose: 'editor' | 'debugger' = 'editor'
+) {
+  const dedicatedDebugger = purpose === 'debugger' && process.platform === 'win32'
+  const key = JSON.stringify(dedicatedDebugger ? [root, owner, purpose] : [root, owner])
   let project = projects.get(key)
   if (!project) {
     if (!registeredShutdown && hasAppEnvironment()) {
@@ -53,10 +63,11 @@ export async function acquireOpenIdeaProject(binary: string, root: string, owner
       registeredShutdown = true
     }
     project = {
-      server: openProject(binary, root),
+      server: openProject(binary, root, dedicatedDebugger),
       users: 0,
       nextRequest: 1,
-      documents: new OpenIdeaDocuments(root)
+      documents: new OpenIdeaDocuments(root),
+      libraries: new OpenIdeaLibrarySources(root)
     }
     projects.set(key, project)
   }
@@ -80,13 +91,15 @@ export async function acquireOpenIdeaProject(binary: string, root: string, owner
     if (projects.get(key) !== retained) {
       return
     }
-    if (server.closed) {
+    if (server.closed || (dedicatedDebugger && retained.users === 0)) {
       projects.delete(key)
+      server.close()
     } else if (retained.users === 0) {
+      const delay = Math.max(120_000, retained.documents.editHistory.expiresAt - Date.now())
       retained.idle = setTimeout(() => {
         projects.delete(key)
         server.close()
-      }, 120_000)
+      }, delay)
       retained.idle.unref()
     }
   }
@@ -133,10 +146,50 @@ export async function runOpenIdeaDocumentOperation(
   operation: OpenIdeaDocumentOperation,
   workspace: string
 ): Promise<OpenIdeaDocumentResult> {
-  if (operation.kind !== 'open' && !projects.has(JSON.stringify([root, owner]))) {
+  if (
+    operation.kind !== 'open' &&
+    operation.kind !== 'openDisk' &&
+    !projects.has(JSON.stringify([root, owner]))
+  ) {
     return { kind: 'expired' }
   }
-  return withProject(binary, root, owner, (project, server) =>
-    project.documents.run(server, path, operation, workspace)
+  return withProject(binary, root, owner, async (project, server) => {
+    const result = await project.documents.run(server, path, operation, workspace)
+    if (
+      operation.kind !== 'navigate' ||
+      operation.action === 'references' ||
+      result.kind !== 'locations'
+    ) {
+      return result
+    }
+    const items = await project.libraries.identifyLocations(server, workspace, result.items)
+    return { ...result, items }
+  })
+}
+
+export function browseOpenIdeaLibraries(
+  binary: string,
+  root: string,
+  caller: string,
+  workspace: string,
+  operation: OpenIdeaLibraryTreeOperation
+) {
+  return withProject(binary, root, caller, (project, server) =>
+    project.libraries.browse(server, workspace, operation)
+  )
+}
+
+export async function readOpenIdeaLibrarySource(
+  binary: string,
+  root: string,
+  caller: string,
+  workspace: string,
+  handle: string
+): Promise<OpenIdeaLibrarySourceResult> {
+  if (!projects.has(JSON.stringify([root, caller]))) {
+    return { kind: 'unavailable' }
+  }
+  return withProject(binary, root, caller, (project, server) =>
+    project.libraries.read(server, workspace, handle)
   )
 }

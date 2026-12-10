@@ -5,8 +5,8 @@ import { useTranslate } from '@/i18n/use-translate'
 import type { Bot } from '../../../../../shared/bot-types'
 import { type BotHome, readBotHomeFile } from '../../settings/bots/bot-home-files'
 import { openBotHomeFileTab } from '../../settings/bots/bot-home-file-open'
+import type { BotMemoryTopics } from '../../settings/bots/use-bot-memory-topics'
 import { BOT_MEMORY_ARCHIVE } from '../../../../../shared/bots/bot-memory-archive'
-import { useBotMemoryTopics } from '../../settings/bots/use-bot-memory-topics'
 import { SettingsInsetGroup, SettingsInsetRow } from './BotSettingsRows'
 
 const memoryPath = (name: string): string => `memory/${name}`
@@ -37,16 +37,22 @@ function useLineCounts(home: BotHome, names: readonly string[]): ReadonlyMap<str
 
 export function BotMemoryTopicFiles({
   bot,
-  home
+  home,
+  listing,
+  topics,
+  showArchive
 }: {
   bot: Bot
   home: BotHome
+  listing: BotMemoryTopics | null
+  topics: readonly string[]
+  showArchive: boolean
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const listing = useBotMemoryTopics(home)
-  const names = listing ? [...listing.topics, ...(listing.archive ? [BOT_MEMORY_ARCHIVE] : [])] : []
+  const names = listing?.archive ? [...listing.topics, BOT_MEMORY_ARCHIVE] : (listing?.topics ?? [])
   const counts = useLineCounts(home, names)
-  if (!listing || names.length === 0) {
+  const archive = showArchive && listing?.archive
+  if (topics.length === 0 && !archive) {
     return null
   }
   const lines = (name: string): string | undefined => {
@@ -62,9 +68,9 @@ export function BotMemoryTopicFiles({
   const openIcon = <ExternalLink className="size-3.5 text-muted-foreground" />
   return (
     <div className="flex flex-col gap-3.5">
-      {listing.topics.length > 0 ? (
+      {topics.length > 0 ? (
         <SettingsInsetGroup title={t('bots.settingsView.topicFiles', 'Topic files')}>
-          {listing.topics.map((name) => (
+          {topics.map((name) => (
             <SettingsInsetRow
               key={name}
               icon={<FileText />}
@@ -76,7 +82,7 @@ export function BotMemoryTopicFiles({
           ))}
         </SettingsInsetGroup>
       ) : null}
-      {listing.archive ? (
+      {archive ? (
         <SettingsInsetGroup>
           <SettingsInsetRow
             icon={<History />}

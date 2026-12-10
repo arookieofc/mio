@@ -33,7 +33,7 @@ export type HostLaunchedTools = {
   folder: string
   agent: string
   workspace: HostWorkspace
-  /** Each resolved server's digest, by name (`mcpServersForLaunch`). */
+  /** Each resolved server's digest, by name. */
   digests: Readonly<Record<string, string>>
   /** The list's epoch read before it: Mio's own writes and sign-ins since then advance it. */
   epoch: number

@@ -1,10 +1,9 @@
 import type { LinearSlice, LinearSliceGet, LinearSliceSet } from './linear-slice-contract'
 import {
-  linearConnect,
-  linearDisconnect,
-  linearDisconnectWorkspace,
+  linearConnectForTarget,
+  linearDisconnectWorkspaceForTarget,
   linearSelectWorkspace,
-  linearTestConnection
+  linearTestConnectionForTarget
 } from '@/runtime/linear/runtime-linear-client'
 import {
   beginLinearMutation,
@@ -51,7 +50,7 @@ export function createLinearConnectionActions(
     testLinearConnection: async (workspaceId) => {
       const { scope, current } = begin()
       try {
-        const result = await linearTestConnection(scope.settings, workspaceId)
+        const result = await linearTestConnectionForTarget(scope.target, workspaceId)
         if (current()) {
           if (result.ok) {
             acknowledgeLinearAccount(set, get, scope, result.viewer, result.workspace)
@@ -70,7 +69,7 @@ export function createLinearConnectionActions(
     connectLinear: async (apiKey) => {
       const { scope, current } = begin()
       try {
-        const result = await linearConnect(scope.settings, apiKey)
+        const result = await linearConnectForTarget(scope.target, apiKey)
         if (current()) {
           if (result.ok) {
             acknowledgeLinearAccount(set, get, scope, result.viewer, result.workspace)
@@ -99,14 +98,14 @@ export function createLinearConnectionActions(
     disconnectLinear: async () => {
       const { scope, current } = begin()
       detachLinearIssuePublication(scope, true)
-      await linearDisconnect(scope.settings)
+      await linearDisconnectWorkspaceForTarget(scope.target)
       if (current()) {
         publishLinearAccountStatus(set, get, scope, { connected: false, viewer: null })
       }
     },
     disconnectLinearWorkspace: async (workspaceId) => {
       const { scope, current } = begin()
-      await linearDisconnectWorkspace(scope.settings, workspaceId)
+      await linearDisconnectWorkspaceForTarget(scope.target, workspaceId)
       if (current()) {
         removeLinearAccountWorkspaces(set, get, scope, [workspaceId])
         if (

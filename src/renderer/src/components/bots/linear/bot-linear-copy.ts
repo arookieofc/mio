@@ -66,11 +66,6 @@ export function linearHowToAsk(bot: Bot): string {
   )
 }
 
-/** A connector row's description: "Globex · linear.app/globex". */
-export function linearWorkspaceDescription(name: string, urlKey: string | undefined): string {
-  return urlKey ? `${name} · linear.app/${urlKey}` : name
-}
-
 /** A workspace as the owner should recognize it: its name can be copied, its linear.app address can't. */
 export function linearWorkspaceLabel(name: string, urlKey: string | undefined): string {
   return urlKey ? `${name} (linear.app/${urlKey})` : name

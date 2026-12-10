@@ -1,4 +1,8 @@
 import type { TabGroupLayoutNode } from '../../../../shared/workspace-layout/tab-groups/tab-types'
+import {
+  pruneTabGroupLayout as pruneLayout,
+  replaceLeaf
+} from '../../../../shared/workspace-layout/tab-groups/tab-group-layout-tree'
 
 function collectLayoutGroupIds(node: TabGroupLayoutNode | null | undefined, ids: string[]): void {
   if (!node) {
@@ -10,27 +14,6 @@ function collectLayoutGroupIds(node: TabGroupLayoutNode | null | undefined, ids:
   }
   collectLayoutGroupIds(node.first, ids)
   collectLayoutGroupIds(node.second, ids)
-}
-
-function pruneLayout(
-  node: TabGroupLayoutNode | null | undefined,
-  retainedGroupIds: ReadonlySet<string>
-): TabGroupLayoutNode | null {
-  if (!node) {
-    return null
-  }
-  if (node.type === 'leaf') {
-    return retainedGroupIds.has(node.groupId) ? node : null
-  }
-  const first = pruneLayout(node.first, retainedGroupIds)
-  const second = pruneLayout(node.second, retainedGroupIds)
-  if (!first) {
-    return second
-  }
-  if (!second) {
-    return first
-  }
-  return { ...node, first, second }
 }
 
 function appendMissingGroups(
@@ -52,21 +35,6 @@ function appendMissingGroups(
     presentSet.add(groupId)
   }
   return next
-}
-
-function replaceLeaf(
-  node: TabGroupLayoutNode,
-  groupId: string,
-  replacement: TabGroupLayoutNode
-): TabGroupLayoutNode {
-  if (node.type === 'leaf') {
-    return node.groupId === groupId ? replacement : node
-  }
-  return {
-    ...node,
-    first: replaceLeaf(node.first, groupId, replacement),
-    second: replaceLeaf(node.second, groupId, replacement)
-  }
 }
 
 export function hasExactTerminalOrphanGroupLayout(

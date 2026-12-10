@@ -1,8 +1,11 @@
 import { readStreamedSessionDocument } from '../../transcripts/session-document-stream'
 import { openTranscriptReadStream } from '../../../native-chat/transcript-filesystem/wsl-transcript-fs-access'
 import type { AiVaultSession } from '../../../../shared/ai-vault/contracts/ai-vault-types'
-import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import type { FileWithMtime, SessionAccumulator } from '../../session-scanner-types'
+import type {
+  FileWithMtime,
+  SessionAccumulator,
+  SessionParseHostOptions
+} from '../../session-scanner-types'
 import type { TranscriptMessageSink } from '../../transcripts/session-transcript-consumers'
 import {
   createAccumulator,
@@ -15,16 +18,11 @@ import {
   decodeSessionMessage,
   type DecodedSessionMessage
 } from '../../transcripts/session-decoded-message'
-import { arrayValue, asRecord } from '../../parsing/session-record-fields'
+import { asRecord } from '../../parsing/session-record-fields'
 import { extractString } from '../../../../shared/text/trimmed-string'
 import { ownRetainedString } from '../../../../shared/text/own-retained-string'
 import { extractContentText } from '../../parsing/session-scanner-text-normalization'
 import { numberValue } from '../../parsing/session-scanner-token-values'
-
-type ParserSessionOptions = {
-  executionHostId?: ExecutionHostId
-  executionHostPlatform?: NodeJS.Platform | null
-}
 
 export async function parseDevinSessionFile(
   file: FileWithMtime,
@@ -40,43 +38,6 @@ export async function parseDevinSessionFile(
     signal,
     messages
   )
-}
-
-export function parseDevinSessionContent(
-  file: FileWithMtime,
-  content: string,
-  platform: NodeJS.Platform = process.platform,
-  options: ParserSessionOptions = {}
-): AiVaultSession | null {
-  return parseDevinSessionRecord(file, content, platform, options)
-}
-
-function parseDevinSessionRecord(
-  file: FileWithMtime,
-  content: string,
-  platform: NodeJS.Platform,
-  options: ParserSessionOptions,
-  messages?: TranscriptMessageSink
-): AiVaultSession | null {
-  const record = asRecord(JSON.parse(content) as unknown)
-  if (!record) {
-    return null
-  }
-  const sessionId =
-    extractString(record.session_id) ??
-    extractString(record.sessionId) ??
-    sessionIdFromFileName(file.path)
-  const accumulator = createAccumulator({ agent: 'devin', file, sessionId, messages })
-  const agentRecord = asRecord(record.agent)
-  accumulator.model =
-    extractString(agentRecord?.model_name) ??
-    extractString(agentRecord?.model) ??
-    extractString(record.generation_model)
-  accumulator.cwd = extractString(record.working_directory)
-  for (const step of arrayValue(record.steps)) {
-    consumeDevinSessionStep(accumulator, step)
-  }
-  return finalizeSession(accumulator, platform, options)
 }
 
 function decodeDevinStepMessage(
@@ -185,7 +146,7 @@ export async function parseDevinSessionDocument(
   file: FileWithMtime,
   bytes: AsyncIterable<Buffer>,
   platform: NodeJS.Platform,
-  options: ParserSessionOptions,
+  options: SessionParseHostOptions,
   signal?: AbortSignal,
   messages?: TranscriptMessageSink
 ): Promise<AiVaultSession | null> {

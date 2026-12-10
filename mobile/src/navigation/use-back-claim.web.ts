@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
+import { useLatestRefAlways } from '../hooks/use-latest-ref'
 import { usePageBridgeClientIfPresent } from '../transport/connection/client-context.web'
 import type { BackClaim } from './use-back-claim'
 
@@ -6,11 +7,8 @@ import type { BackClaim } from './use-back-claim'
 export function useBackClaim(claim: BackClaim): void {
   // Hold handler/client refs to avoid churn; one client lives for the document, and null outside its provider means nothing to claim.
   const client = usePageBridgeClientIfPresent()
-  const latest = useRef({ claim, client })
   // Refresh refs after commit before registration so discarded renders cannot change active behavior.
-  useEffect(() => {
-    latest.current = { claim, client }
-  })
+  const latest = useLatestRefAlways({ claim, client })
   const claimed = claim !== null && client !== null
 
   useEffect(() => {

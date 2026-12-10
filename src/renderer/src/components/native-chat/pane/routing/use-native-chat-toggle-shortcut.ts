@@ -1,5 +1,6 @@
 import { usePluginCommands } from '@/store/plugins/catalog/plugin-contribution-catalog'
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect } from 'react'
+import { useLatestLayoutRef } from '@/hooks/useLatestRef'
 import { matchesRecentTabSwitcherChord } from '../../../../../../shared/keybindings/window-shortcut-policy'
 import {
   globalShortcutTargetYields,
@@ -52,10 +53,7 @@ export function resolveNativeChatToggleShortcutDetectedAgent({
 /** Toggle supported agent-terminal views only on the key event’s originating workspace surface. */
 export function useNativeChatToggleShortcut(worktreeId: string, isWorktreeActive: boolean): void {
   const pluginCommands = usePluginCommands()
-  const pluginCommandsRef = useRef(pluginCommands)
-  useLayoutEffect(() => {
-    pluginCommandsRef.current = pluginCommands
-  }, [pluginCommands])
+  const pluginCommandsRef = useLatestLayoutRef(pluginCommands)
   useEffect(() => {
     if (!isWorktreeActive) {
       return

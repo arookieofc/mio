@@ -21,10 +21,6 @@ export type RecipeVmWaker = {
 
 let registered: RecipeVmWaker | null = null
 
-export function registerRecipeVmWaker(waker: RecipeVmWaker | null): void {
-  registered = waker
-}
-
 export function getRecipeVmWaker(): RecipeVmWaker | null {
   return registered
 }

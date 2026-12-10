@@ -1,6 +1,8 @@
 import type net from 'node:net'
 import type { ComputerProviderCapabilities } from '../../../shared/computer/computer-use-runtime-types'
 
+export { computerActionCapabilityKey as macOSActionCapabilityKey } from '../../../shared/computer/computer-action-capability'
+
 export type NativeMethod =
   | 'handshake'
   | 'listApps'
@@ -42,23 +44,6 @@ export function assertMacOSProviderCapability(
 ): boolean {
   const groupCapabilities = capabilities?.supports[group] as Record<string, boolean> | undefined
   return groupCapabilities?.[capability] === true
-}
-
-export function macOSActionCapabilityKey(
-  method: NativeActionMethod
-): keyof ComputerProviderCapabilities['supports']['actions'] {
-  const keys = {
-    click: 'click',
-    performSecondaryAction: 'performAction',
-    scroll: 'scroll',
-    drag: 'drag',
-    typeText: 'typeText',
-    pressKey: 'pressKey',
-    hotkey: 'hotkey',
-    pasteText: 'pasteText',
-    setValue: 'setValue'
-  } satisfies Record<NativeActionMethod, keyof ComputerProviderCapabilities['supports']['actions']>
-  return keys[method]
 }
 
 export function writeNativeProviderLine(transport: net.Socket, line: string): Promise<void> {

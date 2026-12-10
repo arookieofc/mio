@@ -7,7 +7,8 @@ import {
 } from '../agent-hooks/installation/configuration/hook-config-schema'
 import {
   createManagedCommandMatcher,
-  removeManagedCommands
+  removeManagedCommands,
+  removeManagedHooksFromConfig
 } from '../agent-hooks/installation/commands/managed-hook-command-matching'
 import { getSharedManagedScriptPath } from '../agent-hooks/installation/scripts/managed-hook-script-path'
 import { wrapPosixHookCommand } from '../agent-hooks/installation/commands/posix-hook-command'
@@ -90,27 +91,5 @@ export function removeDevinManagedHooks(
   config: HooksConfig
   changed: boolean
 } {
-  const nextHooks = { ...config.hooks }
-  const isManagedCommand = createManagedCommandMatcher(scriptFileName)
-  let changed = false
-
-  for (const [eventName, definitions] of Object.entries(nextHooks)) {
-    if (!Array.isArray(definitions)) {
-      continue
-    }
-    const cleaned = removeManagedCommands(definitions, isManagedCommand)
-    if (JSON.stringify(cleaned) !== JSON.stringify(definitions)) {
-      changed = true
-    }
-    if (cleaned.length === 0) {
-      delete nextHooks[eventName]
-    } else {
-      nextHooks[eventName] = cleaned
-    }
-  }
-
-  return {
-    config: { ...config, hooks: nextHooks },
-    changed
-  }
+  return removeManagedHooksFromConfig(config, scriptFileName)
 }

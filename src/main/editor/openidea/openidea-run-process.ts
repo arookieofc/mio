@@ -1,5 +1,6 @@
 import type { RunConfig } from './openidea-run-configs'
 import type { startOpenIdeaServer } from './openidea-server'
+import { describeVitestSourceCommand } from './openidea-vitest-source-runner'
 
 type Server = ReturnType<typeof startOpenIdeaServer>
 export type RunOutput = (text: string, kind: 'stdout' | 'stderr' | 'system') => void
@@ -15,7 +16,9 @@ export class OpenIdeaRunProcess {
     const channel = this.server.outputChannel<{
       text: string
       kind: 'stdout' | 'stderr' | 'system'
-    }>(({ text, kind }) => output(text, kind))
+    }>(({ text, kind }) =>
+      output(kind === 'system' ? describeVitestSourceCommand(config.args, text) : text, kind)
+    )
     this.request = channel.id
     const end = Promise.withResolvers<{ id: number; code: number | null }>()
     const early = new Map<number, number | null>()

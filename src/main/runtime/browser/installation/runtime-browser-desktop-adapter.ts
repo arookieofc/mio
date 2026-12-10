@@ -165,14 +165,7 @@ const inertBrowserDesktopAdapter: RuntimeBrowserDesktopAdapter = {
 const SLOT = Symbol.for('mio.runtime.browserDesktopAdapter')
 type SlotHost = { [SLOT]?: RuntimeBrowserDesktopAdapter | null }
 
-export function setRuntimeBrowserDesktopAdapter(
-  adapter: RuntimeBrowserDesktopAdapter | null
-): void {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: globalThis symbol slot stores only RuntimeBrowserDesktopAdapter.
-  ;(globalThis as unknown as SlotHost)[SLOT] = adapter
-}
-
 export function getRuntimeBrowserDesktopAdapter(): RuntimeBrowserDesktopAdapter {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: SLOT is written exclusively by setRuntimeBrowserDesktopAdapter.
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the symbol slot stores only RuntimeBrowserDesktopAdapter.
   return (globalThis as unknown as SlotHost)[SLOT] ?? inertBrowserDesktopAdapter
 }

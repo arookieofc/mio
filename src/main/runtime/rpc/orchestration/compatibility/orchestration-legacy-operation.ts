@@ -6,6 +6,7 @@ import type {
   MessageRow
 } from '../../../orchestration/db/orchestration-records'
 import { MESSAGE_TYPES } from '../../../orchestration/db/orchestration-records'
+import { optionalNonEmptyString as stringValue } from '../../../../../shared/text/non-empty-string'
 
 import { OrchestrationError } from '../../../orchestration/orchestration-error'
 
@@ -188,9 +189,7 @@ export function isWorkerOutcome(value: unknown): value is 'succeeded' | 'failed'
   return value === 'succeeded' || value === 'failed'
 }
 
-export function stringValue(value: unknown): string | undefined {
-  return typeof value === 'string' && value.length > 0 ? value : undefined
-}
+export { stringValue }
 
 export function normalizeLegacyText(value: string): string {
   return value.replace(/\r\n/g, '\n').trim()

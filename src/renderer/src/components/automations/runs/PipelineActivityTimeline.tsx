@@ -1,7 +1,17 @@
-import { useMemo } from 'react'
+import { useMemo, useState, type JSX } from 'react'
 import { Button } from '@/components/ui/button'
+import { SegmentedControl } from '@/components/ui/segmented-control'
 import { cn } from '@/lib/class-names'
 import { openAppHttpLinkFromAnchor } from '@/lib/browser/navigation/app-http-link-open'
+import {
+  CircleCheck,
+  CirclePlay,
+  GitBranch,
+  GitMerge,
+  Route,
+  ShieldCheck,
+  Wrench
+} from 'lucide-react'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import type { PipelineActivity } from '../../../../../shared/automations/pipeline-activity'
 import type { AutomationAuthorityRef } from '../../../../../shared/automations/ownership/automation-owner-ref'
@@ -12,6 +22,11 @@ import { formatAutomationDateTime } from '../automation-page-parts'
 import { githubWorkflowEvidenceLabel } from './GitHubWorkflowRunEvidence'
 import type { PipelineRunTasks } from './PipelineRunTrace'
 import { usePipelineActivity } from './use-pipeline-activity'
+import {
+  buildPipelineActivityLaneModel,
+  pipelineActivityLaneRail,
+  type PipelineActivityKind
+} from './pipeline-activity-lane-model'
 
 function eventLabel(t: Translate, event: PipelineActivity): string {
   if (event.kind === 'task') {
@@ -51,6 +66,70 @@ function eventLabel(t: Translate, event: PipelineActivity): string {
     : t('automations.pipeline.branchEnded', 'Branch ended')
 }
 
+const ACTIVITY_KINDS = [
+  'spawn',
+  'handoff',
+  'tool',
+  'approval',
+  'route',
+  'status'
+] as const satisfies readonly PipelineActivityKind[]
+
+const KIND_ICONS: Record<PipelineActivityKind, typeof Wrench> = {
+  spawn: CirclePlay,
+  handoff: Route,
+  tool: Wrench,
+  approval: ShieldCheck,
+  route: GitBranch,
+  status: CircleCheck
+}
+
+function isActivityKind(value: string): value is PipelineActivityKind {
+  return ACTIVITY_KINDS.some((kind) => kind === value)
+}
+
+/** A narrow monochrome lane rail; the icon names the dependency shape, never a Git branch. */
+function PipelineActivityLaneRail({
+  laneIndex,
+  rail,
+  kind
+}: {
+  laneIndex: number
+  rail: 'branch' | 'merge' | 'start'
+  kind: PipelineActivityKind
+}): JSX.Element {
+  const Icon = kind === 'status' ? CircleCheck : rail === 'merge' ? GitMerge : GitBranch
+  return (
+    <span
+      aria-hidden="true"
+      className="absolute -start-[7px] top-0.5 flex flex-col items-center gap-0.5"
+    >
+      <span className="flex size-3 items-center justify-center rounded-full border border-border bg-background">
+        <Icon className="size-2 text-muted-foreground" />
+      </span>
+      <span className="text-3xs leading-none text-muted-foreground tabular-nums">
+        {laneIndex + 1}
+      </span>
+    </span>
+  )
+}
+
+function PipelineActivityKindBadge({
+  kind,
+  label
+}: {
+  kind: PipelineActivityKind
+  label: string
+}): JSX.Element {
+  const Icon = KIND_ICONS[kind]
+  return (
+    <span className="inline-flex shrink-0 items-center gap-1 rounded border border-border px-1 text-3xs text-muted-foreground">
+      <Icon aria-hidden="true" className="size-2.5" />
+      {label}
+    </span>
+  )
+}
+
 export function PipelineActivityTimeline({
   authority,
   target,
@@ -68,6 +147,7 @@ export function PipelineActivityTimeline({
 }) {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
+  const [kindFilter, setKindFilter] = useState<PipelineActivityKind | 'all'>('all')
   const refresh = useMemo(() => ({ snapshot, revision }), [snapshot, revision])
   const { page, error, loadingOlder, loadOlder } = usePipelineActivity({
     target,
@@ -84,29 +164,67 @@ export function PipelineActivityTimeline({
     snapshot.pipeline?.graph.nodes.map((node) => [node.id, node.name ?? node.id])
   )
   const agents = new Map(workers?.map((worker) => [worker.dispatchId, worker.agent]))
+  const laneModel = buildPipelineActivityLaneModel({
+    events: page?.events ?? [],
+    visits: snapshot.pipeline?.visits ?? [],
+    nodeNames: nodes
+  })
+  const visibleRows =
+    kindFilter === 'all' ? laneModel.rows : laneModel.rows.filter((row) => row.kind === kindFilter)
+  const kindLabels: Record<PipelineActivityKind, string> = {
+    spawn: t('automations.pipeline.activity.kind.spawn', 'Spawn'),
+    handoff: t('automations.pipeline.activity.kind.handoff', 'Handoff'),
+    tool: t('automations.pipeline.activity.kind.tool', 'Test or check'),
+    approval: t('automations.pipeline.activity.kind.approval', 'Decision'),
+    route: t('automations.pipeline.activity.kind.route', 'Route'),
+    status: t('automations.pipeline.activity.kind.status', 'Status')
+  }
   return (
     <div className="grid gap-2 border-t pt-3">
-      <h4 className="text-sm font-semibold">
-        {t('automations.pipeline.activity.title', 'Run timeline')}
-      </h4>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h4 className="text-sm font-semibold">
+          {t('automations.pipeline.activity.title', 'Run timeline')}
+        </h4>
+        <SegmentedControl
+          ariaLabel={t('automations.pipeline.activity.filter', 'Filter events')}
+          value={kindFilter}
+          onValueChange={(value) => setKindFilter(isActivityKind(value) ? value : 'all')}
+          size="xs"
+          wrap
+          options={[
+            { value: 'all', label: t('automations.pipeline.activity.kind.all', 'All') },
+            ...ACTIVITY_KINDS.filter((kind) => laneModel.counts[kind] > 0).map((kind) => ({
+              value: kind,
+              label: kindLabels[kind]
+            }))
+          ]}
+        />
+      </div>
       {error && (
         <p role="status" className="text-xs text-muted-foreground">
           {t('automations.pipeline.activity.unavailable', 'Could not refresh the run timeline.')}
         </p>
       )}
       <ol className="ms-1 border-s">
-        {page?.events.map((event) => {
+        {visibleRows.map(({ event, kind, laneIndex }) => {
           const visit = visits.get(event.taskId)
           const node = visit
             ? (nodes.get(visit.nodeId) ?? visit.nodeId)
             : (tasks.get(event.taskId)?.task_title ?? event.taskId)
           return (
             <li key={event.sequence} className="relative pb-3 ps-4 last:pb-0">
+              <PipelineActivityLaneRail
+                laneIndex={laneIndex}
+                rail={pipelineActivityLaneRail(visit)}
+                kind={kind}
+              />
               <PipelineActivityRow
                 event={event}
                 node={node}
                 round={visit?.round}
                 nodes={nodes}
+                kind={kind}
+                kindLabel={kindLabels[kind]}
                 agent={
                   event.kind === 'task' && event.dispatchId
                     ? agents.get(event.dispatchId)
@@ -139,6 +257,8 @@ function PipelineActivityRow({
   node,
   round,
   nodes,
+  kind,
+  kindLabel,
   agent,
   t,
   intlLocale
@@ -147,6 +267,8 @@ function PipelineActivityRow({
   node: string
   round?: number
   nodes: Map<string, string>
+  kind: PipelineActivityKind
+  kindLabel: string
   agent?: string | null
   t: Translate
   intlLocale: string
@@ -178,6 +300,7 @@ function PipelineActivityRow({
         <p className={cn('min-w-0 wrap-break-word font-medium', failure && 'text-destructive')}>
           {eventLabel(t, event)}
         </p>
+        <PipelineActivityKindBadge kind={kind} label={kindLabel} />
         <span className="min-w-0 wrap-break-word text-xs text-muted-foreground">
           {node}
           {round !== undefined &&

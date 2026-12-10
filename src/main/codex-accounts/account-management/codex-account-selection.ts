@@ -5,6 +5,7 @@ import type {
   CodexSystemDefaultIdentity
 } from '../../../shared/agent-accounts/managed-account-types'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
+import { sortProviderAccountSummaries } from '../../../shared/agent-accounts/provider-account-order'
 import { parseWslUncPath } from '../../../shared/file-access/wsl-paths'
 import type { Store } from '../../persistence/loading-store/store'
 import type { RateLimitService } from '../../rate-limits/service/rate-limit-service'
@@ -59,12 +60,11 @@ export class CodexAccountSelection {
 
   async snapshot(): Promise<CodexRateLimitAccountsState> {
     const settings = this.dependencies.store.getSettings()
+    const accounts = settings.codexManagedAccounts.map((account) =>
+      toCodexManagedAccountSummary(account, settings.managedAccountDisplayNames)
+    )
     return {
-      accounts: settings.codexManagedAccounts
-        .map((account) =>
-          toCodexManagedAccountSummary(account, settings.managedAccountDisplayNames)
-        )
-        .sort((a, b) => b.updatedAt - a.updatedAt),
+      accounts: sortProviderAccountSummaries(accounts, settings.providerAccountOrder?.codex),
       activeAccountId: normalizeCodexRuntimeSelection(settings).host,
       activeAccountIdsByRuntime: normalizeCodexRuntimeSelection(settings),
       systemDefault: await this.dependencies.resolveSystemDefault()

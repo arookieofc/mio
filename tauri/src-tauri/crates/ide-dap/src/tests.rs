@@ -1823,7 +1823,7 @@ async fn rdbg_drains_test_output_after_dap_closes_before_killing_the_process() {
                 Ok(AdapterIo {
                     reader: Box::new(reader),
                     writer: Box::new(writer),
-                    child: Some(child),
+                    child: Some(crate::adapter::AdapterProcess::new(child, true)),
                     port: None,
                     stderr: Arc::default(),
                     program_output: Some(rx),

@@ -12,6 +12,7 @@ export function DebugActiveControls({
   const sessions = useDebugSessionStore((s) => s.sessionsById)
   const activeSessionId = useDebugSessionStore((s) => s.activeSessionId)
   const status = useDebugSessionStore((s) => s.status)
+  const restartingFrame = useDebugSessionStore((s) => s.restartingFrame)
   const capabilities = useDebugSessionStore((s) => s.capabilities)
   const selectSession = useDebugSessionStore((s) => s.selectSession)
   const onStepOver = useDebugSessionStore((s) => s.stepOver)
@@ -22,7 +23,7 @@ export function DebugActiveControls({
   }
 
   const sessionsList = Object.values(sessions)
-  const isStopped = status === 'stopped'
+  const isStopped = status === 'stopped' && !restartingFrame
   return (
     <div className="flex min-w-0 items-center gap-1">
       {sessionsList.length > 1 ? (

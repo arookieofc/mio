@@ -28,7 +28,6 @@ export interface ExpoTwoWayAudioEventMap {
 }
 
 export type MicrophoneDataCallback = (event: MicrophoneDataEvent) => void
-export type VolumeLevelCallback = (event: VolumeLevelEvent) => void
 export type RecordingChangeCallback = (event: RecordingChangeEvent) => void
 export type AudioInterruptionCallback = (event: AudioInterruptionEvent) => void
 

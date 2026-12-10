@@ -1,4 +1,4 @@
-import { chmod, stat } from 'node:fs/promises'
+import { stat } from 'node:fs/promises'
 import { getSecretStore } from '../../shared/secure-storage/secret-store'
 import { inCredentialFileOrder, stageCredentialFile } from './credential-file-io'
 import {
@@ -46,12 +46,6 @@ export function writeCredentialFileAtomic(
     })
     return published
   })
-}
-
-export async function restrictCredentialFileToOwner(path: string): Promise<void> {
-  try {
-    await chmod(path, 0o600)
-  } catch {}
 }
 
 export class CredentialDecryptionError extends Error {

@@ -1,8 +1,6 @@
 import { join } from 'node:path'
 import { runProcess } from '@mio/process-host'
 
-const SHIPIT_BINARY_SUFFIX = '/Squirrel.framework/Resources/ShipIt'
-
 /** `ps` is one short-lived fork with no interpreter; a failure is reported as unknown, not clear. */
 export async function listProcessCommands(): Promise<string | null> {
   try {
@@ -27,13 +25,5 @@ export function isShipItRunningForBundle(listing: string, bundlePath: string): b
   return lines(listing).some(
     (command) =>
       command.startsWith(prefix) && command.slice(prefix.length).split(' ')[0].endsWith('/ShipIt')
-  )
-}
-
-/** ShipIt for this bundle id: launchd starts it with its `<bundle id>.ShipIt` job label. */
-export function isShipItRunningForBundleId(listing: string, bundleId: string): boolean {
-  const label = ` ${bundleId}.ShipIt`
-  return lines(listing).some(
-    (command) => command.includes(`${SHIPIT_BINARY_SUFFIX} `) && command.includes(label)
   )
 }

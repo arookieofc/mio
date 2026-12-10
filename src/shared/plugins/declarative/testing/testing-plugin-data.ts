@@ -128,5 +128,3 @@ export function createMockPluginData(options: MockPluginDataOptions) {
     })
   }
 }
-
-export type MockPluginData = ReturnType<typeof createMockPluginData>

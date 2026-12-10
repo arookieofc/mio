@@ -1,3 +1,4 @@
+import { isRecord } from '../../../../shared/validation/is-record'
 import { randomUUID } from 'node:crypto'
 import type { PersistedState } from '../../../../shared/mio-profiles/persisted-state-types'
 import {
@@ -236,8 +237,4 @@ function isTelemetryOnlyProfile(profile: unknown): boolean {
     Object.keys(settings).length === 1 &&
     isRecord(settings.telemetry)
   )
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }

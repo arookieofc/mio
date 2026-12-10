@@ -1,10 +1,8 @@
+import { openWorkflowRun } from './open-workflow-run'
+import { projectWorkflowInput, startProjectWorkflow } from './project-workflow-start'
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import { useRef, useState } from 'react'
-import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
-import { ipcOrRuntimeTargetForHostId } from '@/runtime/rpc/targets/runtime-client-target'
-import { useAppStore } from '@/store/index'
-import type { AutomationRun } from '../../../../shared/automations/history/automation-run'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { HarnessPolicy } from '../../../../shared/harness/harness-policy'
 import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
@@ -12,7 +10,6 @@ import type { Repo } from '../../../../shared/repository/repo-types'
 import { getRepoMainWorktreeId } from '../../../../shared/worktree/id'
 import type { Worktree } from '../../../../shared/worktree/types'
 import type { WorkflowAgentSelection } from './workflow-agent-turn'
-import { compileWorkflowPipeline } from './workflow-pipeline'
 import type { WorkflowNodeDef, WorkflowPreset } from './workflow-presets'
 
 async function executeProjectWorkflowStart({
@@ -46,39 +43,22 @@ async function executeProjectWorkflowStart({
   setStarting(true)
   setError('')
   try {
-    const target = ipcOrRuntimeTargetForHostId(host)
-    if (!target) {
-      throw new Error('The workflow workspace host is unavailable.')
-    }
-    const input = {
-      workspace: `id:${workspaceId}`,
-      name: nameOf(preset),
+    const input = projectWorkflowInput({
+      workspaceId,
+      preset,
       prompt,
-      agentId: selection.agent,
-      ...(selection.draft?.agent === selection.agent
-        ? { launchSetupPatch: { choices: selection.draft.choices } }
-        : {}),
-      pipeline: compileWorkflowPipeline(preset, harnessPolicy, selection, labelOf)
-    }
+      selection,
+      harnessPolicy,
+      labelOf,
+      nameOf
+    })
     const key = JSON.stringify(input)
     const id =
       requestRef.current?.key === key ? requestRef.current.id : createNonSecureContextUuid()
     requestRef.current = { key, id }
-    const { run } = await callRuntimeRpc<{ run: AutomationRun }>(
-      target,
-      'automation.startProjectWorkflow',
-      { ...input, requestId: id },
-      { timeoutMs: 60_000 }
-    )
+    const run = await startProjectWorkflow(host, input, id)
     requestRef.current = null
-    const app = useAppStore.getState()
-    app.openAutomationsPage()
-    app.setPendingAutomationRunNavigation({
-      automationId: run.automationId,
-      runId: run.id,
-      hostId: host,
-      origin: 'runs'
-    })
+    openWorkflowRun(host, run)
     return true
   } catch (cause) {
     setError(cause instanceof Error ? cause.message : String(cause))
@@ -121,6 +101,18 @@ export function useProjectWorkflowStart({
 
   async function start(preset: WorkflowPreset, prompt: string, selection: WorkflowAgentSelection) {
     if (!selectedRepo && !selectedFolder) {
+      if (
+        preset.configurationError ||
+        preset.regression ||
+        preset.id === 'bugfix' ||
+        preset.projectVerify
+      ) {
+        setError(
+          preset.configurationError ??
+            'Open the Git project as a Mio workspace to verify the defect.'
+        )
+        return false
+      }
       startFolderWorkflow(preset, prompt, selection)
       return true
     }

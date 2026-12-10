@@ -335,11 +335,3 @@ export function isAdmissibleAgentJournalRenderItem(
 ): value is AgentJournalRenderItem {
   return AgentJournalRenderItemSchema.safeParse(value).success
 }
-
-/** Prove canonical writes are admissible on replay; open-string schemas are deliberately wider, so the converse need not hold. */
-type Admits<T extends true> = T
-export type CanonicalJournalTypesAreAdmissible = [
-  Admits<AgentJournalItemBody extends z.input<typeof AgentJournalItemBodySchema> ? true : false>,
-  Admits<AgentJournalMessageItem extends z.input<typeof MessageBody> ? true : false>,
-  Admits<AgentJournalRenderItem extends z.input<typeof AgentJournalRenderItemSchema> ? true : false>
-]

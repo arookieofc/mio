@@ -30,6 +30,7 @@ import {
 import { noopUnsubscribe } from '../web-storage'
 import { uploadBrowserFilesToWebAgentSessionAttachments } from '../agents/web-agent-session-attachment-upload'
 import { createTauriNativeFilesystemApi } from '../../tauri-native-filesystem-api'
+import { createTauriNativeLocalLogTailApi } from '../../tauri-native-local-log-tail-api'
 
 export function createFileApi(): NonNullable<Partial<PreloadApi>['fs']> {
   const searches = new Map<string, AbortController>()
@@ -46,11 +47,12 @@ export function createFileApi(): NonNullable<Partial<PreloadApi>['fs']> {
         length
       })
     },
-    readDir: async ({ dirPath }) => {
+    readDir: async ({ dirPath, includeModifiedTime }) => {
       const file = await resolveRuntimeFilePath(dirPath)
       return callRuntimeResult<DirEntry[]>('files.readDir', {
         worktree: toRuntimeWorktreeSelector(file.worktree.id),
-        relativePath: file.relativePath
+        relativePath: file.relativePath,
+        ...(includeModifiedTime ? { includeModifiedTime } : {})
       })
     },
     // No mio-media protocol in a browser; audio and video keep the binary placeholder.
@@ -192,9 +194,11 @@ export function createFileApi(): NonNullable<Partial<PreloadApi>['fs']> {
     unwatchWorktree: () => Promise.resolve(undefined),
     onFsChanged: () => noopUnsubscribe
   }
+  const nativeFs = createTauriNativeFilesystemApi(baseFs)
   return {
     ...baseFs,
-    ...createTauriNativeFilesystemApi(baseFs)
+    ...nativeFs,
+    ...createTauriNativeLocalLogTailApi(nativeFs.readFile ?? baseFs.readFile)
   }
 }
 

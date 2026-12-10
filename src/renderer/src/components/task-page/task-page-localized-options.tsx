@@ -2,6 +2,7 @@ import React from 'react'
 import { Github, Gitlab, LayoutGrid, List } from 'lucide-react'
 
 import { JiraIcon } from '@/components/icons/JiraIcon'
+import { LinearIcon } from '@/components/icons/LinearIcon'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { translate } from '@/i18n/i18n'
 import {
@@ -15,7 +16,11 @@ import {
   type LinearViewMode
 } from '../../../../shared/linear/issue-view-resume-state'
 import { getTaskPresetQuery } from '../../../../shared/work-items/task-preset-query'
-import type { GitLabMRInvolvement } from '../../../../shared/gitlab/gitlab-types'
+import type {
+  GitLabMRInvolvement,
+  GitLabTodoAction,
+  GitLabTodoState
+} from '../../../../shared/gitlab/gitlab-types'
 import type { GitHubPRStateChip, GitHubPRWhoChip } from './github/listing/task-page-pr-chips'
 import type { TaskProvider } from '../../../../shared/work-items/task-providers'
 import type { TaskViewPresetId } from '../../../../shared/ui-chrome/ui-chrome-types'
@@ -47,14 +52,6 @@ export type GitHubModeButton = {
 }
 
 export type LinearMode = 'issues' | 'projects' | 'views' | 'in-mio'
-
-export function LinearIcon({ className }: { className?: string }): React.JSX.Element {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden className={className} fill="currentColor">
-      <path d="M2.886 4.18A11.982 11.982 0 0 1 11.99 0C18.624 0 24 5.376 24 12.009c0 3.64-1.62 6.903-4.18 9.105L2.887 4.18ZM1.817 5.626l16.556 16.556c-.524.33-1.075.62-1.65.866L.951 7.277c.247-.575.537-1.126.866-1.65ZM.322 9.163l14.515 14.515c-.71.172-1.443.282-2.195.322L0 11.358a12 12 0 0 1 .322-2.195Zm-.17 4.862 9.823 9.824a12.02 12.02 0 0 1-9.824-9.824Z" />
-    </svg>
-  )
-}
 
 export const getGitLabMRFilters = createLocalizedCatalog(
   (): { id: GitLabTaskFilter; label: string }[] => [
@@ -89,6 +86,86 @@ export const getGitLabIssueFilters = createLocalizedCatalog(
     }
   ]
 )
+
+export const getGitLabTodoStateFilters = createLocalizedCatalog(
+  (): { id: GitLabTodoState; label: string }[] => [
+    {
+      id: 'pending',
+      label: translate('auto.components.TaskPage.gitlabTodoStatePending', 'Pending')
+    },
+    { id: 'done', label: translate('auto.components.TaskPage.gitlabTodoStateDone', 'Done') }
+  ]
+)
+
+export const getGitLabTodoActionFilters = createLocalizedCatalog(
+  (): { id: GitLabTodoAction | null; label: string }[] => [
+    { id: null, label: translate('auto.components.TaskPage.c2268a9982', 'All') },
+    {
+      id: 'review_requested',
+      label: translate(
+        'auto.components.TaskPage.gitlabTodoActionReviewRequested',
+        'Review requested'
+      )
+    },
+    {
+      id: 'mentioned',
+      label: translate('auto.components.TaskPage.gitlabTodoActionMentioned', 'Mentioned')
+    },
+    {
+      id: 'assigned',
+      label: translate('auto.components.TaskPage.gitlabTodoActionAssigned', 'Assigned')
+    },
+    {
+      id: 'directly_addressed',
+      label: translate(
+        'auto.components.TaskPage.gitlabTodoActionDirectlyAddressed',
+        'Directly addressed'
+      )
+    },
+    {
+      id: 'build_failed',
+      label: translate('auto.components.TaskPage.gitlabTodoActionBuildFailed', 'Build failed')
+    },
+    {
+      id: 'approval_required',
+      label: translate(
+        'auto.components.TaskPage.gitlabTodoActionApprovalRequired',
+        'Approval required'
+      )
+    }
+  ]
+)
+
+export const getGitLabTodoActionLabels = createLocalizedCatalog(
+  (): Record<GitLabTodoAction, string> => ({
+    assigned: translate('auto.components.TaskPage.gitlabTodoActionAssigned', 'Assigned'),
+    mentioned: translate('auto.components.TaskPage.gitlabTodoActionMentioned', 'Mentioned'),
+    build_failed: translate('auto.components.TaskPage.gitlabTodoActionBuildFailed', 'Build failed'),
+    marked: translate('auto.components.TaskPage.gitlabTodoActionMarked', 'Added to-do'),
+    approval_required: translate(
+      'auto.components.TaskPage.gitlabTodoActionApprovalRequired',
+      'Approval required'
+    ),
+    unmergeable: translate('auto.components.TaskPage.gitlabTodoActionUnmergeable', 'Unmergeable'),
+    directly_addressed: translate(
+      'auto.components.TaskPage.gitlabTodoActionDirectlyAddressed',
+      'Directly addressed'
+    ),
+    merge_train_removed: translate(
+      'auto.components.TaskPage.gitlabTodoActionMergeTrainRemoved',
+      'Removed from merge train'
+    ),
+    review_requested: translate(
+      'auto.components.TaskPage.gitlabTodoActionReviewRequested',
+      'Review requested'
+    )
+  })
+)
+
+export function getGitLabTodoActionLabel(actionName: string): string {
+  const matched = Object.entries(getGitLabTodoActionLabels()).find(([key]) => key === actionName)
+  return matched?.[1] ?? actionName.replace(/_/g, ' ')
+}
 
 export const getIssueTaskQueryPresets = createLocalizedCatalog((): TaskQueryPreset[] => [
   {

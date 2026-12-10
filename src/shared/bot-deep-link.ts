@@ -81,20 +81,6 @@ export function parseBotDeepLink(value: string): BotDeepLink | null {
   }
 }
 
-export function formatBotDeepLink({ botId, conversation, sessionId, itemId }: BotDeepLink): string {
-  const url = new URL(`mio://bot/${botId}`)
-  if (conversation) {
-    url.searchParams.set('conversation', `${conversation.source}:${conversation.externalId}`)
-    if (sessionId) {
-      url.searchParams.set('session', sessionId)
-      if (itemId) {
-        url.searchParams.set('item', itemId)
-      }
-    }
-  }
-  return url.toString()
-}
-
 export function parseBotAccessRequestDeepLink(value: string): BotAccessRequestDeepLink | null {
   let url: URL
   try {
@@ -107,8 +93,4 @@ export function parseBotAccessRequestDeepLink(value: string): BotAccessRequestDe
   }
   const token = url.searchParams.get('t')
   return token !== null && ACCESS_REQUEST_TOKEN_PATTERN.test(token) ? { token } : null
-}
-
-export function formatBotAccessRequestDeepLink({ token }: BotAccessRequestDeepLink): string {
-  return `mio://bot/${ACCESS_REQUEST_PATH}?t=${encodeURIComponent(token)}`
 }

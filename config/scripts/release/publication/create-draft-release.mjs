@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { appendFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 
-const API_VERSION = '2022-11-28'
+import { fetchRepoReleases, githubReleaseJson as githubJson } from '../github-release-api.mjs'
 export const MAX_RELEASE_BODY_LENGTH = 120_000
 const TRUNCATION_NOTICE =
   '\n\n---\nRelease notes were truncated because GitHub release bodies are limited to 125,000 characters.'
@@ -56,48 +56,6 @@ export function latestPreviousPublishedDesktopReleaseTag(releases, tag) {
     .filter((candidate) => current.rc !== null || candidate.rc === null)
     .sort(compareDesktopReleaseTags)
   return previousReleases.at(-1)?.tag ?? ''
-}
-
-function githubHeaders(token) {
-  return {
-    Accept: 'application/vnd.github+json',
-    Authorization: `Bearer ${token}`,
-    'X-GitHub-Api-Version': API_VERSION
-  }
-}
-
-async function githubJson(fetchImpl, url, token, options = {}) {
-  const res = await fetchImpl(url, {
-    ...options,
-    headers: {
-      ...githubHeaders(token),
-      ...options.headers
-    }
-  })
-  if (!res.ok) {
-    const body = await res.text().catch(() => '')
-    throw new Error(`GitHub request failed ${res.status} ${res.statusText}: ${body.slice(0, 300)}`)
-  }
-  return res.json()
-}
-
-async function fetchRepoReleases(repo, token, fetchImpl) {
-  const releases = []
-  for (let page = 1; ; page += 1) {
-    const pageReleases = await githubJson(
-      fetchImpl,
-      `https://api.github.com/repos/${repo}/releases?per_page=100&page=${page}`,
-      token
-    )
-    if (!Array.isArray(pageReleases)) {
-      throw new Error(`GitHub releases response page ${page} for ${repo} was not an array`)
-    }
-    releases.push(...pageReleases)
-    if (pageReleases.length < 100) {
-      break
-    }
-  }
-  return releases
 }
 
 export function truncateReleaseBody(body, maxLength = MAX_RELEASE_BODY_LENGTH) {

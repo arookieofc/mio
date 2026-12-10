@@ -34,14 +34,6 @@ export function getRegisteredPtyPid(ptyId: string): number | null {
   return registry.get(ptyId)?.pid ?? null
 }
 
-export function hasRegisteredPtyWithPid(): boolean {
-  return registeredWithPid > 0
-}
-
 export function listRegisteredPtys(): PtyRegistration[] {
   return [...registry.values()]
-}
-
-export function registeredPtyCount(): number {
-  return registry.size
 }

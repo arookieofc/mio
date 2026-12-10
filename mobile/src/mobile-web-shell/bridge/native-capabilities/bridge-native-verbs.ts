@@ -87,16 +87,23 @@ export const storageReadResultSchema = z.strictObject({ value: z.string().nullab
 
 // The shell downloads the file itself; page bytes would need staging verbs and exceed the frame cap.
 // Bridge requests cannot be cancelled, so a preview the user left sends cancel; one verb keeps routes within the grant ceiling.
-export const pdfViewParamsSchema = z.discriminatedUnion('action', [
-  z.strictObject({
-    action: z.literal('open'),
-    worktreeId: z.string().min(1),
-    relativePath: z.string().refine((path) => mobileFileMediaMime(path) === PDF_MIME_TYPE),
-    executionHost: z.templateLiteral(['runtime:', z.string().min(1)]).optional()
-  }),
-  z.strictObject({ action: z.literal('cancel') })
-])
-export const pdfViewResultSchema = z.strictObject({})
+function hostFileHandoffParams(relativePath: z.ZodString) {
+  return z.discriminatedUnion('action', [
+    z.strictObject({
+      action: z.literal('open'),
+      worktreeId: z.string().min(1),
+      relativePath,
+      executionHost: z.templateLiteral(['runtime:', z.string().min(1)]).optional()
+    }),
+    z.strictObject({ action: z.literal('cancel') })
+  ])
+}
+
+const hostFileHandoffResult = z.strictObject({})
+export const pdfViewParamsSchema = hostFileHandoffParams(
+  z.string().refine((path) => mobileFileMediaMime(path) === PDF_MIME_TYPE)
+)
+export const pdfViewResultSchema = hostFileHandoffResult
 
 export type BridgePdfOpenParams = Omit<
   Extract<z.infer<typeof pdfViewParamsSchema>, { action: 'open' }>,
@@ -104,16 +111,8 @@ export type BridgePdfOpenParams = Omit<
 >
 
 // As native.pdf.view, for any file: the shell downloads it and opens the system share sheet. Cancel abandons a download the user walked away from.
-export const fileShareParamsSchema = z.discriminatedUnion('action', [
-  z.strictObject({
-    action: z.literal('open'),
-    worktreeId: z.string().min(1),
-    relativePath: z.string().min(1),
-    executionHost: z.templateLiteral(['runtime:', z.string().min(1)]).optional()
-  }),
-  z.strictObject({ action: z.literal('cancel') })
-])
-export const fileShareResultSchema = z.strictObject({})
+export const fileShareParamsSchema = hostFileHandoffParams(z.string().min(1))
+export const fileShareResultSchema = hostFileHandoffResult
 
 export type BridgeFileShareParams = Omit<
   Extract<z.infer<typeof fileShareParamsSchema>, { action: 'open' }>,

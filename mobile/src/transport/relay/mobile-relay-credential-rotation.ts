@@ -13,6 +13,7 @@ import {
   relayPairingEndpointsRead
 } from '../../pairing/mobile-relay-pairing-operations'
 import type { RpcClient } from '../rpc/rpc-client-contract'
+import { encodeBase64Url } from '../encryption/mobile-session-id-encoding'
 
 const CREDENTIAL_ROTATION_WINDOW_MS = 7 * 24 * 60 * 60 * 1000
 
@@ -155,12 +156,4 @@ export async function persistResumeConfirmation(args: {
 async function getEndpoints(client: RpcClient, installReqId: string) {
   const reply = await relayPairingEndpointsRead.request(client, { installReqId })
   return relayPairingEndpointsRead.interpret(reply)
-}
-
-function encodeBase64Url(value: Uint8Array): string {
-  let binary = ''
-  for (const byte of value) {
-    binary += String.fromCharCode(byte)
-  }
-  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 }

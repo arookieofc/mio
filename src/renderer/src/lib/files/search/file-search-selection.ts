@@ -10,7 +10,6 @@ type ProviderEntry = {
 }
 
 const selectedTextProviders: ProviderEntry[] = []
-let nextProviderId = 1
 
 export function normalizeSelectedTextForFileSearch(text: string | null | undefined): string | null {
   if (!text) {
@@ -76,19 +75,6 @@ function findSelectedTextLineTrimEnd(text: string, lineStart: number, lineEnd: n
     index -= 1
   }
   return index
-}
-
-export function registerFileSearchSelectedTextProvider(
-  provider: FileSearchSelectedTextProvider
-): () => void {
-  const entry = { id: nextProviderId++, provider }
-  selectedTextProviders.push(entry)
-  return () => {
-    const index = selectedTextProviders.findIndex((candidate) => candidate.id === entry.id)
-    if (index !== -1) {
-      selectedTextProviders.splice(index, 1)
-    }
-  }
 }
 
 export function getSelectedTextForFileSearch(): string | null {

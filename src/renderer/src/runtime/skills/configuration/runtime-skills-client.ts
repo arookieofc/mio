@@ -76,7 +76,6 @@ async function assertSkillDeleteSupported(runtimeTarget: RuntimeClientTarget): P
       SKILL_DELETE_UPDATE_REQUIRED_MESSAGE
     )
   } catch (error) {
-    // This capability race cannot reuse recordSkillCapabilityAbsence: it imports main tracing and accepts only main’s closed capability union.
     console.warn('[skills] delete capability absent at call time', error)
     throw error
   }

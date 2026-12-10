@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback } from 'react'
+import { useLatestRef } from '../../hooks/use-latest-ref'
 import {
   hostSnapshotAffirmsAgentSessions,
   hostSnapshotAffirmsWorktreeContents
@@ -36,10 +37,7 @@ export function useSessionSnapshotGate(): (
   marker: AppliedSnapshotMarker
 ) => boolean {
   const settles = useRouteCapability(SESSION_TABS_PLACEHOLDER_SETTLES_RUNTIME_CAPABILITY)
-  const settlesRef = useRef(settles)
-  useEffect(() => {
-    settlesRef.current = settles
-  }, [settles])
+  const settlesRef = useLatestRef(settles)
   return useCallback(
     (incoming, marker) => acceptSessionSnapshot(incoming, marker, settlesRef.current),
     []

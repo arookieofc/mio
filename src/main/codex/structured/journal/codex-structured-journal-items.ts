@@ -1,4 +1,5 @@
 import { CodexTurnOrdinals } from './codex-turn-ordinals'
+import { trimBoundedCollection } from '../../../../shared/collections/bounded-collection'
 import type { AgentJournalItemIdentity } from '../../../../shared/agent-session/journal/agent-session-journal-identity'
 import type { AgentJournalRowAttribution } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import { requiresTerminalSettlement } from '../../../native-chat/agent-session-journal/item-lifecycle/journal-terminal-settlement'
@@ -257,18 +258,8 @@ export class CodexJournalItems {
       historyImport: this.deps.historyImport
     })
     this.identities.set(key, identity)
-    while (this.identities.size > MAX_CODEX_IDENTITY_ENTRIES) {
-      const oldest = this.identities.keys().next().value
-      if (typeof oldest === 'string') {
-        this.identities.delete(oldest)
-      }
-    }
-    while (this.details.size > MAX_CODEX_DETAIL_ENTRIES) {
-      const oldest = this.details.keys().next().value
-      if (typeof oldest === 'string') {
-        this.details.delete(oldest)
-      }
-    }
+    trimBoundedCollection(this.identities, MAX_CODEX_IDENTITY_ENTRIES)
+    trimBoundedCollection(this.details, MAX_CODEX_DETAIL_ENTRIES)
     return identity
   }
 

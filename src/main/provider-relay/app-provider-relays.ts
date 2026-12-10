@@ -46,7 +46,6 @@ export { KeptProviderRelayEndedError, KeptProviderRelayUnreachableError }
 export { withProviderRelayRebind } from './provider-relay-kept-rebind'
 import type { ManagedProviderProcess } from '../provider-process/managed-provider-process'
 import type { ProviderProcessLaunch } from '../provider-process/provider-process-launch'
-import { withTimeout } from '../../shared/concurrency/promise-timeout-fallback'
 import { providerRelayChannel, type ProviderRelayChannel } from './provider-relay-channel'
 import { RelayedProviderChild } from './relayed-provider-child'
 import { daemonReadsFolder, providerRelaySpawnSpec } from './provider-relay-spawn-request'
@@ -70,8 +69,6 @@ export type RelayedProviderProcess = {
   keep?: () => Promise<void>
 }
 
-/** Quit waits at most this for detaches before disconnecting; a closing stream detaches anyway. */
-const QUIT_DETACH_WAIT_MS = 5_000
 const CONNECT_TIMEOUT_MS = 1_000
 /** How long one chat's hand-back waits for its paused reader, apart from quit's shared deadline. */
 const KEEP_READER_WAIT_MS = 2_000
@@ -292,11 +289,6 @@ export async function launchRelayedProviderProcess(
   return { managed: relayedManagedProcess(child), child, reattached: false }
 }
 
-/** From here a dropped daemon stream means quit, so relays stop trying to reattach. */
-export function beginProviderRelayQuit(): void {
-  quitting = true
-}
-
 export function providerRelayQuitting(): boolean {
   return quitting
 }
@@ -308,21 +300,6 @@ export function providerRelayQuitting(): boolean {
  */
 export function providerRelayRunOutlivesQuit(placement: 'direct' | 'relayed'): boolean {
   return quitting && placement === 'relayed'
-}
-
-/** Resolves when chat shutdown finished its detaches, at once when no chat is relayed. */
-export function providerRelayDetachesSettled(shutdown: Promise<unknown>): Promise<void> {
-  if (attached.size === 0) {
-    return Promise.resolve()
-  }
-  return withTimeout(
-    shutdown.then(
-      () => {},
-      () => {}
-    ),
-    QUIT_DETACH_WAIT_MS,
-    undefined
-  )
 }
 
 /** True once, for the local end of the agent just handed back to the daemon still running. */

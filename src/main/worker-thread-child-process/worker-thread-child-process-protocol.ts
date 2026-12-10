@@ -1,3 +1,5 @@
+import type { HostedProviderSpawn } from '../daemon/protocol/daemon-provider-process-protocol'
+
 /** Structured-clone-safe subset of ProcessSpec; stdio is always three pipes. */
 export type WorkerThreadChildSpec = {
   program: string
@@ -7,14 +9,7 @@ export type WorkerThreadChildSpec = {
   terminationBarrier?: true
 }
 
-export type WorkerThreadProviderOwnerSpec = {
-  nonce: string
-  path: string
-  program: string
-  args: string[]
-  cwd: string
-  env: Record<string, string>
-}
+export type WorkerThreadProviderOwnerSpec = HostedProviderSpawn
 
 export type WorkerThreadChildRequest =
   | { type: 'spawn'; id: number; spec: WorkerThreadChildSpec }
@@ -38,6 +33,20 @@ export type WorkerThreadChildErrorPayload = {
   errno?: number
   syscall?: string
   path?: string
+}
+
+export function toErrorPayload(error: unknown): WorkerThreadChildErrorPayload {
+  if (!(error instanceof Error)) {
+    return { message: String(error) }
+  }
+  const { code, errno, syscall, path }: NodeJS.ErrnoException = error
+  return {
+    message: error.message,
+    ...(typeof code === 'string' ? { code } : {}),
+    ...(typeof errno === 'number' ? { errno } : {}),
+    ...(typeof syscall === 'string' ? { syscall } : {}),
+    ...(typeof path === 'string' ? { path } : {})
+  }
 }
 
 export type WorkerThreadChildEvent =

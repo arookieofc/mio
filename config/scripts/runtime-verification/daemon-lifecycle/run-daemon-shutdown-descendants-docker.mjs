@@ -1,25 +1,13 @@
 import { readGitBaselineSources } from './git-baseline-sources.mjs'
-import { spawnSync } from 'node:child_process'
-import { existsSync, mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { delimiter, dirname, join, resolve } from 'node:path'
+import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
+import { createDaemonOracleDocker } from './daemon-oracle-docker.mjs'
 
 const repo = resolve(fileURLToPath(new URL('../../../..', import.meta.url)))
-const docker =
-  process.env.MIO_DOCKER ??
-  (existsSync('/Applications/Docker.app/Contents/Resources/bin/docker')
-    ? '/Applications/Docker.app/Contents/Resources/bin/docker'
-    : 'docker')
-const dockerDirectory = dirname(docker)
-const dockerEnv = {
-  ...process.env,
-  MIO_BACKGROUND_LAUNCH: '1',
-  ...(dockerDirectory !== '.'
-    ? { PATH: `${dockerDirectory}${delimiter}${process.env.PATH ?? ''}` }
-    : {})
-}
+const { platform, runDocker } = createDaemonOracleDocker(repo)
 const dockerDir = join(repo, 'config/docker/daemon-shutdown-descendants')
 const targets = [
   'src/main/daemon/terminal-host/terminal-host.ts',
@@ -163,8 +151,6 @@ if (baselineIndex !== -1 && (!baselineRef || baselineRef.startsWith('-'))) {
 
 const temp = mkdtempSync(join(tmpdir(), 'mio-daemon-shutdown-descendants-'))
 const image = `mio-daemon-shutdown-descendants:${process.pid}-${Date.now()}`
-const platform =
-  process.env.MIO_DOCKER_PLATFORM ?? (process.arch === 'arm64' ? 'linux/arm64' : 'linux/amd64')
 
 function baselinePlugin(ref) {
   const relocatedBaselineSources = baselineSourceRelocations(ref)
@@ -211,24 +197,6 @@ async function bundle(outfile, plugin) {
     sourcemap: false,
     logLevel: 'warning'
   })
-}
-
-function runDocker(args, allowFailure = false) {
-  const result = spawnSync(docker, args, {
-    cwd: repo,
-    encoding: 'utf8',
-    maxBuffer: 16 * 1024 * 1024,
-    env: dockerEnv
-  })
-  if (result.error) {
-    throw result.error
-  }
-  if (result.status !== 0 && !allowFailure) {
-    process.stdout.write(result.stdout ?? '')
-    process.stderr.write(result.stderr ?? '')
-    throw new Error(`docker ${args[0]} failed with ${result.status}`)
-  }
-  return result
 }
 
 try {

@@ -1,3 +1,5 @@
+import { createListenerSubscription } from '../../../../../shared/events/listener-set'
+
 // Opening an item from outside the panel (a chat's item chip): that bot's Items tab shows it. The ask
 // names its bot and is taken once, by that bot's panel, however often panels remount.
 import { useEffect, useSyncExternalStore } from 'react'
@@ -20,10 +22,7 @@ export function openBotItem(bot: BotRef, uid: string): void {
   announce()
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+const subscribe = createListenerSubscription(listeners)
 
 /** Takes the ask for an item of `bot`, once, and hands its uid to `open`. */
 export function useBotItemOpenRequest(bot: BotRef, open: (uid: string) => void): void {

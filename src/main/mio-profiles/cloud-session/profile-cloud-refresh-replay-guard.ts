@@ -1,3 +1,5 @@
+import { trimBoundedCollection } from '../../../shared/collections/bounded-collection'
+
 // Lost refresh replies may have rotated the token; replay can revoke the entire token family.
 
 // Briefly block retry loops after ambiguous rotation to avoid replay storms.
@@ -22,20 +24,8 @@ function pruneAmbiguousRefreshAttempts(now: number, preserveKey?: string): void 
       expiredAmbiguousRefreshAttempts.set(key, attempt)
     }
   }
-  while (expiredAmbiguousRefreshAttempts.size > AMBIGUOUS_REFRESH_ATTEMPTS_MAX_ENTRIES) {
-    const oldest = expiredAmbiguousRefreshAttempts.keys().next()
-    if (oldest.done) {
-      return
-    }
-    expiredAmbiguousRefreshAttempts.delete(oldest.value)
-  }
-  while (ambiguousRefreshAttempts.size > AMBIGUOUS_REFRESH_ATTEMPTS_MAX_ENTRIES) {
-    const oldest = ambiguousRefreshAttempts.keys().next()
-    if (oldest.done) {
-      return
-    }
-    ambiguousRefreshAttempts.delete(oldest.value)
-  }
+  trimBoundedCollection(expiredAmbiguousRefreshAttempts, AMBIGUOUS_REFRESH_ATTEMPTS_MAX_ENTRIES)
+  trimBoundedCollection(ambiguousRefreshAttempts, AMBIGUOUS_REFRESH_ATTEMPTS_MAX_ENTRIES)
 }
 
 export class AmbiguousRefreshReplayBlockedError extends Error {

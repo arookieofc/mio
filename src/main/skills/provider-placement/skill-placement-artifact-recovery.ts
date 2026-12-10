@@ -1,5 +1,6 @@
 import { lstat, readlink } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
+import { normalizedNativeSkillPath as normalizedPath } from '../../../shared/skills/paths/skill-path-containment'
 import type {
   SkillInstalledFileMode,
   SkillInstallFilesystem
@@ -8,11 +9,6 @@ import type {
   SkillPlacementJournalActionV1,
   SkillPlacementJournalV1
 } from './skill-placement-recovery-journal'
-
-function normalizedPath(path: string): string {
-  const normalized = resolve(path)
-  return process.platform === 'win32' ? normalized.toLocaleLowerCase('en-US') : normalized
-}
 
 export async function placementPathExists(path: string): Promise<boolean> {
   return Boolean(await lstat(path).catch(() => null))

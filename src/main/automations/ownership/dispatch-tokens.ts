@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { pruneExpiredMapEntries } from '../../../shared/cache/expiring-map'
 
 const DISPATCH_TOKEN_TTL_MS = 30 * 60_000
 export const MAX_AUTOMATION_DISPATCH_TOKENS = 1024
@@ -14,11 +15,7 @@ type DispatchTokenRecord = {
 const dispatchTokens = new Map<string, DispatchTokenRecord>()
 
 function pruneExpiredDispatchTokens(now = Date.now()): void {
-  for (const [token, record] of dispatchTokens) {
-    if (record.expiresAt <= now) {
-      dispatchTokens.delete(token)
-    }
-  }
+  pruneExpiredMapEntries(dispatchTokens, now)
 }
 
 function trimDispatchTokens(): void {

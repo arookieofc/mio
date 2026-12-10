@@ -25,8 +25,3 @@ export function pairedRuntimeConnectionFromOffer(
     ...(offer.pairedDeviceId ? { pairedDeviceId: offer.pairedDeviceId } : {})
   }
 }
-
-// The token request envelopes still carry on the wire.
-export function pairedRuntimeConnectionToken(connection: PairedRuntimeConnection): string {
-  return connection.credential.deviceToken
-}

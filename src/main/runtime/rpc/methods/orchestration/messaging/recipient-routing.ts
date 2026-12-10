@@ -20,6 +20,7 @@ import {
 } from './session-recipient'
 import { reportFollowUpAction } from '../../../../orchestration/workers/reports/report-follow-up-action'
 import { formatReportFollowUpNext } from '../../../../../../shared/orchestration/mailbox/orchestration-report-follow-up'
+import type { SendRecipientWarning } from './send-recipient-warning'
 
 const ACTIVE_DISPATCH_STATUSES: readonly DispatchStatus[] = ['pending', 'dispatched']
 
@@ -201,20 +202,7 @@ export function resolveReplyRecipient(params: {
   }
 }
 
-export type SendRecipientWarning = {
-  code:
-    | 'legacy_terminal_recipient'
-    | 'recipient_run_bound_redirect'
-    | 'recipient_unreachable'
-    | 'recipient_ambiguous'
-    | 'recipient_run_mismatch'
-    | 'recipient_delivery_held'
-    | 'recipient_delivery_unknown'
-    | 'stale_task_id'
-    | 'files_not_sent'
-  recipient: string
-  message: string
-}
+export type { SendRecipientWarning }
 
 export type BareRecipientResolution =
   | {

@@ -1,7 +1,13 @@
 import type { ExecutionHostId } from '../../../shared/execution-host/execution-host'
 import { hostedReviewSshConnectionId } from '../../source-control/hosted-review-execution-host'
-import { readFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { unsupportedHostedReviewProvider } from '../../source-control/hosted-review-creation-input'
+import {
+  hostedReviewAlreadyExists,
+  hostedReviewUnconfirmed,
+  settleHostedReviewCreation,
+  settleHostedReviewCreationError
+} from '../../source-control/hosted-review-creation-settlement'
+import { resolveHostedReviewBody } from '../../source-control/pull-request-template'
 import type {
   CreateHostedReviewInput,
   CreateHostedReviewResult
@@ -16,7 +22,7 @@ import {
   type HostedReviewExecutionOptions
 } from '../../source-control/hosted-review-git-options'
 import { getProjectSlug } from './merge-request-lookup'
-import { acquire, release } from '../requests/glab-request-admission'
+import { withGlabRequestSlot } from '../requests/glab-request-admission'
 import { glabExecFileAsync } from '../../git/command-runner/hosted-cli/glab-exec-file'
 import { glabHostEnvOptions, glabRepoExecOptions } from '../projects/gitlab-project-ref-resolution'
 import { findOpenMRByHeadBase, parseMergeRequestPayload } from './merge-request-creation-lookup'
@@ -54,20 +60,10 @@ function classifyCreateMRError(error: unknown): CreateHostedReviewResult {
     }
   }
   if (lower.includes('already exists') || lower.includes('merge request already exists')) {
-    return {
-      ok: false,
-      code: 'already_exists',
-      error: 'A merge request already exists for this branch.',
-      reason: 'existing_review'
-    }
+    return hostedReviewAlreadyExists('merge-request')
   }
   if (lower.includes('timed out') || lower.includes('timeout')) {
-    return {
-      ok: false,
-      code: 'unknown_completion',
-      error: 'MR creation may have completed. Refreshing branch review state...',
-      reason: 'creation_unconfirmed'
-    }
+    return hostedReviewUnconfirmed('merge-request')
   }
   if (lower.includes('validation failed') || lower.includes('http 422')) {
     return {
@@ -92,29 +88,6 @@ function hostedReviewExecutionOptionArgs(
   return hasHostedReviewLocalGitOptions(options) ? [options] : []
 }
 
-async function readMergeRequestTemplate(
-  repoPath: string,
-  connectionId?: string | null
-): Promise<string> {
-  const relativeCandidates = [
-    '.gitlab/merge_request_templates/Default.md',
-    '.gitlab/merge_request_templates/default.md',
-    '.gitlab/merge_request_template.md',
-    '.gitlab/MERGE_REQUEST_TEMPLATE.md'
-  ]
-  if (connectionId) {
-    return ''
-  }
-  for (const relativeCandidate of relativeCandidates) {
-    try {
-      return await readFile(join(repoPath, relativeCandidate), 'utf8')
-    } catch {
-      // Try the next conventional GitLab merge-request template path.
-    }
-  }
-  return ''
-}
-
 export async function createGitLabMergeRequest(
   repoPath: string,
   input: CreateHostedReviewInput,
@@ -122,12 +95,7 @@ export async function createGitLabMergeRequest(
   options: HostedReviewExecutionOptions = {}
 ): Promise<CreateHostedReviewResult> {
   if (input.provider !== 'gitlab') {
-    return {
-      ok: false,
-      code: 'unsupported_provider',
-      error: 'Creating reviews for this provider is not supported yet.',
-      reason: 'provider_not_supported'
-    }
+    return unsupportedHostedReviewProvider()
   }
 
   // `glab` runs on this client whatever the host; only the git reads under it are routed.
@@ -166,12 +134,8 @@ export async function createGitLabMergeRequest(
     }
   }
 
-  await acquire()
-  try {
-    const body =
-      input.useTemplate && !input.body?.trim()
-        ? await readMergeRequestTemplate(repoPath, connectionId)
-        : (input.body ?? '')
+  return withGlabRequestSlot(async () => {
+    const body = await resolveHostedReviewBody(input, repoPath, { connectionId })
     const createArgs = [
       'mr',
       'create',
@@ -191,6 +155,10 @@ export async function createGitLabMergeRequest(
     if (input.draft) {
       createArgs.push('--draft')
     }
+    const findExisting = () =>
+      head
+        ? findOpenMRByHeadBase({ repoPath, projectRef, head, base, connectionId, options })
+        : Promise.resolve(null)
     try {
       const { stdout } = await glabExecFileAsync(createArgs, {
         ...glabRepoExecOptions(repoPath, connectionId),
@@ -200,56 +168,13 @@ export async function createGitLabMergeRequest(
         idempotent: false
       })
       const created = parseMergeRequestPayload(stdout)
-      if (created) {
-        return { ok: true, ...created }
-      }
-      const found = head
-        ? await findOpenMRByHeadBase({
-            repoPath,
-            projectRef,
-            head,
-            base,
-            connectionId,
-            options
-          }).catch(() => null)
-        : null
-      if (found) {
-        return { ok: true, ...found }
-      }
-      return {
-        ok: false,
-        code: 'unknown_completion',
-        error: 'MR creation may have completed. Refreshing branch review state...',
-        reason: 'creation_unconfirmed'
-      }
+      return await settleHostedReviewCreation(created, findExisting, 'merge-request')
     } catch (error) {
-      const classified = classifyCreateMRError(error)
-      if (
-        !classified.ok &&
-        (classified.code === 'already_exists' || classified.code === 'unknown_completion') &&
-        head
-      ) {
-        const existing = await findOpenMRByHeadBase({
-          repoPath,
-          projectRef,
-          head,
-          base,
-          connectionId,
-          options
-        }).catch(() => null)
-        if (existing) {
-          return {
-            ok: false,
-            code: 'already_exists',
-            error: 'A merge request already exists for this branch.',
-            reason: 'existing_review',
-            existingReview: existing
-          }
-        }
-      }
-      return classified
+      return await settleHostedReviewCreationError(
+        classifyCreateMRError(error),
+        findExisting,
+        'merge-request'
+      )
     }
-  } finally {
-    release()
-  }
+  })
 }

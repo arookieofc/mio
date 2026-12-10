@@ -1,3 +1,4 @@
+import { createListenerSubscription } from '../../../../../src/shared/events/listener-set'
 import { useSyncExternalStore } from 'react'
 import {
   AGENT_CLI_UPDATE_AGENTS,
@@ -277,10 +278,7 @@ export function forgetDoneHostAgentCliUpdates(hostId: string): void {
   }
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+const subscribe = createListenerSubscription(listeners)
 
 export function useHostAgentCliUpdates(hostId: string): HostAgentCliUpdates {
   const read = (): HostAgentCliUpdates => entries.get(hostId)?.state ?? EMPTY

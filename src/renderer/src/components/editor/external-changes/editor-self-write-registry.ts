@@ -1,4 +1,5 @@
 import { normalizeRuntimePathForComparison as normalizeAbsolutePathForComparison } from '../../../../../shared/file-access/cross-platform-path'
+import { trimBoundedCollection } from '../../../../../shared/collections/bounded-collection'
 import { MAX_TIMER_DELAY_MS } from '../../../../../shared/concurrency/timer-delay'
 
 // Self-write echoes can reload TipTap, resetting selection and dropping typing; bound owner/path stamps so later external edits remain visible.
@@ -67,13 +68,7 @@ function pruneExpiredSelfWrites(now = Date.now()): void {
 }
 
 function enforceSelfWriteStampLimit(): void {
-  while (stamps.size > SELF_WRITE_MAX_STAMPS) {
-    const oldest = stamps.keys().next().value
-    if (oldest === undefined) {
-      break
-    }
-    stamps.delete(oldest)
-  }
+  trimBoundedCollection(stamps, SELF_WRITE_MAX_STAMPS)
 }
 
 export function recordSelfWrite(

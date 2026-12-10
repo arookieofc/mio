@@ -132,34 +132,6 @@ export function matchingNativeChatUserRows(
   return rows
 }
 
-/** Require the whole row with optional collapsed send-boundary spaces; normalized pieces make greedy matching exact. */
-export function countLeadingPendingTextsGluedToUserText(
-  pendingTexts: readonly string[],
-  userText: string
-): number {
-  if (pendingTexts.length === 0 || userText.length === 0) {
-    return 0
-  }
-  let cursor = 0
-  for (let index = 0; index < pendingTexts.length; index += 1) {
-    const piece = pendingTexts[index]
-    if (!piece) {
-      return 0
-    }
-    if (userText.startsWith(piece, cursor)) {
-      cursor += piece.length
-    } else if (index > 0 && userText.startsWith(` ${piece}`, cursor)) {
-      cursor += piece.length + 1
-    } else {
-      return 0
-    }
-    if (cursor === userText.length) {
-      return index + 1
-    }
-  }
-  return 0
-}
-
 // Continuations can finish outside this queue, so only their prefix must be represented.
 function countLeadingPendingTextsRepresentedByUserText(
   pieces: readonly { text: string; literal: string; continuation: boolean }[],

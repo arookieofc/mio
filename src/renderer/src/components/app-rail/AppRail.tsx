@@ -46,10 +46,12 @@ type RailEntry = AppRailDestinationId | 'bots'
 /** Icon-only app navigation below the titlebar; one tab stop, arrow keys move within it. */
 export function AppRail({
   listVisible,
-  style
+  style,
+  toolsDockRef
 }: {
   listVisible: boolean
   style?: React.CSSProperties
+  toolsDockRef?: (node: HTMLDivElement | null) => void
 }): React.JSX.Element {
   const popupSide = React.useContext(AppRailPopupSide)
   const t = useTranslate()
@@ -84,11 +86,25 @@ export function AppRail({
     toolbarRef.current = node
     setToolbar(node)
   }, [])
+  const [toolsDock, setToolsDock] = useState<HTMLDivElement | null>(null)
+  const attachToolsDock = useCallback(
+    (node: HTMLDivElement | null) => {
+      setToolsDock(node)
+      toolsDockRef?.(node)
+    },
+    [toolsDockRef]
+  )
   // Focus ownership sampled at the moment a fold/unfold is about to commit; only that transition may recover it.
   const transitionOwnerRef = useRef<AppRailItemId | null>(null)
-  const capacity = useAppRailSlotCapacity(toolbar, () => {
-    transitionOwnerRef.current = toolbarRef.current ? railItemOwningFocus(toolbarRef.current) : null
-  })
+  const capacity = useAppRailSlotCapacity(
+    toolbar,
+    () => {
+      transitionOwnerRef.current = toolbarRef.current
+        ? railItemOwningFocus(toolbarRef.current)
+        : null
+    },
+    toolsDock
+  )
   // Customize can change the shown set with its menu open; sample focus before that commits, as for a fold.
   useLayoutEffect(
     () =>
@@ -302,7 +318,7 @@ export function AppRail({
     <nav
       aria-label={navigationLabel}
       data-app-rail-nav={popupSide === 'left' ? 'right' : 'left'}
-      className={`flex min-h-0 w-10 flex-1 shrink-0 flex-col border-worktree-sidebar-border bg-worktree-sidebar ${popupSide === 'left' ? 'border-l' : 'border-r'}`}
+      className={`relative flex min-h-0 w-10 flex-1 shrink-0 flex-col border-worktree-sidebar-border bg-worktree-sidebar ${popupSide === 'left' ? 'border-l' : 'border-r'}`}
       style={style}
     >
       {/* Why pb-1: the account button lines up with the list footer icons and its focus ring stays unclipped. */}
@@ -315,63 +331,70 @@ export function AppRail({
         onKeyDownCapture={handleKeyDown}
         onFocus={handleFocus}
       >
-        <div className="flex flex-col items-center gap-2.5">
-          <RailItem tooltip={workspacesLabel}>
-            <AppRailButton
-              itemId="workspaces"
-              icon={
-                <Layers
-                  size={APP_RAIL_ICON_SIZE}
-                  strokeWidth={APP_RAIL_ICON_STROKE_WIDTH}
-                  aria-hidden
-                />
-              }
-              label={workspacesLabel}
-              active={workspacesActive}
-              // Expansion describes only the content actually in the list column.
-              aria-expanded={listShowsWorkspaces ? listVisible : undefined}
-              aria-controls={
-                listShowsWorkspaces && listRegionPresent ? WORKSPACE_LIST_REGION_ID : undefined
-              }
-              tabStop={tabStopItem === 'workspaces'}
-              onClick={() => navigateFromRail(() => activateWorkspacesRailItem(useAppStore))}
-            />
-          </RailItem>
-          {railDestinations.map((id) => (
-            <RailItem key={id} tooltip={destinationLabel(id)}>
+        <div className="flex min-h-0 w-full flex-col items-center">
+          <div className="flex flex-col items-center gap-2.5">
+            <RailItem tooltip={workspacesLabel}>
               <AppRailButton
-                itemId={id}
-                icon={destinationIcon(id, APP_RAIL_ICON_SIZE, APP_RAIL_ICON_STROKE_WIDTH)}
-                label={destinationLabel(id)}
-                active={destinationActive(id)}
-                aria-expanded={id === 'bots' && listShowsBots ? listVisible : undefined}
-                aria-controls={
-                  id === 'bots' && listShowsBots && listRegionPresent
-                    ? WORKSPACE_LIST_REGION_ID
-                    : undefined
+                itemId="workspaces"
+                icon={
+                  <Layers
+                    size={APP_RAIL_ICON_SIZE}
+                    strokeWidth={APP_RAIL_ICON_STROKE_WIDTH}
+                    aria-hidden
+                  />
                 }
-                tabStop={tabStopItem === id}
-                onClick={() => activateEntry(id)}
+                label={workspacesLabel}
+                active={workspacesActive}
+                // Expansion describes only the content actually in the list column.
+                aria-expanded={listShowsWorkspaces ? listVisible : undefined}
+                aria-controls={
+                  listShowsWorkspaces && listRegionPresent ? WORKSPACE_LIST_REGION_ID : undefined
+                }
+                tabStop={tabStopItem === 'workspaces'}
+                onClick={() => navigateFromRail(() => activateWorkspacesRailItem(useAppStore))}
               />
             </RailItem>
-          ))}
-          {partition.more ? (
-            <AppRailMoreMenu
-              tabStop={tabStopItem === 'more'}
-              customizeRows={customizeRows}
-              destinations={foldedDestinations.map((id) => ({
-                id,
-                label: destinationLabel(id),
-                icon: destinationIcon(id, 14),
-                current: destinationActive(id),
-                // Automations focuses its own title when opened.
-                ownsFocusOnOpen: id === 'automations',
-                onSelect: () => activateEntry(id)
-              }))}
-            />
-          ) : (
-            <AppRailCustomizeMenu rows={customizeRows} tabStop={tabStopItem === 'customize'} />
-          )}
+            {railDestinations.map((id) => (
+              <RailItem key={id} tooltip={destinationLabel(id)}>
+                <AppRailButton
+                  itemId={id}
+                  icon={destinationIcon(id, APP_RAIL_ICON_SIZE, APP_RAIL_ICON_STROKE_WIDTH)}
+                  label={destinationLabel(id)}
+                  active={destinationActive(id)}
+                  aria-expanded={id === 'bots' && listShowsBots ? listVisible : undefined}
+                  aria-controls={
+                    id === 'bots' && listShowsBots && listRegionPresent
+                      ? WORKSPACE_LIST_REGION_ID
+                      : undefined
+                  }
+                  tabStop={tabStopItem === id}
+                  onClick={() => activateEntry(id)}
+                />
+              </RailItem>
+            ))}
+            {partition.more ? (
+              <AppRailMoreMenu
+                tabStop={tabStopItem === 'more'}
+                customizeRows={customizeRows}
+                destinations={foldedDestinations.map((id) => ({
+                  id,
+                  label: destinationLabel(id),
+                  icon: destinationIcon(id, 14),
+                  current: destinationActive(id),
+                  // Automations focuses its own title when opened.
+                  ownsFocusOnOpen: id === 'automations',
+                  onSelect: () => activateEntry(id)
+                }))}
+              />
+            ) : (
+              <AppRailCustomizeMenu rows={customizeRows} tabStop={tabStopItem === 'customize'} />
+            )}
+          </div>
+          <div
+            ref={attachToolsDock}
+            data-app-rail-tools-dock=""
+            className="flex min-h-0 w-full flex-col items-center empty:hidden"
+          />
         </div>
         <div className="flex flex-col items-center gap-2.5">
           <AppRailAccountMenu

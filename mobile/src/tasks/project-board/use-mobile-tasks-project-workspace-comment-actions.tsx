@@ -24,7 +24,7 @@ export function useMobileTasksProjectWorkspaceCommentActions(model: WorkspaceCre
     projectEditingCommentDraft,
     projectMutating,
     setError,
-    setGithubProjectTable,
+    patchProjectRow,
     setProjectCommentDraft,
     setProjectEditingCommentDraft,
     setProjectEditingCommentId,
@@ -32,7 +32,6 @@ export function useMobileTasksProjectWorkspaceCommentActions(model: WorkspaceCre
     setProjectRepoNotInMio,
     setProjectRowDetail,
     setProjectRowDetailError,
-    setProjectRowItem,
     tasksSupported
   } = model
   const createWorkspaceFromProjectRow = useCallback(
@@ -106,76 +105,35 @@ export function useMobileTasksProjectWorkspaceCommentActions(model: WorkspaceCre
       setProjectMutating(true)
       try {
         // Keep host selection on each typed provider send; source checks verify Project calls route to their owning host.
-        const updated =
-          type === 'issue'
-            ? githubProjectIssueUpdate.interpret(
-                await githubProjectIssueUpdate.request(
-                  client,
-                  {
-                    owner: slug.owner,
-                    repo: slug.repo,
-                    host: activeGitHubProjectHost,
-                    number: row.content.number,
-                    updates
-                  },
-                  { timeoutMs: 30_000 }
-                )
-              )
-            : githubProjectPullRequestUpdate.interpret(
-                await githubProjectPullRequestUpdate.request(
-                  client,
-                  {
-                    owner: slug.owner,
-                    repo: slug.repo,
-                    host: activeGitHubProjectHost,
-                    number: row.content.number,
-                    updates
-                  },
-                  { timeoutMs: 30_000 }
-                )
-              )
-        const result = updated
+        const operation =
+          type === 'issue' ? githubProjectIssueUpdate : githubProjectPullRequestUpdate
+        const result = operation.interpret(
+          await operation.request(
+            client,
+            {
+              owner: slug.owner,
+              repo: slug.repo,
+              host: activeGitHubProjectHost,
+              number: row.content.number,
+              updates
+            },
+            { timeoutMs: 30_000 }
+          )
+        )
         if (result.ok === false) {
           throw new Error(result.error?.message ?? 'Failed to update GitHub item')
         }
-        setProjectRowItem((current) => {
-          if (!current || current.id !== row.id) {
-            return current
+        patchProjectRow(row.id, (candidate) => ({
+          ...candidate,
+          content: {
+            ...candidate.content,
+            ...(updates.title !== undefined ? { title: updates.title } : {}),
+            ...(updates.body !== undefined ? { body: updates.body } : {}),
+            ...(updates.state !== undefined
+              ? { state: updates.state === 'closed' ? 'CLOSED' : 'OPEN' }
+              : {})
           }
-          return {
-            ...current,
-            content: {
-              ...current.content,
-              ...(updates.title !== undefined ? { title: updates.title } : {}),
-              ...(updates.body !== undefined ? { body: updates.body } : {}),
-              ...(updates.state !== undefined
-                ? { state: updates.state === 'closed' ? 'CLOSED' : 'OPEN' }
-                : {})
-            }
-          }
-        })
-        setGithubProjectTable((table) =>
-          table
-            ? {
-                ...table,
-                rows: table.rows.map((candidate) =>
-                  candidate.id === row.id
-                    ? {
-                        ...candidate,
-                        content: {
-                          ...candidate.content,
-                          ...(updates.title !== undefined ? { title: updates.title } : {}),
-                          ...(updates.body !== undefined ? { body: updates.body } : {}),
-                          ...(updates.state !== undefined
-                            ? { state: updates.state === 'closed' ? 'CLOSED' : 'OPEN' }
-                            : {})
-                        }
-                      }
-                    : candidate
-                )
-              }
-            : table
-        )
+        }))
         if (updates.body !== undefined) {
           setProjectRowDetail((current) =>
             current?.provider === 'github' ? { ...current, body: updates.body ?? '' } : current
@@ -187,7 +145,7 @@ export function useMobileTasksProjectWorkspaceCommentActions(model: WorkspaceCre
         setProjectMutating(false)
       }
     },
-    [activeGitHubProjectHost, client, projectMutating]
+    [activeGitHubProjectHost, client, patchProjectRow, projectMutating]
   )
 
   const addProjectRowComment = useCallback(
@@ -201,6 +159,7 @@ export function useMobileTasksProjectWorkspaceCommentActions(model: WorkspaceCre
         return
       }
       setProjectMutating(true)
+      setProjectRowDetailError('')
       try {
         const reply = await githubProjectCommentWrite.request(
           client,

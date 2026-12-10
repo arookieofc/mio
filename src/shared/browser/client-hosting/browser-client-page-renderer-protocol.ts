@@ -6,10 +6,6 @@ const Partition = lazyZodSchema(() => z.string().min(1).max(512))
 const Generation = lazyZodSchema(() => z.number().int().min(1).max(0xffff_ffff))
 const WebContentsId = lazyZodSchema(() => z.number().int().positive())
 
-export const BROWSER_CLIENT_PAGE_RENDERER_REQUEST_CHANNEL =
-  'browser:clientPageRendererRequest' as const
-export const BROWSER_CLIENT_PAGE_RENDERER_REPLY_CHANNEL = 'browser:clientPageRendererReply' as const
-
 export const BrowserClientPageRendererIdentity = lazyZodSchema(() =>
   z.object({
     partition: Partition,

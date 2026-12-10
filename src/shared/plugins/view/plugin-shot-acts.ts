@@ -100,13 +100,6 @@ export const pluginShotActsSchema = lazyZodSchema(() =>
 /** One act's outcome, in order; acts after a failed one are not run. */
 export type PluginShotActResult = { ok: true } | { ok: false; error: string }
 
-export const pluginShotActResultSchema: z.ZodType<PluginShotActResult> = lazyZodSchema(() =>
-  z.union([
-    z.object({ ok: z.literal(true) }),
-    z.object({ ok: z.literal(false), error: z.string().max(2000) })
-  ])
-)
-
 const VERBS = [
   'press',
   'type',

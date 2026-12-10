@@ -1,10 +1,10 @@
 import type {
   GetGitLabRateLimitResult,
   GitLabAuthDiagnostic,
-  GitLabRateLimitSnapshot,
-  GitLabViewer
+  GitLabRateLimitSnapshot
 } from '../../../shared/gitlab/gitlab-types'
-import { acquire, glabApiWithHeaders, release } from './glab-request-admission'
+import { trimBoundedCollection } from '../../../shared/collections/bounded-collection'
+import { glabApiWithHeaders, withGlabRequestSlot } from './glab-request-admission'
 import { glabExecFileAsync } from '../../git/command-runner/hosted-cli/glab-exec-file'
 import {
   parseGlabAuthStatusHosts,
@@ -14,25 +14,6 @@ import {
 const GITLAB_RATE_LIMIT_CACHE_TTL_MS = 30_000
 const GITLAB_RATE_LIMIT_CACHE_MAX_ENTRIES = 64
 const gitLabRateLimitCache = new Map<string, GitLabRateLimitSnapshot>()
-
-export async function getAuthenticatedViewer(): Promise<GitLabViewer | null> {
-  await acquire()
-  try {
-    const { stdout } = await glabExecFileAsync(['api', 'user'])
-    const viewer = JSON.parse(stdout) as { username?: string; email?: string | null }
-    if (!viewer.username?.trim()) {
-      return null
-    }
-    return {
-      username: viewer.username.trim(),
-      email: viewer.email?.trim() || null
-    }
-  } catch {
-    return null
-  } finally {
-    release()
-  }
-}
 
 // Uncached: a cached viewer goes stale when glab switches accounts on this host, a WSL distro or a paired server.
 export async function readGlabViewer(
@@ -128,29 +109,13 @@ function parseGitLabRateLimitSnapshot(
   }
 }
 
-/** @internal — test-only */
-export function _resetGitLabRateLimitCache(): void {
-  gitLabRateLimitCache.clear()
-}
-
-/** @internal — test-only */
-export function _getGitLabRateLimitCacheSize(): number {
-  return gitLabRateLimitCache.size
-}
-
 function pruneGitLabRateLimitCache(now = Date.now()): void {
   for (const [cacheKey, snapshot] of gitLabRateLimitCache) {
     if (now - snapshot.fetchedAt >= GITLAB_RATE_LIMIT_CACHE_TTL_MS) {
       gitLabRateLimitCache.delete(cacheKey)
     }
   }
-  while (gitLabRateLimitCache.size > GITLAB_RATE_LIMIT_CACHE_MAX_ENTRIES) {
-    const oldestKey = gitLabRateLimitCache.keys().next().value
-    if (oldestKey === undefined) {
-      break
-    }
-    gitLabRateLimitCache.delete(oldestKey)
-  }
+  trimBoundedCollection(gitLabRateLimitCache, GITLAB_RATE_LIMIT_CACHE_MAX_ENTRIES)
 }
 
 function rememberGitLabRateLimitSnapshot(
@@ -176,18 +141,18 @@ export async function getRateLimit(options?: {
     return { ok: true, snapshot: cached }
   }
 
-  await acquire()
-  try {
-    // Hosts can omit REST budget headers; absent buckets remain unknown.
-    const args = host ? ['--hostname', host, 'user'] : ['user']
-    const { headers } = await glabApiWithHeaders(args)
-    const snapshot = parseGitLabRateLimitSnapshot(headers, host)
-    rememberGitLabRateLimitSnapshot(cacheKey, snapshot)
-    return { ok: true, snapshot }
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err)
-    return { ok: false, error: message }
-  } finally {
-    release()
-  }
+  return withGlabRequestSlot(
+    async () => {
+      // Hosts can omit REST budget headers; absent buckets remain unknown.
+      const args = host ? ['--hostname', host, 'user'] : ['user']
+      const { headers } = await glabApiWithHeaders(args)
+      const snapshot = parseGitLabRateLimitSnapshot(headers, host)
+      rememberGitLabRateLimitSnapshot(cacheKey, snapshot)
+      return { ok: true, snapshot }
+    },
+    (err) => {
+      const message = err instanceof Error ? err.message : String(err)
+      return { ok: false, error: message }
+    }
+  )
 }

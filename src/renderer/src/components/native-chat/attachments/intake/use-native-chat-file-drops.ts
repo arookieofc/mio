@@ -1,4 +1,5 @@
-import { useCallback, useLayoutEffect, useRef } from 'react'
+import { useCallback, useRef } from 'react'
+import { useLatestLayoutRefEffect } from '@/hooks/useLatestRef'
 import type { NativeChatComposerProps } from '../../composer/native-chat-composer-types'
 import {
   useNativeChatExternalAttachments,
@@ -24,9 +25,7 @@ export function useNativeChatFileDrops(args: Args) {
     args.structuredTransport?.runtimeEnvironmentId
   ])
   const destinationRef = useRef(destinationKey)
-  useLayoutEffect(() => {
-    destinationRef.current = destinationKey
-  }, [destinationKey])
+  useLatestLayoutRefEffect(destinationRef, destinationKey)
   useNativeChatPaneFileDropClaim({
     destinationKey,
     focusScopeKey: args.draftScopeKey ?? args.paneKey,

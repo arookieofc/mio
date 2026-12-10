@@ -1,3 +1,5 @@
+import { createListenerSubscription } from '../../../../shared/events/listener-set'
+
 // The question an account switch asks about terminals still running an agent on the account it
 // left, shared by every agent whose terminals restart onto the selected account.
 
@@ -48,10 +50,7 @@ export function createAccountSwitchPromptStore<P extends AccountSwitchPrompt>() 
         listener()
       }
     },
-    subscribe: (listener: () => void): (() => void) => {
-      listeners.add(listener)
-      return () => listeners.delete(listener)
-    }
+    subscribe: createListenerSubscription(listeners)
   }
 }
 

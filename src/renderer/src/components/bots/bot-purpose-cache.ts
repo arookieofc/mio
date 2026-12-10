@@ -1,3 +1,4 @@
+import { createListenerSubscription } from '../../../../shared/events/listener-set'
 import { useSyncExternalStore } from 'react'
 
 // Each listed bot row's purpose line (its SOUL.md description), as the row last showed it.
@@ -26,10 +27,7 @@ export function setBotPurpose(key: string, purpose: string | null): void {
   publish()
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+const subscribe = createListenerSubscription(listeners)
 
 function read(): typeof getBotPurpose {
   return reader

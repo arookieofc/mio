@@ -10,6 +10,9 @@ import { getIntlLocale, translate } from '@/i18n/i18n'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import mioMark from '../../../../../resources/logo.svg?inline'
 import { GitHubIcon } from '@/components/icons/GitHubIcon'
+import { formatCost, formatTokens } from './usage-formatters'
+
+export { formatCost, formatTokens }
 
 export type ClaudeShareData = {
   provider: 'claude'
@@ -21,23 +24,6 @@ export type CodexShareData = {
   provider: 'codex'
   summary: CodexUsageSummary
   daily: CodexUsageDailyPoint[]
-}
-
-export function formatTokens(value: number, intlLocale: string = getIntlLocale()): string {
-  if (value >= 1_000_000) {
-    return `${(value / 1_000_000).toFixed(1)}M`
-  }
-  if (value >= 1_000) {
-    return `${(value / 1_000).toFixed(1)}k`
-  }
-  return value.toLocaleString(intlLocale)
-}
-
-export function formatCost(value: number | null): string {
-  if (value === null) {
-    return 'n/a'
-  }
-  return value < 0.01 ? `$${value.toFixed(4)}` : `$${value.toFixed(2)}`
 }
 
 export function formatDateRange(range: string, intlLocale: string = getIntlLocale()): string {

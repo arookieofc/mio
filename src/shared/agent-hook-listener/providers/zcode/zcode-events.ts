@@ -4,12 +4,8 @@ import {
   type ParsedAgentStatusPayload
 } from '../../../agent-status/contracts/agent-status-types'
 import type { HookListenerState } from '../../listener-state'
-import {
-  resolvePrompt,
-  resolveToolState,
-  shouldIgnoreCompactContinuationUserPromptSubmit
-} from '../../prompt-fields'
-import { extractToolFields, isNewTurnEvent } from '../../provider-event-routing'
+import { shouldIgnoreCompactContinuationUserPromptSubmit } from '../../prompt-fields'
+import { resolveProviderTurnFields } from '../../provider-event-routing'
 import { readString } from '../../tool-input-preview'
 
 // ZCode configured-runner-input emits Claude-compatible aliases beside native camelCase; reuse Claude tool fields with ZCode identity.
@@ -70,23 +66,10 @@ export function normalizeZCodeEvent(
     return null
   }
 
-  const resetOnNewTurn = isNewTurnEvent('zcode', eventName)
-  const snapshot = resolveToolState(
-    state,
-    paneKey,
-    extractToolFields('zcode', eventName, hookPayload),
-    { resetOnNewTurn }
-  )
-
   return normalizeAgentStatusPayload({
     state: turn.stateName,
-    prompt: resolvePrompt(state, paneKey, promptText, { resetOnNewTurn }),
+    ...resolveProviderTurnFields('zcode', state, paneKey, eventName, promptText, hookPayload),
     agentType: 'zcode',
-    toolName: snapshot.toolName,
-    toolInput: snapshot.toolInput,
-    interactivePrompt: snapshot.interactivePrompt,
-    lastAssistantMessage: snapshot.lastAssistantMessage,
-    lastAssistantMessageIsToolOutput: snapshot.lastAssistantMessageIsToolOutput,
     sessionBoundary: turn.sessionBoundary,
     interrupted: eventName === 'Stop' && hookPayload['is_interrupt'] === true ? true : undefined
   })

@@ -1,3 +1,4 @@
+import type { WorkflowNodeDef } from './workflow-presets'
 import { create } from 'zustand'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 
@@ -41,7 +42,14 @@ export function workflowTargetKey(
   return JSON.stringify([host, kind, id])
 }
 
+export type WorkflowOverrides = Record<string, Record<string, WorkflowNodeDef[]>>
+export function workflowCatalogKey(host: ExecutionHostId, path: string | null) {
+  return JSON.stringify([host, path])
+}
+
 type WorkflowSelectionState = {
+  overrides: WorkflowOverrides
+  setOverride: (scope: string, id: string, nodes: WorkflowNodeDef[]) => void
   targetHostId?: ExecutionHostId
   selectedWorkflowId: string
   refreshToken: number
@@ -57,6 +65,11 @@ type WorkflowSelectionState = {
 }
 
 export const useWorkflowSelectionStore = create<WorkflowSelectionState>((set) => ({
+  overrides: {},
+  setOverride: (scope, id, nodes) =>
+    set((s) => ({
+      overrides: { ...s.overrides, [scope]: { ...s.overrides[scope], [id]: nodes } }
+    })),
   selectedWorkflowId: 'dev-e2e',
   refreshToken: 0,
   hiddenPresetIds: loadHiddenPresetIds(),

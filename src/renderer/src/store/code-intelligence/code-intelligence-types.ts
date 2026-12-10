@@ -1,10 +1,19 @@
+import type {
+  OpenIdeaMethodSignature,
+  OpenIdeaSignatureInput
+} from '../../../../shared/rpc-contract/editor/openidea-change-signature'
+import type { OpenIdeaFileRevision } from '../../../../shared/rpc-contract/editor/openidea-file-history'
+import type { OpenIdeaMarkup } from '../../../../shared/rpc-contract/editor/openidea-params'
+import type { OpenIdeaTestCreation } from '../../../../shared/rpc-contract/editor/openidea-test-navigation'
+import type { RecentCodeLocation } from './recent-code-locations'
 import type { EditorSourceWorkspace } from '@/lib/editor/file-operations/editor-source-location'
 import type {
   OpenIdeaHierarchyDirection,
   OpenIdeaHierarchyItem,
   OpenIdeaNavigationAction,
   OpenIdeaQuickFix,
-  OpenIdeaRenameFile
+  OpenIdeaRenameFile,
+  OpenIdeaWorkspaceEditStep
 } from '../../../../shared/rpc-contract/editor/openidea-document'
 
 export type EditorRenamePreview = {
@@ -12,6 +21,7 @@ export type EditorRenamePreview = {
   undo?: () => Promise<void>
   readonly awaitingReceipt: boolean
   files: OpenIdeaRenameFile[]
+  steps?: OpenIdeaWorkspaceEditStep[]
   apply: () => Promise<void>
   dispose: () => void
 }
@@ -29,7 +39,52 @@ export type EditorQuickFixList = {
   preview: (id: string) => Promise<EditorQuickFixPreview>
   dispose: () => void
 }
-export type EditorQuickFixRequest = { viewId: string; load: () => Promise<EditorQuickFixList> }
+export type EditorQuickFixRequest = {
+  viewId: string
+  scope?: 'refactor'
+  load: () => Promise<EditorQuickFixList>
+}
+export type EditorChangeSignatureTarget = {
+  signature: OpenIdeaMethodSignature
+  dispose: () => void
+  preview: (
+    signature: OpenIdeaSignatureInput,
+    acceptWarnings: boolean
+  ) => Promise<
+    { kind: 'warnings'; messages: string[] } | { kind: 'preview'; edit: EditorQuickFixPreview }
+  >
+}
+export type EditorChangeSignatureRequest = {
+  viewId: string
+  load: () => Promise<EditorChangeSignatureTarget>
+}
+export type EditorFileHistory = {
+  relativePath: string
+  revisions: OpenIdeaFileRevision[]
+  read: (revision: string) => Promise<string>
+  restore?: (text: string) => Promise<void>
+}
+export type EditorFileHistoryRequest = {
+  viewId: string
+  fileId: string
+  filePath: string
+  language: string
+  currentText: string
+  load: () => Promise<EditorFileHistory>
+}
+export type EditorTestCreationRequest = {
+  viewId: string
+  proposal: OpenIdeaTestCreation
+  create: () => Promise<void>
+}
+export type RecentCodeLocationRequest = {
+  viewId: string
+  visits: readonly RecentCodeLocation[]
+  edits: readonly RecentCodeLocation[]
+  isCurrent: () => boolean
+  open: (location: RecentCodeLocation) => boolean
+  restoreFocus: () => void
+}
 export type EditorDocumentAction = 'formatDocument' | 'formatSelection' | 'organizeImports'
 export type EditorHierarchyMode = 'call' | 'type'
 export type EditorHierarchyRequest = {
@@ -46,10 +101,66 @@ export type EditorHierarchyRequest = {
     incomplete: boolean
   }>
 }
+export type EditorDocumentationRequest = {
+  id: number
+  viewId: string
+  symbol: string
+  anchor: { x: number; y: number }
+  isCurrent: () => boolean
+  restoreFocus: () => void
+  load: () => Promise<OpenIdeaMarkup | null>
+  openSource?: () => void
+}
+
+export type SurroundCodeAction =
+  | 'if'
+  | 'ifElse'
+  | 'while'
+  | 'for'
+  | 'tryCatch'
+  | 'tryExcept'
+  | 'block'
+  | 'parentheses'
+
+export type EditorSourceCodeEditMode = 'surround' | 'unwrap'
+
+export type EditorSourceCodeEditRequest = {
+  id: number
+  viewId: string
+  mode: EditorSourceCodeEditMode
+  anchor: { x: number; y: number }
+  items: { id: string; label: string; detail?: string }[]
+  restoreFocus: () => void
+  apply: (id: string) => boolean
+  preview?: (id: string | null) => void
+}
+
+export type EditorDefinitionPreviewScope = {
+  workspace: EditorSourceWorkspace
+  pairingRevision?: number
+  isCurrent: () => boolean
+  restoreFocus: () => void
+}
+
 export type EditorNavigationSource = {
+  isOwner?: () => boolean
+  definitionPreview?: EditorDefinitionPreviewScope
+  showDocumentation?: (
+    position: { line: number; column: number },
+    preferCompletion?: boolean
+  ) => void
+  recentLocations?: { show: () => void; lastEdit: () => void }
+  syntaxSelection?: { expand: () => void; shrink?: () => void }
+  columnSelection?: { active: boolean; toggle: () => void }
+  testCounterparts?: () => void
   hierarchy?: (mode: EditorHierarchyMode, line: number, column: number) => EditorHierarchyRequest
   editDocument?: (action: EditorDocumentAction) => void
+  showSourceCodeEdit?: (mode: EditorSourceCodeEditMode) => void
   quickFixes?: (line: number, column: number) => EditorQuickFixRequest
+  refactor?: () => EditorQuickFixRequest
+  changeSignature?: () => EditorChangeSignatureRequest
+  safeDelete?: () => void
+  fileHistory?: () => EditorFileHistoryRequest
   rename: (line: number, column: number) => Promise<EditorRenameTarget | 'legacy' | null>
   workspace?: EditorSourceWorkspace
   viewId: string

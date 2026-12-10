@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { bugfixRegressionSchema } from '../../../../../../shared/automations/bugfix-regression'
 import { lazyZodSchema } from '../../../../../../shared/schema/lazy-zod-schema'
 import { OptionalString } from '../../../../../../shared/rpc-contract/rpc-param-primitives'
 import { ORCHESTRATION_PROGRESS_NOTE_MAX } from '../../../../../../shared/rpc-contract/orchestration/orchestration-params'
@@ -18,6 +19,7 @@ export const TaskUpdateParams = lazyZodSchema(() =>
         .union([
           z.strictObject({
             next: z.array(z.string().min(1).max(64)).max(32),
+            acceptance: bugfixRegressionSchema.optional(),
             reason: z.string().trim().min(1).max(500).optional()
           }),
           z.strictObject({ hold: z.string().trim().min(1).max(500) }),

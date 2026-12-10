@@ -1,5 +1,5 @@
 import { githubBodyImageUrls, githubBodyMediaHeaders } from '../attachments/body-image-urls'
-import { assertPositiveInt, validateSlugArgs } from './project-argument-validation'
+import { validateRepoNumberArgs } from './project-argument-validation'
 import { projectGhExecOptions } from './project-host-execution'
 import { runRest } from './project-rest'
 import type { GitHubProjectMutationResult } from '../../../shared/github/projects/project-result-types'
@@ -8,13 +8,9 @@ import type { UpdatePullRequestBySlugArgs } from '../../../shared/github/project
 export async function updatePullRequestBySlug(
   args: UpdatePullRequestBySlugArgs
 ): Promise<GitHubProjectMutationResult> {
-  const slug = validateSlugArgs(args.owner, args.repo)
-  if (!slug.ok) {
-    return slug
-  }
-  const number = assertPositiveInt(args.number, 'number')
-  if (!number.ok) {
-    return { ok: false, error: number.error }
+  const validation = validateRepoNumberArgs(args, 'number')
+  if (!validation.ok) {
+    return validation
   }
   if (!args.updates || typeof args.updates !== 'object') {
     return {

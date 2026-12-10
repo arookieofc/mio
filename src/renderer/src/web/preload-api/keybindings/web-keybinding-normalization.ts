@@ -11,6 +11,7 @@ import type {
   KeybindingOverrides,
   KeybindingPlatform
 } from '../../../../../shared/keybindings/types'
+import { isRecord } from '../../../../../shared/validation/is-record'
 
 export type WebKeybindingDocument = {
   version: 1
@@ -20,9 +21,7 @@ export type WebKeybindingDocument = {
 
 export const WEB_KEYBINDING_PLATFORMS: readonly KeybindingPlatform[] = ['darwin', 'linux', 'win32']
 
-export function isJsonObject(value: unknown): value is Record<string, unknown> {
-  return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
-}
+export const isJsonObject = isRecord
 
 export function normalizeStoredWebOverrides(
   value: unknown,

@@ -164,18 +164,15 @@ export function registerFederatedQuestion(
     .run(params.messageId, params.runId, params.dispatchId, `dispatch:${params.dispatchId}`)
 }
 
-export type RemoteQuestionStoreMethods = {
-  getRemoteQuestion: typeof getRemoteQuestion
-  answerRemoteQuestion: typeof answerRemoteQuestion
-  setRemoteWorkerImportSequence: typeof setRemoteWorkerImportSequence
-  registerFederatedQuestion: typeof registerFederatedQuestion
+const remoteQuestionStoreMethods = {
+  getRemoteQuestion,
+  answerRemoteQuestion,
+  setRemoteWorkerImportSequence,
+  registerFederatedQuestion
 }
 
+export type RemoteQuestionStoreMethods = typeof remoteQuestionStoreMethods
+
 export function attachRemoteQuestionStore(ctor: { prototype: object }): void {
-  Object.assign(ctor.prototype, {
-    getRemoteQuestion,
-    answerRemoteQuestion,
-    setRemoteWorkerImportSequence,
-    registerFederatedQuestion
-  })
+  Object.assign(ctor.prototype, remoteQuestionStoreMethods)
 }

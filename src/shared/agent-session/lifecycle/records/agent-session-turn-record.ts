@@ -4,6 +4,7 @@ import {
   AGENT_JOURNAL_TURN_OUTCOMES,
   type AgentJournalTurnOutcome
 } from '../../../agent-status/lifecycle/agent-turn-outcome'
+import { isNonEmptyString as nonemptyString } from '../../../text/non-empty-string'
 import type {
   AgentJournalItemBody,
   AgentJournalStatusItem,
@@ -76,10 +77,6 @@ export function agentJournalTurnBody(turn: AgentJournalTurnLifecycle): AgentJour
       : {}),
     ...(nonemptyString(providerTurnId) ? { providerTurnId } : {})
   }
-}
-
-function nonemptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.length > 0
 }
 
 function positiveTime(value: unknown): value is number {

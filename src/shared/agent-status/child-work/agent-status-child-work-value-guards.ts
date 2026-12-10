@@ -1,22 +1,12 @@
 import { normalizeOptionalField } from '../contracts/agent-status-field-normalization'
+import { isNonNegativeSafeInteger as isChildWorkTokenCount } from '../../validation/positive-safe-integer'
+import { isRecord } from '../../validation/is-record'
+
+export { hasOnlyKeys } from '../agent-status-record-keys'
+export { isChildWorkTokenCount }
+export { isRecord }
 
 export const AGENT_CHILD_WORK_ID_MAX_LENGTH = 256
-
-export function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-export function hasOnlyKeys(
-  record: Record<string, unknown>,
-  required: readonly string[],
-  optional: readonly string[] = []
-): boolean {
-  const keys = Object.keys(record)
-  return (
-    required.every((key) => Object.hasOwn(record, key)) &&
-    keys.every((key) => required.includes(key) || optional.includes(key))
-  )
-}
 
 /** A C0 control or DEL: never part of a record's one-line text. */
 function isControlCharCode(code: number): boolean {
@@ -44,10 +34,6 @@ export function normalizeChildWorkText(raw: unknown, maxLength: number): string 
 /** Exactly the normalizer's image, so the codec accepts every value admission can store. */
 export function isChildWorkText(value: unknown, maxLength: number): value is string {
   return typeof value === 'string' && normalizeChildWorkText(value, maxLength) === value
-}
-
-export function isChildWorkTokenCount(value: unknown): value is number {
-  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
 }
 
 /** An id: nonempty, trimmed, no control characters, within `maxLength`. */

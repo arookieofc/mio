@@ -1,3 +1,4 @@
+import { errorMessage as errorText } from '../../../shared/errors/error-message'
 import type { PluginCapabilityKind } from '../../../shared/plugins/capabilities/plugin-capabilities'
 import {
   PLUGIN_EVENT_CAPABILITY,
@@ -273,8 +274,4 @@ export class PluginPanelBridge {
     }
     return budget
   }
-}
-
-function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }

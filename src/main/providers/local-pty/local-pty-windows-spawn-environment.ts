@@ -1,15 +1,6 @@
 import { win32 as pathWin32 } from 'node:path'
-import {
-  CLAUDE_INJECTED_CONFIG_DIR_ENV,
-  CLAUDE_PROFILE_POINTER_ENV
-} from '../../../shared/agent-accounts/claude/claude-profile-routing'
-import { MIO_HERMES_STARTUP_QUERY_ENV } from '../../../shared/agent-launch/startup/hermes-startup-query'
-import {
-  isHostCodexHomeForWsl,
-  isWslCodexHomeForHost
-} from '../../pty/shell-startup/codex-home-wsl-env'
-import { addTerminalHandleToWslEnv, addWslEnvKeys } from '../../../shared/shell/wsl/wsl-env'
-import { parseWslPath } from '../../wsl/filesystem/unc-path-access'
+import { addTerminalHandleToWslEnv } from '../../../shared/shell/wsl/wsl-env'
+import { prepareWindowsPtyAgentEnvironment } from '../../pty/shell-startup/windows-pty-agent-environment'
 import { isWindowsGitBashShellPath } from '../../pty/shell-startup/git-bash'
 import type { LocalPtyLaunchPlan } from './local-pty-launch-plan'
 import {
@@ -24,62 +15,24 @@ export function finalizeWindowsLocalPtySpawnEnvironment(args: {
   env: Record<string, string>
 }): void {
   const { spawn, plan, env } = args
-  const codexHomeWslInfo = env.CODEX_HOME ? parseWslPath(env.CODEX_HOME) : null
-  if (pathWin32.basename(plan.shellPath).toLowerCase() === 'wsl.exe') {
-    if (codexHomeWslInfo) {
-      if (plan.launchWslDistro && plan.launchWslDistro !== codexHomeWslInfo.distro) {
-        delete env.CODEX_HOME
-        delete env.MIO_CODEX_HOME
-      } else {
-        env.CODEX_HOME = codexHomeWslInfo.linuxPath
-        env.MIO_CODEX_HOME = codexHomeWslInfo.linuxPath
-        // wsl.exe imports custom variables only through WSLENV.
-        addWslEnvKeys(env, ['CODEX_HOME', 'MIO_CODEX_HOME'])
-        if (!plan.launchWslDistro) {
-          const resolved = resolveWindowsShellLaunchArgs(
-            plan.shellPath,
-            plan.cwd,
-            plan.defaultCwd,
-            {
-              distro: codexHomeWslInfo.distro
-            }
-          )
-          plan.shellArgs = resolved.shellArgs
-          plan.effectiveCwd = resolved.effectiveCwd
-          plan.validationCwd = resolved.validationCwd
-          plan.startupCommandDeliveredInShellArgs =
-            resolved.startupCommandDeliveredInShellArgs === true
-        }
-      }
-    } else if (isHostCodexHomeForWsl(env.CODEX_HOME)) {
-      // Host-local CODEX_HOME cannot address WSL Codex; use the guest home.
-      delete env.CODEX_HOME
-      delete env.MIO_CODEX_HOME
-    } else if (env.CODEX_HOME) {
-      addWslEnvKeys(env, ['CODEX_HOME', 'MIO_CODEX_HOME'])
+  const shellBasename = pathWin32.basename(plan.shellPath).toLowerCase()
+  prepareWindowsPtyAgentEnvironment({
+    env,
+    isWslShell: shellBasename === 'wsl.exe',
+    launchWslDistro: plan.launchWslDistro,
+    hasExplicitKittyWindowId: spawn.env?.KITTY_WINDOW_ID !== undefined,
+    onInferredWslDistro: (distro) => {
+      const resolved = resolveWindowsShellLaunchArgs(plan.shellPath, plan.cwd, plan.defaultCwd, {
+        distro
+      })
+      plan.shellArgs = resolved.shellArgs
+      plan.effectiveCwd = resolved.effectiveCwd
+      plan.validationCwd = resolved.validationCwd
+      plan.startupCommandDeliveredInShellArgs = resolved.startupCommandDeliveredInShellArgs === true
     }
-    if (env.CLAUDE_CONFIG_DIR) {
-      // Managed Claude needs the guest config imported through WSLENV.
-      addWslEnvKeys(env, ['CLAUDE_CONFIG_DIR'])
-    }
-    if (env[CLAUDE_PROFILE_POINTER_ENV]) {
-      addWslEnvKeys(env, [CLAUDE_PROFILE_POINTER_ENV, CLAUDE_INJECTED_CONFIG_DIR_ENV])
-    }
-    if (env[MIO_HERMES_STARTUP_QUERY_ENV] !== undefined) {
-      // Import the custom query variable so the WSL startup wrapper can consume it.
-      addWslEnvKeys(env, [MIO_HERMES_STARTUP_QUERY_ENV])
-    }
-    if (spawn.env?.KITTY_WINDOW_ID !== undefined && env.KITTY_WINDOW_ID !== undefined) {
-      addWslEnvKeys(env, ['KITTY_WINDOW_ID/u'])
-    }
-  } else if (codexHomeWslInfo || isWslCodexHomeForHost(env.CODEX_HOME)) {
-    // Windows cannot use guest Codex paths; clear the alias too or shell-ready would restore it.
-    delete env.CODEX_HOME
-    delete env.MIO_CODEX_HOME
-  }
+  })
   addTerminalHandleToWslEnv(env)
 
-  const shellBasename = pathWin32.basename(plan.shellPath).toLowerCase()
   const codexLaunchPreflightCommand = env.MIO_CODEX_LAUNCH_PREFLIGHT
   if (
     codexLaunchPreflightCommand &&

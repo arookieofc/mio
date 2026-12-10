@@ -1,3 +1,5 @@
+import { createListenerSubscription } from '../../../../../shared/events/listener-set'
+
 // The owner's one Composio key on a bot host, as Settings and a bot's Tools show it.
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { onBotsChanged } from '@/lib/bots-changed-window-event'
@@ -34,10 +36,7 @@ function notePlace(hostId: ExecutionHostId, place: ComposioEventsPlace | null): 
   listeners.forEach((listener) => listener())
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+const subscribe = createListenerSubscription(listeners)
 
 /** Null until the host answers; read again on every bots change, as a key change is one. */
 export function useComposioKey(hostId: ExecutionHostId): ComposioKey | null {

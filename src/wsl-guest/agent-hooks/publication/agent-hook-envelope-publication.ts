@@ -5,6 +5,7 @@ import {
   type AgentHookUnavailableEnvelope,
   type AgentHookRelayEnvelope
 } from '../../../shared/agent-hook-listener/transport/agent-hook-relay'
+import { setBoundedMapEntry } from '../../../shared/collections/bounded-collection'
 import { fitInteractivePrompt } from '../../../shared/agent-status/contracts/agent-status-field-normalization'
 import type { RelayDispatcher } from '../../transport/publication/dispatcher'
 
@@ -203,11 +204,12 @@ function setPendingEnvelope(
     dispatcher.onLegacyPtyCapacity(() => runFinalCapacityPass(dispatcher))
   }
   // Keep only the newest snapshot per pane; delete/set makes recency eviction follow Map order.
-  state.pending.delete(paneKey)
-  state.pending.set(paneKey, { params, clientIds, attemptsLeft: MAX_REDELIVERY_ATTEMPTS })
-  while (state.pending.size > MAX_PENDING_PANES) {
-    state.pending.delete(state.pending.keys().next().value as string)
-  }
+  setBoundedMapEntry(
+    state.pending,
+    paneKey,
+    { params, clientIds, attemptsLeft: MAX_REDELIVERY_ATTEMPTS },
+    MAX_PENDING_PANES
+  )
   if (!state.timer) {
     const timer = setInterval(() => runRedeliveryPass(dispatcher), REDELIVERY_INTERVAL_MS)
     if (typeof timer.unref === 'function') {

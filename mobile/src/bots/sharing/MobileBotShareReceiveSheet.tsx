@@ -1,6 +1,7 @@
 // New bot › From a link on the phone: paste a link, read its review, then make your copy. Nothing is
 // created until Create. The desktop's BotShareReceiveFlow, review and New bot from a link.
 import { useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react'
+import { useLatestRefAlways } from '../../hooks/use-latest-ref'
 import { Text, View } from 'react-native'
 import type { BotAgent } from '../../../../src/shared/bot-types'
 import { reviewFlagSpots } from '../../../../src/shared/bots/bot-share-review-files'
@@ -78,10 +79,7 @@ export function MobileBotShareReceiveSheet(props: {
   const [link, setLink] = useState('')
   const [error, setError] = useState<string | null>(null)
   // Read when a link loads, so a new list of bots doesn't send the review again.
-  const botsRef = useRef(props.bots)
-  useEffect(() => {
-    botsRef.current = props.bots
-  })
+  const botsRef = useLatestRefAlways(props.bots)
 
   useEffect(() => {
     if (step.kind !== 'loading' || !client) {

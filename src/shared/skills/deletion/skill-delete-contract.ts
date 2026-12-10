@@ -3,20 +3,12 @@ import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { SkillDiscoveryTargetSchema } from '../discovery/skills'
 
 /** Reason codes let clients localize remote results and group skips. */
-export const SKILL_DELETE_BLOCK_REASONS = [
-  'bundled',
-  'plugin',
-  'unowned',
-  'missing',
-  'stale'
-] as const
-export type SkillDeleteBlockReason = (typeof SKILL_DELETE_BLOCK_REASONS)[number]
+export type SkillDeleteBlockReason = 'bundled' | 'plugin' | 'unowned' | 'missing' | 'stale'
 
 export const SKILL_DELETE_PLACEMENT_KINDS = ['canonical', 'alias-dir', 'alias-file'] as const
 export type SkillDeletePlacementKind = (typeof SKILL_DELETE_PLACEMENT_KINDS)[number]
 
-export const SKILL_DELETE_STATUSES = ['deleted', 'skipped', 'partial', 'failed', 'busy'] as const
-export type SkillDeleteStatus = (typeof SKILL_DELETE_STATUSES)[number]
+export type SkillDeleteStatus = 'deleted' | 'skipped' | 'partial' | 'failed' | 'busy'
 
 /** One UI page is the largest offered selection. */
 export const MAX_SKILL_DELETE_BATCH = 512
@@ -82,47 +74,7 @@ export type SkillDeleteResultEntry = {
   /** Present when status is 'partial'. */
   stagedPaths?: string[]
 }
-
 export type SkillDeleteResult = {
   operationId: string
   skills: SkillDeleteResultEntry[]
 }
-
-const SkillDeletePlacementSchema = lazyZodSchema(() =>
-  z.object({
-    path: SkillPathSchema,
-    kind: z.enum(SKILL_DELETE_PLACEMENT_KINDS),
-    rootLabel: z.string().max(256)
-  })
-)
-
-export const SkillDeletePlanSchema: z.ZodType<SkillDeletePlan> = lazyZodSchema(() =>
-  z.object({
-    operationId: z.string().min(1).max(128),
-    skills: z.array(
-      z.object({
-        id: z.string().min(1).max(128),
-        name: z.string().max(256),
-        canonicalPath: SkillPathSchema,
-        placements: z.array(SkillDeletePlacementSchema).max(64),
-        blocked: z.enum(SKILL_DELETE_BLOCK_REASONS).optional()
-      })
-    )
-  })
-)
-
-export const SkillDeleteResultSchema: z.ZodType<SkillDeleteResult> = lazyZodSchema(() =>
-  z.object({
-    operationId: z.string().min(1).max(128),
-    skills: z.array(
-      z.object({
-        id: z.string().min(1).max(128),
-        name: z.string().max(256),
-        status: z.enum(SKILL_DELETE_STATUSES),
-        blocked: z.enum(SKILL_DELETE_BLOCK_REASONS).optional(),
-        removedPaths: z.array(SkillPathSchema).max(64),
-        stagedPaths: z.array(SkillPathSchema).max(64).optional()
-      })
-    )
-  })
-)

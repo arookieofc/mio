@@ -17,6 +17,11 @@ import {
   decodeGoldenFile,
   type DecodedGolden
 } from '../src/test-support/rpc-recording/goldens/golden-difference.ts'
+import {
+  normalizeGoldenPool,
+  type InternedRecording,
+  type ValuePool
+} from '../src/test-support/rpc-recording/goldens/golden-value-pool.ts'
 
 const GOLDENS = 'mobile/rpc-foundation/goldens'
 // The corpus is ~16 MB; the default 8 MB capture would clip the batch read.
@@ -43,6 +48,31 @@ function goldenId(path: string): string | null {
   return match ? match[1]! : null
 }
 
+// Bases from before a rename repaired content-addressed keys still need to decode here: normalize
+// their pools so the strict reader in decodeGoldenFile sees values that hash to their keys.
+function decodeGoldenLenient(file: unknown, id: string): DecodedGolden {
+  if (file === null || typeof file !== 'object' || Array.isArray(file)) {
+    throw new Error(`Golden ${id} is not a JSON object`)
+  }
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the guard above rejected null, arrays and primitives.
+  const copy = { ...(file as Record<string, unknown>) }
+  if (
+    copy.values &&
+    typeof copy.values === 'object' &&
+    copy.recording &&
+    typeof copy.recording === 'object'
+  ) {
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: decodeGoldenFile validates the member shapes; normalization only renames keys.
+    const pooled = copy.values as ValuePool
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: decodeGoldenFile validates the member shapes; normalization only renames keys.
+    const interned = copy.recording as InternedRecording
+    const normalized = normalizeGoldenPool(pooled, interned)
+    copy.values = normalized.values
+    copy.recording = normalized.recording
+  }
+  return decodeGoldenFile(copy, id)
+}
+
 /** One `cat-file --batch` for the whole corpus rather than a process per golden. */
 async function readBase(base: string): Promise<Map<string, DecodedGolden>> {
   const paths = (await git(['ls-tree', '-z', '--name-only', base, '--', `${GOLDENS}/`]))
@@ -66,7 +96,7 @@ async function readBase(base: string): Promise<Map<string, DecodedGolden>> {
     const body = batch.subarray(newline + 1, newline + 1 + size).toString()
     offset = newline + 1 + size + 1
     const id = goldenId(path)!
-    goldens.set(id, decodeGoldenFile(JSON.parse(body), id))
+    goldens.set(id, decodeGoldenLenient(JSON.parse(body), id))
   }
   return goldens
 }
@@ -80,7 +110,7 @@ function readWorkingTree(): Map<string, DecodedGolden> {
     const id = goldenId(file)!
     goldens.set(
       id,
-      decodeGoldenFile(JSON.parse(readFileSync(resolve(directory, file), 'utf8')), id)
+      decodeGoldenLenient(JSON.parse(readFileSync(resolve(directory, file), 'utf8')), id)
     )
   }
   return goldens

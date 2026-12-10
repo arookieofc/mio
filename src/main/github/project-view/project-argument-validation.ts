@@ -67,3 +67,37 @@ export function validateSlugArgs(
   }
   return { ok: true }
 }
+
+export function validateRepoNumberArgs<Field extends 'number' | 'commentId'>(
+  args: { owner: unknown; repo: unknown } & Record<Field, unknown>,
+  field: Field
+): ReturnType<typeof assertPositiveInt> {
+  const slug = validateSlugArgs(args.owner, args.repo)
+  return slug.ok ? assertPositiveInt(args[field], field) : slug
+}
+
+export function validateProjectViewArgs(args: {
+  owner: unknown
+  projectNumber: unknown
+  ownerType: unknown
+}): { ok: true } | { ok: false; error: GitHubProjectViewError } {
+  const ownerCheck = assertSlug(args.owner, 'owner')
+  if (!ownerCheck.ok) {
+    return ownerCheck
+  }
+  const numCheck = assertPositiveInt(args.projectNumber, 'projectNumber')
+  if (!numCheck.ok) {
+    return numCheck
+  }
+  if (args.ownerType !== 'organization' && args.ownerType !== 'user') {
+    return {
+      ok: false,
+      error: {
+        type: 'validation_error',
+        message: 'Invalid ownerType.',
+        reason: 'invalid_owner_type'
+      }
+    }
+  }
+  return { ok: true }
+}

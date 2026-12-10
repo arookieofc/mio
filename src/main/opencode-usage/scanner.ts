@@ -19,6 +19,7 @@ import {
 import type {
   OpenCodeUsageAttributedEvent,
   OpenCodeUsageDailyAggregate,
+  OpenCodeUsageMetric,
   OpenCodeUsagePersistedDatabase,
   OpenCodeUsageSession
 } from './types'
@@ -30,11 +31,6 @@ function addCost(left: number | null, right: number | null): number | null {
     return null
   }
   return (left ?? 0) + (right ?? 0)
-}
-
-type OpenCodeUsageMetric = {
-  estimatedCostUsd: number | null
-  cacheWriteInputTokens?: number
 }
 
 const openCodeUsageAggregation = createUsageEventAggregation<

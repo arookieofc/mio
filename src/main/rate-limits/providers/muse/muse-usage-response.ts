@@ -1,3 +1,4 @@
+import { isRecord } from '../../../../shared/validation/is-record'
 import type {
   ProviderRateLimits,
   RateLimitWindow,
@@ -11,10 +12,6 @@ const WEEKLY_WINDOW_MINUTES = 10_080
 export type MuseUsageReading =
   | { kind: 'ok'; limits: ProviderRateLimits }
   | { kind: 'no-allowance'; failureKind: UsageRateLimitFailureKind; message: string }
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 function isTimestampMs(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value > 0

@@ -3,7 +3,13 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { OptionalTuiAgent } from '../workspaces/worktree-params'
 import { isTuiAgent } from '../../agent-launch/catalog/tui-agent-config'
-import { FullGitObjectId, WorktreeSelector } from './git-core-params'
+import {
+  FullGitObjectId,
+  GitBaseRefParam,
+  GitObjectIdParam,
+  WorktreeSelector
+} from './git-core-params'
+import { requiredString } from '../rpc-param-primitives'
 
 export * from './git-core-params'
 
@@ -172,17 +178,7 @@ export const GitContinueRebase = lazyZodSchema(() =>
 )
 
 export const GitRebaseFromBase = lazyZodSchema(() =>
-  WorktreeSelector.extend({
-    baseRef: z
-      .unknown()
-      .transform((v) => (typeof v === 'string' ? v : ''))
-      .pipe(
-        z
-          .string()
-          .min(1, 'Missing base ref')
-          .refine((value) => !value.startsWith('-'), 'Base ref must not start with -')
-      )
-  })
+  WorktreeSelector.extend({ baseRef: GitBaseRefParam })
 )
 
 export const GitSwitchBranch = lazyZodSchema(() =>
@@ -194,16 +190,11 @@ export const GitSwitchBranch = lazyZodSchema(() =>
 export const GitCheckout = lazyZodSchema(() =>
   WorktreeSelector.extend({
     detached: z.boolean().optional(),
-    branch: z
-      .unknown()
-      .transform((v) => (typeof v === 'string' ? v : ''))
-      .pipe(
-        z
-          .string()
-          .min(1, 'Missing branch')
-          // Why: never let a branch arg be parsed as a git flag (arg injection).
-          .refine((value) => !value.startsWith('-'), 'Branch must not start with -')
-      )
+    // A leading dash would make git treat the branch as a flag.
+    branch: requiredString('Missing branch').refine(
+      (value) => !value.startsWith('-'),
+      'Branch must not start with -'
+    )
   }).refine(
     (params) => !params.detached || FullGitObjectId.safeParse(params.branch).success,
     'Expected a full git object id for detached checkout'
@@ -212,20 +203,12 @@ export const GitCheckout = lazyZodSchema(() =>
 
 export const GitRemoteFileUrl = lazyZodSchema(() =>
   WorktreeSelector.extend({
-    relativePath: z
-      .unknown()
-      .transform((v) => (typeof v === 'string' ? v : ''))
-      .pipe(z.string().min(1, 'Missing relative path')),
+    relativePath: requiredString('Missing relative path'),
     line: z.number().int().min(1),
     endLine: z.number().int().min(1).optional()
   })
 )
 
 export const GitRemoteCommitUrl = lazyZodSchema(() =>
-  WorktreeSelector.extend({
-    sha: z
-      .unknown()
-      .transform((v) => (typeof v === 'string' ? v : ''))
-      .pipe(FullGitObjectId)
-  })
+  WorktreeSelector.extend({ sha: GitObjectIdParam })
 )

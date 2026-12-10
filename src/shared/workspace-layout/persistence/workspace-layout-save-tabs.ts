@@ -13,13 +13,11 @@ import type {
   WorkspaceLayout
 } from '../workspace-layout-model'
 import { tabExecutionHostId } from '../editor-tabs/workspace-layout-tab-host'
-
-const SHARED_OPTIONAL_FIELDS = [
-  'aiVaultTitle',
-  'quickCommandLabel',
-  'isPinned',
-  'viewMode'
-] as const
+import {
+  TAB_BAR_ONLY_FIELDS,
+  TAB_DISPLAY_FIELDS,
+  TERMINAL_STARTUP_FIELDS
+} from '../tab-groups/layout-tab-field-keys'
 
 export type WorkspaceSaveScope = {
   workspaceKey: string
@@ -61,18 +59,13 @@ export function saveTerminalRow(
     ...pickStoredFields(tab.terminal, ['defaultTitle']),
     worktreeId: scope.worktreeId,
     ...(tab.generatedTitle !== undefined ? { generatedTitle: tab.generatedTitle } : {}),
-    ...pickStoredFields(tab, SHARED_OPTIONAL_FIELDS),
+    ...pickStoredFields(tab, TAB_DISPLAY_FIELDS),
     customTitle: tab.customTitle,
     color: tab.color,
     sortOrder,
     createdAt: tab.createdAt,
     ...pickStoredFields(row ?? {}, ['generation']),
-    ...pickStoredFields(tab.terminal, [
-      'shellOverride',
-      'forceHostRuntime',
-      'startupCwd',
-      'launchAgent'
-    ])
+    ...pickStoredFields(tab.terminal, TERMINAL_STARTUP_FIELDS)
   }
 }
 
@@ -96,12 +89,12 @@ export function saveTabBarEntry(
     contentType: tab.kind,
     label,
     ...(tab.generatedTitle !== undefined ? { generatedLabel: tab.generatedTitle } : {}),
-    ...pickStoredFields(tab, SHARED_OPTIONAL_FIELDS),
+    ...pickStoredFields(tab, TAB_DISPLAY_FIELDS),
     customLabel: tab.customTitle,
     color: tab.color,
     sortOrder: placement.sortOrder,
     createdAt: tab.createdAt,
-    ...pickStoredFields(tab, ['isPreview', 'agentSessionAgent']),
+    ...pickStoredFields(tab, TAB_BAR_ONLY_FIELDS),
     ...(lastFocusedAt !== undefined ? { lastFocusedAt } : {})
   }
 }

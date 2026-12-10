@@ -1,4 +1,5 @@
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
+import { normalizedNativeSkillPath as normalizedPath } from '../../../shared/skills/paths/skill-path-containment'
 import {
   isSkillInstallProviderId,
   SKILL_INSTALL_PROVIDERS,
@@ -12,11 +13,6 @@ export type SkillProviderDestination = {
 }
 
 export type SkillProviderRootOverrides = Partial<Record<SkillInstallProviderId, string>>
-
-function normalizedPath(path: string): string {
-  const normalized = resolve(path)
-  return process.platform === 'win32' ? normalized.toLocaleLowerCase('en-US') : normalized
-}
 
 export function resolveSkillProviderDestinations(input: {
   scope: 'global' | 'workspace'

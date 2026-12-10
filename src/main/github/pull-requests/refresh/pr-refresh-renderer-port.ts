@@ -13,10 +13,6 @@ const headless: PRRefreshRendererPort = {
 
 let current = headless
 
-export function setPRRefreshRendererPort(port: PRRefreshRendererPort | null): void {
-  current = port ?? headless
-}
-
 export function prRefreshRenderers(): PRRefreshRendererPort {
   return current
 }

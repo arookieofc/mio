@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useMountedEffect } from '@/hooks/useMountedRef'
 import type { AgentSessionAccountUsage } from '../../../../../shared/agent-session/lifecycle/accounts/agent-session-account-usage'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { callStructuredAgentSession } from '@/runtime/native-chat/requests/structured-agent-session-call'
@@ -18,12 +19,7 @@ export function useNativeChatAccountUsage(sessionId: string, target: RuntimeClie
   }>({ request: 0, result: null, notice: null })
   const nextRequest = useRef(0)
   const mounted = useRef(false)
-  useEffect(() => {
-    mounted.current = true
-    return () => {
-      mounted.current = false
-    }
-  }, [])
+  useMountedEffect(mounted)
   const read = useCallback(
     () =>
       callStructuredAgentSession<AgentSessionAccountUsage>(target, 'agentSession.accountUsage', {

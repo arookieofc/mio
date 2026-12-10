@@ -3,6 +3,7 @@ import {
   LOOKUP_BACKOFF_MAX_MS,
   MAX_BRANCH_MAP_ENTRIES
 } from './hosted-review-refresh-pacing'
+import { setBoundedMapEntry } from '../../shared/collections/bounded-collection'
 
 /** Failure escalation outlives answer invalidation and includes lookup deadlines (#11532/P1-D). */
 
@@ -25,15 +26,12 @@ export function noteFailure(key: string): void {
     }
   }
   const failures = (failureBackoff.get(key)?.failures ?? 0) + 1
-  failureBackoff.delete(key)
-  failureBackoff.set(key, { until: now + lookupBackoffDelayMs(failures), failures })
-  while (failureBackoff.size > MAX_BACKOFF_ENTRIES) {
-    const oldest = failureBackoff.keys().next().value
-    if (oldest === undefined) {
-      break
-    }
-    failureBackoff.delete(oldest)
-  }
+  setBoundedMapEntry(
+    failureBackoff,
+    key,
+    { until: now + lookupBackoffDelayMs(failures), failures },
+    MAX_BACKOFF_ENTRIES
+  )
 }
 
 /** A lookup answered, so the branch starts its next escalation from the base. */

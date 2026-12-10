@@ -93,16 +93,15 @@ function observationFenceMatches(
   )
 }
 
-export type FederatedDispatchObservationFenceMethods = {
-  captureFederatedDispatchObservationFence: typeof captureFederatedDispatchObservationFence
-  captureFederatedDispatchObservationFences: typeof captureFederatedDispatchObservationFences
-  projectFederatedDispatchObservation: typeof projectFederatedDispatchObservation
+const federatedDispatchObservationFenceMethods = {
+  captureFederatedDispatchObservationFence,
+  captureFederatedDispatchObservationFences,
+  projectFederatedDispatchObservation
 }
 
+export type FederatedDispatchObservationFenceMethods =
+  typeof federatedDispatchObservationFenceMethods
+
 export function attachFederatedDispatchObservationFence(ctor: { prototype: object }): void {
-  Object.assign(ctor.prototype, {
-    captureFederatedDispatchObservationFence,
-    captureFederatedDispatchObservationFences,
-    projectFederatedDispatchObservation
-  })
+  Object.assign(ctor.prototype, federatedDispatchObservationFenceMethods)
 }

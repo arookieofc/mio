@@ -1,4 +1,5 @@
 import type { GitHubProjectSummary } from '../../../../../shared/github/projects/project-types'
+import { trimBoundedCollection } from '../../../../../shared/collections/bounded-collection'
 
 export const PROJECT_PICKER_BROWSE_CACHE_TTL_MS = 5 * 60_000
 export const PROJECT_PICKER_BROWSE_CACHE_MAX_ENTRIES = 32
@@ -20,13 +21,7 @@ function pruneExpiredProjectPickerBrowseCache(now: number): void {
 }
 
 function trimProjectPickerBrowseCache(): void {
-  while (browseCacheByRuntimeScope.size > PROJECT_PICKER_BROWSE_CACHE_MAX_ENTRIES) {
-    const oldestKey = browseCacheByRuntimeScope.keys().next().value
-    if (oldestKey === undefined) {
-      return
-    }
-    browseCacheByRuntimeScope.delete(oldestKey)
-  }
+  trimBoundedCollection(browseCacheByRuntimeScope, PROJECT_PICKER_BROWSE_CACHE_MAX_ENTRIES)
 }
 
 export function peekProjectPickerBrowseCacheEntry(

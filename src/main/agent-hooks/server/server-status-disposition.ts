@@ -1,5 +1,9 @@
 import { createHash } from 'node:crypto'
 
+import {
+  addBoundedSetEntry,
+  trimBoundedCollection
+} from '../../../shared/collections/bounded-collection'
 import { isNewTurnEvent } from '../../../shared/agent-hook-listener/provider-event-routing'
 import {
   parseLegacyNumericPaneKey,
@@ -34,13 +38,7 @@ export abstract class AgentHookServerStatusDisposition extends AgentHookServerCo
         fence.closed = true
       }
     }
-    while (this.closedAgentStatusTabIds.size > CLOSED_AGENT_STATUS_TAB_IDS_MAX) {
-      const oldest = this.closedAgentStatusTabIds.keys().next().value
-      if (oldest === undefined) {
-        break
-      }
-      this.closedAgentStatusTabIds.delete(oldest)
-    }
+    trimBoundedCollection(this.closedAgentStatusTabIds, CLOSED_AGENT_STATUS_TAB_IDS_MAX)
   }
 
   protected getAgentStatusDisposition(
@@ -191,24 +189,10 @@ export abstract class AgentHookServerStatusDisposition extends AgentHookServerCo
       this.retiredPaneFencesByKey.delete(key)
       this.retiredPaneFencesByKey.set(key, fence)
     }
-    while (this.retiredPaneFencesByKey.size > RETIRED_PANE_FENCES_MAX) {
-      const oldest = this.retiredPaneFencesByKey.keys().next().value
-      if (oldest === undefined) {
-        break
-      }
-      this.retiredPaneFencesByKey.delete(oldest)
-    }
+    trimBoundedCollection(this.retiredPaneFencesByKey, RETIRED_PANE_FENCES_MAX)
   }
 
   protected markPaneClosedForAgentStatus(paneKey: string): void {
-    this.closedAgentStatusPaneKeys.delete(paneKey)
-    this.closedAgentStatusPaneKeys.add(paneKey)
-    while (this.closedAgentStatusPaneKeys.size > CLOSED_AGENT_STATUS_PANE_KEYS_MAX) {
-      const oldest = this.closedAgentStatusPaneKeys.keys().next().value
-      if (oldest === undefined) {
-        break
-      }
-      this.closedAgentStatusPaneKeys.delete(oldest)
-    }
+    addBoundedSetEntry(this.closedAgentStatusPaneKeys, paneKey, CLOSED_AGENT_STATUS_PANE_KEYS_MAX)
   }
 }

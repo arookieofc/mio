@@ -189,16 +189,14 @@ export function getUnreadDirectMessageTypes(
   ).map((row) => row.type)
 }
 
-export type ForeignDirectMailboxRoutingMethods = {
-  findActiveDispatchForDirectMessageOwner: typeof findActiveDispatchForDirectMessageOwner
-  routeForeignDirectMessagesToOwnedMailboxes: typeof routeForeignDirectMessagesToOwnedMailboxes
-  getUnreadDirectMessageTypes: typeof getUnreadDirectMessageTypes
+const foreignDirectMailboxRoutingMethods = {
+  findActiveDispatchForDirectMessageOwner,
+  routeForeignDirectMessagesToOwnedMailboxes,
+  getUnreadDirectMessageTypes
 }
 
+export type ForeignDirectMailboxRoutingMethods = typeof foreignDirectMailboxRoutingMethods
+
 export function attachForeignDirectMailboxRouting(ctor: { prototype: object }): void {
-  Object.assign(ctor.prototype, {
-    findActiveDispatchForDirectMessageOwner,
-    routeForeignDirectMessagesToOwnedMailboxes,
-    getUnreadDirectMessageTypes
-  })
+  Object.assign(ctor.prototype, foreignDirectMailboxRoutingMethods)
 }

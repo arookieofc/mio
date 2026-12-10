@@ -12,14 +12,18 @@ import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
 import { MobileNativeChatReasoningBody } from '../message-content/MobileNativeChatReasoningRow'
 import { MobileNativeChatRowOverlaysContext } from '../message-actions/mobile-native-chat-row-overlays'
 import type { MobileNativeChatLiveLine as LiveLine } from '../turn-state/use-mobile-native-chat-turn-disclosure'
+import { tuiAgentDisplayName } from '../../../../../../src/shared/agent-launch/catalog/tui-agent-display-names'
 
 // Keep the clock in the turn bar; the live line may disclose reasoning whose standalone row is hidden.
 export function MobileNativeChatLiveLine({
   line,
+  agent,
   onToggleReasoning,
   fontScale
 }: {
   line: LiveLine
+  /** The chat's agent, named on the line until the turn's first output. */
+  agent?: string | null
   onToggleReasoning: (key: string) => void
   fontScale: number
 }): React.JSX.Element {
@@ -28,7 +32,8 @@ export function MobileNativeChatLiveLine({
   const t = useMobileTranslation()
   const { reasoning, reasoningExpanded } = line
   const open = reasoning !== null && reasoningExpanded
-  const label = formatMobileNativeChatActiveTurnLabel(line, t)
+  const waitingFor = line.awaitsAgent && agent ? (tuiAgentDisplayName(agent) ?? agent) : null
+  const label = formatMobileNativeChatActiveTurnLabel({ ...line, waitingFor }, t)
   // Android has no inline selection; the finished row's long-press sheet copies the live text too.
   const { openActions } = useContext(MobileNativeChatRowOverlaysContext)
   return (

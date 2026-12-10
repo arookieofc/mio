@@ -1,4 +1,12 @@
 import type { CodexUsageRawUsage } from './codex-usage-token-delta'
+import type { AgentUsageTokenTotals } from '../../shared/agent-usage/analytics/usage-analytics-types'
+import type {
+  UsageDailyAggregate,
+  UsageLocationBreakdown,
+  UsageLocationModelBreakdown,
+  UsageModelBreakdown,
+  UsageSession
+} from '../usage/rollups/usage-rollup-records'
 
 /** Store long-context subsets as counts so pricing changes can reprice history without rescanning. */
 export type CodexLongContextTokens = {
@@ -33,84 +41,17 @@ export type CodexUsageParseResumeState = {
   previousTotals: CodexUsageRawUsage | null
 }
 
-export type CodexUsageLocationBreakdown = {
-  locationKey: string
-  projectLabel: string
-  repoId: string | null
-  worktreeId: string | null
-  eventCount: number
-  inputTokens: number
-  cachedInputTokens: number
-  outputTokens: number
-  reasoningOutputTokens: number
-  totalTokens: number
-  hasInferredPricing: boolean
-} & CodexLongContextTokens
+export type CodexUsageMetric = CodexLongContextTokens & { hasInferredPricing: boolean }
 
-export type CodexUsageModelBreakdown = {
-  modelKey: string
-  modelLabel: string
-  hasInferredPricing: boolean
-  eventCount: number
-  inputTokens: number
-  cachedInputTokens: number
-  outputTokens: number
-  reasoningOutputTokens: number
-  totalTokens: number
-} & CodexLongContextTokens
+export type CodexUsageLocationBreakdown = UsageLocationBreakdown<CodexUsageMetric>
 
-export type CodexUsageLocationModelBreakdown = {
-  locationKey: string
-  modelKey: string
-  modelLabel: string
-  repoId: string | null
-  worktreeId: string | null
-  eventCount: number
-  inputTokens: number
-  cachedInputTokens: number
-  outputTokens: number
-  reasoningOutputTokens: number
-  totalTokens: number
-  hasInferredPricing: boolean
-} & CodexLongContextTokens
+export type CodexUsageModelBreakdown = UsageModelBreakdown<CodexUsageMetric>
 
-export type CodexUsageSession = {
-  sessionId: string
-  firstTimestamp: string
-  lastTimestamp: string
-  primaryModel: string | null
-  hasMixedModels: boolean
-  primaryProjectLabel: string
-  hasMixedLocations: boolean
-  primaryWorktreeId: string | null
-  primaryRepoId: string | null
-  eventCount: number
-  totalInputTokens: number
-  totalCachedInputTokens: number
-  totalOutputTokens: number
-  totalReasoningOutputTokens: number
-  totalTokens: number
-  hasInferredPricing: boolean
-  locationBreakdown: CodexUsageLocationBreakdown[]
-  modelBreakdown: CodexUsageModelBreakdown[]
-  locationModelBreakdown: CodexUsageLocationModelBreakdown[]
-} & CodexLongContextTokens
+export type CodexUsageLocationModelBreakdown = UsageLocationModelBreakdown<CodexUsageMetric>
 
-export type CodexUsageDailyAggregate = {
-  day: string
-  model: string | null
-  projectKey: string
-  projectLabel: string
-  repoId: string | null
-  worktreeId: string | null
-  eventCount: number
-  inputTokens: number
-  cachedInputTokens: number
-  outputTokens: number
-  reasoningOutputTokens: number
-  totalTokens: number
-  hasInferredPricing: boolean
-} & CodexLongContextTokens
+export type CodexUsageSession = UsageSession<CodexUsageMetric>
+
+export type CodexUsageDailyAggregate = UsageDailyAggregate<CodexUsageMetric>
 
 export type CodexUsagePersistedFile = CodexUsageProcessedFile & {
   sessions: CodexUsageSession[]
@@ -137,20 +78,15 @@ export type CodexUsagePersistedState = {
   }
 }
 
-export type CodexUsageParsedEvent = {
-  sessionId: string
-  timestamp: string
-  /** Timestamp and usage tuples, excluding session IDs that forks rewrite. */
-  eventKey: string
-  model: string | null
-  cwd: string | null
-  hasInferredPricing: boolean
-  inputTokens: number
-  cachedInputTokens: number
-  outputTokens: number
-  reasoningOutputTokens: number
-  totalTokens: number
-} & CodexLongContextTokens
+export type CodexUsageParsedEvent = AgentUsageTokenTotals &
+  CodexUsageMetric & {
+    sessionId: string
+    timestamp: string
+    /** Timestamp and usage tuples, excluding session IDs that forks rewrite. */
+    eventKey: string
+    model: string | null
+    cwd: string | null
+  }
 
 export type CodexUsageAttributedEvent = CodexUsageParsedEvent & {
   day: string

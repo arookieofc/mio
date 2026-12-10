@@ -38,11 +38,6 @@ export function activeArtifactListSearchQuery(
   return rawQuery.trim().toLowerCase() || null
 }
 
-export function artifactMatchesSearchQuery(item: ArtifactListItem, query: string): boolean {
-  const activeQuery = activeArtifactListSearchQuery(query)
-  return activeQuery === null || artifactSearchHaystack(item).includes(activeQuery)
-}
-
 export function filterArtifactsBySearchQuery(
   artifacts: readonly ArtifactListItem[],
   query: string,

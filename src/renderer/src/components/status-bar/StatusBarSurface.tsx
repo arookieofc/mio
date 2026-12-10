@@ -15,12 +15,13 @@ import { PluginStatusBarItems } from './plugins/PluginStatusBarItems'
 import { useAppStore } from '@/store/index'
 import { shouldShowPluginsStatusSegment } from '@/components/app-rail/plugins-rail-page-visibility'
 import { RemoteServerUpdateStatusSegment } from './updates/RemoteServerUpdateStatusSegment'
+import { WorkspaceCleanupStatusChip } from '../workspace-cleanup/removal/run/WorkspaceCleanupStatusChip'
 import { TOGGLE_FLOATING_TERMINAL_EVENT } from '@/components/floating-terminal/workspace/floating-workspace-open-intent'
 import { FloatingTerminalIconContextMenu } from '@/components/floating-terminal/trigger/FloatingTerminalIconContextMenu'
 import { CLOSE_ALL_CONTEXT_MENUS_EVENT } from '@/lib/overlay-interaction/close-all-context-menus'
 import { useStatusBarController } from './composition/use-status-bar-controller'
 import { StatusBarUsageArea } from './StatusBarUsageArea'
-import { scrollStripSidewaysOnWheel } from '../tab-bar/strip/tab-strip-scroll-metrics'
+import { attachSidewaysWheel } from '../tab-bar/strip/tab-strip-scroll-metrics'
 import { StatusBarVisibilityMenu } from './composition/StatusBarVisibilityMenu'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import { GitBlameStatusSegment } from './GitBlameStatusSegment'
@@ -43,18 +44,6 @@ const SshStatusSegment = lazyWithRetry(() =>
     default: module.SshStatusSegment
   }))
 )
-
-/** Vertical wheel scrolls the segments sideways, as the tab strip does; React's onWheel is passive. */
-function attachSidewaysWheel(el: HTMLDivElement | null): (() => void) | undefined {
-  if (!el) {
-    return undefined
-  }
-  const onWheel = (event: WheelEvent): void => {
-    scrollStripSidewaysOnWheel(el, event)
-  }
-  el.addEventListener('wheel', onWheel, { passive: false })
-  return () => el.removeEventListener('wheel', onWheel)
-}
 
 export type StatusBarProps = {
   floatingTerminalOpen: boolean
@@ -168,6 +157,9 @@ export function StatusBarSurface({
           )}
         </div>
       </div>
+
+      {/* Why outside the scrolling strip: cleanup progress must stay in view at any width. */}
+      <WorkspaceCleanupStatusChip />
 
       <StatusBarVisibilityMenu controller={controller} />
     </div>

@@ -1,61 +1,22 @@
 import assert from 'node:assert/strict'
-import { createServer } from 'node:http'
-import { mkdir, writeFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
-import { fileURLToPath } from 'node:url'
-import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
+import { createDevelopmentRendererProbe } from './hidden-renderer-connection.mjs'
+import { createHiddenGuestProbe, invoke, writeGuestProbeEvidence } from './hidden-guest-probe.mjs'
 
 // Live Windows proof for guest suppression of handled chords: the main renderer publishes the live keybinding-registry chord set, Rust pushes it into every guest page load and re-pushes it into all live guests whenever the set changes, and the guest init script preventDefaults handled chords. Live registry updates reach the sitting page without reload, and unhandled chords are left alone. Refuses visible windows and foreign checkouts like the sibling checks.
-const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
-const HOST = '127.0.0.1'
+const { root, connections, connectRenderer } = createDevelopmentRendererProbe()
 const PORT = 19232
 const PAGE_ID = `e2e-guest-suppress-${Date.now().toString(36)}`
-const connections = new Set()
 
 // Why contentEditable + input: suppression only matters where the guest has a
 // default key handling to suppress; a bare button proves nothing.
 const guestHtml = `<!doctype html><html><body><div id="ed" contenteditable="true">hello</div><input id="f" value="world"><script>document.getElementById("f").focus();</script></body></html>`
 
-function serve(handler) {
-  const server = createServer(handler)
-  const sockets = new Set()
-  server.on('connection', (socket) => {
-    sockets.add(socket)
-    socket.on('close', () => sockets.delete(socket))
-  })
-  server.destroySockets = () => {
-    for (const socket of sockets) {
-      socket.destroy()
-    }
-  }
-  return new Promise((fulfill) => server.listen(PORT, HOST, () => fulfill(server)))
-}
-
-async function invoke(page, command, args) {
-  return page.evaluate(
-    ({ command, args }) => window.__TAURI_INTERNALS__.invoke(command, { args }),
-    { command, args }
-  )
-}
-
-async function childEvaluate(page, expression) {
-  const reply = await invoke(page, 'mio_browser_cdp', {
-    browserPageId: PAGE_ID,
-    method: 'Runtime.evaluate',
-    params: { expression, returnByValue: true }
-  })
-  return reply?.result?.value
-}
-
-async function childKey(page, params) {
-  await invoke(page, 'mio_browser_cdp', {
-    browserPageId: PAGE_ID,
-    method: 'Input.dispatchKeyEvent',
-    params
-  })
-}
+const { serve, prepareGuest, childEvaluate, childKey, closeGuest } = createHiddenGuestProbe({
+  html: guestHtml,
+  port: PORT,
+  pageId: PAGE_ID
+})
 
 function step(message) {
   console.log(`[guest-suppress-check] ${message}`)
@@ -64,41 +25,9 @@ function step(message) {
 let server
 let page
 try {
-  server = await serve((request, response) => {
-    response.writeHead(200, { 'content-type': 'text/html' })
-    response.end(guestHtml)
-  })
-  page = await connectDevelopmentRenderer(endpoint, connections)
-  await assertReadyHidden(page, root)
-  step('renderer ready and hidden')
-
-  try {
-    await invoke(page, 'mio_browser_close', { browserPageId: PAGE_ID })
-  } catch {
-    // No stale page from a previous run; create fresh below.
-  }
-  await invoke(page, 'mio_browser_create', {
-    browserPageId: PAGE_ID,
-    bounds: { x: 0, y: 0, width: 800, height: 600 },
-    visible: false
-  })
-  step('child webview created')
-  await invoke(page, 'mio_browser_navigate', {
-    browserPageId: PAGE_ID,
-    url: `http://${HOST}:${PORT}/`
-  })
-  step('navigated to guest page')
-
-  let installed = false
-  for (let attempt = 0; attempt < 100; attempt++) {
-    installed = await childEvaluate(page, 'window.__mioGuestShortcutInstalled === true')
-    if (installed) {
-      break
-    }
-    await delay(100)
-  }
-  assert.equal(installed, true, 'The guest shortcut init script never ran.')
-  step('guest init script installed')
+  server = await serve()
+  page = await connectRenderer()
+  await prepareGuest(page, root, step)
 
   // Why after init: capture listeners run in registration order, so recording
   // here observes defaultPrevented as the init script left it.
@@ -250,30 +179,14 @@ try {
   step('restored set leaves the chord alone again')
 
   await invoke(page, 'mio_browser_close', { browserPageId: PAGE_ID })
-  const cache = join(root, '.cache')
-  await mkdir(cache, { recursive: true })
-  await writeFile(
-    join(cache, 'tauri-guest-suppress-check-latest.json'),
-    JSON.stringify(
-      { chords: chords.length, boundLetter, unboundLetter, boundRecord, unboundRecord },
-      null,
-      2
-    )
-  )
+  await writeGuestProbeEvidence(root, 'tauri-guest-suppress-check-latest.json', {
+    chords: chords.length,
+    boundLetter,
+    unboundLetter,
+    boundRecord,
+    unboundRecord
+  })
   step('evidence written, page closed')
 } finally {
-  try {
-    if (page && PAGE_ID) {
-      await invoke(page, 'mio_browser_close', { browserPageId: PAGE_ID }).catch(() => {})
-    }
-  } catch {
-    // Best effort cleanup.
-  }
-  for (const browser of connections) {
-    await browser.close().catch(() => {})
-  }
-  if (server) {
-    server.destroySockets()
-    await new Promise((fulfill) => server.close(() => fulfill()))
-  }
+  await closeGuest(page, connections, server)
 }

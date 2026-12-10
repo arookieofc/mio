@@ -261,18 +261,6 @@ export function collectMiodMigrationSourceDormantState(
   }
 }
 
-export function emptyDormantPayload(): MiodMigrationDormantStatePayload {
-  return {
-    version: 1,
-    worktreeMeta: [],
-    worktreeLineage: [],
-    workspaceLineage: [],
-    sparsePresets: [],
-    retiredWorktreeNames: [],
-    retiredWorktreeNamespaces: []
-  }
-}
-
 function uniqueDestinationRows<T>(
   rows: T[],
   key: (row: T) => string,

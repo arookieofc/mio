@@ -1,18 +1,12 @@
-import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
+import { copyTextWithToast } from '@/components/clipboard/copy-text-with-toast'
 
-export async function copyRichMarkdownLink(href: string): Promise<void> {
-  try {
-    await window.api.ui.writeClipboardText(href)
-    toast.success(
-      translate('auto.components.editor.richMarkdownLinkClipboard.copiedLink', 'Copied link')
+export const copyRichMarkdownLink = (href: string): Promise<void> =>
+  copyTextWithToast(
+    href,
+    translate('auto.components.editor.richMarkdownLinkClipboard.copiedLink', 'Copied link'),
+    translate(
+      'auto.components.editor.richMarkdownLinkClipboard.copyLinkFailed',
+      'Failed to copy link'
     )
-  } catch {
-    toast.error(
-      translate(
-        'auto.components.editor.richMarkdownLinkClipboard.copyLinkFailed',
-        'Failed to copy link'
-      )
-    )
-  }
-}
+  )

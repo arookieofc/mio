@@ -3,6 +3,7 @@ import { z } from 'zod'
 import type { MultiplexerTransport } from '../../protocol/ssh-multiplexer-transport-writer'
 import { SshChannelMultiplexer } from '../../protocol/ssh-channel-multiplexer'
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
+import { errorCode } from '../../../../shared/errors/errno-code'
 
 const PROTOCOL_VERSION = 1
 const OPEN_CLIENT_TIMEOUT_MS = 10_000
@@ -62,10 +63,6 @@ export type LegacyRelayPty = {
 
 type DataListener = (relayPtyId: string, data: string) => void
 type ExitListener = (relayPtyId: string, code: number) => void
-
-function errorCode(error: unknown): unknown {
-  return typeof error === 'object' && error !== null && 'code' in error ? error.code : undefined
-}
 
 // Any build's grant is accepted: the bridge talks to whichever relay is already there.
 const OwnerGrantSchema = lazyZodSchema(() =>

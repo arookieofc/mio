@@ -6,7 +6,10 @@ import type {
 } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
-import { isStackedReviewFailureReason } from '../../../../../../shared/source-control/hosted-review/stacked-hosted-review-failure-copy'
+import {
+  isStackedReviewFailureReason,
+  type StackedReviewFailureReason
+} from '../../../../../../shared/source-control/hosted-review/stacked-hosted-review-failure-copy'
 import { stackedFailureMessage } from './stacked-review-create-failure-copy'
 import { authRequiredDetail } from './hosted-review-sign-in-copy'
 import {
@@ -23,6 +26,44 @@ type FailedCreateResult =
 /** `detail` follows "Create PR failed:"; `message` stands alone. */
 type CreateFailureCopy = { kind: 'detail' | 'message'; text: string }
 
+type DirectCreateFailureReason = Exclude<
+  CreateHostedReviewFailureReason,
+  StackedReviewFailureReason | 'auth_required' | 'base_not_on_remote'
+>
+
+const CREATE_FAILURE_COPY: Record<DirectCreateFailureReason, string> = {
+  dirty: 'commit or discard local changes before creating a {{reviewLabel}}.',
+  detached_head: 'switch to a branch before creating a {{reviewLabel}}.',
+  default_branch: 'choose a feature branch before creating a {{reviewLabel}}.',
+  no_upstream: 'publish this branch before creating a {{reviewLabel}}.',
+  needs_push: 'push this branch before creating a {{reviewLabel}}.',
+  needs_sync: 'sync this branch before creating a {{reviewLabel}}.',
+  fork_head_unsupported: 'refresh source control status and try again.',
+  branch_changed: 'switch back to the selected branch before creating a {{reviewLabel}}.',
+  branch_status_unverified: 'could not verify branch status. Refresh source control and try again.',
+  review_lookup_unavailable:
+    'Mio could not confirm whether this branch already has a {{reviewLabel}}. Retry once the {{providerName}} lookup succeeds.',
+  same_base_branch: 'choose a different base branch before creating a {{reviewLabel}}.',
+  base_head_title_required: 'base branch, head branch, and title are required.',
+  rejected:
+    '{{providerName}} rejected the {{reviewLabel}}. Check the base branch and branch state, then try again.',
+  repository_not_found:
+    '{{providerName}} could not find the repository. Check that the credential has write access to it.',
+  create_failed: '{{providerName}} could not create the {{reviewLabel}}. Try again in a moment.',
+  unsupported_provider: 'Creating a {{reviewLabel}} requires a remote hosted on {{providerName}}.',
+  provider_not_supported: 'Creating reviews for this provider is not supported yet.',
+  existing_review: 'A {{reviewLabel}} already exists for this branch.',
+  creation_unconfirmed:
+    '{{shortLabel}} creation may have completed. Refreshing branch review state...'
+}
+
+const MESSAGE_REASONS: ReadonlySet<DirectCreateFailureReason> = new Set([
+  'unsupported_provider',
+  'provider_not_supported',
+  'existing_review',
+  'creation_unconfirmed'
+])
+
 // Returns undefined for a reason from a newer host that this build does not know.
 function createFailureCopy(
   reason: CreateHostedReviewFailureReason,
@@ -36,178 +77,36 @@ function createFailureCopy(
     const text = stackedFailureMessage(reason, base, head, t)
     return text === undefined ? undefined : { kind: 'message', text }
   }
+  if (reason === 'auth_required') {
+    return { kind: 'detail', text: authRequiredDetail(provider, copy, t) }
+  }
+  if (reason === 'base_not_on_remote') {
+    const text = base
+      ? t(
+          'sourceControl.createReviewFailure.namedBaseNotOnRemote',
+          'the base branch "{{base}}" hasn\'t been pushed to the remote. Choose a pushed base or push it first.',
+          { base }
+        )
+      : t(
+          'sourceControl.createReviewFailure.baseNotOnRemote',
+          "the base branch hasn't been pushed to the remote. Choose a pushed base or push it first."
+        )
+    return { kind: 'detail', text }
+  }
   const vars = {
     reviewLabel: copy.reviewLabel,
     shortLabel: copy.shortLabel,
     providerName: copy.providerName
   }
-  const detail = (text: string): CreateFailureCopy => ({ kind: 'detail', text })
-  const message = (text: string): CreateFailureCopy => ({ kind: 'message', text })
-  switch (reason) {
-    case 'auth_required':
-      return detail(authRequiredDetail(provider, copy, t))
-    case 'dirty':
-      return detail(
-        t(
-          'sourceControl.createReviewFailure.dirty',
-          'commit or discard local changes before creating a {{reviewLabel}}.',
-          vars
-        )
-      )
-    case 'detached_head':
-      return detail(
-        t(
-          'sourceControl.createReviewFailure.detachedHead',
-          'switch to a branch before creating a {{reviewLabel}}.',
-          vars
-        )
-      )
-    case 'default_branch':
-      return detail(
-        t(
-          'sourceControl.createReviewFailure.defaultBranch',
-          'choose a feature branch before creating a {{reviewLabel}}.',
-          vars
-        )
-      )
-    case 'no_upstream':
-      return detail(
-        t(
-          'sourceControl.createReviewFailure.noUpstream',
-          'publish this branch before creating a {{reviewLabel}}.',
-          vars
-        )
-      )
-    case 'needs_push':
-      return detail(
-        t(
-          'sourceControl.createReviewFailure.needsPush',
-          'push this branch before creating a {{reviewLabel}}.',
-          vars
-        )
-      )
-    case 'needs_sync':
-      return detail(
-        t(
-          'sourceControl.createReviewFailure.needsSync',
-          'sync this branch before creating a {{reviewLabel}}.',
-          vars
-        )
-      )
-    case 'fork_head_unsupported':
-      return detail(
-        t(
-          'sourceControl.createReviewFailure.refreshStatus',
-          'refresh source control status and try again.'
-        )
-      )
-    case 'base_not_on_remote':
-      return detail(
-        base
-          ? t(
-              'sourceControl.createReviewFailure.namedBaseNotOnRemote',
-              'the base branch "{{base}}" hasn\'t been pushed to the remote. Choose a pushed base or push it first.',
-              { base }
-            )
-          : t(
-              'sourceControl.createReviewFailure.baseNotOnRemote',
-              "the base branch hasn't been pushed to the remote. Choose a pushed base or push it first."
-            )
-      )
-    case 'branch_changed':
-      return detail(
-        t(
-          'sourceControl.createReviewFailure.branchChanged',
-          'switch back to the selected branch before creating a {{reviewLabel}}.',
-          vars
-        )
-      )
-    case 'branch_status_unverified':
-      return detail(
-        t(
-          'sourceControl.createReviewFailure.branchStatusUnverified',
-          'could not verify branch status. Refresh source control and try again.'
-        )
-      )
-    case 'review_lookup_unavailable':
-      return detail(
-        t(
-          'sourceControl.createReviewFailure.reviewLookupUnavailable',
-          'Mio could not confirm whether this branch already has a {{reviewLabel}}. Retry once the {{providerName}} lookup succeeds.',
-          vars
-        )
-      )
-    case 'same_base_branch':
-      return detail(
-        t(
-          'sourceControl.createReviewFailure.sameBaseBranch',
-          'choose a different base branch before creating a {{reviewLabel}}.',
-          vars
-        )
-      )
-    case 'base_head_title_required':
-      return detail(
-        t(
-          'sourceControl.createReviewFailure.baseHeadTitleRequired',
-          'base branch, head branch, and title are required.'
-        )
-      )
-    case 'rejected':
-      return detail(
-        t(
-          'sourceControl.createReviewFailure.rejected',
-          '{{providerName}} rejected the {{reviewLabel}}. Check the base branch and branch state, then try again.',
-          vars
-        )
-      )
-    case 'repository_not_found':
-      return detail(
-        t(
-          'sourceControl.createReviewFailure.repositoryNotFound',
-          '{{providerName}} could not find the repository. Check that the credential has write access to it.',
-          vars
-        )
-      )
-    case 'create_failed':
-      return detail(
-        t(
-          'sourceControl.createReviewFailure.createFailed',
-          '{{providerName}} could not create the {{reviewLabel}}. Try again in a moment.',
-          vars
-        )
-      )
-    case 'unsupported_provider':
-      return message(
-        t(
-          'sourceControl.createReviewFailure.unsupportedProvider',
-          'Creating a {{reviewLabel}} requires a remote hosted on {{providerName}}.',
-          vars
-        )
-      )
-    case 'provider_not_supported':
-      return message(
-        t(
-          'sourceControl.createReviewFailure.providerNotSupported',
-          'Creating reviews for this provider is not supported yet.'
-        )
-      )
-    case 'existing_review':
-      return message(
-        t(
-          'sourceControl.createReviewFailure.existingReview',
-          'A {{reviewLabel}} already exists for this branch.',
-          vars
-        )
-      )
-    case 'creation_unconfirmed':
-      return message(
-        t(
-          'sourceControl.createReviewFailure.creationUnconfirmed',
-          '{{shortLabel}} creation may have completed. Refreshing branch review state...',
-          vars
-        )
-      )
-  }
+  const fallback = CREATE_FAILURE_COPY[reason]
+  const key =
+    reason === 'fork_head_unsupported'
+      ? 'refreshStatus'
+      : reason.replace(/_([a-z])/g, (_match, letter: string) => letter.toUpperCase())
+  const text = fallback.includes('{{')
+    ? t(`sourceControl.createReviewFailure.${key}`, fallback, vars)
+    : t(`sourceControl.createReviewFailure.${key}`, fallback)
+  return { kind: MESSAGE_REASONS.has(reason) ? 'message' : 'detail', text }
 }
 
 function failureCopyFor(

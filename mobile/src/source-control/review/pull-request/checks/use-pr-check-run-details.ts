@@ -1,4 +1,5 @@
-import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useState } from 'react'
+import { useLatestLayoutRefAlways } from '../../../../hooks/use-latest-ref'
 import type { PRCheckDetail } from '../../../../../../src/shared/github/checks/check-types'
 import { fetchPRCheckDetails } from '../../github-operations/github-pr-rpc'
 import type { GitHubPrRepoSlug } from '../../github-operations/github-pr-repo-slug'
@@ -28,10 +29,7 @@ export function usePrCheckRunDetails({
   }>({ owner: detailsOwner, entries: {} })
   const checkDetails = detailsState.owner === detailsOwner ? detailsState.entries : NO_DETAILS
   // Read through a ref so the fetch starts here, not inside a state updater React may replay.
-  const checkDetailsRef = useRef(checkDetails)
-  useLayoutEffect(() => {
-    checkDetailsRef.current = checkDetails
-  })
+  const checkDetailsRef = useLatestLayoutRefAlways(checkDetails)
   const ensureCheckDetail = useCallback(
     (check: PRCheckDetail) => {
       const key = prCheckKey(check)

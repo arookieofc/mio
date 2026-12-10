@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { canShowRightSidebarForView } from '@/components/right-sidebar/visibility/right-sidebar-visibility'
@@ -69,9 +70,7 @@ export function useGlobalKeybindings(args: {
   }
   const shortcutStateRef = useRef(shortcutState)
   // Mirror committed state before discrete key events; render-phase writes could leak discarded renders.
-  useLayoutEffect(() => {
-    shortcutStateRef.current = shortcutState
-  })
+  useLatestLayoutRefEffectAlways(shortcutStateRef, shortcutState)
 
   useEffect(() => {
     const doubleTapDetector = new ModifierDoubleTapDetector()

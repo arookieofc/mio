@@ -37,7 +37,36 @@ import {
   resolveEnvironment,
   webRuntimeState
 } from '../../runtime/client/web-runtime-session'
+import { isTauriNativeHost } from '../../tauri-native-host'
+import { createTauriRuntimeEnvironmentsApi } from './tauri-runtime-environments-api'
+
 export function createRuntimeEnvironmentsApi(): PreloadApi['runtimeEnvironments'] {
+  const localSubscribe = createWebRuntimeEnvironmentSubscriber(pendingSubscriptions)
+  const localResolve: PreloadApi['runtimeEnvironments']['resolve'] = async ({ selector }) =>
+    redactStoredWebRuntimeEnvironment(resolveEnvironment(selector))
+  const localConnect: PreloadApi['runtimeEnvironments']['connect'] = ({ selector, timeoutMs }) => {
+    const environment = resolveEnvironment(selector)
+    manuallyDisconnectedEnvironmentIds.delete(environment.id)
+    closeActiveRuntimeClients()
+    return callEnvironmentEnvelope<RuntimeStatus>(
+      environment.id,
+      'status.get',
+      undefined,
+      timeoutMs
+    )
+  }
+  if (isTauriNativeHost()) {
+    return createTauriRuntimeEnvironmentsApi(
+      {
+        resolve: localResolve,
+        connect: localConnect,
+        getStatus: getWebRuntimeStatus,
+        call: callWebRuntimeEnvironment,
+        subscribe: localSubscribe
+      },
+      pendingSubscriptions
+    )
+  }
   return {
     onStatusChanged: subscribeWebRuntimeStatus,
     getStatusSnapshots: async () => readWebRuntimeStatusSnapshots(),
@@ -179,8 +208,7 @@ export function createRuntimeEnvironmentsApi(): PreloadApi['runtimeEnvironments'
         'Re-pairing is not available in the browser. Pair this browser with the server again.'
       )
     }),
-    resolve: async ({ selector }) =>
-      redactStoredWebRuntimeEnvironment(resolveEnvironment(selector)),
+    resolve: localResolve,
     remove: async ({ selector }) => {
       const environment = resolveEnvironment(selector)
       if (webRuntimeState.activeEnvironment?.id === environment.id) {
@@ -197,21 +225,11 @@ export function createRuntimeEnvironmentsApi(): PreloadApi['runtimeEnvironments'
       }
       return { disconnected: redactStoredWebRuntimeEnvironment(environment) }
     },
-    connect: ({ selector, timeoutMs }) => {
-      const environment = resolveEnvironment(selector)
-      manuallyDisconnectedEnvironmentIds.delete(environment.id)
-      closeActiveRuntimeClients()
-      return callEnvironmentEnvelope<RuntimeStatus>(
-        environment.id,
-        'status.get',
-        undefined,
-        timeoutMs
-      )
-    },
+    connect: localConnect,
     getStatus: getWebRuntimeStatus,
     prepareBrowserClientHostPlacement: async () => ({ kind: 'server' }),
     call: callWebRuntimeEnvironment,
     ...createWebRuntimeSubscriptionApiControl(pendingSubscriptions),
-    subscribe: createWebRuntimeEnvironmentSubscriber(pendingSubscriptions)
+    subscribe: localSubscribe
   }
 }

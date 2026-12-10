@@ -14,12 +14,7 @@ import {
 } from './mio-yaml-file-limit'
 import { parseEphemeralVmRecipeTimeoutSeconds } from '../remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipe-timeouts'
 import { parseRecipePassEnv } from '../remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipe-env'
-
-function asRecord(value: unknown): Record<string, unknown> | null {
-  return value !== null && typeof value === 'object' && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : null
-}
+import { asRecord } from '../records/as-record'
 
 function asTrimmedString(value: unknown): string | undefined {
   if (typeof value !== 'string' || !isMioYamlFieldWithinLimit(value)) {

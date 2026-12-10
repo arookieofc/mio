@@ -1,6 +1,4 @@
-import { useCallback, useSyncExternalStore } from 'react'
 import type { BrowserLoadStallEvent } from '../../../../../shared/browser/guest-lifecycle/browser-guest-events'
-import { useTranslate } from '@/i18n/use-translate'
 
 // One subscription for the app, so a pane that remounts mid-stall still knows its load is stuck.
 const stalls = new Map<
@@ -39,40 +37,4 @@ function applyLoadStallEvent(event: BrowserLoadStallEvent): void {
   for (const notify of listenersByPage.get(event.browserPageId) ?? []) {
     notify()
   }
-}
-
-function subscribe(browserPageId: string, listener: () => void): () => void {
-  let listeners = listenersByPage.get(browserPageId)
-  if (!listeners) {
-    listeners = new Set()
-    listenersByPage.set(browserPageId, listeners)
-  }
-  listeners.add(listener)
-  listenForBrowserLoadStalls()
-  return () => {
-    const current = listenersByPage.get(browserPageId)
-    current?.delete(listener)
-    if (current?.size === 0) {
-      listenersByPage.delete(browserPageId)
-    }
-  }
-}
-
-/** Status-bubble text for a page load that hasn't committed after a few seconds. */
-export function useBrowserLoadStallStatus(browserPageId: string): string | null {
-  const t = useTranslate()
-  const subscribeToPage = useCallback(
-    (listener: () => void) => subscribe(browserPageId, listener),
-    [browserPageId]
-  )
-  const stall = useSyncExternalStore(
-    subscribeToPage,
-    () => stalls.get(browserPageId)?.stall ?? null,
-    () => null
-  )
-  if (!stall) {
-    return null
-  }
-  // Like a browser's status bubble: the host only; the stuck phase and background tabs go to the trace.
-  return t('browser.loadStall.waitingForHost', 'Waiting for {{host}}…', { host: stall.host })
 }

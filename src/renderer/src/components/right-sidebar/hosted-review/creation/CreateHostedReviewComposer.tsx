@@ -1,4 +1,3 @@
-import type { GitHubImageIntake } from '@/components/github/use-github-image-uploads'
 import { useState } from 'react'
 import { GitMerge, GitPullRequestArrow, RefreshCw, Sparkles, Square } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -17,7 +16,6 @@ import {
   normalizeHostedReviewBaseRef as stripBaseRef,
   normalizeHostedReviewHeadRef
 } from '../../../../../../shared/source-control/hosted-review/hosted-review-refs'
-import type { HostedReviewStackParent } from '../provider-actions/useHostedReviewStackParent'
 import type {
   DropdownActionKind,
   DropdownEntry
@@ -30,35 +28,27 @@ export type CreateHostedReviewComposerPrimaryAction = {
   title: string
 }
 
-export type CreateHostedReviewComposerProps = {
-  imageUpload?: GitHubImageIntake
+export type CreateHostedReviewComposerProps = Omit<
+  React.ComponentProps<typeof CreateHostedReviewComposerFields>,
+  | 'copy'
+  | 'isGitHub'
+  | 'showDraftCheckbox'
+  | 'stacked'
+  | 'setStacked'
+  | 'fieldsLocked'
+  | 'generateAction'
+  | 'normalizedBase'
+  | 'headBranch'
+  | 'baseSameAsBranch'
+> & {
   imageUploadPending?: boolean
   className?: string
   provider: HostedReviewProvider
   branch: string
-  base: string
-  setBase: (value: string) => void
-  repoDefaultBase: string | null
-  title: string
-  setTitle: (value: string) => void
-  body: string
-  setBody: (value: string) => void
-  draft: boolean
-  setDraft: (value: boolean) => void
   stackedCreationSupported: boolean
-  stackParentReview: HostedReviewStackParent | null
-  baseQuery: string
-  setBaseQuery: (value: string) => void
-  baseResults: string[]
-  setBaseResults: (value: string[]) => void
-  baseSearchPending: boolean
-  baseSearchError: string | null
   aiGenerationEnabled: boolean
-  generating: boolean
   generateDisabled: boolean
   generateDisabledReason?: string
-  generateError: string | null
-  createError: string | null
   isCreating: boolean
   pushBeforeCreate?: boolean
   primaryAction: CreateHostedReviewComposerPrimaryAction

@@ -1,7 +1,7 @@
 import type { AutomationStorageAuthority } from '../../scheduling-automations/automation-owner-projection'
 import type { ProfileStateAuthorityInitialState } from '../../loading-store/profile-writing/profile-state-authority'
 import type { ProfileStateSqliteAuthority } from '../profile-state-sqlite-authority'
-import { Store } from '../../loading-store/store'
+import type { Store } from '../../loading-store/store'
 import { bootstrapProfileStateAuthority } from './profile-state-authority-bootstrap'
 import type { ProfileStateStorageClassification } from '../database/profile-state-storage-classification'
 
@@ -28,28 +28,6 @@ export type ProfileStateStoreFactoryResult = {
   backend: 'sqlite'
   classification: ProfileStateStorageClassification
   migrated: boolean
-}
-
-export function createProfileStateStore(
-  options: ProfileStateStoreFactoryOptions
-): ProfileStateStoreFactoryResult {
-  const { initialState, ...prepared } = prepareProfileStateStore(options)
-  try {
-    return {
-      ...prepared,
-      store: new Store({
-        dataFile: options.dataFile,
-        storageAuthority: options.storageAuthority,
-        initializeHomeWorkspace: options.initializeHomeWorkspace,
-        profileStateAuthority: initialState.authority,
-        initialAuthorityState: initialState
-      })
-    }
-  } catch (error) {
-    // Failed Store construction has not taken authority ownership yet.
-    initialState.authority.close?.()
-    throw error
-  }
 }
 
 type PreparedProfileStateStore = Omit<ProfileStateStoreFactoryResult, 'store'> & {

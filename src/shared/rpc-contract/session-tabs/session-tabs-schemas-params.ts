@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { RUNTIME_NAVIGATION_TARGETS } from '../../remote-runtime/session-graph/runtime-navigation'
 import { TAB_ACTIVATION_INTENTS } from '../../workspace-layout/tab-groups/tab-activation-intent'
-import { OptionalBoolean } from '../rpc-param-primitives'
+import { requiredString, OptionalBoolean } from '../rpc-param-primitives'
 import { sleepingAgentLaunchConfigSchema } from '../../workspace-session/workspace-session-sleeping-agents'
 import type { TuiAgent } from '../../agent-launch/catalog/tui-agent'
 import { isTuiAgent } from '../../agent-launch/catalog/tui-agent-config'
@@ -15,10 +15,7 @@ import {
 
 export const WorktreeTabSelector = lazyZodSchema(() =>
   z.object({
-    worktree: z
-      .unknown()
-      .transform((v) => (typeof v === 'string' ? v : ''))
-      .pipe(z.string().min(1, 'Missing worktree selector'))
+    worktree: requiredString('Missing worktree selector')
   })
 )
 
@@ -30,10 +27,7 @@ export const SessionTabsUnsubscribe = lazyZodSchema(() =>
 
 export const ActivateTab = lazyZodSchema(() =>
   WorktreeTabSelector.extend({
-    tabId: z
-      .unknown()
-      .transform((v) => (typeof v === 'string' ? v : ''))
-      .pipe(z.string().min(1, 'Missing tab id')),
+    tabId: requiredString('Missing tab id'),
     leafId: z.string().max(128).optional(),
     notifyClients: OptionalBoolean,
     navigation: z.enum(RUNTIME_NAVIGATION_TARGETS).optional(),
@@ -136,10 +130,7 @@ export const TerminalPaneLayoutNodeSchema = lazyZodSchema(() =>
 
 export const UpdatePaneLayout = lazyZodSchema(() =>
   WorktreeTabSelector.extend({
-    tabId: z
-      .unknown()
-      .transform((v) => (typeof v === 'string' ? v : ''))
-      .pipe(z.string().min(1, 'Missing tab id')),
+    tabId: requiredString('Missing tab id'),
     root: z.union([z.null(), TerminalPaneLayoutNodeSchema]),
     expandedLeafId: z.string().max(128).nullable().optional(),
     chatLeafId: z.string().max(128).nullable().optional(),
@@ -168,10 +159,7 @@ export const MovePaneToNewTab = lazyZodSchema(() =>
 )
 export const SetTabProps = lazyZodSchema(() =>
   WorktreeTabSelector.extend({
-    tabId: z
-      .unknown()
-      .transform((v) => (typeof v === 'string' ? v : ''))
-      .pipe(z.string().min(1, 'Missing tab id')),
+    tabId: requiredString('Missing tab id'),
     // undefined = leave unchanged; null = clear color / unset.
     color: z.string().max(64).nullable().optional(),
     isPinned: z.boolean().optional(),
@@ -285,14 +273,8 @@ export const CreateTerminalTab = lazyZodSchema(() =>
 
 export const MoveTabBase = {
   worktree: WorktreeTabSelector.shape.worktree,
-  tabId: z
-    .unknown()
-    .transform((v) => (typeof v === 'string' ? v : ''))
-    .pipe(z.string().min(1, 'Missing tab id')),
-  targetGroupId: z
-    .unknown()
-    .transform((v) => (typeof v === 'string' ? v : ''))
-    .pipe(z.string().min(1, 'Missing target group id'))
+  tabId: requiredString('Missing tab id'),
+  targetGroupId: requiredString('Missing target group id')
 } as const
 
 export const MoveTab = lazyZodSchema(() =>
@@ -323,10 +305,7 @@ export const MoveTab = lazyZodSchema(() =>
 
 export const SaveMarkdownTab = lazyZodSchema(() =>
   ActivateTab.extend({
-    baseVersion: z
-      .unknown()
-      .transform((v) => (typeof v === 'string' ? v : ''))
-      .pipe(z.string().min(1, 'Missing base version')),
+    baseVersion: requiredString('Missing base version'),
     content: z.string()
   })
 )

@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
+import { useLatestRefAlways } from '../../hooks/use-latest-ref'
 import { Keyboard } from 'react-native'
 import { Gesture } from 'react-native-gesture-handler'
 import {
@@ -54,10 +55,7 @@ export function useMobileSessionSidebar(wideLayout: boolean) {
   const dragStart = useSharedValue(0)
   const reducedMotion = useDrawerReducedMotion()
   const dragEndedAtRef = useRef(0)
-  const openRef = useRef(open)
-  useEffect(() => {
-    openRef.current = open
-  })
+  const openRef = useLatestRefAlways(open)
 
   const hide = () => setShown(false)
   const settle = (target: 0 | 1, velocity?: number) => {
@@ -109,7 +107,7 @@ export function useMobileSessionSidebar(wideLayout: boolean) {
   )
 
   // The card follows the finger 1:1 from where it was caught, and the release carries its speed.
-  // One set of phases for every drag: the bar and card (gesture handler) and the page's own swipe.
+  // One set of phases for every drag: the card (gesture handler) and the page's own swipe.
   const dragBegin = () => {
     cancelAnimation(progress)
     dragStart.value = progress.value
@@ -164,8 +162,6 @@ export function useMobileSessionSidebar(wideLayout: boolean) {
     reducedMotion,
     toggle,
     close,
-    /** Dragging the top bar left opens it; there's nothing else sideways in the bar. */
-    barDrag: drag(-DRAG_SLOP),
     /** Dragging the card either way, once it's aside. */
     cardDrag: drag([-DRAG_SLOP, DRAG_SLOP]),
     /** A drag the page recognised itself (a swipe across the chat), driven through the same phases. */

@@ -1,6 +1,5 @@
 // Keep desktop-created simulator/browser tabs absent from paired-server frames in this desktop’s localStorage, keyed by server/workspace; published tabs follow server frames. Never serialize or send this record.
 
-import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
 import { MIO_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
 import type { AppState } from '@/store/types'
 import type { HeldDrawnTabs } from '@/store/workspace-layout/frames/workspace-layout-frame-held-tabs'
@@ -135,15 +134,6 @@ const isCreated = (workspace: string, id: string): boolean =>
 
 export function desktopCreatedServerTabEnvironments(workspace: string, id: string): string[] {
   return entriesOf(workspace).flatMap((entry) => (entry.ids.has(id) ? [entry.environmentId] : []))
-}
-
-export function isDesktopCreatedServerTab(
-  tabs: readonly Pick<Tab, 'id' | 'entityId'>[] | undefined,
-  workspace: string,
-  tabId: string
-): boolean {
-  const entityId = tabs?.find((tab) => tab.id === tabId)?.entityId
-  return isCreated(workspace, tabId) || (entityId !== undefined && isCreated(workspace, entityId))
 }
 
 export const DESKTOP_CREATED_SERVER_TAB_HOLDS: HeldDrawnTabs = {

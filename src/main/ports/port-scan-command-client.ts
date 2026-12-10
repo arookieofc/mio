@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs'
 import type { Worker } from 'node:worker_threads'
+import { errorMessage } from '../../shared/errors/error-message'
 import { spawnWorkerThread } from '../worker-threads/worker-thread-spawn'
 import type { WorkerThreadFactory } from '../worker-threads/worker-thread-transport'
 import {
@@ -89,10 +90,6 @@ export class PortScanCommandClient {
       ? new PortScanCommandTimeoutError(response.error)
       : new Error(response.error)
   }
-}
-
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }
 
 const WORKER_ENTRY_FILENAME = 'port-scan-command-worker-entry.js'

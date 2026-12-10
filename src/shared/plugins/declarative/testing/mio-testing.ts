@@ -4,6 +4,7 @@
  * resources/plugins/declarative/mio-testing.mjs, which imports the runtime from its own folder so
  * the panel and the kit share one `mio` module.
  */
+import { isRecord } from '../../../validation/is-record'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { createMockHost, type MockHost, type MockHostOptions } from './testing-host'
@@ -44,10 +45,6 @@ function nearestManifest(): Record<string, unknown> | null {
       }
     }
   }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 /** `field` of each entry of a manifest list, e.g. `capabilities[].kind`. */

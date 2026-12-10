@@ -17,12 +17,15 @@ import {
 import { PipelineTopology } from '../PipelineTopology'
 import { PipelineNodeExecutionFields } from './PipelineNodeExecutionFields'
 import { runtimePipelineNode } from '../../../../../shared/automations/pipeline-runtime'
+import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 
 export function PipelineGraphEditor({
   initial,
+  defaultAgent,
   onApply
 }: {
   initial?: AutomationPipeline | null
+  defaultAgent?: TuiAgent
   onApply: (pipeline: AutomationPipeline | null) => void
 }) {
   const t = useTranslate()
@@ -43,10 +46,16 @@ export function PipelineGraphEditor({
       ...draft,
       nodes: nodes.map((item) => (item.id === selected ? { ...item, ...patch } : item))
     })
+  const connect = (from: string, to: string) => {
+    if (!edges.some((edge) => edge.from === from && edge.to === to)) {
+      setDraft({ ...draft, edges: [...edges, { from, to }] })
+    }
+    setConnecting(false)
+    setSelected(from)
+  }
   const select = (id: string) => {
     if (connecting && node) {
-      setDraft({ ...draft, edges: [...edges, { from: node.id, to: id }] })
-      setConnecting(false)
+      connect(node.id, id)
     } else {
       setSelected(id)
     }
@@ -80,7 +89,7 @@ export function PipelineGraphEditor({
   }
   return (
     <div className="@container flex min-h-0 flex-1 flex-col">
-      <div className="scrollbar-sleek grid min-h-0 flex-1 content-start gap-4 overflow-y-auto p-4 @lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+      <div className="scrollbar-sleek grid min-h-0 flex-1 content-start gap-4 overflow-y-auto p-4 @3xl:grid-cols-[minmax(0,1fr)_minmax(18rem,0.48fr)]">
         <section className="flex min-w-0 flex-col gap-3">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm font-semibold">
@@ -98,8 +107,10 @@ export function PipelineGraphEditor({
           </div>
           <PipelineTopology
             graph={graph}
+            defaultAgent={defaultAgent}
             selected={selected}
             onSelect={select}
+            onConnect={connect}
             disabledNodes={connecting ? new Set(outgoing.map((edge) => edge.to)) : undefined}
           />
           {connecting && (
@@ -165,7 +176,11 @@ export function PipelineGraphEditor({
                     }}
                   />
                 </label>
-                <PipelineNodeExecutionFields node={node} onChange={changeNode} />
+                <PipelineNodeExecutionFields
+                  node={node}
+                  defaultAgent={defaultAgent}
+                  onChange={changeNode}
+                />
               </>
             )}
             <label className="flex items-center gap-2 text-sm">

@@ -18,6 +18,12 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     { streamingNames: ['editor.debugConnect'] }
   ),
   prefixRpcMethodGroup(['ssh.'], async () => (await import('./ssh/ssh')).SSH_METHODS),
+  prefixRpcMethodGroup(
+    ['runtimeEnvironments.'],
+    async () =>
+      (await import('./runtime-environments/runtime-environments')).RUNTIME_ENVIRONMENTS_METHODS,
+    { streamingNames: ['runtimeEnvironments.subscribe'] }
+  ),
   prefixRpcMethodGroup(['plugins.'], async () => {
     const [
       { PLUGIN_METHODS },
@@ -76,6 +82,11 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     [],
     async () => (await import('./host-management/environment-doctor')).ENVIRONMENT_DOCTOR_METHODS,
     { exactNames: ['environment.doctor'] }
+  ),
+  prefixRpcMethodGroup(
+    [],
+    async () => (await import('./host-management/environment-prune')).ENVIRONMENT_PRUNE_METHODS,
+    { exactNames: ['environment.prune'] }
   ),
   prefixRpcMethodGroup(
     ['managedRuntime.'],

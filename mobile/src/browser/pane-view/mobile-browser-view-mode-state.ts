@@ -1,7 +1,13 @@
 import type { MobileBrowserViewMode } from '../screencast/browser-screencast-request-parameters'
+import {
+  addBoundedSetEntry,
+  setBoundedMapEntry
+} from '../../../../src/shared/collections/bounded-collection'
 
 const BROWSER_VIEW_MODE_STATE_LIMIT = 40
 const browserViewModeByPageKey = new Map<string, MobileBrowserViewMode>()
+// Pages this phone opened; kept apart so they never evict a page's explicit choice.
+const phoneOpenedPageKeys = new Set<string>()
 
 export function getInitialMobileBrowserViewMode(
   worktreeId: string,
@@ -12,7 +18,19 @@ export function getInitialMobileBrowserViewMode(
   if (!pageKey) {
     return defaultMobileBrowserViewMode(url)
   }
-  return browserViewModeByPageKey.get(pageKey) ?? defaultMobileBrowserViewMode(url)
+  return (
+    browserViewModeByPageKey.get(pageKey) ??
+    (phoneOpenedPageKeys.has(pageKey) ? 'mobile' : defaultMobileBrowserViewMode(url))
+  )
+}
+
+/** A page the phone opened is read on the phone, so it starts at phone width. */
+export function markPhoneOpenedBrowserPage(worktreeId: string, browserPageId: string): void {
+  const pageKey = makeBrowserViewModePageKey(worktreeId, browserPageId)
+  if (!pageKey) {
+    return
+  }
+  addBoundedSetEntry(phoneOpenedPageKeys, pageKey, BROWSER_VIEW_MODE_STATE_LIMIT)
 }
 
 function defaultMobileBrowserViewMode(url: string): MobileBrowserViewMode {
@@ -33,19 +51,7 @@ export function saveMobileBrowserViewMode(
   if (!pageKey) {
     return
   }
-  browserViewModeByPageKey.delete(pageKey)
-  browserViewModeByPageKey.set(pageKey, viewMode)
-  while (browserViewModeByPageKey.size > BROWSER_VIEW_MODE_STATE_LIMIT) {
-    const oldestKey = browserViewModeByPageKey.keys().next().value
-    if (typeof oldestKey !== 'string') {
-      break
-    }
-    browserViewModeByPageKey.delete(oldestKey)
-  }
-}
-
-export function clearMobileBrowserViewModeState(): void {
-  browserViewModeByPageKey.clear()
+  setBoundedMapEntry(browserViewModeByPageKey, pageKey, viewMode, BROWSER_VIEW_MODE_STATE_LIMIT)
 }
 
 function makeBrowserViewModePageKey(

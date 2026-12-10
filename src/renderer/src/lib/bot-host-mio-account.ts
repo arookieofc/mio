@@ -1,7 +1,10 @@
+import { createListenerSubscription } from '../../../shared/events/listener-set'
+
 // Each bot host's own Mio sign-in as that host reports it (`mioAccount.*`), and the one
 // "Sign <server> in to Mio" per host: the host starts an approve-in-browser sign-in, this window
 // opens its page where that host's own pages open, and the host finishes on its own.
 import { useEffect, useSyncExternalStore } from 'react'
+import { errorMessage as messageOf } from '../../../shared/errors/error-message'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import {
   isMioAccountApprovalPrompt,
@@ -62,10 +65,7 @@ function notify(): void {
   listeners.forEach((listener) => listener())
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+const subscribe = createListenerSubscription(listeners)
 
 /** Reads the host's sign-in again; an older Mio without `mioAccount.status` reads as unknown. */
 export function refreshBotHostMioAccount(hostId: ExecutionHostId): Promise<void> {
@@ -255,8 +255,4 @@ export function cancelBotHostSignIn(hostId: ExecutionHostId): void {
       () => undefined
     )
   }
-}
-
-function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }

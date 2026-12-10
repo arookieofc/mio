@@ -6,6 +6,7 @@ import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import {
   AGENT_CHAT_PERMISSION_MODE_ICON_NAMES,
+  agentChatPermissionModeLabel,
   type AgentChatPermissionMode,
   type AgentChatPermissionModeIconName
 } from '../../../../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
@@ -28,16 +29,7 @@ export function nativeChatPermissionModeLabel(
   mode: AgentChatPermissionMode,
   t: Translate = translate
 ): string {
-  switch (mode) {
-    case 'ask':
-      return t('components.native-chat.composer.permissionAsk', 'Ask for approval')
-    case 'accept-edits':
-      return t('components.native-chat.composer.permissionAcceptEdits', 'Accept edits')
-    case 'auto':
-      return t('components.native-chat.composer.permissionAuto', 'Approve for me')
-    case 'full-access':
-      return t('components.native-chat.composer.permissionFullAccess', 'Full access')
-  }
+  return agentChatPermissionModeLabel(mode, t)
 }
 
 /** `agent` absent describes the mode for every agent, as the new-chat setting does. */

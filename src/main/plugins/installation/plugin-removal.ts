@@ -30,22 +30,6 @@ export async function removeInstalledPlugin(input: PluginRemovalInput): Promise<
   })
 }
 
-/** Removes a bundled install this Mio release no longer ships; any other source is left alone. */
-export async function retireBundledPlugin(input: PluginRemovalInput): Promise<boolean> {
-  return serializePluginMutation(input.pluginsDir, async () => {
-    if (!isQualifiedPluginKey(input.pluginKey)) {
-      throw new Error(`invalid qualified plugin key: ${input.pluginKey}`)
-    }
-    const source = (await readPluginLockfile(input.pluginsDir)).plugins[input.pluginKey]?.source
-    if (source?.kind !== 'bundled' || source.bundleId !== input.pluginKey) {
-      return false
-    }
-    await input.beforeRemove?.()
-    await removePluginFiles(input)
-    return true
-  })
-}
-
 async function removePluginFiles(input: PluginRemovalInput): Promise<void> {
   await removeResolvedPluginDirectory(input.pluginsDir, input.pluginKey)
   await removeResolvedPluginDirectory(input.pluginsDataDir, input.pluginKey)

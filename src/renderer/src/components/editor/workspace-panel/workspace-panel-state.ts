@@ -2,18 +2,27 @@ import { create } from 'zustand'
 import { resolveWorkspaceMode } from '@/app-shell/workspace-mode'
 import { getActiveExecutionHostIdForWorktree } from '@/lib/workspace/ownership/unified-tab-host-ownership'
 import { selectWorktreeCreationSurfaceShown } from '@/lib/workspace/creation/worktree-creation-surface'
-import { getRuntimeEnvironmentRevision } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
+import {
+  getRuntimeEnvironmentRegistration,
+  type RuntimeEnvironmentRegistration
+} from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
 import { useAppStore } from '@/store'
 import {
   parseExecutionHostId,
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 
-export type WorkspacePanelView = 'terminal' | 'project-run' | 'project-problems'
+export type WorkspacePanelView =
+  | 'terminal'
+  | 'project-run'
+  | 'project-problems'
+  | 'references'
+  | 'todo'
 export type WorkspacePanelRequest = {
   worktreeId: string
   hostId: ExecutionHostId
   pairingRevision?: number
+  pairingRegistration?: RuntimeEnvironmentRegistration
   view: WorkspacePanelView
   taskRun?: string
 }
@@ -34,16 +43,18 @@ export function canShowWorkspacePanel(
   )
 }
 
-export function workspacePanelRevision(hostId: ExecutionHostId | undefined) {
+export function workspacePanelRegistration(hostId: ExecutionHostId | undefined) {
   const host = hostId && parseExecutionHostId(hostId)
-  return host?.kind === 'runtime' ? getRuntimeEnvironmentRevision(host.environmentId) : undefined
+  return host?.kind === 'runtime'
+    ? getRuntimeEnvironmentRegistration(host.environmentId)
+    : undefined
 }
 
 export function isWorkspacePanelCurrent(request: WorkspacePanelRequest) {
   return (
     useWorkspacePanel.getState().request === request &&
     canShowWorkspacePanel(request.worktreeId, request.hostId) &&
-    workspacePanelRevision(request.hostId) === request.pairingRevision
+    workspacePanelRegistration(request.hostId) === request.pairingRegistration
   )
 }
 
@@ -57,17 +68,20 @@ export function showWorkspacePanel(
     return false
   }
   const previous = useWorkspacePanel.getState().request
-  const pairingRevision = workspacePanelRevision(hostId)
+  const pairingRegistration = workspacePanelRegistration(hostId)
+  const pairingRevision = pairingRegistration?.revision
   if (
     previous?.worktreeId === worktreeId &&
     previous.hostId === hostId &&
     previous.view === view &&
     previous.taskRun === taskRun &&
-    previous.pairingRevision === pairingRevision
+    previous.pairingRegistration === pairingRegistration
   ) {
     return true
   }
-  useWorkspacePanel.setState({ request: { view, worktreeId, hostId, pairingRevision, taskRun } })
+  useWorkspacePanel.setState({
+    request: { view, worktreeId, hostId, pairingRevision, pairingRegistration, taskRun }
+  })
   return true
 }
 export function hideWorkspacePanel(request: WorkspacePanelRequest) {

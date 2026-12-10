@@ -302,5 +302,3 @@ export const RetainedBrowserPaneOverlayLayer = memo(function RetainedBrowserPane
     </DeferredBrowserContent>
   )
 })
-
-export default BrowserPaneOverlayLayer

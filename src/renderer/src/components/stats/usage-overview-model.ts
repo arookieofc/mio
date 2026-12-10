@@ -13,6 +13,8 @@ import {
 import { getIntlLocale } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 
+export { formatCost as formatUsageCost } from './usage-formatters'
+
 export function buildUsageOverview(input: UsageOverviewInput, t?: Translate): UsageOverviewModel {
   const providers = [
     createClaudeProvider(input.claude, t),
@@ -90,11 +92,4 @@ export function formatUsageTokens(value: number, intlLocale: string = getIntlLoc
     return `${(value / 1_000).toFixed(1)}k`
   }
   return value.toLocaleString(intlLocale)
-}
-
-export function formatUsageCost(value: number | null): string {
-  if (value === null) {
-    return 'n/a'
-  }
-  return value < 0.01 ? `$${value.toFixed(4)}` : `$${value.toFixed(2)}`
 }

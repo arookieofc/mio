@@ -6,15 +6,23 @@ export const BENCHMARK_SAMPLE_AGGREGATION = Object.freeze({
   p95LinearDriftBoundLaunchSlots: 1
 })
 
+function medianOfSortedSamples(sorted) {
+  const middle = sorted.length / 2
+  return Number.isInteger(middle)
+    ? (sorted[middle - 1] + sorted[middle]) / 2
+    : sorted[Math.floor(middle)]
+}
+
+export function medianBenchmarkSamples(samples) {
+  return medianOfSortedSamples([...samples].sort((left, right) => left - right))
+}
+
 export function summarizeBenchmarkSamples(samples) {
   if (samples.length === 0) {
     throw new Error('Benchmark samples must not be empty')
   }
   const sorted = [...samples].sort((left, right) => left - right)
-  const middle = sorted.length / 2
-  const median = Number.isInteger(middle)
-    ? (sorted[middle - 1] + sorted[middle]) / 2
-    : sorted[Math.floor(middle)]
+  const median = medianOfSortedSamples(sorted)
   const p95 = sorted[Math.ceil(0.95 * sorted.length) - 1]
 
   return {

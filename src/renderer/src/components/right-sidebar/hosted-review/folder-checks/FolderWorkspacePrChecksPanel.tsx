@@ -1,4 +1,5 @@
 import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
+import { toggleSetValue } from '../../../../../../shared/collections/toggle-set-value'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { RefreshCw } from 'lucide-react'
 import { useAppStore } from '@/store/index'
@@ -158,13 +159,7 @@ export default function FolderWorkspacePrChecksPanel({
 
   const toggleRowExpanded = useCallback((rowId: string): void => {
     setExpandedRowIds((current) => {
-      const next = new Set(current)
-      if (next.has(rowId)) {
-        next.delete(rowId)
-      } else {
-        next.add(rowId)
-      }
-      return next
+      return toggleSetValue(current, rowId)
     })
   }, [])
 

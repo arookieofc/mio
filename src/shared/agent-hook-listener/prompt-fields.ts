@@ -112,12 +112,21 @@ export function resolvePrompt(
   return state.lastPromptByPaneKey.get(paneKey) ?? ''
 }
 
+type ResolvedToolState = Pick<
+  ToolSnapshot,
+  | 'toolName'
+  | 'toolInput'
+  | 'interactivePrompt'
+  | 'lastAssistantMessage'
+  | 'lastAssistantMessageIsToolOutput'
+>
+
 export function resolveToolState(
   state: HookListenerState,
   paneKey: string,
   update: ToolSnapshot,
   options: { resetOnNewTurn: boolean }
-): ToolSnapshot {
+): ResolvedToolState {
   if (options.resetOnNewTurn) {
     state.lastToolByPaneKey.delete(paneKey)
   }
@@ -137,7 +146,7 @@ export function resolveToolState(
       update.toolInput === undefined)
       ? undefined
       : (update.toolInput ?? previous.toolInput)
-  const merged: ToolSnapshot = {
+  const merged: ResolvedToolState = {
     toolName,
     toolInput,
     // Never inherit interactivePrompt or answered cards linger.

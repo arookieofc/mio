@@ -1,6 +1,7 @@
 // The carousel's Generate face (the prompt icon, the run's progress, then the picture it made) and
 // the description field that takes the swatch row's place under it.
 import React, { useEffect, useRef, useState } from 'react'
+import { useLatestRefEffectAlways } from '@/hooks/useLatestRef'
 import { ArrowUp, Check, Pencil, Sparkles, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -290,9 +291,7 @@ function DescriptionField({ face }: { face: GenerateFace }): React.JSX.Element {
       ? () => face.setEditing(false)
       : null
   const latestOnEscape = useRef(onEscape)
-  useEffect(() => {
-    latestOnEscape.current = onEscape
-  })
+  useLatestRefEffectAlways(latestOnEscape, onEscape)
   const handlesEscape = onEscape !== null
   useEffect(() => {
     if (!handlesEscape) {

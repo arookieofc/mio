@@ -1,4 +1,5 @@
 import * as z from 'zod'
+import { bugfixRegressionSchema, type RegressionEvidence } from './bugfix-regression'
 import type { AutomationPrecheckResult } from './history/automation-run'
 import {
   DEFAULT_AUTOMATION_PRECHECK_TIMEOUT_SECONDS,
@@ -28,6 +29,18 @@ export function pipelineTestGateSchema(id: z.ZodString) {
       .default(DEFAULT_AUTOMATION_PRECHECK_TIMEOUT_SECONDS)
   }
   return z.union([
+    z.strictObject({
+      ...common,
+      workingTree: z.literal(true),
+      operation: z.enum(['baseline', 'reproduce', 'verify-fix']),
+      regression: z.union([bugfixRegressionSchema, z.literal('from-run')]),
+      projectVerify: z.string().trim().min(1).max(4000).optional(),
+      shell: z.enum(WORKFLOW_COMMAND_SHELLS).optional(),
+      replay: z.literal('never').optional(),
+      maxAttempts: z.number().int().min(1).max(5).optional(),
+      passed: id.optional(),
+      failed: id.optional()
+    }),
     z.strictObject({ ...common, passed: id, failed: id }),
     z.strictObject({
       ...common,
@@ -52,6 +65,7 @@ export type PipelineShellFileEvidence =
     }
 
 export type PipelineTestEvidence = AutomationPrecheckResult & {
+  regression?: RegressionEvidence
   headSha?: string
   commitSha?: string
   commitPaths?: string[]

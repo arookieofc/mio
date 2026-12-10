@@ -1,6 +1,5 @@
 // COMPAT(wsl-bridge): removed when WSL runs as an miod host.
 import { Copy } from 'lucide-react'
-import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { OnboardingInlineCommandTerminal } from '@/components/onboarding/OnboardingInlineCommandTerminal'
@@ -11,6 +10,7 @@ import {
 import { MIO_CLI_ORCHESTRATION_SKILL_INSTALL_COMMAND } from '@/lib/skills/installation/agent-feature-install-commands'
 import { useActiveProjectSkillRuntime } from '@/hooks/skills/runtime/useActiveProjectSkillRuntime'
 import { useTranslate } from '@/i18n/use-translate'
+import { copyTextWithErrorToast } from '@/components/clipboard/copy-text-with-toast'
 
 export function CliSkillSetupTerminal(): React.JSX.Element {
   const t = useTranslate()
@@ -25,26 +25,18 @@ export function CliSkillSetupTerminal(): React.JSX.Element {
     : activeSkillRuntime.agentRuntime
   const prepareCommandForShell = (command: string, effectiveShell: string | undefined): string =>
     buildSkillSetupTerminalCommand(command, effectiveShell, terminalRuntime)
-  const handleCopySkillCommand = async (): Promise<void> => {
-    try {
-      await window.api.ui.writeClipboardText(skillCommand)
-      toast.success(
-        t(
-          'auto.components.feature.tips.CliSkillSetupTerminal.b8ad063571',
-          'Copied the skill install command.'
-        )
+  const handleCopySkillCommand = (): Promise<void> =>
+    copyTextWithErrorToast(
+      skillCommand,
+      t(
+        'auto.components.feature.tips.CliSkillSetupTerminal.b8ad063571',
+        'Copied the skill install command.'
+      ),
+      t(
+        'auto.components.feature.tips.CliSkillSetupTerminal.6ff813fc1d',
+        'Failed to copy skill command.'
       )
-    } catch (error) {
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : t(
-              'auto.components.feature.tips.CliSkillSetupTerminal.6ff813fc1d',
-              'Failed to copy skill command.'
-            )
-      )
-    }
-  }
+    )
 
   return (
     <div className="min-w-0">

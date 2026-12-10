@@ -94,7 +94,7 @@ export const GRAB_GUEST_CONTENT_SCRIPT = `  function getSelectedText() {
     var tokenStart = -1;
     for (var index = 0; index <= value.length; index++) {
       var isEnd = index === value.length;
-      if (!isEnd && !isAriaLabelledBySeparator(value.charCodeAt(index))) {
+      if (!isEnd && !isWhitespaceCode(value.charCodeAt(index))) {
         if (tokenStart === -1) tokenStart = index;
         continue;
       }
@@ -105,20 +105,6 @@ export const GRAB_GUEST_CONTENT_SCRIPT = `  function getSelectedText() {
       }
     }
     return ids;
-  }
-
-  function isAriaLabelledBySeparator(code) {
-    return code === 32 ||
-      (code >= 9 && code <= 13) ||
-      code === 160 ||
-      code === 5760 ||
-      (code >= 8192 && code <= 8202) ||
-      code === 8232 ||
-      code === 8233 ||
-      code === 8239 ||
-      code === 8287 ||
-      code === 12288 ||
-      code === 65279;
   }
 
   function getAccessibility(el) {

@@ -1,7 +1,9 @@
 import {
-  HEADER_LENGTH,
+  encodeFrame,
   MAX_MESSAGE_SIZE
 } from '../../../shared/remote-runtime/relay/relay-frame-decoder'
+
+export { encodeFrame }
 
 export const MessageType = {
   Regular: 1,
@@ -40,21 +42,6 @@ export type PreparedJsonRpcPayload = Readonly<{
   byteLength: number
   [JSON_RPC_PAYLOAD_BYTES]: Buffer
 }>
-
-/** Match PersistentProtocol: type byte, then big-endian uint32 id/ack/length at offsets 1/5/9, then payload. */
-export function encodeFrame(
-  type: number,
-  id: number,
-  ack: number,
-  payload: Buffer | Uint8Array
-): Buffer {
-  const header = Buffer.alloc(HEADER_LENGTH)
-  header[0] = type
-  header.writeUInt32BE(id, 1)
-  header.writeUInt32BE(ack, 5)
-  header.writeUInt32BE(payload.length, 9)
-  return Buffer.concat([header, payload])
-}
 
 export function encodeJsonRpcFrame(msg: JsonRpcMessage, id: number, ack: number): Buffer {
   return encodePreparedJsonRpcFrame(prepareJsonRpcPayload(msg), id, ack)

@@ -1,6 +1,6 @@
 import { rm } from 'node:fs/promises'
 import { join, posix as pathPosix, win32 as pathWin32 } from 'node:path'
-import { readNodeFileWithinLimit } from '../../../shared/file-content/node-bounded-file-reader'
+import { readSkillRecoveryJournal } from '../transaction-state/read-skill-recovery-journal'
 import {
   SKILL_DELETE_PLACEMENT_KINDS,
   type SkillDeletePlacementKind
@@ -110,25 +110,12 @@ export async function readSkillDeleteRecoveryJournal(
   stateDirectory: string,
   canonicalPath: string
 ): Promise<SkillDeleteJournalV1 | null> {
-  try {
-    const parsed: unknown = JSON.parse(
-      (
-        await readNodeFileWithinLimit(
-          skillDeleteJournalPath(stateDirectory, canonicalPath),
-          JOURNAL_MAX_BYTES
-        )
-      ).buffer.toString('utf8')
-    )
-    if (!isDeleteJournal(parsed, canonicalPath)) {
-      throw new Error('skill-delete-journal-invalid')
-    }
-    return parsed
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
-      return null
-    }
-    throw error
-  }
+  return readSkillRecoveryJournal(
+    skillDeleteJournalPath(stateDirectory, canonicalPath),
+    JOURNAL_MAX_BYTES,
+    (value): value is SkillDeleteJournalV1 => isDeleteJournal(value, canonicalPath),
+    'skill-delete-journal-invalid'
+  )
 }
 
 export async function recoverSkillDeleteTransaction(

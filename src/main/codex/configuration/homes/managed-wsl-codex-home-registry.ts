@@ -108,8 +108,3 @@ export function wslRuntimeHomePathsEqual(left: string | undefined, right: string
   }
   return pathWin32.normalize(left).toLowerCase() === pathWin32.normalize(right).toLowerCase()
 }
-
-export const _internals = {
-  clearRecordedManagedWslCodexHomes: () => managedHomesByDistro.clear(),
-  isMioManagedWslCodexHome
-}

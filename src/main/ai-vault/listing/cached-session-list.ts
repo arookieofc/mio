@@ -1,6 +1,5 @@
 import {
   clearAiVaultBackgroundRestartCircuit,
-  resetAiVaultScannerBackgroundForTests,
   scanAiVaultSessionsInBackground
 } from '../scan-service/session-scanner-background'
 import {
@@ -17,10 +16,7 @@ import {
   aiVaultLocalScanScopeKey
 } from '../../../shared/ai-vault/scanning/ai-vault-local-scan-key'
 import { AiVaultScanCoordinator } from '../scan-lifecycle/ai-vault-scan-coordinator'
-import {
-  resetAiVaultSessionSourcesForTests,
-  resolveLocalAiVaultScanRoots
-} from '../discovery/ai-vault-scan-roots'
+import { resolveLocalAiVaultScanRoots } from '../discovery/ai-vault-scan-roots'
 import { cursorChatAcpSessions } from '../structured-sessions/cursor-chat-acp-sessions'
 import {
   attachAiVaultScopeCwdAliases,
@@ -200,11 +196,4 @@ export function invalidateAiVaultSessionListCache(): void {
   cachedLists.clear()
   // A deleted WSL session must not come back as a carried-over row.
   resetAiVaultWslSessionCarryover()
-}
-
-export function resetAiVaultSessionListCacheForTests(): void {
-  invalidateAiVaultSessionListCache()
-  scanCoordinator = new AiVaultScanCoordinator()
-  resetAiVaultSessionSourcesForTests()
-  resetAiVaultScannerBackgroundForTests()
 }

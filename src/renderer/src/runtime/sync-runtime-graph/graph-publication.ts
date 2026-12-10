@@ -1,5 +1,4 @@
 import { rendererStatusGraphAccepted } from '../agent-status/renderer-status-publication'
-import { getEagerPtyBufferHandle } from '@/components/terminal-pane/pty-transport/delivery/pty-dispatcher'
 import { warnTerminalLifecycleAnomaly } from '@/components/terminal-pane/layout/reconciliation/terminal-lifecycle-diagnostics'
 import {
   collectParkedTerminalWatcherPtyIds,
@@ -155,7 +154,7 @@ export async function syncRuntimeGraph(): Promise<void> {
     }
   }
 
-  // Unmounted automation/parked tabs publish saved leaves only with live eager-buffer/watcher proof.
+  // Unmounted automation/parked tabs publish saved leaves only with live watcher proof.
   const parkedWatcherPtyIds = collectParkedTerminalWatcherPtyIds()
   for (const [worktreeId, tabs] of Object.entries(state.tabsByWorktree)) {
     for (const tab of tabs) {
@@ -178,7 +177,7 @@ export async function syncRuntimeGraph(): Promise<void> {
           typeof ptyId === 'string' &&
           ptyId.length > 0 &&
           isTerminalLeafId(leafId) &&
-          (Boolean(getEagerPtyBufferHandle(ptyId)) || parkedWatcherPtyIds.has(ptyId))
+          parkedWatcherPtyIds.has(ptyId)
       )
       if (liveLeaves.length === 0) {
         continue

@@ -2,6 +2,7 @@
 // that asked for it, and its picture lands on the bot it was asked for, once, unless a newer choice was
 // made since. A picture for a bot that exists is uploaded only here, and only behind the host's revision
 // check, so it can never overwrite a picture or color set after Generate was pressed.
+import { createVoidListeners } from '../../../../shared/events/void-listeners'
 import { useSyncExternalStore } from 'react'
 import { botRefKey, type BotRef } from '@/lib/bot-hosts'
 import { botHostHas } from '@/lib/bot-host-status'
@@ -36,13 +37,7 @@ export type {
 } from './avatar-generation-request-apply'
 
 const requests = new Map<string, Request>()
-const listeners = new Set<() => void>()
-
-function notify(): void {
-  for (const listener of listeners) {
-    listener()
-  }
-}
+const { notify, subscribe } = createVoidListeners()
 
 function ownerKey(owner: Owner): string {
   return owner.kind === 'bot' ? botRefKey(owner.ref) : owner.key
@@ -299,13 +294,6 @@ function botGenerating(key: string): boolean {
     }
   }
   return false
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => {
-    listeners.delete(listener)
-  }
 }
 
 /** Whether a picture is being made for the bot, from any picker in this window, open or closed. */

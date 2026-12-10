@@ -93,16 +93,23 @@ export type WorkspaceStatusDefinition = {
 
 export type Worktree = {
   id: string // `${repoId}::${path}`
-  instanceId?: string
   /** Immutable host/instance identity. Optional while legacy rows migrate. */
   identity?: WorktreeIdentity
   repoId: string
+  /** Renderer projection of the paired runtime that transports operations to `hostId`. */
+  runtimeOwnerEnvironmentId?: string
+  /** Projection of persisted display-name provenance. */
+  displayNameMode?: 'fixed' | 'automatic'
+} & WorktreeMetadataFields &
+  GitWorktreeInfo
+
+export type WorktreeMetadataFields = {
+  /** Immutable per-workspace-instance ID used to reject stale lineage after path reuse. */
+  instanceId?: string
   /** Durable project identity. Optional while legacy repo-only workspaces migrate. */
   projectId?: string
   /** Execution host that owns the workspace. Optional for pre-project-host metadata. */
   hostId?: ExecutionHostId
-  /** Renderer projection of the paired runtime that transports operations to `hostId`. */
-  runtimeOwnerEnvironmentId?: string
   /** Authenticated client that created this workspace. Missing means unknown legacy origin. */
   creatorProvenance?: WorkspaceCreatorProvenance
   /** Host-specific setup used to create/run this workspace. */
@@ -110,8 +117,6 @@ export type Worktree = {
   /** Checkout ownership for a recipe-provisioned main workspace. */
   ephemeralVmCheckoutMode?: EphemeralVmCheckoutMode
   displayName: string
-  /** Projection of persisted display-name provenance. */
-  displayNameMode?: 'fixed' | 'automatic'
   comment: string
   linkedIssue: number | null
   linkedPR: number | null
@@ -167,7 +172,7 @@ export type Worktree = {
   mobileDiffReview?: MobileDiffReviewState
   automationProvenance?: AutomationWorkspaceProvenance
   cliProvenance?: CliWorkspaceProvenance
-} & GitWorktreeInfo
+}
 
 /** Only CLI-created workspaces carry this; missing means not CLI-created, including older rows. */
 export type CliWorkspaceProvenance = {
@@ -198,12 +203,6 @@ export type AutomationWorkspaceProvenance = {
   /** Recorded by a host for another owner's run; the host's own run bookkeeping ignores it. */
   origin?: 'client'
 }
-
-/** What another owner sends a host; the host stamps `createdAt` and `origin` itself. */
-export type ClientAutomationWorkspaceProvenance = Omit<
-  AutomationWorkspaceProvenance,
-  'kind' | 'createdAt' | 'origin'
->
 
 export type AutomationWorkspaceProvenanceRequest = {
   automationId: string

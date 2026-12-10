@@ -6,6 +6,7 @@ import {
   botToolNameFrom,
   type BotToolServer
 } from '../bot-tools'
+import { copyRecord as record } from '../records/as-record'
 
 /**
  * - `mcp-json`: the `mcpServers` family (Claude Code, Cursor, Copilot, Droid, Pi, Amp, pasted JSON).
@@ -27,12 +28,6 @@ export type AgentMcpConfigEntry = {
   server: BotToolServer
   /** The agent keeps the entry but doesn't start it. */
   disabled: boolean
-}
-
-function record(value: unknown): Record<string, unknown> | null {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? Object.fromEntries(Object.entries(value))
-    : null
 }
 
 /** A string map, undefined when absent, null when any value isn't a string. */

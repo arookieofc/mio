@@ -102,14 +102,6 @@ type VerificationDeps = TerminateDeps & {
 /** live requires an identity match; unverifiable means the available observations cannot prove exit or liveness. */
 export type DescendantTreeVerdict = 'exited' | 'live' | 'unverifiable'
 
-/** An unreadable process table is never proof that a stopped descendant exited. */
-export async function terminateDescendantSnapshotAndWait(
-  snapshot: DescendantSnapshot,
-  deps: VerificationDeps = {}
-): Promise<boolean> {
-  return (await terminateDescendantSnapshotWithVerdict(snapshot, deps)) === 'exited'
-}
-
 export async function terminateDescendantSnapshotWithVerdict(
   snapshot: DescendantSnapshot,
   deps: VerificationDeps = {}

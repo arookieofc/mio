@@ -1,3 +1,5 @@
+import { createListenerSubscription } from '../../../../../../src/shared/events/listener-set'
+
 // Each bot's Google setup run as the chat's setup cards read it: one read per bot however many cards
 // it has, again on the host's settings notice (sent on every run change), a reconnect or the foreground.
 import { useEffect, useSyncExternalStore } from 'react'
@@ -195,10 +197,7 @@ function attach(key: string, client: RpcClient, botId: string): () => void {
   }
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+const subscribe = createListenerSubscription(listeners)
 
 /** The bot's setup run and where it's stuck; null until read. A card from a run this phone hasn't
  *  seen (a setup started since) reads again. */

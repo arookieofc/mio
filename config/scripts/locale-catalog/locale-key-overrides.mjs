@@ -529,11 +529,6 @@ const BASE_LOCALE_KEY_OVERRIDES = {
     zh: '切换到手机模式',
     ja: 'スマートフォンモードに切り替え'
   },
-  'auto.components.GitHubItemDialog.a341343303': {
-    ko: '리뷰 댓글이 추가되었습니다.',
-    zh: '已添加评审评论',
-    ja: 'レビューコメントを追加しました。'
-  },
   // Port forwarding "Forward" is 転送, not the browser-navigation 進む.
   'auto.components.right.sidebar.PortsPanel.c9d106547a': { ja: '転送' },
   // Browser Back uses Retour, not anatomy Dos; ssh search token stays Latin, not Chut.

@@ -1,19 +1,17 @@
 import { useTranslate } from '@/i18n/use-translate'
 import { workerDockKindLabel } from './dock/worker-dock-labels'
 import { useMemo } from 'react'
-import type { AgentSessionBackgroundTask } from '../../../../../../shared/agent-session/background-tasks/agent-session-background-task-wire'
-import type {
-  AgentChildRowContext,
-  AgentChildRowModel
-} from '../../../../../../shared/agent-status/presentation/agent-child-row-model'
-import type { AgentChildWorkView } from '../../../../../../shared/agent-status/child-work/agent-status-child-work-view'
+import type { AgentChildRowModel } from '../../../../../../shared/agent-status/presentation/agent-child-row-model'
 import {
   agentChildRowName,
   agentChildRowDetailText
 } from '@/components/agent/status/agent-child-row-text'
 import { compareWorkerDockEntries } from '../../../../../../shared/orchestration/dock/worker-dock'
 import { backgroundTaskRowStopId } from '../../../../../../shared/agent-status/presentation/background-tasks/background-task-roster'
-import { structuredSessionBackgroundTaskGroups } from './background-task-roster'
+import {
+  structuredSessionBackgroundTaskGroups,
+  type BackgroundTaskStatusProps
+} from './background-task-roster'
 import { useWorkerDockStructuralValue } from './dock/NativeChatWorkerDockFrame'
 import { WorkerDockRoster } from './dock/WorkerDockRoster'
 import type { WorkerDockRowView } from './dock/WorkerDockRow'
@@ -43,50 +41,28 @@ function workerChildren(row: AgentChildRowModel): AgentChildRowModel[] {
   return [row, ...row.owned.flatMap(workerChildren)]
 }
 
-export function NativeChatBackgroundTasksStatus(liveProps: {
-  tasks: readonly AgentSessionBackgroundTask[]
-  settledTasks: readonly AgentSessionBackgroundTask[]
-  /** The host's child views, when it publishes them; rows then read these instead of the tasks. */
-  childViews?: readonly AgentChildWorkView[]
-  /** Use the sidebar’s parent context to qualify child state; without it, trust reported live claims. */
-  childRowContext?: AgentChildRowContext
-  supportsTaskStop: boolean
-  /** Offer untargeted Stop only when the provider can perform it. */
-  offersStopAll: boolean
-  /** Some running work is not listed, so the rows are not the whole roster. */
-  incomplete?: boolean
-  /** The worker read failed. */
-  unavailable?: boolean
-  stoppingTaskIds: ReadonlySet<string>
-  stoppingAll: boolean
-  /** Let monitoring speak only when idle; a running turn owns the indicator. */
-  indicatorActive: boolean
-  isVisible: boolean
-  /** Parent-owned expansion survives temporary empty rosters, which unmount this strip and flush settled rows. */
-  expanded: boolean
-  onExpandedChange: (expanded: boolean) => void
-  onStop: (taskId?: string) => void
-  /** Open a listed agent's own view. */
-  onShowAgent?: (providerId: string) => void
-  onShowProviderDetails?: (row: WorkerDockRowView, opener: HTMLElement) => void
-  /** The agent whose view the pane shows. */
-  currentAgentId?: string | null
-  workerRows?: ReadonlyMap<string, WorkerDockRowView>
-  workerIdentities?: readonly {
-    id: string
-    /** Absent on an orchestration worker's identity. */
-    kind?: string
-    state: WorkerDockRowView['state']
-    changedAt: number | null
-    settlement: string | null
-    ownerActionsAvailable: boolean
-  }[]
-  sessionId?: string
-  onOpenWorker?: (row: WorkerDockRowView, opener: HTMLElement) => void
-  onWorkerAction?: (row: WorkerDockRowView, action: 'stop' | 'clear') => void
-  onClearAll?: () => void
-  loadWindow?: (anchor: string) => Promise<void>
-}): React.JSX.Element {
+export function NativeChatBackgroundTasksStatus(
+  liveProps: BackgroundTaskStatusProps & {
+    /** The worker read failed. */
+    unavailable?: boolean
+    onShowProviderDetails?: (row: WorkerDockRowView, opener: HTMLElement) => void
+    workerRows?: ReadonlyMap<string, WorkerDockRowView>
+    workerIdentities?: readonly {
+      id: string
+      /** Absent on an orchestration worker's identity. */
+      kind?: string
+      state: WorkerDockRowView['state']
+      changedAt: number | null
+      settlement: string | null
+      ownerActionsAvailable: boolean
+    }[]
+    sessionId?: string
+    onOpenWorker?: (row: WorkerDockRowView, opener: HTMLElement) => void
+    onWorkerAction?: (row: WorkerDockRowView, action: 'stop' | 'clear') => void
+    onClearAll?: () => void
+    loadWindow?: (anchor: string) => Promise<void>
+  }
+): React.JSX.Element {
   const t = useTranslate()
   const props = useWorkerDockStructuralValue(liveProps)
   const groups = useMemo(

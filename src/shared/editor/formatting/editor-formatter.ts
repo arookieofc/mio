@@ -11,7 +11,9 @@ export const editorFormatterSchema = lazyZodSchema(() =>
 
 export type EditorFormatter = z.infer<typeof editorFormatterSchema>
 
-export type EditorFormatResult = { kind: 'skipped' } | { kind: 'formatted'; text: string }
+export type EditorFormatResult =
+  | { kind: 'skipped'; reason?: 'unconfigured' }
+  | { kind: 'formatted'; text: string }
 
 export const DEFAULT_FORMATTER_INCLUDE = '**/*.{ts,tsx,js,jsx,json,css,scss,html,md,yaml,yml}'
 

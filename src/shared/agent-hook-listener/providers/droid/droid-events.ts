@@ -3,8 +3,7 @@ import {
   type ParsedAgentStatusPayload
 } from '../../../agent-status/contracts/agent-status-types'
 import { clearPaneTurnCacheState, type HookListenerState } from '../../listener-state'
-import { resolvePrompt, resolveToolState } from '../../prompt-fields'
-import { extractToolFields, isNewTurnEvent } from '../../provider-event-routing'
+import { resolveProviderTurnFields } from '../../provider-event-routing'
 import { readString } from '../../tool-input-preview'
 import {
   isDroidAskUserTool,
@@ -69,27 +68,13 @@ export function normalizeDroidEvent(
     forgetDroidWorkerSessions(state, paneKey)
   }
 
-  const snapshot = resolveToolState(
-    state,
-    paneKey,
-    extractToolFields('droid', eventName, hookPayload),
-    { resetOnNewTurn: isNewTurnEvent('droid', eventName) }
-  )
-
   // Why: Droid Notification.message is status text, not the prompt; '' keeps resolvePrompt's cached UserPromptSubmit value.
   const effectivePrompt = eventName === 'Notification' ? '' : promptText
 
   return normalizeAgentStatusPayload({
     state: stateName,
-    prompt: resolvePrompt(state, paneKey, effectivePrompt, {
-      resetOnNewTurn: isNewTurnEvent('droid', eventName)
-    }),
+    ...resolveProviderTurnFields('droid', state, paneKey, eventName, effectivePrompt, hookPayload),
     agentType: 'droid',
-    toolName: snapshot.toolName,
-    toolInput: snapshot.toolInput,
-    interactivePrompt: snapshot.interactivePrompt,
-    lastAssistantMessage: snapshot.lastAssistantMessage,
-    lastAssistantMessageIsToolOutput: snapshot.lastAssistantMessageIsToolOutput,
     ...(stoppedByUser ? droidVerdictFields('cancellation', Date.now()) : {})
   })
 }

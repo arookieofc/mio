@@ -1,4 +1,5 @@
 import type React from 'react'
+import { toggleSetValue } from '../../../../../shared/collections/toggle-set-value'
 import { useState } from 'react'
 import { Check, ChevronDown, Pencil, Trash2 } from 'lucide-react'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
@@ -231,11 +232,6 @@ export function useOpenInMenuDraft(applications: OpenInApplication[] | undefined
   return { draft, setDraftState, editingIds, setEditingIds }
 }
 
-export function OpenInMenuSetting(props: OpenInMenuSettingProps): React.JSX.Element {
-  const draftOwner = useOpenInMenuDraft(props.applications)
-  return <OpenInMenuEditor {...props} draftOwner={draftOwner} />
-}
-
 export function OpenInMenuEditor({
   applications,
   updateSettings,
@@ -355,13 +351,7 @@ export function OpenInMenuEditor({
                 editing={editing}
                 onEditToggle={() =>
                   setEditingIds((current) => {
-                    const next = new Set(current)
-                    if (next.has(application.id)) {
-                      next.delete(application.id)
-                    } else {
-                      next.add(application.id)
-                    }
-                    return next
+                    return toggleSetValue(current, application.id)
                   })
                 }
                 onRemove={() => {

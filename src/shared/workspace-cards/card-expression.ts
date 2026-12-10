@@ -1,3 +1,4 @@
+import { isNonNullObject as isRecord } from '../validation/is-record'
 import {
   CardExpressionError,
   tokenizeCardExpression,
@@ -44,10 +45,6 @@ const BINARY_PRECEDENCE: Readonly<Record<string, number>> = {
 }
 
 const LITERALS: Readonly<Record<string, unknown>> = { true: true, false: false, null: null }
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
-}
 
 /** Why own properties only: a template must never reach prototypes, constructors or methods. */
 export function readCardFactPath(scope: CardExpressionScope, segments: readonly string[]): unknown {

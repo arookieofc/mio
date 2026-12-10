@@ -2,11 +2,7 @@ import { taskProviderFailure } from '../../../shared/work-items/task-provider-fa
 import type { LinearClient } from '@linear/sdk'
 import { createLinearClient, loadLinearSdk } from '../requests/linear-sdk'
 import { LEGACY_WORKSPACE_ID } from './linear-credential-paths'
-import {
-  clearLegacyViewerOnDisk,
-  forgetLegacyViewer,
-  getLegacyViewer
-} from './linear-legacy-viewer-store'
+import { clearLegacyViewerOnDisk, forgetLegacyViewer } from './linear-legacy-viewer-store'
 import { workspaceFromLinearData } from './linear-workspace-record'
 import {
   getCredentialError,
@@ -44,12 +40,6 @@ export type LinearClientForWorkspace = {
 export const LINEAR_PUBLIC_FILE_URL_EXPIRY_SECONDS = 60 * 60
 
 // User-initiated Linear actions may decrypt credentials and trigger keychain prompts.
-export async function getClient(workspaceId?: string | null): Promise<LinearClient | null> {
-  const resolved = await resolveWorkspaceId(workspaceId)
-  const credential = resolved ? await loadCredential(resolved) : null
-  return credential ? createLinearClient(credential) : null
-}
-
 export async function getClients(
   workspaceId?: LinearWorkspaceSelection | null,
   signal?: AbortSignal
@@ -236,10 +226,4 @@ export async function testConnection(
     const message = error instanceof Error ? error.message : 'Test failed'
     return { ok: false, error: message }
   }
-}
-
-// Warm metadata at startup without decrypting credentials or triggering keychain prompts.
-export async function initLinearToken(): Promise<void> {
-  await getWorkspaceFile()
-  getLegacyViewer()
 }

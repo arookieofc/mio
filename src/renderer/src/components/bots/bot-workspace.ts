@@ -72,11 +72,6 @@ export function useBotGroupForWorkspace(workspaceId: string | null): BotGroup | 
   return botOfHomeWorkspace(groups, workspaceId)
 }
 
-/** The bot's Chat, shown as its Home tab, which stays open for the life of the bot. */
-export function isBotChatSession(bots: readonly Bot[], sessionId: string): boolean {
-  return bots.some((bot) => bot.chatSessionId === sessionId)
-}
-
 /** Whether `tab` is the Home of the bot whose page holds it; with bots off there is no Home. */
 export function isBotChatTab(tab: Pick<Tab, 'contentType' | 'entityId' | 'worktreeId'>): boolean {
   return readBotsEnabled() && isBotHomeTab(tab, findBotByWorkspace(readBots(), tab.worktreeId))

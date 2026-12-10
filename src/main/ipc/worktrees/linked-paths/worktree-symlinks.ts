@@ -286,15 +286,6 @@ export async function createWorktreeSharedPaths(
   await materializeWorktreePaths(primaryPath, worktreePath, paths, 'share', options)
 }
 
-/** Link configured relative paths, creating nested parents and isolating per-path failures. */
-export async function createWorktreeSymlinks(
-  primaryPath: string,
-  worktreePath: string,
-  paths: readonly string[]
-): Promise<void> {
-  await createWorktreeLinkedPaths(primaryPath, worktreePath, paths, { platform: 'linux' })
-}
-
 export async function removeWorktreeLinkedPaths(
   worktreePath: string,
   paths: readonly string[]
@@ -316,17 +307,4 @@ export async function removeWorktreeLinkedPaths(
       }
     }
   }
-}
-
-/** Unlink configured symlinks before Git removal so shared paths do not look untracked.
- *
- *  Safety: only removes entries that are actually symbolic links. A regular
- *  file or directory at the same path is left alone — we never want to clobber
- *  something the user created that happens to share a name with a configured
- *  entry. Missing entries (ENOENT) are silently ignored. */
-export async function removeWorktreeSymlinks(
-  worktreePath: string,
-  paths: readonly string[]
-): Promise<void> {
-  await removeWorktreeLinkedPaths(worktreePath, paths)
 }

@@ -10,7 +10,10 @@ import {
 } from '@/components/ui/context-menu'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
-import { CLOSE_ALL_CONTEXT_MENUS_EVENT } from '@/lib/overlay-interaction/close-all-context-menus'
+import {
+  CLOSE_ALL_CONTEXT_MENUS_EVENT,
+  useCloseAllContextMenus
+} from '@/lib/overlay-interaction/close-all-context-menus'
 import { formatClipboardFilePath } from '@/lib/clipboard/clipboard-file-path'
 import { getWorktreeRowLocalPathOpenOwner } from '@/lib/workspace/ownership/worktree-row-open-in-owner'
 import { useAppStore } from '@/store/index'
@@ -92,14 +95,7 @@ export function ActivityThreadContextMenu({
   // Why a snapshot: the pointerdown on a portaled item clears the list selection before onSelect.
   const [targets, setTargets] = React.useState<readonly AgentPaneThread[]>([thread])
 
-  React.useEffect(() => {
-    if (!menuOpen) {
-      return
-    }
-    const closeMenu = (): void => setMenuOpen(false)
-    window.addEventListener(CLOSE_ALL_CONTEXT_MENUS_EVENT, closeMenu)
-    return () => window.removeEventListener(CLOSE_ALL_CONTEXT_MENUS_EVENT, closeMenu)
-  }, [menuOpen])
+  useCloseAllContextMenus(setMenuOpen, menuOpen)
 
   const handleOpenChange = (open: boolean): void => {
     if (open) {

@@ -20,6 +20,10 @@ import {
 import { getJobTrace, retryJob } from '../../../gitlab/pipelines/pipeline-job-mutations'
 import { updateIssue } from '../../../gitlab/issues/issue-update'
 import { updateMR } from '../../../gitlab/merge-requests/merge-request-update'
+import {
+  markAllTodosAsDone,
+  markTodoAsDone
+} from '../../../gitlab/work-items/gitlab-todo-mutations'
 import { getRepoRoutingConnectionId } from '../../../../shared/execution-host/execution-host'
 
 type LocalGitArgs = [] | [{ wslDistro?: string }]
@@ -32,15 +36,27 @@ export class RuntimeGitLabMutationCommands {
     }
   ) {}
 
-  async createGitLabRepoIssue(repoSelector: string, title: string, body: string) {
+  private async runForRepo<T>(
+    repoSelector: string,
+    operation: (
+      repoPath: string,
+      issueSourcePreference: Repo['issueSourcePreference'],
+      connectionId: ReturnType<typeof getRepoRoutingConnectionId>,
+      localGitArgs: LocalGitArgs
+    ) => Promise<T>
+  ): Promise<T> {
     const repo = await this.deps.resolveRepo(repoSelector)
-    return createIssue(
+    return operation(
       repo.path,
-      title,
-      body,
       repo.issueSourcePreference,
       getRepoRoutingConnectionId(repo),
-      ...this.deps.getLocalGitArgs(repo)
+      this.deps.getLocalGitArgs(repo)
+    )
+  }
+
+  async createGitLabRepoIssue(repoSelector: string, title: string, body: string) {
+    return this.runForRepo(repoSelector, (repoPath, preference, connectionId, gitArgs) =>
+      createIssue(repoPath, title, body, preference, connectionId, ...gitArgs)
     )
   }
 
@@ -50,15 +66,8 @@ export class RuntimeGitLabMutationCommands {
     updates: GitLabIssueUpdate,
     projectRef?: GitLabProjectRef | null
   ) {
-    const repo = await this.deps.resolveRepo(repoSelector)
-    return updateIssue(
-      repo.path,
-      number,
-      updates,
-      repo.issueSourcePreference,
-      getRepoRoutingConnectionId(repo),
-      projectRef,
-      ...this.deps.getLocalGitArgs(repo)
+    return this.runForRepo(repoSelector, (repoPath, preference, connectionId, gitArgs) =>
+      updateIssue(repoPath, number, updates, preference, connectionId, projectRef, ...gitArgs)
     )
   }
 
@@ -68,15 +77,8 @@ export class RuntimeGitLabMutationCommands {
     body: string,
     projectRef?: GitLabProjectRef | null
   ) {
-    const repo = await this.deps.resolveRepo(repoSelector)
-    return addIssueComment(
-      repo.path,
-      number,
-      body,
-      repo.issueSourcePreference,
-      getRepoRoutingConnectionId(repo),
-      projectRef,
-      ...this.deps.getLocalGitArgs(repo)
+    return this.runForRepo(repoSelector, (repoPath, preference, connectionId, gitArgs) =>
+      addIssueComment(repoPath, number, body, preference, connectionId, projectRef, ...gitArgs)
     )
   }
 
@@ -86,15 +88,8 @@ export class RuntimeGitLabMutationCommands {
     body: string,
     projectRef?: GitLabProjectRef | null
   ) {
-    const repo = await this.deps.resolveRepo(repoSelector)
-    return addMRComment(
-      repo.path,
-      iid,
-      body,
-      repo.issueSourcePreference,
-      getRepoRoutingConnectionId(repo),
-      projectRef,
-      ...this.deps.getLocalGitArgs(repo)
+    return this.runForRepo(repoSelector, (repoPath, preference, connectionId, gitArgs) =>
+      addMRComment(repoPath, iid, body, preference, connectionId, projectRef, ...gitArgs)
     )
   }
 
@@ -104,15 +99,8 @@ export class RuntimeGitLabMutationCommands {
     input: GitLabMRInlineCommentInput,
     projectRef?: GitLabProjectRef | null
   ) {
-    const repo = await this.deps.resolveRepo(repoSelector)
-    return addMRInlineComment(
-      repo.path,
-      iid,
-      input,
-      repo.issueSourcePreference,
-      getRepoRoutingConnectionId(repo),
-      projectRef,
-      ...this.deps.getLocalGitArgs(repo)
+    return this.runForRepo(repoSelector, (repoPath, preference, connectionId, gitArgs) =>
+      addMRInlineComment(repoPath, iid, input, preference, connectionId, projectRef, ...gitArgs)
     )
   }
 
@@ -123,16 +111,17 @@ export class RuntimeGitLabMutationCommands {
     resolved: boolean,
     projectRef?: GitLabProjectRef | null
   ) {
-    const repo = await this.deps.resolveRepo(repoSelector)
-    return resolveMRDiscussion(
-      repo.path,
-      iid,
-      discussionId,
-      resolved,
-      repo.issueSourcePreference,
-      getRepoRoutingConnectionId(repo),
-      projectRef,
-      ...this.deps.getLocalGitArgs(repo)
+    return this.runForRepo(repoSelector, (repoPath, preference, connectionId, gitArgs) =>
+      resolveMRDiscussion(
+        repoPath,
+        iid,
+        discussionId,
+        resolved,
+        preference,
+        connectionId,
+        projectRef,
+        ...gitArgs
+      )
     )
   }
 
@@ -141,14 +130,8 @@ export class RuntimeGitLabMutationCommands {
     jobId: number,
     projectRef?: GitLabProjectRef | null
   ) {
-    const repo = await this.deps.resolveRepo(repoSelector)
-    return getJobTrace(
-      repo.path,
-      jobId,
-      repo.issueSourcePreference,
-      getRepoRoutingConnectionId(repo),
-      projectRef,
-      ...this.deps.getLocalGitArgs(repo)
+    return this.runForRepo(repoSelector, (repoPath, preference, connectionId, gitArgs) =>
+      getJobTrace(repoPath, jobId, preference, connectionId, projectRef, ...gitArgs)
     )
   }
 
@@ -157,14 +140,8 @@ export class RuntimeGitLabMutationCommands {
     jobId: number,
     projectRef?: GitLabProjectRef | null
   ) {
-    const repo = await this.deps.resolveRepo(repoSelector)
-    return retryJob(
-      repo.path,
-      jobId,
-      repo.issueSourcePreference,
-      getRepoRoutingConnectionId(repo),
-      projectRef,
-      ...this.deps.getLocalGitArgs(repo)
+    return this.runForRepo(repoSelector, (repoPath, preference, connectionId, gitArgs) =>
+      retryJob(repoPath, jobId, preference, connectionId, projectRef, ...gitArgs)
     )
   }
 
@@ -174,15 +151,8 @@ export class RuntimeGitLabMutationCommands {
     method?: 'merge' | 'squash' | 'rebase',
     projectRef?: GitLabProjectRef | null
   ) {
-    const repo = await this.deps.resolveRepo(repoSelector)
-    return mergeMR(
-      repo.path,
-      iid,
-      method ?? 'merge',
-      repo.issueSourcePreference,
-      getRepoRoutingConnectionId(repo),
-      projectRef,
-      ...this.deps.getLocalGitArgs(repo)
+    return this.runForRepo(repoSelector, (repoPath, preference, connectionId, gitArgs) =>
+      mergeMR(repoPath, iid, method ?? 'merge', preference, connectionId, projectRef, ...gitArgs)
     )
   }
 
@@ -192,15 +162,9 @@ export class RuntimeGitLabMutationCommands {
     state: 'opened' | 'closed',
     projectRef?: GitLabProjectRef | null
   ) {
-    const repo = await this.deps.resolveRepo(repoSelector)
     const updateState = state === 'closed' ? closeMR : reopenMR
-    return updateState(
-      repo.path,
-      iid,
-      repo.issueSourcePreference,
-      getRepoRoutingConnectionId(repo),
-      projectRef,
-      ...this.deps.getLocalGitArgs(repo)
+    return this.runForRepo(repoSelector, (repoPath, preference, connectionId, gitArgs) =>
+      updateState(repoPath, iid, preference, connectionId, projectRef, ...gitArgs)
     )
   }
 
@@ -210,15 +174,8 @@ export class RuntimeGitLabMutationCommands {
     updates: GitLabMRUpdate,
     projectRef?: GitLabProjectRef | null
   ) {
-    const repo = await this.deps.resolveRepo(repoSelector)
-    return updateMR(
-      repo.path,
-      iid,
-      updates,
-      repo.issueSourcePreference,
-      getRepoRoutingConnectionId(repo),
-      projectRef,
-      ...this.deps.getLocalGitArgs(repo)
+    return this.runForRepo(repoSelector, (repoPath, preference, connectionId, gitArgs) =>
+      updateMR(repoPath, iid, updates, preference, connectionId, projectRef, ...gitArgs)
     )
   }
 
@@ -228,15 +185,28 @@ export class RuntimeGitLabMutationCommands {
     reviewerIds: number[],
     projectRef?: GitLabProjectRef | null
   ) {
-    const repo = await this.deps.resolveRepo(repoSelector)
-    return updateMRReviewers(
-      repo.path,
-      iid,
-      reviewerIds,
-      repo.issueSourcePreference,
-      getRepoRoutingConnectionId(repo),
-      projectRef,
-      ...this.deps.getLocalGitArgs(repo)
+    return this.runForRepo(repoSelector, (repoPath, preference, connectionId, gitArgs) =>
+      updateMRReviewers(
+        repoPath,
+        iid,
+        reviewerIds,
+        preference,
+        connectionId,
+        projectRef,
+        ...gitArgs
+      )
+    )
+  }
+
+  async markGitLabRepoTodoAsDone(repoSelector: string, todoId: number) {
+    return this.runForRepo(repoSelector, (repoPath, _preference, connectionId, gitArgs) =>
+      markTodoAsDone(repoPath, todoId, connectionId, ...gitArgs)
+    )
+  }
+
+  async markAllGitLabRepoTodosAsDone(repoSelector: string) {
+    return this.runForRepo(repoSelector, (repoPath, _preference, connectionId, gitArgs) =>
+      markAllTodosAsDone(repoPath, connectionId, ...gitArgs)
     )
   }
 }

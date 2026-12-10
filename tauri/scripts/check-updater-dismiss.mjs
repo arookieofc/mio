@@ -1,20 +1,14 @@
 import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import {
-  assertReadyHidden,
-  connectDevelopmentRenderer
-} from '../scripts/hidden-renderer-connection.mjs'
+import { join } from 'node:path'
+import { assertReadyHidden, createDevelopmentRendererProbe } from './hidden-renderer-connection.mjs'
 
 // Live Windows proof for dismissAvailableUpdate parity: resolve a real pinned build
 // against the GitHub release list (read-only), check it to stage the channel card,
 // dismiss it, and verify the status returns to idle with the pin cleared (a later
 // download reports no update instead of the channel guided error). Refuses
 // visible windows and foreign checkouts.
-const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
-const connections = new Set()
+const { root, connections, connectRenderer } = createDevelopmentRendererProbe()
 let page
 const invoke = (command, args) =>
   page.evaluate((params) => window.__TAURI_INTERNALS__.invoke(params.command, params.args), {
@@ -22,7 +16,7 @@ const invoke = (command, args) =>
     args
   })
 try {
-  page = await connectDevelopmentRenderer(endpoint, connections)
+  page = await connectRenderer()
   await assertReadyHidden(page, root)
   const version = await invoke('mio_updater_get_version')
   const listed = await invoke('mio_updater_list_builds', { args: { channel: 'rc' } })

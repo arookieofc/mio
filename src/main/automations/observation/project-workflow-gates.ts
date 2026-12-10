@@ -34,7 +34,7 @@ function successfulResult(
 }
 
 export async function executeProjectWorkflowGate(
-  gate: Extract<PipelineTestGate, { workingTree: true }>,
+  gate: Exclude<Extract<PipelineTestGate, { workingTree: true }>, { regression: unknown }>,
   graph: PipelineExecution['graph'],
   parentReport: string | null | undefined,
   visit: { runId: string; taskId: string },
@@ -82,7 +82,13 @@ export async function executeProjectWorkflowGate(
       return review.verdict === 'pass'
         ? successfulResult(gate, startedAt, review.report)
         : {
-            ...failedPrecheckResult(gate, startedAt, 'The review requests changes.'),
+            ...failedPrecheckResult(
+              gate,
+              startedAt,
+              review.verdict === 'needs_changes'
+                ? 'The review requests changes.'
+                : 'The review did not produce a conclusive verdict.'
+            ),
             stdout: review.report.slice(-4000)
           }
     }

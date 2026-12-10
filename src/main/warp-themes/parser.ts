@@ -1,4 +1,5 @@
 import { parseDocument } from 'yaml'
+import { isRecord } from '../../shared/validation/is-record'
 import type { TerminalColorOverrides } from '../../shared/terminal-themes/terminal-color-overrides'
 import {
   hasUsableTerminalThemeColors,
@@ -56,10 +57,6 @@ export type ParseWarpThemeOptions = {
   idSuffix?: string
   importedAt?: string
   sourceLabel?: string
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return Boolean(value && typeof value === 'object' && !Array.isArray(value))
 }
 
 function readColorValue(value: unknown): string | null {

@@ -253,10 +253,3 @@ export function captureDirectWorkItemLaunchArgs(
       : {})
   }
 }
-
-export function loadDirectWorkItemProjectPreflight(target: RuntimeClientTarget, repoId: string) {
-  return loadProjectLaunchContext(target, repoId).then(
-    (context) => ({ context }),
-    () => null
-  )
-}

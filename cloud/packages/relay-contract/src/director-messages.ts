@@ -63,19 +63,6 @@ export const RelayMovedSchema = z
   })
   .strict()
 
-export function isTrustedNewerMove(input: {
-  sourceOrigin: string
-  configuredDirectorOrigin: string
-  currentAssignmentEpoch: number
-  move: z.infer<typeof RelayMovedSchema>
-}): boolean {
-  // Why: cells and stale director responses must never redirect a credential-bearing client.
-  return (
-    input.sourceOrigin === input.configuredDirectorOrigin &&
-    input.move.assignmentEpoch > input.currentAssignmentEpoch
-  )
-}
-
 export type AssignmentRequest = z.infer<typeof AssignmentRequestSchema>
 export type AssignmentResponse = z.infer<typeof AssignmentResponseSchema>
 export type ResolveRequest = z.infer<typeof ResolveRequestSchema>

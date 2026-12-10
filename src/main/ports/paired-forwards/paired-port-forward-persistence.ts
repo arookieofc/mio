@@ -20,7 +20,7 @@ export class PairedPortForwardPersistence {
     this[pairedPortForwardPersistenceContext] = { runtime, scheduling }
   }
 
-  /** As saved; read each record through readPairedServerSavedPortForwards. */
+  /** Persisted in the paired-server saved-forward shape. */
   getPairedPortForwards(): Readonly<Record<string, unknown>> {
     return this[pairedPortForwardPersistenceContext].runtime.state.pairedPortForwards ?? {}
   }

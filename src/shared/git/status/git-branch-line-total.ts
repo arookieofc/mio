@@ -1,3 +1,4 @@
+import { trimBoundedCollection } from '../../collections/bounded-collection'
 import { GitStatusReadLeaseOwner } from './git-status-read-lease-owner'
 import type { GitBranchLineTotal } from './git-status-types'
 import {
@@ -146,13 +147,7 @@ function recordRangedNumstatDuration(leaseKey: string, durationMs: number, nowMs
     leaseKey,
     nowMs + Math.min(durationMs, GIT_BRANCH_LINE_TOTAL_MAX_COOLDOWN_MS)
   )
-  while (rangedNumstatCooldownUntilMs.size > GIT_BRANCH_LINE_TOTAL_COOLDOWN_MAX_KEYS) {
-    const oldestKey = rangedNumstatCooldownUntilMs.keys().next().value
-    if (oldestKey === undefined) {
-      return
-    }
-    rangedNumstatCooldownUntilMs.delete(oldestKey)
-  }
+  trimBoundedCollection(rangedNumstatCooldownUntilMs, GIT_BRANCH_LINE_TOTAL_COOLDOWN_MAX_KEYS)
 }
 
 /** Invalidate with other Git read caches so post-discard/stash/checkout passes cannot join pre-mutation leases. */

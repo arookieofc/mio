@@ -1,17 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
+import { useTranslate } from '@/i18n/use-translate'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import type { AgentSessionHistoryResult } from '../../../../../shared/agent-session/agent-session-wire'
 import type { AgentJournalCursor } from '../../../../../shared/agent-session/journal/agent-session-journal-identity'
 import type { AgentJournalRenderItem } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
 import type { PipelineCommitEvidence } from '../../../../../shared/automations/pipeline-commit-evidence'
-import { isNativeChatFileCountPath } from '../../../../../shared/native-chat/tools/native-chat-edit-patch-files'
-import { nativeChatFullCommand } from '../../../../../shared/native-chat/tools/native-chat-tool-input-text'
-import { nativeChatToolCategory } from '../../../../../shared/native-chat/tools/native-chat-tool-icon'
-import { toolFilePath } from '../../../../../shared/native-chat/tools/native-chat-tool-summary'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import { formatAutomationDateTime } from '../automation-page-parts'
+import { PipelineEvidenceFinder } from './PipelineEvidenceFinder'
 
 type JournalTarget = {
   target: RuntimeClientTarget
@@ -20,68 +16,6 @@ type JournalTarget = {
   commitEvidence?: PipelineCommitEvidence
   startedAt: number
   settledAt: number | null
-}
-
-function fileEvidence(item: AgentJournalRenderItem, t: Translate) {
-  const { body } = item
-  if (body.kind === 'diff') {
-    return body.paths?.length || !isNativeChatFileCountPath(body.path)
-      ? journalActivity(item, t)
-      : null
-  }
-  if (
-    body.kind !== 'tool-call' ||
-    body.state !== 'completed' ||
-    nativeChatFullCommand(body.input)
-  ) {
-    return null
-  }
-  const category = nativeChatToolCategory(body.name, body.mcpIdentity)
-  const detail = toolFilePath(body.input)
-  if (
-    !detail ||
-    isNativeChatFileCountPath(detail) ||
-    (category !== 'read' && category !== 'fileChange')
-  ) {
-    return null
-  }
-  return {
-    label:
-      category === 'read'
-        ? t('automations.pipeline.workerJournal.fileRead', 'File read')
-        : t('automations.pipeline.workerJournal.change', 'Recorded change'),
-    detail
-  }
-}
-
-function journalActivity(item: AgentJournalRenderItem, t: Translate) {
-  const { body } = item
-  if (body.kind === 'tool-call') {
-    const status = {
-      running: t('automations.pipeline.current.working', 'Worker running'),
-      completed: t('bots.activity.completed', 'Completed'),
-      failed: t('auto.components.automations.automationPageParts.runStatusDispatchFailed', 'Failed')
-    }
-    return { label: body.name, detail: toolFilePath(body.input), status: status[body.state] }
-  }
-  if (body.kind === 'diff') {
-    return {
-      label: t('automations.pipeline.workerJournal.change', 'Recorded change'),
-      detail: body.paths?.join(', ') ?? body.path
-    }
-  }
-  if (body.kind === 'approval') {
-    return {
-      label: body.title,
-      status:
-        body.resolution.state === 'pending'
-          ? t('automations.pipeline.current.approval', 'Approval requested')
-          : body.resolution.state === 'resolved'
-            ? t('automations.pipeline.workerJournal.resolved', 'Approval resolved')
-            : t('automations.pipeline.workerJournal.cancelled', 'Approval cancelled')
-    }
-  }
-  return null
 }
 
 export function PipelineWorkerJournal(props: JournalTarget) {
@@ -106,7 +40,6 @@ function WorkerJournalPage({
   settledAt
 }: JournalTarget) {
   const t = useTranslate()
-  const locale = useIntlLocale()
   const [before, setBefore] = useState<AgentJournalCursor>()
   const [state, setState] = useState<{
     items?: AgentJournalRenderItem[]
@@ -148,11 +81,6 @@ function WorkerJournalPage({
 
   const audit = showFileEvidence ? commitEvidence : undefined
   const beforeTest = Math.min(audit?.observedThrough ?? Infinity, settledAt ?? Infinity)
-  const rows = state.items?.toReversed().flatMap((item) => {
-    const insideAttempt = item.observedAt >= startedAt && item.observedAt <= beforeTest
-    const activity = audit ? insideAttempt && fileEvidence(item, t) : journalActivity(item, t)
-    return activity ? [{ item, activity }] : []
-  })
   return (
     <div className="mt-1 grid gap-2 rounded-md border px-2 py-1.5">
       {commitEvidence && (
@@ -210,35 +138,15 @@ function WorkerJournalPage({
           {t('automations.pipeline.workerJournal.unavailable', 'Worker history is unavailable.')}
         </p>
       ) : (
-        !rows?.length && (
-          <p className="text-muted-foreground">
-            {audit
-              ? t('automations.pipeline.workerJournal.noFiles', 'No file evidence on this page.')
-              : t(
-                  'automations.pipeline.workerJournal.empty',
-                  'No tool or approval events on this page.'
-                )}
-          </p>
+        state.items && (
+          <PipelineEvidenceFinder
+            items={state.items}
+            startedAt={startedAt}
+            before={beforeTest}
+            audit={Boolean(audit)}
+          />
         )
       )}
-      <ol className="grid gap-1">
-        {rows?.map(({ item, activity }) => (
-          <li key={item.itemId} className="grid gap-0.5">
-            <div className="flex flex-wrap gap-x-2">
-              <span className="min-w-0 wrap-break-word font-medium">{activity.label}</span>
-              {'status' in activity && activity.status && (
-                <span className="text-muted-foreground">{activity.status}</span>
-              )}
-              <time className="text-muted-foreground">
-                {formatAutomationDateTime(item.observedAt, t, locale)}
-              </time>
-            </div>
-            {activity.detail && (
-              <p className="wrap-break-word text-muted-foreground">{activity.detail}</p>
-            )}
-          </li>
-        ))}
-      </ol>
       {state.older && (
         <Button
           size="xs"

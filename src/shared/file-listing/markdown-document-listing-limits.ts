@@ -5,7 +5,7 @@ export const MARKDOWN_DOCUMENT_LISTING_MAX_DOCUMENTS = 20_000
 export const MARKDOWN_DOCUMENT_LISTING_MAX_METADATA_BYTES = 8 * 1024 * 1024
 export const MARKDOWN_DOCUMENT_LISTING_MAX_PATH_BYTES = 64 * 1024
 export const MARKDOWN_DOCUMENT_LISTING_ERROR_CODE = 'markdown_document_listing_capacity'
-const MARKDOWN_DOCUMENT_LISTING_ERROR_MESSAGE =
+export const MARKDOWN_DOCUMENT_LISTING_ERROR_MESSAGE =
   'Workspace is too large for Markdown link completion.'
 
 const MARKDOWN_DOCUMENT_RETAINED_OVERHEAD_BYTES = 256
@@ -92,23 +92,6 @@ export function retainMarkdownDocument(
   }
   budget.documents += 1
   budget.metadataBytes += retainedBytes
-}
-
-export function assertMarkdownDocumentsWithinLimit(
-  documents: unknown,
-  requested: Partial<MarkdownDocumentListingLimits> = {}
-): number {
-  const budget = createMarkdownDocumentListingBudget(requested)
-  if (!Array.isArray(documents)) {
-    throw new MarkdownDocumentListingCapacityError()
-  }
-  if (documents.length > budget.limits.maxDocuments) {
-    throw new MarkdownDocumentListingCapacityError()
-  }
-  for (const document of documents) {
-    retainMarkdownDocument(budget, document as MarkdownDocument)
-  }
-  return budget.metadataBytes
 }
 
 function clampLimit(value: number | undefined, maximum: number): number {

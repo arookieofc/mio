@@ -74,6 +74,7 @@ export const OpenIdeaDebugRequest = lazyZodSchema(() => {
       thread.extend({ command: z.literal('run_to'), path, line: id.min(1), force: z.boolean() }),
       thread.extend({ command: z.literal('step_in_target'), targetId: id }),
       frame.extend({ command: z.enum(['scopes', 'step_in_targets']) }),
+      frame.extend({ command: z.literal('restart_frame'), stopSequence: id.min(1) }),
       session.extend({ command: z.literal('variables'), reference: id }),
       session.extend({
         command: z.literal('data_breakpoint_info'),

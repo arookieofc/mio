@@ -134,7 +134,6 @@ export const LINUX_PACKAGE_PREFIXES = [
   'config/scripts/runtime-verification/daemon-lifecycle/run-headless-serve',
   // The Linux package job also exercises AppImage launch, daemon teardown, and watchdog startup.
   'src/main/daemon/',
-  'src/main/hang-watchdog/',
   'src/main/miod/miod-local-serve-selection-entry.ts',
   'src/main/miod/runtime-launch/',
   'src/main/miod/serve-startup/',

@@ -1,3 +1,4 @@
+import { trimBoundedCollection } from '../../collections/bounded-collection'
 import { settleGitBranchLineTotalWithinSoftDeadline } from './git-branch-line-total'
 import {
   beginGitStatusLineStatsCacheWrite,
@@ -14,6 +15,7 @@ import {
   type CachedLineStats,
   type GitStatusLineStatsEntry
 } from './git-status-line-stats-snapshot'
+import { createAbortError as createGitStatusLineStatsAbortError } from '../../errors/abort-error'
 
 type BranchLineTotalResult = Pick<GitStatusResult, 'branchLineTotal' | 'branchLineTotalUnavailable'>
 
@@ -41,13 +43,7 @@ function trimLineStatsCache(now: number): void {
       lineStatsByWorktree.delete(key)
     }
   }
-  while (lineStatsByWorktree.size > GIT_STATUS_LINE_STATS_CACHE_MAX_ENTRIES) {
-    const oldestKey = lineStatsByWorktree.keys().next().value
-    if (oldestKey === undefined) {
-      return
-    }
-    lineStatsByWorktree.delete(oldestKey)
-  }
+  trimBoundedCollection(lineStatsByWorktree, GIT_STATUS_LINE_STATS_CACHE_MAX_ENTRIES)
 }
 
 export function applyCachedGitStatusLineStats(input: {
@@ -154,12 +150,6 @@ export function storeGitStatusLineStats(input: {
   lineStatsByWorktree.delete(input.cacheKey)
   lineStatsByWorktree.set(input.cacheKey, snapshot)
   trimLineStatsCache(now)
-}
-
-function createGitStatusLineStatsAbortError(): Error {
-  const error = new Error('The operation was aborted.')
-  error.name = 'AbortError'
-  return error
 }
 
 /** Reuse only for hinted safety reads; otherwise recompute. Incomplete counts must not replace or pin a healthy snapshot. */
@@ -303,12 +293,6 @@ async function reuseCachedBranchLineTotal(input: {
 export function clearGitStatusLineStatsCache(): void {
   lineStatsByWorktree.clear()
   resetGitStatusLineStatsWriteGenerations()
-}
-
-export function clearGitStatusLineStatsCacheKeysWhere(matches: (key: string) => boolean): void {
-  Array.from(lineStatsByWorktree.keys())
-    .filter(matches)
-    .forEach((key) => clearGitStatusLineStatsCacheKey(key))
 }
 
 export function clearGitStatusLineStatsCacheKey(

@@ -3,9 +3,6 @@ import type { WorkerRequestTransport } from '../worker-threads/worker-thread-tra
 import type { SttRecognizerInit } from './stt-recognizer'
 import type { SpeechWorkerAudioPort } from './stt-worker-parent-port'
 
-/** Electron reports it as the utility process's name when it exits. */
-export const STT_UTILITY_PROCESS_NAME = 'Mio Speech'
-
 export const STT_WORKER_EXITED_ERROR = 'The speech engine stopped unexpectedly. Try again.'
 export const STT_WORKER_HUNG_ERROR = 'The speech engine stopped responding. Try again.'
 

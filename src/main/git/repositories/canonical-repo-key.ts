@@ -1,6 +1,7 @@
 import type { LocalGitExecOptions } from '../refs/resolution/repo-default-base-ref'
 import type { GitExecOptions } from '../command-runner/git-exec-options'
 import { parseWslUncPath, toWslExecutionSpace } from '../../../shared/file-access/wsl-paths'
+import { setBoundedMapEntry } from '../../../shared/collections/bounded-collection'
 import { gitExecFileAsync } from '../command-runner/git-exec-file'
 import { resolveRevParsePath } from '../worktrees/catalog/worktree-path-comparison'
 
@@ -23,15 +24,7 @@ export function readGitCommonDir(stdout: string, repoPath: string): string | und
 }
 
 function remember(cacheKey: string, value: CachedRepoKey): string {
-  cache.delete(cacheKey)
-  cache.set(cacheKey, value)
-  while (cache.size > CACHE_MAX) {
-    const oldest = cache.keys().next()
-    if (oldest.done) {
-      break
-    }
-    cache.delete(oldest.value)
-  }
+  setBoundedMapEntry(cache, cacheKey, value, CACHE_MAX)
   return value.key
 }
 

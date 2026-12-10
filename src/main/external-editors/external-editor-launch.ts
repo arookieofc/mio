@@ -223,22 +223,6 @@ export function resolveExternalEditorLaunchSpec(
   )
 }
 
-/** The executable a remote launch would spawn; null for compound shell commands, which carry no single launcher. */
-export function resolveExternalEditorExecutable(
-  command: string | undefined,
-  options: { platform?: NodeJS.Platform; fileExists?: (path: string) => boolean } = {}
-): string | null {
-  const platform = options.platform ?? process.platform
-  const fileExists = options.fileExists ?? existsSync
-  const trimmed = command?.trim() || EXTERNAL_EDITOR_CLI_COMMAND
-  if (isDirectExecutablePath(trimmed, platform, fileExists)) {
-    return stripMatchingQuotes(trimmed)
-  }
-  return isCompoundShellCommand(trimmed)
-    ? null
-    : resolveEditorCliCommand(trimmed, platform, fileExists)
-}
-
 function startExternalEditorProcess(launchSpec: ExternalEditorLaunchSpec): ChildProcess {
   const detachedOptions = {
     detached: true,

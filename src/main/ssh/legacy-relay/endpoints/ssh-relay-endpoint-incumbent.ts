@@ -266,15 +266,3 @@ export async function probeRelayEndpointIncumbent(
     return unverifiableEndpoint(sockPath)
   }
 }
-
-/** Reap only one argv-verified relay holder with complete enumeration and no unrecognized children. childCount===0 would exclude idle relays whose AI Vault sidecar persists (#13614). */
-export function isReapableRelayHusk(incumbent: RelayEndpointIncumbent): boolean {
-  if (incumbent.verdict !== 'live' || !incumbent.holdersEnumerable) {
-    return false
-  }
-  if (incumbent.holders.length !== 1) {
-    return false
-  }
-  const [holder] = incumbent.holders
-  return holder.matchesRelayArgv && holder.unrecognizedChildCount === 0
-}

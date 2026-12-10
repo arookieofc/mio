@@ -1,34 +1,12 @@
 #!/usr/bin/env node
 // Compare old per-codepoint string/UTF-8 scans with production inline-width/slice/bounded-probe path on remote terminal output.
 // Both arms include encodeTerminalStreamText and assert identical base64/sequence/opcodes before timing.
-import { spawnSync } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
-import nodeModule from 'node:module'
+import { readFileSync } from 'node:fs'
 import { performance } from 'node:perf_hooks'
-import { fileURLToPath } from 'node:url'
+import { medianBenchmarkSamples as median } from '../measurement/benchmark-sample-summary.mjs'
+import { registerBenchmarkTypeScriptImports } from '../measurement/benchmark-typescript-imports.mjs'
 
-// Re-exec with TS transformation for protocol enum; strip-only Node rejects it and copied opcodes could drift.
-if (!process.execArgv.includes('--experimental-transform-types')) {
-  const result = spawnSync(
-    process.execPath,
-    ['--experimental-transform-types', '--no-warnings', import.meta.filename],
-    { stdio: 'inherit' }
-  )
-  process.exit(result.status ?? 1)
-}
-
-// The app's TS sources import siblings without an extension; Node's ESM resolver needs it.
-nodeModule.registerHooks({
-  resolve(specifier, context, nextResolve) {
-    if (specifier.startsWith('.') && !/\.[cm]?[jt]s$/.test(specifier) && context.parentURL) {
-      const candidate = new URL(`${specifier}.ts`, context.parentURL)
-      if (existsSync(fileURLToPath(candidate))) {
-        return { url: candidate.href, shortCircuit: true }
-      }
-    }
-    return nextResolve(specifier, context)
-  }
-})
+registerBenchmarkTypeScriptImports(import.meta.filename)
 
 const ITERATIONS = Number(process.env.MIO_FRAME_CHUNK_BENCH_ITERATIONS ?? '40')
 const GATE_ITERATIONS = Number(process.env.MIO_FRAME_GATE_BENCH_ITERATIONS ?? '2000')
@@ -278,12 +256,6 @@ const fixtures = [
     meta: () => undefined
   }
 ]
-
-function median(samples) {
-  const sorted = [...samples].sort((a, b) => a - b)
-  const middle = Math.floor(sorted.length / 2)
-  return sorted.length % 2 === 0 ? (sorted[middle - 1] + sorted[middle]) / 2 : sorted[middle]
-}
 
 // Alternate leading arm each round to share CPU drift; batch ordering elsewhere measured 23.3x for a real 6.7x.
 function measureInterleaved(data, meta) {

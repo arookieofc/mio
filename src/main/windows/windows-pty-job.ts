@@ -142,19 +142,6 @@ export function assignHostProcessToKillOnCloseJob(): boolean {
   return hostJobAssigned
 }
 
-/** Native messaging helpers must inherit ownership even when they request breakaway. */
-export function assignHostProcessToStrictKillOnCloseJob(): boolean {
-  const native = nativeLoader()
-  if (typeof native?.assignCurrentProcessToStrictJob !== 'function') {
-    return false
-  }
-  try {
-    return native.assignCurrentProcessToStrictJob()
-  } catch {
-    return false
-  }
-}
-
 function assignHostProcessOnce(): boolean {
   const native = nativeLoader()
   if (!native) {

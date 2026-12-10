@@ -1,54 +1,20 @@
 import { translate } from '@/i18n/i18n'
+import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import type { PreloadApi } from '../../../../../shared/desktop-api/api-types'
 import type {
   ClaudeRateLimitAccountsState,
   CodexRateLimitAccountsState
 } from '../../../../../shared/agent-accounts/managed-account-types'
 import { callRuntimeResult } from '../../runtime/client/web-runtime-calls'
+import { requireActiveEnvironmentOrNull } from '../../runtime/client/web-runtime-session'
 import { fetchAccountsSnapshot } from './web-rate-limits-api'
 import { renameUnsupportedOnOldHost } from '@/runtime/provider-accounts/observations/runtime-provider-accounts-client'
 
-export function createMiniMaxCredentialsApi(): NonNullable<
-  Partial<PreloadApi>['minimaxCredentials']
-> {
-  // Nulls, not 'sealed': MiniMax credentials live on the desktop host, so this bridge
-  // stores nothing and has no protection to claim either way.
-  const notConfigured = {
-    configured: false,
-    cookieConfigured: false,
-    apiKeyConfigured: false,
-    cookieProtection: null,
-    apiKeyProtection: null
-  }
-  const unsupportedError = new Error('MiniMax cookie storage is only available in the desktop app.')
-  return {
-    getStatus: () => Promise.resolve(notConfigured),
-    saveCookie: () => Promise.reject(unsupportedError),
-    clearCookie: () => Promise.resolve(notConfigured),
-    saveApiKey: () => Promise.reject(unsupportedError),
-    clearApiKey: () => Promise.resolve(notConfigured)
-  }
-}
-
-export function createZcodePlanCredentialsApi(): PreloadApi['zcodePlanCredentials'] {
-  const status = {
-    detailsUnavailable: true,
-    apiKeyConfigured: false,
-    zcodeCliConfigured: false,
-    apiKeyProtection: null
-  }
-  const unsupported = () =>
-    Promise.reject(
-      new Error(
-        'GLM Coding Plan keys can only be changed in the desktop app on the computer running Mio.'
-      )
-    )
-  return {
-    getStatus: () => Promise.resolve(status),
-    saveApiKey: unsupported,
-    clearApiKey: unsupported
-  }
-}
+export {
+  createMiniMaxCredentialsApi,
+  createOpenCodeGoCredentialsApi,
+  createZcodePlanCredentialsApi
+} from './web-provider-credentials-api'
 
 export function createCursorAccountsApi(): NonNullable<Partial<PreloadApi>['cursorAccounts']> {
   // Cursor auth is host-owned and unreadable here; claiming signed-out would contradict the host-provided usage meter.
@@ -69,16 +35,6 @@ export function createCursorAccountsApi(): NonNullable<Partial<PreloadApi>['curs
   }
 }
 
-export function createOpenCodeGoCredentialsApi(): PreloadApi['opencodeGoCredentials'] {
-  const notConfigured = { apiKeyConfigured: false }
-  return {
-    getStatus: () => Promise.resolve(notConfigured),
-    saveApiKey: () =>
-      Promise.reject(new Error('OpenCode Go key storage is only available in the desktop app.')),
-    clearApiKey: () => Promise.resolve(notConfigured)
-  }
-}
-
 export function createGrokAccountsApi(): NonNullable<Partial<PreloadApi>['grokAccounts']> {
   const unsigned = {
     signedIn: false,
@@ -94,16 +50,53 @@ export function createGrokAccountsApi(): NonNullable<Partial<PreloadApi>['grokAc
 
 // Why: select/remove await provider usage refreshes on the server; give an applied switch room.
 const ACCOUNT_MUTATION_TIMEOUT_MS = 30_000
+const ACCOUNT_LOGIN_TIMEOUT_MS = 300_000
+const SIGN_IN_LINK_WAIT_TIMEOUT_MS = 60_000
+const CODEX_LOGIN_URL_POLL_MS = 750
 
-function rejectHostOnlySignIn(): Promise<never> {
-  return Promise.reject(
-    new Error(
-      translate(
-        'auto.components.web.preloadApi.accounts.signInHostOnly',
-        'Adding or re-signing an account is only available in the desktop app on the computer running Mio.'
-      )
-    )
-  )
+const codexPendingUrlListeners = new Set<(url: string | null) => void>()
+let stopCodexPendingUrlPoll: (() => void) | null = null
+let lastObservedCodexPendingUrl: string | null | undefined
+
+async function pollCodexPendingLoginUrl(): Promise<string | null> {
+  if (!requireActiveEnvironmentOrNull()) {
+    return null
+  }
+  const result = await callRuntimeResult<{ url: string | null }>(
+    'accounts.getCodexPendingLoginUrl',
+    null,
+    ACCOUNT_MUTATION_TIMEOUT_MS
+  ).catch(() => ({ url: null }))
+  const nextUrl = result.url ?? null
+  if (lastObservedCodexPendingUrl !== nextUrl) {
+    lastObservedCodexPendingUrl = nextUrl
+    for (const listener of codexPendingUrlListeners) {
+      listener(nextUrl)
+    }
+  }
+  return nextUrl
+}
+
+function subscribeCodexPendingLoginUrl(callback: (url: string | null) => void): () => void {
+  codexPendingUrlListeners.add(callback)
+  if (!stopCodexPendingUrlPoll) {
+    stopCodexPendingUrlPoll = installWindowVisibilityInterval({
+      intervalMs: CODEX_LOGIN_URL_POLL_MS,
+      slowWhileUnfocused: true,
+      run: () => {
+        void pollCodexPendingLoginUrl()
+      }
+    })
+  }
+  void pollCodexPendingLoginUrl()
+  return () => {
+    codexPendingUrlListeners.delete(callback)
+    if (codexPendingUrlListeners.size === 0 && stopCodexPendingUrlPoll) {
+      stopCodexPendingUrlPoll()
+      stopCodexPendingUrlPoll = null
+      lastObservedCodexPendingUrl = undefined
+    }
+  }
 }
 
 function servingHostLabel(): string {
@@ -113,14 +106,35 @@ function servingHostLabel(): string {
   )
 }
 
-// Paired server owns accounts; list/select/remove use accounts.* RPCs, while sign-in requires the host login flow.
 export function createClaudeAccountsApi(): PreloadApi['claudeAccounts'] {
   return {
     list: async () => (await fetchAccountsSnapshot(false)).claude,
-    add: rejectHostOnlySignIn,
-    cancelPendingLogin: () => Promise.resolve(false),
-    reauthenticate: rejectHostOnlySignIn,
-    waitForSignInLink: () => Promise.resolve(null),
+    add: (args) =>
+      callRuntimeResult<ClaudeRateLimitAccountsState>(
+        'accounts.addClaude',
+        args ?? {},
+        ACCOUNT_LOGIN_TIMEOUT_MS
+      ),
+    cancelPendingLogin: () =>
+      callRuntimeResult<{ canceled: boolean }>(
+        'accounts.cancelClaudePendingLogin',
+        null,
+        ACCOUNT_MUTATION_TIMEOUT_MS
+      ).then((res) => res.canceled),
+    reauthenticate: ({ accountId, copyLink }) =>
+      callRuntimeResult<ClaudeRateLimitAccountsState>(
+        'accounts.reauthenticateClaude',
+        { accountId, ...(copyLink === undefined ? {} : { copyLink }) },
+        ACCOUNT_LOGIN_TIMEOUT_MS
+      ),
+    waitForSignInLink: () =>
+      callRuntimeResult<{ url: string | null }>(
+        'accounts.waitForClaudeSignInLink',
+        null,
+        SIGN_IN_LINK_WAIT_TIMEOUT_MS
+      )
+        .then((res) => res.url)
+        .catch(() => null),
     remove: ({ accountId }) =>
       callRuntimeResult<ClaudeRateLimitAccountsState>(
         'accounts.removeClaude',
@@ -160,12 +174,29 @@ export function createClaudeAccountsApi(): PreloadApi['claudeAccounts'] {
 export function createCodexAccountsApi(): PreloadApi['codexAccounts'] {
   return {
     list: async () => (await fetchAccountsSnapshot(false)).codex,
-    add: rejectHostOnlySignIn,
-    cancelPendingLogin: () => Promise.resolve(false),
-    // Host browser owns login; web has no pending URL or changes to publish.
-    getPendingLoginUrl: () => Promise.resolve(null),
-    onPendingLoginUrlChanged: () => () => {},
-    reauthenticate: rejectHostOnlySignIn,
+    add: (args) =>
+      callRuntimeResult<CodexRateLimitAccountsState>(
+        'accounts.addCodex',
+        args ?? {},
+        ACCOUNT_LOGIN_TIMEOUT_MS
+      ),
+    cancelPendingLogin: () =>
+      callRuntimeResult<{ canceled: boolean }>(
+        'accounts.cancelCodexPendingLogin',
+        null,
+        ACCOUNT_MUTATION_TIMEOUT_MS
+      ).then((res) => res.canceled),
+    getPendingLoginUrl: () => pollCodexPendingLoginUrl(),
+    onPendingLoginUrlChanged: subscribeCodexPendingLoginUrl,
+    reauthenticate: ({ accountId, activateIfSelectionWasEmpty }) =>
+      callRuntimeResult<CodexRateLimitAccountsState>(
+        'accounts.reauthenticateCodex',
+        {
+          accountId,
+          ...(activateIfSelectionWasEmpty === undefined ? {} : { activateIfSelectionWasEmpty })
+        },
+        ACCOUNT_LOGIN_TIMEOUT_MS
+      ),
     remove: ({ accountId }) =>
       callRuntimeResult<CodexRateLimitAccountsState>(
         'accounts.removeCodex',

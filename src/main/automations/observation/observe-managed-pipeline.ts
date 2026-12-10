@@ -11,6 +11,7 @@ import { routePipelineVisit } from '../../runtime/orchestration/db/pipeline-writ
 import { readPipelineExecution } from '../../runtime/orchestration/db/tasks/pipeline-execution'
 import { executePipelineGitHubGate, samePipelineGitHubHold } from './pipeline-github-execution'
 import { failedPrecheckResult } from '../dispatch/precheck-runner'
+import { executeRegressionGate } from './bugfix-regression-gate'
 import { executeProjectWorkflowGate } from './project-workflow-gates'
 import type { ProjectWorkflowRuntime } from './workflow-git-target'
 import { executePipelineTest, pipelineTestReport } from './pipeline-test-execution'
@@ -62,16 +63,18 @@ export async function advanceManagedPipeline(
       signal.throwIfAborted()
       const test = interrupted
         ? failedPrecheckResult(gate, visit.testStartedAt!, error)
-        : 'workingTree' in gate
-          ? await executeProjectWorkflowGate(
-              gate,
-              state.graph,
-              tasks.get(visit.parents.at(-1) ?? '')?.result,
-              { runId, taskId: visit.taskId },
-              signal,
-              runtime
-            )
-          : await executePipelineTest(gate, state.graph.runtimeTarget, signal)
+        : 'regression' in gate
+          ? await executeRegressionGate(gate, state, visit, signal, runtime)
+          : 'workingTree' in gate
+            ? await executeProjectWorkflowGate(
+                gate,
+                state.graph,
+                tasks.get(visit.parents.at(-1) ?? '')?.result,
+                { runId, taskId: visit.taskId },
+                signal,
+                runtime
+              )
+            : await executePipelineTest(gate, state.graph.runtimeTarget, signal)
       signal.throwIfAborted()
       const passed = didAutomationPrecheckPass(test)
       const exhausted =

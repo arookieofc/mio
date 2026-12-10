@@ -38,9 +38,6 @@ export function pluginEditorFileTypes(
   return catalogFileTypes(contributes.customEditors)
 }
 
-/** Why a purpose: a file Mio already highlights only gets an editor suggestion, never a syntax one. */
-export type PluginFileTypeSuggestionPurpose = 'open' | 'editor'
-
 /** The last extension of a path, lowercased; null for dotfiles and names without one. */
 export function fileTypeOfPath(filePath: string): string | null {
   const name = filePath.split(/[\\/]/).at(-1) ?? ''

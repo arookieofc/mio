@@ -1,3 +1,5 @@
+import { createRelease } from '../../../../../shared/callbacks/create-release'
+
 export const MOBILE_E2EE_PROCESS_MAX_BUFFERED_BYTES = 32 * 1024 * 1024
 export const MOBILE_E2EE_PROCESS_MAX_QUEUED_BYTES = 128 * 1024 * 1024
 export const MOBILE_E2EE_PROCESS_MAX_QUEUED_FRAMES = 16_384
@@ -91,16 +93,5 @@ export function createMobileE2EEOutboundMemoryBudget(options?: {
       queuedFrames,
       sockets: bufferedSources.size
     })
-  }
-}
-
-function createRelease(release: () => void): () => void {
-  let released = false
-  return () => {
-    if (released) {
-      return
-    }
-    released = true
-    release()
   }
 }

@@ -5,13 +5,13 @@ import {
   BROWSER_CLIENT_PAGE_ROWS_CLIENT_CAPABILITY
 } from '../../../../../shared/browser/runtime/browser-runtime-capabilities'
 import type { ClientHostedBrowserRow } from '../../../../../shared/browser/client-hosting/client-hosted-browser-rows'
-import type { TabGroupLayoutNode } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
 import type { RuntimeMobileSessionClientTab } from '../../../../../shared/remote-runtime/session-graph/runtime-mobile-session-tab-contracts'
 import type {
   RuntimeMobileSessionTabMove,
   RuntimeMobileSessionTabGroup,
   RuntimeMobileSessionTabsResult
 } from '../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
+import { pruneTabGroupLayout } from '../../../../../shared/workspace-layout/tab-groups/tab-group-layout-tree'
 
 export function clientCanObserveClientHostedBrowserPages(
   clientCapabilities: readonly RuntimeCapability[] | undefined
@@ -223,22 +223,4 @@ function projectTabGroups(
     })
     .filter((group): group is RuntimeMobileSessionTabGroup => group !== null)
   return projected && projected.length > 0 ? projected : undefined
-}
-
-function pruneTabGroupLayout(
-  layout: TabGroupLayoutNode | null | undefined,
-  groupIds: ReadonlySet<string>
-): TabGroupLayoutNode | null {
-  if (!layout) {
-    return null
-  }
-  if (layout.type === 'leaf') {
-    return groupIds.has(layout.groupId) ? layout : null
-  }
-  const first = pruneTabGroupLayout(layout.first, groupIds)
-  const second = pruneTabGroupLayout(layout.second, groupIds)
-  if (first && second) {
-    return { ...layout, first, second }
-  }
-  return first ?? second
 }

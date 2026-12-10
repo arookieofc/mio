@@ -1,15 +1,8 @@
 import {
   getRuntimeDesktopSurface,
-  type RuntimeDesktopIpcEvent,
-  type RuntimeDesktopWindow
+  type RuntimeDesktopIpcEvent
 } from '../../runtime/construction/runtime-desktop-surface'
 import type { ResourceViewAdmission } from '../../../shared/diagnostics/resource-view-admission'
-
-export function isResourceWindowVisible(window: RuntimeDesktopWindow | null): boolean {
-  return (
-    !!window && !window.isDestroyed() && Boolean(window.isVisible?.()) && !window.isMinimized?.()
-  )
-}
 
 export function assertResourceViewVisible(
   event: RuntimeDesktopIpcEvent,

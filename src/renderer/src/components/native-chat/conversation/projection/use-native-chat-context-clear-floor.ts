@@ -1,6 +1,7 @@
 import { useNativeChatPaneLifetimeEffect } from '../../pane/ownership/native-chat-pane-lifetime'
 import { useNativeChatConversationKey } from './use-native-chat-conversation-key'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useLatestRef } from '@/hooks/useLatestRef'
 import type { AgentJournalRenderItem } from '../../../../../../shared/agent-session/journal/agent-session-journal-types'
 import {
   agentSessionContextClearOutstanding,
@@ -55,10 +56,7 @@ export function useNativeChatContextClearFloor(
   }))
   // The newest row the last commit drew: a divider past it arrived live, not from an older page.
   const tail = items.at(-1)?.sequence ?? 0
-  const drawnTail = useRef(tail)
-  useEffect(() => {
-    drawnTail.current = tail
-  }, [tail])
+  const drawnTail = useLatestRef(tail)
   const onClearSent = useCallback(() => {
     const sent = { at: Date.now(), tail: drawnTail.current }
     setState((prior) => ({ ...prior, sent }))

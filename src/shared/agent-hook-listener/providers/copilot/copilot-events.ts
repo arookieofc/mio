@@ -65,10 +65,6 @@ export function normalizeCopilotEvent(
       resetOnNewTurn: isNewTurnEvent('copilot', normalizedEventName)
     }),
     agentType: 'copilot',
-    toolName: snapshot.toolName,
-    toolInput: snapshot.toolInput,
-    interactivePrompt: snapshot.interactivePrompt,
-    lastAssistantMessage: snapshot.lastAssistantMessage,
-    lastAssistantMessageIsToolOutput: snapshot.lastAssistantMessageIsToolOutput
+    ...snapshot
   })
 }

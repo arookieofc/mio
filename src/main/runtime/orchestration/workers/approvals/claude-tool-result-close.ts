@@ -3,6 +3,7 @@
  *  tool_result, so an allowed command's only once it finishes, and that tool_result: a hook's deny
  *  message verbatim, the user's No, the 2:00 safety-check block, or the command's own output, which
  *  is an error when an allowed command fails. Hook events do not say this: a deny or a No fires no PostToolUse or PostToolUseFailure. */
+import { isNonNullObject as isRecord } from '../../../../../shared/validation/is-record'
 import { readClaudeTranscriptTailText } from '../../../../claude/transcripts/claude-transcript-tail-text'
 import type { WorkerApprovalOutcome } from '../../../../../shared/orchestration/approvals/worker-approval-payload'
 
@@ -81,10 +82,6 @@ function textOf(content: unknown): string {
         .map((part) => (isRecord(part) && typeof part.text === 'string' ? part.text : ''))
         .join('')
     : ''
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
 }
 
 /** `ourDeny`: the message Mio's hook sent, so only that exact text is credited to Mio. */

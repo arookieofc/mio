@@ -1,12 +1,21 @@
 import { openEditorFilesOnHost } from '@/lib/editor/file-operations/editor-language-host'
 import { useAppStore } from '@/store/index'
 import { invokeNative, isTauriNativeHost } from '@/web/tauri-native-host'
+import type { EditorCommandRequest } from './editor-command-request'
+import type { SymbolDeleteRequest } from './symbol-delete-request'
 import { normalizeDebugPathKey } from '../debug/debug-session-paths'
 import type {
   CodeDiagnostic,
   EditorNavigationSource,
+  EditorDefinitionPreviewScope,
+  EditorDocumentationRequest,
+  EditorSourceCodeEditRequest,
   EditorHierarchyRequest,
   EditorQuickFixRequest,
+  EditorChangeSignatureRequest,
+  EditorFileHistoryRequest,
+  EditorTestCreationRequest,
+  RecentCodeLocationRequest,
   EditorRenameTarget,
   SourcePosition,
   CodeGotoKind,
@@ -25,7 +34,15 @@ export type CodeChooserState = {
   title: string
   symbol: string
   items: CodeLocation[]
-  source: 'lsp' | 'fallback'
+  source: 'lsp' | 'fallback' | 'index'
+  openLocation?: (location: CodeLocation) => void
+  definitionPreview?: {
+    id: number
+    scope: EditorDefinitionPreviewScope
+    loading: boolean
+    incomplete?: boolean
+    unavailable?: boolean
+  }
   anchor: { x: number; y: number }
 }
 
@@ -54,13 +71,16 @@ export type CodeRenameRequest = {
 }
 
 export type CodeStatusHint = {
+  viewId?: string
   text: string
   tone: 'info' | 'warning'
   language?: string
 }
 
 export type CodeContextMenuRequest = {
+  openCommands?: () => void
   navigation?: EditorNavigationSource
+  bookmarks?: { exists: boolean; toggle: () => void; show: () => void }
   filePath: string
   workspaceRoot: string | null
   language: string
@@ -94,10 +114,18 @@ export type CodeIntelligenceState = {
   canGoBack: boolean
   canGoForward: boolean
   chooser: CodeChooserState | null
+  documentationRequest: EditorDocumentationRequest | null
+  sourceCodeEditRequest: EditorSourceCodeEditRequest | null
+  editorCommandRequest: EditorCommandRequest | null
+  symbolDeleteRequest: SymbolDeleteRequest | null
   outline: CodeOutlineState | null
   renameRequest: CodeRenameRequest | null
   hierarchyRequest: EditorHierarchyRequest | null
   quickFixRequest: EditorQuickFixRequest | null
+  changeSignatureRequest: EditorChangeSignatureRequest | null
+  fileHistoryRequest: EditorFileHistoryRequest | null
+  testCreationRequest: EditorTestCreationRequest | null
+  recentLocationRequest: RecentCodeLocationRequest | null
   contextMenu: CodeContextMenuRequest | null
   statusHint: CodeStatusHint | null
 
@@ -111,12 +139,14 @@ export type CodeIntelligenceState = {
   navigateBack: () => boolean
   navigateForward: () => boolean
   closeChooser: () => void
+  closeDocumentation: (request: EditorDocumentationRequest) => void
   closeOutline: () => void
   closeRename: () => void
   openContextMenu: (req: CodeContextMenuRequest) => void
   closeContextMenu: () => void
   showStatusHint: (hint: CodeStatusHint) => void
   dismissStatusHint: () => void
+  previewDefinition: (params: CodeNavActionParams) => Promise<void>
   runGoto: (params: CodeNavActionParams & { kind: CodeGotoKind }) => Promise<void>
   runFindReferences: (params: CodeNavActionParams) => Promise<void>
   openOutline: (params: {

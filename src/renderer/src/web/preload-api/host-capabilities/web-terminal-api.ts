@@ -1,12 +1,5 @@
 import type { PreloadApi } from '../../../../../shared/desktop-api/api-types'
 import { EMPTY_PTY_MAIN_DELIVERY_DIAGNOSTICS } from '../../../../../shared/terminal/pty/diagnostics/pty-delivery-diagnostics'
-import type {
-  SshConnectionState,
-  SshTarget
-} from '../../../../../shared/remote-runtime/ssh/ssh-types'
-import { translate } from '@/i18n/i18n'
-import { callRuntimeResult } from '../../runtime/client/web-runtime-calls'
-import { requireActiveEnvironmentOrNull } from '../../runtime/client/web-runtime-session'
 import { noopUnsubscribe } from '../web-storage'
 
 export function createPtyApi(): NonNullable<Partial<PreloadApi>['pty']> {
@@ -133,82 +126,4 @@ export function createPtyApi(): NonNullable<Partial<PreloadApi>['pty']> {
   }
 }
 
-export function createSshApi(): NonNullable<Partial<PreloadApi>['ssh']> {
-  return {
-    // Paired host owns SSH; route state/reconnect through runtime RPC, leaving target management to desktop (STA-1468).
-    listTargets: async () => {
-      if (!requireActiveEnvironmentOrNull()) {
-        return []
-      }
-      const { targets } = await callRuntimeResult<{ targets: SshTarget[] }>(
-        'ssh.listTargetSummaries'
-      )
-      return targets
-    },
-    listRemovedTargetLabels: async () => {
-      if (!requireActiveEnvironmentOrNull()) {
-        return {}
-      }
-      const { labels } = await callRuntimeResult<{ labels: Record<string, string> }>(
-        'ssh.listRemovedTargetLabels'
-      )
-      return labels
-    },
-    addTarget: () =>
-      Promise.reject(new Error('SSH target management is unavailable in the web client.')),
-    updateTarget: () =>
-      Promise.reject(new Error('SSH target management is unavailable in the web client.')),
-    removeTarget: () => Promise.resolve(),
-    importConfig: () => Promise.resolve({ targets: [], repoReadoptions: [] }),
-    listConfigHosts: () =>
-      Promise.resolve({
-        hosts: [],
-        totalHostCount: 0,
-        newHostCount: 0,
-        matchCount: 0,
-        hasMore: false
-      }),
-    resolveConfigHost: () => Promise.resolve(null),
-    connect: async (args) => {
-      const { state } = await callRuntimeResult<{ state: SshConnectionState | null }>(
-        'ssh.connect',
-        { targetId: args.targetId, automatic: args.automatic }
-      )
-      return state
-    },
-    disconnect: () => Promise.resolve(),
-    getState: async (args) => {
-      if (!requireActiveEnvironmentOrNull()) {
-        return null
-      }
-      const { state } = await callRuntimeResult<{ state: SshConnectionState | null }>(
-        'ssh.getState',
-        { targetId: args.targetId }
-      )
-      return state
-    },
-    needsPassphrasePrompt: () => Promise.resolve(false),
-    testConnection: () =>
-      Promise.resolve({
-        success: false,
-        error: translate('auto.web.web.preload.api.31bfe8ae1a', 'Unavailable in the web client.')
-      }),
-    onStateChanged: () => noopUnsubscribe,
-    onTargetRemoved: () => noopUnsubscribe,
-    addPortForward: () =>
-      Promise.reject(new Error('SSH port forwarding is unavailable in the web client.')),
-    updatePortForward: () =>
-      Promise.reject(new Error('SSH port forwarding is unavailable in the web client.')),
-    removePortForward: () => Promise.resolve(null),
-    listPortForwards: () => Promise.resolve([]),
-    listUnrestoredPortForwards: () => Promise.resolve([]),
-    removeSavedPortForward: () => Promise.resolve(),
-    listDetectedPorts: () => Promise.resolve([]),
-    onPortForwardsChanged: () => noopUnsubscribe,
-    onDetectedPortsChanged: () => noopUnsubscribe,
-    browseDir: () => Promise.resolve({ entries: [], resolvedPath: '', pathFlavor: 'posix' }),
-    onCredentialRequest: () => noopUnsubscribe,
-    onCredentialResolved: () => noopUnsubscribe,
-    submitCredential: () => Promise.resolve()
-  }
-}
+export { createSshApi } from './web-ssh-api'

@@ -1,26 +1,29 @@
+import { importProjectCoverage } from './openidea-coverage-import'
 import { canonicalProjectPath } from './openidea-project-path'
-import { resolve } from 'node:path'
+import { relative, resolve, sep } from 'node:path'
 import { stripAnsiEscapeSequences } from '../../../shared/terminal/protocol/escape/ansi-escape-sequences'
 import type {
-  OpenIdeaRunOperation,
-  OpenIdeaSourceTest,
   ProjectRunSnapshot,
   ProjectRunSummary,
   ProjectTestCase
 } from '../../../shared/rpc-contract/editor/openidea-run'
 import { acquireOpenIdeaProject } from './openidea-project'
-import { readRunReports, runTestSource } from './openidea-run-reports'
-import { loadRunConfigs, type RunConfig } from './openidea-run-configs'
-import { loadSourceTestConfig } from './openidea-source-test-config'
+import { runTestSource } from './openidea-run-reports'
+import type { RunConfig } from './openidea-run-configs'
+import {
+  resolveRunConfiguration,
+  type FailedTestRun,
+  type ProjectRunStart
+} from './openidea-run-configuration'
 import { OpenIdeaRunProcess, type RunOutput } from './openidea-run-process'
 import { TaskProblems } from './openidea-task-problems'
 import { runTaskGraph } from './openidea-run-task-graph'
 import { readWorkspaceTasks, type TaskPlan } from './openidea-task-plan'
+import { executeConfiguredRun, type RunTestSource } from './openidea-configured-run'
+import { runProjectCoverage, type ProjectCoverage } from './openidea-project-coverage'
+import { findGoTestDeclaration, findGoTestLogLocation } from './openidea-go-test-run'
 
 export type RunOwner = { caller: string; root: string; worktreeId: string }
-type Start = Extract<OpenIdeaRunOperation, { kind: 'start' }> & {
-  sourceTest?: OpenIdeaSourceTest
-}
 type Project = Awaited<ReturnType<typeof acquireOpenIdeaProject>>
 const OUTPUT_LIMIT = 64 * 1024
 
@@ -39,7 +42,11 @@ export class ProjectRun {
   private omitted = false
   private exitCode: number | null = null
   private error = ''
+  coverage?: ProjectCoverage
+  private coverageError?: string
   private tests: ProjectTestCase[] = []
+  private sources: (RunTestSource | null)[] = []
+  private failedTests: FailedTestRun | null = null
   private failures = 0
   private processes = new Set<OpenIdeaRunProcess>()
   private readonly sinceMs = Date.now()
@@ -47,7 +54,7 @@ export class ProjectRun {
 
   constructor(
     readonly owner: RunOwner,
-    readonly start: Start,
+    readonly start: ProjectRunStart,
     name?: string
   ) {
     this.name = name ?? start.configId
@@ -69,6 +76,7 @@ export class ProjectRun {
     return {
       handle: this.start.handle,
       name: this.name,
+      ...(this.start.coverageImport && { importedCoverage: true }),
       state: this.state,
       startedAt: this.sinceMs
     }
@@ -87,7 +95,10 @@ export class ProjectRun {
       offset,
       tests: this.tests.slice(offset, offset + 25),
       total: this.tests.length,
-      failed: this.failures
+      failed: this.failures,
+      canRerunFailed: this.failedTestPlan() !== null,
+      coverage: this.coverage?.summary,
+      coverageError: this.coverageError
     }
   }
   async source(binary: string, index: number) {
@@ -95,12 +106,43 @@ export class ProjectRun {
     if (!report) {
       return null
     }
+    const direct = this.sources[index]
+    if (direct?.kind === 'pytest') {
+      const path = await canonicalProjectPath(this.owner.root, direct.path).catch(() => null)
+      if (path) {
+        return {
+          relativePath: relative(this.owner.root, path).split(sep).join('/'),
+          line: direct.line,
+          column: 1
+        }
+      }
+    }
     const held = await acquireOpenIdeaProject(binary, this.owner.root, this.owner.caller)
     try {
-      return await runTestSource(held.server, this.owner.root, this.cwd, report)
+      const goCwd =
+        direct?.kind === 'go'
+          ? await canonicalProjectPath(this.owner.root, direct.cwd, true).catch(() => null)
+          : null
+      if (direct?.kind === 'go' && (!goCwd || relative(direct.cwd, goCwd))) {
+        return null
+      }
+      const origin = goCwd
+        ? await findGoTestLogLocation(this.owner.root, goCwd, report.detail)
+        : null
+      const location =
+        origin ?? (await runTestSource(held.server, this.owner.root, goCwd ?? this.cwd, report))
+      return (
+        location ??
+        (direct?.kind === 'go' && goCwd
+          ? await findGoTestDeclaration(this.owner.root, goCwd, direct.name).catch(() => null)
+          : null)
+      )
     } finally {
       held.release()
     }
+  }
+  failedTestPlan(): FailedTestRun | null {
+    return this.state === 'finished' ? this.failedTests : null
   }
   private append = (text: string) => {
     const plain = stripAnsiEscapeSequences(text)
@@ -148,29 +190,46 @@ export class ProjectRun {
       }
     })
   }
-  private async resolveConfig(held: Project): Promise<RunConfig> {
-    if (this.start.sourceTest) {
-      const trust = await held.server.invoke<{ trusted: boolean }>('project_trust_status', {
-        path: this.owner.root
-      })
-      if (!trust.trusted) {
-        throw new Error('Trust this workspace to run tests')
+  private async executeConfiguration(held: Project) {
+    const plan = await resolveRunConfiguration(held.server, this.owner.root, this.start)
+    const [{ config }] = plan.steps
+    this.name = config.name
+    this.cwd = resolve(this.owner.root, config.cwd ?? '.')
+    const result = await executeConfiguredRun(plan, {
+      server: held.server,
+      root: this.owner.root,
+      sinceMs: this.sinceMs,
+      execute: async (item, output) => {
+        if (!this.start.withCoverage) {
+          return this.execute(held, item, output)
+        }
+        const report = await runProjectCoverage(
+          held.server,
+          item,
+          { root: this.owner.root, startedAt: this.sinceMs },
+          (launch) => this.execute(held, launch, output),
+          () => {
+            if (this.stopping) {
+              return false
+            }
+            this.state = 'collecting'
+            return true
+          }
+        )
+        this.coverage = report.coverage
+        this.coverageError = report.error
+        return report.exit
+      },
+      append: this.append,
+      collecting: () => {
+        this.state = 'collecting'
       }
-      return loadSourceTestConfig(
-        held.server,
-        this.owner.root,
-        this.start.sourceTest,
-        this.start.configId
-      )
-    }
-    const item = (await loadRunConfigs(held.server)).find(
-      ({ summary }) =>
-        summary.id === this.start.configId && summary.revision === this.start.revision
-    )
-    if (!item) {
-      throw new Error('Run configuration changed. Refresh the configuration list.')
-    }
-    return item.config
+    })
+    this.exitCode = result.code
+    this.tests = result.tests
+    this.sources = result.sources
+    this.failedTests = result.failures ?? null
+    this.failures = this.tests.filter((test) => test.status === 'failed').length
   }
 
   async launch(binary: string, prepared?: TaskPlan) {
@@ -179,7 +238,14 @@ export class ProjectRun {
     try {
       held = await acquireOpenIdeaProject(binary, this.owner.root, this.owner.caller)
       this.check()
-      if (prepared || this.start.configId.startsWith('vscode-task:')) {
+      if (this.start.coverageImport) {
+        this.state = 'collecting'
+        this.coverage = await importProjectCoverage(
+          held.server,
+          this.owner.root,
+          this.start.coverageImport
+        )
+      } else if (prepared || this.start.configId.startsWith('vscode-task:')) {
         if (!prepared) {
           const trust = await held.server.invoke<{ trusted: boolean }>('project_trust_status', {
             path: this.owner.root
@@ -200,16 +266,7 @@ export class ProjectRun {
         }
         await this.runTasks(held, prepared, debug)
       } else {
-        const config = await this.resolveConfig(held)
-        this.name = config.name
-        this.cwd = resolve(this.owner.root, config.cwd ?? '.')
-        const { id, code } = await this.execute(held, config)
-        this.exitCode = code
-        this.state = 'collecting'
-        if (config.isTest) {
-          this.tests = await readRunReports(held.server, id, this.sinceMs)
-          this.failures = this.tests.filter((t) => t.status === 'failed').length
-        }
+        await this.executeConfiguration(held)
       }
       this.state = this.stopping ? 'stopped' : 'finished'
     } catch (error) {

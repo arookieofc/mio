@@ -1,3 +1,4 @@
+import { pruneExpiringMap } from '../../../../shared/cache/expiring-map'
 import type {
   CheckStatus,
   GitHubPRStack,
@@ -68,18 +69,7 @@ function stackCacheKey(
 }
 
 function pruneStackCache(now = Date.now()): void {
-  for (const [key, cached] of stackDetailsCache) {
-    if (cached.expiresAt <= now) {
-      stackDetailsCache.delete(key)
-    }
-  }
-  while (stackDetailsCache.size > STACK_CACHE_MAX_ENTRIES) {
-    const oldestKey = stackDetailsCache.keys().next().value
-    if (oldestKey === undefined) {
-      return
-    }
-    stackDetailsCache.delete(oldestKey)
-  }
+  pruneExpiringMap(stackDetailsCache, STACK_CACHE_MAX_ENTRIES, now)
 }
 
 function mapStackPRState(value: unknown, isDraft: unknown): PRState {

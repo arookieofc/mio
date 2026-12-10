@@ -5,13 +5,7 @@ import {
 } from 'monaco-editor/esm/vs/basic-languages/markdown/markdown.js'
 
 import { tagCloseWithinEmbedBudget } from './monarch-embed-entry-budget'
-
-type QuartoMonaco = {
-  languages: Pick<
-    typeof Monaco.languages,
-    'getLanguages' | 'register' | 'setLanguageConfiguration' | 'setMonarchTokensProvider'
-  >
-}
+import { createMonarchLanguageRegistration } from './monarch-language-registration'
 
 export const QUARTO_LANGUAGE_ID = 'quarto'
 
@@ -83,19 +77,12 @@ export const quartoMonarchLanguage: Monaco.languages.IMonarchLanguage = {
   }
 }
 
-export function registerQuartoLanguage(monaco: QuartoMonaco): void {
-  const languageAlreadyRegistered = monaco.languages
-    .getLanguages()
-    .some((language) => language.id === QUARTO_LANGUAGE_ID)
-  if (languageAlreadyRegistered) {
-    return
-  }
-
-  monaco.languages.register({
+export const registerQuartoLanguage = createMonarchLanguageRegistration(
+  {
     id: QUARTO_LANGUAGE_ID,
     extensions: ['.qmd', '.rmd', '.rmarkdown'],
     aliases: ['Quarto', 'quarto', 'R Markdown']
-  })
-  monaco.languages.setLanguageConfiguration(QUARTO_LANGUAGE_ID, markdownConf)
-  monaco.languages.setMonarchTokensProvider(QUARTO_LANGUAGE_ID, quartoMonarchLanguage)
-}
+  },
+  markdownConf,
+  quartoMonarchLanguage
+)

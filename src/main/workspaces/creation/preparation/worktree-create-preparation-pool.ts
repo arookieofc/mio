@@ -24,7 +24,6 @@ import { profileStateAccessMachineIdentity } from '../../../persistence/profile-
 import type { PreparationActivity } from './worktree-create-preparation-activity'
 import {
   deferPreparationForClaim,
-  hasClaims,
   isClaimed,
   registerClaim,
   resetClaimsForTests,
@@ -34,7 +33,6 @@ import {
 import { preparationEntryKey, preparationPathKey } from './worktree-create-preparation-claim'
 import {
   startStalePreparationCleanup,
-  hasPendingStalePreparationCleanup,
   resetStalePreparationCleanupForTests
 } from './worktree-create-preparation-stale-cleanup'
 import {
@@ -73,10 +71,6 @@ export type PreparationEntry = {
 }
 
 const preparations = new Map<string, PreparationEntry>()
-
-export function hasPendingPreparations(): boolean {
-  return preparations.size > 0 || hasClaims() || hasPendingStalePreparationCleanup()
-}
 
 function discardEntryInBackground(entry: PreparationEntry): Promise<void> {
   const work = worktreePreparationGit.run(() => discardPreparationEntry(entry))

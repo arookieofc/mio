@@ -1,5 +1,6 @@
 import type { LinearIssueAttributeFilter } from '../../../shared/linear/issue-attribute-filter'
 import type { LinearIssueWriteRecord } from './linear-issue-write-support'
+import type { LinearIssueNode as LinearCollectionIssueNode } from '../collections/linear-collection-nodes'
 
 export type LinearIssueListOptions = {
   teamId?: string
@@ -9,28 +10,8 @@ export type LinearIssueListOptions = {
   signal?: AbortSignal
 }
 
-export type LinearIssueNode = {
-  id: string
-  identifier: string
-  title: string
-  branchName?: string | null
-  description?: string | null
-  url: string
+export type LinearIssueNode = Omit<LinearCollectionIssueNode, 'assignee' | 'labels'> & {
   dueDate?: string | null
-  estimate?: number | null
-  priority: number
-  updatedAt: string
-  labelIds?: string[] | null
-  state?: {
-    name?: string | null
-    type?: string | null
-    color?: string | null
-  } | null
-  team?: {
-    id?: string | null
-    name?: string | null
-    key?: string | null
-  } | null
   project?: {
     id: string
     name: string

@@ -16,7 +16,6 @@ import { runtimeEnvironmentIdOrLocalUnlessTwin } from '../../workspace/ownership
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { runtimeEnvironmentSupportsCapability } from '@/runtime/rpc/compatibility/runtime-capability-proof'
 import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-client-target'
-import { toRuntimeWorktreeSelector } from '@/runtime/rpc/targets/runtime-worktree-selector'
 import { refreshLocalStructuredSessionWorktreeTabs } from '@/runtime/local-structured-session-tabs-sync/inventory-refresh'
 import { isRuntimeCompatBlockError } from '@/runtime/rpc/compatibility/runtime-protocol-compat'
 
@@ -120,22 +119,58 @@ type AgentSessionRevealReply =
   | { ok: true; sessionId: string; workspaceId: string; agent: string }
   | { ok: false; refusal: { code?: string; message?: string; details?: unknown } }
 
+export type StructuredSessionTabRefreshOptions = {
+  sessionId?: string
+  minimumReceivedFrame?: number
+  signal?: AbortSignal
+  current?: () => boolean
+}
+
 export async function refreshStructuredSessionTabs(
   worktreeId: string,
-  host: RuntimeClientTarget
+  host: RuntimeClientTarget,
+  options: StructuredSessionTabRefreshOptions = {}
 ): Promise<void> {
   if (host.kind === 'local') {
-    await withStructuredSessionRestoreTimeout(refreshLocalStructuredSessionWorktreeTabs(worktreeId))
+    await withStructuredSessionRestoreTimeout(
+      refreshLocalStructuredSessionWorktreeTabs(worktreeId, { reacceptCurrentVersion: true }),
+      { signal: options.signal }
+    )
     return
   }
-  // Paired inventories arrive through their existing host-scoped subscription.
-  await withStructuredSessionRestoreTimeout(
-    callRuntimeRpc(
-      host,
-      'session.tabs.list',
-      { worktree: toRuntimeWorktreeSelector(worktreeId) },
-      { timeoutMs: STRUCTURED_SESSION_RESTORE_TIMEOUT_MS }
+  const { sessionId } = options
+  if (sessionId) {
+    const timeout = new AbortController()
+    const requestSignal = options.signal
+      ? AbortSignal.any([options.signal, timeout.signal])
+      : timeout.signal
+    await withStructuredSessionRestoreTimeout(
+      import('@/runtime/web-session-tabs-sync/inventory/paired-chat-tab-reply').then(
+        ({ readPairedChatTab }) =>
+          readPairedChatTab({
+            environmentId: host.environmentId,
+            worktreeId,
+            sessionId,
+            timeoutMs: STRUCTURED_SESSION_RESTORE_TIMEOUT_MS,
+            minimumReceivedFrame: options.minimumReceivedFrame,
+            signal: requestSignal,
+            current: options.current ?? (() => true)
+          })
+      ),
+      { signal: options.signal, onTimeout: () => timeout.abort() }
     )
+    return
+  }
+  await withStructuredSessionRestoreTimeout(
+    import('@/runtime/web-session-tabs-sync/inventory/web-runtime-session-snapshot').then(
+      ({ refreshWebRuntimeSessionTabsSnapshot }) =>
+        refreshWebRuntimeSessionTabsSnapshot(host.environmentId, worktreeId, {
+          acceptCurrentSnapshot: true,
+          afterCurrentInFlight: true,
+          isCurrent: options.current
+        })
+    ),
+    { signal: options.signal }
   )
 }
 

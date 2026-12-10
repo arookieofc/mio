@@ -6,95 +6,29 @@ import {
 import type {
   WorkerTerminalArchiveKind,
   WorkerTerminalArchiveStatus,
-  WorkerTerminalResourceRow,
-  WorkerTerminalRetainedReason
+  WorkerTerminalResourceRow
 } from '../../terminal-authority/release/worker-terminal-ownership'
 import { OrchestrationError } from '../../orchestration-error'
 import { isStructuredWorkerHandle } from '../../../../../shared/orchestration/workers/structured-worker-handle'
 import { parseWorkerTerminalPriorOwnerIds } from '../pane-key-match'
 import type { OrchestrationDb } from '../orchestration-db'
+import { requestSettledWorkerTerminalRelease } from './worker-terminal-release-request'
 
-export function requestWorkerTerminalRelease(
-  this: OrchestrationDb,
-  dispatchId: string
-):
-  | { disposition: 'requested'; resource: WorkerTerminalResourceRow }
-  | { disposition: 'already_released'; resource: WorkerTerminalResourceRow }
-  | {
-      disposition: 'retained'
-      resource: WorkerTerminalResourceRow | null
-      reason: WorkerTerminalRetainedReason
-    } {
-  this.db.exec('BEGIN IMMEDIATE')
-  try {
+export function requestWorkerTerminalRelease(this: OrchestrationDb, dispatchId: string) {
+  return requestSettledWorkerTerminalRelease(this, dispatchId, 'local', () => {
     const dispatch = this.getDispatchContextById(dispatchId)
     const worker = this.getWorkerDispatch(dispatchId)
     if (!dispatch) {
       throw new OrchestrationError('dispatch_not_found', `Dispatch ${dispatchId} was not found.`)
     }
-    if (!worker) {
-      if (!['completed', 'failed', 'circuit_broken'].includes(dispatch.status)) {
-        throw new OrchestrationError(
-          'dispatch_inactive',
-          `Dispatch ${dispatchId} is ${dispatch.status}; only a settled dispatch can release.`
-        )
-      }
-      this.db.exec('COMMIT')
-      return { disposition: 'retained', resource: null, reason: 'no_owned_resource' }
-    }
-    if (!WORKER_SETTLED_STATES.includes(worker.state)) {
-      // Release is post-completion cleanup; uncertain workers must not be closed before coordinator review.
+    if (!worker && !['completed', 'failed', 'circuit_broken'].includes(dispatch.status)) {
       throw new OrchestrationError(
         'dispatch_inactive',
-        `Dispatch ${dispatchId} is ${worker.state}; only a settled worker can release. Use worker-stop to cancel an active worker.`
+        `Dispatch ${dispatchId} is ${dispatch.status}; only a settled dispatch can release.`
       )
     }
-    const resource = this.getWorkerTerminalResourceByOwner(dispatchId)
-    if (!resource) {
-      const transferred = this.getWorkerTerminalResourceFormerlyOwnedBy(dispatchId)
-      this.db.exec('COMMIT')
-      return transferred
-        ? { disposition: 'retained', resource: transferred, reason: 'ownership_transferred' }
-        : { disposition: 'retained', resource: null, reason: 'no_owned_resource' }
-    }
-    const decision = decideWorkerTerminalRelease(resource)
-    if (decision.action === 'already_released') {
-      this.db.exec('COMMIT')
-      return { disposition: 'already_released', resource }
-    }
-    if (worker.state === 'stopped' || worker.state === 'abandoned') {
-      this.db.exec('COMMIT')
-      return { disposition: 'retained', resource, reason: 'identity_unproven' }
-    }
-    if (decision.action === 'retained') {
-      this.db.exec('COMMIT')
-      return { disposition: 'retained', resource, reason: decision.reason }
-    }
-    if (resource.release_state === 'retained' && resource.retained_reason === 'user_requested') {
-      this.db.prepare('DELETE FROM worker_terminal_archives WHERE dispatch_id = ?').run(dispatchId)
-    }
-    this.db
-      .prepare(
-        `UPDATE worker_terminal_resources
-         SET release_state = CASE
-               WHEN release_state = 'releasing' THEN 'releasing'
-               ELSE 'requested'
-             END,
-             retained_reason = NULL, auto_release_at = NULL,
-             release_requested_at = COALESCE(release_requested_at, datetime('now')),
-             release_error = NULL, updated_at = datetime('now')
-         WHERE id = ? AND ${WORKER_TERMINAL_RELEASABLE_ROW_SQL}`
-      )
-      .run(resource.id)
-    this.db.exec('COMMIT')
-    return {
-      disposition: 'requested',
-      resource: this.getWorkerTerminalResource(resource.id) as WorkerTerminalResourceRow
-    }
-  } catch (error) {
-    this.db.exec('ROLLBACK')
-    throw error
-  }
+    return worker ?? null
+  })
 }
 
 type DeadWorkerTerminalRelease = {
@@ -318,18 +252,15 @@ export function listSettledWorkerTerminalsStillOwned(
   })[]
 }
 
-export type WorkerTerminalReleaseMethods = {
-  requestWorkerTerminalRelease: typeof requestWorkerTerminalRelease
-  settleDeadWorkerTerminalRelease: typeof settleDeadWorkerTerminalRelease
-  settleDeadWorkerTerminalReleases: typeof settleDeadWorkerTerminalReleases
-  listSettledWorkerTerminalsStillOwned: typeof listSettledWorkerTerminalsStillOwned
+const workerTerminalReleaseMethods = {
+  requestWorkerTerminalRelease,
+  settleDeadWorkerTerminalRelease,
+  settleDeadWorkerTerminalReleases,
+  listSettledWorkerTerminalsStillOwned
 }
 
+export type WorkerTerminalReleaseMethods = typeof workerTerminalReleaseMethods
+
 export function attachWorkerTerminalRelease(ctor: { prototype: object }): void {
-  Object.assign(ctor.prototype, {
-    requestWorkerTerminalRelease,
-    settleDeadWorkerTerminalRelease,
-    settleDeadWorkerTerminalReleases,
-    listSettledWorkerTerminalsStillOwned
-  })
+  Object.assign(ctor.prototype, workerTerminalReleaseMethods)
 }

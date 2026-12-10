@@ -17,6 +17,17 @@ import {
   getZcodePlanCredentialsStatus,
   saveZcodePlanApiKeyCredential
 } from '../../../../zcode/zcode-plan-credential-commands'
+import {
+  clearOpenCodeGoApiKey,
+  hasOpenCodeGoApiKey,
+  openCodeGoApiKeyEnvelopeFile,
+  saveOpenCodeGoApiKey
+} from '../../../../opencode/accounts/opencode-go-api-key-store'
+import {
+  refuseCredentialSealedElsewhere,
+  savedCredentialUnreadable
+} from '../../../../credentials/saved-credential-readability'
+import { refreshAfterCredentialChange } from '../../../../ipc/accounts/credential-change-rate-limit-refresh'
 
 // Host pollers own these keys; replies expose presence/protection only. Hosts without pollers refuse calls (including WSL).
 // Never overwrite keys sealed by another Mio app; forgetting them is allowed.
@@ -94,6 +105,50 @@ export const USAGE_CREDENTIAL_METHODS = [
     handler: async (_, { runtime }) => {
       const rateLimits = runtime.requireUsageRateLimits()
       return clearZcodePlanApiKeyCredential(rateLimits)
+    }
+  }),
+  defineMethod({
+    name: 'accounts.opencodeGoCredentialsStatus',
+    permission: 'workspace',
+    params: null,
+    handler: async (_, { runtime }) => {
+      runtime.requireUsageRateLimits()
+      return { apiKeyConfigured: await hasOpenCodeGoApiKey() }
+    }
+  }),
+  defineMethod({
+    name: 'accounts.opencodeGoSaveApiKey',
+    permission: 'accounts-admin',
+    params: UsageCredentialApiKeyParams,
+    handler: async ({ apiKey }, { runtime }) => {
+      const rateLimits = runtime.requireUsageRateLimits()
+      if (
+        (await savedCredentialUnreadable(openCodeGoApiKeyEnvelopeFile())) === 'sealed-elsewhere'
+      ) {
+        refuseCredentialSealedElsewhere('OpenCode Go API key')
+      }
+      await saveOpenCodeGoApiKey(apiKey)
+      refreshAfterCredentialChange(
+        rateLimits,
+        (service) => service.invalidateOpenCodeGoCredentialState(),
+        '[opencode-go] failed to trigger rate-limit refresh after save:'
+      )
+      return { apiKeyConfigured: await hasOpenCodeGoApiKey() }
+    }
+  }),
+  defineMethod({
+    name: 'accounts.opencodeGoClearApiKey',
+    permission: 'accounts-admin',
+    params: null,
+    handler: async (_, { runtime }) => {
+      const rateLimits = runtime.requireUsageRateLimits()
+      await clearOpenCodeGoApiKey()
+      refreshAfterCredentialChange(
+        rateLimits,
+        (service) => service.invalidateOpenCodeGoCredentialState({ apiKeyCleared: true }),
+        '[opencode-go] failed to trigger rate-limit refresh after clear:'
+      )
+      return { apiKeyConfigured: await hasOpenCodeGoApiKey() }
     }
   })
 ] as const

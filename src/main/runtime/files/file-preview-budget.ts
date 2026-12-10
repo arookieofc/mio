@@ -1,9 +1,6 @@
 import { IMAGE_AND_PDF_PREVIEW_MIME_TYPES } from '../../../shared/file-preview/file-preview-kind'
 import type { RuntimeFilePreviewResult } from '../../../shared/file-content/runtime-file-read'
-import {
-  REMOTE_RPC_MAX_CONTENT_BYTES,
-  remoteRpcResultExceedsContentBudget
-} from '../../../shared/remote-runtime/rpc/remote-rpc-content-budget'
+import { remoteRpcResultExceedsContentBudget } from '../../../shared/remote-runtime/rpc/remote-rpc-content-budget'
 
 export const MOBILE_FILE_READ_MAX_BYTES = 512 * 1024
 
@@ -38,10 +35,6 @@ export function assertPreviewWithinTransportBudget(
   }
   return result
 }
-
-export const RUNTIME_PREVIEWABLE_BINARY_MAX_BYTES = previewableBinaryByteLimit(
-  REMOTE_RPC_MAX_CONTENT_BYTES
-)
 
 // One table with local reads and git blobs, so every host previews the same files.
 export const RUNTIME_PREVIEWABLE_BINARY_MIME_TYPES = IMAGE_AND_PDF_PREVIEW_MIME_TYPES

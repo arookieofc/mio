@@ -1,15 +1,7 @@
 import type { IDisposable } from '@xterm/xterm'
+import type { KeyboardHandlersDeps } from './terminal-keyboard-dependencies'
 import { TERMINAL_KITTY_SHIFT_ENTER_INPUT } from '../../../../../../shared/terminal/protocol/input-modes/terminal-modified-enter-encoding'
-import type { PaneManager } from '@/lib/pane-manager/pane-manager'
-import type { PtyTransport } from '../../pty-transport/pty-transport-types'
-import type { PaneCwdMap } from '../../layout/split/resolve-split-cwd'
-import type { MacOptionAsAlt } from './terminal-option-shortcut-policy'
-import type {
-  KeybindingOverrides,
-  KeybindingPlatform,
-  TerminalShortcutPolicy
-} from '../../../../../../shared/keybindings/types'
-import type { TerminalKittyKeyboardModeTracker } from '../../../../../../shared/terminal/protocol/input-modes/terminal-kitty-keyboard-mode-tracker'
+import type { KeybindingPlatform } from '../../../../../../shared/keybindings/types'
 import { getLayoutCharacterForCode } from '@/lib/keyboard-layout/layout-base-character'
 import { createOptionKeyLocationTracker } from '@/lib/keyboard-layout/option-key-location-state'
 import { createTerminalOptionKittyReleaseTracker } from './terminal-option-kitty-release'
@@ -39,23 +31,25 @@ import { isEditableTarget } from './terminal-keyboard-shortcut-matching'
 import { resolveTerminalShortcutAction as resolveTerminalKeyboardShortcutAction } from './terminal-shortcut-policy'
 import { createTerminalNativeOnlyShortcutTracker } from './terminal-native-only-shortcut'
 
-type RuntimeOptions = {
-  tabId: string
-  worktreeId: string
-  isMac: boolean
-  isWindows: boolean
-  shortcutPlatform: KeybindingPlatform
-  keyboardScopeRef: React.RefObject<HTMLElement | null>
-  managerRef: React.RefObject<PaneManager | null>
-  paneTransportsRef: React.RefObject<Map<number, PtyTransport>>
-  panePtyBindingsRef: React.RefObject<Map<number, IDisposable>>
-  paneCwdRef: React.RefObject<PaneCwdMap>
-  fallbackCwd: string
-  macOptionAsAltRef: React.RefObject<MacOptionAsAlt>
-  paneKittyKeyboardModesRef?: React.RefObject<Map<number, TerminalKittyKeyboardModeTracker>>
-  keybindings?: KeybindingOverrides
-  terminalShortcutPolicy: TerminalShortcutPolicy
-}
+type RuntimeOptions = Pick<
+  KeyboardHandlersDeps,
+  | 'tabId'
+  | 'worktreeId'
+  | 'keyboardScopeRef'
+  | 'managerRef'
+  | 'paneTransportsRef'
+  | 'panePtyBindingsRef'
+  | 'paneCwdRef'
+  | 'fallbackCwd'
+  | 'macOptionAsAltRef'
+  | 'paneKittyKeyboardModesRef'
+  | 'keybindings'
+> &
+  Required<Pick<KeyboardHandlersDeps, 'terminalShortcutPolicy'>> & {
+    isMac: boolean
+    isWindows: boolean
+    shortcutPlatform: KeybindingPlatform
+  }
 
 export function createTerminalKeyboardRuntime(options: RuntimeOptions) {
   const {

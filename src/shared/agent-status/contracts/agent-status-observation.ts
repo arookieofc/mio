@@ -1,3 +1,5 @@
+import { trimBoundedCollection } from '../../collections/bounded-collection'
+
 // Stamp evidence provenance at ingress: hook and byte-derived rows use distinct clocks/order spaces. Reporters cannot supply their own provenance.
 
 import { createNonSecureContextUuid } from '../../identifiers/non-secure-context-uuid'
@@ -114,13 +116,7 @@ export class AgentStatusObservationSequencer {
 
   private setIncarnation(paneKey: string, incarnation: number): void {
     this.incarnationByPaneKey.set(paneKey, incarnation)
-    while (this.incarnationByPaneKey.size > OBSERVATION_PANE_STATE_MAX) {
-      const oldest = this.incarnationByPaneKey.keys().next().value
-      if (oldest === undefined) {
-        return
-      }
-      this.incarnationByPaneKey.delete(oldest)
-    }
+    trimBoundedCollection(this.incarnationByPaneKey, OBSERVATION_PANE_STATE_MAX)
   }
 }
 

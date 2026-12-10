@@ -1,5 +1,6 @@
 /** Validate scoped ownership instead of casting legacy authority-wide rows into one host. Drop/count malformed rows individually; duplicate IDs and mismatched selectors cannot establish ownership or become Self. */
 
+import { isNonNullObject as isRecord } from '../../validation/is-record'
 import type { Automation } from '../automation-definition'
 import type { AutomationUsageSummary } from '../history/automation-usage-summary'
 import {
@@ -22,10 +23,6 @@ export type AutomationListResponseValidation =
 const UNSUPPORTED_HOST_SCOPE_MESSAGE =
   'This host does not support per-host automation lists. Update the Mio server to filter by host.'
 const INVALID_RESPONSE_MESSAGE = 'This host returned an automation list Mio could not read.'
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
-}
 
 function parseAutomation(value: unknown): Automation | null {
   return isRecord(value) && typeof value.id === 'string' && value.id.length > 0

@@ -3,17 +3,13 @@ import type { AppState } from '../types'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { sanitizeRepoIcon } from '../../../../shared/repository/appearance/repo-icon'
 import { normalizeRepoBadgeColor } from '../../../../shared/repository/appearance/repo-badge-color'
-import { normalizeGhAccountBinding } from '../../../../shared/github/accounts/account-binding'
 import { normalizeJiraProjectReference } from '../../../../shared/jira/jira-project-reference'
 import { sanitizeAgentWorkspaceTrustDecision } from '../../../../shared/agent-launch/permissions/agent-workspace-trust-decision'
 import { findRepoForHost, repoMatchesHostIdentity } from './repo-host-identity'
 import { getRepoHostIdentityForParts } from '../../../../shared/repository/repo-host-identity'
 import { callRuntimeRpc } from '../../runtime/rpc/calls/runtime-rpc-call'
 import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import {
-  normalizeCustomWorktreeVisibilitySources,
-  normalizeWorktreeVisibilitySourcePreferences
-} from '../../../../shared/worktree/visibility/visibility-sources'
+import { sanitizeRepoVisibilityUpdates } from '../../../../shared/repository/repo-update-sanitizers'
 import type { RepoSlice, RepoUpdate } from './repo-state'
 import { adoptFromEndpoint } from '../host-catalog/endpoint-catalog-adoption'
 import { getProjectSetupRuntimeTarget } from '../projects/project-host-routing'
@@ -63,35 +59,7 @@ export function sanitizeRepoUpdate(updates: RepoUpdate): RepoUpdate {
   ) {
     delete sanitized.agentWorkspaceTrust
   }
-  if ('ghAccount' in sanitized && sanitized.ghAccount != null) {
-    const normalized = normalizeGhAccountBinding(sanitized.ghAccount)
-    if (!normalized) {
-      delete sanitized.ghAccount
-    } else {
-      sanitized.ghAccount = normalized
-    }
-  }
-  if ('customWorktreeVisibilitySources' in sanitized) {
-    const sources = normalizeCustomWorktreeVisibilitySources(
-      sanitized.customWorktreeVisibilitySources
-    )
-    if (!sources) {
-      delete sanitized.customWorktreeVisibilitySources
-    } else {
-      sanitized.customWorktreeVisibilitySources = sources
-    }
-  }
-  if ('worktreeVisibilitySourcePreferences' in sanitized) {
-    const preferences = normalizeWorktreeVisibilitySourcePreferences(
-      sanitized.worktreeVisibilitySourcePreferences
-    )
-    if (!preferences) {
-      delete sanitized.worktreeVisibilitySourcePreferences
-    } else {
-      sanitized.worktreeVisibilitySourcePreferences = preferences
-    }
-  }
-  return sanitized
+  return sanitizeRepoVisibilityUpdates(sanitized)
 }
 
 export const updateRepoChainsByStore = new WeakMap<() => AppState, Map<string, Promise<boolean>>>()
@@ -212,60 +180,24 @@ export function createRepoUpdateActions(
                 ...updatesWithoutClearSentinels
               } = sanitizedUpdates
               mergedRepo = { ...mergedRepo, ...updatesWithoutClearSentinels }
-              if (sourceControlAi === null) {
-                const { sourceControlAi: _sourceControlAi, ...repoWithoutSourceControlAi } =
-                  mergedRepo
-                mergedRepo = repoWithoutSourceControlAi
-              } else if (sourceControlAi !== undefined) {
-                mergedRepo = { ...mergedRepo, sourceControlAi }
-              }
-              if (externalWorktreeVisibility === null) {
-                const { externalWorktreeVisibility: _visibility, ...repoWithoutVisibility } =
-                  mergedRepo
-                mergedRepo = { ...repoWithoutVisibility, externalWorktreeVisibilityLegacy: false }
-              } else if (externalWorktreeVisibility !== undefined) {
-                mergedRepo = { ...mergedRepo, externalWorktreeVisibility }
-              }
-              if (agentWorktreeVisibility === null) {
-                const { agentWorktreeVisibility: _agentVisibility, ...repoWithoutAgentVisibility } =
-                  mergedRepo
-                mergedRepo = repoWithoutAgentVisibility
-              } else if (agentWorktreeVisibility !== undefined) {
-                mergedRepo = { ...mergedRepo, agentWorktreeVisibility }
-              }
-              if (externalWorktreeDiscoverySuppressedAt === null) {
-                const {
-                  externalWorktreeDiscoverySuppressedAt: _suppressedAt,
-                  ...repoWithoutSuppression
-                } = mergedRepo
-                mergedRepo = repoWithoutSuppression
-              } else if (externalWorktreeDiscoverySuppressedAt !== undefined) {
-                mergedRepo = { ...mergedRepo, externalWorktreeDiscoverySuppressedAt }
-              }
-              if (hiddenAt === null) {
-                const { hiddenAt: _hiddenAt, ...repoWithoutHiddenAt } = mergedRepo
-                mergedRepo = repoWithoutHiddenAt
-              } else if (hiddenAt !== undefined) {
-                mergedRepo = { ...mergedRepo, hiddenAt }
-              }
-              if (ghAccount === null) {
-                const { ghAccount: _ghAccount, ...repoWithoutGhAccount } = mergedRepo
-                mergedRepo = repoWithoutGhAccount
-              } else if (ghAccount !== undefined) {
-                mergedRepo = { ...mergedRepo, ghAccount }
-              }
-              if (workspaceCleanupPolicy === null) {
-                const { workspaceCleanupPolicy: _policy, ...repoWithoutCleanupPolicy } = mergedRepo
-                mergedRepo = repoWithoutCleanupPolicy
-              } else if (workspaceCleanupPolicy !== undefined) {
-                mergedRepo = { ...mergedRepo, workspaceCleanupPolicy }
-              }
-              if (browserProfileId === null) {
-                const { browserProfileId: _browserProfileId, ...repoWithoutBrowserProfile } =
-                  mergedRepo
-                mergedRepo = repoWithoutBrowserProfile
-              } else if (browserProfileId !== undefined) {
-                mergedRepo = { ...mergedRepo, browserProfileId }
+              for (const [field, value] of [
+                ['sourceControlAi', sourceControlAi],
+                ['externalWorktreeVisibility', externalWorktreeVisibility],
+                ['agentWorktreeVisibility', agentWorktreeVisibility],
+                ['externalWorktreeDiscoverySuppressedAt', externalWorktreeDiscoverySuppressedAt],
+                ['hiddenAt', hiddenAt],
+                ['ghAccount', ghAccount],
+                ['workspaceCleanupPolicy', workspaceCleanupPolicy],
+                ['browserProfileId', browserProfileId]
+              ] as const) {
+                if (value === null) {
+                  delete mergedRepo[field]
+                  if (field === 'externalWorktreeVisibility') {
+                    mergedRepo.externalWorktreeVisibilityLegacy = false
+                  }
+                } else if (value !== undefined) {
+                  mergedRepo = { ...mergedRepo, [field]: value }
+                }
               }
               return s.githubSourceCollections?.adopt(mergedRepo) ?? mergedRepo
             })

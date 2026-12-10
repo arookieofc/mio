@@ -2,9 +2,12 @@
 import { readFileSync, existsSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { loadHooks } from './hooks'
-import type { GitRuntimeOptions } from '../git/command-runner/git-runtime-options'
+import {
+  gitOptionsForWorktree,
+  type GitRuntimeOptions
+} from '../git/command-runner/git-runtime-options'
 import { checkIgnoredPaths } from '../git/source-control/ignores/check-ignored-paths'
-import { listTrackedPathSpecs } from '../git/source-control/mutations/discard-changes'
+import { gitExecFileAsync } from '../git/command-runner/git-exec-file'
 import {
   guardWslUncPathAccess,
   WslDistroStoppedError,
@@ -163,12 +166,11 @@ async function isIssueCommandUntracked(
   options: IssueCommandGitOptions = {}
 ): Promise<boolean> {
   try {
-    const tracked = await listTrackedPathSpecs(
-      repoPath,
-      [`${MIO_DIR}/${ISSUE_COMMAND_FILENAME}`],
-      typeof options === 'function' ? options() : options
+    const { stdout } = await gitExecFileAsync(
+      ['ls-files', '-z', '--', `${MIO_DIR}/${ISSUE_COMMAND_FILENAME}`],
+      gitOptionsForWorktree(repoPath, typeof options === 'function' ? options() : options)
     )
-    return tracked.length === 0
+    return stdout.split('\0').every((trackedPath) => !trackedPath)
   } catch (error) {
     // Folder workspaces have no Git, so nothing can be committed; any other failure still asks.
     return error instanceof Error && /not a git repository/i.test(error.message)

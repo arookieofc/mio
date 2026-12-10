@@ -2,7 +2,8 @@ import type { ChatAccountSignIn } from '../../accounts/sign-in/use-chat-account-
 import { slackPeopleOf } from '../../../../src/shared/connectors/slack-mention-tokens'
 import { MobileQueuedMessageComposerContext } from './input/queued-messages/mobile-queued-message-composer-context'
 import { MobileMarkdownSlackPeopleContext } from '../../components/markdown/parsing/mobile-markdown-mentions'
-import { Activity, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Activity, useCallback, useMemo, useState } from 'react'
+import { useLatestLayoutRef } from '../../hooks/use-latest-ref'
 import { StyleSheet, View } from 'react-native'
 import { MobileNativeChatView, type MobileNativeChatInputLockReason } from './MobileNativeChatView'
 import { useMobileNativeChatProjection } from './transcript/projection/use-mobile-native-chat-projection'
@@ -222,10 +223,7 @@ function MobileNativeChatOverlayContent({
     ]
   )
   // Why a ref: rows read this through context, and the route's callback changes every render.
-  const runInTerminalRef = useRef(onRunInTerminal)
-  useLayoutEffect(() => {
-    runInTerminalRef.current = onRunInTerminal
-  }, [onRunInTerminal])
+  const runInTerminalRef = useLatestLayoutRef(onRunInTerminal)
   const runInTerminal = useCallback((command: string) => runInTerminalRef.current(command), [])
   const t = useMobileTranslation()
   const continuation = controller.nativeChatInterruptedContinue

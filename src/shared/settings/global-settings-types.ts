@@ -85,7 +85,6 @@ export type GlobalSettings = GlobalSettingsBase &
     /** Inline git blame after the cursor line; the status-bar item is separate. */
     editorInlineBlame: boolean
     /** Defaults on for profiles saved before file-editor wrapping became configurable. */
-    editorInlayHints?: boolean
     editorWordWrap?: boolean
     /** Persisted opt-out for browser spellcheck noise in rich Markdown editing surfaces. */
     richMarkdownSpellcheckEnabled?: boolean

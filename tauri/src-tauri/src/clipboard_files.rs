@@ -55,34 +55,39 @@ pub fn mio_clipboard_read_file_paths() -> Vec<String> {
     }
 }
 
-/// Pulls copied file paths off the Linux clipboard. Mirrors Electron's
-/// `readLinuxCopiedFilePaths`: `text/uri-list` holds one URL per line, `#`
-/// lines are comments, and only `file://` URLs map to a local path.
+/// Pulls file URLs from the standard or GNOME file-list format.
 #[cfg(target_os = "linux")]
 fn read_file_paths_from_linux_clipboard() -> Vec<String> {
     use std::process::{Command, Stdio};
 
-    let helpers: [(&str, &[&str]); 2] = [
-        ("wl-paste", &["--type", "text/uri-list"][..]),
-        (
-            "xclip",
-            &["-selection", "clipboard", "-t", "text/uri-list", "-o"][..],
-        ),
-    ];
-    for (program, args) in helpers {
-        let output = Command::new(program)
-            .args(args)
-            .stdout(Stdio::piped())
-            .stderr(Stdio::null())
-            .output();
-        let Ok(out) = output else { continue };
-        if !out.status.success() {
-            continue;
-        }
-        let text = String::from_utf8_lossy(&out.stdout);
-        let paths = file_paths_from_uri_list(&text);
-        if !paths.is_empty() {
-            return paths;
+    for mime in ["text/uri-list", "x-special/gnome-copied-files"] {
+        let helpers: [(&str, &[&str]); 2] = [
+            ("wl-paste", &["--type", mime]),
+            ("xclip", &["-selection", "clipboard", "-t", mime, "-o"]),
+        ];
+        for (program, args) in helpers {
+            let output = Command::new(program)
+                .args(args)
+                .stdout(Stdio::piped())
+                .stderr(Stdio::null())
+                .output();
+            let Ok(out) = output else { continue };
+            if !out.status.success() {
+                continue;
+            }
+            let text = String::from_utf8_lossy(&out.stdout);
+            let urls = if mime == "x-special/gnome-copied-files" {
+                match text.split_once('\n') {
+                    Some((operation, urls)) if matches!(operation.trim(), "copy" | "cut") => urls,
+                    _ => continue,
+                }
+            } else {
+                &text
+            };
+            let paths = file_paths_from_uri_list(urls);
+            if !paths.is_empty() {
+                return paths;
+            }
         }
     }
     Vec::new()
@@ -152,7 +157,7 @@ fn file_paths_from_uri_list(text: &str) -> Vec<String> {
         if url.is_empty() || url.starts_with('#') {
             continue;
         }
-        if !url.starts_with("file://") || url.starts_with("file:///.file/id=") {
+        if !url.starts_with("file:///") || url.starts_with("file:///.file/id=") {
             return Vec::new();
         }
         let path = percent_decode_file_url_path(url);
@@ -829,6 +834,7 @@ mod tests {
         fn uri_list_rejects_non_file_urls_and_file_references() {
             for text in [
                 "https://example.com/x\n",
+                "file://example.com/tmp/a.txt\n",
                 "file:///.file/id=12345\n",
                 "file:///tmp/a.txt\nhttp://other/x\n",
             ] {

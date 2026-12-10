@@ -1,4 +1,5 @@
 import { getRuntimeEnvironmentConnectionGeneration } from '@/store/slices/runtime-status/runtime-status-connection-generation'
+import { trimBoundedCollection } from '../../../../../shared/collections/bounded-collection'
 
 // Mirrored handles arrive after tabs; unknown is not dead or recovery duplicates host agents (codex active-writer errors). Full inventory speaks for all worktrees by omission; scoped frames never answer for background workspaces.
 
@@ -99,11 +100,5 @@ export function parkUntilHostSessionMirrorHydrates(
     worktreeId,
     run
   })
-  while (parkedWaitersByWorktree.size > MAX_PARKED_HOST_SESSION_MIRROR_WAITERS) {
-    const oldest = parkedWaitersByWorktree.keys().next()
-    if (oldest.done || oldest.value === key) {
-      break
-    }
-    parkedWaitersByWorktree.delete(oldest.value)
-  }
+  trimBoundedCollection(parkedWaitersByWorktree, MAX_PARKED_HOST_SESSION_MIRROR_WAITERS, key)
 }

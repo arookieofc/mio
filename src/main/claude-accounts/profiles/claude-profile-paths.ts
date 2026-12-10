@@ -1,3 +1,4 @@
+import { isRecord as isProfileObject } from '../../../shared/validation/is-record'
 import { lstatSync, mkdirSync, readFileSync, realpathSync, unlinkSync } from 'node:fs'
 import * as hostPath from 'node:path'
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
@@ -26,10 +27,6 @@ export type ClaudeProfileRead<T> =
   | { kind: 'present'; value: T }
   | { kind: 'absent' }
   | { kind: 'unavailable'; error: unknown }
-
-function isProfileObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 export function readClaudeProfileObject(file: string): ClaudeProfileRead<Record<string, unknown>> {
   try {

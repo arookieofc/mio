@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import type { OpenIdeaSourceTest } from '../../../../../shared/rpc-contract/editor/openidea-run'
+import { javascriptSourceTestLanguage } from '../../../../../shared/editor/javascript-source-test-targets'
 import { ProjectRunResult } from './ProjectRunResult'
 import { RunTrustPrompt } from './RunTrustPrompt'
 import type { ProjectRunClient } from './project-run-client'
@@ -20,7 +21,12 @@ async function startSourceTest(
   if (catalog.kind === 'restricted') {
     return catalog
   }
-  if (catalog.kind !== 'catalog' || catalog.sourceTestProtocol !== 1) {
+  if (
+    catalog.kind !== 'catalog' ||
+    catalog.sourceTestProtocol !== 1 ||
+    (javascriptSourceTestLanguage(launch.test.relativePath) &&
+      catalog.javascriptSourceTestProtocol !== 1)
+  ) {
     throw new Error(
       translate(
         'projectRun.sourceTest.updateHost',

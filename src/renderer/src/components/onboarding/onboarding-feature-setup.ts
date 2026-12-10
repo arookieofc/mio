@@ -2,6 +2,7 @@ import type {
   ComputerUsePermissionSetupResult,
   ComputerUsePermissionStatusResult
 } from '../../../../shared/computer/computer-use-permissions-types'
+import { errorMessage as formatFeatureSetupError } from '../../../../shared/errors/error-message'
 import {
   COMPUTER_USE_SKILL_NAME,
   MIO_LINEAR_SKILL_NAME,
@@ -47,16 +48,6 @@ const FEATURE_SKILL_NAMES: Record<OnboardingFeatureSetupId, string> = {
   linearTickets: MIO_LINEAR_SKILL_NAME
 }
 
-const FEATURE_TELEMETRY_IDS: Record<
-  OnboardingFeatureSetupId,
-  EventProps<'onboarding_feature_setup_toggled'>['feature']
-> = {
-  browserUse: 'browser_use',
-  computerUse: 'computer_use',
-  orchestration: 'orchestration',
-  linearTickets: 'linear_tickets'
-}
-
 export type OnboardingFeatureSetupWarning = {
   featureId: OnboardingFeatureSetupId | 'skills'
   message: string
@@ -94,12 +85,6 @@ export function onboardingFeatureSetupSkillNames(
   selection: OnboardingFeatureSetupSelection
 ): string[] {
   return selectedOnboardingFeatureSetupIds(selection).map((id) => FEATURE_SKILL_NAMES[id])
-}
-
-export function onboardingFeatureSetupTelemetryFeature(
-  id: OnboardingFeatureSetupId
-): EventProps<'onboarding_feature_setup_toggled'>['feature'] {
-  return FEATURE_TELEMETRY_IDS[id]
 }
 
 // Why: Linear ticket setup is a recommended add-on, not onboarding progress.
@@ -229,8 +214,4 @@ export async function runOnboardingFeatureSetup(
   }
 
   return { selectedIds, skillNames, computerUsePermissionsOpened, warnings }
-}
-
-function formatFeatureSetupError(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }

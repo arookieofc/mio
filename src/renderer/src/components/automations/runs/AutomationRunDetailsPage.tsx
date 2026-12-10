@@ -1,5 +1,9 @@
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useMemo, useRef, type CSSProperties } from 'react'
+import { useLatestRefEffectAlways } from '@/hooks/useLatestRef'
 import { ArrowUpRight, ChevronLeft, ChevronRight, KeyRound, Monitor } from 'lucide-react'
+import { useShallow } from 'zustand/react/shallow'
+import { useAppStore } from '@/store'
+import { resolveNativeChatFontSizes } from '../../../../../shared/native-chat/settings/native-chat-appearance-settings'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import CommentMarkdown from '@/components/comment-markdown/CommentMarkdown'
@@ -27,6 +31,7 @@ import {
 } from '../automation-page-parts'
 import { AutomationRunStatusLabel } from './AutomationRunStatusDot'
 import { PipelineRunPanel } from './PipelineRunPanel'
+import { AutomationRunCostBreakdown } from './AutomationRunCostBreakdown'
 import { AutomationRunRerunButton } from './AutomationRunRerunButton'
 import { formatAutomationCost, formatAutomationTokens } from './automation-usage-model'
 import {
@@ -79,6 +84,25 @@ export function AutomationRunDetailsPage({
 }): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
+  const { nativeChatAppearance, terminalFontSize } = useAppStore(
+    useShallow((state) => ({
+      nativeChatAppearance: state.settings?.nativeChatAppearance,
+      terminalFontSize: state.settings?.nativeChatAppearance?.matchTerminalInterface
+        ? state.settings.terminalFontSize
+        : undefined
+    }))
+  )
+  const outputTextStyle = useMemo<CSSProperties & Record<`--${string}`, string>>(() => {
+    const { fontSize, codeFontSize } = resolveNativeChatFontSizes({
+      nativeChatAppearance,
+      terminalFontSize
+    })
+    return {
+      '--text-sm': `${fontSize}px`,
+      '--text-chat-code': `${codeFontSize}px`,
+      '--chat-inline-code-ratio': `${codeFontSize / fontSize}em`
+    }
+  }, [nativeChatAppearance, terminalFontSize])
   const full = useFullAutomationRun(listedRun, history)
   const run = full.run
   const failed = run.status === 'dispatch_failed'
@@ -111,9 +135,7 @@ export function AutomationRunDetailsPage({
   const needsCredentials = run.status === 'skipped_needs_interactive_auth'
 
   const stepRef = useRef({ newer, older, onSelectRun })
-  useEffect(() => {
-    stepRef.current = { newer, older, onSelectRun }
-  })
+  useLatestRefEffectAlways(stepRef, { newer, older, onSelectRun })
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
       const step = getAutomationRunStepKey(event)
@@ -305,10 +327,12 @@ export function AutomationRunDetailsPage({
           <PipelineRunPanel
             key={run.id + history.ownerKey}
             run={run}
+            runs={runs}
             now={relativeNow}
             authority={history.authority}
           />
         )}
+        <AutomationRunCostBreakdown usage={run.usage} />
         {run.setupSkippedReason === 'setup-changed' ? (
           <AutomationRunSetupSkippedNotice
             review={setupReview}
@@ -378,7 +402,8 @@ export function AutomationRunDetailsPage({
               variant="document"
               content={content}
               singleTildeStrikethrough={false}
-              className="text-sm leading-relaxed text-foreground"
+              style={outputTextStyle}
+              className="text-sm leading-relaxed text-foreground [&_h1]:text-[1.2857em] [&_h2]:text-[1.1429em] [&_h3]:text-[1.0714em] [&_table]:text-[0.9286em] [&_:not(pre)>code]:text-[length:var(--chat-inline-code-ratio)] [&_pre]:text-[length:var(--text-chat-code)] [&_pre_code]:text-[length:inherit]"
             />
           </div>
         </section>

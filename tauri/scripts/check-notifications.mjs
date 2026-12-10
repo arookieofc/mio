@@ -1,14 +1,11 @@
 import { writeFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
+import { join } from 'node:path'
+import { assertReadyHidden, createDevelopmentRendererProbe } from './hidden-renderer-connection.mjs'
 
 // Live Windows proof that the notification plugin is registered: the
 // permission query and a labeled notify/remove_active round-trip must resolve
 // instead of rejecting with plugin-not-registered. Refuses visible windows.
-const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
-const connections = new Set()
+const { root, connections, connectRenderer } = createDevelopmentRendererProbe()
 let page
 
 const invoke = (command, args) =>
@@ -18,7 +15,7 @@ const invoke = (command, args) =>
   })
 
 try {
-  page = await connectDevelopmentRenderer(endpoint, connections)
+  page = await connectRenderer()
   await assertReadyHidden(page, root)
   const granted = await invoke('plugin:notification|is_permission_granted', {})
   console.log(`PERMISSION ${JSON.stringify(granted)}`)

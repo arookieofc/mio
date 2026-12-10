@@ -233,18 +233,16 @@ export function previousCustodianLookup(db: OrchestrationDb) {
   })
 }
 
-export type WorkerTerminalTransferMethods = {
-  findTransferableWorkerTerminalResource: typeof findTransferableWorkerTerminalResource
-  workerTerminalResourceHasIdentityConflict: typeof workerTerminalResourceHasIdentityConflict
-  listWorkerTerminalResourcesByIncarnationPrefix: typeof listWorkerTerminalResourcesByIncarnationPrefix
+const workerTerminalTransferMethods = {
+  findTransferableWorkerTerminalResource,
+  workerTerminalResourceHasIdentityConflict,
+  listWorkerTerminalResourcesByIncarnationPrefix
 }
 
+export type WorkerTerminalTransferMethods = typeof workerTerminalTransferMethods
+
 export function attachWorkerTerminalTransfer(ctor: { prototype: object }): void {
-  Object.assign(ctor.prototype, {
-    findTransferableWorkerTerminalResource,
-    workerTerminalResourceHasIdentityConflict,
-    listWorkerTerminalResourcesByIncarnationPrefix
-  })
+  Object.assign(ctor.prototype, workerTerminalTransferMethods)
 }
 
 export function readCustodyCohort(

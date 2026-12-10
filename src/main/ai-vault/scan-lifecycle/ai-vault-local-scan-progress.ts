@@ -28,11 +28,6 @@ export function localAiVaultScanProgress(scanKey: string): AiVaultScanProgress |
   return latest.get(scanKey) ?? null
 }
 
-export function onLocalAiVaultScanProgress(listener: Listener): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
-
 function publish(scanKey: string, next: AiVaultScanProgress | null): void {
   latest.delete(scanKey)
   if (next) {

@@ -3,14 +3,6 @@ import {
   type RuntimeHostStatusResponse
 } from '../../../../shared/remote-runtime/host-status/runtime-host-status'
 import type { RemoteRuntimeSharedConnectionDiagnostics } from '../../../../shared/remote-runtime/control/remote-runtime-shared-control-types'
-
-/**
- * How long a paired server must go unanswered, with no answer in between, before Mio treats its
- * host as possibly gone (#34089). Minutes, like the SSH reconnect ladder running out: a network
- * blip or a server restart is answered well within it.
- */
-export const RUNTIME_CONTACT_LOST_AFTER_MS = 3 * 60_000
-const MIN_FAILED_CONTACTS = 3
 /** Longest quiet spell between failures that still counts as one outage. Mio's slowest retry is
  *  5 minutes apart; a longer gap means it was not trying (the computer slept), so the old
  *  failures say nothing about now. */
@@ -80,18 +72,6 @@ export function noteRuntimeEnvironmentSharedControlContact(
   } else if (diagnostics.state === 'reconnecting') {
     noteUnreached(environmentId, now, diagnostics.reconnectAttempt)
   }
-}
-
-/** Whether every contact with this server failed for minutes. Callers still rule out a server
- *  that is ready now or that the user disconnected. */
-export function isRuntimeEnvironmentContactLost(environmentId: string, now = Date.now()): boolean {
-  const outage = outages.get(environmentId)
-  return (
-    outage !== undefined &&
-    outage.failures >= MIN_FAILED_CONTACTS &&
-    now - outage.since >= RUNTIME_CONTACT_LOST_AFTER_MS &&
-    now - outage.lastFailureAt <= MAX_FAILURE_GAP_MS
-  )
 }
 
 /** A recovery brought the server back; its new connection starts with a clean record. */

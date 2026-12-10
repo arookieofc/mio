@@ -30,6 +30,13 @@ import {
   resolveLinearApiKeyDialogState
 } from './linear-api-key-dialog-state'
 import { useTranslate } from '@/i18n/use-translate'
+import type { LinearConnectResult } from '@/runtime/linear/runtime-linear-client'
+
+export type LinearApiKeyDialogHost = {
+  label: string
+  remote: boolean
+  connect: (apiKey: string) => Promise<LinearConnectResult>
+}
 
 type LinearApiKeyDialogProps = {
   open: boolean
@@ -41,6 +48,7 @@ type LinearApiKeyDialogProps = {
   onConnected?: () => void
   overlayClassName?: string
   contentClassName?: string
+  host?: LinearApiKeyDialogHost
 }
 
 export function LinearApiKeyDialog({
@@ -52,7 +60,8 @@ export function LinearApiKeyDialog({
   connectLabel,
   onConnected,
   overlayClassName,
-  contentClassName
+  contentClassName,
+  host
 }: LinearApiKeyDialogProps): React.JSX.Element {
   const t = useTranslate()
   const settings = useAppStore((s) => s.settings)
@@ -95,7 +104,7 @@ export function LinearApiKeyDialog({
     }
     setDialogState((current) => ({ ...current, connectState: 'connecting', connectError: null }))
     try {
-      const result = await connectLinear(apiKey)
+      const result = await (host?.connect ?? connectLinear)(apiKey)
       if (!mountedRef.current) {
         return
       }
@@ -143,8 +152,11 @@ export function LinearApiKeyDialog({
           'taskProviders.linear.apiKeyHint',
           'Paste a Personal API key for the Linear workspace you want Mio to use. If that workspace is already connected, Mio replaces its stored key.'
         ))
-  const storageCopy =
-    runtimeTarget.kind === 'environment'
+  const storageCopy = host?.remote
+    ? t('components.integrations.linear.keyStorageHost', 'This key is stored on {{host}}.', {
+        host: host.label
+      })
+    : !host && runtimeTarget.kind === 'environment'
       ? t(
           'taskProviders.linear.remoteKeyStorage',
           'This key is stored by the active remote runtime.'

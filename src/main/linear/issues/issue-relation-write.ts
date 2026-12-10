@@ -7,7 +7,7 @@ import type {
 import { LINEAR_ISSUE_API_PAGE_SIZE_MAX } from '../../../shared/linear/issue-read-limits'
 import { acquire, release } from '../requests/linear-request-concurrency'
 import { clearToken } from '../accounts/linear-token-store'
-import { getClients, isAuthError } from '../accounts/linear-account-client'
+import { isAuthError } from '../accounts/linear-account-client'
 import { linearError } from './context/linear-access-errors'
 import { linearConnectionHasNextPage } from './context/linear-connection-pages'
 import {
@@ -17,7 +17,7 @@ import {
   type RawRelationsResponse
 } from './context/issue-context-graphql'
 import { createLinearIssueRelation, deleteLinearIssueRelation } from './issue-relation-mutation'
-import { LinearWriteFailure } from './linear-issue-write-support'
+import { requireLinearWriteEntry } from './linear-issue-write-support'
 
 const RELATION_WRITE_READ_CAP = 250
 
@@ -32,10 +32,7 @@ export async function writeIssueRelation(params: {
   signal?: AbortSignal
   beforeInvoke?: () => void
 }): Promise<LinearIssueRelationWriteResult> {
-  const entry = (await getClients(params.workspaceId))[0]
-  if (!entry) {
-    throw new LinearWriteFailure('failed', 'Not connected to Linear')
-  }
+  const entry = await requireLinearWriteEntry(params.workspaceId)
   await acquire(params.signal)
   try {
     params.signal?.throwIfAborted()

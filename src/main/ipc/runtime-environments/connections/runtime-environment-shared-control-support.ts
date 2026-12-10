@@ -3,18 +3,9 @@ import type { KnownRuntimeEnvironment } from '../../../../shared/remote-runtime/
 import { RemoteRuntimeClientError } from '../../../../shared/remote-runtime/remote-runtime-client-error'
 import {
   getAcceptedRuntimeEnvironmentCapabilityOutcome,
-  resetRuntimeEnvironmentCapabilityEvidence,
   type RuntimeEnvironmentCapabilityOutcome
 } from './runtime-environment-capability-evidence'
-import {
-  getRuntimeEnvironmentStatusOwner,
-  resetRuntimeEnvironmentStatusOwners
-} from './runtime-environment-request-connections'
-
-export function resetSharedControlSupport(): void {
-  resetRuntimeEnvironmentStatusOwners()
-  resetRuntimeEnvironmentCapabilityEvidence()
-}
+import { getRuntimeEnvironmentStatusOwner } from './runtime-environment-request-connections'
 
 export async function supportsSharedControl(
   userDataPath: string,

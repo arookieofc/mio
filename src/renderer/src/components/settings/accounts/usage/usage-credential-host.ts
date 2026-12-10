@@ -10,11 +10,6 @@ export type UsageCredentialHost = {
   label: string | null
 }
 
-export const LOCAL_USAGE_CREDENTIAL_HOST: UsageCredentialHost = {
-  owner: { kind: 'local' },
-  label: null
-}
-
 /** `unreachable` is unverifiable, not "no key": the host may well hold one. */
 export type UsageCredentialAccess = 'checking' | 'ready' | 'outdated' | 'unreachable'
 

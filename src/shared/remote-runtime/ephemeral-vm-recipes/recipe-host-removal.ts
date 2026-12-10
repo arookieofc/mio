@@ -1,5 +1,3 @@
-/** Each host-side step of a recipe removal (checkout removal, emptiness check) gets this long. */
-export const RECIPE_REMOVAL_REQUEST_TIMEOUT_MS = 600_000
 /** The phone waits for the whole removal, including the recipe's destroy step. */
 export const RECIPE_REMOVAL_REPLY_TIMEOUT_MS = 1_800_000
 

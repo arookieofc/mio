@@ -1,6 +1,11 @@
 import type { CodexUsageSnapshot } from '../session-scanner-types'
 import { asRecord } from './session-record-fields'
 
+export {
+  addCodexUsageTokenTotals as addCodexUsage,
+  subtractCodexUsageTokenTotals as subtractCodexUsage
+} from '../../../shared/agent-usage/analytics/codex-usage-token-math'
+
 export function tokenTotal(value: unknown): number {
   const usage = asRecord(value)
   if (!usage) {
@@ -78,35 +83,6 @@ export function normalizeCodexUsage(value: unknown): CodexUsageSnapshot | null {
   }
 }
 
-export function subtractCodexUsage(
-  current: CodexUsageSnapshot,
-  previous: CodexUsageSnapshot | null
-): CodexUsageSnapshot {
-  return {
-    inputTokens: Math.max(current.inputTokens - (previous?.inputTokens ?? 0), 0),
-    cachedInputTokens: Math.max(current.cachedInputTokens - (previous?.cachedInputTokens ?? 0), 0),
-    outputTokens: Math.max(current.outputTokens - (previous?.outputTokens ?? 0), 0),
-    reasoningOutputTokens: Math.max(
-      current.reasoningOutputTokens - (previous?.reasoningOutputTokens ?? 0),
-      0
-    ),
-    totalTokens: Math.max(current.totalTokens - (previous?.totalTokens ?? 0), 0)
-  }
-}
-
 export function numberValue(value: unknown): number {
   return typeof value === 'number' && Number.isFinite(value) ? value : 0
-}
-
-export function addCodexUsage(
-  base: CodexUsageSnapshot,
-  increment: CodexUsageSnapshot
-): CodexUsageSnapshot {
-  return {
-    inputTokens: base.inputTokens + increment.inputTokens,
-    cachedInputTokens: base.cachedInputTokens + increment.cachedInputTokens,
-    outputTokens: base.outputTokens + increment.outputTokens,
-    reasoningOutputTokens: base.reasoningOutputTokens + increment.reasoningOutputTokens,
-    totalTokens: base.totalTokens + increment.totalTokens
-  }
 }

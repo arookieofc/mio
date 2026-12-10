@@ -18,16 +18,20 @@ export type FileExplorerRootSelectProps = {
   value: string
   onValueChange: (value: string) => void
   disabled: boolean
+  folderWorkspace?: boolean
 }
 
 export function FileExplorerRootSelect({
   options,
   value,
   onValueChange,
-  disabled
+  disabled,
+  folderWorkspace
 }: FileExplorerRootSelectProps): React.JSX.Element {
   const t = useTranslate()
-  const fullRootLabel = t('fileExplorer.root.full', 'Repository root')
+  const fullRootLabel = folderWorkspace
+    ? t('fileExplorer.root.workspace', 'Workspace root')
+    : t('fileExplorer.root.full', 'Repository root')
   const atRoot = value === FILE_EXPLORER_FULL_ROOT
   const selectedLabel = atRoot
     ? fullRootLabel

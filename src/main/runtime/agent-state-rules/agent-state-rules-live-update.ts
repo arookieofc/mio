@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises'
+import { errorMessage as describeError } from '../../../shared/errors/error-message'
 import { join } from 'node:path'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { readFetchResponseTextWithinLimit } from '../../../shared/network/fetch-response-body'
@@ -62,10 +63,6 @@ export type AgentStateRulesLiveUpdateDeps = {
 
 function warn(message: string): void {
   console.warn(`[agent-state-rules] ${message}`)
-}
-
-function describeError(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }
 
 function parseOrWarn(

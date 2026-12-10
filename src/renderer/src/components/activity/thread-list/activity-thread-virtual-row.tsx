@@ -4,6 +4,8 @@ import { clearActivityThread, isClearableActivityThread } from './activity-clear
 import { ActivityStatusGroupHeader } from './activity-thread-controls'
 import { ActivityThreadContextMenu } from './activity-thread-context-menu'
 import { ActivityThreadRow } from './activity-thread-row'
+import { ProjectSessionSubagentRow } from '../../sidebar/project-sessions/ProjectSessionSubagentRow'
+import type { AgentChildRowModel } from '../../../../../shared/agent-status/presentation/agent-child-row-model'
 import type { ActivityThreadGroup, AgentPaneThread } from '../threads/activity-thread-types'
 import type { ActivityVirtualItemDescriptor } from './activity-thread-virtual-items'
 import type { ActivityGroupBy } from '../../../../../shared/agent-status/presentation/agents-view-thread-filters'
@@ -35,7 +37,9 @@ export function ActivityThreadVirtualRow({
   compactMode,
   showJumpAction,
   groupBy,
-  renderGroupHeader
+  renderGroupHeader,
+  onToggleSessionChildren,
+  onSelectSubagent
 }: {
   item: ActivityVirtualItemDescriptor
   collapsed: boolean
@@ -56,6 +60,8 @@ export function ActivityThreadVirtualRow({
   showJumpAction: boolean
   groupBy: ActivityGroupBy
   renderGroupHeader?: ActivityGroupHeaderRenderer
+  onToggleSessionChildren?: (key: string) => void
+  onSelectSubagent?: (parentThread: AgentPaneThread, model: AgentChildRowModel) => void
 }): React.JSX.Element {
   const t = useTranslate()
   if (item.type === 'header') {
@@ -76,6 +82,22 @@ export function ActivityThreadVirtualRow({
           group={item.group}
           collapsed={collapsed}
           onToggle={() => onToggleGroup(item.group.key)}
+        />
+      </div>
+    )
+  }
+  if (item.type === 'subagent') {
+    return (
+      <div className="pb-0.5">
+        <ProjectSessionSubagentRow
+          itemKey={item.key}
+          parentThread={item.parentThread}
+          model={item.model}
+          depth={item.depth}
+          hasChildren={item.hasChildren}
+          childrenCollapsed={item.childrenCollapsed}
+          onToggleChildren={onToggleSessionChildren}
+          onSelect={onSelectSubagent}
         />
       </div>
     )
@@ -113,6 +135,10 @@ export function ActivityThreadVirtualRow({
             showJumpAction={showJumpAction}
             groupBy={groupBy}
             compactSessionRow={renderGroupHeader !== undefined}
+            depth={item.depth}
+            childCount={item.childCount}
+            childrenCollapsed={item.childrenCollapsed}
+            onToggleChildren={onToggleSessionChildren}
             previewSuppressed={menuOpen}
           />
         </div>

@@ -2,11 +2,11 @@ import {
   useCallback,
   useEffect,
   useEffectEvent,
-  useLayoutEffect,
   useRef,
   type MutableRefObject,
   type RefObject
 } from 'react'
+import { useLatestLayoutRefEffect } from '@/hooks/useLatestRef'
 import { useAppStore } from '@/store/index'
 import {
   consumeBrowserFocusRequest,
@@ -58,9 +58,7 @@ export function useBrowserPageChromeFocus({
   const addressBarFocusGrabRef = useRef<(() => void) | null>(null)
   // Why a layout effect: it lands before the previous render's passive cleanups read it.
   const isActiveRef = useRef(isActive)
-  useLayoutEffect(() => {
-    isActiveRef.current = isActive
-  }, [isActive])
+  useLatestLayoutRefEffect(isActiveRef, isActive)
 
   const cancelAddressBarFocusGrab = useCallback((): void => {
     addressBarFocusGrabRef.current?.()

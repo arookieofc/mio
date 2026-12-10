@@ -1,6 +1,7 @@
 import { EditorState, Text, type EditorStateConfig } from '@codemirror/state'
 import { historyField, redoDepth, undoDepth } from '@codemirror/commands'
 import type { EditorView } from '@codemirror/view'
+import { workspaceHistoryMarkerField } from './workspace-edit-history-markers'
 import {
   codeMirrorHistoryCache,
   scrollTopCache,
@@ -28,7 +29,8 @@ export function retainCodeMirrorHistory(state: EditorState, owner: CodeMirrorHis
     owner,
     doc: state.doc,
     selection: state.selection,
-    history
+    history,
+    workspaceHistoryMarkers: state.field(workspaceHistoryMarkerField, false)
   })
 }
 
@@ -51,7 +53,13 @@ export function createCodeMirrorEditorState(
     ...config,
     doc,
     selection: saved.selection,
-    extensions: [config.extensions ?? [], historyField.init(() => saved.history)]
+    extensions: [
+      config.extensions ?? [],
+      historyField.init(() => saved.history),
+      saved.workspaceHistoryMarkers
+        ? workspaceHistoryMarkerField.init(() => saved.workspaceHistoryMarkers!)
+        : []
+    ]
   })
 }
 

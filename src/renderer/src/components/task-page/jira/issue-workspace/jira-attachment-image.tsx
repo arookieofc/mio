@@ -39,7 +39,7 @@ function ResolvedJiraAttachmentImage({
       onJiraImageCacheInvalidated((environmentId) => {
         if (
           environmentId === null ||
-          (target.kind === 'environment' && environmentId === target.environmentId)
+          environmentId === (target.kind === 'environment' ? target.environmentId : 'local')
         ) {
           activeRequest.current?.abort()
           setResolved(null)

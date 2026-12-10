@@ -16,57 +16,58 @@ import {
 import { canOwnerResolveSleepingAgentId } from '../../../lib/agent-session/identity/sleeping-agent-id-owner'
 import { canPaneOfferResumeInNewChat } from '../../tab-bar/session-actions/tab-session-history-switch'
 
-export function useTerminalPaneChatProjection({
-  applyNativeChatLeafRoute,
-  canToggleChatForLeaf,
-  chatLeafId,
-  contextMenu,
-  contextMenuLeafId,
-  effectiveChatViewMode,
-  getContextMenuLeafId,
-  getNativeChatLeafIds,
-  getTabWideAgentHintLeafId,
-  isChatEligibleForLeaf,
-  isChatViewMode,
-  toggleNativeChatForLeaf,
-  paneTransportsRef,
-  resolveTitleAgentForLeaf,
-  tabId,
-  tabAgentTypeByLeaf,
-  terminalTab,
-  worktreeId,
-  activePane,
-  managedPanes
-}: Pick<
-  TerminalPaneMobileController,
-  | 'applyNativeChatLeafRoute'
-  | 'canToggleChatForLeaf'
-  | 'chatLeafId'
-  | 'contextMenu'
-  | 'contextMenuLeafId'
-  | 'effectiveChatViewMode'
-  | 'getContextMenuLeafId'
-  | 'getNativeChatLeafIds'
-  | 'getTabWideAgentHintLeafId'
-  | 'isChatEligibleForLeaf'
-  | 'isChatViewMode'
-  | 'toggleNativeChatForLeaf'
-  | 'paneTransportsRef'
-  | 'resolveTitleAgentForLeaf'
-  | 'tabId'
-  | 'tabAgentTypeByLeaf'
-  | 'terminalTab'
-  | 'worktreeId'
-> & {
+export function useTerminalPaneChatProjection(
+  controller: Pick<
+    TerminalPaneMobileController,
+    | 'applyNativeChatLeafRoute'
+    | 'canToggleChatForLeaf'
+    | 'chatLeafId'
+    | 'contextMenu'
+    | 'contextMenuLeafId'
+    | 'effectiveChatViewMode'
+    | 'getContextMenuLeafId'
+    | 'getNativeChatLeafIds'
+    | 'getTabWideAgentHintLeafId'
+    | 'isChatEligibleForLeaf'
+    | 'isChatViewMode'
+    | 'toggleNativeChatForLeaf'
+    | 'paneTransportsRef'
+    | 'resolveTitleAgentForLeaf'
+    | 'tabId'
+    | 'tabAgentTypeByLeaf'
+    | 'terminalTab'
+    | 'worktreeId'
+  >,
   activePane:
     | ReturnType<
         NonNullable<TerminalPaneMobileController['managerRef']['current']>['getActivePane']
       >
-    | undefined
+    | undefined,
   managedPanes: ReturnType<
     NonNullable<TerminalPaneMobileController['managerRef']['current']>['getPanes']
   >
-}) {
+) {
+  const {
+    applyNativeChatLeafRoute,
+    canToggleChatForLeaf,
+    chatLeafId,
+    contextMenu,
+    contextMenuLeafId,
+    effectiveChatViewMode,
+    getContextMenuLeafId,
+    getNativeChatLeafIds,
+    getTabWideAgentHintLeafId,
+    isChatEligibleForLeaf,
+    isChatViewMode,
+    toggleNativeChatForLeaf,
+    paneTransportsRef,
+    resolveTitleAgentForLeaf,
+    tabId,
+    tabAgentTypeByLeaf,
+    terminalTab,
+    worktreeId
+  } = controller
+
   const chatLeafStillMounted = chatLeafId
     ? managedPanes.some((pane) => pane.leafId === chatLeafId)
     : false

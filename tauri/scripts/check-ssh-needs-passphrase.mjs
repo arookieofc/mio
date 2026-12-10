@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict'
 import { writeFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
+import { join } from 'node:path'
+import { assertReadyHidden, createDevelopmentRendererProbe } from './hidden-renderer-connection.mjs'
 
 // Live Windows proof that ssh.needsPassphrasePrompt answers from miod instead
 // of the retired web-client stub (`() => Promise.resolve(false)`). A fresh
@@ -10,14 +9,12 @@ import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer
 // rejected by the miod SshTarget schema — the stub ignored its args and would
 // have resolved false for both. Refuses visible windows and foreign checkouts,
 // and always removes the probe target.
-const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
-const connections = new Set()
+const { root, connections, connectRenderer } = createDevelopmentRendererProbe()
 let page
 let targetId
 
 try {
-  page = await connectDevelopmentRenderer(endpoint, connections)
+  page = await connectRenderer()
   await assertReadyHidden(page, root)
   const hasApi = await page.evaluate(() => Boolean(window.api?.ssh?.needsPassphrasePrompt))
   assert.equal(hasApi, true, 'The Tauri renderer has no window.api.ssh.needsPassphrasePrompt.')

@@ -62,18 +62,6 @@ export function onStructuredAgentSessionHostChanged(listener: () => void): () =>
   return () => hostListeners.delete(listener)
 }
 
-/** Includes saved/live chats; constructing a host holds none. */
-export function structuredAgentSessionsHeld(): boolean {
-  return hostHoldsSessions(host)
-}
-
-export function onStructuredAgentSessionsHeldChanged(
-  listener: (held: boolean) => void
-): () => void {
-  heldListeners.add(listener)
-  return () => heldListeners.delete(listener)
-}
-
 export function getStructuredAgentSessionHost(): StructuredAgentSessionHost | null {
   return host
 }

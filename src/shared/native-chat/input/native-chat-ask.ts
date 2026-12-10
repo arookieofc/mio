@@ -47,7 +47,8 @@ function parseCanonicalQuestionsInput(input: unknown): AskPrompt | null {
         header: 'header' in raw && typeof raw.header === 'string' ? raw.header : undefined,
         multiSelect,
         options,
-        ...(!multiSelect && askOptionsHavePreview(rawOptions) ? { hasPreviews: true } : {})
+        ...(!multiSelect && askOptionsHavePreview(rawOptions) ? { hasPreviews: true } : {}),
+        ...('required' in raw && raw.required === true ? { required: true } : {})
       })
     }
   }
@@ -81,7 +82,8 @@ function parseOptions(raw: unknown, multiSelect: boolean): AskOption[] {
             'description' in option && typeof option.description === 'string'
               ? option.description
               : undefined,
-          ...(preview ? { preview } : {})
+          ...(preview ? { preview } : {}),
+          ...('recommended' in option && option.recommended === true ? { recommended: true } : {})
         }
       }
       return null
@@ -129,14 +131,6 @@ export function parseAskFromToolInput(
 export function extractPendingAsk(messages: readonly NativeChatMessage[]): AskPrompt | null {
   const scan = scanPendingAsks(messages)
   return scan.blocking ?? aggregateAsyncQuestions(scan.contributors)
-}
-
-/** A structured chat's pending question from its messages: blocking ones arrive as journal
- *  prompts, so only those answered by an ordinary message are left to read here. */
-export function extractPendingMessageReplyAsk(
-  messages: readonly NativeChatMessage[]
-): AskPrompt | null {
-  return aggregateAsyncQuestions(scanPendingAsks(messages).contributors)
 }
 
 export type AsyncQuestionContributor = {

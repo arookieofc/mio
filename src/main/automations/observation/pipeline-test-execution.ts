@@ -23,7 +23,7 @@ export async function executePipelineTest(
     ? { type: 'ssh' as const, cwd, connectionId }
     : { type: 'local' as const, cwd }
   if ('workingTree' in test) {
-    return runWorkflowCommand(test, target, signal, test.shell, true)
+    return runWorkflowCommand(test, target, signal, test.shell, 'observe-files')
   }
   const run = (command: string, timeoutSeconds: number) =>
     runAutomationPrecheck({ precheck: { command, timeoutSeconds }, target, signal })

@@ -1,3 +1,4 @@
+import { createListenerSubscription } from '../../../../../shared/events/listener-set'
 import { MIO_SIDEBAR_INPUTS_IS_MAIN } from '../../../../../shared/sidebar-list/feed/sidebar-inputs-switch'
 import {
   parseExecutionHostId,
@@ -327,10 +328,7 @@ export function overlaySidebarPendingLayer(
   return { ...domains, workspaces, pairedServerRows }
 }
 
-export function subscribeSidebarPendingLayer(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+export const subscribeSidebarPendingLayer = createListenerSubscription(listeners)
 
 export function readSidebarPendingLayer(): SidebarPendingLayer {
   return layer

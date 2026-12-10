@@ -1,4 +1,4 @@
-import type { Rgba } from '../color/rgba-contrast'
+import { scanTextFields } from '../text/scan-text-fields'
 
 type RgbaColor = { r: number; g: number; b: number; a: number }
 
@@ -54,12 +54,6 @@ function compositeTerminalBackground(
   return alpha < 1 ? compositeRgb(color, appSurface, alpha) : { ...color, a: 1 }
 }
 
-/** A hex, rgb()/rgba() or basic named color as channels; null when it is none of those. */
-export function parseTerminalColor(color: string | undefined): Rgba | null {
-  const parsed = parseCssRgbColor(color)
-  return parsed ? [parsed.r, parsed.g, parsed.b, parsed.a] : null
-}
-
 function parseCssRgbColor(color: string | undefined): RgbaColor | null {
   const value = color?.trim().toLowerCase()
   if (!value) {
@@ -98,7 +92,7 @@ function parseCssRgbColor(color: string | undefined): RgbaColor | null {
 
   const parts = rgbMatch[1].includes(',')
     ? rgbMatch[1].split(',').map((part) => part.trim())
-    : getCssRgbFunctionWhitespaceParts(rgbMatch[1], 4)
+    : scanTextFields(rgbMatch[1], 4, undefined, 47)
   if (parts.length < 3) {
     return null
   }
@@ -111,48 +105,6 @@ function parseCssRgbColor(color: string | undefined): RgbaColor | null {
     return null
   }
   return { r: channels[0]!, g: channels[1]!, b: channels[2]!, a: alpha }
-}
-
-// Support imported modern rgb() without allocating regex-split arrays on the render path.
-function getCssRgbFunctionWhitespaceParts(body: string, maxParts: number): string[] {
-  const parts: string[] = []
-  let tokenStart = -1
-
-  for (let index = 0; index <= body.length; index += 1) {
-    const isEnd = index === body.length
-    if (!isEnd && !isCssRgbFunctionWhitespaceSeparator(body.charCodeAt(index))) {
-      if (tokenStart === -1) {
-        tokenStart = index
-      }
-      continue
-    }
-    if (tokenStart !== -1) {
-      parts.push(body.slice(tokenStart, index))
-      tokenStart = -1
-      if (parts.length >= maxParts) {
-        break
-      }
-    }
-  }
-
-  return parts
-}
-
-function isCssRgbFunctionWhitespaceSeparator(code: number): boolean {
-  return (
-    code === 47 ||
-    code === 32 ||
-    (code >= 9 && code <= 13) ||
-    code === 160 ||
-    code === 5760 ||
-    (code >= 8192 && code <= 8202) ||
-    code === 8232 ||
-    code === 8233 ||
-    code === 8239 ||
-    code === 8287 ||
-    code === 12288 ||
-    code === 65279
-  )
 }
 
 function parseCssRgbChannel(channel: string): number | null {

@@ -51,6 +51,7 @@ type TauriNativeUiEventPayloads = {
   activateWorktree: UiEventPayload<'onActivateWorktree'>
   focusTerminal: UiEventPayload<'onFocusTerminal'>
   focusEditorTab: UiEventPayload<'onFocusEditorTab'>
+  openTasks: UiEventPayload<'onOpenTasks'>
 }
 
 export type TauriNativeUiEvent = keyof TauriNativeUiEventPayloads
@@ -229,6 +230,7 @@ export function createTauriNativeUiApi(): Partial<PreloadApi['ui']> {
     onActivateWorktree: (callback) => listenTauriNativeUiEvent('activateWorktree', callback),
     onFocusTerminal: (callback) => listenTauriNativeUiEvent('focusTerminal', callback),
     onFocusEditorTab: (callback) => listenTauriNativeUiEvent('focusEditorTab', callback),
+    onOpenTasks: (callback) => listenTauriNativeUiEvent('openTasks', callback),
     getZoomLevel: () => zoomLevel,
     setZoomLevel: (level) => {
       zoomLevel = level

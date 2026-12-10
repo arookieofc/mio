@@ -6,7 +6,7 @@ import { rejectRemoteSelectionFlags } from '../dispatch/remote-selection-flag-re
 import { getDefaultUserDataPath } from '../runtime/profile/metadata'
 import { RuntimeClientError } from '../runtime/connection/types'
 import type { RuntimeClient } from '../runtime/client'
-import type { RuntimeRpcSuccess } from '../../shared/remote-runtime/rpc/runtime-rpc-envelope'
+import { localSuccess } from '../runtime/local-success'
 import {
   getProfileStateExports,
   rollbackProfileState
@@ -22,15 +22,6 @@ import {
   canLaunchProfileStateRecovery,
   launchProfileStateRecovery
 } from '../runtime/profile/profile-state-recovery-launch'
-
-function localSuccess<TResult>(result: TResult): RuntimeRpcSuccess<TResult> {
-  return {
-    id: 'local',
-    ok: true,
-    result,
-    _meta: { runtimeId: 'local' }
-  }
-}
 
 function formatExports(result: ProfileStateExportsResult): string {
   return [

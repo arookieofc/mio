@@ -3,6 +3,7 @@ import type {
   RelayConnectionOpenMessage,
   RelayPendingConnection
 } from '../control-channel/relay-control-protocol'
+import { trimBoundedCollection } from '../../../../shared/collections/bounded-collection'
 
 const OBSERVED_OPEN_LIMIT = 16
 
@@ -45,13 +46,7 @@ export class RelayObservedOpens {
       }
     }
     // Session cap is 8; bound retained opens even when the clock stalls.
-    while (this.opens.size >= OBSERVED_OPEN_LIMIT) {
-      const oldest = this.opens.keys().next()
-      if (oldest.done) {
-        break
-      }
-      this.opens.delete(oldest.value)
-    }
+    trimBoundedCollection(this.opens, OBSERVED_OPEN_LIMIT - 1)
     this.opens.set(message.connId, { message, seenAt: now })
   }
 }

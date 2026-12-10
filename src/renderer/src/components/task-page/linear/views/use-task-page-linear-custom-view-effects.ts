@@ -1,6 +1,7 @@
-import { observeLinearIssueRead } from '@/store/slices/linear/linear-issue-read-lifecycle'
-import { linearIssueReadError } from '@/lib/work-items/linear/linear-read-error'
-import { taskProviderErrorText } from '@/lib/work-items/task-provider-error-copy'
+import {
+  observeTaskPageLinearIssueCollection,
+  observeTaskPageLinearMetadata
+} from '../task-page-linear-collection-observers'
 import type { TaskPageLinearInMioEffectsModel } from '../issues/use-task-page-linear-in-mio-effects'
 import { useEffect } from 'react'
 
@@ -47,7 +48,6 @@ export function useTaskPageLinearCustomViewEffects(model: TaskPageLinearInMioEff
     if (!linearConnected || selectedLinearCustomView) {
       return
     }
-    let cancelled = false
     const cachedResults = LINEAR_CUSTOM_VIEW_MODELS.map((model) =>
       getCachedLinearCustomViews(model, LINEAR_ITEM_LIMIT, undefined, {
         sourceContext: linearTaskSourceContext
@@ -63,29 +63,19 @@ export function useTaskPageLinearCustomViewEffects(model: TaskPageLinearInMioEff
     setLinearCustomViewsLoading(force || !allCached)
     setLinearCustomViewsError(null)
     // Why: the Views tab already has a Model column, so list both models rather than add a redundant Issues/Projects switch.
-    void Promise.all(
-      LINEAR_CUSTOM_VIEW_MODELS.map((model) =>
-        listLinearCustomViews(model, LINEAR_ITEM_LIMIT, undefined, {
-          force,
-          sourceContext: linearTaskSourceContext
-        })
-      )
+    return observeTaskPageLinearMetadata(
+      Promise.all(
+        LINEAR_CUSTOM_VIEW_MODELS.map((model) =>
+          listLinearCustomViews(model, LINEAR_ITEM_LIMIT, undefined, {
+            force,
+            sourceContext: linearTaskSourceContext
+          })
+        )
+      ),
+      (result) => setLinearCustomViewsResult(mergeLinearCollectionResults(result)),
+      setLinearCustomViewsLoading,
+      setLinearCustomViewsError
     )
-      .then((result) => {
-        if (!cancelled) {
-          setLinearCustomViewsResult(mergeLinearCollectionResults(result))
-          setLinearCustomViewsLoading(false)
-        }
-      })
-      .catch((error) => {
-        if (!cancelled) {
-          setLinearCustomViewsError(taskProviderErrorText(linearIssueReadError(error)))
-          setLinearCustomViewsLoading(false)
-        }
-      })
-    return () => {
-      cancelled = true
-    }
   }, [
     taskResumeApplied,
     taskSource,
@@ -111,63 +101,31 @@ export function useTaskPageLinearCustomViewEffects(model: TaskPageLinearInMioEff
       })
       return
     }
-    let cancelled = false
     setLinearCustomViewContentsLoading(true)
     setLinearCustomViewContentsError(null)
     const issueLimit = clampLinearIssueListLimit(linearCustomViewIssueLimit)
-    let release = () => {}
     if (selectedLinearCustomView.model === 'issue') {
-      release = observeLinearIssueRead(
+      return observeTaskPageLinearIssueCollection(
         listLinearCustomViewIssues(
           selectedLinearCustomView.id,
           selectedLinearCustomView.workspaceId,
           issueLimit,
           { force: linearRefreshNonce > 0, sourceContext: linearTaskSourceContext }
         ),
-        () => !cancelled,
-        (lease, view) => {
-          if (view.kind === 'abandoned') {
-            if (!cancelled) {
-              finishLinearLoading(false)
-            }
-            return
-          }
-          consumeLinearRead(lease, view, {
-            ...(view.data ? { data: view.data } : {}),
-            error:
-              view.kind === 'error'
-                ? taskProviderErrorText(linearIssueReadError(view.error))
-                : view.data?.errors?.length
-                  ? taskProviderErrorText(linearIssueReadError(view.data.errors[0].message))
-                  : null,
-            loading: view.kind === 'loading'
-          })
-        }
+        { read: consumeLinearRead, setLoading: finishLinearLoading }
       )
-    } else {
-      void listLinearCustomViewProjects(
+    }
+    return observeTaskPageLinearMetadata(
+      listLinearCustomViewProjects(
         selectedLinearCustomView.id,
         selectedLinearCustomView.workspaceId,
         LINEAR_ITEM_LIMIT,
         { force: linearRefreshNonce > 0, sourceContext: linearTaskSourceContext }
-      )
-        .then((result) => {
-          if (!cancelled) {
-            setLinearCustomViewProjectsResult(result)
-            setLinearCustomViewContentsLoading(false)
-          }
-        })
-        .catch((error) => {
-          if (!cancelled) {
-            setLinearCustomViewContentsError(taskProviderErrorText(linearIssueReadError(error)))
-            setLinearCustomViewContentsLoading(false)
-          }
-        })
-    }
-    return () => {
-      cancelled = true
-      release()
-    }
+      ),
+      setLinearCustomViewProjectsResult,
+      setLinearCustomViewContentsLoading,
+      setLinearCustomViewContentsError
+    )
   }, [
     consumeLinearRead,
     finishLinearLoading,
@@ -206,30 +164,16 @@ export function useTaskPageLinearCustomViewEffects(model: TaskPageLinearInMioEff
   ])
   return model
 }
-export type TaskPageLinearCustomViewEffectsModel = ReturnType<
-  typeof useTaskPageLinearCustomViewEffects
->
 
-export const LINEAR_CUSTOM_VIEW_MODELS = [
-  'issue',
-  'project'
-] satisfies readonly LinearCustomViewModel[]
+const LINEAR_CUSTOM_VIEW_MODELS = ['issue', 'project'] satisfies readonly LinearCustomViewModel[]
 
-export function mergeLinearCollectionResults<T>(
+function mergeLinearCollectionResults<T>(
   results: LinearCollectionResult<T>[]
 ): LinearCollectionResult<T> {
   const errors = results.flatMap((result) => result.errors ?? [])
   return {
     items: results.flatMap((result) => result.items),
-    ...(errors.length > 0
-      ? {
-          errors
-        }
-      : {}),
-    ...(results.some((result) => result.hasMore)
-      ? {
-          hasMore: true
-        }
-      : {})
+    ...(errors.length > 0 ? { errors } : {}),
+    ...(results.some((result) => result.hasMore) ? { hasMore: true } : {})
   }
 }

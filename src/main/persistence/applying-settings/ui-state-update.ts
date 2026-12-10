@@ -1,28 +1,8 @@
 import { normalizeGitGraphFilters } from '../../../shared/git/history/git-graph-filters'
-import { normalizeExplorerDisplayRootByWorktree } from '../../../shared/file-listing/file-explorer-display-root'
 import type { PersistedState } from '../../../shared/mio-profiles/persisted-state-types'
 import { getDefaultUIState } from '../../../shared/mio-profiles/constants'
-import { normalizeAgentActivityDisplayMode } from '../../../shared/agent-status/presentation/agent-activity-display-mode'
-import { normalizeWorktreeCardProperties } from '../../../shared/worktree/row-display/card-properties'
-import {
-  normalizeWorkspaceStatuses,
-  clampWorkspaceBoardColumnWidth,
-  clampWorkspaceBoardOpacity
-} from '../../../shared/workspace/status/workspace-statuses'
-import { normalizeUsagePercentageDisplay } from '../../../shared/agent-usage/display/usage-percentage-display'
-import { normalizeStatusBarUsageMode } from '../../../shared/status-bar/status-bar-usage-mode'
-import { normalizeStatusBarUsageFormat } from '../../../shared/status-bar/status-bar-usage-format'
-import { clampMarkdownTocPanelWidth } from '../../../shared/editor/markdown/markdown-toc-panel-width'
-import { normalizeSidebarBotsHeight } from '../../../shared/sidebar-bots-height'
-import { clampCombinedDiffFileTreeWidth } from '../../../shared/source-control/diff/combined-diff-file-tree-width'
-import {
-  normalizeExecutionHostScope,
-  normalizeVisibleExecutionHostIds,
-  normalizeExecutionHostOrder
-} from '../../../shared/execution-host/execution-host'
+import { normalizeExecutionHostScope } from '../../../shared/execution-host/execution-host'
 import { workspaceHostScopeForVisibleHosts } from '../../../shared/workspace-view/workspace-host-visibility'
-import { normalizeManualRepoOrder } from '../../../shared/repository/manual-repo-order'
-import { normalizeBrowserPageZoomLevel } from '../../../shared/browser/site-settings/browser-page-zoom'
 import { normalizeFeatureTipIds } from '../../../shared/feature-education/feature-tips'
 import { normalizeContextualTourIds } from '../../../shared/feature-education/contextual-tours/contextual-tours'
 import { normalizeFeatureInteractions } from '../../../shared/feature-education/interactions/feature-interactions'
@@ -33,13 +13,9 @@ import {
   type ProtectedSecretPersistence
 } from '../../credentials/protected-secret-persistence'
 import {
-  normalizeGroupBy,
-  normalizeProjectOrderBy,
-  normalizeNotificationsMutedByWorktree,
+  normalizePersistedUIFields,
   normalizeRightSidebarExplorerView,
-  normalizeRightSidebarTab,
-  normalizeShowDotfilesByWorktree,
-  normalizeSortBy
+  normalizeRightSidebarTab
 } from './ui-selection-normalization'
 import {
   mergeContextualTourSeenIds,
@@ -102,11 +78,7 @@ export function updatePersistedUI(
             operations.state.ui?.rightSidebarExplorerView,
             nextRightSidebarTab
           )
-  const nextVisibleWorkspaceHostIds = normalizeVisibleExecutionHostIds(
-    sanitizedUpdates.visibleWorkspaceHostIds !== undefined
-      ? sanitizedUpdates.visibleWorkspaceHostIds
-      : operations.state.ui?.visibleWorkspaceHostIds
-  )
+  const normalizedFields = normalizePersistedUIFields(operations.state.ui, durableUpdates)
   const nextUI = {
     ...currentUI,
     ...durableUpdates,
@@ -114,108 +86,24 @@ export function updatePersistedUI(
       currentUI.workspaceCleanup,
       durableUpdates.workspaceCleanup
     ),
-    groupBy: durableUpdates.groupBy
-      ? normalizeGroupBy(durableUpdates.groupBy)
-      : normalizeGroupBy(operations.state.ui?.groupBy),
-    sortBy: durableUpdates.sortBy
-      ? normalizeSortBy(durableUpdates.sortBy)
-      : normalizeSortBy(operations.state.ui?.sortBy),
-    projectOrderBy: sanitizedUpdates.projectOrderBy
-      ? normalizeProjectOrderBy(sanitizedUpdates.projectOrderBy)
-      : normalizeProjectOrderBy(operations.state.ui?.projectOrderBy),
+    ...normalizedFields,
     activeView: currentUI.activeView,
     rightSidebarTab: nextRightSidebarTab,
     rightSidebarExplorerView: nextRightSidebarExplorerView,
-    worktreeCardProperties:
-      sanitizedUpdates.worktreeCardProperties !== undefined
-        ? normalizeWorktreeCardProperties(sanitizedUpdates.worktreeCardProperties)
-        : normalizeWorktreeCardProperties(operations.state.ui?.worktreeCardProperties),
-    agentActivityDisplayMode:
-      sanitizedUpdates.agentActivityDisplayMode !== undefined
-        ? normalizeAgentActivityDisplayMode(sanitizedUpdates.agentActivityDisplayMode)
-        : normalizeAgentActivityDisplayMode(operations.state.ui?.agentActivityDisplayMode),
-    workspaceStatuses:
-      sanitizedUpdates.workspaceStatuses !== undefined
-        ? normalizeWorkspaceStatuses(sanitizedUpdates.workspaceStatuses)
-        : normalizeWorkspaceStatuses(operations.state.ui?.workspaceStatuses),
-    workspaceBoardOpacity: clampWorkspaceBoardOpacity(
-      sanitizedUpdates.workspaceBoardOpacity ?? operations.state.ui?.workspaceBoardOpacity
-    ),
-    workspaceBoardColumnWidth: clampWorkspaceBoardColumnWidth(
-      sanitizedUpdates.workspaceBoardColumnWidth ?? operations.state.ui?.workspaceBoardColumnWidth
-    ),
-    // An explicit null is the double-click reset, so it must not fall back to the saved height.
-    sidebarBotsHeight:
-      normalizeSidebarBotsHeight(
-        sanitizedUpdates.sidebarBotsHeight !== undefined
-          ? sanitizedUpdates.sidebarBotsHeight
-          : operations.state.ui?.sidebarBotsHeight
-      ) ?? undefined,
-    sidebarProjectsFirst:
-      (sanitizedUpdates.sidebarProjectsFirst ?? operations.state.ui?.sidebarProjectsFirst) === true,
-    syncTaskStatusFromWorkspaceBoard:
-      sanitizedUpdates.syncTaskStatusFromWorkspaceBoard !== undefined
-        ? sanitizedUpdates.syncTaskStatusFromWorkspaceBoard === true
-        : operations.state.ui?.syncTaskStatusFromWorkspaceBoard === true,
-    usagePercentageDisplay: normalizeUsagePercentageDisplay(
-      sanitizedUpdates.usagePercentageDisplay ?? operations.state.ui?.usagePercentageDisplay
-    ),
-    statusBarUsageMode: normalizeStatusBarUsageMode(
-      sanitizedUpdates.statusBarUsageMode ?? operations.state.ui?.statusBarUsageMode
-    ),
-    statusBarUsageFormat: normalizeStatusBarUsageFormat(
-      sanitizedUpdates.statusBarUsageFormat ?? operations.state.ui?.statusBarUsageFormat
-    ),
-    markdownTocPanelWidth: clampMarkdownTocPanelWidth(
-      sanitizedUpdates.markdownTocPanelWidth ?? operations.state.ui?.markdownTocPanelWidth
-    ),
-    combinedDiffFileTreeWidth: clampCombinedDiffFileTreeWidth(
-      sanitizedUpdates.combinedDiffFileTreeWidth ?? operations.state.ui?.combinedDiffFileTreeWidth
-    ),
-    visibleWorkspaceHostIds: nextVisibleWorkspaceHostIds,
     // Paired clients may write only visible hosts; derive scope so all-hosts cannot override them.
     ...(sanitizedUpdates.visibleWorkspaceHostIds !== undefined &&
     sanitizedUpdates.workspaceHostScope === undefined
       ? {
           workspaceHostScope: workspaceHostScopeForVisibleHosts(
-            nextVisibleWorkspaceHostIds,
+            normalizedFields.visibleWorkspaceHostIds,
             normalizeExecutionHostScope(currentUI.workspaceHostScope)
           )
         }
       : {}),
-    agentsVisibleHostIds:
-      sanitizedUpdates.agentsVisibleHostIds !== undefined
-        ? normalizeVisibleExecutionHostIds(sanitizedUpdates.agentsVisibleHostIds)
-        : normalizeVisibleExecutionHostIds(operations.state.ui?.agentsVisibleHostIds),
-    workspaceHostOrder:
-      sanitizedUpdates.workspaceHostOrder !== undefined
-        ? normalizeExecutionHostOrder(sanitizedUpdates.workspaceHostOrder)
-        : normalizeExecutionHostOrder(operations.state.ui?.workspaceHostOrder),
-    manualRepoOrder:
-      sanitizedUpdates.manualRepoOrder !== undefined
-        ? normalizeManualRepoOrder(sanitizedUpdates.manualRepoOrder)
-        : normalizeManualRepoOrder(operations.state.ui?.manualRepoOrder),
-    browserDefaultZoomLevel: normalizeBrowserPageZoomLevel(
-      sanitizedUpdates.browserDefaultZoomLevel ?? operations.state.ui?.browserDefaultZoomLevel
-    ),
-    explorerDisplayRootByWorktree:
-      sanitizedUpdates.explorerDisplayRootByWorktree !== undefined
-        ? normalizeExplorerDisplayRootByWorktree(sanitizedUpdates.explorerDisplayRootByWorktree)
-        : normalizeExplorerDisplayRootByWorktree(
-            operations.state.ui?.explorerDisplayRootByWorktree
-          ),
     gitGraphFiltersByWorktree:
       sanitizedUpdates.gitGraphFiltersByWorktree !== undefined
         ? normalizeGitGraphFilters(sanitizedUpdates.gitGraphFiltersByWorktree)
         : operations.state.ui?.gitGraphFiltersByWorktree,
-    showDotfilesByWorktree:
-      sanitizedUpdates.showDotfilesByWorktree !== undefined
-        ? normalizeShowDotfilesByWorktree(sanitizedUpdates.showDotfilesByWorktree)
-        : normalizeShowDotfilesByWorktree(operations.state.ui?.showDotfilesByWorktree),
-    notificationsMutedByWorktree:
-      sanitizedUpdates.notificationsMutedByWorktree !== undefined
-        ? normalizeNotificationsMutedByWorktree(sanitizedUpdates.notificationsMutedByWorktree)
-        : normalizeNotificationsMutedByWorktree(operations.state.ui?.notificationsMutedByWorktree),
     // Union dismissals so stale clients cannot revive one-time tips.
     featureTipsSeenIds:
       sanitizedUpdates.featureTipsSeenIds !== undefined

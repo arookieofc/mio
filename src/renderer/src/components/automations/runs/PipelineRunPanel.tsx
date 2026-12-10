@@ -11,24 +11,31 @@ import { activateAiVaultStructuredSession } from '@/lib/agent-session/open/activ
 import { sendStructuredAgentSessionMessage } from '@/components/native-chat/session/structured/delivery/structured-agent-session-message-sender'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import type { AutomationRun } from '../../../../../shared/automations/history/automation-run'
-import { summarizePipelineRun } from '../../../../../shared/automations/pipeline-run-summary'
+import {
+  activeWorkflowDecision,
+  summarizePipelineRun
+} from '../../../../../shared/automations/pipeline-run-summary'
 import type { AutomationAuthorityRef } from '../../../../../shared/automations/ownership/automation-owner-ref'
 import { getAutomationAuthorityTarget } from '../hosts/automation-host-client'
 
 import { PipelineRunApprovalHistory } from './PipelineRunApprovalHistory'
+import { BugfixRunEvidence } from './BugfixRunEvidence'
 import { PipelineCurrentWork } from './PipelineCurrentWork'
 import { PipelineActivityTimeline } from './PipelineActivityTimeline'
 import { GitHubWorkflowRunEvidence } from './GitHubWorkflowRunEvidence'
 import { PipelineRunTrace, type PipelineRunTasks } from './PipelineRunTrace'
+import { PipelineRunBaselineComparison } from './PipelineRunBaselineComparison'
 
 export function PipelineRunPanel({
   run,
+  runs,
   authority,
   now
 }: {
   run: AutomationRun
+  runs: readonly AutomationRun[]
   authority: AutomationAuthorityRef
-  now?: number
+  now: number
 }) {
   const t = useTranslate()
   const target = useMemo(() => getAutomationAuthorityTarget(authority), [authority])
@@ -99,6 +106,7 @@ export function PipelineRunPanel({
   )?.githubGate?.automatic
   const reviewReportTask = automaticMerge ? checkedParent?.parents[0] : pendingMerge?.taskId
   const workflowSummary = snapshot.pipeline && summarizePipelineRun(snapshot.pipeline, run.status)
+  const decision = activeWorkflowDecision(run.workflowSummary, now)
   const send = async (text: string, clearDraft = false) => {
     if (!session || sending || !text.trim()) {
       return
@@ -130,7 +138,7 @@ export function PipelineRunPanel({
     }
     setSending(false)
   }
-  return (
+  const coordinatorPanel = (
     <section className="flex flex-col gap-3 rounded-lg border border-border p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="flex items-center gap-2 text-sm font-semibold">
@@ -267,6 +275,32 @@ export function PipelineRunPanel({
         target={target}
         pairingRevision={authority.kind === 'runtime' ? authority.pairingRevision : undefined}
       />
+      {snapshot.pipeline && (
+        <PipelineRunBaselineComparison
+          run={run}
+          runs={runs}
+          current={snapshot.pipeline}
+          currentTasks={snapshot.tasks}
+          target={target}
+          pairingRevision={authority.kind === 'runtime' ? authority.pairingRevision : undefined}
+        />
+      )}
     </section>
+  )
+  return (
+    <>
+      {snapshot.pipeline?.graph.nodes.some(
+        (node) => node.testGate && 'regression' in node.testGate
+      ) && (
+        <BugfixRunEvidence
+          state={snapshot.pipeline}
+          objective={snapshot.objective}
+          target={target}
+          active={run.status === 'pending' || run.status === 'dispatched'}
+          decision={run.status === 'dispatched' ? (decision?.node ?? decision?.kind) : undefined}
+        />
+      )}
+      {coordinatorPanel}
+    </>
   )
 }

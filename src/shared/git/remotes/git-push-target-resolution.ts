@@ -1,6 +1,6 @@
 import type { GitCommandRunner } from './git-effective-upstream'
 import { gitRefTargetsBranchOnRemote } from './git-remote-branch-name'
-import { findGitRemoteNameByFetchUrl } from './git-remote-url-index'
+import { findGitRemoteNameForUrl } from './git-remote-url-index'
 import { createGitConfigSnapshotRunner } from '../commands/git-config-snapshot-runner'
 import { getGitCurrentBranchName } from '../refs/git-current-branch'
 
@@ -28,24 +28,11 @@ type ConfiguredPushRemote = {
   branchRemote: string | null
 }
 
-// remote -v replaces serial per-remote get-url calls while preserving insteadOf-expanded fetch URLs.
-async function findRemoteNameForUrl(
-  runGit: GitCommandRunner,
-  remoteUrl: string
-): Promise<string | null> {
-  try {
-    const { stdout } = await runGit(['remote', '-v'])
-    return findGitRemoteNameByFetchUrl(stdout, (candidateUrl) => candidateUrl === remoteUrl)
-  } catch {
-    return null
-  }
-}
-
 async function normalizePushRemote(runGit: GitCommandRunner, remote: string): Promise<string> {
   if (!isUrlValuedRemote(remote)) {
     return remote
   }
-  return (await findRemoteNameForUrl(runGit, remote)) ?? remote
+  return (await findGitRemoteNameForUrl(runGit, remote)) ?? remote
 }
 
 async function getConfiguredPushRemote(

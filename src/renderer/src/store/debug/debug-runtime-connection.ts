@@ -14,9 +14,10 @@ import { toRuntimeWorktreeSelector } from '@/runtime/rpc/targets/runtime-worktre
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { subscribeRuntimeRpc } from '@/runtime/rpc/subscriptions/runtime-rpc-subscribe'
 import { invokeNative, isTauriNativeHost } from '@/web/tauri-native-host'
+import type { DebugCapabilities } from './debug-session-types'
 
 export type DebugCommand = OpenIdeaDebugOperation['command']
-type EventListener = (payload: OpenIdeaDebugEvent) => void
+type EventListener = (payload: OpenIdeaDebugEvent, stopSequence?: number) => void
 let active: RuntimeDebugConnection | undefined
 let releasing: Promise<unknown> | undefined
 export function currentDebugConnection() {
@@ -31,6 +32,15 @@ export function invokeDebug<T>(
   args: Record<string, unknown> = {}
 ): Promise<T> {
   return active ? active.call(command, args) : invokeNative<T>(`mio_debug_${command}`, args)
+}
+
+export async function debugCapabilities(session: number): Promise<DebugCapabilities> {
+  const connection = active
+  const result = await invokeDebug<DebugCapabilities>('capabilities', { session })
+  return {
+    ...result,
+    restartFrame: result.restartFrame && (connection?.supportsFrameRestart ?? isTauriNativeHost())
+  }
 }
 
 class RuntimeDebugConnection {
@@ -49,6 +59,7 @@ class RuntimeDebugConnection {
     readonly context: OpenIdeaEditorContext,
     readonly target: RuntimeClientTarget,
     readonly supportsDataBreakpoints: boolean,
+    readonly supportsFrameRestart: boolean,
     private readonly emit: EventListener,
     private readonly lost: (message: string) => void
   ) {
@@ -116,7 +127,7 @@ class RuntimeDebugConnection {
               this.end(frame.message)
             } else if (frame.sequence === this.sequence + 1) {
               this.sequence = frame.sequence
-              this.emit(frame.payload)
+              this.emit(frame.payload, frame.sequence)
             } else if (frame.sequence > this.sequence) {
               fail(new Error('Debug event stream interrupted'))
             }
@@ -236,12 +247,14 @@ export async function connectDebugTransport(
       configured: boolean
       debugProtocol?: number
       dataBreakpointsProtocol?: number
+      restartFrameProtocol?: number
     }>(target, 'editor.openIdeaStatus', {}, { wake: true }).catch(() => null)
     if (status?.configured && status.debugProtocol === 1) {
       const next = new RuntimeDebugConnection(
         context,
         target,
         status.dataBreakpointsProtocol === 1,
+        status.restartFrameProtocol === 1,
         onEvent,
         onLost
       )

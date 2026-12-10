@@ -21,11 +21,6 @@ let host: HeavyWorkerHost = {
   pauseMessage: () => null
 }
 
-/** Electron main hosts these in a utility process; miod, the AI Vault child and tests keep threads. */
-export function setHeavyWorkerHost(next: HeavyWorkerHost): void {
-  host = next
-}
-
 /** Workers whose input can be a whole transcript or tree: their OOM must not end the app. */
 export function spawnHeavyWorker(
   filename: string | URL,
@@ -37,9 +32,4 @@ export function spawnHeavyWorker(
 /** A user asked for this work: lift a pause left by repeated crashes before starting it. */
 export function retryHeavyWorkers(): void {
   host.retry()
-}
-
-/** Lets a caller skip its own preparation (e.g. a `du` per worktree) for work a paused host refuses. */
-export function heavyWorkersPauseMessage(): string | null {
-  return host.pauseMessage()
 }

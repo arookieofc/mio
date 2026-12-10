@@ -4,6 +4,7 @@ import {
   type RoadmapZoom,
   ROADMAP_DAY_MS
 } from '../../../../../shared/github/projects/project-roadmap-timeline'
+import { trimBoundedCollection } from '../../../../../shared/collections/bounded-collection'
 
 export type RoadmapTickLabel = { label: string; sublabel: string | null }
 
@@ -21,13 +22,7 @@ function cachedFormatter(
   if (!formatter) {
     formatter = new Intl.DateTimeFormat(locale, options)
     cache.set(locale, formatter)
-    while (cache.size > MAX_FORMATTER_LOCALES) {
-      const oldest = cache.keys().next()
-      if (oldest.done) {
-        break
-      }
-      cache.delete(oldest.value)
-    }
+    trimBoundedCollection(cache, MAX_FORMATTER_LOCALES)
   }
   return formatter
 }

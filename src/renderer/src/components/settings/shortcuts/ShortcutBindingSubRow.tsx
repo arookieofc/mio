@@ -1,24 +1,12 @@
 import React from 'react'
-import type { KeybindingActionId, KeybindingInput } from '../../../../../shared/keybindings/types'
 import { ShortcutRecorderButton } from './ShortcutRecorderButton'
 import { ShortcutRemoveButton } from './ShortcutRemoveButton'
 
-type ShortcutBindingSubRowProps = {
-  actionId: KeybindingActionId
-  title: string
-  platform: NodeJS.Platform
-  isDigitIndex: boolean
-  // The chord this row edits, or null for the transient "add a new binding" slot.
-  binding: string | null
-  bindingIndex: number
-  bindingCount: number
-  recording: boolean
-  isAppendSlot?: boolean
-  onStartRecording: (actionId: KeybindingActionId, index: number) => void
-  onCancelRecording: () => void
-  onCapture: (actionId: KeybindingActionId, input: KeybindingInput) => void
-  onClearError: (actionId: KeybindingActionId) => void
-  onRemove: (actionId: KeybindingActionId, index: number) => void
+type ShortcutBindingSubRowProps = Omit<
+  React.ComponentProps<typeof ShortcutRecorderButton>,
+  'compact'
+> & {
+  onRemove: React.ComponentProps<typeof ShortcutRemoveButton>['onRemove']
 }
 
 // Align extra bindings with the command row’s recorder.

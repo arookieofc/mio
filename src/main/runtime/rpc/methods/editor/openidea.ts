@@ -1,5 +1,13 @@
+import { OPENIDEA_STRUCTURAL_METHODS } from './openidea-structural'
+import { OPENIDEA_TEST_NAVIGATION_METHODS } from './openidea-test-navigation'
+import { OPENIDEA_SAVE_TEXT_METHODS } from './openidea-save-text'
+import { OPENIDEA_LIBRARY_SOURCE_METHODS } from './openidea-library-source'
+import { OpenIdeaFileHistoryParams } from '../../../../../shared/rpc-contract/editor/openidea-file-history'
+import { readOpenIdeaFileHistory } from '../../../../editor/openidea/openidea-file-history'
 import { OpenIdeaProblemsParams } from '../../../../../shared/rpc-contract/editor/openidea-problems'
 import { inspectProjectProblems } from '../../../../editor/openidea/openidea-project-problems'
+import { OpenIdeaFileUsagesParams } from '../../../../../shared/rpc-contract/editor/openidea-file-usages'
+import { readOpenIdeaFileUsages } from '../../../../editor/openidea/openidea-file-usages'
 import { OpenIdeaFileMoveParams } from '../../../../../shared/rpc-contract/editor/openidea-file-move'
 import { runFileMove } from '../../../../editor/openidea/openidea-file-move'
 import {
@@ -12,17 +20,16 @@ import {
   manageToolInstall
 } from '../../../../editor/openidea/openidea-project-tools'
 import { realpath } from 'node:fs/promises'
-import { canonicalProjectPath } from '../../../../editor/openidea/openidea-project-path'
 import { OPENIDEA_DEBUG_METHODS } from './openidea-debug'
+import { OPENIDEA_DIRECTORY_COMPARE_METHODS } from './openidea-directory-compare'
 import { OpenIdeaDocumentParams } from '../../../../../shared/rpc-contract/editor/openidea-document'
 import { rpcCallerOperationKey } from '../../callers/rpc-caller-identity'
-import type { RpcContext } from '../../core'
 import { runProjectOperation } from '../../../../editor/openidea/openidea-project-run'
 import {
   OpenIdeaRunParams,
   OpenIdeaTrustRunProject
 } from '../../../../../shared/rpc-contract/editor/openidea-run'
-import { resolveOpenIdeaWorkspace } from './openidea-workspace'
+import { resolveEditorFile, resolveOpenIdeaWorkspace } from './openidea-workspace'
 import { searchOpenIdeaSymbols } from '../../../../editor/openidea/openidea-project-symbols'
 import {
   OpenIdeaCompletionParams,
@@ -34,35 +41,15 @@ import {
   completeOpenIdeaSnapshot,
   runOpenIdeaDocumentOperation
 } from '../../../../editor/openidea/openidea-project'
-import { requireLocalRuntimeFileRoute, resolveFileExplorerPath } from '../../../files/file-target'
 import { defineMethod } from '../../core'
-
-async function resolveEditorFile(
-  runtime: RpcContext['runtime'],
-  params: { worktree: string; relativePath: string },
-  closing = false
-) {
-  const binary = await configuredOpenIdeaServer()
-  if (!binary) {
-    throw new Error('OpenIDEA server is not configured')
-  }
-  const target = await resolveFileExplorerPath(runtime, params.worktree, params.relativePath)
-  requireLocalRuntimeFileRoute(target)
-  if (closing) {
-    return {
-      binary,
-      workspace: target.worktree.id,
-      root: await realpath(target.worktree.path),
-      file: target.path
-    }
-  }
-  const root = await realpath(target.worktree.path)
-  const file = await canonicalProjectPath(root, target.path)
-  return { binary, root, file, workspace: target.worktree.id }
-}
 
 export const OPENIDEA_METHODS = [
   ...OPENIDEA_DEBUG_METHODS,
+  ...OPENIDEA_DIRECTORY_COMPARE_METHODS,
+  ...OPENIDEA_TEST_NAVIGATION_METHODS,
+  ...OPENIDEA_SAVE_TEXT_METHODS,
+  ...OPENIDEA_LIBRARY_SOURCE_METHODS,
+  ...OPENIDEA_STRUCTURAL_METHODS,
   defineMethod({
     name: 'editor.openIdeaStatus',
     permission: 'workspace',
@@ -71,17 +58,38 @@ export const OPENIDEA_METHODS = [
       configured: Boolean(await configuredOpenIdeaServer()),
       documentProtocol: 1,
       navigationProtocol: 1,
-      semanticViewsProtocol: 2,
+      testNavigationProtocol: 2,
+      semanticViewsProtocol: 7,
       renameProtocol: 1,
-      quickFixProtocol: 1,
+      quickFixProtocol: 3,
+      changeSignatureProtocol: 1,
+      fileHistoryProtocol: 1,
       documentActionsProtocol: 1,
       fileMoveProtocol: 1,
+      fileUsagesProtocol: 1,
+      workspaceReplaceProtocol: 1,
+      structuralSearchProtocol: 1,
+      directoryCompareProtocol: 1,
       toolsProtocol: 1,
       serviceInstallProtocol: 1,
       dataBreakpointsProtocol: 1,
+      restartFrameProtocol: 1,
       debugPresetsProtocol: 1,
       debugProtocol: 1
     })
+  }),
+  defineMethod({
+    name: 'editor.fileUsages',
+    permission: 'workspace',
+    params: OpenIdeaFileUsagesParams,
+    handler: async ({ worktree, expectedRoot, relativePath }, ctx) => {
+      const binary = await configuredOpenIdeaServer()
+      const owner = await resolveOpenIdeaWorkspace(ctx, worktree)
+      if (!binary || owner.root !== (await realpath(expectedRoot))) {
+        return { kind: 'unavailable' }
+      }
+      return readOpenIdeaFileUsages(binary, owner, relativePath, ctx.signal)
+    }
   }),
   defineMethod({
     name: 'editor.refactorFileMove',
@@ -203,6 +211,24 @@ export const OPENIDEA_METHODS = [
     }
   }),
   defineMethod({
+    name: 'editor.fileHistory',
+    permission: 'workspace',
+    params: OpenIdeaFileHistoryParams,
+    handler: async (params, { runtime, caller }) => {
+      if (!caller) {
+        throw new Error('Editor history owner unavailable')
+      }
+      const { binary, root, file } = await resolveEditorFile(runtime, params)
+      return readOpenIdeaFileHistory(
+        binary,
+        root,
+        file,
+        rpcCallerOperationKey(caller),
+        params.operation
+      )
+    }
+  }),
+  defineMethod({
     name: 'editor.document',
     permission: 'workspace',
     params: OpenIdeaDocumentParams,
@@ -214,6 +240,10 @@ export const OPENIDEA_METHODS = [
         runtime,
         params,
         params.operation.kind === 'close'
+          ? 'closing'
+          : 'ticket' in params.operation
+            ? 'ticket'
+            : 'existing'
       )
       return runOpenIdeaDocumentOperation(
         binary,

@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict'
 import { writeFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
+import { join } from 'node:path'
+import { assertReadyHidden, createDevelopmentRendererProbe } from './hidden-renderer-connection.mjs'
 
 // Live Windows proof for the rich-markdown DOM context menu: under the Tauri
 // host the gate is on, the model module loads in the real renderer bundle,
@@ -10,12 +9,10 @@ import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer
 // applies Bold. Skips the UI half when no markdown editor is open so the
 // shared dev workspace is never disturbed. Refuses visible windows and
 // foreign checkouts.
-const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
-const connections = new Set()
+const { root, connections, connectRenderer } = createDevelopmentRendererProbe()
 let page
 try {
-  page = await connectDevelopmentRenderer(endpoint, connections)
+  page = await connectRenderer()
   await assertReadyHidden(page, root)
   const gate = await page.evaluate(async () => {
     const model = await import('/src/components/editor/rich-markdown-dom-context-menu-model.ts')

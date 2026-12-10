@@ -3,7 +3,7 @@ import type { Translate } from '@/i18n/use-translate'
 import type { LinuxPackageCommandUnavailableReason } from '../../../../shared/updater/update-status-types'
 import { isReleaseChannel, type ReleaseChannel } from '../../../../shared/updater/release-channel'
 import {
-  UPDATER_FAILURE_COPY,
+  UPDATER_FAILURE_COPY as EN,
   type UpdaterFailureCode
 } from '../../../../shared/updater/updater-failure-copy'
 
@@ -24,187 +24,6 @@ export function getReleaseChannelLabel(channel: string, t: Translate = translate
 type Param = (name: string) => string | null
 type CountParam = (name: string) => number | null
 
-// null = required params missing; caller shows the host's English message.
-const COPY: Record<UpdaterFailureCode, (param: Param, count: CountParam) => string | null> = {
-  automaticInstallTerminalBusy: () =>
-    translate(
-      'updates.failure.automaticInstallTerminalBusy',
-      UPDATER_FAILURE_COPY.automaticInstallTerminalBusy
-    ),
-  macStagingTimeout: () =>
-    translate('updates.failure.macStagingTimeout', UPDATER_FAILURE_COPY.macStagingTimeout),
-  automaticInstallCheckpointFailed: () =>
-    translate(
-      'updates.failure.automaticInstallCheckpointFailed',
-      UPDATER_FAILURE_COPY.automaticInstallCheckpointFailed
-    ),
-  releaseNotReady: () =>
-    translate('updates.failure.releaseNotReady', UPDATER_FAILURE_COPY.releaseNotReady),
-  updateServerUnreachable: () =>
-    translate(
-      'updates.failure.updateServerUnreachable',
-      UPDATER_FAILURE_COPY.updateServerUnreachable
-    ),
-  channelUnsupportedPlatform: (param) => {
-    const channel = param('channel')
-    return channel === null
-      ? null
-      : translate(
-          'updates.failure.channelUnsupportedPlatform',
-          UPDATER_FAILURE_COPY.channelUnsupportedPlatform,
-          {
-            channel: getReleaseChannelLabel(channel)
-          }
-        )
-  },
-  unsignedDevChannel: (param) => {
-    const channel = param('channel')
-    return channel === null
-      ? null
-      : translate('updates.failure.unsignedDevChannel', UPDATER_FAILURE_COPY.unsignedDevChannel, {
-          channel: getReleaseChannelLabel(channel)
-        })
-  },
-  linuxPackageMissing: () =>
-    translate('updates.failure.linuxPackageMissing', UPDATER_FAILURE_COPY.linuxPackageMissing),
-  linuxPackageNotRegular: () =>
-    translate(
-      'updates.failure.linuxPackageNotRegular',
-      UPDATER_FAILURE_COPY.linuxPackageNotRegular
-    ),
-  linuxPackageHashMismatch: () =>
-    translate(
-      'updates.failure.linuxPackageHashMismatch',
-      UPDATER_FAILURE_COPY.linuxPackageHashMismatch
-    ),
-  linuxPackageReadFailed: () =>
-    translate(
-      'updates.failure.linuxPackageReadFailed',
-      UPDATER_FAILURE_COPY.linuxPackageReadFailed
-    ),
-  linuxPackageNoSudo: () =>
-    translate('updates.failure.linuxPackageNoSudo', UPDATER_FAILURE_COPY.linuxPackageNoSudo),
-  linuxPackageNoPackageManager: () =>
-    translate(
-      'updates.failure.linuxPackageNoPackageManager',
-      UPDATER_FAILURE_COPY.linuxPackageNoPackageManager
-    ),
-  linuxPackageInvalidPath: () =>
-    translate(
-      'updates.failure.linuxPackageInvalidPath',
-      UPDATER_FAILURE_COPY.linuxPackageInvalidPath
-    ),
-  linuxPackageMarkerUnusable: () =>
-    translate(
-      'updates.failure.linuxPackageMarkerUnusable',
-      UPDATER_FAILURE_COPY.linuxPackageMarkerUnusable
-    ),
-  linuxPackageExternallyManaged: () =>
-    translate(
-      'updates.failure.linuxPackageExternallyManaged',
-      UPDATER_FAILURE_COPY.linuxPackageExternallyManaged
-    ),
-  linuxPackageManualInstall: () =>
-    translate(
-      'updates.failure.linuxPackageManualInstall',
-      UPDATER_FAILURE_COPY.linuxPackageManualInstall
-    ),
-  linuxPackageMetadataUnusable: () =>
-    translate(
-      'updates.failure.linuxPackageMetadataUnusable',
-      UPDATER_FAILURE_COPY.linuxPackageMetadataUnusable
-    ),
-  teamUpdatePolicy: () =>
-    translate('updates.failure.teamUpdatePolicy', 'Your team manages Mio updates.'),
-  unknownReleaseChannel: (param) => {
-    const channel = param('channel')
-    return channel === null
-      ? null
-      : translate(
-          'updates.failure.unknownReleaseChannel',
-          UPDATER_FAILURE_COPY.unknownReleaseChannel,
-          { channel }
-        )
-  },
-  invalidReleaseTag: (param) => {
-    const tag = param('tag')
-    return tag === null
-      ? null
-      : translate('updates.failure.invalidReleaseTag', UPDATER_FAILURE_COPY.invalidReleaseTag, {
-          tag
-        })
-  },
-  releaseRepoNotFound: (param) => {
-    const repo = param('repo')
-    return repo === null
-      ? null
-      : translate('updates.failure.releaseRepoNotFound', UPDATER_FAILURE_COPY.releaseRepoNotFound, {
-          repo
-        })
-  },
-  releaseListFailed: (param, count) => {
-    const channel = param('channel')
-    const status = count('status')
-    return channel === null || status === null
-      ? null
-      : translate('updates.failure.releaseListFailed', UPDATER_FAILURE_COPY.releaseListFailed, {
-          channel: getReleaseChannelLabel(channel),
-          status
-        })
-  },
-  releaseListUnreadable: (param) => {
-    const channel = param('channel')
-    return channel === null
-      ? null
-      : translate(
-          'updates.failure.releaseListUnreadable',
-          UPDATER_FAILURE_COPY.releaseListUnreadable,
-          { channel: getReleaseChannelLabel(channel) }
-        )
-  },
-  rateLimitedSoon: () =>
-    translate('updates.failure.rateLimitedSoon', UPDATER_FAILURE_COPY.rateLimitedSoon),
-  rateLimitedSoonSignedOut: () =>
-    translate(
-      'updates.failure.rateLimitedSoonSignedOut',
-      UPDATER_FAILURE_COPY.rateLimitedSoonSignedOut
-    ),
-  rateLimitedInMinute: () =>
-    translate('updates.failure.rateLimitedInMinute', UPDATER_FAILURE_COPY.rateLimitedInMinute),
-  rateLimitedInMinuteSignedOut: () =>
-    translate(
-      'updates.failure.rateLimitedInMinuteSignedOut',
-      UPDATER_FAILURE_COPY.rateLimitedInMinuteSignedOut
-    ),
-  rateLimitedInMinutes: (_param, count) => {
-    const minutes = count('count')
-    return minutes === null
-      ? null
-      : translate(
-          'updates.failure.rateLimitedInMinutes',
-          UPDATER_FAILURE_COPY.rateLimitedInMinutes,
-          {
-            count: minutes,
-            defaultValue_one: 'GitHub rate limit reached. Try again in about {{count}} minute.'
-          }
-        )
-  },
-  rateLimitedInMinutesSignedOut: (_param, count) => {
-    const minutes = count('count')
-    return minutes === null
-      ? null
-      : translate(
-          'updates.failure.rateLimitedInMinutesSignedOut',
-          UPDATER_FAILURE_COPY.rateLimitedInMinutesSignedOut,
-          {
-            count: minutes,
-            defaultValue_one:
-              "GitHub rate limit reached. Try again in about {{count}} minute, or run `gh auth login` so Mio can use your account's higher limit."
-          }
-        )
-  }
-}
-
 const COMMAND_UNAVAILABLE_CODES: Record<LinuxPackageCommandUnavailableReason, UpdaterFailureCode> =
   {
     'no-sudo': 'linuxPackageNoSudo',
@@ -212,8 +31,71 @@ const COMMAND_UNAVAILABLE_CODES: Record<LinuxPackageCommandUnavailableReason, Up
   }
 
 function isUpdaterFailureCode(code: unknown): code is UpdaterFailureCode {
-  return typeof code === 'string' && Object.hasOwn(COPY, code)
+  return typeof code === 'string' && Object.hasOwn(EN, code)
 }
+
+type Copy = Record<UpdaterFailureCode, (param: Param, count: CountParam) => string | null>
+
+function isCopy(copy: Record<string, Copy[UpdaterFailureCode]>): copy is Copy {
+  return Object.keys(EN).every((code) => typeof copy[code] === 'function')
+}
+
+const PLURAL_ONE = {
+  rateLimitedInMinutes: 'GitHub rate limit reached. Try again in about {{count}} minute.',
+  rateLimitedInMinutesSignedOut:
+    "GitHub rate limit reached. Try again in about {{count}} minute, or run `gh auth login` so Mio can use your account's higher limit."
+}
+
+// null = required params missing; caller shows the host's English message.
+const copy = Object.fromEntries(
+  Object.keys(EN)
+    .filter(isUpdaterFailureCode)
+    .map((code) => [
+      code,
+      (param: Param, count: CountParam) => {
+        const fallback = EN[code]
+        if (code === 'rateLimitedInMinutes' || code === 'rateLimitedInMinutesSignedOut') {
+          const minutes = count('count')
+          return minutes === null
+            ? null
+            : translate(`updates.failure.${code}`, fallback, {
+                count: minutes,
+                defaultValue_one: PLURAL_ONE[code]
+              })
+        }
+        const names = [...fallback.matchAll(/\{\{(\w+)\}\}/g)].map((match) => match[1])
+        if (names.length === 0) {
+          return translate(`updates.failure.${code}`, fallback)
+        }
+        const values: Record<string, string | number> = {}
+        for (const name of names) {
+          if (name === 'status') {
+            const status = count(name)
+            if (status === null) {
+              return null
+            }
+            values[name] = status
+            continue
+          }
+          const value = param(name)
+          if (value === null) {
+            return null
+          }
+          values[name] =
+            name === 'channel' && code !== 'unknownReleaseChannel'
+              ? getReleaseChannelLabel(value)
+              : value
+        }
+        return translate(`updates.failure.${code}`, fallback, values)
+      }
+    ])
+)
+
+if (!isCopy(copy)) {
+  throw new Error('Updater error copy is incomplete.')
+}
+
+const COPY: Copy = copy
 
 function codedText(code: unknown, params: unknown): string | null {
   if (!isUpdaterFailureCode(code)) {

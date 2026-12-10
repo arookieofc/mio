@@ -38,5 +38,3 @@ export type AiVaultScanProgressUpdate = {
   scanKey: string
   progress: AiVaultScanProgress | null
 }
-
-export const AI_VAULT_SCAN_PROGRESS_CHANNEL = 'aiVault:scanProgress'

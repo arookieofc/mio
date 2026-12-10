@@ -5,14 +5,6 @@ import {
 } from '@/diagnostics/react-commits/react-commit-cascade-store-write-samples'
 import type { StateCreator } from 'zustand'
 
-/** zustand's two `setState` call shapes, as a union so a wrapper can forward them uncast. */
-export type StoreSetArgs<TState> =
-  | [
-      partial: TState | Partial<TState> | ((state: TState) => TState | Partial<TState>),
-      replace?: false
-    ]
-  | [state: TState | ((state: TState) => TState), replace: true]
-
 export function withReactCommitCascadeWriteProbe<TState>(
   createState: StateCreator<TState, [], []>
 ): StateCreator<TState, [], []> {

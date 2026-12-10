@@ -1,4 +1,5 @@
 // Per-PTY buffers preserve split ANSI/URLs; cache printed dev-server origins rather than kernel bind addresses.
+import { setBoundedMapEntry } from '../../shared/collections/bounded-collection'
 import {
   MAX_CACHE_ENTRIES,
   MAX_PENDING_ENTRIES,
@@ -146,15 +147,7 @@ export class AdvertisedUrlWatcher {
           ? ownRetainedString(combined.slice(-PENDING_PRE_BIND_LIMIT))
           : combined
       // Reinsert to refresh LRU order before evicting old unbound PTYs.
-      this.pending.delete(ptyId)
-      this.pending.set(ptyId, merged)
-      while (this.pending.size > MAX_PENDING_ENTRIES) {
-        const oldest = this.pending.keys().next().value
-        if (oldest === undefined) {
-          break
-        }
-        this.pending.delete(oldest)
-      }
+      setBoundedMapEntry(this.pending, ptyId, merged, MAX_PENDING_ENTRIES)
       return
     }
     let buffer = this.buffers.get(ptyId)

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import type {
   PluginMarketplaceHostInstallPreview,
@@ -10,6 +10,7 @@ import { pluginInstallErrorMessage } from '../presentation/plugin-error-presenta
 import { catalogInstallTrustPrompt } from '../presentation/plugin-install-trust'
 import { usePluginInstallTrust } from './use-plugin-install-trust'
 import { PLUGIN_ACTION_TOAST_DURATION_MS } from './plugin-action-toast'
+import { useMountedEffect } from '@/hooks/useMountedRef'
 import { applyPluginThemesNow } from './plugin-theme-apply'
 import { pluginTryAction } from './plugin-try-action'
 import type { PluginPagePreview } from './use-plugin-catalog'
@@ -78,12 +79,7 @@ export function usePluginInstallAction({
   const mountedRef = useRef(true)
   const confirmTrust = usePluginInstallTrust()
 
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
+  useMountedEffect(mountedRef)
 
   const setPhase = useCallback((pluginKey: string, phase: PluginInstallPhase | null) => {
     if (!mountedRef.current) {

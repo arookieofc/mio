@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { useLatestRefEffectAlways } from '@/hooks/useLatestRef'
 import {
   AUTOMATIONS_REVEAL_RUN_EVENT,
   type AutomationsRevealRunDetail
@@ -13,9 +14,7 @@ export function useRevealAutomationRun(
   scrollToIndex: (index: number) => void
 ): void {
   const latestRef = useRef({ indexOfRun, scrollToIndex })
-  useEffect(() => {
-    latestRef.current = { indexOfRun, scrollToIndex }
-  })
+  useLatestRefEffectAlways(latestRef, { indexOfRun, scrollToIndex })
   useEffect(() => {
     const onReveal = (event: Event): void => {
       if (!(event instanceof CustomEvent)) {

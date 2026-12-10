@@ -10,10 +10,3 @@ export const MouseClick = lazyZodSchema(() =>
     fileChooserRefusal: z.literal(1).optional()
   })
 )
-
-// Host paths a viewer staged, dropped on the page at x, y as a file drag would.
-export const DropFiles = lazyZodSchema(() =>
-  MouseXY.extend({
-    files: z.array(z.string().min(1)).min(1)
-  })
-)

@@ -1,8 +1,10 @@
 import { currentDraftScope } from '../drafts/native-chat-launch-draft-source'
 import { insertNativeChatComposerDraftText } from '../drafts/native-chat-composer-draft-insertion'
-import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
+import { useCallback, useMemo, useRef } from 'react'
+import { useLatestLayoutRefEffect } from '@/hooks/useLatestRef'
 import { captureNativeChatEditDraftDestination } from '../drafts/native-chat-composer-draft-memory'
 import { nativeChatPasteUnavailableNotice } from '@/components/native-chat/paste/native-chat-paste-request'
+import { stripHiddenPromptCharacters } from '../../../../../shared/text/prompt-hidden-characters'
 
 function captureNativeChatPasteDestination(
   scope: string | undefined,
@@ -25,7 +27,11 @@ function captureNativeChatPasteDestination(
       return
     }
     if (destination) {
-      insertNativeChatComposerDraftText(destination.scopeKey, text, { paste: true })
+      // The composer is gone, so nothing is left to show a warning in.
+      const cleaned = stripHiddenPromptCharacters(text).text
+      if (cleaned) {
+        insertNativeChatComposerDraftText(destination.scopeKey, cleaned, { paste: true })
+      }
     } else {
       setNotice(nativeChatPasteUnavailableNotice())
     }
@@ -46,9 +52,7 @@ export function useNativeChatPasteDestination(
   setNotice: (notice: string | null) => void
 ) {
   const disabledRef = useRef(disabled)
-  useLayoutEffect(() => {
-    disabledRef.current = disabled
-  }, [disabled])
+  useLatestLayoutRefEffect(disabledRef, disabled)
   const canPaste = useCallback(() => lifetime.active && !disabledRef.current, [lifetime])
   const captured = useMemo(
     () => captureNativeChatPasteDestination(scope, lifetime, canPaste, insertTypedText, setNotice),

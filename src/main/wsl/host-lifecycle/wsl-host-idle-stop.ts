@@ -4,9 +4,6 @@ import type { WslMiodConnectionStatus } from '../miod/wsl-miod-connection-status
 import type { WslMiodConnection } from '../miod/wsl-miod-connection-types'
 import { defaultWslMiodEnvironmentId } from '../miod/wsl-miod-environment-id'
 
-// miod's shutdown deadline is 15 s; a wake waits this long at most for the old process to go.
-const OLD_MIOD_EXIT_WAIT_MS = 16_000
-
 type IdleStop = {
   /** Resolves once liveness saw the stopped miod exit, so a wake cannot reach the dying one. */
   exited: PromiseWithResolvers<void>
@@ -42,21 +39,6 @@ function clearWslHostIdleStop(environmentId: string): void {
       listener(environmentId)
     }
   }
-}
-
-/** Every connect to an idle-stopped host (a wake, Start, a due automation) first lets the old
- *  miod finish exiting, or it would reach the fenced one. */
-export async function waitForIdleStoppedMiodExit(environmentId: string): Promise<void> {
-  const stop = idleStopped.get(environmentId)
-  if (!stop) {
-    return
-  }
-  let timer: ReturnType<typeof setTimeout> | undefined
-  const waited = new Promise<void>((resolve) => {
-    timer = setTimeout(resolve, OLD_MIOD_EXIT_WAIT_MS)
-  })
-  await Promise.race([stop.exited.promise, waited])
-  clearTimeout(timer)
 }
 
 /** Single-flight: the first user call boots it; later calls join that wake. */

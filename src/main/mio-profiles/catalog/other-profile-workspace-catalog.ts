@@ -1,3 +1,4 @@
+import { isRecord } from '../../../shared/validation/is-record'
 import { lstatSync, readFileSync } from 'node:fs'
 import { folderWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
 import {
@@ -196,8 +197,4 @@ function addWorktreeMetaIds(worktreeMeta: Record<string, unknown>, ids: Set<stri
       prior.forEach((priorId) => typeof priorId === 'string' && ids.add(priorId))
     }
   }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }

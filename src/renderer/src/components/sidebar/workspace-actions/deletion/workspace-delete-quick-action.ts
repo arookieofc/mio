@@ -1,15 +1,10 @@
+import { createVoidListeners } from '../../../../../../shared/events/void-listeners'
 import { useSyncExternalStore } from 'react'
 import { addAppKeyListener, removeAppKeyListener } from '@/lib/keyboard/app-keyboard-router'
 
 let deleteModifierPressed = false
 let listenersInstalled = false
-const listeners = new Set<() => void>()
-
-function notifyListeners(): void {
-  for (const listener of listeners) {
-    listener()
-  }
-}
+const { listeners, notify: notifyListeners } = createVoidListeners()
 
 function setDeleteModifierPressed(next: boolean): void {
   if (deleteModifierPressed === next) {

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useLatestRefAlways } from '../../hooks/use-latest-ref'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { FileShareRefusedError } from '../../platform/file-sharing/file-sharer-contract'
 import { useFileSharer } from '../../platform/file-sharing/file-sharer'
@@ -54,10 +55,7 @@ export function useMobileFileExplorerShare(
 
   // Leaving Files (another dock tab, a closed bot sheet) or showing another workspace abandons a
   // download as closing the sheet does.
-  const sharerRef = useRef(sharer)
-  useEffect(() => {
-    sharerRef.current = sharer
-  })
+  const sharerRef = useLatestRefAlways(sharer)
   useEffect(
     () => () => {
       if (pending.current) {

@@ -10,7 +10,7 @@ import {
   isWslUncPath,
   resolveWslRepoWorktreeBasePath
 } from '../../../../shared/file-access/wsl-paths'
-import { splitWorktreeId } from '../../../../shared/worktree/id'
+
 import { getWslHome, getWslHomeAsync } from '../../../wsl/discovery/distro-catalog'
 import { parseWslPath } from '../../../wsl/filesystem/unc-path-access'
 
@@ -127,14 +127,6 @@ export function computeWorkspaceRoot(
     settings.workspaceDir,
     distro ? getWslHome(distro) : null
   )
-}
-
-/** Whether the workspace root mirrors into a WSL home, which only a wsl.exe probe can resolve. */
-export function workspaceRootMirrorsIntoWsl(
-  repoPath: string,
-  settings: { workspaceDir: string; wslMirrorDistro?: string }
-): boolean {
-  return mirrorDistroForWorkspaceRoot(repoPath, settings) !== undefined
 }
 
 function mirrorDistroForWorkspaceRoot(
@@ -258,14 +250,6 @@ function shouldMirrorWorkspaceDirInsideWsl(repoPath: string, workspaceDir: strin
   return !isWslUncPath(workspaceDir)
 }
 
-export function parseWorktreeId(worktreeId: string): { repoId: string; worktreePath: string } {
-  const parsed = splitWorktreeId(worktreeId)
-  if (!parsed) {
-    throw new Error(`Invalid worktreeId: ${worktreeId}`)
-  }
-  return parsed
-}
-
 /** Git can prune tracking while leaving the checkout directory on disk. */
 export function isOrphanedWorktreeError(error: unknown): boolean {
   if (!(error instanceof Error)) {
@@ -273,22 +257,6 @@ export function isOrphanedWorktreeError(error: unknown): boolean {
   }
   const msg = (error as { stderr?: string }).stderr || error.message
   return /is not a working tree/.test(msg)
-}
-
-export function isWindowsLongPathWorktreeRemovalError(
-  error: unknown,
-  platform: NodeJS.Platform = process.platform
-): boolean {
-  if (platform !== 'win32' || typeof error !== 'object' || error === null) {
-    return false
-  }
-  const errorWithDetails = error as { message?: unknown; stderr?: unknown; stdout?: unknown }
-  const details = [errorWithDetails.stderr, errorWithDetails.stdout, errorWithDetails.message]
-    .filter((value): value is string => typeof value === 'string' && value.trim().length > 0)
-    .join('\n')
-
-  // Git for Windows varies filename/path wording and may report via stderr or thrown message.
-  return /(?:file ?name|path).{0,40}too long|too long.{0,40}(?:file ?name|path)/i.test(details)
 }
 
 export function isOrphanCompatiblePreflightError(error: unknown): boolean {

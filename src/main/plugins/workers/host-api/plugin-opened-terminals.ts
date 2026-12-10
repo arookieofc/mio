@@ -28,30 +28,3 @@ export function isPluginOpenedTerminal(pluginId: string, terminalId: string): bo
 export function forgetPluginOpenedTerminal(pluginId: string, terminalId: string): void {
   openedByPlugin.get(pluginId)?.delete(terminalId)
 }
-
-export function clearPluginOpenedTerminals(pluginId: string): void {
-  openedByPlugin.delete(pluginId)
-}
-
-/** Drops every plugin `keep` rejects. */
-export function prunePluginOpenedTerminals(keep: (pluginId: string) => boolean): void {
-  for (const pluginId of openedByPlugin.keys()) {
-    if (!keep(pluginId)) {
-      openedByPlugin.delete(pluginId)
-    }
-  }
-}
-
-type PluginApprovalSource = {
-  onChanged(listener: () => void): () => void
-  findApprovedPlugin(pluginKey: string, allowRefreshPause?: boolean): unknown
-}
-
-/** Forgets a plugin's terminals once it is disabled, loses consent or is removed: each notifies a
- *  change. Why not on worker stop: an event-driven worker is reaped and restarted between events,
- *  and must still close what it opened. */
-export function installPluginOpenedTerminalPruning(service: PluginApprovalSource): () => void {
-  return service.onChanged(() =>
-    prunePluginOpenedTerminals((pluginKey) => service.findApprovedPlugin(pluginKey, true) !== null)
-  )
-}

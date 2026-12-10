@@ -20,9 +20,12 @@ import {
   type MiodMigrationSourceDormantInspection
 } from '../dormancy/miod-source-dormant-state'
 import { readMiodMigrationSourceScrollbackChunk } from '../scrollback/miod-source-scrollback-state'
-import { createMiodMigrationDeltaView, type MiodMigrationDeltaView } from './miod-source-delta-view'
+import {
+  createMiodMigrationDeltaView,
+  createMiodMigrationLeaveBehindView,
+  type MiodMigrationDeltaView
+} from './miod-source-catalog-view'
 import { syncMiodMigrationScrollbackRetention } from '../scrollback/miod-source-scrollback-retention'
-import { createMiodMigrationLeaveBehindView } from './miod-source-leave-behind-view'
 import {
   collectMiodMigrationSourceDrafts,
   type MiodMigrationSourceDrafts

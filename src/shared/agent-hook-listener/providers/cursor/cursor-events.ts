@@ -3,8 +3,7 @@ import {
   type ParsedAgentStatusPayload
 } from '../../../agent-status/contracts/agent-status-types'
 import type { HookListenerState } from '../../listener-state'
-import { resolvePrompt, resolveToolState } from '../../prompt-fields'
-import { extractToolFields, isNewTurnEvent } from '../../provider-event-routing'
+import { resolveProviderTurnFields } from '../../provider-event-routing'
 
 export function normalizeCursorEvent(
   state: HookListenerState,
@@ -37,13 +36,6 @@ export function normalizeCursorEvent(
     return null
   }
 
-  const snapshot = resolveToolState(
-    state,
-    paneKey,
-    extractToolFields('cursor', eventName, hookPayload),
-    { resetOnNewTurn: isNewTurnEvent('cursor', eventName) }
-  )
-
   const interrupted =
     eventName === 'stop' &&
     typeof hookPayload.status === 'string' &&
@@ -53,15 +45,8 @@ export function normalizeCursorEvent(
 
   return normalizeAgentStatusPayload({
     state: stateName,
-    prompt: resolvePrompt(state, paneKey, promptText, {
-      resetOnNewTurn: isNewTurnEvent('cursor', eventName)
-    }),
+    ...resolveProviderTurnFields('cursor', state, paneKey, eventName, promptText, hookPayload),
     agentType: 'cursor',
-    toolName: snapshot.toolName,
-    toolInput: snapshot.toolInput,
-    interactivePrompt: snapshot.interactivePrompt,
-    lastAssistantMessage: snapshot.lastAssistantMessage,
-    lastAssistantMessageIsToolOutput: snapshot.lastAssistantMessageIsToolOutput,
     interrupted
   })
 }

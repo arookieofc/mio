@@ -1,4 +1,8 @@
-import type { DivergedUpstreamProbe } from './git-upstream-status'
+import {
+  getGitUpstreamStatusForRef,
+  type DivergedUpstreamProbe,
+  type GitCommandRunner
+} from './git-upstream-status'
 import { isNoUpstreamError } from './git-remote-error'
 import type { GitUpstreamStatus } from '../status/git-status-types'
 import {
@@ -6,12 +10,11 @@ import {
   hasConfiguredBranchPushTarget
 } from './git-configured-branch-target'
 import { splitRemoteBranchName } from './git-remote-branch-name'
-import { parseGitRevListAheadBehindCounts } from '../refs/git-rev-list-output'
 import { iterateProcessOutputLines } from '../../process-observation/process-output-field-scanner'
 import { createGitConfigSnapshotRunner } from '../commands/git-config-snapshot-runner'
 import { getGitCurrentBranchName } from '../refs/git-current-branch'
 
-export type GitCommandRunner = (args: string[]) => Promise<{ stdout: string }>
+export type { GitCommandRunner } from './git-upstream-status'
 
 export type EffectiveGitUpstream =
   | {
@@ -206,35 +209,10 @@ export async function getEffectiveGitUpstreamStatus(
 }
 
 /** Refresh ahead/behind with one rev-list when branch/config-derived upstream resolution is already cached. */
-export async function getGitUpstreamStatusForUpstreamName(
+export function getGitUpstreamStatusForUpstreamName(
   runGit: GitCommandRunner,
   upstreamName: string,
   probeDivergedUpstream?: (upstreamName: string) => Promise<DivergedUpstreamProbe>
 ): Promise<GitUpstreamStatus> {
-  const { stdout } = await runGit(['rev-list', '--left-right', '--count', `HEAD...${upstreamName}`])
-  const counts = parseGitRevListAheadBehindCounts(stdout)
-  if (counts.status === 'unexpected-field-count') {
-    throw new Error(`Unexpected git rev-list output: ${JSON.stringify(stdout)}`)
-  }
-  if (counts.status === 'unparseable-counts') {
-    throw new Error(`Unparseable git rev-list counts: ${JSON.stringify(stdout)}`)
-  }
-
-  const diverged =
-    counts.ahead > 0 && counts.behind > 0 && probeDivergedUpstream
-      ? await probeDivergedUpstream(upstreamName)
-      : undefined
-
-  return {
-    hasUpstream: true,
-    upstreamName,
-    ahead: counts.ahead,
-    behind: counts.behind,
-    ...(diverged
-      ? {
-          behindCommitsArePatchEquivalent: diverged.behindCommitsArePatchEquivalent,
-          ...(diverged.upstreamOid ? { upstreamOid: diverged.upstreamOid } : {})
-        }
-      : {})
-  }
+  return getGitUpstreamStatusForRef(runGit, upstreamName, upstreamName, probeDivergedUpstream)
 }

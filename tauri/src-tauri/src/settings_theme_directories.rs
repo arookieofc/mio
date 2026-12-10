@@ -7,7 +7,6 @@
 
 use crate::authorized_roots::{canonicalize_existing, configured_authorized_roots, is_under_roots};
 use serde::Serialize;
-use std::path::PathBuf;
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
