@@ -152,6 +152,15 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
   ports: {
     all: '--all                  List every listener on the workspace host, not just this workspace'
   },
+  'magpie models': {
+    search: '--search <text>        Filter models by ID, display name, owner, or Magpie label'
+  },
+  'magpie quotas': {
+    provider: '--provider <name>      Keep only quotas for this provider'
+  },
+  'magpie usage': {
+    period: '--period <period>      today (default), week, month, or all'
+  },
   snapshot: {
     interactive:
       '--interactive          Only interactive elements (buttons, inputs, links); no page text',
