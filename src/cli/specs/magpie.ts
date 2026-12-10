@@ -81,11 +81,83 @@ const WEB_STOP_SPEC: CommandSpec = {
   examples: ['mio magpie web stop', 'mio magpie web stop --json']
 }
 
+const GATEWAY_START_SPEC: CommandSpec = {
+  path: ['magpie', 'gateway', 'start'],
+  summary: 'Start the Magpie gateway managed by Mio',
+  usage: 'mio magpie gateway start [--json]',
+  allowedFlags: [...GLOBAL_FLAGS],
+  notes: [
+    'Prints the latest gateway status, URL, port, PID, and role once it is running.',
+    'Starting the gateway needs host-admin permission on the selected Mio host.'
+  ],
+  examples: ['mio magpie gateway start', 'mio magpie gateway start --json']
+}
+
+const GATEWAY_STOP_SPEC: CommandSpec = {
+  path: ['magpie', 'gateway', 'stop'],
+  summary: 'Stop the Magpie gateway managed by Mio',
+  usage: 'mio magpie gateway stop [--json]',
+  allowedFlags: [...GLOBAL_FLAGS],
+  notes: [
+    'Stops the gateway Mio manages and prints its resulting status, URL, port, and PID.',
+    'Stopping the gateway needs host-admin permission on the selected Mio host.'
+  ],
+  examples: ['mio magpie gateway stop', 'mio magpie gateway stop --json']
+}
+
+const AGENTS_SPEC: CommandSpec = {
+  path: ['magpie', 'agents'],
+  summary: 'List agents Magpie routes, with their model and effort',
+  usage: 'mio magpie agents [--connected] [--json]',
+  allowedFlags: [...GLOBAL_FLAGS, 'connected'],
+  booleanFlags: ['connected'],
+  notes: [
+    'Each row shows the agent name, connection state, current model, effort, and config path.',
+    '--connected keeps only agents currently connected to the gateway.'
+  ],
+  examples: ['mio magpie agents', 'mio magpie agents --connected', 'mio magpie agents --json']
+}
+
+const AGENT_SET_SPEC: CommandSpec = {
+  path: ['magpie', 'agent', 'set'],
+  summary: 'Set the model and optional effort for one agent',
+  usage: 'mio magpie agent set <agent> <model> [--effort <level>] [--json]',
+  allowedFlags: [...GLOBAL_FLAGS, 'agent', 'model', 'effort'],
+  positionalArgs: ['agent', 'model'],
+  notes: [
+    '--effort must be one of minimal, low, medium, high, xhigh, max, or ultra.',
+    'Changing an agent model needs host-admin permission on the selected Mio host.'
+  ],
+  examples: [
+    'mio magpie agent set Claude gpt-5.5',
+    'mio magpie agent set Claude gpt-5.5 --effort high',
+    'mio magpie agent set Claude gpt-5.5 --json'
+  ]
+}
+
+const AGENT_DISCONNECT_SPEC: CommandSpec = {
+  path: ['magpie', 'agent', 'disconnect'],
+  summary: 'Disconnect one agent from the Magpie gateway',
+  usage: 'mio magpie agent disconnect <agent> [--json]',
+  allowedFlags: [...GLOBAL_FLAGS, 'agent'],
+  positionalArgs: ['agent'],
+  notes: [
+    'Removes the agent connection and prints the remaining agents.',
+    'Disconnecting an agent needs host-admin permission on the selected Mio host.'
+  ],
+  examples: ['mio magpie agent disconnect Claude', 'mio magpie agent disconnect Claude --json']
+}
+
 export const MAGPIE_COMMAND_SPECS: CommandSpec[] = [
   STATUS_SPEC,
   MODELS_SPEC,
   QUOTAS_SPEC,
   USAGE_SPEC,
   WEB_START_SPEC,
-  WEB_STOP_SPEC
+  WEB_STOP_SPEC,
+  GATEWAY_START_SPEC,
+  GATEWAY_STOP_SPEC,
+  AGENTS_SPEC,
+  AGENT_SET_SPEC,
+  AGENT_DISCONNECT_SPEC
 ]

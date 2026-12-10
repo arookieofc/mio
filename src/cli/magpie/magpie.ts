@@ -1,4 +1,6 @@
 import type {
+  MagpieAgentsResponse,
+  MagpieGatewayControlPlaneInfo,
   MagpieModelsResponse,
   MagpieQuotasResponse,
   MagpieStatusSnapshot,
@@ -7,10 +9,14 @@ import type {
   MagpieWebControlPlaneInfo
 } from '../../shared/magpie/magpie-types'
 import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
-import { getOptionalStringFlag } from '../arguments/flags'
+import { getOptionalStringFlag, getRequiredStringFlag } from '../arguments/flags'
 import { printResult } from '../output/command-result-output'
 import { RuntimeClientError } from '../runtime/connection/types'
 import {
+  formatMagpieAgentDisconnect,
+  formatMagpieAgentSet,
+  formatMagpieAgents,
+  formatMagpieGateway,
   formatMagpieModels,
   formatMagpieQuotas,
   formatMagpieStatus,
@@ -25,8 +31,26 @@ const USAGE_PERIODS = [
   'all'
 ] as const satisfies readonly MagpieUsagePeriod[]
 
+// Mirrors the effort values Magpie's CLI accepts (src/main/magpie/magpie-agents.ts).
+const EFFORT_LEVELS = ['minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra'] as const
+
 function isUsagePeriod(value: string): value is MagpieUsagePeriod {
   return USAGE_PERIODS.some((period) => period === value)
+}
+
+function effortFlag(flags: HandlerContext['flags']): string | undefined {
+  const value = getOptionalStringFlag(flags, 'effort')
+  if (value === undefined) {
+    return undefined
+  }
+  const normalized = value.trim().toLowerCase()
+  if (!EFFORT_LEVELS.some((level) => level === normalized)) {
+    throw new RuntimeClientError(
+      'invalid_argument',
+      `--effort must be one of: ${EFFORT_LEVELS.join(', ')}`
+    )
+  }
+  return normalized
 }
 
 function usagePeriod(ctx: HandlerContext): MagpieUsagePeriod {
@@ -97,11 +121,50 @@ function webHandler(method: 'magpie.startWeb' | 'magpie.stopWeb'): CommandHandle
   }
 }
 
+function gatewayHandler(method: 'magpie.startGateway' | 'magpie.stopGateway'): CommandHandler {
+  return async ({ client, json }: HandlerContext) => {
+    const response = await client.call<MagpieGatewayControlPlaneInfo>(method)
+    printResult(response, json, formatMagpieGateway)
+  }
+}
+
+async function magpieAgents({ flags, client, json }: HandlerContext): Promise<void> {
+  const connectedOnly = flags.get('connected') === true
+  const response = await client.call<MagpieAgentsResponse>('magpie.agents')
+  const result = connectedOnly
+    ? { agents: response.result.agents.filter((agent) => agent.connected) }
+    : response.result
+  printResult({ ...response, result }, json, (value) => formatMagpieAgents(value, connectedOnly))
+}
+
+async function magpieAgentSet({ flags, client, json }: HandlerContext): Promise<void> {
+  const agent = getRequiredStringFlag(flags, 'agent')
+  const model = getRequiredStringFlag(flags, 'model')
+  const effort = effortFlag(flags)
+  const response = await client.call<MagpieAgentsResponse>('magpie.setAgentModel', {
+    agent,
+    model,
+    ...(effort ? { effort } : {})
+  })
+  printResult(response, json, (value) => formatMagpieAgentSet(value, agent, model, effort))
+}
+
+async function magpieAgentDisconnect({ flags, client, json }: HandlerContext): Promise<void> {
+  const agent = getRequiredStringFlag(flags, 'agent')
+  const response = await client.call<MagpieAgentsResponse>('magpie.disconnectAgent', { agent })
+  printResult(response, json, (value) => formatMagpieAgentDisconnect(value, agent))
+}
+
 export const MAGPIE_HANDLERS: Record<string, CommandHandler> = {
   'magpie status': magpieStatus,
   'magpie models': magpieModels,
   'magpie quotas': magpieQuotas,
   'magpie usage': magpieUsage,
   'magpie web start': webHandler('magpie.startWeb'),
-  'magpie web stop': webHandler('magpie.stopWeb')
+  'magpie web stop': webHandler('magpie.stopWeb'),
+  'magpie gateway start': gatewayHandler('magpie.startGateway'),
+  'magpie gateway stop': gatewayHandler('magpie.stopGateway'),
+  'magpie agents': magpieAgents,
+  'magpie agent set': magpieAgentSet,
+  'magpie agent disconnect': magpieAgentDisconnect
 }

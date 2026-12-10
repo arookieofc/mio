@@ -287,7 +287,12 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
       'magpie quotas',
       'magpie usage',
       'magpie web start',
-      'magpie web stop'
+      'magpie web stop',
+      'magpie gateway start',
+      'magpie gateway stop',
+      'magpie agents',
+      'magpie agent set',
+      'magpie agent disconnect'
     ],
     load: async () => (await import('../magpie/magpie.js')).MAGPIE_HANDLERS
   }
