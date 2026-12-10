@@ -53,24 +53,24 @@ describe('magpie-discovery', () => {
     await mkdir(configDir, { recursive: true })
     const settingsFile = path.join(configDir, 'settings.json')
 
-    expect(await readMagpieConfiguredPort({ platform: 'win32', homeDir: home })).toBe(
+    expect(await readMagpieConfiguredPort({ env: {}, homeDir: home })).toBe(
       DEFAULT_MAGPIE_GATEWAY_PORT
     )
 
     await writeFile(settingsFile, '\uFEFF{"port": 4567}', 'utf8')
-    expect(await readMagpieConfiguredPort({ platform: 'win32', homeDir: home })).toBe(4567)
-    expect(await resolveMagpieGatewayTarget({ platform: 'win32', homeDir: home })).toEqual({
+    expect(await readMagpieConfiguredPort({ env: {}, homeDir: home })).toBe(4567)
+    expect(await resolveMagpieGatewayTarget({ env: {}, homeDir: home })).toEqual({
       port: 4567,
       baseUrl: 'http://127.0.0.1:4567'
     })
 
     await writeFile(settingsFile, '{"port": 70000}', 'utf8')
-    expect(await readMagpieConfiguredPort({ platform: 'win32', homeDir: home })).toBe(
+    expect(await readMagpieConfiguredPort({ env: {}, homeDir: home })).toBe(
       DEFAULT_MAGPIE_GATEWAY_PORT
     )
 
     await writeFile(settingsFile, '{bad json', 'utf8')
-    expect(await readMagpieConfiguredPort({ platform: 'win32', homeDir: home })).toBe(
+    expect(await readMagpieConfiguredPort({ env: {}, homeDir: home })).toBe(
       DEFAULT_MAGPIE_GATEWAY_PORT
     )
   })

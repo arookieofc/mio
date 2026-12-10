@@ -106,16 +106,15 @@ function getFallbackBinaryPaths(options: MagpieDiscoveryOptions): string[] {
   const env = options.env ?? process.env
   const home = resolveHomeDir(platform, env, options.homeDir)
   if (platform === 'win32') {
-    const localAppData =
-      readEnvValue(env, 'LOCALAPPDATA') ?? path.win32.join(home, 'AppData', 'Local')
+    const localAppData = readEnvValue(env, 'LOCALAPPDATA') ?? path.join(home, 'AppData', 'Local')
     return [
-      path.win32.join(localAppData, 'Programs', 'magpie', 'magpie.com'),
-      path.win32.join(localAppData, 'Programs', 'magpie', 'magpie.exe')
+      path.join(localAppData, 'Programs', 'magpie', 'magpie.com'),
+      path.join(localAppData, 'Programs', 'magpie', 'magpie.exe')
     ]
   }
   const candidates = [
-    path.posix.join(home, '.local', 'bin', 'magpie'),
-    path.posix.join(home, 'bin', 'magpie'),
+    path.join(home, '.local', 'bin', 'magpie'),
+    path.join(home, 'bin', 'magpie'),
     '/opt/homebrew/bin/magpie',
     '/usr/local/bin/magpie'
   ]
