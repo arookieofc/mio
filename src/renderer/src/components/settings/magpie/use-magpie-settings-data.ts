@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import type {
+  MagpieGatewayControlPlaneInfo,
   MagpieModelsResponse,
   MagpieQuotaEntry,
   MagpieQuotasResponse,
@@ -11,6 +12,7 @@ import type {
   MagpieWebControlPlaneInfo
 } from '../../../../../shared/magpie/magpie-types'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { useMagpieAgentsData } from './use-magpie-agents-data'
 
 function toErrorMessage(cause: unknown): string {
   return cause instanceof Error ? cause.message : String(cause)
@@ -38,6 +40,24 @@ async function runToggleWebControlPlane(
   }
 }
 
+async function runGatewayControlPlane(
+  target: RuntimeClientTarget,
+  runningManaged: boolean,
+  onDone: () => void,
+  onBusyChange: (busy: boolean) => void
+): Promise<void> {
+  onBusyChange(true)
+  try {
+    const method = runningManaged ? 'magpie.stopGateway' : 'magpie.startGateway'
+    await callRuntimeRpc<MagpieGatewayControlPlaneInfo>(target, method, {})
+    onDone()
+  } catch (cause) {
+    toast.error(toErrorMessage(cause))
+  } finally {
+    onBusyChange(false)
+  }
+}
+
 export function useMagpieSettingsData(target: RuntimeClientTarget) {
   const [status, setStatus] = useState<MagpieStatusSnapshot | null>(null)
   const [statusError, setStatusError] = useState<string | null>(null)
@@ -57,6 +77,7 @@ export function useMagpieSettingsData(target: RuntimeClientTarget) {
   const [modelsError, setModelsError] = useState<string | null>(null)
 
   const [webBusy, setWebBusy] = useState(false)
+  const [gatewayBusy, setGatewayBusy] = useState(false)
   const [refreshNonce, setRefreshNonce] = useState(0)
 
   const environmentId = target.kind === 'environment' ? target.environmentId : null
@@ -204,11 +225,27 @@ export function useMagpieSettingsData(target: RuntimeClientTarget) {
     )
   }, [environmentId, webRunning])
 
+  const gatewayManaged = Boolean(status?.gateway.managedByMio)
+
+  const toggleGatewayControlPlane = useCallback(() => {
+    return runGatewayControlPlane(
+      buildTarget(environmentId),
+      gatewayManaged,
+      () => {
+        setRefreshNonce((value) => value + 1)
+      },
+      setGatewayBusy
+    )
+  }, [environmentId, gatewayManaged])
+
+  const agentsData = useMagpieAgentsData(target, refreshNonce)
+
   return {
     status,
     statusError,
     statusLoading,
     gatewayReachable,
+    ...agentsData,
     period,
     setPeriod,
     usage,
@@ -221,7 +258,9 @@ export function useMagpieSettingsData(target: RuntimeClientTarget) {
     modelsLoading,
     modelsError,
     webBusy,
+    gatewayBusy,
     refresh,
-    toggleWebControlPlane
+    toggleWebControlPlane,
+    toggleGatewayControlPlane
   }
 }

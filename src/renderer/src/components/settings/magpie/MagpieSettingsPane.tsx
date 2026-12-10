@@ -7,6 +7,7 @@ import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/h
 import { Badge } from '../../ui/badge'
 import { Button } from '../../ui/button'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
+import { MagpieAgentsCard } from './MagpieAgentsCard'
 import { MagpieModelsCard } from './MagpieModelsCard'
 import { MagpieUsageQuotasCard } from './MagpieUsageQuotasCard'
 import { useMagpieSettingsData } from './use-magpie-settings-data'
@@ -64,9 +65,38 @@ export function MagpieSettingsPane({
           'Read-only discovery of your local Magpie gateway process and CLI binary.'
         )}
         action={
-          <Button size="sm" variant="outline" disabled={data.statusLoading} onClick={data.refresh}>
-            {t('settings.magpie.actions.refresh', 'Refresh')}
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              variant={data.status?.gateway.managedByMio ? 'outline' : 'default'}
+              disabled={
+                data.gatewayBusy ||
+                !data.status?.binary.found ||
+                (data.gatewayReachable && !data.status?.gateway.managedByMio)
+              }
+              title={
+                data.gatewayReachable && !data.status?.gateway.managedByMio
+                  ? t(
+                      'settings.magpie.gateway.externalManaged',
+                      'This gateway is served by an external Magpie process and cannot be stopped from Mio.'
+                    )
+                  : undefined
+              }
+              onClick={() => void data.toggleGatewayControlPlane()}
+            >
+              {data.status?.gateway.managedByMio
+                ? t('settings.magpie.gateway.stop', 'Stop Gateway')
+                : t('settings.magpie.gateway.start', 'Start Gateway')}
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={data.statusLoading}
+              onClick={data.refresh}
+            >
+              {t('settings.magpie.actions.refresh', 'Refresh')}
+            </Button>
+          </div>
         }
       >
         <div className="space-y-2 py-3 text-xs">
@@ -91,6 +121,25 @@ export function MagpieSettingsPane({
                   {data.status?.gateway.version ? (
                     <Badge variant="outline">v{data.status.gateway.version}</Badge>
                   ) : null}
+                  {data.status?.gateway.role ? (
+                    <Badge variant="secondary">
+                      {t('settings.magpie.gateway.roleValue', 'role {{role}}', {
+                        role: data.status.gateway.role
+                      })}
+                    </Badge>
+                  ) : null}
+                  {data.status?.gateway.pid ? (
+                    <span className="font-mono text-muted-foreground">
+                      {t('settings.magpie.gateway.pidValue', 'PID {{pid}}', {
+                        pid: data.status.gateway.pid
+                      })}
+                    </span>
+                  ) : null}
+                  {data.status?.gateway.managedByMio ? (
+                    <Badge variant="outline">
+                      {t('settings.magpie.gateway.managedByMio', 'Managed by Mio')}
+                    </Badge>
+                  ) : null}
                 </div>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -114,7 +163,7 @@ export function MagpieSettingsPane({
                 <p className="text-muted-foreground">
                   {t(
                     'settings.magpie.gateway.offlineHint',
-                    'Start Magpie desktop or run `magpie gateway` to view models, quotas, and usage. ({{error}})',
+                    'Start Magpie desktop or run `magpie serve` to view models, quotas, and usage. ({{error}})',
                     { error: data.status.gateway.error }
                   )}
                 </p>
@@ -193,6 +242,16 @@ export function MagpieSettingsPane({
           ) : null}
         </div>
       </SettingsGroup>
+
+      <MagpieAgentsCard
+        agents={data.agents}
+        models={data.models}
+        loading={data.agentsLoading}
+        error={data.agentsError}
+        busyAgent={data.agentActionBusy}
+        onSetModel={(agent, model) => void data.setAgentModel(agent, model)}
+        onDisconnect={(agent) => void data.disconnectAgent(agent)}
+      />
 
       {data.gatewayReachable ? (
         <>

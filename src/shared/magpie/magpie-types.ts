@@ -11,6 +11,19 @@ export type MagpieGatewayInfo = {
   reachable: boolean
   version: string | null
   error: string | null
+  managedByMio: boolean
+  role: string | null
+  pid: number | null
+}
+
+export type MagpieGatewayControlPlaneInfo = {
+  running: boolean
+  managedByMio: boolean
+  baseUrl: string | null
+  port: number | null
+  pid: number | null
+  role: string | null
+  error: string | null
 }
 
 export type MagpieWebControlPlaneInfo = {
@@ -26,6 +39,19 @@ export type MagpieStatusSnapshot = {
   binary: MagpieBinaryInfo
   gateway: MagpieGatewayInfo
   web: MagpieWebControlPlaneInfo
+}
+
+export type MagpieAgentSummary = {
+  agent: string
+  displayName: string
+  model: string | null
+  effort: string | null
+  configPath: string | null
+  connected: boolean
+}
+
+export type MagpieAgentsResponse = {
+  agents: MagpieAgentSummary[]
 }
 
 export type MagpieModelSummary = {

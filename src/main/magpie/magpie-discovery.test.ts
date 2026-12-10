@@ -6,6 +6,7 @@ import {
   DEFAULT_MAGPIE_GATEWAY_PORT,
   findMagpieBinary,
   readMagpieConfiguredPort,
+  readMagpieGatewayFile,
   resolveMagpieGatewayTarget,
   resolveMagpieSettingsPath
 } from './magpie-discovery'
@@ -61,7 +62,8 @@ describe('magpie-discovery', () => {
     expect(await readMagpieConfiguredPort({ env: {}, homeDir: home })).toBe(4567)
     expect(await resolveMagpieGatewayTarget({ env: {}, homeDir: home })).toEqual({
       port: 4567,
-      baseUrl: 'http://127.0.0.1:4567'
+      baseUrl: 'http://127.0.0.1:4567',
+      file: null
     })
 
     await writeFile(settingsFile, '{"port": 70000}', 'utf8')
@@ -73,6 +75,46 @@ describe('magpie-discovery', () => {
     expect(await readMagpieConfiguredPort({ env: {}, homeDir: home })).toBe(
       DEFAULT_MAGPIE_GATEWAY_PORT
     )
+  })
+
+  it('prefers gateway.json addr over the configured port and parses role and pid', async () => {
+    const root = await createTempDir()
+    const home = path.join(root, 'home')
+    const configDir = path.join(home, '.config', 'magpie')
+    await mkdir(configDir, { recursive: true })
+    await writeFile(path.join(configDir, 'settings.json'), '{"port": 4567}', 'utf8')
+
+    expect(await readMagpieGatewayFile({ env: {}, homeDir: home })).toBeNull()
+
+    await writeFile(
+      path.join(configDir, 'gateway.json'),
+      '{"addr":"127.0.0.1:3425","pid":44088,"serves":"serve","version":"0.1.6098","started":"2026-12-10T09:50:43Z"}',
+      'utf8'
+    )
+
+    expect(await readMagpieGatewayFile({ env: {}, homeDir: home })).toEqual({
+      addr: '127.0.0.1:3425',
+      host: '127.0.0.1',
+      port: 3425,
+      pid: 44088,
+      serves: 'serve',
+      version: '0.1.6098',
+      started: '2026-12-10T09:50:43Z'
+    })
+
+    const target = await resolveMagpieGatewayTarget({ env: {}, homeDir: home })
+    expect(target.port).toBe(3425)
+    expect(target.baseUrl).toBe('http://127.0.0.1:3425')
+    expect(target.file?.serves).toBe('serve')
+
+    await writeFile(path.join(configDir, 'gateway.json'), '{"addr":"nope","pid":-3}', 'utf8')
+    const fallback = await resolveMagpieGatewayTarget({ env: {}, homeDir: home })
+    expect(fallback.port).toBe(4567)
+    expect(fallback.baseUrl).toBe('http://127.0.0.1:4567')
+    expect(fallback.file?.pid).toBeNull()
+
+    await writeFile(path.join(configDir, 'gateway.json'), '{bad json', 'utf8')
+    expect(await readMagpieGatewayFile({ env: {}, homeDir: home })).toBeNull()
   })
 
   it('prefers magpie.com over magpie.exe on Windows even when PATHEXT lists .EXE first', async () => {

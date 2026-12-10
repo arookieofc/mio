@@ -16,3 +16,23 @@ export const MagpieUsageParams = lazyZodSchema(() =>
 export const MagpieStartWebParams = lazyZodSchema(() => z.object({}))
 
 export const MagpieStopWebParams = lazyZodSchema(() => z.object({}))
+
+export const MagpieStartGatewayParams = lazyZodSchema(() => z.object({}))
+
+export const MagpieStopGatewayParams = lazyZodSchema(() => z.object({}))
+
+export const MagpieAgentsParams = lazyZodSchema(() => z.object({}))
+
+export const MagpieSetAgentModelParams = lazyZodSchema(() =>
+  z.object({
+    agent: z.string(),
+    model: z.string(),
+    effort: z.string().optional()
+  })
+)
+
+export const MagpieDisconnectAgentParams = lazyZodSchema(() =>
+  z.object({
+    agent: z.string()
+  })
+)

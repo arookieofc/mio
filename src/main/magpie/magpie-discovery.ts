@@ -5,11 +5,29 @@ import { resolveCommandOnLocalPath } from '../ipc/command-path/command-path-reso
 
 export const DEFAULT_MAGPIE_GATEWAY_PORT = 3425
 
+const GATEWAY_HOST_PATTERN = /^[A-Za-z0-9.:-]+$/
+
 export type MagpieDiscoveryOptions = {
   env?: NodeJS.ProcessEnv
   platform?: NodeJS.Platform
   homeDir?: string
   cwd?: string
+}
+
+export type MagpieGatewayFileInfo = {
+  addr: string | null
+  host: string | null
+  port: number | null
+  pid: number | null
+  serves: string | null
+  version: string | null
+  started: string | null
+}
+
+export type MagpieGatewayTarget = {
+  port: number
+  baseUrl: string
+  file: MagpieGatewayFileInfo | null
 }
 
 function readEnvValue(env: NodeJS.ProcessEnv, key: string): string | undefined {
@@ -73,13 +91,72 @@ export async function readMagpieConfiguredPort(
   return DEFAULT_MAGPIE_GATEWAY_PORT
 }
 
+function parseGatewayAddr(addr: unknown): { host: string; port: number } | null {
+  if (typeof addr !== 'string' || !GATEWAY_HOST_PATTERN.test(addr)) {
+    return null
+  }
+  const separator = addr.lastIndexOf(':')
+  if (separator <= 0 || separator === addr.length - 1) {
+    return null
+  }
+  const host = addr.slice(0, separator)
+  const port = Number(addr.slice(separator + 1))
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    return null
+  }
+  return { host, port }
+}
+
+export async function readMagpieGatewayFile(
+  options: MagpieDiscoveryOptions = {}
+): Promise<MagpieGatewayFileInfo | null> {
+  const gatewayPath = path.join(path.dirname(resolveMagpieSettingsPath(options)), 'gateway.json')
+  let parsed: unknown
+  try {
+    const raw = await readFile(gatewayPath, 'utf8')
+    const sanitized = raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw
+    parsed = JSON.parse(sanitized)
+  } catch {
+    return null
+  }
+  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return null
+  }
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: narrowed to non-null non-array object above.
+  const record = parsed as Record<string, unknown>
+  const addr = typeof record.addr === 'string' ? record.addr : null
+  const split = parseGatewayAddr(addr)
+  return {
+    addr,
+    host: split?.host ?? null,
+    port: split?.port ?? null,
+    pid:
+      typeof record.pid === 'number' && Number.isInteger(record.pid) && record.pid > 0
+        ? record.pid
+        : null,
+    serves: typeof record.serves === 'string' && record.serves.length > 0 ? record.serves : null,
+    version:
+      typeof record.version === 'string' && record.version.length > 0 ? record.version : null,
+    started: typeof record.started === 'string' && record.started.length > 0 ? record.started : null
+  }
+}
+
 export async function resolveMagpieGatewayTarget(
   options: MagpieDiscoveryOptions = {}
-): Promise<{ port: number; baseUrl: string }> {
+): Promise<MagpieGatewayTarget> {
+  const file = await readMagpieGatewayFile(options)
+  if (file?.host && file.port) {
+    return {
+      port: file.port,
+      baseUrl: `http://${file.host}:${file.port}`,
+      file
+    }
+  }
   const port = await readMagpieConfiguredPort(options)
   return {
     port,
-    baseUrl: `http://127.0.0.1:${port}`
+    baseUrl: `http://127.0.0.1:${port}`,
+    file
   }
 }
 
