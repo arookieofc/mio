@@ -5,6 +5,7 @@ import { AgentsPane } from '../agents/AgentsPane'
 import { AgentDefaultSurfaceSection } from '../agents/surfaces/AgentDefaultSurfaceSection'
 import { ComputerUsePane } from '../computer-use/ComputerUsePane'
 import { LinearAgentSkillPane } from '../skills/linear/LinearAgentSkillPane'
+import { MagpieSettingsPane } from '../magpie/MagpieSettingsPane'
 import { OrchestrationPane } from '../orchestration/OrchestrationPane'
 import { VoicePane } from '../voice/VoicePane'
 import { SettingsSection } from '../section-layout/SettingsSection'
@@ -139,6 +140,34 @@ export function renderAccountsSettingsSection(
           wslDistros={terminal.windowsTerminalCapabilities.wslDistros}
           wslCapabilitiesLoading={terminal.windowsTerminalCapabilities.isLoading}
           accountOwnerPlatform={terminal.windowsTerminalCapabilities.hostPlatform}
+        />
+      )}
+    </SettingsSection>
+  )
+}
+
+export function renderMagpieSettingsSection(
+  context: SettingsRenderContext,
+  t: Translate = translate
+): React.JSX.Element {
+  const { model, navigation, view } = context
+  return (
+    <SettingsSection
+      id="magpie"
+      title={t('settings.magpie.title', 'Magpie Gateway')}
+      description={t(
+        'settings.magpie.description',
+        'Inspect local Magpie gateway status, models, quotas, usage, and web control plane.'
+      )}
+      searchEntries={navigation.getSectionSearchEntries('magpie')}
+    >
+      {!view.isSectionMounted('magpie') ? null : !model.settingsHostScope.available ? (
+        <SettingsHostScopeUnavailableNotice />
+      ) : (
+        <MagpieSettingsPane
+          key={runtimeTargetEnvironmentId(model.settingsHostScope.target) ?? 'local'}
+          target={model.settingsHostScope.target}
+          isWebClient={model.isWebClient}
         />
       )}
     </SettingsSection>

@@ -13,6 +13,7 @@ import {
   renderAgentsSettingsSection,
   renderDesktopCapabilitySettingsSections,
   renderLinearSettingsSection,
+  renderMagpieSettingsSection,
   renderMcpServersSettingsSection,
   renderOrchestrationSettingsSection
 } from './settings-capability-section-renderers'
@@ -178,6 +179,7 @@ export function renderSettingsPage(
                   {renderAgentsSettingsSection(context, t)}
                   {renderMcpServersSettingsSection(context, t)}
                   {renderAccountsSettingsSection(context, t)}
+                  {renderMagpieSettingsSection(context, t)}
                   {renderOrchestrationSettingsSection(context, t)}
                   {renderLinearSettingsSection(context, t)}
                   {renderDesktopCapabilitySettingsSections(context, t)}
