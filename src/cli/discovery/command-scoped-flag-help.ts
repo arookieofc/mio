@@ -167,10 +167,19 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
   'magpie agent set': {
     agent: '--agent <agent>        Agent to configure; also accepted positionally',
     model: '--model <model>        Model id to route the agent to; also accepted positionally',
-    effort: '--effort <level>       minimal, low, medium, high, xhigh, max, or ultra'
+    effort: '--effort <level>       default, minimal, low, medium, high, xhigh, max, or ultra'
   },
   'magpie agent disconnect': {
     agent: '--agent <agent>        Agent to disconnect; also accepted positionally'
+  },
+  'magpie profile save': {
+    name: '--name <name>          Profile name; also accepted positionally'
+  },
+  'magpie profile use': {
+    name: '--name <name>          Profile name; also accepted positionally'
+  },
+  'magpie profile rm': {
+    name: '--name <name>          Profile name; also accepted positionally'
   },
   snapshot: {
     interactive:

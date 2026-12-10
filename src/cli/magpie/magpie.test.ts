@@ -2,12 +2,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type {
   MagpieAgentsResponse,
   MagpieGatewayControlPlaneInfo,
+  MagpieGroupsResponse,
   MagpieModelsResponse,
+  MagpieProfilesResponse,
   MagpieQuotasResponse,
   MagpieStatusSnapshot,
+  MagpieSyncResponse,
   MagpieUsageSummary,
   MagpieWebControlPlaneInfo
 } from '../../shared/magpie/magpie-types'
+import type { MagpieProfileUseResponse } from './magpie-format-extra'
 import { normalizeCommandPositionals, parseArgs } from '../arguments/args'
 import { formatCommandHelp, formatGroupHelp } from '../discovery/help'
 import { specPaths } from '../discovery/command-spec'
@@ -213,6 +217,63 @@ const AGENTS: MagpieAgentsResponse = {
     }
   ]
 }
+
+const PROFILES: MagpieProfilesResponse = {
+  profiles: [
+    {
+      name: 'work',
+      agents: [
+        { agent: 'Claude', model: 'claude-sonnet-4' },
+        { agent: 'Codex', model: 'gpt-4o' }
+      ],
+      extraAgents: 1,
+      libraryServers: 2,
+      summary: 'Claude claude-sonnet-4  Codex gpt-4o  +1 more  +library: 2 servers'
+    },
+    {
+      name: 'solo',
+      agents: [],
+      extraAgents: 0,
+      libraryServers: 0,
+      summary: null
+    }
+  ]
+}
+
+const PROFILE_USE: MagpieProfileUseResponse = {
+  profiles: PROFILES.profiles,
+  agents: AGENTS.agents
+}
+
+const GROUPS: MagpieGroupsResponse = {
+  groups: [
+    {
+      name: 'fast',
+      id: 'group/auto/fast',
+      strategy: 'priority',
+      rules: 2,
+      readyMembers: 1,
+      totalMembers: 2,
+      members: [
+        { id: 'claude-sonnet-4', available: true, note: null },
+        { id: 'gpt-4o', available: false, note: 'not served' }
+      ],
+      activeAgents: ['Claude', 'Codex']
+    },
+    {
+      name: 'spare',
+      id: 'auto/spare',
+      strategy: null,
+      rules: null,
+      readyMembers: 0,
+      totalMembers: 0,
+      members: [],
+      activeAgents: []
+    }
+  ]
+}
+
+const SYNC: MagpieSyncResponse = { output: 'Synced 42 models from 3 providers.' }
 
 type Call = { method: string; params: unknown }
 
@@ -537,7 +598,7 @@ describe('magpie CLI', () => {
   const invalidSetCases: [string[], string][] = [
     [
       ['magpie', 'agent', 'set', 'Claude Code', 'gpt-5.5', '--effort', 'extreme'],
-      '--effort must be one of: minimal, low, medium, high, xhigh, max, ultra'
+      '--effort must be one of: default, minimal, low, medium, high, xhigh, max, ultra'
     ],
     [['magpie', 'agent', 'set', 'Claude Code'], 'Missing required --model'],
     [['magpie', 'agent', 'set'], 'Missing required --agent']
@@ -570,6 +631,114 @@ describe('magpie CLI', () => {
       message: 'Missing required --agent'
     })
   })
+
+  it('accepts the default effort level', async () => {
+    const calls = await run(
+      ['magpie', 'agent', 'set', 'Claude Code', 'gpt-5.5', '--effort', 'DEFAULT'],
+      AGENTS
+    )
+
+    expect(calls).toEqual([
+      {
+        method: 'magpie.setAgentModel',
+        params: { agent: 'Claude Code', model: 'gpt-5.5', effort: 'default' }
+      }
+    ])
+    expect(output()).toContain('Set Claude Code -> gpt-5.5 (effort default)')
+  })
+
+  it('lists profiles with their routed agents and extras', async () => {
+    const calls = await run(['magpie', 'profiles'], PROFILES)
+
+    expect(calls).toEqual([{ method: 'magpie.profiles', params: undefined }])
+    const text = output()
+    expect(text).toContain('Profiles: 2')
+    expect(text).toContain('work  Claude=claude-sonnet-4  Codex=gpt-4o  +1 more  library 2')
+    expect(text).toContain('solo')
+  })
+
+  it('prints profiles as JSON', async () => {
+    await run(['magpie', 'profiles', '--json'], PROFILES, true)
+
+    expect(jsonOutput()).toMatchObject({ ok: true, result: PROFILES })
+  })
+
+  it('saves a profile from the positional name', async () => {
+    const calls = await run(['magpie', 'profile', 'save', 'work'], PROFILES)
+
+    expect(calls).toEqual([{ method: 'magpie.saveProfile', params: { name: 'work' } }])
+    expect(output()).toContain('Saved profile work')
+    expect(output()).toContain('Profiles: 2')
+  })
+
+  it('applies a profile and prints the resulting agents', async () => {
+    const calls = await run(['magpie', 'profile', 'use', 'work'], PROFILE_USE)
+
+    expect(calls).toEqual([{ method: 'magpie.useProfile', params: { name: 'work' } }])
+    const text = output()
+    expect(text).toContain('Using profile work')
+    expect(text).toContain('Profiles: 2')
+    expect(text).toContain('Agents: 3')
+    expect(text).toContain('Claude Code')
+  })
+
+  it('prints the applied profile as JSON', async () => {
+    await run(['magpie', 'profile', 'use', 'work', '--json'], PROFILE_USE, true)
+
+    expect(jsonOutput()).toMatchObject({ ok: true, result: PROFILE_USE })
+  })
+
+  it('deletes a profile and prints the remaining profiles', async () => {
+    const calls = await run(['magpie', 'profile', 'rm', 'solo'], PROFILES)
+
+    expect(calls).toEqual([{ method: 'magpie.deleteProfile', params: { name: 'solo' } }])
+    expect(output()).toContain('Deleted profile solo')
+    expect(output()).toContain('Profiles: 2')
+  })
+
+  it('prints the delete result as JSON', async () => {
+    await run(['magpie', 'profile', 'rm', 'solo', '--json'], PROFILES, true)
+
+    expect(jsonOutput()).toMatchObject({ ok: true, result: PROFILES })
+  })
+
+  it.each(['save', 'use', 'rm'])('rejects profile %s without a name', async (subcommand) => {
+    await expect(run(['magpie', 'profile', subcommand], PROFILES)).rejects.toMatchObject({
+      code: 'invalid_argument',
+      message: 'Missing required --name'
+    })
+  })
+
+  it('lists routing groups with readiness and active agents', async () => {
+    const calls = await run(['magpie', 'groups'], GROUPS)
+
+    expect(calls).toEqual([{ method: 'magpie.groups', params: undefined }])
+    const text = output()
+    expect(text).toContain('Routing groups: 2')
+    expect(text).toContain(
+      'fast  group/auto/fast  strategy=priority  rules=2  ready=1/2  agents=Claude,Codex'
+    )
+    expect(text).toContain('spare  auto/spare  ready=0/0')
+  })
+
+  it('prints routing groups as JSON', async () => {
+    await run(['magpie', 'groups', '--json'], GROUPS, true)
+
+    expect(jsonOutput()).toMatchObject({ ok: true, result: GROUPS })
+  })
+
+  it('syncs the catalog and prints its output', async () => {
+    const calls = await run(['magpie', 'sync'], SYNC)
+
+    expect(calls).toEqual([{ method: 'magpie.sync', params: undefined }])
+    expect(output()).toContain('Synced 42 models from 3 providers.')
+  })
+
+  it('prints the sync result as JSON', async () => {
+    await run(['magpie', 'sync', '--json'], SYNC, true)
+
+    expect(jsonOutput()).toMatchObject({ ok: true, result: SYNC })
+  })
 })
 
 describe('magpie command wiring', () => {
@@ -598,7 +767,13 @@ describe('magpie command wiring', () => {
       'gateway stop',
       'agents',
       'agent set',
-      'agent disconnect'
+      'agent disconnect',
+      'profiles',
+      'profile save',
+      'profile use',
+      'profile rm',
+      'groups',
+      'sync'
     ]) {
       expect(groupHelp, command).toContain(command)
     }
@@ -614,11 +789,18 @@ describe('magpie command wiring', () => {
     expect(formatCommandHelp(specFor('magpie agent set'))).toContain('--effort <level>')
     expect(formatCommandHelp(specFor('magpie agent set'))).toContain('<agent> <model>')
     expect(formatCommandHelp(specFor('magpie agent disconnect'))).toContain('<agent>')
+    expect(formatCommandHelp(specFor('magpie profiles'))).toContain('mio magpie profiles')
+    expect(formatCommandHelp(specFor('magpie profile save'))).toContain('<name>')
+    expect(formatCommandHelp(specFor('magpie profile save'))).toContain('--name <name>')
+    expect(formatCommandHelp(specFor('magpie profile use'))).toContain('<name>')
+    expect(formatCommandHelp(specFor('magpie profile rm'))).toContain('<name>')
+    expect(formatCommandHelp(specFor('magpie groups'))).toContain('mio magpie groups')
+    expect(formatCommandHelp(specFor('magpie sync'))).toContain('mio magpie sync')
   })
 
   it('lists every magpie command in the group help without duplicates', () => {
     const paths = MAGPIE_COMMAND_SPECS.map((spec) => spec.path.join(' '))
     expect(new Set(paths).size).toBe(paths.length)
-    expect(paths).toHaveLength(11)
+    expect(paths).toHaveLength(17)
   })
 })

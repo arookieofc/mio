@@ -1,9 +1,12 @@
 import type {
   MagpieAgentsResponse,
   MagpieGatewayControlPlaneInfo,
+  MagpieGroupsResponse,
   MagpieModelsResponse,
+  MagpieProfilesResponse,
   MagpieQuotasResponse,
   MagpieStatusSnapshot,
+  MagpieSyncResponse,
   MagpieUsagePeriod,
   MagpieUsageSummary,
   MagpieWebControlPlaneInfo
@@ -23,6 +26,15 @@ import {
   formatMagpieUsage,
   formatMagpieWeb
 } from './magpie-format'
+import type { MagpieProfileUseResponse } from './magpie-format-extra'
+import {
+  formatMagpieGroups,
+  formatMagpieProfileDeleted,
+  formatMagpieProfileSaved,
+  formatMagpieProfiles,
+  formatMagpieProfileUsed,
+  formatMagpieSync
+} from './magpie-format-extra'
 
 const USAGE_PERIODS = [
   'today',
@@ -32,7 +44,16 @@ const USAGE_PERIODS = [
 ] as const satisfies readonly MagpieUsagePeriod[]
 
 // Mirrors the effort values Magpie's CLI accepts (src/main/magpie/magpie-agents.ts).
-const EFFORT_LEVELS = ['minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra'] as const
+const EFFORT_LEVELS = [
+  'default',
+  'minimal',
+  'low',
+  'medium',
+  'high',
+  'xhigh',
+  'max',
+  'ultra'
+] as const
 
 function isUsagePeriod(value: string): value is MagpieUsagePeriod {
   return USAGE_PERIODS.some((period) => period === value)
@@ -155,6 +176,39 @@ async function magpieAgentDisconnect({ flags, client, json }: HandlerContext): P
   printResult(response, json, (value) => formatMagpieAgentDisconnect(value, agent))
 }
 
+async function magpieProfiles({ client, json }: HandlerContext): Promise<void> {
+  const response = await client.call<MagpieProfilesResponse>('magpie.profiles')
+  printResult(response, json, formatMagpieProfiles)
+}
+
+async function magpieProfileSave({ flags, client, json }: HandlerContext): Promise<void> {
+  const name = getRequiredStringFlag(flags, 'name')
+  const response = await client.call<MagpieProfilesResponse>('magpie.saveProfile', { name })
+  printResult(response, json, (value) => formatMagpieProfileSaved(value, name))
+}
+
+async function magpieProfileUse({ flags, client, json }: HandlerContext): Promise<void> {
+  const name = getRequiredStringFlag(flags, 'name')
+  const response = await client.call<MagpieProfileUseResponse>('magpie.useProfile', { name })
+  printResult(response, json, (value) => formatMagpieProfileUsed(value, name))
+}
+
+async function magpieProfileRemove({ flags, client, json }: HandlerContext): Promise<void> {
+  const name = getRequiredStringFlag(flags, 'name')
+  const response = await client.call<MagpieProfilesResponse>('magpie.deleteProfile', { name })
+  printResult(response, json, (value) => formatMagpieProfileDeleted(value, name))
+}
+
+async function magpieGroups({ client, json }: HandlerContext): Promise<void> {
+  const response = await client.call<MagpieGroupsResponse>('magpie.groups')
+  printResult(response, json, formatMagpieGroups)
+}
+
+async function magpieSync({ client, json }: HandlerContext): Promise<void> {
+  const response = await client.call<MagpieSyncResponse>('magpie.sync')
+  printResult(response, json, formatMagpieSync)
+}
+
 export const MAGPIE_HANDLERS: Record<string, CommandHandler> = {
   'magpie status': magpieStatus,
   'magpie models': magpieModels,
@@ -166,5 +220,11 @@ export const MAGPIE_HANDLERS: Record<string, CommandHandler> = {
   'magpie gateway stop': gatewayHandler('magpie.stopGateway'),
   'magpie agents': magpieAgents,
   'magpie agent set': magpieAgentSet,
-  'magpie agent disconnect': magpieAgentDisconnect
+  'magpie agent disconnect': magpieAgentDisconnect,
+  'magpie profiles': magpieProfiles,
+  'magpie profile save': magpieProfileSave,
+  'magpie profile use': magpieProfileUse,
+  'magpie profile rm': magpieProfileRemove,
+  'magpie groups': magpieGroups,
+  'magpie sync': magpieSync
 }
