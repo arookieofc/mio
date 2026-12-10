@@ -37,7 +37,7 @@ export function useTabGroupActivationCommands({
         return
       }
       focusGroup(worktreeId, groupId)
-      activateTab(item.id)
+      activateTab(item.id, { worktreeId })
       const runtimeEnvironmentId = runtimeEnvironmentIdOrLocalUnlessTwin(
         useAppStore.getState(),
         worktreeId
@@ -95,7 +95,7 @@ export function useTabGroupActivationCommands({
         return
       }
       focusGroup(worktreeId, groupId)
-      activateTab(item.id)
+      activateTab(item.id, { worktreeId })
       if (item.contentType === 'simulator') {
         setActiveTabType('simulator', worktreeId)
         // simulator has no editor file entity
@@ -116,7 +116,7 @@ export function useTabGroupActivationCommands({
         return
       }
       focusGroup(worktreeId, groupId)
-      activateTab(item.id)
+      activateTab(item.id, { worktreeId })
       const runtimeEnvironmentId = runtimeEnvironmentIdOrLocalUnlessTwin(
         useAppStore.getState(),
         worktreeId
@@ -146,7 +146,7 @@ export function useTabGroupActivationCommands({
       }
       // A room has no host session to select; it is in front once its tab is.
       focusGroup(worktreeId, groupId)
-      activateTab(room.id)
+      activateTab(room.id, { worktreeId })
       setActiveTabType('agent-session', worktreeId)
     },
     [activateTab, focusGroup, groupId, groupTabs, setActiveTabType, worktreeId]
