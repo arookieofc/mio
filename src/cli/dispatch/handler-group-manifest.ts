@@ -278,5 +278,17 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
     name: 'ports',
     keys: ['ports'],
     load: async () => (await import('../workspace-ports/ports.js')).PORTS_HANDLERS
+  },
+  {
+    name: 'magpie',
+    keys: [
+      'magpie status',
+      'magpie models',
+      'magpie quotas',
+      'magpie usage',
+      'magpie web start',
+      'magpie web stop'
+    ],
+    load: async () => (await import('../magpie/magpie.js')).MAGPIE_HANDLERS
   }
 ]
