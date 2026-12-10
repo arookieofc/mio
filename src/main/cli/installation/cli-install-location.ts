@@ -244,8 +244,8 @@ export abstract class CliInstallLocation {
     }
 
     if (this.platform === 'win32') {
-      // Why: NSIS /D installs can live outside LOCALAPPDATA, so use the packaged resources dir as authoritative.
-      return getBundledLauncherPath(this.platform, this.resourcesPath)
+      // The headless launcher reads its config from beside the user-data copy.
+      return this.launcherPathOverride ?? getBundledLauncherPath(this.platform, this.resourcesPath)
     }
 
     return null

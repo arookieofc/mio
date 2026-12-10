@@ -13,6 +13,7 @@ import { isMissingError } from './cli-install-errors'
 import { CliInstallLocation } from './cli-install-location'
 import { isPathInsideOrEqual, samePathEntry } from '../command-paths/cli-install-path-format'
 import { extractLegacyAppImageCliWrapperTarget } from '../appimage/legacy-appimage-cli-wrapper'
+import { getBundledLauncherPath } from '../packaged-assets/bundled-cli-launcher-path'
 
 // Match after-install.sh's electron-builder name variants when reclaiming packaged launchers.
 const PACKAGED_LINUX_LAUNCHER_DIRECTORIES = ['/opt/Mio', '/opt/mio']
@@ -182,12 +183,14 @@ export class CliCommandInspection extends CliInstallLocation {
     commandPath: string | null,
     launcherPath: string | null
   ): boolean {
+    if (this.platform !== 'win32' || !this.isPackaged || !commandPath || !launcherPath) {
+      return false
+    }
+    // PATH registration owns neither the bundled binary nor the configured headless copy.
+    const bundledPath = getBundledLauncherPath('win32', this.resourcesPath)
     return (
-      this.platform === 'win32' &&
-      this.isPackaged &&
-      commandPath !== null &&
-      launcherPath !== null &&
-      samePathEntry('win32', commandPath, launcherPath)
+      samePathEntry('win32', commandPath, launcherPath) ||
+      (bundledPath !== null && samePathEntry('win32', commandPath, bundledPath))
     )
   }
 
@@ -216,7 +219,7 @@ export class CliCommandInspection extends CliInstallLocation {
           installMethod: 'wrapper',
           supported: true,
           state: 'installed',
-          currentTarget: launcherPath,
+          currentTarget: commandPath,
           detail: `Registered at ${commandPath}.`
         })
       }
