@@ -197,9 +197,7 @@ export async function mergeClaudeProfilePromptHistory(
   let replaced = false
   if (platform === 'win32') {
     sharedIdentity = fileIdentity(await stat(destination, { bigint: true }))
-    const identity = current
-      ? fileIdentity(await lstat(source, { bigint: true }))
-      : undefined
+    const identity = current ? fileIdentity(await lstat(source, { bigint: true })) : undefined
     if (identity === sharedIdentity) {
       if ((await readLinkRecord(profile)) !== sharedIdentity) {
         writeFileAtomically(record, `${sharedIdentity}\n`, { mode: 0o600 })

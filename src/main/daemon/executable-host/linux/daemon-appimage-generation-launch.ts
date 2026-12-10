@@ -46,9 +46,7 @@ export async function resolveAppImageGenerationDaemonLaunch({
   environment = process.env,
   cacheRootPath
 }: ResolveInput): Promise<
-  | { launch: AppImageGenerationDaemonLaunch }
-  | { fallback: AppImageGenerationFallback }
-  | null
+  { launch: AppImageGenerationDaemonLaunch } | { fallback: AppImageGenerationFallback } | null
 > {
   const appDir = environment.APPDIR
   const entryPathInAppDir = appDir ? relativePathInsideRoot(appDir, entryPath) : null

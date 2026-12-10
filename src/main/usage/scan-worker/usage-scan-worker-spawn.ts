@@ -55,9 +55,7 @@ async function ensureUsageScanWorkerClient(): Promise<UsageScanWorkerClient> {
     const message = `Usage scan worker entry not found: ${workerPath}`
     if (!missingWorkerWarned) {
       missingWorkerWarned = true
-      console.warn(
-        `[usage-scan] worker unavailable; usage scans will report an error. ${message}`
-      )
+      console.warn(`[usage-scan] worker unavailable; usage scans will report an error. ${message}`)
     }
     throw new UsageScanWorkerUnavailableError(message)
   }

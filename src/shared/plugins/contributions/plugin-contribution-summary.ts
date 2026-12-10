@@ -22,33 +22,33 @@ const NEXT = PLUGIN_MANIFEST_V2_SINCE
 
 export const pluginContributionSummarySchema = lazyZodSchema(() =>
   z
-  .array(
-    z
-      .object({
-        kind: z
-          .enum(PLUGIN_CONTRIBUTION_POINTS)
-          .meta(pluginFieldDoc('Contribution point.', NEXT, ['themes'])),
-        name: safePluginDisplayText(z.string().min(1).max(160)).meta(
-          pluginFieldDoc('What the item is called in Mio.', NEXT, ['Dusk'])
-        ),
-        detail: z
-          .string()
-          .min(1)
-          .max(160)
-          .optional()
-          .meta(pluginFieldDoc('Extra context, such as file extensions.', NEXT))
-      })
-      .meta({ id: 'CatalogContribution', description: 'One thing the release adds to Mio.' })
-      // Why per item: a newer catalog's unknown kind must drop only that item, not the summary.
-      .optional()
-      .catch(undefined)
-  )
-  .max(PLUGIN_CONTRIBUTION_SUMMARY_LIMIT)
-  .transform((items) => {
-    const known = items.filter((item) => item !== undefined)
-    // Nothing readable is unknown, not "adds nothing".
-    return known.length === 0 && items.length > 0 ? undefined : known
-  })
+    .array(
+      z
+        .object({
+          kind: z
+            .enum(PLUGIN_CONTRIBUTION_POINTS)
+            .meta(pluginFieldDoc('Contribution point.', NEXT, ['themes'])),
+          name: safePluginDisplayText(z.string().min(1).max(160)).meta(
+            pluginFieldDoc('What the item is called in Mio.', NEXT, ['Dusk'])
+          ),
+          detail: z
+            .string()
+            .min(1)
+            .max(160)
+            .optional()
+            .meta(pluginFieldDoc('Extra context, such as file extensions.', NEXT))
+        })
+        .meta({ id: 'CatalogContribution', description: 'One thing the release adds to Mio.' })
+        // Why per item: a newer catalog's unknown kind must drop only that item, not the summary.
+        .optional()
+        .catch(undefined)
+    )
+    .max(PLUGIN_CONTRIBUTION_SUMMARY_LIMIT)
+    .transform((items) => {
+      const known = items.filter((item) => item !== undefined)
+      // Nothing readable is unknown, not "adds nothing".
+      return known.length === 0 && items.length > 0 ? undefined : known
+    })
 )
 
 // Why clipped: the summary's detail holds 160 characters, and a command line can be longer.

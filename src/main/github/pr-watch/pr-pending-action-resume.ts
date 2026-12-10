@@ -13,7 +13,7 @@ import {
   prPendingActionKey,
   type PRPendingActionRow,
   type PRPendingObligation
-} from './pr-pending-action-helpers'
+} from './pr-pending-action-row'
 import * as watch from './pr-watch-types'
 
 const timing = PR.pendingActionTiming

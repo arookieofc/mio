@@ -131,7 +131,11 @@ async function writeNeutralWrappers(rootDir: string): Promise<void> {
   }
 }
 
-async function writeFileAtomically(filePath: string, contents: string, mode: number): Promise<void> {
+async function writeFileAtomically(
+  filePath: string,
+  contents: string,
+  mode: number
+): Promise<void> {
   const temporaryPath = `${filePath}.mio-neutralizing-${process.pid}`
   try {
     await rm(temporaryPath, { force: true, recursive: true })

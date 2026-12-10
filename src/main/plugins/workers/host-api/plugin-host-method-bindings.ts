@@ -15,7 +15,6 @@ import {
   type PluginWorkspaceTerminal
 } from './plugin-workspace-projection'
 import type { PluginHostCallScope } from './plugin-host-call-scope'
-import type { PluginDataArea } from '../../../../shared/plugins/workers/plugin-panel-bridge-protocol'
 import {
   PLUGIN_PANEL_BRIDGE_HANDLERS,
   type PluginPanelBridgeServices
@@ -31,6 +30,7 @@ import { PLUGIN_TERMINAL_ACTION_HANDLERS } from './plugin-host-terminal-method-b
 import { PLUGIN_WORKSPACE_CREATE_HANDLERS } from './plugin-host-workspace-create-bindings'
 import { PLUGIN_AUTOMATION_HANDLERS } from './plugin-host-automation-bindings'
 import { PLUGIN_AGENT_HISTORY_HANDLERS } from './plugin-host-agent-history-bindings'
+import { PLUGIN_DATA_METHOD_HANDLERS } from './plugin-host-data-method-bindings'
 import { PLUGIN_PROJECT_VISIBILITY_HANDLERS } from './plugin-host-project-visibility-binding'
 import {
   pluginHostRpc as rpc,
@@ -102,7 +102,10 @@ export type PluginHostServices = {
       pluginId: string,
       key: string,
       value: PluginJsonValue
-    ): { ok: true } | { ok: false; error: string } | Promise<{ ok: true } | { ok: false; error: string }>
+    ):
+      | { ok: true }
+      | { ok: false; error: string }
+      | Promise<{ ok: true } | { ok: false; error: string }>
     delete(pluginId: string, key: string): void | Promise<void>
     keys(pluginId: string): string[] | Promise<string[]>
   }
@@ -118,7 +121,10 @@ export type PluginHostServices = {
       pluginId: string,
       key: string,
       value: string
-    ): { ok: true } | { ok: false; error: string } | Promise<{ ok: true } | { ok: false; error: string }>
+    ):
+      | { ok: true }
+      | { ok: false; error: string }
+      | Promise<{ ok: true } | { ok: false; error: string }>
     delete(pluginId: string, key: string): void | Promise<void>
     protection(): 'os-keyring' | 'unavailable'
   }
@@ -142,16 +148,16 @@ export type PluginHostServices = {
       pluginId: string,
       key: string,
       value: PluginJsonValue
-    ): { ok: true } | { ok: false; error: string } | Promise<{ ok: true } | { ok: false; error: string }>
+    ):
+      | { ok: true }
+      | { ok: false; error: string }
+      | Promise<{ ok: true } | { ok: false; error: string }>
   }
 }
 
 const api = PLUGIN_HOST_API
 
-const worktreeShowAnswer = lazyZodSchema(() =>
-  z.object({ worktree: z.object({ id: z.string() }) })
-)
-const OK = { ok: true } as const
+const worktreeShowAnswer = lazyZodSchema(() => z.object({ worktree: z.object({ id: z.string() }) }))
 
 const HANDLERS: Record<PluginHostMethodName, BoundPluginHostMethod> = {
   'appearance.read': bind(api['appearance.read'], async (_params, { services }) => {
@@ -226,67 +232,8 @@ const HANDLERS: Record<PluginHostMethodName, BoundPluginHostMethod> = {
     const result = await services.sendTerminalText(params.terminalId, { text, enter })
     return { accepted: result.accepted }
   }),
-  'notifications.show': bind(api['notifications.show'], async (params, { pluginId, services }) =>
-    services.dispatchPluginNotification({ pluginId, title: params.title, body: params.body })
-  ),
-  'storage.get': bind(api['storage.get'], async ({ key }, { pluginId, services }) => ({
-    value: (await services.storage.get(pluginId, key)) ?? null
-  })),
-  'storage.set': bind(api['storage.set'], async ({ key, value }, { pluginId, services }) =>
-    changed(
-      services,
-      pluginId,
-      'storage',
-      key,
-      okOrThrow(await services.storage.set(pluginId, key, value))
-    )
-  ),
-  'storage.delete': bind(api['storage.delete'], async ({ key }, { pluginId, services }) => {
-    await services.storage.delete(pluginId, key)
-    return changed(services, pluginId, 'storage', key, OK)
-  }),
-  'storage.keys': bind(api['storage.keys'], async (_params, { pluginId, services }) => ({
-    keys: await services.storage.keys(pluginId)
-  })),
-  'secrets.get': bind(api['secrets.get'], async ({ key }, { pluginId, services }) => {
-    const result = await services.secrets.get(pluginId, key)
-    if (!result.ok) {
-      throw new Error(result.error)
-    }
-    return { value: result.value }
-  }),
-  'secrets.set': bind(api['secrets.set'], async ({ key, value }, { pluginId, services }) =>
-    okOrThrow(await services.secrets.set(pluginId, key, value))
-  ),
-  'secrets.delete': bind(api['secrets.delete'], async ({ key }, { pluginId, services }) => {
-    await services.secrets.delete(pluginId, key)
-    return OK
-  }),
-  'secrets.protection': bind(api['secrets.protection'], async (_params, { services }) => ({
-    status: services.secrets.protection()
-  })),
-  'settings.get': bind(api['settings.get'], async (_params, { pluginId, services }) => ({
-    settings: await services.settings.getAll(pluginId)
-  })),
-  'settings.set': bind(api['settings.set'], async ({ key, value }, { pluginId, services }) =>
-    changed(
-      services,
-      pluginId,
-      'settings',
-      key,
-      okOrThrow(await services.settings.set(pluginId, key, value))
-    )
-  ),
-  'shell.openExternal': bind(
-    api['shell.openExternal'],
-    async ({ url }, { pluginId, services, scope }) =>
-      requireDesktop(services).openExternal(pluginId, url, scope)
-  ),
-  'files.saveAs': bind(api['files.saveAs'], async (params, { pluginId, services, scope }) => {
-    const saved = await requireDesktop(services).saveFile(pluginId, params, scope)
-    return { status: saved ? ('saved' as const) : ('cancelled' as const) }
-  }),
   ...PLUGIN_PANEL_BRIDGE_HANDLERS,
+  ...PLUGIN_DATA_METHOD_HANDLERS,
   ...PLUGIN_STATUS_BAR_HANDLERS,
   ...PLUGIN_WORKSPACE_ACTION_HANDLERS,
   ...PLUGIN_PROJECT_VISIBILITY_HANDLERS,
@@ -294,32 +241,6 @@ const HANDLERS: Record<PluginHostMethodName, BoundPluginHostMethod> = {
   ...PLUGIN_WORKSPACE_CREATE_HANDLERS,
   ...PLUGIN_AUTOMATION_HANDLERS,
   ...PLUGIN_AGENT_HISTORY_HANDLERS
-}
-
-function requireDesktop(services: PluginHostServices): PluginDesktopFrameServices {
-  if (!services.desktop) {
-    throw new Error('this method is only available in the Mio desktop app')
-  }
-  return services.desktop
-}
-
-/** Tells the plugin's panels and worker after a write lands. */
-function changed<T>(
-  services: PluginHostServices,
-  pluginId: string,
-  area: PluginDataArea,
-  key: string,
-  result: T
-): T {
-  services.panels?.dataChanged(pluginId, area, key)
-  return result
-}
-
-function okOrThrow(result: { ok: true } | { ok: false; error: string }): typeof OK {
-  if (!result.ok) {
-    throw new Error(result.error)
-  }
-  return OK
 }
 
 // Why: adding a facade schema without a binding must fail at module load,

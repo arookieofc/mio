@@ -2,10 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { lstatSync, readFileSync, realpathSync } from 'node:fs'
 import { access, mkdir, rm } from 'node:fs/promises'
 import { join, resolve, sep } from 'node:path'
-import { z } from 'zod'
-import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
-import { writeSecureFile } from '../../shared/secure-storage/secure-file'
 import type {
   ManagedDataAccountProvider,
   ManagedDataAccountsState
@@ -17,40 +14,17 @@ import {
   restoreManagedDataAccountEnvironment
 } from '../../shared/agent-launch/environment/managed-data-account-environment'
 
-const MAX_INLINE_AUTH_BASELINES = 64
-const MAX_INLINE_AUTH_BYTES = 64 * 1024
-
-type InlineAuthBaseline = { value: string; selections: Set<string> }
-
-const stateSchema = lazyZodSchema(() =>
-  z.object({
-    accounts: z
-      .array(
-        z.object({
-          id: z.uuid(),
-          label: z.string().min(1).max(120),
-          integrations: z.array(z.string()).max(64),
-          createdAt: z.number()
-        })
-      )
-      .max(64),
-    activeAccountId: z.uuid().nullable()
-  })
-)
-
-function isMissingPathError(error: unknown): boolean {
-  return (
-    typeof error === 'object' &&
-    error !== null &&
-    'code' in error &&
-    (error.code === 'ENOENT' || error.code === 'ENOTDIR')
-  )
-}
+import {
+  isMissingManagedDataAccountPathError,
+  managedDataAccountsStateSchema,
+  writeManagedDataAccountsState
+} from './managed-data-account-state-file'
+import { ManagedDataAccountInlineAuthBaselines } from './managed-data-account-inline-auth-baselines'
 
 export class ManagedDataAccountService {
   private pending: Promise<unknown> = Promise.resolve()
   private readonly listeners = new Set<() => void>()
-  private readonly inlineAuthBaselines = new Map<string, InlineAuthBaseline>()
+  private readonly inlineAuthBaselines = new ManagedDataAccountInlineAuthBaselines()
   private readonly profileRemoval: ManagedDataAccountProfileRemoval
 
   constructor(
@@ -60,7 +34,7 @@ export class ManagedDataAccountService {
     this.profileRemoval = new ManagedDataAccountProfileRemoval(
       root,
       (path) => this.assertOwned(path),
-      (contents) => stateSchema.parse(JSON.parse(contents)),
+      (contents) => managedDataAccountsStateSchema.parse(JSON.parse(contents)),
       removeDirectory
     )
     void this.mutate(async () => {
@@ -87,7 +61,7 @@ export class ManagedDataAccountService {
     try {
       return this.readState(path)
     } catch (error) {
-      if (isMissingPathError(error)) {
+      if (isMissingManagedDataAccountPathError(error)) {
         return { accounts: [], activeAccountId: null }
       }
       throw error
@@ -193,28 +167,8 @@ export class ManagedDataAccountService {
     const value = environment.OPENCODE_AUTH_CONTENT
     let reference: string | undefined
     if (value && selected.OPENCODE_AUTH_CONTENT === '') {
-      if (Buffer.byteLength(value, 'utf8') > MAX_INLINE_AUTH_BYTES) {
-        throw new Error('Inline authentication exceeds the managed launch limit.')
-      }
       const selection = JSON.stringify([selected.XDG_DATA_HOME, selected.XDG_STATE_HOME])
-      const existing = [...this.inlineAuthBaselines].find(([, entry]) => entry.value === value)
-      if (existing) {
-        const [id, entry] = existing
-        if (
-          !entry.selections.has(selection) &&
-          entry.selections.size >= MAX_INLINE_AUTH_BASELINES
-        ) {
-          throw new Error('Managed inline authentication context limit reached.')
-        }
-        entry.selections.add(selection)
-        reference = id
-      } else {
-        if (this.inlineAuthBaselines.size >= MAX_INLINE_AUTH_BASELINES) {
-          throw new Error('Managed inline authentication baseline limit reached.')
-        }
-        reference = randomUUID()
-        this.inlineAuthBaselines.set(reference, { value, selections: new Set([selection]) })
-      }
+      reference = this.inlineAuthBaselines.admit(value, selection)
     }
     captureManagedDataAccountOriginalEnvironment(environment, reference)
   }
@@ -232,8 +186,7 @@ export class ManagedDataAccountService {
       environment.XDG_DATA_HOME === environment.MIO_DATA_ACCOUNT_DATA_HOME &&
       environment.XDG_STATE_HOME === environment.MIO_DATA_ACCOUNT_STATE_HOME
     restoreManagedDataAccountEnvironment(environment, true, (reference) => {
-      const baseline = this.inlineAuthBaselines.get(reference)
-      return ownsSelection && baseline?.selections.has(selection) ? baseline.value : undefined
+      return ownsSelection ? this.inlineAuthBaselines.read(reference, selection) : undefined
     })
   }
 
@@ -284,26 +237,22 @@ export class ManagedDataAccountService {
 
   private readState(path: string): ManagedDataAccountsState {
     this.assertOwned(path)
-    return stateSchema.parse(JSON.parse(readFileSync(path, 'utf8')))
+    return managedDataAccountsStateSchema.parse(JSON.parse(readFileSync(path, 'utf8')))
   }
 
   private writeState(
     provider: ManagedDataAccountProvider,
     state: ManagedDataAccountsState
   ): ManagedDataAccountsState {
-    const checked = stateSchema.parse(state)
     const path = join(this.root, provider, 'accounts.json')
     try {
       this.assertOwned(path)
     } catch (error) {
-      if (!isMissingPathError(error)) {
+      if (!isMissingManagedDataAccountPathError(error)) {
         throw error
       }
     }
-    if (!writeSecureFile(path, JSON.stringify(checked), { durable: true })) {
-      throw new Error('Could not restrict account metadata permissions.')
-    }
-    return checked
+    return writeManagedDataAccountsState(path, state)
   }
 
   private notifyChanged(): void {

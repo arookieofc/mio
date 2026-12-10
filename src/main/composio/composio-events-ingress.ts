@@ -52,7 +52,9 @@ export class ComposioIngressStore {
 
   /** The project whose saved hook this is. */
   async projectOfHook(hookId: string): Promise<string | null> {
-    return Object.entries(await this.all()).find(([, entry]) => entry.hookId === hookId)?.[0] ?? null
+    return (
+      Object.entries(await this.all()).find(([, entry]) => entry.hookId === hookId)?.[0] ?? null
+    )
   }
 
   /** `from`'s record becomes `to`'s, unless `to` has its own. */

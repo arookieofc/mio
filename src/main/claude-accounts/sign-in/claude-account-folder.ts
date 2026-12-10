@@ -1,5 +1,5 @@
 import { fileStatSignature } from '../../filesystem/file-stat-signature'
-import { existsSync, statSync } from 'node:fs'
+import { existsSync, statSync, type BigIntStats } from 'node:fs'
 import { lstat, readdir, readFile, rm, rmdir, stat, unlink } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -56,10 +56,18 @@ export async function claudeStateFileAsync(
 }
 
 // Cache large, frequently rewritten state files across account-list refreshes.
+// A signature match only proves the file unchanged once its timestamps predate the
+// write clock's granularity: same-tick overwrites on Windows share one signature.
+const STAT_SIGNATURE_STALE_MS = 64
+
 const logins = new Map<
   string,
-  { signature: string; readAt: number; login: ClaudeFolderLogin | null }
+  { signature: string; mtimeMs: number; readAt: number; login: ClaudeFolderLogin | null }
 >()
+
+function isStableSignature(mtimeMs: number): boolean {
+  return Date.now() - mtimeMs > STAT_SIGNATURE_STALE_MS
+}
 const loginObservations = new Map<string, { generation: number; readers: number }>()
 let loginObservationSequence = 0
 
@@ -99,20 +107,22 @@ export function readClaudeFolderLogin(stateFile: string, maxAgeMs = 0): ClaudeFo
     observation.generation = ++loginObservationSequence
   }
   pendingLogins.delete(stateFile)
-  let signature: string
+  let stats: BigIntStats
   try {
-    signature = fileStatSignature(statSync(stateFile, { bigint: true }))
+    stats = statSync(stateFile, { bigint: true })
   } catch {
     logins.delete(stateFile)
     return null
   }
-  if (recent?.signature === signature) {
+  const signature = fileStatSignature(stats)
+  const mtimeMs = Number(stats.mtimeNs / 1_000_000n)
+  if (recent?.signature === signature && isStableSignature(recent.mtimeMs)) {
     recent.readAt = Date.now()
     return recent.login
   }
   const read = readClaudeProfileObject(stateFile)
   const login = read.kind === 'present' ? claudeStateLogin(read.value) : null
-  logins.set(stateFile, { signature, readAt: Date.now(), login })
+  logins.set(stateFile, { signature, mtimeMs, readAt: Date.now(), login })
   return login
 }
 
@@ -155,8 +165,9 @@ async function readObservedLogin(
     return null
   }
   const signature = fileStatSignature(current)
+  const mtimeMs = Number(current.mtimeNs / 1_000_000n)
   const recent = logins.get(stateFile)
-  if (recent?.signature === signature) {
+  if (recent?.signature === signature && isStableSignature(recent.mtimeMs)) {
     pendingLogins.delete(stateFile)
     return recent.login
   }
@@ -171,7 +182,7 @@ async function readObservedLogin(
   // A read superseded by a newer revision (or a deleted file) must not repopulate the cache.
   if (observation.generation === read.generation && pendingLogins.get(stateFile) === read) {
     pendingLogins.delete(stateFile)
-    logins.set(stateFile, { signature: read.signature, readAt: Date.now(), login })
+    logins.set(stateFile, { signature: read.signature, mtimeMs, readAt: Date.now(), login })
   }
   return login
 }

@@ -69,19 +69,19 @@ export class DaemonServerLifecycle {
           .secureBindPath(bindPath)
           .then(() => this.options.endpoint.publish(bindPath))
           .then(() => {
-          if (this.startupFailure) {
-            this.options.endpoint.retireUnstarted()
-            this.cancelInitialAdoptionTimer()
-            abandonStartup(this.startupFailure)
-            return
-          }
-          if (this.options.protocolVersion >= CLEAN_DISCONNECT_PROTOCOL_VERSION) {
-            this.armInitialAdoptionTimeout()
-          }
-          this.options.endpoint.startOwnershipWatch()
-          startupSettled = true
-          resolve()
-        }, abandonStartup)
+            if (this.startupFailure) {
+              this.options.endpoint.retireUnstarted()
+              this.cancelInitialAdoptionTimer()
+              abandonStartup(this.startupFailure)
+              return
+            }
+            if (this.options.protocolVersion >= CLEAN_DISCONNECT_PROTOCOL_VERSION) {
+              this.armInitialAdoptionTimeout()
+            }
+            this.options.endpoint.startOwnershipWatch()
+            startupSettled = true
+            resolve()
+          }, abandonStartup)
       })
     })
   }

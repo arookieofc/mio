@@ -196,7 +196,9 @@ export async function provisionClaudeProfile(args: {
         return 'absent'
       }
       return name === 'CLAUDE.md' && imported
-        ? await copyClaudeProfileFile(source, target, () => Buffer.from(CLAUDE_PROFILE_MEMORY_IMPORT))
+        ? await copyClaudeProfileFile(source, target, () =>
+            Buffer.from(CLAUDE_PROFILE_MEMORY_IMPORT)
+          )
         : await copyClaudeProfileFile(source, target)
     })
   }

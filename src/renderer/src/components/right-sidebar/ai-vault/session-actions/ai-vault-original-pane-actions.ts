@@ -14,6 +14,7 @@ import { openDesktopStructuredSession } from '@/lib/agent-session/open/activate-
 import { findStructuredAgentSessionTab } from '@/lib/agent-session/structured-agent-session-tab-activation'
 import { flashChatPaneRim } from '@/components/terminal-pane/input/focus/focused-pane-rim-flash'
 import { translate } from '@/i18n/i18n'
+import { recomputeOn } from '@/lib/recompute-on'
 import { parseWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
 import { findOriginalAiVaultSessionPane } from './ai-vault-original-pane'
 import {
@@ -78,11 +79,13 @@ export function useAiVaultOriginalPaneActions(): {
   // Build on first lookup because loading, filtered, or collapsed views may render no rows.
   const getOriginalPaneIndex = useMemo(
     () =>
-      createLazyAiVaultOriginalPaneIndex({
-        ...originalPaneLookupState,
-        agentStatusByPaneKey: useAppStore.getState().agentStatusByPaneKey
-      }),
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- statusProjection and statusCursor invalidate the lazy index when accepted agent statuses change.
+      // statusProjection and statusCursor invalidate the lazy index when accepted agent statuses change.
+      recomputeOn([statusProjection, statusCursor], () =>
+        createLazyAiVaultOriginalPaneIndex({
+          ...originalPaneLookupState,
+          agentStatusByPaneKey: useAppStore.getState().agentStatusByPaneKey
+        })
+      ),
     [originalPaneLookupState, statusProjection, statusCursor]
   )
 

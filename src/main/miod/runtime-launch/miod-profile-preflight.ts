@@ -170,9 +170,11 @@ async function readServedDaemonProtocols(servedUserDataPath: string): Promise<nu
 
 async function readInstalledVersion(directory: string): Promise<string> {
   try {
-    return miodProfilePreflightResponseSchema.unwrap().shape.artifactVersion.parse(
-      (await readFile(join(directory, MIOD_VERSION_FILENAME), 'utf8')).trim()
-    )
+    return miodProfilePreflightResponseSchema
+      .unwrap()
+      .shape.artifactVersion.parse(
+        (await readFile(join(directory, MIOD_VERSION_FILENAME), 'utf8')).trim()
+      )
   } catch (cause) {
     throw new MiodBundledRuntimeError('The installed Mio artifact version is missing or invalid', {
       cause

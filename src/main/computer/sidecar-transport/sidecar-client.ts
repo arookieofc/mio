@@ -161,7 +161,7 @@ class ComputerSidecarProcess {
         'computer sidecar IPC is unavailable'
       )
       this.failActiveChild(child, error)
-      return Promise.reject(error)
+      throw error
     }
     const id = this.nextId++
     const request: ComputerSidecarRequest = { id, method, params }

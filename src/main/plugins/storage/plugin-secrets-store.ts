@@ -54,15 +54,15 @@ function isPersistedSecretsFile(value: unknown): value is PersistedSecretsFile {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     return false
   }
-  const version = Reflect.get(value, 'version')
-  const format = Reflect.get(value, 'format')
-  const ciphertexts = Reflect.get(value, 'ciphertexts')
+  if (!('version' in value) || !('format' in value) || !('ciphertexts' in value)) {
+    return false
+  }
   return (
-    version === 1 &&
-    format === 'electron-safe-storage-v1' &&
-    Boolean(ciphertexts) &&
-    typeof ciphertexts === 'object' &&
-    !Array.isArray(ciphertexts)
+    value.version === 1 &&
+    value.format === 'electron-safe-storage-v1' &&
+    Boolean(value.ciphertexts) &&
+    typeof value.ciphertexts === 'object' &&
+    !Array.isArray(value.ciphertexts)
   )
 }
 

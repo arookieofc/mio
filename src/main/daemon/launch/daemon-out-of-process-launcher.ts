@@ -126,15 +126,12 @@ export function createOutOfProcessLauncher(
     ): Promise<DaemonProcessHandle> => {
       const connectedClient = adoptionClient ?? undefined
       adoptionClient = null
-      return holdDaemonAdoptionLease(
-        await createPreservedDaemonHandle(runtimeDir, pidPath, mode),
-        {
-          socketPath,
-          tokenPath,
-          pidPath,
-          connectedClient
-        }
-      )
+      return holdDaemonAdoptionLease(await createPreservedDaemonHandle(runtimeDir, pidPath, mode), {
+        socketPath,
+        tokenPath,
+        pidPath,
+        connectedClient
+      })
     }
     try {
       const environment = getAppEnvironment()
@@ -231,11 +228,14 @@ export function createOutOfProcessLauncher(
           '[daemon] Endpoint was taken by another daemon during startup — adopting it instead'
         )
         // Adoption repairs PID records that name another incarnation.
-        return await holdDaemonAdoptionLease(await createPreservedDaemonHandle(runtimeDir, pidPath), {
-          socketPath,
-          tokenPath,
-          pidPath
-        })
+        return await holdDaemonAdoptionLease(
+          await createPreservedDaemonHandle(runtimeDir, pidPath),
+          {
+            socketPath,
+            tokenPath,
+            pidPath
+          }
+        )
       }
 
       try {

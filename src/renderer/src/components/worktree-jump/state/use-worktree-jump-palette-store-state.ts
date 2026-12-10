@@ -13,10 +13,7 @@ import {
   subscribeHiddenVmCheckouts,
   withoutHiddenVmWorktreesByRepo
 } from '@/runtime/ephemeral-vm/vm-create-hidden-checkouts'
-import {
-  selectPaletteIndexStatusSnapshot,
-  selectPaletteStatusInputs
-} from './worktree-jump-palette-status-inputs'
+import { selectPaletteIndexStatusSnapshot } from './worktree-jump-palette-status-inputs'
 import { selectWorktreePaletteCacheInputs } from '@/components/cmd-j/worktree-palette-cache-inputs'
 import { resolveQualifiedIndexedFolderWorkspace } from '@/store/folder-workspaces/folder-workspace-record-index'
 import {
@@ -30,6 +27,8 @@ import type { Worktree } from '../../../../../shared/worktree/types'
 const NO_WORKTREES_BY_REPO: AppState['worktreesByRepo'] = {}
 const NO_WORKSPACES: Worktree[] = []
 const NO_OPEN_FILES: AppState['openFiles'] = []
+// Shared frozen empty record for inactive per-field palette subscriptions; never has no keys.
+const EMPTY_PALETTE_FIELD_RECORD: Readonly<Record<string, never>> = Object.freeze({})
 
 export function useWorktreeJumpPaletteStoreState({
   visible,
@@ -92,19 +91,68 @@ export function useWorktreeJumpPaletteStoreState({
   const pluginCommands = usePluginCommands()
   const pluginNewFiles = usePluginNewFiles()
   const paletteStatusInputsActive = (visible || lingering) && resultsReady
-  const {
-    ptyIdsByTabId,
-    terminalLayoutsByTabId,
-    tabsByWorktree,
-    unifiedTabsByWorktree,
-    browserTabsByWorktree,
-    browserPagesByWorkspace,
-    activeTabIdByWorktree,
-    activeGroupIdByWorktree,
-    groupsByWorktree,
-    lastVisitedAtByWorktreeId
-  } = useAppStore(
-    useShallow((state) => selectPaletteStatusInputs(state, paletteStatusInputsActive))
+  // Per-field subscriptions keep tab membership and PTY liveness live through the close animation
+  // while inactive selectors share one frozen empty record, so closed palettes never wake on churn.
+  const inactivePaletteRecord = EMPTY_PALETTE_FIELD_RECORD
+  const ptyIdsByTabId = useAppStore((state) =>
+    paletteStatusInputsActive
+      ? // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- the jump palette renders one row per worktree, so it consumes every fleet-map entry while open; inactive palettes share the frozen empty record.
+        state.ptyIdsByTabId
+      : inactivePaletteRecord
+  )
+  const terminalLayoutsByTabId = useAppStore((state) =>
+    paletteStatusInputsActive
+      ? // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- the jump palette renders one row per worktree, so it consumes every fleet-map entry while open; inactive palettes share the frozen empty record.
+        state.terminalLayoutsByTabId
+      : inactivePaletteRecord
+  )
+  const tabsByWorktree = useAppStore((state) =>
+    paletteStatusInputsActive
+      ? // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- the jump palette renders one row per worktree, so it consumes every fleet-map entry while open; inactive palettes share the frozen empty record.
+        state.tabsByWorktree
+      : inactivePaletteRecord
+  )
+  const unifiedTabsByWorktree = useAppStore((state) =>
+    paletteStatusInputsActive
+      ? // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- the jump palette renders one row per worktree, so it consumes every fleet-map entry while open; inactive palettes share the frozen empty record.
+        state.unifiedTabsByWorktree
+      : inactivePaletteRecord
+  )
+  const browserTabsByWorktree = useAppStore((state) =>
+    paletteStatusInputsActive
+      ? // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- the jump palette renders one row per worktree, so it consumes every fleet-map entry while open; inactive palettes share the frozen empty record.
+        state.browserTabsByWorktree
+      : inactivePaletteRecord
+  )
+  const browserPagesByWorkspace = useAppStore((state) =>
+    paletteStatusInputsActive
+      ? // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- the jump palette renders one row per worktree, so it consumes every fleet-map entry while open; inactive palettes share the frozen empty record.
+        state.browserPagesByWorkspace
+      : inactivePaletteRecord
+  )
+  const activeTabIdByWorktree = useAppStore((state) =>
+    paletteStatusInputsActive
+      ? // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- the jump palette renders one row per worktree, so it consumes every fleet-map entry while open; inactive palettes share the frozen empty record.
+        state.activeTabIdByWorktree
+      : inactivePaletteRecord
+  )
+  const activeGroupIdByWorktree = useAppStore((state) =>
+    paletteStatusInputsActive
+      ? // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- the jump palette renders one row per worktree, so it consumes every fleet-map entry while open; inactive palettes share the frozen empty record.
+        state.activeGroupIdByWorktree
+      : inactivePaletteRecord
+  )
+  const groupsByWorktree = useAppStore((state) =>
+    paletteStatusInputsActive
+      ? // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- the jump palette renders one row per worktree, so it consumes every fleet-map entry while open; inactive palettes share the frozen empty record.
+        state.groupsByWorktree
+      : inactivePaletteRecord
+  )
+  const lastVisitedAtByWorktreeId = useAppStore((state) =>
+    paletteStatusInputsActive
+      ? // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- the jump palette renders one row per worktree, so it consumes every fleet-map entry while open; inactive palettes share the frozen empty record.
+        state.lastVisitedAtByWorktreeId
+      : inactivePaletteRecord
   )
   const { prCache, issueCache, hostedReviewCache } = useAppStore(
     useShallow((state) => selectWorktreePaletteCacheInputs(state, paletteStatusInputsActive))

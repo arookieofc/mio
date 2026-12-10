@@ -39,7 +39,6 @@ export async function removeLinuxBareMioDispatcher(homePath = homedir()): Promis
   return false
 }
 
-
 async function isOwnedDispatcher(dispatcherPath: string): Promise<boolean> {
   try {
     return (

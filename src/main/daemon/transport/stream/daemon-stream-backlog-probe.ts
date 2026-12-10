@@ -45,9 +45,13 @@ export function startDaemonStreamBacklogProbe(sample: () => StreamBacklogSample)
   if (!filePath) {
     return () => {}
   }
-  const timer = startRepeatingTimer(() => {
-    appendBacklogLine(filePath, `${JSON.stringify({ atMs: Date.now(), ...sample() })}\n`)
-  }, SAMPLE_INTERVAL_MS, { unref: true })
+  const timer = startRepeatingTimer(
+    () => {
+      appendBacklogLine(filePath, `${JSON.stringify({ atMs: Date.now(), ...sample() })}\n`)
+    },
+    SAMPLE_INTERVAL_MS,
+    { unref: true }
+  )
   return () => timer.stop()
 }
 

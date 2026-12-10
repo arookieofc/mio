@@ -97,9 +97,7 @@ export type SpoolDrainOptions = {
 }
 
 /** Drain JSONL files in place; never replace or unlink an inode held by a hook writer. */
-async function spoolCandidates(
-  endpointDir: string
-): Promise<{ path: string; mtimeMs: number }[]> {
+async function spoolCandidates(endpointDir: string): Promise<{ path: string; mtimeMs: number }[]> {
   const spoolDir = join(endpointDir, 'spool')
   let names: string[]
   try {

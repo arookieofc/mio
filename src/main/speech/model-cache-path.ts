@@ -63,6 +63,25 @@ export function getSpeechModelCacheDirCandidates(
   return [...candidates, { modelsDir: requestedModelsDir, migrationSourceDir: null }]
 }
 
+/** The first cache candidate this host can create; an ASCII fallback can shadow a non-ASCII user path. */
+export async function prepareSpeechModelCacheDir(
+  requestedModelsDir: string
+): Promise<SpeechModelCacheDir> {
+  let lastError: unknown = null
+  for (const candidate of getSpeechModelCacheDirCandidates(requestedModelsDir)) {
+    try {
+      await mkdir(candidate.modelsDir, { recursive: true })
+      return candidate
+    } catch (error) {
+      lastError = error
+      if (candidate.migrationSourceDir) {
+        console.warn('[speech] Failed to prepare ASCII speech model cache:', error)
+      }
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error(String(lastError))
+}
+
 async function pathExists(path: string): Promise<boolean> {
   try {
     await access(path)

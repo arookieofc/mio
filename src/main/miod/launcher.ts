@@ -19,7 +19,11 @@ async function launchMiod(): Promise<void> {
   await assertMiodServerRuntime()
   const entry = await realpath(process.argv[1] ?? __filename)
   const server = join(dirname(entry), MIOD_SERVER_ENTRY_FILENAME)
-  if (createHash('sha256').update(await readFile(server)).digest('hex') !== MIOD_SERVER_SHA256) {
+  if (
+    createHash('sha256')
+      .update(await readFile(server))
+      .digest('hex') !== MIOD_SERVER_SHA256
+  ) {
     throw new Error('The Mio server does not match its launcher')
   }
   enableManagedMiodCompileCache(dirname(entry))

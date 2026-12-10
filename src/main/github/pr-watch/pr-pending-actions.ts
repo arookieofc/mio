@@ -10,7 +10,7 @@ import {
   pullRequestsOpenedByCall,
   pushUpdatesByCall
 } from './pr-chat-action-recorder'
-import type { PRPendingActionRow, PRPendingObligation } from './pr-pending-action-helpers'
+import type { PRPendingActionRow, PRPendingObligation } from './pr-pending-action-row'
 import { numberColumn, textColumn } from './pr-watch-sqlite-columns'
 import { hasPRChatActionFrom } from './pr-watch-tables'
 
@@ -20,7 +20,7 @@ export {
   prPendingActionKey,
   type PRPendingActionRow,
   type PRPendingObligation
-} from './pr-pending-action-helpers'
+} from './pr-pending-action-row'
 
 /** Workspace and repository resolution may still succeed until then. */
 export const PR_ACTION_RESOLVE_WINDOW_MS = 24 * 60 * 60_000

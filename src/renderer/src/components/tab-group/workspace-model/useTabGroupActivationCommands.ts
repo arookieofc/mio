@@ -48,7 +48,8 @@ export function useTabGroupActivationCommands({
       }
       setActiveTab(terminalId)
       setActiveTabType('terminal', worktreeId)
-      const activeLeafId = useAppStore.getState().terminalLayoutsByTabId[terminalId]?.activeLeafId ?? null
+      const activeLeafId =
+        useAppStore.getState().terminalLayoutsByTabId[terminalId]?.activeLeafId ?? null
       // Why: restore xterm focus to the store-active leaf so keyboard input can't drift to a sibling pane.
       focusTerminalTabSurface(terminalId, activeLeafId)
     },

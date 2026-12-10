@@ -38,9 +38,13 @@ export class StructuredAgentSessionLeaseRenewer {
     if (this.timer) {
       return
     }
-    this.timer = startRepeatingTimer(() => this.renewNow(), this.input.intervalMs ?? RENEW_INTERVAL_MS, {
-      unref: true
-    })
+    this.timer = startRepeatingTimer(
+      () => this.renewNow(),
+      this.input.intervalMs ?? RENEW_INTERVAL_MS,
+      {
+        unref: true
+      }
+    )
   }
 
   /** Join in-flight commits; clearing the timer alone lets writes outlive host teardown. */

@@ -1,7 +1,17 @@
 import { randomUUID } from 'node:crypto'
 import type { Dirent } from 'node:fs'
 
-import { access, lstat, readlink, readdir, rename, rm, rmdir, symlink, unlink } from 'node:fs/promises'
+import {
+  access,
+  lstat,
+  readlink,
+  readdir,
+  rename,
+  rm,
+  rmdir,
+  symlink,
+  unlink
+} from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import {
   APPIMAGE_SOURCE_RECORD_NAME,

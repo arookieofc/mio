@@ -1,6 +1,4 @@
 import type { AcpItemOwnership } from './acp-item-ownership'
-import { z } from 'zod'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import type { AgentJournalToolCallItem } from '../../../shared/agent-session/journal/agent-session-journal-types'
 import {
   boundToolInput,
@@ -19,36 +17,12 @@ import type { ToolCallUpdate } from '../generated/acp-protocol.generated'
 import { nativeChatToolImageReadPath } from '../../../shared/native-chat/tools/native-chat-tool-viewed-images'
 import { acpToolImagePaths } from './acp-tool-images'
 
-const rawStreamsSchema = lazyZodSchema(() =>
-  z.object({ stdout: z.string().optional(), stderr: z.string().optional() })
-)
-const rawExitCodeSchema = lazyZodSchema(() =>
-  z.looseObject({ exitCode: z.number().int().safe() })
-)
-const commandInputSchema = lazyZodSchema(() => z.looseObject({ command: z.string().trim().min(1) }))
+import {
+  acpCommandInputSchema as commandInputSchema,
+  acpRawExitCodeSchema as rawExitCodeSchema,
+  acpToolOutputText as outputText
+} from './acp-tool-update-output'
 const BACKGROUND_REPORT_MAX_CHARS = 500
-
-function outputText(update: ToolCallUpdate): string | undefined {
-  const text = update.content?.flatMap((block) =>
-    block.type === 'content' && block.content.type === 'text' ? [block.content.text] : []
-  )
-  if (text?.length) {
-    return text.join('\n')
-  }
-  if (update.rawOutput === undefined) {
-    return undefined
-  }
-  if (typeof update.rawOutput === 'string') {
-    return update.rawOutput
-  }
-  const streams = rawStreamsSchema.safeParse(update.rawOutput)
-  if (streams.success && (streams.data.stdout !== undefined || streams.data.stderr !== undefined)) {
-    return [streams.data.stdout, streams.data.stderr]
-      .filter((value) => value !== undefined)
-      .join('\n')
-  }
-  return JSON.stringify(update.rawOutput) ?? ''
-}
 
 // A pending call is waiting to start, often on a person's approval.
 type ToolSnapshot = { body: AgentJournalToolCallItem; turn?: string; pending?: true }

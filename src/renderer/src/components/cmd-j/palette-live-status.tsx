@@ -38,6 +38,7 @@ import type { BrowserWorkspace } from '../../../../shared/browser/workspaces/bro
 import type { TerminalTab } from '../../../../shared/workspace-layout/terminal-tab-types'
 import type { Worktree } from '../../../../shared/worktree/types'
 import { useNow } from '@/lib/window-activity/use-now'
+import { recomputeOn } from '@/lib/recompute-on'
 
 /** Confines the app's hottest status subscriptions here so only the dots re-render on their churn. */
 type PaletteLiveStatus = {
@@ -65,9 +66,7 @@ export function PaletteLiveStatusProvider({
   children: React.ReactNode
 }): React.JSX.Element {
   const now = useNow(30_000, active)
-  const statusProjection = useAppStore((s) =>
-    active ? s.agentStatusByPaneKey.projection : null
-  )
+  const statusProjection = useAppStore((s) => (active ? s.agentStatusByPaneKey.projection : null))
   const statusCursor = useAppStore((s) =>
     active ? s.agentStatusByPaneKey.projection.changeCursor() : 0
   )
@@ -104,46 +103,48 @@ export function PaletteLiveStatusProvider({
   const statusEpoch = useAppStore((s) => (active ? s.agentStatusEpoch : 0))
 
   const value = useMemo<PaletteLiveStatus>(() => {
-    const agentStatusByPaneKey = active
-      ? useAppStore.getState().agentStatusByPaneKey
-      : EMPTY_AGENT_STATUSES
-    // Share one freshness tick so worktree state and its done dot cannot expire at different times.
-    const entriesByTabId = buildExplicitEntriesByTabId(
-      agentStatusByPaneKey,
-      migrationUnsupportedByPtyId
-    )
-    const livePaneIds = buildLiveAgentStatusPaneIdsByTabId(entriesByTabId, now)
-    return {
-      liveAgentStatusByWorktreeId: getLiveAgentStatusByWorktreeId(
+    // statusProjection and statusCursor invalidate the memo when accepted agent statuses change.
+    return recomputeOn([statusProjection, statusCursor], () => {
+      const agentStatusByPaneKey = active
+        ? useAppStore.getState().agentStatusByPaneKey
+        : EMPTY_AGENT_STATUSES
+      // Share one freshness tick so worktree state and its done dot cannot expire at different times.
+      const entriesByTabId = buildExplicitEntriesByTabId(
         agentStatusByPaneKey,
+        migrationUnsupportedByPtyId
+      )
+      const livePaneIds = buildLiveAgentStatusPaneIdsByTabId(entriesByTabId, now)
+      return {
+        liveAgentStatusByWorktreeId: getLiveAgentStatusByWorktreeId(
+          agentStatusByPaneKey,
+          tabsByWorktree,
+          now
+        ),
+        agentStatusPaneIdsByTabId: livePaneIds.paneIdsByTabId,
+        stalePaneIdsByTabId: livePaneIds.stalePaneIdsByTabId,
+        paneSources: {
+          entriesByTabId,
+          ptyIdsByTabId,
+          runtimePaneTitlesByTabId,
+          terminalLayoutsByTabId
+        },
         tabsByWorktree,
+        browserTabsByWorktree,
+        unreadTerminalTabs,
+        unreadAgentCompletionPanes,
+        statusEpoch,
         now
-      ),
-      agentStatusPaneIdsByTabId: livePaneIds.paneIdsByTabId,
-      stalePaneIdsByTabId: livePaneIds.stalePaneIdsByTabId,
-      paneSources: {
-        entriesByTabId,
-        ptyIdsByTabId,
-        runtimePaneTitlesByTabId,
-        terminalLayoutsByTabId
-      },
-      tabsByWorktree,
-      browserTabsByWorktree,
-      unreadTerminalTabs,
-      unreadAgentCompletionPanes,
-      statusEpoch,
-      now
-    }
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- statusProjection and statusCursor invalidate the memo when accepted agent statuses change.
+      }
+    })
   }, [
     active,
-    statusProjection,
-    statusCursor,
     browserTabsByWorktree,
     migrationUnsupportedByPtyId,
     ptyIdsByTabId,
     runtimePaneTitlesByTabId,
+    statusCursor,
     statusEpoch,
+    statusProjection,
     tabsByWorktree,
     terminalLayoutsByTabId,
     unreadAgentCompletionPanes,

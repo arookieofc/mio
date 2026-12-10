@@ -265,7 +265,10 @@ async function readLegacyCopiedSessionMarker(
 ): Promise<LegacyCopiedSessionMarker | null> {
   try {
     return parseLegacyCopiedSessionMarker(
-      await readFile(legacySessionCopyMarkerPath(getMioManagedCodexHomePath(), relativePath), 'utf-8')
+      await readFile(
+        legacySessionCopyMarkerPath(getMioManagedCodexHomePath(), relativePath),
+        'utf-8'
+      )
     )
   } catch {
     return null

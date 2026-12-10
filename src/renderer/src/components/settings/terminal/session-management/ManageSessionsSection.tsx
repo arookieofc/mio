@@ -40,7 +40,10 @@ export function ManageSessionsSection(): React.JSX.Element {
   const setActiveView = useAppStore((s) => s.setActiveView)
   const closeSettingsPage = useAppStore((s) => s.closeSettingsPage)
 
-  const sessionIds = useMemo(() => new Set(sessions.map((session) => session.sessionId)), [sessions])
+  const sessionIds = useMemo(
+    () => new Set(sessions.map((session) => session.sessionId)),
+    [sessions]
+  )
   const ptyIdToTabIdRecord = useAppStore(
     useShallow((s) => {
       if (sessionIds.size === 0) {
@@ -66,7 +69,9 @@ export function ManageSessionsSection(): React.JSX.Element {
   const handleNavigate = useCallback(
     (tabId: string) => {
       let worktreeId: string | undefined
-      for (const [candidateWorktreeId, tabs] of Object.entries(useAppStore.getState().tabsByWorktree)) {
+      for (const [candidateWorktreeId, tabs] of Object.entries(
+        useAppStore.getState().tabsByWorktree
+      )) {
         if (tabs.some((tab) => tab.id === tabId)) {
           worktreeId = candidateWorktreeId
           break

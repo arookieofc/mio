@@ -127,7 +127,9 @@ export const pluginManifestImageFields = {
             theme: z
               .enum(['light', 'dark'])
               .optional()
-              .meta(pluginFieldDoc('Show this screenshot only with a light or dark Mio theme.', NEXT))
+              .meta(
+                pluginFieldDoc('Show this screenshot only with a light or dark Mio theme.', NEXT)
+              )
           })
           .meta({ id: 'Screenshot', description: 'One screenshot of the plugin in use.' })
       )

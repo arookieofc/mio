@@ -1,38 +1,23 @@
-import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
+import { existsSync, readFileSync, rmSync } from 'node:fs'
+import { join } from 'node:path'
 import { getSystemCodexHomePath } from '../../../codex/configuration/homes/codex-home-paths'
-import {
-  removeFileAtomicallyIfUnchanged,
-  writeFileAtomically,
-  writeFileAtomicallyIfUnchanged
-} from '../../../filesystem/atomic-file-publication'
+import { removeFileAtomicallyIfUnchanged } from '../../../filesystem/atomic-file-publication'
 import { CodexRuntimeHomeLaunch } from '../routing/runtime-home-service-launch'
-import type { CodexSystemDefaultSnapshot } from '../runtime-home-service-types'
+import {
+  captureSystemDefaultSnapshotFile,
+  readOptionalUtf8FileSync,
+  writeSystemDefaultAuthFile
+} from './runtime-home-system-default-auth-file'
 
 export abstract class CodexRuntimeHomeAuthSync extends CodexRuntimeHomeLaunch {
   private readOptionalUtf8Sync(filePath: string): string | null {
-    try {
-      return readFileSync(filePath, 'utf-8')
-    } catch (error) {
-      if (isDefinitiveAbsence(error)) {
-        return null
-      }
-      throw error
-    }
+    return readOptionalUtf8FileSync(filePath)
   }
 
   protected captureSystemDefaultSnapshot(options: { force: boolean }): void {
     const snapshotPath = this.getSystemDefaultSnapshotPath()
-    if (!options.force && existsSync(snapshotPath)) {
-      return
-    }
-
     const runtimeAuthPath = join(getSystemCodexHomePath(), 'auth.json')
-    const snapshot: CodexSystemDefaultSnapshot = {
-      authJson: this.readOptionalUtf8Sync(runtimeAuthPath)
-    }
-    writeFileAtomically(snapshotPath, `${JSON.stringify(snapshot, null, 2)}\n`, { mode: 0o600 })
+    captureSystemDefaultSnapshotFile(snapshotPath, runtimeAuthPath, options)
   }
 
   protected syncRuntimeAuthWithSystemDefault(): void {
@@ -300,19 +285,9 @@ export abstract class CodexRuntimeHomeAuthSync extends CodexRuntimeHomeLaunch {
     options?: { expectedContents: string | null }
   ): boolean {
     const systemDefaultAuthPath = join(getSystemCodexHomePath(), 'auth.json')
-    mkdirSync(dirname(systemDefaultAuthPath), { recursive: true })
-    if (!options) {
-      writeFileAtomically(systemDefaultAuthPath, contents, { mode: 0o600 })
-    } else if (
-      !writeFileAtomicallyIfUnchanged(systemDefaultAuthPath, options.expectedContents, contents, {
-        mode: 0o600,
-        credential: true
-      })
-    ) {
-      return false
-    }
-    this.ensureOwnerOnlyMode(systemDefaultAuthPath)
-    return true
+    return writeSystemDefaultAuthFile(systemDefaultAuthPath, contents, options, (path) =>
+      this.ensureOwnerOnlyMode(path)
+    )
   }
 
   protected clearRuntimeAuthAfterSystemDefaultLogout(path: string, snapshot = true): void {

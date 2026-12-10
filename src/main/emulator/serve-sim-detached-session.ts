@@ -53,7 +53,12 @@ export async function parseServeSimDetachedSession(
   try {
     const statePath = join(tmpdir(), 'serve-sim', `server-${info.deviceUdid}.json`)
     const state: unknown = JSON.parse(await readFile(statePath, 'utf8'))
-    if (typeof state === 'object' && state !== null && 'pid' in state && typeof state.pid === 'number') {
+    if (
+      typeof state === 'object' &&
+      state !== null &&
+      'pid' in state &&
+      typeof state.pid === 'number'
+    ) {
       info.helperPid = state.pid
     }
   } catch {}

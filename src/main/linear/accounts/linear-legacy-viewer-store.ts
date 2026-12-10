@@ -21,7 +21,8 @@ async function readLegacyViewerFromDisk(): Promise<LinearViewer | null> {
     }
     const email = 'email' in parsed ? parsed.email : undefined
     const organizationId = 'organizationId' in parsed ? parsed.organizationId : undefined
-    const organizationUrlKey = 'organizationUrlKey' in parsed ? parsed.organizationUrlKey : undefined
+    const organizationUrlKey =
+      'organizationUrlKey' in parsed ? parsed.organizationUrlKey : undefined
     return {
       displayName,
       email: typeof email === 'string' ? email : null,

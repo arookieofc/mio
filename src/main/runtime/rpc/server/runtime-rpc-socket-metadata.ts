@@ -47,7 +47,12 @@ export async function sweepOrphanedRuntimeSockets(
       // Signal zero only probes liveness: ESRCH is dead; EPERM is a foreign owner and must remain.
       process.kill(pid, 0)
     } catch (error) {
-      if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'ESRCH') {
+      if (
+        typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        error.code === 'ESRCH'
+      ) {
         try {
           await rm(join(socketDir, entry), { force: true })
         } catch {

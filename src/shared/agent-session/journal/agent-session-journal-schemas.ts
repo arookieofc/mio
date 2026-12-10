@@ -21,7 +21,13 @@ import type {
   AgentJournalResolution,
   AgentJournalRenderItem
 } from './agent-session-journal-types'
-import { AGENT_JOURNAL_PROMPT_INTENTS } from './agent-session-journal-types'
+import {
+  AgentJournalApprovalMatchedAskRuleSchema,
+  AgentJournalFreeTextInputSchema,
+  AgentJournalPromptOptionSchema,
+  AgentJournalQuestionSchema,
+  AgentJournalResolutionSchema
+} from './agent-session-journal-question-schemas'
 
 const toolMetadata = () => ({
   mcpIdentity: z.object({ server: z.string(), tool: z.string() }).optional(),
@@ -101,70 +107,6 @@ const Block = lazyZodSchema(() =>
   )
 )
 
-const PromptOption = lazyZodSchema(() =>
-  z.object({
-    id: z.string(),
-    label: z.string(),
-    description: z.string().optional(),
-    preview: z.string().optional(),
-    intent: z.enum(AGENT_JOURNAL_PROMPT_INTENTS).optional()
-  })
-)
-
-const FreeTextInput = lazyZodSchema(() =>
-  z.object({
-    allowEmpty: z.boolean().optional(),
-    multiline: z.boolean().optional(),
-    initialValue: z.string().optional(),
-    placeholder: z.string().optional()
-  })
-)
-
-const Question = lazyZodSchema(() =>
-  z.object({
-    id: z.string(),
-    question: z.string(),
-    header: z.string().optional(),
-    multiSelect: z.boolean(),
-    options: z.array(PromptOption),
-    freeTextQuestionId: z.string().optional(),
-    freeTextInput: FreeTextInput.optional(),
-    skippable: z.literal(true).optional()
-  })
-)
-
-const Resolution = lazyZodSchema(() =>
-  z.object({
-    state: z.string().min(1),
-    selectedOptionId: z.string().nullable(),
-    answers: z
-      .array(
-        z.object({
-          questionId: z.string(),
-          optionIds: z.array(z.string()),
-          other: z.string().optional()
-        })
-      )
-      .optional(),
-    resolvedBy: z.string().nullable(),
-    resolvedByDevice: z
-      .discriminatedUnion('kind', [
-        z.object({ kind: z.literal('current') }),
-        z.object({ kind: z.literal('named'), name: z.string() })
-      ])
-      .optional(),
-    resolvedAt: z.number().nullable()
-  })
-)
-
-const ApprovalMatchedAskRule = lazyZodSchema(() =>
-  z.object({
-    source: z.string(),
-    toolName: z.string(),
-    ruleContent: z.string().optional()
-  })
-)
-
 const MessageBody = lazyZodSchema(() =>
   z.object({
     kind: z.literal('message'),
@@ -236,21 +178,21 @@ const KnownItemBody = lazyZodSchema(() =>
       description: z.string().optional(),
       decisionReason: z.string().optional(),
       blockedPath: z.string().optional(),
-      matchedAskRule: ApprovalMatchedAskRule.optional(),
+      matchedAskRule: AgentJournalApprovalMatchedAskRuleSchema.optional(),
       subject: AgentJournalApprovalSubjectSchema.optional(),
       personOnly: z.literal(true).optional(),
       detail: z.string().nullable(),
-      options: z.array(PromptOption),
-      resolution: Resolution
+      options: z.array(AgentJournalPromptOptionSchema),
+      resolution: AgentJournalResolutionSchema
     }),
     z.object({
       kind: z.literal('question'),
       question: z.string(),
-      options: z.array(PromptOption),
-      questions: z.array(Question).optional(),
+      options: z.array(AgentJournalPromptOptionSchema),
+      questions: z.array(AgentJournalQuestionSchema).optional(),
       freeTextQuestionId: z.string().optional(),
-      freeTextInput: FreeTextInput.optional(),
-      resolution: Resolution
+      freeTextInput: AgentJournalFreeTextInputSchema.optional(),
+      resolution: AgentJournalResolutionSchema
     }),
     z.object({
       kind: z.literal('status'),
@@ -343,7 +285,7 @@ export const AgentJournalRenderItemSchema = lazyZodSchema(() =>
 )
 
 export function isAgentJournalResolution(value: unknown): value is AgentJournalResolution {
-  return Resolution.safeParse(value).success
+  return AgentJournalResolutionSchema.safeParse(value).success
 }
 
 export function isAdmissibleAgentJournalItemBody(value: unknown): value is AgentJournalItemBody {
@@ -359,7 +301,7 @@ export const AgentJournalKnownSchemas = {
   get bodies() {
     return KnownItemBody.options
   },
-  resolution: Resolution
+  resolution: AgentJournalResolutionSchema
 }
 
 /** Submission rows may only carry a user-authored message body. */

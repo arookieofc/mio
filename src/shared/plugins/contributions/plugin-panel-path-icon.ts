@@ -20,42 +20,42 @@ export const PLUGIN_PANEL_PATH_ICON_STROKE_VIEW_BOX_MAX = 48
 
 export const pluginPanelPathIconSchema = lazyZodSchema(() =>
   z
-  .strictObject({
-    path: z
-      .string({ error: 'must be a string' })
-      .min(1, 'must not be empty')
-      // Why abort: zod runs later checks after a failed one, so an oversized path would still
-      // get the full pattern and grammar scan; stop at the cap instead.
-      .max(PLUGIN_PANEL_PATH_ICON_MAX_LENGTH, {
-        error: `must be at most ${PLUGIN_PANEL_PATH_ICON_MAX_LENGTH} characters`,
-        abort: true
-      })
-      .regex(
-        PATH_CHARACTERS,
-        'must be SVG path data that starts with M and uses only path commands, numbers, commas and spaces'
-      )
-      .superRefine((data, ctx) => {
-        const issue = svgPathDataIssue(data)
-        if (issue) {
-          ctx.addIssue({ code: 'custom', message: issue })
-        }
-      })
-      .meta({ description: 'SVG path data (the `d` attribute of one `<path>`).' }),
-    viewBox: z
-      .string({ error: 'must be a string' })
-      .regex(VIEW_BOX, 'must be "0 0 W H" with W and H from 1 to 1024')
-      .optional()
-      .meta({
-        description: `Coordinate box of \`path\`. Defaults to \`${PLUGIN_PANEL_PATH_ICON_DEFAULT_VIEW_BOX}\`.`
-      }),
-    mode: z
-      .enum(PLUGIN_PANEL_PATH_ICON_MODES)
-      .optional()
-      .meta({
-        description: `\`stroke\` (default) draws the outline 2 units wide with round caps and joins, like Lucide, which suits a viewBox of about 24; validation warns above ${PLUGIN_PANEL_PATH_ICON_STROKE_VIEW_BOX_MAX}. \`fill\` fills the shape.`
-      })
-  })
-  .meta({ 'x-mio-since': PLUGIN_PANEL_PATH_ICON_SINCE })
+    .strictObject({
+      path: z
+        .string({ error: 'must be a string' })
+        .min(1, 'must not be empty')
+        // Why abort: zod runs later checks after a failed one, so an oversized path would still
+        // get the full pattern and grammar scan; stop at the cap instead.
+        .max(PLUGIN_PANEL_PATH_ICON_MAX_LENGTH, {
+          error: `must be at most ${PLUGIN_PANEL_PATH_ICON_MAX_LENGTH} characters`,
+          abort: true
+        })
+        .regex(
+          PATH_CHARACTERS,
+          'must be SVG path data that starts with M and uses only path commands, numbers, commas and spaces'
+        )
+        .superRefine((data, ctx) => {
+          const issue = svgPathDataIssue(data)
+          if (issue) {
+            ctx.addIssue({ code: 'custom', message: issue })
+          }
+        })
+        .meta({ description: 'SVG path data (the `d` attribute of one `<path>`).' }),
+      viewBox: z
+        .string({ error: 'must be a string' })
+        .regex(VIEW_BOX, 'must be "0 0 W H" with W and H from 1 to 1024')
+        .optional()
+        .meta({
+          description: `Coordinate box of \`path\`. Defaults to \`${PLUGIN_PANEL_PATH_ICON_DEFAULT_VIEW_BOX}\`.`
+        }),
+      mode: z
+        .enum(PLUGIN_PANEL_PATH_ICON_MODES)
+        .optional()
+        .meta({
+          description: `\`stroke\` (default) draws the outline 2 units wide with round caps and joins, like Lucide, which suits a viewBox of about 24; validation warns above ${PLUGIN_PANEL_PATH_ICON_STROKE_VIEW_BOX_MAX}. \`fill\` fills the shape.`
+        })
+    })
+    .meta({ 'x-mio-since': PLUGIN_PANEL_PATH_ICON_SINCE })
 )
 
 /** A path icon with its defaults applied, as main sends it to clients. */

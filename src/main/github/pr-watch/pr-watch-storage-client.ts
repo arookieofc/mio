@@ -1,5 +1,5 @@
 import type { JournalSqlDatabase } from '../../native-chat/agent-session-journal/database/journal-sql-database'
-import type { PRPendingActionRow } from './pr-pending-action-helpers'
+import type { PRPendingActionRow } from './pr-pending-action-row'
 import type { activeSavedPRWatches, recordPRHeadObservation } from './pr-head-evaluation'
 import type { readOldestPRPendingDelivery, readPRPendingHeads } from './pr-check-event-tables'
 import type { PRVerifiedAction } from './pr-pending-action-types'

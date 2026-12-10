@@ -161,7 +161,10 @@ function startWakeSources(): () => void {
       if (disposed) {
         return
       }
-      if (frame === null && (typeof document === 'undefined' || document.visibilityState === 'visible')) {
+      if (
+        frame === null &&
+        (typeof document === 'undefined' || document.visibilityState === 'visible')
+      ) {
         syncAll()
       }
       scheduleRecheck()

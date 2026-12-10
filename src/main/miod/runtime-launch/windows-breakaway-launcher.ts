@@ -209,7 +209,10 @@ export async function launchOutsideJob(
   const creationTimeMs = request.processFilePath ? launcher.readCreationTimeMs(result.pid) : null
   if (request.processFilePath) {
     try {
-      await writeFileFn(request.processFilePath, JSON.stringify({ pid: result.pid, creationTimeMs }))
+      await writeFileFn(
+        request.processFilePath,
+        JSON.stringify({ pid: result.pid, creationTimeMs })
+      )
     } catch (error) {
       // Without a process record, later cleanup cannot prove this identity; terminate now rather than orphan it.
       try {

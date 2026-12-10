@@ -1,13 +1,4 @@
-import {
-  chmod,
-  copyFile,
-  mkdir,
-  readFile,
-  rename,
-  stat,
-  unlink,
-  writeFile
-} from 'node:fs/promises'
+import { chmod, copyFile, mkdir, readFile, rename, stat, unlink, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, join, posix as pathPosix } from 'node:path'
 import { randomUUID } from 'node:crypto'

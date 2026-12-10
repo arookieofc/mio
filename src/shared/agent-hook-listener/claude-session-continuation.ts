@@ -238,11 +238,7 @@ async function resolveClearedJobSession(
   session: AgentProviderSessionMetadata
 ): Promise<AgentProviderSessionMetadata | null> {
   const state = await readJobState(transcriptPath, jobSessionId)
-  if (
-    !state ||
-    !isClaudeSessionId(state.resumeSessionId) ||
-    state.resumeSessionId === session.id
-  ) {
+  if (!state || !isClaudeSessionId(state.resumeSessionId) || state.resumeSessionId === session.id) {
     return null
   }
   const siblingPath = await resolveSiblingFile(transcriptPath, state.linkScanPath)

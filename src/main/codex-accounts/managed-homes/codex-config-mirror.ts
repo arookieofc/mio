@@ -158,8 +158,7 @@ export class CodexConfigMirror {
       })
       return
     }
-    const hostConfig =
-      canonicalConfig === undefined ? await this.readHostConfig() : canonicalConfig
+    const hostConfig = canonicalConfig === undefined ? await this.readHostConfig() : canonicalConfig
     const runtimeHomePath = await this.assertManagedHomePath(managedHomePath, expectedAccountId)
     if (hostConfig === null) {
       // Guard long host homes even without source config.

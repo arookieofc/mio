@@ -39,9 +39,7 @@ export async function resolveMiodDeploymentTargetFacts(options: {
 
 /** Read the assembled bundle's recorded runtime target, including compatibility builds. */
 export async function readMiodBundleTarget(localMiodDir: string): Promise<NodeRuntimeTarget> {
-  const recorded = (
-    await readFile(join(localMiodDir, MIOD_SERVER_TARGET_FILENAME), 'utf8')
-  ).trim()
+  const recorded = (await readFile(join(localMiodDir, MIOD_SERVER_TARGET_FILENAME), 'utf8')).trim()
   if (!isNodeRuntimeTarget(recorded)) {
     throw new Error(`The miod bundle names no known server target: ${recorded}`)
   }
