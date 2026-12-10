@@ -1,4 +1,5 @@
 import { RateLimitServiceFetchQueue } from './service-fetch-queue'
+import { startRepeatingTimer } from '../../lib/repeating-timer'
 import {
   ACTIVE_FAILURE_REFETCH_MS,
   DEFERRED_STARTUP_ACTIVE_REFRESH_MS,
@@ -23,17 +24,17 @@ export abstract class RateLimitServicePolling extends RateLimitServiceFetchQueue
 
   protected startTimer(): void {
     this.stopTimer()
-    this.timer = setInterval(() => {
+    this.timer = startRepeatingTimer(() => {
       if (!this.shouldBackgroundPoll()) {
         return
       }
-      void this.fetchAll()
+      return this.fetchAll()
     }, this.pollInterval)
   }
 
   protected stopTimer(): void {
     if (this.timer) {
-      clearInterval(this.timer)
+      this.timer.stop()
       this.timer = null
     }
   }

@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it } from 'vitest'
 import { openJournalDomainDatabase } from './database/journal-domain-database'
-import { runJournalTransaction } from './database/journal-database'
+import { runJournalTransaction } from './database/journal-database-worker'
 import { writeJournalDomainCurrentItem } from './journal-domain-current-item'
 import type { AgentJournalRenderItem } from '../../../shared/agent-session/journal/agent-session-journal-types'
 

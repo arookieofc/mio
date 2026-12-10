@@ -265,7 +265,7 @@ export class WebhookCallRuns {
         if (answer?.ok && answer.value.started) {
           gate.asked = 'started'
           // Only a call whose run starts gets a file, so a held, folded or cancelled one leaves none.
-          const file = folder ? writeWebhookCallFile(folder, call.callId, value) : null
+          const file = folder ? await writeWebhookCallFile(folder, call.callId, value) : null
           if (file) {
             this.deps.ledger.bind(call.callId, { file: file.path })
           }

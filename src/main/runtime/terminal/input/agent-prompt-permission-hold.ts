@@ -1,4 +1,5 @@
 /** Opt-in permission holds re-read the writer's predicate until clear, exit or abort; the writer owns binding validity. */
+import { startRepeatingTimer } from '../../../lib/repeating-timer'
 
 /** A title- or screen-only answer moves no hook row, so the predicate is also re-read on a timer. */
 export const AGENT_PROMPT_PERMISSION_RECHECK_MS = 1_000
@@ -83,8 +84,8 @@ export function waitWhileAgentPromptBlocked(hold: AgentPromptPermissionHold): Pr
     }
     recheck()
     if (!done) {
-      const timer = setInterval(recheck, AGENT_PROMPT_PERMISSION_RECHECK_MS)
-      own(() => clearInterval(timer))
+      const timer = startRepeatingTimer(recheck, AGENT_PROMPT_PERMISSION_RECHECK_MS)
+      own(() => timer.stop())
     }
   })
 }

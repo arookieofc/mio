@@ -1,4 +1,4 @@
-import { chmodSync, unlinkSync, writeFileSync } from 'node:fs'
+import { chmod, unlink, writeFile } from 'node:fs/promises'
 import type { DaemonFileLog } from '../../observability/daemon-file-log'
 import {
   DaemonEndpointUnavailableError,
@@ -23,11 +23,13 @@ type DaemonEndpointLifecycleOptions = {
   onOwnershipLost: () => void
 }
 
+import { startRepeatingTimer, type RepeatingTimerHandle } from '../../../lib/repeating-timer'
+
 export class DaemonEndpointLifecycle {
   private static readonly OWNERSHIP_POLL_MS = 30 * 1000
   private static readonly LOSS_CONFIRMATIONS = 2
   private ownedSocketIdentity: DaemonSocketIdentity | null = null
-  private ownershipTimer: ReturnType<typeof setInterval> | null = null
+  private ownershipTimer: RepeatingTimerHandle | null = null
   private ownershipLossStreak = 0
   private ownershipLost = false
 
@@ -39,20 +41,20 @@ export class DaemonEndpointLifecycle {
       : getDaemonSocketBindPath(this.options.socketPath)
   }
 
-  secureBindPath(bindPath: string): void {
+  async secureBindPath(bindPath: string): Promise<void> {
     try {
-      chmodSync(bindPath, 0o600)
+      await chmod(bindPath, 0o600)
     } catch {
       // Best-effort on platforms that support it.
     }
   }
 
-  abandonBindPath(bindPath: string): void {
+  async abandonBindPath(bindPath: string): Promise<void> {
     if (process.platform === 'win32') {
       return
     }
     try {
-      unlinkSync(bindPath)
+      await unlink(bindPath)
     } catch {
       // Already consumed by publication, or never created.
     }
@@ -74,7 +76,7 @@ export class DaemonEndpointLifecycle {
     try {
       this.options.publishEndpointOwnership()
       publishedOwnership = true
-      writeFileSync(this.options.tokenPath, this.options.token, { mode: 0o600 })
+      await writeFile(this.options.tokenPath, this.options.token, { mode: 0o600 })
     } catch (error) {
       if (publishedOwnership && this.options.pidPath && this.options.launchNonce) {
         unlinkOwnedDaemonPidFile(this.options.pidPath, process.pid, this.options.launchNonce)
@@ -102,7 +104,7 @@ export class DaemonEndpointLifecycle {
     if (this.ownershipTimer === null) {
       return
     }
-    clearInterval(this.ownershipTimer)
+    this.ownershipTimer.stop()
     this.ownershipTimer = null
   }
 
@@ -137,11 +139,11 @@ export class DaemonEndpointLifecycle {
     if (process.platform === 'win32' || !this.ownedSocketIdentity) {
       return
     }
-    this.ownershipTimer = setInterval(
+    this.ownershipTimer = startRepeatingTimer(
       () => this.checkOwnership(),
-      DaemonEndpointLifecycle.OWNERSHIP_POLL_MS
+      DaemonEndpointLifecycle.OWNERSHIP_POLL_MS,
+      { unref: true }
     )
-    this.ownershipTimer.unref()
   }
 
   private checkOwnership(): void {

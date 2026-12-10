@@ -15,49 +15,25 @@ import {
   SkillCloudRequestError
 } from '../../skills/cloud/skill-cloud-request-error'
 import { BOT_SHARE_ERRORS } from '../../../shared/bots/bot-share-errors'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
+import {
+  BotCloudOwnedShareSchema,
+  BotCloudShareSchema,
+  BotCloudVersionSchema,
+  BotSharedVersionSchema,
+  ID_PATTERN,
+  Id,
+  type BotCloudOwnedShare,
+  type BotCloudShare,
+  type BotCloudVersion,
+  type BotSharedVersion
+} from './bot-cloud-schemas'
 
-const ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/
-const Id = lazyZodSchema(() => z.string().regex(ID_PATTERN))
-
-const BotCloudVersionSchema = z.object({
-  packageId: Id,
-  versionId: Id,
-  /** The package name, `bot-<id>`. */
-  name: z.string(),
-  description: z.string(),
-  /** The transport manifest's botDigest. */
-  packageDigest: z.string(),
-  archiveSha256: z.string(),
-  compressedBytes: z.number(),
-  createdAt: z.string(),
-  /** The transport manifest; `displayName` is the bot's own name. */
-  manifest: z.looseObject({ displayName: z.string() })
-})
-export type BotCloudVersion = z.infer<typeof BotCloudVersionSchema>
-
-/** A version as a link serves it: who published it (null when the account has no display name) and when. */
-const BotSharedVersionSchema = BotCloudVersionSchema.extend({
-  publisher: z.object({ displayName: z.string().nullable() }),
-  publishedAt: z.string()
-})
-export type BotSharedVersion = z.infer<typeof BotSharedVersionSchema>
-
-const BotCloudShareSchema = z.object({
-  id: Id,
-  url: z.string(),
-  pinnedVersionId: Id
-})
-export type BotCloudShare = z.infer<typeof BotCloudShareSchema>
-
-const BotCloudOwnedShareSchema = BotCloudShareSchema.extend({
-  packageId: Id,
-  name: z.string(),
-  createdAt: z.string(),
-  canonical: z.boolean(),
-  pinnedVersionId: Id.optional()
-})
-export type BotCloudOwnedShare = z.infer<typeof BotCloudOwnedShareSchema>
+export type {
+  BotCloudOwnedShare,
+  BotCloudShare,
+  BotCloudVersion,
+  BotSharedVersion
+} from './bot-cloud-schemas'
 
 /** A link that no longer serves the version asked about: the owner moved it. */
 export type BotShareMoved = { moved: true }

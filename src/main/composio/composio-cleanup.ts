@@ -4,7 +4,7 @@
 // by its key's fingerprint, so a regenerated key looks like another project: every key removes what
 // it can see of a listed bot, and only its own project's key, or one shown to reach it, drops it.
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
@@ -40,21 +40,18 @@ export async function removeComposioUser(api: ComposioApi, userId: string): Prom
 export class ComposioCleanup {
   constructor(private readonly file: string) {}
 
-  pending(): Entry[] {
-    if (!existsSync(this.file)) {
-      return []
-    }
+  async pending(): Promise<Entry[]> {
     try {
-      return PendingFile.parse(JSON.parse(readFileSync(this.file, 'utf8'))).bots
+      return PendingFile.parse(JSON.parse(await readFile(this.file, 'utf8'))).bots
     } catch {
       return []
     }
   }
 
-  add(entry: Entry): void {
-    const bots = this.pending()
+  async add(entry: Entry): Promise<void> {
+    const bots = await this.pending()
     if (!bots.some((listed) => listed.botId === entry.botId)) {
-      this.write([...bots, entry])
+      await this.write([...bots, entry])
     }
   }
 
@@ -62,7 +59,7 @@ export class ComposioCleanup {
   async drain(api: ComposioApi, key: string, live: (botId: string) => boolean): Promise<void> {
     const project = composioProjectOf(key)
     const done = new Set<string>()
-    for (const entry of this.pending()) {
+    for (const entry of await this.pending()) {
       if (live(entry.botId)) {
         continue
       }
@@ -76,19 +73,21 @@ export class ComposioCleanup {
       }
     }
     // Re-read, so a bot listed during the pass stays for the next one.
-    this.write(this.pending().filter((entry) => !done.has(entry.botId)))
+    await this.write((await this.pending()).filter((entry) => !done.has(entry.botId)))
   }
 
   /** `from`'s key was shown to reach `to`'s project (a regenerated key): its entries are `to`'s. */
-  relabel(from: string, to: string): void {
-    const bots = this.pending()
+  async relabel(from: string, to: string): Promise<void> {
+    const bots = await this.pending()
     if (from !== to && bots.some((entry) => entry.project === from)) {
-      this.write(bots.map((entry) => (entry.project === from ? { ...entry, project: to } : entry)))
+      await this.write(
+        bots.map((entry) => (entry.project === from ? { ...entry, project: to } : entry))
+      )
     }
   }
 
-  private write(bots: Entry[]): void {
-    mkdirSync(dirname(this.file), { recursive: true })
-    writeFileSync(this.file, `${JSON.stringify({ bots })}\n`, { mode: 0o600 })
+  private async write(bots: Entry[]): Promise<void> {
+    await mkdir(dirname(this.file), { recursive: true })
+    await writeFile(this.file, `${JSON.stringify({ bots })}\n`, { mode: 0o600 })
   }
 }

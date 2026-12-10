@@ -9,7 +9,7 @@ import {
   createJournalLegacyFileEligibility,
   journalLegacyFileLockPath
 } from './journal-legacy-file-lock'
-import { openJournalDatabase } from './database/journal-database'
+import { openJournalDatabase } from './database/journal-database-worker'
 
 const cleanups: (() => void | Promise<void>)[] = []
 afterEach(async () => {

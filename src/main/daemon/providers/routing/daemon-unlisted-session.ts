@@ -28,12 +28,10 @@ export async function mayAnyDaemonRunSession(
     return true
   }
   const asked = new Set(daemons.map((daemon) => daemon.protocolVersion))
-  if (
-    PREVIOUS_DAEMON_PROTOCOL_VERSIONS.some(
-      (version) => !asked.has(version) && legacyDaemonProcessMayBeAlive(runtimeDir, version)
-    )
-  ) {
-    return true
+  for (const version of PREVIOUS_DAEMON_PROTOCOL_VERSIONS) {
+    if (!asked.has(version) && (await legacyDaemonProcessMayBeAlive(runtimeDir, version))) {
+      return true
+    }
   }
   const listings = await Promise.all(daemons.map((daemon) => daemon.listsSession(id)))
   return listings.some((listed) => listed !== false)

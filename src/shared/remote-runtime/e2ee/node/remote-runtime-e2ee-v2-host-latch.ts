@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { readNodeFileSyncWithinLimit } from '../../../file-content/node-bounded-file-reader'
 import { writeSecureJsonFile } from '../../../secure-storage/secure-file'
@@ -86,7 +85,7 @@ function persist(filePath: string | null, hosts: Set<string>): void {
 }
 
 function readLatchedHosts(filePath: string | null): string[] {
-  if (!filePath || !existsSync(filePath)) {
+  if (!filePath) {
     return []
   }
   try {

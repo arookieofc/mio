@@ -23,7 +23,7 @@ type OuterPane = {
 /** Inner observations live in the hook owner's canonical store; this index holds attachments only. */
 export class TmuxAgentHookOwner {
   private readonly outers = new Map<string, OuterPane>()
-  private timer: ReturnType<typeof setInterval> | undefined
+  private timer: ReturnType<typeof setTimeout> | undefined
   private refreshing: Promise<void> | undefined
   private stopped = false
   private lastRefreshAt = -Infinity
@@ -120,15 +120,26 @@ export class TmuxAgentHookOwner {
         }
       }
     })
-    if (!this.timer) {
-      this.timer = setInterval(() => {
-        void this.refresh()
-      }, 1000)
-      this.timer.unref?.()
-    }
+    this.scheduleRefresh()
     this.project(outer)
     await this.refresh()
     return true
+  }
+
+  private scheduleRefresh(): void {
+    if (this.stopped || this.outers.size === 0 || this.timer) {
+      return
+    }
+    this.timer = setTimeout(() => {
+      this.timer = undefined
+      if (this.stopped || this.outers.size === 0) {
+        return
+      }
+      void this.refresh().finally(() => {
+        this.scheduleRefresh()
+      })
+    }, 1000)
+    this.timer.unref?.()
   }
 
   private inner(outer: OuterPane, tmux: TmuxHookPane) {
@@ -261,7 +272,7 @@ export class TmuxAgentHookOwner {
       this.options.store().applyMutation({ removeParent: subject })
     }
     if (this.outers.size === 0) {
-      clearInterval(this.timer)
+      clearTimeout(this.timer)
       this.timer = undefined
     }
   }

@@ -200,7 +200,7 @@ export abstract class AgentHookServerStateContract {
     options?: { preserveAuthority?: boolean }
   ): EnrichedAgentHookEventPayload | null
 
-  protected abstract maybeWriteEndpointFile(): void
+  protected abstract maybeWriteEndpointFile(): Promise<void>
 
   protected abstract hydrateLastStatusFromDisk(): void
 

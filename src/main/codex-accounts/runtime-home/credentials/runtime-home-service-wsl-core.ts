@@ -1,4 +1,5 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
+import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
 import { join } from 'node:path'
 import {
   codexAuthCouldBelongToManagedAccount,
@@ -78,13 +79,11 @@ export abstract class CodexRuntimeHomeWslCore extends CodexRuntimeHomeAuthProven
       if (suppliedRead?.kind === 'present') {
         managedAuthContents = suppliedRead.contents
       } else {
-        if (!existsSync(managedAuthPath)) {
-          continue
-        }
         try {
           managedAuthContents = readFileSync(managedAuthPath, 'utf-8')
-        } catch {
+        } catch (error) {
           if (
+            !isDefinitiveAbsence(error) &&
             !expectedAccountId &&
             codexAuthCouldBelongToManagedAccount(runtimeAuthContents, account)
           ) {

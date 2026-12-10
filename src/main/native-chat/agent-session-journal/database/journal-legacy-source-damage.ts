@@ -1,5 +1,5 @@
 import type Database from '../../../sqlite/sync-database'
-import { runJournalTransaction } from './journal-database'
+import { runJournalTransaction } from './journal-database-worker'
 import { readJournalLegacyClaims } from './journal-legacy-adoption'
 import { missingJournalLegacyClaims, recoverJournalLegacyClaims } from './journal-legacy-claims'
 import { readMeta, recordJournalLegacyFailure, writeMeta } from './journal-legacy-reconcile-marks'

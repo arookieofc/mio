@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
+import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import type { SFTPWrapper } from 'ssh2'
 
@@ -17,44 +17,40 @@ import {
   statusFromState
 } from './managed-plugin-install-status'
 
-function writeTextFileAtomic(filePath: string, content: string): void {
+async function writeTextFileAtomic(filePath: string, content: string): Promise<void> {
   const dir = dirname(filePath)
-  mkdirSync(dir, { recursive: true })
-  if (existsSync(filePath)) {
-    try {
-      if (readFileSync(filePath, 'utf-8') === content) {
-        return
-      }
-    } catch {}
-  }
+  await mkdir(dir, { recursive: true })
+  try {
+    if ((await readFile(filePath, 'utf-8')) === content) {
+      return
+    }
+  } catch {}
 
   const tmpPath = join(dir, `.${Date.now()}-${randomUUID()}.tmp`)
   try {
-    writeFileSync(tmpPath, content, 'utf-8')
-    renameSync(tmpPath, filePath)
+    await writeFile(tmpPath, content, 'utf-8')
+    await rename(tmpPath, filePath)
   } finally {
-    if (existsSync(tmpPath)) {
-      try {
-        unlinkSync(tmpPath)
-      } catch {}
-    }
+    try {
+      await unlink(tmpPath)
+    } catch {}
   }
 }
 
 export class AmpHookService {
-  getStatus(): AgentHookInstallStatus {
+  async getStatus(): Promise<AgentHookInstallStatus> {
     const pluginPath = getPluginPath()
-    return statusFromState(pluginPath, readLocalPluginState(pluginPath))
+    return statusFromState(pluginPath, await readLocalPluginState(pluginPath))
   }
 
-  install(): AgentHookInstallStatus {
+  async install(): Promise<AgentHookInstallStatus> {
     const pluginPath = getPluginPath()
-    const state = readLocalPluginState(pluginPath)
+    const state = await readLocalPluginState(pluginPath)
     if (state.kind === 'unmanaged' || state.kind === 'error') {
       return statusFromState(pluginPath, state)
     }
-    writeTextFileAtomic(pluginPath, getAmpPluginSource())
-    return this.getStatus()
+    await writeTextFileAtomic(pluginPath, getAmpPluginSource())
+    return await this.getStatus()
   }
 
   async installRemote(sftp: SFTPWrapper, remoteHome: string): Promise<AgentHookInstallStatus> {
@@ -83,12 +79,12 @@ export class AmpHookService {
     }
   }
 
-  remove(): AgentHookInstallStatus {
+  async remove(): Promise<AgentHookInstallStatus> {
     const pluginPath = getPluginPath()
-    const state = readLocalPluginState(pluginPath)
+    const state = await readLocalPluginState(pluginPath)
     if (state.kind === 'managed') {
-      unlinkSync(pluginPath)
-      return this.getStatus()
+      await unlink(pluginPath)
+      return await this.getStatus()
     }
     return statusFromState(pluginPath, state)
   }

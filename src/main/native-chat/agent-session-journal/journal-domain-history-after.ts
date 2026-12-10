@@ -23,7 +23,7 @@ import { JournalSqlScope } from './journal-sql-scope'
 import { fittingJournalDomainEventCount } from './journal-domain-history-window'
 import { readJournalDomainClientItems } from './journal-domain-item-presentation'
 import { findSequenceGap, resolveJournalResume } from './replay/journal-cursor'
-import type { JournalDomainEventChanges } from './journal-domain-schema'
+import type { JournalDomainEventChanges } from './journal-domain-event-changes'
 import type { JournalDomainHistoryHead } from './journal-domain-history-page'
 import {
   admitJournalDomainImageEvents,

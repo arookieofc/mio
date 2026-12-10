@@ -3,7 +3,19 @@ import { retireStructuredAgentSessionTab } from '@/runtime/native-chat/tab-retir
 import { deleteStructuredAgentLaunchRecord } from './structured-agent-session-launch-persistence'
 
 // Chats a cancel closed on this machine's host; session ids are never reused.
+const MAX_LOCAL_LAUNCH_CANCELS = 256
 const closedByLocalCancel = new Set<string>()
+
+function rememberLocalLaunchCancel(sessionId: string): void {
+  closedByLocalCancel.delete(sessionId)
+  closedByLocalCancel.add(sessionId)
+  for (const oldest of closedByLocalCancel) {
+    if (closedByLocalCancel.size <= MAX_LOCAL_LAUNCH_CANCELS) {
+      break
+    }
+    closedByLocalCancel.delete(oldest)
+  }
+}
 
 /** A create reply for a chat closed meanwhile must not bring back its conversation reader. */
 export function wasStructuredAgentLaunchClosedByLocalCancel(sessionId: string): boolean {
@@ -17,7 +29,7 @@ export function cancelStructuredAgentLaunchOnLocalHost(
 ): void {
   deleteStructuredAgentLaunchRecord(sessionId)
   // Why: main answers a create for a chat closed meanwhile as ok, and no tombstone is written.
-  closedByLocalCancel.add(sessionId)
+  rememberLocalLaunchCancel(sessionId)
   void retireStructuredAgentSessionTab({
     target: { kind: 'local' },
     worktreeId,

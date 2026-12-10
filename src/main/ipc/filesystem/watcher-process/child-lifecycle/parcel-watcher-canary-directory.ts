@@ -1,4 +1,5 @@
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync } from 'node:fs'
+import { rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -16,10 +17,8 @@ export function removeWatcherCanaryDirectory(canaryDir: string | null): null {
   if (!canaryDir) {
     return null
   }
-  try {
-    rmSync(canaryDir, { recursive: true, force: true })
-  } catch {
+  void rm(canaryDir, { recursive: true, force: true }).catch(() => {
     // Canary cleanup is best-effort; watcher lifecycle must still complete.
-  }
+  })
   return null
 }

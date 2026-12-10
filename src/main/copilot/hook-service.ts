@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { access } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import type { SFTPWrapper } from 'ssh2'
@@ -144,9 +144,13 @@ export class CopilotHookService {
     return installCopilotHooksRemote(sftp, remoteHome)
   }
 
-  remove(): AgentHookInstallStatus {
+  async remove(): Promise<AgentHookInstallStatus> {
     const configPath = getConfigPath()
-    if (!existsSync(configPath)) {
+    const exists = await access(configPath).then(
+      () => true,
+      () => false
+    )
+    if (!exists) {
       return this.getStatus()
     }
     const config = readHooksJson(configPath)

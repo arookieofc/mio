@@ -32,9 +32,11 @@ const SidecarBindingSchema = lazyZodSchema(() =>
   })
 )
 
-const SidecarSshAccessSchema = RuntimeSshAccessLinkSchema.extend({
-  endpoint: RuntimeAccessEndpointSchema
-})
+const SidecarSshAccessSchema = lazyZodSchema(() =>
+  RuntimeSshAccessLinkSchema.extend({
+    endpoint: RuntimeAccessEndpointSchema
+  })
+)
 
 const SidecarEntrySchema = lazyZodSchema(() =>
   z.object({

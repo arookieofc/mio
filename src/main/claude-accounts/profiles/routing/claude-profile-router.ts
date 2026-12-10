@@ -158,7 +158,13 @@ export class ClaudeProfileRouter {
     }
     const home = this.routedProfile()?.home ?? ''
     // Avoid rewriting the pointer on every launch.
-    if (!existsSync(this.pointerPath) || readFileSync(this.pointerPath, 'utf8') !== home) {
+    let currentHome: string | null = null
+    try {
+      currentHome = readFileSync(this.pointerPath, 'utf8')
+    } catch {
+      currentHome = null
+    }
+    if (currentHome !== home) {
       mkdirSync(dirname(this.pointerPath), { recursive: true, mode: 0o700 })
       writeFileAtomically(this.pointerPath, home, { mode: 0o600 })
     }

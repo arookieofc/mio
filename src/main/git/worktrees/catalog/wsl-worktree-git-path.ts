@@ -16,9 +16,10 @@ export async function resolveWslWorktreeGitPath(
   relativePath: string
 ): Promise<string> {
   const automountRoots = knownWslAutomountRoots()
-  const read = (): string | null => readWorktreeGitPath(worktreePath, relativePath, automountRoots)
+  const read = (): Promise<string | null> =>
+    readWorktreeGitPath(worktreePath, relativePath, automountRoots)
   // A Windows stat over \\wsl.localhost can report a transient ENOENT.
-  const fromLink = read() ?? read()
+  const fromLink = (await read()) ?? (await read())
   if (fromLink) {
     return fromLink
   }

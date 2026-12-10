@@ -1,7 +1,10 @@
 /** Reverify the displayed incarnation before restarting, since every hosted process will end. */
 import { getDaemonRuntimeDir } from '../../launch/daemon-launch-paths'
-import { readDaemonPidRecord } from '../../endpoint/identity/daemon-endpoint-incarnation'
-import { inspectDaemonHostImage } from '../../executable-host/linux/daemon-host-image'
+import { readDaemonPidRecordAsync } from '../../endpoint/identity/daemon-endpoint-incarnation'
+import {
+  inspectDaemonHostImage,
+  type DaemonHostImageInspection
+} from '../../executable-host/linux/daemon-host-image'
 import {
   clearSeveredDaemon,
   getSeveredDaemon,
@@ -17,7 +20,7 @@ import { DegradedDaemonPtyProvider } from '../routing/degraded-daemon-pty-provid
 import { getDaemonPidPath } from '../../launch/daemon-spawner'
 
 type Dependencies = {
-  inspect: () => ReturnType<typeof inspectDaemonHostImage>
+  inspect: () => DaemonHostImageInspection | Promise<DaemonHostImageInspection>
   restart: (expectedDaemonPid: number) => Promise<{ killedCount: number }>
   /** Chat relays the daemon owns end with it too, so they count beside its sessions. */
   listSessions: () => Promise<{ sessions: { isAlive: boolean }[]; liveRelays: number }>
@@ -26,8 +29,8 @@ type Dependencies = {
 }
 
 const defaultDependencies: Dependencies = {
-  inspect: () =>
-    inspectDaemonHostImage(readDaemonPidRecord(getDaemonPidPath(getDaemonRuntimeDir()))),
+  inspect: async () =>
+    inspectDaemonHostImage(await readDaemonPidRecordAsync(getDaemonPidPath(getDaemonRuntimeDir()))),
   restart: (expectedDaemonPid) => restartDaemon({ expectedDaemonPid }),
   listSessions: async () => {
     const provider = getDaemonProvider()
@@ -64,7 +67,7 @@ async function restartVerifiedSeveredDaemon(
   expected: SeveredDaemonIncarnation,
   dependencies: Dependencies
 ): Promise<SeveredDaemonRestartResult> {
-  const current = dependencies.inspect()
+  const current = await dependencies.inspect()
   if (current.verdict === 'unknown') {
     return { status: 'refused', reason: 'unverifiable' }
   }
@@ -85,16 +88,18 @@ async function restartVerifiedSeveredDaemon(
   return { status: 'restarted', killedCount }
 }
 
-export function hasSeveredDaemonBeenReplaced(
+export async function hasSeveredDaemonBeenReplaced(
   pidPath: string,
-  inspect: (pidPath: string) => ReturnType<typeof inspectDaemonHostImage> = (path) =>
-    inspectDaemonHostImage(readDaemonPidRecord(path))
-): boolean {
+  inspect: (
+    pidPath: string
+  ) => DaemonHostImageInspection | Promise<DaemonHostImageInspection> = async (path) =>
+    inspectDaemonHostImage(await readDaemonPidRecordAsync(path))
+): Promise<boolean> {
   const severed = getSeveredDaemon()
   if (!severed) {
     return true
   }
-  const current = inspect(pidPath)
+  const current = await inspect(pidPath)
   if (
     current.verdict === 'unknown' ||
     current.verdict === 'severed' ||

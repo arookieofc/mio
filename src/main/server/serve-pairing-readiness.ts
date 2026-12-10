@@ -48,12 +48,12 @@ export async function buildServePairingReadiness(
   }
 }
 
-export function servePublishMode(options: {
+export async function servePublishMode(options: {
   recipeJson?: boolean
   projectRoot?: string | null
   json?: boolean
-}): ServeReadinessOutput {
+}): Promise<ServeReadinessOutput> {
   return options.recipeJson && options.projectRoot
-    ? { mode: 'recipe-json', projectRoot: assertServeProjectRoot(options.projectRoot) }
+    ? { mode: 'recipe-json', projectRoot: await assertServeProjectRoot(options.projectRoot) }
     : { mode: options.json ? 'json' : 'human' }
 }

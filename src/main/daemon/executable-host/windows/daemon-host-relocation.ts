@@ -1,6 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto'
-import { existsSync, readdirSync } from 'node:fs'
-import { mkdir, readdir } from 'node:fs/promises'
+import { access, mkdir, readdir } from 'node:fs/promises'
 import { join, win32 as winPath } from 'node:path'
 import { getAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
 import { renameWithWindowsRetry } from '../../../filesystem/windows-rename-retry'
@@ -17,9 +16,7 @@ import {
   type DaemonHostSources
 } from './daemon-host-manifest'
 import {
-  collectDaemonHostBuildInventory,
   collectDaemonHostBuildInventoryAsync,
-  daemonHostBuildInventoryMatches,
   daemonHostBuildInventoryMatchesAsync,
   daemonHostBuildRuntimeMatches,
   inventoryFromFiles,
@@ -46,15 +43,25 @@ const HOST_SUBDIR = 'daemon-host'
 // Keep runtimes out of roaming storage; match the NSIS uninstall root in config/nsis/mio-installer-hooks.nsh.
 const LOCAL_HOST_ROOT_NAME = 'Mio'
 
+function pathExists(path: string): Promise<boolean> {
+  return access(path).then(
+    () => true,
+    () => false
+  )
+}
+
 // Match getDaemonEntryPath() so relocation copies the same entry the install runtime would fork.
-function resolveEntrySourcePath(resourcesPath: string, observedEntryPath?: string): string {
+async function resolveEntrySourcePath(
+  resourcesPath: string,
+  observedEntryPath?: string
+): Promise<string> {
   const unpackedRoot = join(resourcesPath, 'app.asar.unpacked')
   const direct = join(unpackedRoot, 'daemon-entry.js')
-  if (existsSync(direct)) {
+  if (await pathExists(direct)) {
     return direct
   }
   const nested = join(unpackedRoot, 'out', 'main', 'daemon-entry.js')
-  return existsSync(nested) ? nested : (observedEntryPath ?? nested)
+  return (await pathExists(nested)) ? nested : (observedEntryPath ?? nested)
 }
 
 /** miod is packaged plain Node; require an Electron asar root before attempting relocation. */
@@ -67,7 +74,7 @@ export function isPackagedElectronWin32(): boolean {
   )
 }
 
-function collectDaemonHostSources(): DaemonHostSources | null {
+async function collectDaemonHostSources(): Promise<DaemonHostSources | null> {
   if (!isPackagedElectronWin32()) {
     return null
   }
@@ -77,7 +84,7 @@ function collectDaemonHostSources(): DaemonHostSources | null {
   }
   const execPath = process.execPath
   const appDir = winPath.dirname(execPath)
-  const entrySourcePath = resolveEntrySourcePath(
+  const entrySourcePath = await resolveEntrySourcePath(
     resourcesPath,
     observedEntrySourcePath({ execPath, resourcesPath })
   )
@@ -95,10 +102,13 @@ function processTreeRelDir(sources: DaemonHostSources): string {
   return toPosixRelative(sources.appDir, sources.windowsProcessTreeDir)
 }
 
-function missingProcessTreeFiles(packageDir: string): boolean {
-  return WINDOWS_PROCESS_TREE_REQUIRED.some(
-    (relative) => !existsSync(join(packageDir, ...relative.split('/')))
+async function missingProcessTreeFiles(packageDir: string): Promise<boolean> {
+  const checks = await Promise.all(
+    WINDOWS_PROCESS_TREE_REQUIRED.map((relative) =>
+      pathExists(join(packageDir, ...relative.split('/')))
+    )
   )
+  return checks.some((present) => !present)
 }
 
 // Keep profile roots separate from legacy pruners; this profile cannot prove another profile's daemon dead.
@@ -126,13 +136,13 @@ export function getDaemonHostRootDir(): string {
 }
 
 /** Require matching runtime and code inventory; app version alone cannot identify same-version builds. */
-export function getRelocatedDaemonHost(): RelocatedDaemonHost | null {
-  const sources = collectDaemonHostSources()
+export async function getRelocatedDaemonHost(): Promise<RelocatedDaemonHost | null> {
+  const sources = await collectDaemonHostSources()
   if (!sources) {
     return null
   }
-  const inventory = collectDaemonHostBuildInventory(sources)
-  return findRelocatedDaemonHost(
+  const inventory = await collectDaemonHostBuildInventoryAsync(sources)
+  return findRelocatedDaemonHostAsync(
     sources,
     currentBuildFingerprint(sources, inventory?.fingerprint ?? null)
   )
@@ -144,10 +154,10 @@ type RelocatedBuildCandidate = RelocatedDaemonHost & {
 }
 
 // Newest-first builds whose marker matches this runtime; callers still verify copied bytes.
-function relocatedBuildCandidates(
+async function relocatedBuildCandidates(
   sources: DaemonHostSources,
   fingerprint: string | null
-): RelocatedBuildCandidate[] {
+): Promise<RelocatedBuildCandidate[]> {
   if (fingerprint === null) {
     return []
   }
@@ -155,16 +165,18 @@ function relocatedBuildCandidates(
   const versionRoot = join(getDaemonHostRootDir(), version)
   let builds
   try {
-    builds = readdirSync(versionRoot, { withFileTypes: true })
+    builds = await readdir(versionRoot, { withFileTypes: true })
   } catch {
     return []
   }
-  return builds
-    .filter((entry) => entry.isDirectory() && entry.name.startsWith('build-'))
-    .map((entry) => ({
+  const buildDirs = builds.filter((entry) => entry.isDirectory() && entry.name.startsWith('build-'))
+  const candidates = await Promise.all(
+    buildDirs.map(async (entry) => ({
       dest: join(versionRoot, entry.name),
-      marker: readDaemonHostBuildMarker(join(versionRoot, entry.name))
+      marker: await readDaemonHostBuildMarker(join(versionRoot, entry.name))
     }))
+  )
+  return candidates
     .sort((left, right) =>
       (right.marker?.completedAt ?? '').localeCompare(left.marker?.completedAt ?? '')
     )
@@ -186,40 +198,26 @@ function relocatedBuildCandidates(
     )
 }
 
-function candidateFilesPresent(
+async function candidateFilesPresent(
   sources: DaemonHostSources,
   candidate: RelocatedBuildCandidate
-): boolean {
-  return (
-    existsSync(candidate.execPath) &&
-    existsSync(candidate.entryPath) &&
-    !missingProcessTreeFiles(destPath(candidate.dest, processTreeRelDir(sources)))
-  )
-}
-
-function findRelocatedDaemonHost(
-  sources: DaemonHostSources,
-  fingerprint: string | null
-): RelocatedDaemonHost | null {
-  for (const candidate of relocatedBuildCandidates(sources, fingerprint)) {
-    if (
-      daemonHostBuildInventoryMatches(candidate.dest, candidate.marker) &&
-      candidateFilesPresent(sources, candidate)
-    ) {
-      return { execPath: candidate.execPath, entryPath: candidate.entryPath }
-    }
-  }
-  return null
+): Promise<boolean> {
+  const [execPresent, entryPresent, processTreeMissing] = await Promise.all([
+    pathExists(candidate.execPath),
+    pathExists(candidate.entryPath),
+    missingProcessTreeFiles(destPath(candidate.dest, processTreeRelDir(sources)))
+  ])
+  return execPresent && entryPresent && !processTreeMissing
 }
 
 async function findRelocatedDaemonHostAsync(
   sources: DaemonHostSources,
   fingerprint: string | null
 ): Promise<RelocatedDaemonHost | null> {
-  for (const candidate of relocatedBuildCandidates(sources, fingerprint)) {
+  for (const candidate of await relocatedBuildCandidates(sources, fingerprint)) {
     if (
       (await daemonHostBuildInventoryMatchesAsync(candidate.dest, candidate.marker)) &&
-      candidateFilesPresent(sources, candidate)
+      (await candidateFilesPresent(sources, candidate))
     ) {
       return { execPath: candidate.execPath, entryPath: candidate.entryPath }
     }
@@ -246,7 +244,7 @@ async function hasBuildCandidates(): Promise<boolean> {
 }
 
 async function materializeOnce(): Promise<RelocatedDaemonHost | null> {
-  const sources = collectDaemonHostSources()
+  const sources = await collectDaemonHostSources()
   if (!sources) {
     return null
   }
@@ -272,7 +270,7 @@ async function publishRelocatedHost(
   inventory: DaemonHostBuildInventory | null
 ): Promise<RelocatedDaemonHost | null> {
   // Reject incomplete sources before copying a runtime the mirror check would refuse anyway.
-  if (missingProcessTreeFiles(sources.windowsProcessTreeDir)) {
+  if (await missingProcessTreeFiles(sources.windowsProcessTreeDir)) {
     return null
   }
   const version = getAppEnvironment().getVersion()

@@ -1,5 +1,5 @@
 import { Worker, type WorkerOptions } from 'node:worker_threads'
-import { ensureWorkerSendLedger, releaseWorkerSendLedgerSlot } from './worker-send-ledger'
+import { ensureWorkerSendLedger, releaseWorkerSendLedgerSlot } from './worker-send-ledger-host'
 import type { WorkerThreadRole } from './worker-thread-roles'
 
 /** V8's default CodeRange (512 MB on x64) costs every worker ~600 MB of address space, so a few

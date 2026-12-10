@@ -15,18 +15,38 @@ function resolveKeepaliveIntervalMs(): number {
 
 export function startCheckKeepalive(deadlineMs: number | undefined): () => void {
   const startedAt = Date.now()
-  const interval = setInterval(() => {
-    const payload = {
-      _keepalive: true,
-      // Preserve the old marker for scripts migrating to _keepalive.
-      _heartbeat: true,
-      elapsedMs: Date.now() - startedAt,
-      deadlineMs: deadlineMs ?? null
+  const intervalMs = resolveKeepaliveIntervalMs()
+  let stopped = false
+  let timer: ReturnType<typeof setTimeout> | null = null
+  const schedule = (): void => {
+    if (stopped) {
+      return
     }
-    process.stderr.write(`${JSON.stringify(payload)}\n`)
-  }, resolveKeepaliveIntervalMs())
-  if (typeof interval.unref === 'function') {
-    interval.unref()
+    timer = setTimeout(() => {
+      timer = null
+      if (stopped) {
+        return
+      }
+      const payload = {
+        _keepalive: true,
+        // Preserve the old marker for scripts migrating to _keepalive.
+        _heartbeat: true,
+        elapsedMs: Date.now() - startedAt,
+        deadlineMs: deadlineMs ?? null
+      }
+      process.stderr.write(`${JSON.stringify(payload)}\n`)
+      schedule()
+    }, intervalMs)
+    if (typeof timer.unref === 'function') {
+      timer.unref()
+    }
   }
-  return () => clearInterval(interval)
+  schedule()
+  return () => {
+    stopped = true
+    if (timer !== null) {
+      clearTimeout(timer)
+      timer = null
+    }
+  }
 }

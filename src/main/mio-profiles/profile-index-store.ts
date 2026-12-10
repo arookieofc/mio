@@ -114,7 +114,7 @@ function readExistingProfileIndex(indexPath: string): MioProfileIndex | null {
 export function writeProfileIndex(indexPath: string, index: MioProfileIndex): void {
   mkdirSync(dirname(indexPath), { recursive: true })
   // Never replace the recovery backup with a corrupt primary index.
-  if (existsSync(indexPath) && readProfileIndexFile(indexPath)) {
+  if (readProfileIndexFile(indexPath)) {
     try {
       writeRollingFileBackup(indexPath, `${indexPath}.bak`)
     } catch {

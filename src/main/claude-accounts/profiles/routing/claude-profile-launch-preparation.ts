@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { access } from 'node:fs/promises'
 import { claudeProfileMarkerPath, type ClaudeProfileDescriptor } from '../claude-profile-paths'
 import type { ClaudeProfileSetupReport } from '../setup/claude-profile-setup'
 import { claudeProfileSetupFailed } from './claude-profile-launch-errors'
@@ -10,7 +10,13 @@ export async function prepareClaudeProfileForLaunch(
   setUp: (profile: ClaudeProfileDescriptor) => Promise<ClaudeProfileSetupReport>,
   waitMs = 5_000
 ): Promise<void> {
-  if (!isDirectory(profile.home) || !existsSync(claudeProfileMarkerPath(profile))) {
+  if (
+    !isDirectory(profile.home) ||
+    !(await access(claudeProfileMarkerPath(profile)).then(
+      () => true,
+      () => false
+    ))
+  ) {
     const report = await setUp(profile).catch(() => null)
     if (report?.outcome !== 'prepared') {
       throw claudeProfileSetupFailed()

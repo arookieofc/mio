@@ -30,7 +30,7 @@ let receivedPtyDataEventCount = 0
 let blackholePtyPushDelivery = false
 
 let watchdogDeps: TerminalDeliveryWatchdogDeps | null = null
-let watchdogTimer: ReturnType<typeof setInterval> | null = null
+let watchdogTimer: ReturnType<typeof setTimeout> | null = null
 let watchdogConfig: TerminalDeliveryWatchdogConfig = {
   intervalMs: WATCHDOG_INTERVAL_MS,
   stallTicksToHeal: WATCHDOG_STALL_TICKS_TO_HEAL,
@@ -149,16 +149,26 @@ async function healDeadPushDelivery(
 
 function scheduleWatchdogTimer(): void {
   if (watchdogTimer) {
-    clearInterval(watchdogTimer)
+    clearTimeout(watchdogTimer)
+    watchdogTimer = null
   }
-  watchdogTimer = setInterval(() => {
+  if (!watchdogDeps) {
+    return
+  }
+  watchdogTimer = setTimeout(() => {
+    watchdogTimer = null
+    if (!watchdogDeps) {
+      return
+    }
     // Serialize ticks across the two invokes to prevent duplicate heals inside one cooldown.
     if (tickInFlight) {
+      scheduleWatchdogTimer()
       return
     }
     tickInFlight = true
     void runWatchdogTick().finally(() => {
       tickInFlight = false
+      scheduleWatchdogTimer()
     })
   }, watchdogConfig.intervalMs)
 }
@@ -180,7 +190,7 @@ export function startTerminalDeliveryWatchdog(deps: TerminalDeliveryWatchdogDeps
 export function stopTerminalDeliveryWatchdog(): void {
   watchdogDeps = null
   if (watchdogTimer) {
-    clearInterval(watchdogTimer)
+    clearTimeout(watchdogTimer)
     watchdogTimer = null
   }
 }

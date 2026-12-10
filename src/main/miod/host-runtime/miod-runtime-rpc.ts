@@ -8,13 +8,13 @@ import {
   miodWsPortOptions
 } from '../serve-startup/miod-ws-port-policy'
 
-export function createMiodRuntimeRpcServer(
+export async function createMiodRuntimeRpcServer(
   runtime: MioRuntimeService,
   userDataPath: string,
   options: MiodOptions,
   bindHost: string
-): MioRuntimeRpcServer {
-  clearDesktopRuntimeFallbackPort(userDataPath)
+): Promise<MioRuntimeRpcServer> {
+  await clearDesktopRuntimeFallbackPort(userDataPath)
   return new MioRuntimeRpcServer({
     runtime,
     userDataPath,

@@ -1,5 +1,4 @@
-import { existsSync } from 'node:fs'
-import { mkdir, writeFile } from 'node:fs/promises'
+import { access, mkdir, writeFile } from 'node:fs/promises'
 import { dirname, isAbsolute, join } from 'node:path'
 import { DEV_COMMAND_NAME, DEV_LAUNCHER_DIR } from '../installation/cli-install-constants'
 import {
@@ -18,7 +17,10 @@ export async function ensureDevLauncher(args: {
   if (
     !isAbsoluteForPlatform(args.platform, args.execPath) ||
     !isAbsolute(args.cliEntryPath) ||
-    !existsSync(args.cliEntryPath)
+    !(await access(args.cliEntryPath).then(
+      () => true,
+      () => false
+    ))
   ) {
     return null
   }

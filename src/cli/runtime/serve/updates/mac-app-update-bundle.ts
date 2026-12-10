@@ -33,7 +33,7 @@ export async function waitForMacBundleVersion(
     let settled = false
     let checking = false
     let watcher: FSWatcher | null = null
-    let poll: ReturnType<typeof setInterval> | null = null
+    let poll: ReturnType<typeof setTimeout> | null = null
     const finish = (ready: boolean): void => {
       if (settled) {
         return
@@ -41,10 +41,20 @@ export async function waitForMacBundleVersion(
       settled = true
       clearTimeout(timeout)
       if (poll) {
-        clearInterval(poll)
+        clearTimeout(poll)
+        poll = null
       }
       watcher?.close()
       resolveWait(ready)
+    }
+    const schedulePoll = (): void => {
+      if (settled || poll !== null) {
+        return
+      }
+      poll = setTimeout(() => {
+        poll = null
+        check()
+      }, 250)
     }
     const check = (): void => {
       if (checking || settled) {
@@ -59,6 +69,7 @@ export async function waitForMacBundleVersion(
         })
         .finally(() => {
           checking = false
+          schedulePoll()
         })
     }
     const timeout = setTimeout(() => finish(false), timeoutMs)
@@ -67,7 +78,6 @@ export async function waitForMacBundleVersion(
       return
     }
     signal?.addEventListener('abort', () => finish(false), { once: true })
-    poll = setInterval(check, 250)
     try {
       // ShipIt replaces the whole bundle; watch its stable parent.
       watcher = watch(dirname(appBundlePath), check)

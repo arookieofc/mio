@@ -185,19 +185,19 @@ function isThemeColorValue(value: string): boolean {
   )
 }
 
-const themeFields = {
+const themeFields = () => ({
   base: z.enum(['light', 'dark']),
   tokens: z.record(
     z.string().refine((token) => THEME_TOKEN_SET.has(token), 'is not a public theme token'),
     z.string().refine(isThemeColorValue, 'must be a color value')
   )
-}
+})
 
 // Why VS Code's shape: authors can paste a VS Code theme's `tokenColors` unchanged.
 const TOKEN_FONT_STYLE =
   /^(?:(?:italic|bold|underline|strikethrough)(?: (?:italic|bold|underline|strikethrough))*)?$/
 const tokenColorScope = lazyZodSchema(() => z.string().min(1).max(512))
-const tokenColorRuleFields = {
+const tokenColorRuleFields = () => ({
   name: z.string().max(256).optional(),
   scope: z.union([tokenColorScope, z.array(tokenColorScope).min(1).max(64)]),
   settings: z.strictObject({
@@ -210,8 +210,8 @@ const tokenColorRuleFields = {
       .regex(TOKEN_FONT_STYLE, 'must be italic, bold, underline or strikethrough')
       .optional()
   })
-}
-const tokenColorRuleSchema = lazyZodSchema(() => z.strictObject(tokenColorRuleFields))
+})
+const tokenColorRuleSchema = lazyZodSchema(() => z.strictObject(tokenColorRuleFields()))
 const MAX_TOKEN_COLOR_RULES = 512
 const tokenColorsSchema = lazyZodSchema(() =>
   z
@@ -231,9 +231,10 @@ function tolerantTokenColors(value: unknown): PluginThemeTokenColorRule[] | unde
   if (!Array.isArray(value)) {
     return undefined
   }
+  const fields = tokenColorRuleFields()
   const ruleSchema = z.object({
-    ...tokenColorRuleFields,
-    settings: z.object(tokenColorRuleFields.settings.shape)
+    ...fields,
+    settings: z.object(fields.settings.shape)
   })
   return value.slice(0, MAX_TOKEN_COLOR_RULES).flatMap((rule) => {
     const parsed = ruleSchema.safeParse(rule)
@@ -259,13 +260,14 @@ export function pickKnownArtifactKeys(known: ReadonlySet<string>) {
 }
 
 function pluginAppThemeArtifactSchema(strictness: PluginArtifactStrictness) {
+  const baseFields = themeFields()
   const fields = {
     schemaVersion: z.literal(1).optional(),
-    base: themeFields.base,
+    base: baseFields.base,
     tokens:
       strictness === 'strict'
-        ? themeFields.tokens
-        : z.preprocess(pickKnownArtifactKeys(THEME_TOKEN_SET), themeFields.tokens),
+        ? baseFields.tokens
+        : z.preprocess(pickKnownArtifactKeys(THEME_TOKEN_SET), baseFields.tokens),
     tokenColors: (strictness === 'strict'
       ? tokenColorsSchema
       : z.unknown().transform(tolerantTokenColors)
@@ -296,7 +298,7 @@ const registrationTokenValueSchema = lazyZodSchema(() =>
 const pluginThemeRegistrationSchema = lazyZodSchema(() =>
   z
     .object({
-      base: themeFields.base,
+      base: themeFields().base,
       tokens: z.record(
         z.string().refine((token) => THEME_TOKEN_SET.has(token)),
         registrationTokenValueSchema

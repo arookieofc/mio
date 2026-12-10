@@ -1,5 +1,5 @@
-import type { RuntimeClientCapabilities } from '../callers/runtime-client-capabilities'
 import { randomBytes } from 'node:crypto'
+import { startRepeatingTimer, type RepeatingTimerHandle } from '../../../lib/repeating-timer'
 import type { WebSocket } from 'ws'
 import type { DeviceEntry } from '../server/pairing/device-entry'
 import type { DeviceRegistry } from '../server/pairing/device-registry'
@@ -12,45 +12,18 @@ import { createMobileE2EEOutboundMemoryBudget } from './e2ee/mobile-e2ee-outboun
 import type { RuntimeCapability } from '../../../../shared/remote-runtime/protocol/protocol-version'
 import { countIdleBlockingConnections } from './mobile-socket-idle-passive'
 import type { RpcBinarySender } from '../transports/rpc-binary-sender'
-import type { NetworkSourceClass } from '../transports/websocket/source-admission/network-source-class'
+import type {
+  AuthenticatedMobileSocket,
+  MobileSocketPayload,
+  MobileSocketTransport,
+  MobileSocketTransportMetadata
+} from './mobile-socket-types'
 
-type MobileSocketPayload = string | Uint8Array<ArrayBufferLike>
-
-export type MobileSocketTransportMetadata =
-  | { transport: 'direct'; sourceClass?: NetworkSourceClass }
-  | {
-      transport: 'relay'
-      relayHostId: string
-      relayDeviceId: string
-      basisConnId: string
-      credentialKind: 'invite' | 'resume'
-    }
-
-export type MobileSocketTransport = {
-  onMessage(
-    handler: (
-      message: MobileSocketPayload,
-      reply: (response: string) => void,
-      ws: WebSocket
-    ) => void
-  ): void
-  onConnectionClose(
-    handler: (clientId: string | null, ws: WebSocket, hasOtherConnections: boolean) => void
-  ): void
-  setClientId(ws: WebSocket, clientId: string): void
-  terminateClientConnections(clientId: string): number
-}
-
-export type AuthenticatedMobileSocket = {
-  ws: WebSocket
-  connectionId: string
-  device: E2EEAuthenticatedDevice
-  // Why: a device-key registration proves possession over this exact connection.
-  transcriptHashB64: string | null
-  clientCapabilities: readonly RuntimeCapability[]
-  capabilitySource?: RuntimeClientCapabilities
-  transport: MobileSocketTransportMetadata
-}
+export type {
+  AuthenticatedMobileSocket,
+  MobileSocketTransport,
+  MobileSocketTransportMetadata
+} from './mobile-socket-types'
 
 type MobileSocketWiringOptions = {
   deviceRegistry: DeviceRegistry
@@ -84,7 +57,7 @@ export class MobileSocketWiring {
   private readonly onClose: MobileSocketWiringOptions['onClose']
   private readonly onReady: MobileSocketWiringOptions['onReady']
   private readonly onUnpairedDeviceAuthFailure: MobileSocketWiringOptions['onUnpairedDeviceAuthFailure']
-  private readonly ephemeralSweep: ReturnType<typeof setInterval>
+  private readonly ephemeralSweep: RepeatingTimerHandle
   private readonly channels = new Map<WebSocket, E2EEChannel>()
   private readonly connectionIds = new Map<WebSocket, string>()
   private readonly authenticatedSockets = new Map<WebSocket, AuthenticatedMobileSocket>()
@@ -99,16 +72,17 @@ export class MobileSocketWiring {
     this.onClose = options.onClose
     this.onReady = options.onReady
     this.onUnpairedDeviceAuthFailure = options.onUnpairedDeviceAuthFailure
-    this.ephemeralSweep = setInterval(
+    this.ephemeralSweep = startRepeatingTimer(
       () => this.sweepIdleEphemeralDevices(Date.now()),
-      EPHEMERAL_DEVICE_SWEEP_INTERVAL_MS
+      EPHEMERAL_DEVICE_SWEEP_INTERVAL_MS,
+      { unref: true }
     )
     // Why: bookkeeping must never hold the process open.
     this.ephemeralSweep.unref?.()
   }
 
   dispose(): void {
-    clearInterval(this.ephemeralSweep)
+    this.ephemeralSweep.stop()
   }
 
   /** Removes idle session-only browser rows and cuts any socket still bound to them. */

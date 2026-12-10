@@ -1,6 +1,5 @@
 import { createHash } from 'node:crypto'
-import { existsSync } from 'node:fs'
-import { mkdir, readdir, rename, stat } from 'node:fs/promises'
+import { access, mkdir, readdir, rename, stat } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { copyPath } from '../../shared/copy-path'
 
@@ -64,6 +63,34 @@ export function getSpeechModelCacheDirCandidates(
   return [...candidates, { modelsDir: requestedModelsDir, migrationSourceDir: null }]
 }
 
+/** The first cache candidate this host can create; an ASCII fallback can shadow a non-ASCII user path. */
+export async function prepareSpeechModelCacheDir(
+  requestedModelsDir: string
+): Promise<SpeechModelCacheDir> {
+  let lastError: unknown = null
+  for (const candidate of getSpeechModelCacheDirCandidates(requestedModelsDir)) {
+    try {
+      await mkdir(candidate.modelsDir, { recursive: true })
+      return candidate
+    } catch (error) {
+      lastError = error
+      if (candidate.migrationSourceDir) {
+        console.warn('[speech] Failed to prepare ASCII speech model cache:', error)
+      }
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error(String(lastError))
+}
+
+async function pathExists(path: string): Promise<boolean> {
+  try {
+    await access(path)
+    return true
+  } catch {
+    return false
+  }
+}
+
 async function copyMissingCacheEntry(sourcePath: string, targetPath: string): Promise<void> {
   const sourceStat = await stat(sourcePath)
   if (sourceStat.isDirectory()) {
@@ -74,7 +101,7 @@ async function copyMissingCacheEntry(sourcePath: string, targetPath: string): Pr
     return
   }
 
-  if (existsSync(targetPath)) {
+  if (await pathExists(targetPath)) {
     return
   }
 
@@ -88,7 +115,7 @@ export async function migrateSpeechModelCacheIfNeeded(
   sourceDir: string | null,
   targetDir: string
 ): Promise<void> {
-  if (!sourceDir || resolve(sourceDir) === resolve(targetDir) || !existsSync(sourceDir)) {
+  if (!sourceDir || resolve(sourceDir) === resolve(targetDir) || !(await pathExists(sourceDir))) {
     return
   }
 

@@ -1,4 +1,4 @@
-import { existsSync, statSync } from 'node:fs'
+import { statSync } from 'node:fs'
 import { basename, dirname, resolve } from 'node:path'
 import { normalizeRuntimePathSeparators } from '../../../../shared/file-access/cross-platform-path'
 import {
@@ -180,7 +180,7 @@ function* inspectGitRepoForRegistrationCommands(
 
 function* getGitRepoRootCommands(path: string): GitRepoCommands<string> {
   try {
-    if (!existsSync(path) || !statSync(path).isDirectory()) {
+    if (!statSync(path, { throwIfNoEntry: false })?.isDirectory()) {
       return path
     }
     // A bare repo has no toplevel; keep its marker fallback separate from the boolean probes.

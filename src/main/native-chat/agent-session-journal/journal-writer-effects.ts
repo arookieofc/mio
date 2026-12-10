@@ -1,5 +1,5 @@
 import { journalLegacyFailureKey } from './database/journal-legacy-source'
-import { journalDatabasePath } from './database/journal-host-database'
+import { journalDatabasePath } from './database/journal-database-paths'
 import { captureJournalLegacySourceReceipt } from './database/journal-legacy-source-capture'
 import { journalForkAttachmentHeld } from './journal-fork-stage-state'
 import { agentSessionAttachmentStoreRoot } from '../agent-session-attachments/agent-session-attachment-references'

@@ -1,4 +1,5 @@
 import type { AgentSessionOwnerProbe } from '../../../../shared/agent-session/lifecycle/leases/agent-session-lease-adjudication'
+import { startRepeatingTimer, type RepeatingTimerHandle } from '../../../lib/repeating-timer'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import {
   AGENT_SESSION_LEASE_TTL_MS,
@@ -14,7 +15,7 @@ const HELD_CHILD: AgentSessionOwnerProbe = {
 }
 
 export class StructuredAgentSessionLeaseRenewer {
-  private timer: ReturnType<typeof setInterval> | null = null
+  private timer: RepeatingTimerHandle | null = null
   private running = false
   /** Never rejects: timer failures are logged and must not also fail teardown. */
   private inFlight: Promise<void> = Promise.resolve()
@@ -37,14 +38,19 @@ export class StructuredAgentSessionLeaseRenewer {
     if (this.timer) {
       return
     }
-    this.timer = setInterval(() => void this.renewNow(), this.input.intervalMs ?? RENEW_INTERVAL_MS)
-    this.timer.unref?.()
+    this.timer = startRepeatingTimer(
+      () => this.renewNow(),
+      this.input.intervalMs ?? RENEW_INTERVAL_MS,
+      {
+        unref: true
+      }
+    )
   }
 
   /** Join in-flight commits; clearing the timer alone lets writes outlive host teardown. */
   stop(): Promise<void> {
     if (this.timer) {
-      clearInterval(this.timer)
+      this.timer.stop()
       this.timer = null
     }
     return this.inFlight

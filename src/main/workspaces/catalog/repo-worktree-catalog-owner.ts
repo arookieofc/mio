@@ -132,7 +132,7 @@ function startFlight(
     plan
       .scan()
       .catch((error: unknown): WorktreeCatalogOutcome => ({ kind: 'failed', error }))
-      .then((outcome) => {
+      .then(async (outcome) => {
         const completedAt = Math.max(startedAt, Date.now())
         const observation: WorktreeCatalogObservation = {
           outcome:
@@ -140,7 +140,7 @@ function startFlight(
               ? // Owners are per repo id, so this registration's locator cannot leak into another.
                 {
                   kind: 'rows',
-                  worktrees: preserveFolderUpgradeWorktreePath(repo, outcome.worktrees)
+                  worktrees: await preserveFolderUpgradeWorktreePath(repo, outcome.worktrees)
                 }
               : outcome,
           startedAt,

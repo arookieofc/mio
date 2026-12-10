@@ -1,5 +1,5 @@
 import { recordRelayedSpan } from '../../observability/tracer'
-import { existsSync } from 'node:fs'
+import { access } from 'node:fs/promises'
 import { LazyWorkerThreadHost } from '../../worker-threads/lazy-worker-thread-host'
 import { spawnWorkerThread } from '../../worker-threads/worker-thread-spawn'
 import {
@@ -9,15 +9,15 @@ import {
 import type { WorkerThreadFactory } from '../../worker-threads/worker-thread-transport'
 import type { SearchWorkerCommand, SearchWorkerResponse } from './session-search-worker-protocol'
 
-export function sessionSearchWorkerFactory() {
-  const path = resolveWorkerThreadEntryPath(
+function resolveSessionSearchWorkerPath(): string {
+  return resolveWorkerThreadEntryPath(
     currentWorkerEntryLayout(__dirname),
     'session-search-worker-entry.js'
   )
-  if (!existsSync(path)) {
-    throw new Error(`Session search worker entry not found: ${path}`)
-  }
-  return spawnWorkerThread(path, {
+}
+
+export function sessionSearchWorkerFactory() {
+  return spawnWorkerThread(resolveSessionSearchWorkerPath(), {
     name: 'mio-session-search',
     resourceLimits: { maxOldGenerationSizeMb: 256 }
   })
@@ -36,6 +36,7 @@ export class SessionSearchWorkerClient {
   // Writer commands wait for room instead of failing, so a burst can't stop the writer.
   private readonly held: { command: SearchWorkerCommand; call: PendingCall }[] = []
   private readonly host: LazyWorkerThreadHost<SearchWorkerResponse>
+  private readonly usesDefaultFactory: boolean
   private retirement = Promise.resolve()
   epoch = 0
 
@@ -44,6 +45,7 @@ export class SessionSearchWorkerClient {
     factory: WorkerThreadFactory = sessionSearchWorkerFactory,
     private readonly holdWhenFull = false
   ) {
+    this.usesDefaultFactory = factory === sessionSearchWorkerFactory
     this.host = new LazyWorkerThreadHost({
       factory,
       idleTeardownMs: 0,
@@ -99,6 +101,26 @@ export class SessionSearchWorkerClient {
     }
   }
   private post(command: SearchWorkerCommand, call: PendingCall): void {
+    if (this.usesDefaultFactory && !this.host.current) {
+      const startEpoch = this.epoch
+      const workerPath = resolveSessionSearchWorkerPath()
+      void access(workerPath).then(
+        () => {
+          if (this.epoch !== startEpoch) {
+            call.reject(new Error('Session search read cancelled'))
+            return
+          }
+          this.postReady(command, call)
+        },
+        () => {
+          call.reject(new Error(`Session search worker entry not found: ${workerPath}`))
+        }
+      )
+      return
+    }
+    this.postReady(command, call)
+  }
+  private postReady(command: SearchWorkerCommand, call: PendingCall): void {
     const worker = this.host.ensure()
     if (!worker) {
       call.reject(new Error('Session search worker is unavailable'))

@@ -17,7 +17,6 @@ export type TabGroupWorktreeSnapshot = {
   openFiles: TabGroupAppState['openFiles']
   browserTabs: readonly BrowserWorkspace[]
   expandedPaneByTabId: TabGroupAppState['expandedPaneByTabId']
-  terminalLayoutsByTabId: NonNullable<TabGroupAppState['terminalLayoutsByTabId']>
   generatedTabTitlesEnabled: boolean
   mobileEmulatorEnabled: boolean
 }

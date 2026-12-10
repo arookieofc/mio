@@ -39,8 +39,8 @@ let markerRecording: Promise<void> = Promise.resolve()
 
 /** Qualify packaged startup before touching profile indexes, data-root locks or imports. */
 export async function preflightBundledMiodStartup(): Promise<boolean> {
-  const directory = resolveBundledMiodSlot()
-  if (!isRunningAsBundledMiodRuntime(directory)) {
+  const directory = await resolveBundledMiodSlot()
+  if (!(await isRunningAsBundledMiodRuntime(directory))) {
     return false
   }
   const identity = await readInstalledVersion(directory)
@@ -70,7 +70,7 @@ export async function discardBundledMiodStartupQualification(): Promise<void> {
   pendingQualification = null
   // A record still renaming its marker into place would recreate it after an earlier unlink.
   await markerRecording
-  const directory = resolveBundledMiodSlot()
+  const directory = await resolveBundledMiodSlot()
   if (process.platform !== 'win32' && isQualifiableMiodSlot(directory)) {
     await discardMiodStartupQualification(directory)
   }
@@ -121,7 +121,7 @@ export async function runMiodProfilePreflight(
   options: { nativeFeatures?: boolean; servedUserDataPath?: string } = {}
 ): Promise<void> {
   const checkedNonce = z.string().uuid().parse(nonce)
-  const directory = resolveBundledMiodSlot()
+  const directory = await resolveBundledMiodSlot()
   let artifactVersion: string
   try {
     artifactVersion = await readMiodArtifactIdentity(directory)
@@ -132,7 +132,7 @@ export async function runMiodProfilePreflight(
   }
   const result = await preflightProfileStateRuntime()
   // Host Node rollback launchers do not serve the bundled slot.
-  if (isRunningAsBundledMiodRuntime(directory)) {
+  if (await isRunningAsBundledMiodRuntime(directory)) {
     await preflightMiodNativeRuntime(options)
   }
   const response: MiodProfilePreflightResponse = {
@@ -170,9 +170,11 @@ async function readServedDaemonProtocols(servedUserDataPath: string): Promise<nu
 
 async function readInstalledVersion(directory: string): Promise<string> {
   try {
-    return miodProfilePreflightResponseSchema.shape.artifactVersion.parse(
-      (await readFile(join(directory, MIOD_VERSION_FILENAME), 'utf8')).trim()
-    )
+    return miodProfilePreflightResponseSchema
+      .unwrap()
+      .shape.artifactVersion.parse(
+        (await readFile(join(directory, MIOD_VERSION_FILENAME), 'utf8')).trim()
+      )
   } catch (cause) {
     throw new MiodBundledRuntimeError('The installed Mio artifact version is missing or invalid', {
       cause

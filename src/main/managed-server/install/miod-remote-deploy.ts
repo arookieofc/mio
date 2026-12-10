@@ -98,7 +98,7 @@ export async function deployMiod(
   const target =
     input.target ??
     (input.localMiodDir
-      ? readMiodBundleTarget(input.localMiodDir)
+      ? await readMiodBundleTarget(input.localMiodDir)
       : await resolveMiodRuntimeTarget(input))
   const runtimeCacheRoot =
     input.runtimeCacheRoot ?? join(getAppEnvironment().getPath('userData'), 'miod-artifacts')
@@ -113,7 +113,7 @@ export async function deployMiod(
     localMiodDir:
       input.localMiodDir ?? (await materializeMiodArtifact(target, { signal: input.signal }))
   }
-  const fullVersion = readLocalFullVersion(options.localMiodDir)
+  const fullVersion = await readLocalFullVersion(options.localMiodDir)
   const remoteDir = computeRemoteInstallDir(MIOD_INSTALL_MODEL, options.remoteHome, fullVersion)
   const held = async (): Promise<MiodDeployResult> => {
     const { cleared, ...refusal } = await miodActivationFenceRefusal(options, 'update')

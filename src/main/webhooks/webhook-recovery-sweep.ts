@@ -1,5 +1,6 @@
 // The minute sweep that settles started runs, prunes the ledger and bounds call files. It runs only
 // while something is left to recover, so a host without webhook work keeps no timer.
+import { startRepeatingTimer, type RepeatingTimerHandle } from '../lib/repeating-timer'
 import { sweepWebhookCallFiles } from './webhook-call-file'
 import { isSettledWebhookCall } from './webhook-call-outcomes'
 import { WEBHOOK_LEDGER_RETENTION_MS, type WebhookHostLedger } from './webhook-host-ledger'
@@ -7,7 +8,7 @@ import { WEBHOOK_LEDGER_RETENTION_MS, type WebhookHostLedger } from './webhook-h
 const SWEEP_MS = 60_000
 
 export class WebhookRecoverySweep {
-  private timer: NodeJS.Timeout | null = null
+  private timer: RepeatingTimerHandle | null = null
   private sweeping = false
   private started = false
   // Call files the last pass left, owned or still in their grace.
@@ -43,10 +44,9 @@ export class WebhookRecoverySweep {
         ledger.intents().length > 0 ||
         ledger.hooks().some((hook) => hook.change))
     if (needed && !this.timer) {
-      this.timer = setInterval(() => void this.sweep(), SWEEP_MS)
-      this.timer.unref?.()
+      this.timer = startRepeatingTimer(() => this.sweep(), SWEEP_MS, { unref: true })
     } else if (!needed && this.timer) {
-      clearInterval(this.timer)
+      this.timer.stop()
       this.timer = null
     }
   }

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import {
   safePluginDisplayText,
   UNSAFE_PLUGIN_DISPLAY_TEXT_MESSAGE,
@@ -57,7 +58,7 @@ export { mioEngineRangeSchema, satisfiesMioEngineRange } from './plugin-manifest
 const V1 = PLUGIN_SCHEMA_SINCE_V1
 const NEXT = PLUGIN_MANIFEST_V2_SINCE
 
-const authorFields = {
+const authorFields = () => ({
   name: safePluginDisplayText(z.string().min(1).max(256)).meta(
     pluginFieldDoc('Author or organization name.', V1, ['Acme'])
   ),
@@ -66,9 +67,9 @@ const authorFields = {
     .max(2048)
     .optional()
     .meta(pluginFieldDoc('Author homepage.', V1, ['https://example.com']))
-}
+})
 const authorDoc = pluginFieldDoc('Who maintains the plugin.', V1)
-const enginesFields = {
+const enginesFields = () => ({
   mio: mioEngineRangeSchema.meta(
     pluginFieldDoc(
       `Oldest Mio release this plugin runs on, as \`>=x.y.z\`. Raise it to the newest "Since" of any field you use; a format 2 manifest needs at least \`>=${NEXT}\`, because older Mio cannot read format 2.`,
@@ -76,14 +77,14 @@ const enginesFields = {
       [`>=${NEXT}`]
     )
   )
-}
+})
 const enginesDoc = pluginFieldDoc(
   'Host versions this plugin supports. Older hosts refuse to load it.',
   V1
 )
 
 // Why one field set: v1 and v2 differ only in the version, `execution` and `$schema`.
-const pluginManifestFields = {
+const pluginManifestFields = () => ({
   id: pluginIdSchema.meta(
     pluginFieldDoc(
       'Plugin id, kebab-case. The install identity is `<publisher>.<id>`, where Mio derives the publisher from the repository owner. The reserved names `constructor` and `prototype` are refused.',
@@ -109,7 +110,7 @@ const pluginManifestFields = {
   description: safePluginDisplayText(z.string().max(4096))
     .optional()
     .meta(pluginFieldDoc('One or two sentences shown in the plugin list.', V1)),
-  author: z.object(authorFields).optional().meta(authorDoc),
+  author: z.object(authorFields()).optional().meta(authorDoc),
   repository: z
     .string()
     .max(2048)
@@ -127,7 +128,7 @@ const pluginManifestFields = {
         ['assets/icon.png']
       )
     ),
-  engines: z.object(enginesFields).meta(enginesDoc),
+  engines: z.object(enginesFields()).meta(enginesDoc),
   main: pluginRelativePathSchema
     .optional()
     .meta(
@@ -148,76 +149,82 @@ const pluginManifestFields = {
     .max(32)
     .default([])
     .meta(pluginFieldDoc('Host APIs the plugin asks the user to grant. At most 32.', V1))
-}
+})
 
 const pluginApiDoc = 'Major version of the plugin host API this plugin targets.'
 
-const pluginManifestV1Object = z.object({
-  manifestVersion: z.literal(1),
-  ...pluginManifestFields,
-  pluginApi: pluginApiMajorSchema.meta(pluginFieldDoc(pluginApiDoc, V1))
-})
+const pluginManifestV1Object = lazyZodSchema(() =>
+  z.object({
+    manifestVersion: z.literal(1),
+    ...pluginManifestFields(),
+    pluginApi: pluginApiMajorSchema.meta(pluginFieldDoc(pluginApiDoc, V1))
+  })
+)
 
 // Why strict: v2 declares its execution profile, so unknown keys must not smuggle in behavior.
-export const pluginManifestV2Object = z
-  .object({
-    $schema: z
-      .string()
-      .max(2048)
-      .optional()
-      .meta(pluginFieldDoc('JSON Schema URL for editor completion. Ignored by Mio.', NEXT)),
-    manifestVersion: z
-      .literal(2)
-      .meta(pluginFieldDoc('Manifest format. Use 2 for new plugins.', NEXT)),
-    execution: pluginExecutionProfileSchema.meta(
-      pluginFieldDoc(
-        'Most authority the plugin needs, least first: `data` (themes, syntaxes, translations), `declarative` (commands, shortcuts, recipes), `sandboxed-ui` (panels), `trusted-worker` (`main`, events and hooks). Contributions beyond it fail validation.',
-        NEXT,
-        ['data']
-      )
-    ),
-    ...pluginManifestFields,
-    // Why optional: Mio derives the publisher (plugin-publisher-derivation.ts), so a value is ignored.
-    publisher: pluginIdSchema.optional().meta({
-      deprecated: true,
-      ...pluginFieldDoc(
-        `Deprecated: leave it out. Mio derives the publisher from where the plugin comes from, the way a Go module is named by its repository path: the repository owner for the official and community catalogs and for Git URL installs (\`acme\` for \`github.com/acme/gleam-syntax\`), and \`local\` for a folder. A value here is ignored for catalog and Git installs. Leaving it out needs \`engines.mio\` of at least \`>=${PLUGIN_DERIVED_PUBLISHER_SINCE}\`, because older Mio requires it; if you keep it for older Mio, it must equal the repository owner. Reserved owners (\`stablyai\`, \`official\`, \`anthropic\`, \`openai\`, \`github\` and any starting \`mio\`) and ids starting \`mio-\` install only from Mio's official catalog.`,
-        V1,
-        ['acme']
-      )
-    }),
-    ...pluginManifestImageFields,
-    // Why strict here too: format 2 refuses unknown keys at every level; format 1 never did.
-    author: z.strictObject(authorFields).optional().meta(authorDoc),
-    engines: z.strictObject(enginesFields).meta(enginesDoc),
-    // Why optional: only code calls the host API, so data and declarative plugins leave it out.
-    pluginApi: pluginApiMajorSchema
-      .optional()
-      .meta(
+export const pluginManifestV2Object = lazyZodSchema(() =>
+  z
+    .object({
+      $schema: z
+        .string()
+        .max(2048)
+        .optional()
+        .meta(pluginFieldDoc('JSON Schema URL for editor completion. Ignored by Mio.', NEXT)),
+      manifestVersion: z
+        .literal(2)
+        .meta(pluginFieldDoc('Manifest format. Use 2 for new plugins.', NEXT)),
+      execution: pluginExecutionProfileSchema.meta(
         pluginFieldDoc(
-          `${pluginApiDoc} Optional (defaults to 1), and refused on \`data\` and \`declarative\` plugins, which never call it.`,
-          V1
+          'Most authority the plugin needs, least first: `data` (themes, syntaxes, translations), `declarative` (commands, shortcuts, recipes), `sandboxed-ui` (panels), `trusted-worker` (`main`, events and hooks). Contributions beyond it fail validation.',
+          NEXT,
+          ['data']
         )
-      )
-  })
-  .strict()
+      ),
+      ...pluginManifestFields(),
+      // Why optional: Mio derives the publisher (plugin-publisher-derivation.ts), so a value is ignored.
+      publisher: pluginIdSchema.optional().meta({
+        deprecated: true,
+        ...pluginFieldDoc(
+          `Deprecated: leave it out. Mio derives the publisher from where the plugin comes from, the way a Go module is named by its repository path: the repository owner for the official and community catalogs and for Git URL installs (\`acme\` for \`github.com/acme/gleam-syntax\`), and \`local\` for a folder. A value here is ignored for catalog and Git installs. Leaving it out needs \`engines.mio\` of at least \`>=${PLUGIN_DERIVED_PUBLISHER_SINCE}\`, because older Mio requires it; if you keep it for older Mio, it must equal the repository owner. Reserved owners (\`stablyai\`, \`official\`, \`anthropic\`, \`openai\`, \`github\` and any starting \`mio\`) and ids starting \`mio-\` install only from Mio's official catalog.`,
+          V1,
+          ['acme']
+        )
+      }),
+      ...pluginManifestImageFields,
+      // Why strict here too: format 2 refuses unknown keys at every level; format 1 never did.
+      author: z.strictObject(authorFields()).optional().meta(authorDoc),
+      engines: z.strictObject(enginesFields()).meta(enginesDoc),
+      // Why optional: only code calls the host API, so data and declarative plugins leave it out.
+      pluginApi: pluginApiMajorSchema
+        .optional()
+        .meta(
+          pluginFieldDoc(
+            `${pluginApiDoc} Optional (defaults to 1), and refused on \`data\` and \`declarative\` plugins, which never call it.`,
+            V1
+          )
+        )
+    })
+    .strict()
+)
 
 function buildPluginManifestSchema(enforceEngineFloor: boolean) {
-  return z.preprocess(
-    upgradePluginManifestV1Names,
-    z.discriminatedUnion('manifestVersion', [
-      pluginManifestV1Object.superRefine(validatePluginManifestContributions),
-      pluginManifestV2Object.superRefine((manifest, ctx) => {
-        validatePluginManifestContributions(manifest, ctx)
-        validatePluginExecutionProfile(manifest, ctx)
-        validatePluginManifestV2Rules(manifest, ctx)
-        if (enforceEngineFloor) {
-          validatePluginEngineFloor(pluginManifestV2Object, manifest, ctx)
-          validateOmittedPublisherFloor(manifest, ctx)
-          validateSourceModuleEntryFloor(manifest, ctx)
-        }
-      })
-    ])
+  return lazyZodSchema(() =>
+    z.preprocess(
+      upgradePluginManifestV1Names,
+      z.discriminatedUnion('manifestVersion', [
+        pluginManifestV1Object.superRefine(validatePluginManifestContributions),
+        pluginManifestV2Object.superRefine((manifest, ctx) => {
+          validatePluginManifestContributions(manifest, ctx)
+          validatePluginExecutionProfile(manifest, ctx)
+          validatePluginManifestV2Rules(manifest, ctx)
+          if (enforceEngineFloor) {
+            validatePluginEngineFloor(pluginManifestV2Object, manifest, ctx)
+            validateOmittedPublisherFloor(manifest, ctx)
+            validateSourceModuleEntryFloor(manifest, ctx)
+          }
+        })
+      ])
+    )
   )
 }
 

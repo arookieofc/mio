@@ -1,6 +1,6 @@
 import { statSync } from 'node:fs'
 import type Database from '../../../sqlite/sync-database'
-import { JOURNAL_SIZE_LIMIT_BYTES } from './journal-database'
+import { JOURNAL_SIZE_LIMIT_BYTES } from './journal-database-paths'
 
 /** Checkpoint work the serialized SQL writer does itself, only while it is idle with a write waiting. */
 export type JournalWalWriterRelief = {

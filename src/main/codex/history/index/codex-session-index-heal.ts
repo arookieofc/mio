@@ -47,7 +47,7 @@ export type CodexThreadReadPassOutcome = 'completed' | 'stopped' | 'unsupported'
 export async function readCodexThreadsForIndexHeal<T extends { threadId: string }>(
   codexHomePath: string,
   threads: readonly T[],
-  onOutcome: (thread: T, outcome: CodexThreadReadOutcome) => void,
+  onOutcome: (thread: T, outcome: CodexThreadReadOutcome) => void | Promise<void>,
   options: CodexSessionIndexHealOptions = {}
 ): Promise<CodexThreadReadPassOutcome> {
   const buildInvocation = options.buildInvocation ?? buildNativeHealInvocation
@@ -83,7 +83,7 @@ export async function readCodexThreadsForIndexHeal<T extends { threadId: string 
             nextIndex += 1
             const outcome = await readOneThread(rpc, thread.threadId)
             settled.push({ threadId: thread.threadId, outcome })
-            onOutcome(thread, outcome)
+            await onOutcome(thread, outcome)
           }
         }
         await Promise.all(Array.from({ length: readConcurrency }, () => worker()))

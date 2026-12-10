@@ -1,5 +1,5 @@
 import type { CommandReceipt, CommandReceiptScope } from './command-receipt-schema'
-import { insertCommandReceiptIfAbsent, type CommandReceiptInsert } from './command-receipt-table'
+import type { CommandReceiptInsert } from './command-receipt-table'
 import type { JournalOperationReceipt } from './journal-row-writer'
 import type { JournalRow } from '../durable-rows/journal-row-schema'
 import type { JournalReceiptRowBinding } from '../journal-writer-effects'
@@ -21,12 +21,6 @@ export function buildCommandReceiptTransaction(
   committed?: (receipt: CommandReceipt, row: JournalRow['kind'] | null) => void
 ): JournalOperationReceipt {
   return {
-    write: (db) => {
-      const result = insertCommandReceiptIfAbsent(db, scope, receipt)
-      if (!result.inserted) {
-        throw new CommandReceiptExistsError(result)
-      }
-    },
     committed: () => committed?.(receipt, null),
     stage: async () => ({
       effects: [{ kind: 'receipt', scope, receipt, ...(binding ? { row: binding } : {}) }],

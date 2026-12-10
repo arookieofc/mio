@@ -1,4 +1,4 @@
-import { existsSync, statSync } from 'node:fs'
+import { statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { normalizeSshConfigAlias } from '../../../shared/remote-runtime/ssh/ssh-config-alias'
@@ -57,9 +57,6 @@ let cachedClaims: { key: string; readAt: number; claims: SshConfigAliasClaims } 
 function loadUserSshConfigAliasClaims(): SshConfigAliasClaims | null {
   const configPath = join(homedir(), '.ssh', 'config')
   try {
-    if (!existsSync(configPath)) {
-      return null
-    }
     // Root metadata alone misses Include edits, so also expire by TTL.
     const stats = statSync(configPath)
     const key = `${stats.mtimeMs}:${stats.size}`

@@ -168,7 +168,7 @@ export abstract class MioRuntimeWithResolveTerminalSplitSourceAuthority extends 
       applyClaudeEnvPatch(baseEnv, auth.envPatch)
     }
     const shimDir = await ensureClaudeAgentTeamsShimDir()
-    const shimBin = resolveClaudeAgentTeamsShimBin(baseEnv)
+    const shimBin = await resolveClaudeAgentTeamsShimBin(baseEnv)
     const launch = this.claudeAgentTeams.createLaunchEnv({
       leaderHandle: args.handle,
       baseEnv,

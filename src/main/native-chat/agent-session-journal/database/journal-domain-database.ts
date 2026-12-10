@@ -8,7 +8,7 @@ import {
   JOURNAL_SIZE_LIMIT_BYTES,
   journalPragmaNumber,
   type OpenJournalDatabase
-} from './journal-database'
+} from './journal-database-worker'
 import {
   JOURNAL_LEGACY_CONVERTED_BY,
   journalDatabasePath,

@@ -31,9 +31,8 @@ export function mailWithdrawalCaller(attempt: JournalMailAttempt, epoch: string)
   )
 }
 
-export function isSystemMailWithdrawalCaller(callerKey: string, sessionId: string): boolean {
-  return callerKey === `trusted-local:orchestration:session:${sessionId}`
-}
+import { isSystemMailWithdrawalCaller } from './mail-withdrawal-caller'
+export { isSystemMailWithdrawalCaller }
 
 function deleteFingerprint(sessionId: string, messageId: string) {
   return structuredAgentSessionPayloadFingerprint({

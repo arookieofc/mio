@@ -18,7 +18,7 @@ let reopenInFlight: Promise<NewerDaemonReopenResult> | null = null
 
 /** Holds restores for every live or unverifiable newer daemon in this profile's runtime dir. */
 export async function discoverNewerProtocolHolds(runtimeDir: string): Promise<void> {
-  const versions = listDaemonPidFileProtocols(runtimeDir).filter(
+  const versions = (await listDaemonPidFileProtocols(runtimeDir)).filter(
     (version) => version > PROTOCOL_VERSION
   )
   const verdicts = await Promise.all(

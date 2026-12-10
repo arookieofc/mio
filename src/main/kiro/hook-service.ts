@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { access, readdir, readFile } from 'node:fs/promises'
 import { join, posix as pathPosix } from 'node:path'
 import type { SFTPWrapper } from 'ssh2'
 
@@ -82,20 +82,22 @@ function parseAgentConfig(fileName: string, text: string): AgentFileRead {
 }
 
 /** null when the directory itself cannot be read; [] when it does not exist. */
-function readLocalAgentFiles(agentsDir: string): AgentFileRead[] | null {
+async function readLocalAgentFiles(agentsDir: string): Promise<AgentFileRead[] | null> {
   let fileNames: string[]
   try {
-    fileNames = readdirSync(agentsDir).filter(isKiroAgentConfigFileName).sort()
+    fileNames = (await readdir(agentsDir)).filter(isKiroAgentConfigFileName).sort()
   } catch (error) {
     return isDefinitiveAbsence(error) ? [] : null
   }
-  return fileNames.map((fileName) => {
-    try {
-      return parseAgentConfig(fileName, readFileSync(join(agentsDir, fileName), 'utf-8'))
-    } catch {
-      return { fileName, error: 'could not be read' }
-    }
-  })
+  return await Promise.all(
+    fileNames.map(async (fileName) => {
+      try {
+        return parseAgentConfig(fileName, await readFile(join(agentsDir, fileName), 'utf-8'))
+      } catch {
+        return { fileName, error: 'could not be read' }
+      }
+    })
+  )
 }
 
 function buildStatus(agentsDir: string, files: AgentFileRead[]): AgentHookInstallStatus {
@@ -140,9 +142,9 @@ export class KiroHookService {
     await refreshManagedScriptIfPresent(getKiroManagedScriptPath(), getManagedScript())
   }
 
-  getStatus(): AgentHookInstallStatus {
+  async getStatus(): Promise<AgentHookInstallStatus> {
     const agentsDir = getKiroAgentsDir()
-    const files = readLocalAgentFiles(agentsDir)
+    const files = await readLocalAgentFiles(agentsDir)
     const standalone = getKiroStandaloneHooksStatus()
     if (files === null) {
       return withKiroStandaloneHooksStatus(
@@ -151,17 +153,23 @@ export class KiroHookService {
       )
     }
     const result = buildStatus(agentsDir, files)
+    const scriptMissing =
+      result.managedHooksPresent &&
+      !(await access(getKiroManagedScriptPath()).then(
+        () => true,
+        () => false
+      ))
     return withKiroStandaloneHooksStatus(
-      result.managedHooksPresent && !existsSync(getKiroManagedScriptPath())
+      scriptMissing
         ? { ...result, state: 'partial', detail: 'Managed hook script missing' }
         : result,
       standalone
     )
   }
 
-  install(): AgentHookInstallStatus {
+  async install(): Promise<AgentHookInstallStatus> {
     const agentsDir = getKiroAgentsDir()
-    const files = readLocalAgentFiles(agentsDir)
+    const files = await readLocalAgentFiles(agentsDir)
     const scriptPath = getKiroManagedScriptPath()
     // Write the script first so no hooks file ever points at a missing file.
     writeManagedScript(scriptPath, getManagedScript())
@@ -179,7 +187,7 @@ export class KiroHookService {
     }
     // V3 applies it to every agent, including the built-in default.
     installKiroStandaloneHooks(getKiroStandaloneManagedCommand(scriptPath))
-    return this.getStatus()
+    return await this.getStatus()
   }
 
   /** SSH hosts execute hooks through sh. */
@@ -232,12 +240,12 @@ export class KiroHookService {
     }
   }
 
-  remove(): AgentHookInstallStatus {
+  async remove(): Promise<AgentHookInstallStatus> {
     removeKiroStandaloneHooks()
     const agentsDir = getKiroAgentsDir()
-    const files = readLocalAgentFiles(agentsDir)
+    const files = await readLocalAgentFiles(agentsDir)
     if (files === null) {
-      return this.getStatus()
+      return await this.getStatus()
     }
     const isManaged = getKiroManagedCommandMatcher()
     for (const file of files) {
@@ -252,7 +260,7 @@ export class KiroHookService {
         })
       }
     }
-    return this.getStatus()
+    return await this.getStatus()
   }
 }
 

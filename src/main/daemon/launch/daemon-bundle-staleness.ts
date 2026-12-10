@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import { getDaemonPidPath } from './daemon-spawner'
 import { readVerifiedDaemonPid } from '../endpoint/identity/daemon-pid-identity'
 import { PROTOCOL_VERSION } from '../protocol/daemon-protocol-version'
@@ -23,7 +23,7 @@ export async function isDaemonStaleForCurrentBundle(
       tokenPath,
       currentAppVersion,
       protocolVersion,
-      readFileSync(getDaemonPidPath(runtimeDir, protocolVersion), 'utf8')
+      await readFile(getDaemonPidPath(runtimeDir, protocolVersion), 'utf8')
     ])
   } catch {
     // Retry the verified read below so a transient PID-file race does not become sticky.

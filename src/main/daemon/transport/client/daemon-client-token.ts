@@ -1,11 +1,11 @@
-import { readFileSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 
 /** The daemon's auth token, or '' when it is missing so the endpoint is still probed. */
-export function readDaemonClientToken(tokenPath: string): string {
+export async function readDaemonClientToken(tokenPath: string): Promise<string> {
   try {
-    return readFileSync(tokenPath, 'utf-8').trim()
+    return (await readFile(tokenPath, 'utf-8')).trim()
   } catch (error) {
-    if ((error as NodeJS.ErrnoException | null)?.code === 'ENOENT') {
+    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
       return ''
     }
     throw error

@@ -1,5 +1,6 @@
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
+import { startRepeatingTimer, type RepeatingTimerHandle } from '../../lib/repeating-timer'
 import { join, posix } from 'node:path'
 import { renameFileWithWindowsRetry } from '../../../shared/file-write/windows-retry-file-operations'
 import { isProcessAlive } from '../endpoint/identity/daemon-process-inspection'
@@ -93,7 +94,7 @@ export class HostTerminalLedger {
   private dirReady = false
   private dirFailed = false
   private published: HostTerminalShare | null = null
-  private refreshTimer: ReturnType<typeof setInterval> | null = null
+  private refreshTimer: RepeatingTimerHandle | null = null
 
   constructor(private readonly options: HostTerminalLedgerOptions) {
     this.pid = options.pid ?? process.pid
@@ -128,7 +129,7 @@ export class HostTerminalLedger {
     if (this.refreshTimer || this.options.dir === null) {
       return
     }
-    this.refreshTimer = setInterval(() => {
+    this.refreshTimer = startRepeatingTimer(() => {
       if (this.published !== null) {
         this.write(this.published)
       }
@@ -138,7 +139,7 @@ export class HostTerminalLedger {
 
   close(): void {
     if (this.refreshTimer) {
-      clearInterval(this.refreshTimer)
+      this.refreshTimer.stop()
       this.refreshTimer = null
     }
     const path = this.entryPath()

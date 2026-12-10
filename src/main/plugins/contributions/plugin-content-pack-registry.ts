@@ -59,7 +59,7 @@ export class PluginContentPackRegistry {
     isApproved: (plugin: ValidDiscoveredPlugin) => boolean,
     keybindings: KeybindingOverrides = {}
   ): Promise<void> {
-    this.appearance?.reconcile(discovered)
+    await this.appearance?.reconcile(discovered)
     const approvedKeys = new Set(
       discovered
         .filter((plugin): plugin is ValidDiscoveredPlugin => !isInvalidDiscoveredPlugin(plugin))

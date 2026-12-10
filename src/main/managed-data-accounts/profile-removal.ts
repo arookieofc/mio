@@ -1,5 +1,4 @@
-import { existsSync, lstatSync, mkdirSync, readFileSync, renameSync, rmSync } from 'node:fs'
-import { readdir } from 'node:fs/promises'
+import { access, lstat, mkdir, readdir, readFile, rename, rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { z } from 'zod'
 import { removeHostTree } from '../filesystem/host-tree-removal'
@@ -8,6 +7,15 @@ import type {
   ManagedDataAccountsState
 } from '../../shared/agent-accounts/managed-account-types'
 import { writeSecureFile } from '../../shared/secure-storage/secure-file'
+
+async function pathExists(path: string): Promise<boolean> {
+  try {
+    await access(path)
+    return true
+  } catch {
+    return false
+  }
+}
 
 export class ManagedDataAccountProfileRemoval {
   constructor(
@@ -36,24 +44,27 @@ export class ManagedDataAccountProfileRemoval {
       if (state.accounts.some((account) => account.id.toLowerCase() === accountId.toLowerCase())) {
         throw new Error('Managed account not found.')
       }
-      if (existsSync(directory)) {
-        if (!this.hasRemovalBackup(rollbackPath, accountId)) {
+      if (await pathExists(directory)) {
+        if (!(await this.hasRemovalBackup(rollbackPath, accountId))) {
           throw new Error('Managed account not found.')
         }
-        this.quarantine(directory, pendingDirectory)
+        await this.quarantine(directory, pendingDirectory)
         changed()
-      } else if (!existsSync(pendingDirectory) && !this.hasRemovalBackup(rollbackPath, accountId)) {
+      } else if (
+        !(await pathExists(pendingDirectory)) &&
+        !(await this.hasRemovalBackup(rollbackPath, accountId))
+      ) {
         throw new Error('Managed account not found.')
       }
-      this.discardBackup(rollbackPath)
+      await this.discardBackup(rollbackPath)
       await this.cleanup(pendingDirectory)
       return state
     }
-    if (existsSync(rollbackPath)) {
+    if (await pathExists(rollbackPath)) {
       this.assertOwned(rollbackPath)
     }
-    if (!writeSecureFile(rollbackPath, readFileSync(metadataPath, 'utf8'), { durable: true })) {
-      rmSync(rollbackPath, { force: true })
+    if (!writeSecureFile(rollbackPath, await readFile(metadataPath, 'utf8'), { durable: true })) {
+      await rm(rollbackPath, { force: true })
       throw new Error('Could not restrict account metadata backup permissions.')
     }
     let next: ManagedDataAccountsState
@@ -62,10 +73,10 @@ export class ManagedDataAccountProfileRemoval {
         accounts: state.accounts.filter((account) => account.id !== accountId),
         activeAccountId: state.activeAccountId === accountId ? null : state.activeAccountId
       })
-      this.quarantine(directory, pendingDirectory)
+      await this.quarantine(directory, pendingDirectory)
     } catch (error) {
       try {
-        renameSync(rollbackPath, metadataPath)
+        await rename(rollbackPath, metadataPath)
       } catch (rollbackError) {
         throw new AggregateError(
           [error, rollbackError],
@@ -75,39 +86,39 @@ export class ManagedDataAccountProfileRemoval {
       }
       throw error
     }
-    this.discardBackup(rollbackPath)
+    await this.discardBackup(rollbackPath)
     changed()
     // Partial filesystem cleanup cannot safely roll back a committed registry removal.
     await this.cleanup(pendingDirectory)
     return next
   }
 
-  private quarantine(directory: string, pendingDirectory: string): void {
-    if (!existsSync(directory)) {
+  private async quarantine(directory: string, pendingDirectory: string): Promise<void> {
+    if (!(await pathExists(directory))) {
       return
     }
     this.assertOwned(dirname(directory))
     this.assertOwned(directory)
-    if (existsSync(pendingDirectory)) {
+    if (await pathExists(pendingDirectory)) {
       throw new Error('Account already has a pending removal directory.')
     }
     const pendingRoot = dirname(pendingDirectory)
-    mkdirSync(pendingRoot, { recursive: true, mode: 0o700 })
+    await mkdir(pendingRoot, { recursive: true, mode: 0o700 })
     this.assertOwned(pendingRoot)
-    renameSync(directory, pendingDirectory)
+    await rename(directory, pendingDirectory)
   }
 
-  private hasRemovalBackup(rollbackPath: string, accountId: string): boolean {
-    if (!existsSync(rollbackPath)) {
+  private async hasRemovalBackup(rollbackPath: string, accountId: string): Promise<boolean> {
+    if (!(await pathExists(rollbackPath))) {
       return false
     }
     this.assertOwned(dirname(rollbackPath))
     this.assertOwned(rollbackPath)
-    if (!lstatSync(rollbackPath).isFile()) {
+    if (!(await lstat(rollbackPath)).isFile()) {
       return false
     }
     try {
-      const backup = this.parseState(readFileSync(rollbackPath, 'utf8'))
+      const backup = this.parseState(await readFile(rollbackPath, 'utf8'))
       return backup.accounts.some((account) => account.id.toLowerCase() === accountId.toLowerCase())
     } catch {
       return false
@@ -128,28 +139,28 @@ export class ManagedDataAccountProfileRemoval {
       }
       const rollbackPath = join(providerRoot, entry.name)
       try {
-        if (!this.hasRemovalBackup(rollbackPath, accountId)) {
+        if (!(await this.hasRemovalBackup(rollbackPath, accountId))) {
           continue
         }
         const pendingDirectory = join(providerRoot, '.pending-delete', accountId)
-        this.quarantine(join(providerRoot, accountId), pendingDirectory)
-        this.discardBackup(rollbackPath)
+        await this.quarantine(join(providerRoot, accountId), pendingDirectory)
+        await this.discardBackup(rollbackPath)
       } catch {
         console.warn('[managed-data-accounts] Could not recover interrupted account removal.')
       }
     }
   }
 
-  private discardBackup(rollbackPath: string): void {
+  private async discardBackup(rollbackPath: string): Promise<void> {
     try {
-      rmSync(rollbackPath, { force: true })
+      await rm(rollbackPath, { force: true })
     } catch {
       console.warn('[managed-data-accounts] Could not remove account metadata backup.')
     }
   }
 
   private async cleanup(directory: string): Promise<void> {
-    if (!existsSync(directory)) {
+    if (!(await pathExists(directory))) {
       return
     }
     try {
@@ -165,7 +176,7 @@ export class ManagedDataAccountProfileRemoval {
 
   async retry(provider: ManagedDataAccountProvider, registered: Set<string>): Promise<void> {
     const providerRoot = join(this.root, provider)
-    if (!existsSync(providerRoot)) {
+    if (!(await pathExists(providerRoot))) {
       return
     }
     try {
@@ -174,7 +185,7 @@ export class ManagedDataAccountProfileRemoval {
       const registeredIds = new Set([...registered].map((id) => id.toLowerCase()))
       await this.retryBackups(providerRoot, registeredIds)
       const pendingRoot = join(providerRoot, '.pending-delete')
-      if (!existsSync(pendingRoot)) {
+      if (!(await pathExists(pendingRoot))) {
         return
       }
       this.assertOwned(pendingRoot)
@@ -188,8 +199,8 @@ export class ManagedDataAccountProfileRemoval {
           continue
         }
         await this.cleanup(join(pendingRoot, entry.name))
-        if (!existsSync(join(providerRoot, entry.name))) {
-          this.discardBackup(join(providerRoot, `accounts.json.${entry.name}.rollback`))
+        if (!(await pathExists(join(providerRoot, entry.name)))) {
+          await this.discardBackup(join(providerRoot, `accounts.json.${entry.name}.rollback`))
         }
       }
     } catch {

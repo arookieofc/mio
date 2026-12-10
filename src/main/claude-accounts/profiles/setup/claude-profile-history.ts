@@ -1,4 +1,4 @@
-import { mkdirSync, realpathSync, rmdirSync, unlinkSync } from 'node:fs'
+import { mkdir, realpath, rmdir, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import '../../../filesystem/atomic-file-publication'
 import { mergeDirectoryIntoLink } from '../../../filesystem/merged-directory-link'
@@ -42,19 +42,26 @@ export function mergeClaudeProfileDirectory(
 }
 
 // Undo legacy session sharing; Claude recreates its per-folder process registry.
-function unlinkSharedSessions(profile: string, home: string): ClaudeProfileSurfaceOutcome {
+async function unlinkSharedSessions(
+  profile: string,
+  home: string
+): Promise<ClaudeProfileSurfaceOutcome> {
   const source = join(profile, 'sessions')
-  if (!lstatIfPresent(source)?.isSymbolicLink()) {
+  if (!(await lstatIfPresent(source))?.isSymbolicLink()) {
     return 'unchanged'
   }
-  if (realpathSync(source) !== realpathSync(join(home, 'sessions'))) {
+  const [sourceReal, homeSessionsReal] = await Promise.all([
+    realpath(source),
+    realpath(join(home, 'sessions'))
+  ])
+  if (sourceReal !== homeSessionsReal) {
     return 'user-owned'
   }
   try {
-    unlinkSync(source)
+    await unlink(source)
   } catch {
     // A Windows junction is removed as a directory.
-    rmdirSync(source)
+    await rmdir(source)
   }
   return 'synced'
 }
@@ -70,7 +77,7 @@ export async function shareClaudeProfileHistory(args: {
   const report = createClaudeProfileReport()
   const platform = args.platform ?? process.platform
   const defaultHome = resolveClaudeDefaultHome(args.userHome, args.userConfigDir)
-  mkdirSync(defaultHome, { recursive: true, mode: 0o700 })
+  await mkdir(defaultHome, { recursive: true, mode: 0o700 })
   for (const name of CLAUDE_PROFILE_HISTORY_DIRS) {
     await runClaudeProfileSurface(report, name, () =>
       mergeClaudeProfileDirectory(args.profileHome, defaultHome, name, platform, report)

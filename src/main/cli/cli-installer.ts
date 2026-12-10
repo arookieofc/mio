@@ -31,7 +31,7 @@ export class CliInstaller extends CliPathRegistration {
   }
 
   async getStatus(): Promise<CliInstallStatus> {
-    const defaultSpec = this.resolveInstallSpec()
+    const defaultSpec = await this.resolveInstallSpec()
     if (!defaultSpec) {
       return {
         platform: this.platform,
@@ -78,7 +78,7 @@ export class CliInstaller extends CliPathRegistration {
   }
 
   private async getStatusForLauncher(launcherPath: string): Promise<CliInstallStatus> {
-    const defaultSpec = this.resolveInstallSpec()
+    const defaultSpec = await this.resolveInstallSpec()
     if (!defaultSpec) {
       throw new Error('CLI registration is not implemented on this platform.')
     }

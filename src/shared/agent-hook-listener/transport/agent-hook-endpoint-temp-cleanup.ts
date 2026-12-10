@@ -1,17 +1,20 @@
-import { statSync, unlinkSync } from 'node:fs'
+import { stat, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
-import { openDirectorySync, type DirectoryHandle } from '../../open-directory'
+import { openDirectory, type DirectoryHandle } from '../../open-directory'
 
 export const AGENT_HOOK_ENDPOINT_SWEEP_MAX_ENTRIES = 1024
 const AGENT_HOOK_ENDPOINT_STALE_MS = 5 * 60 * 1000
 
-export function sweepStaleAgentHookEndpointTemps(endpointDir: string, now = Date.now()): void {
+export async function sweepStaleAgentHookEndpointTemps(
+  endpointDir: string,
+  now = Date.now()
+): Promise<void> {
   let directory: DirectoryHandle | undefined
   try {
-    directory = openDirectorySync(endpointDir, { bufferSize: 32 })
+    directory = await openDirectory(endpointDir, { bufferSize: 32 })
     const cutoff = now - AGENT_HOOK_ENDPOINT_STALE_MS
     for (let scanned = 0; scanned < AGENT_HOOK_ENDPOINT_SWEEP_MAX_ENTRIES; scanned += 1) {
-      const entry = directory.readSync()
+      const entry = await directory.read()
       if (entry === null) {
         break
       }
@@ -20,8 +23,8 @@ export function sweepStaleAgentHookEndpointTemps(endpointDir: string, now = Date
       }
       const entryPath = join(endpointDir, entry.name)
       try {
-        if (statSync(entryPath).mtimeMs < cutoff) {
-          unlinkSync(entryPath)
+        if ((await stat(entryPath)).mtimeMs < cutoff) {
+          await unlink(entryPath)
         }
       } catch {
         // best-effort sweep
@@ -31,7 +34,7 @@ export function sweepStaleAgentHookEndpointTemps(endpointDir: string, now = Date
     // Endpoint publication must still proceed on exotic filesystems.
   } finally {
     try {
-      directory?.closeSync()
+      await directory?.close()
     } catch {
       // already closed
     }

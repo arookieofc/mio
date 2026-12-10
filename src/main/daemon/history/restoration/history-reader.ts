@@ -1,6 +1,5 @@
 import { join } from 'node:path'
-import { existsSync } from 'node:fs'
-import { stat } from 'node:fs/promises'
+import { access, stat } from 'node:fs/promises'
 import type { TerminalCheckpointFile } from '../../protocol/daemon-checkpoint-file'
 import { getHistorySessionDirName } from '../storage/history-paths'
 import { decodeTerminalHistoryLog, LOG_HEADER_BYTES } from '../storage/terminal-history-log'
@@ -124,7 +123,10 @@ export class HistoryReader {
     if (!checkpoint) {
       // Legacy scrollback remains usable when a checkpoint is absent or corrupt.
       const legacyPath = join(sessionDir, 'scrollback.bin')
-      const legacyExists = existsSync(legacyPath)
+      const legacyExists = await access(legacyPath).then(
+        () => true,
+        () => false
+      )
       const legacyRestore = await detectColdRestoreFromLegacyScrollback(
         this.basePath,
         sessionId,
@@ -155,10 +157,6 @@ export class HistoryReader {
   }
 
   listRestorable(): string[] {
-    if (!existsSync(this.basePath)) {
-      return []
-    }
-
     let directory: DirectoryHandle
     try {
       directory = openDirectorySync(this.basePath)
@@ -230,7 +228,11 @@ export class HistoryReader {
         return { restoreInfo: null, readFailed: false }
       }
     } catch {
-      return { restoreInfo: null, readFailed: existsSync(logPath) }
+      const exists = await access(logPath).then(
+        () => true,
+        () => false
+      )
+      return { restoreInfo: null, readFailed: exists }
     }
     const release = await coldRestoreReplaySemaphore.acquire(0)
     try {

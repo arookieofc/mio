@@ -31,10 +31,15 @@ function listVsCodeCliInstallPaths(command: string, platform: NodeJS.Platform): 
 }
 
 /** VS Code's bundled CLI, for GUI launches whose PATH lacks the optional `code` shim. */
-export function findInstalledVsCodeCli(
+export async function findInstalledVsCodeCli(
   command: string,
   platform: NodeJS.Platform,
-  fileExists: (path: string) => boolean
-): string | null {
-  return listVsCodeCliInstallPaths(command, platform).find((path) => fileExists(path)) ?? null
+  fileExists: (path: string) => boolean | Promise<boolean>
+): Promise<string | null> {
+  for (const path of listVsCodeCliInstallPaths(command, platform)) {
+    if (await fileExists(path)) {
+      return path
+    }
+  }
+  return null
 }

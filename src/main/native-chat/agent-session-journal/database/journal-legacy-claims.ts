@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { runJournalTransaction } from './journal-database'
+import { runJournalTransaction } from './journal-database-worker'
 import { isSqliteCorruption, isSqliteStorageFailure } from '../../../sqlite/sqlite-read-failure'
 import { journalLegacyFailureKey, readJournalLegacyFailure } from './journal-legacy-source'
 import type Database from '../../../sqlite/sync-database'

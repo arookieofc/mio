@@ -31,7 +31,7 @@ export type ManagedAgentHookInstaller = readonly [
 ]
 type HookStatusService = {
   remove(): AgentHookInstallStatus | Promise<AgentHookInstallStatus>
-  getStatus(): AgentHookInstallStatus
+  getStatus(): AgentHookInstallStatus | Promise<AgentHookInstallStatus>
 }
 
 type HookService =

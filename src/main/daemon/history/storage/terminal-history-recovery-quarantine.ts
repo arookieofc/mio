@@ -77,12 +77,17 @@ export function fingerprintTerminalHistorySession(
   sessionId: string
 ): TerminalHistoryDirectoryFingerprint {
   const sessionDir = join(basePath, getHistorySessionDirName(sessionId))
-  if (!existsSync(sessionDir)) {
-    return null
+  let entries: string[]
+  try {
+    entries = readdirSync(sessionDir).sort()
+  } catch (error) {
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT') {
+      return null
+    }
+    throw error
   }
 
   const fingerprint = createHash('sha256')
-  const entries = readdirSync(sessionDir).sort()
   for (const name of ['.', ...entries]) {
     const stats = lstatSync(name === '.' ? sessionDir : join(sessionDir, name))
     fingerprint.update(name)

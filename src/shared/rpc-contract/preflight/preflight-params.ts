@@ -52,9 +52,11 @@ export const PreflightAgentDetection = lazyZodSchema(() =>
     })
 )
 
-export const PreflightAgentRefresh = PreflightAgentDetection.safeExtend({
-  userInitiated: z.boolean().optional()
-})
+export const PreflightAgentRefresh = lazyZodSchema(() =>
+  PreflightAgentDetection.safeExtend({
+    userInitiated: z.boolean().optional()
+  })
+)
 
 export const PreflightProjectAgentDetection = lazyZodSchema(() =>
   PreflightAgentDetection.safeExtend({

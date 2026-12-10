@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs'
 import {
   journalDatabasePath,
   journalDomainDatabasePath
-} from '../../../native-chat/agent-session-journal/database/journal-host-database'
+} from '../../../native-chat/agent-session-journal/database/journal-database-paths'
 import { journalDatabaseHoldsAgentSessions } from '../../../native-chat/agent-session-journal/database/journal-database'
 import { AgentSessionRecordStore } from './agent-session-record-store'
 import { readDeletedChats } from './agent-session-record-forgets'

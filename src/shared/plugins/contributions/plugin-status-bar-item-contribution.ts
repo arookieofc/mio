@@ -16,20 +16,28 @@ const SINCE = PLUGIN_STATUS_BAR_SINCE
 
 /** The fields a worker may change at runtime; the manifest declares their first values. */
 export const pluginStatusBarItemDisplayFields = {
-  text: safePluginDisplayText(z.string().max(PLUGIN_STATUS_BAR_TEXT_MAX_LENGTH))
-    .optional()
-    .meta(pluginFieldDoc('Short label shown in the status bar.', SINCE, ['3 blocked'])),
-  icon: z
-    .enum(PLUGIN_PANEL_ICONS)
-    .optional()
-    .meta(pluginFieldDoc('Icon shown before the text, from the panel icon set.', SINCE, ['bell'])),
-  tone: z
-    .enum(PLUGIN_DECLARATIVE_TONES)
-    .optional()
-    .meta(pluginFieldDoc('Colour of the item. Defaults to `neutral`.', SINCE, ['warning'])),
-  tooltip: safePluginDisplayText(z.string().max(PLUGIN_STATUS_BAR_TOOLTIP_MAX_LENGTH))
-    .optional()
-    .meta(pluginFieldDoc('Shown on hover. Defaults to the plugin name.', SINCE))
+  text: lazyZodSchema(() =>
+    safePluginDisplayText(z.string().max(PLUGIN_STATUS_BAR_TEXT_MAX_LENGTH))
+      .optional()
+      .meta(pluginFieldDoc('Short label shown in the status bar.', SINCE, ['3 blocked']))
+  ),
+  icon: lazyZodSchema(() =>
+    z
+      .enum(PLUGIN_PANEL_ICONS)
+      .optional()
+      .meta(pluginFieldDoc('Icon shown before the text, from the panel icon set.', SINCE, ['bell']))
+  ),
+  tone: lazyZodSchema(() =>
+    z
+      .enum(PLUGIN_DECLARATIVE_TONES)
+      .optional()
+      .meta(pluginFieldDoc('Colour of the item. Defaults to `neutral`.', SINCE, ['warning']))
+  ),
+  tooltip: lazyZodSchema(() =>
+    safePluginDisplayText(z.string().max(PLUGIN_STATUS_BAR_TOOLTIP_MAX_LENGTH))
+      .optional()
+      .meta(pluginFieldDoc('Shown on hover. Defaults to the plugin name.', SINCE))
+  )
 }
 
 export const pluginStatusBarItemContributionSchema = lazyZodSchema(() =>

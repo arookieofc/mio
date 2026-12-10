@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, rmSync } from 'node:fs'
+import { mkdir, readFile, rm } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import type { SFTPWrapper } from 'ssh2'
 
@@ -53,16 +53,16 @@ function getManagedScript(target: 'local' | 'posix' = 'local'): string {
 }
 
 /** Distinguish absent files ('') from unreadable files (null). */
-function readTextOrAbsent(path: string): string | null {
+async function readTextOrAbsent(path: string): Promise<string | null> {
   try {
-    return readFileSync(path, 'utf-8')
+    return await readFile(path, 'utf-8')
   } catch (error) {
     return isDefinitiveAbsence(error) ? '' : null
   }
 }
 
-function writePatchText(configPath: string, text: string): void {
-  mkdirSync(dirname(configPath), { recursive: true })
+async function writePatchText(configPath: string, text: string): Promise<void> {
+  await mkdir(dirname(configPath), { recursive: true })
   // Reuse atomic replacement and backups while preserving owner-only permissions.
   writeHooksJson(configPath, {}, { serialized: text, preserveMode: true })
 }
@@ -128,19 +128,24 @@ export class DshHookService {
     await refreshManagedScriptIfPresent(getDshManagedScriptPath(), getManagedScript())
   }
 
-  getStatus(): AgentHookInstallStatus {
+  async getStatus(): Promise<AgentHookInstallStatus> {
     const configPath = getDshConfigPath()
-    const patchText = readTextOrAbsent(configPath)
+    const patchText = await readTextOrAbsent(configPath)
     if (patchText === null) {
       return status(configPath, 'error', 'Could not read the DSH home patch file')
     }
     const managedHooksPath = getDshManagedHooksPath()
-    return buildStatus(patchText, managedHooksPath, readTextOrAbsent(managedHooksPath), configPath)
+    return buildStatus(
+      patchText,
+      managedHooksPath,
+      await readTextOrAbsent(managedHooksPath),
+      configPath
+    )
   }
 
-  install(): AgentHookInstallStatus {
+  async install(): Promise<AgentHookInstallStatus> {
     const configPath = getDshConfigPath()
-    const patchText = readTextOrAbsent(configPath)
+    const patchText = await readTextOrAbsent(configPath)
     if (patchText === null) {
       return status(configPath, 'error', 'Could not read the DSH home patch file')
     }
@@ -158,9 +163,9 @@ export class DshHookService {
       return status(configPath, 'error', FLOW_STYLE_DETAIL)
     }
     if (nextText !== patchText) {
-      writePatchText(configPath, nextText)
+      await writePatchText(configPath, nextText)
     }
-    return this.getStatus()
+    return await this.getStatus()
   }
 
   async installRemote(sftp: SFTPWrapper, remoteHome: string): Promise<AgentHookInstallStatus> {
@@ -186,18 +191,18 @@ export class DshHookService {
     }
   }
 
-  remove(): AgentHookInstallStatus {
+  async remove(): Promise<AgentHookInstallStatus> {
     const configPath = getDshConfigPath()
-    const patchText = readTextOrAbsent(configPath)
+    const patchText = await readTextOrAbsent(configPath)
     if (patchText === null) {
       return status(configPath, 'error', 'Could not read the DSH home patch file')
     }
     const { text: nextText, changed } = removeManagedDshPatch(patchText)
     if (changed) {
-      writePatchText(configPath, nextText)
+      await writePatchText(configPath, nextText)
     }
-    rmSync(getDshManagedHooksPath(), { force: true })
-    return this.getStatus()
+    await rm(getDshManagedHooksPath(), { force: true })
+    return await this.getStatus()
   }
 }
 

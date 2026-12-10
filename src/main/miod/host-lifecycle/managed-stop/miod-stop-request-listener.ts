@@ -1,6 +1,7 @@
 // Consume slot stop files; retain validated instance-bound requests as evidence until exit is proven.
 import { unlinkSync, watch, type FSWatcher } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
+import { startRepeatingTimer } from '../../../lib/repeating-timer'
 import {
   MIOD_STOP_REQUEST_FILENAME,
   type MiodManagedStopContext,
@@ -70,11 +71,10 @@ function listenForRequest<T>(
     // Polling still delivers requests when filesystem watching fails.
     console.error('[miod] stop-request watcher could not start:', error)
   }
-  const poll = setInterval(check, pollIntervalMs)
-  poll.unref()
+  const poll = startRepeatingTimer(check, pollIntervalMs, { unref: true })
   const stop = (): void => {
     watcher?.close()
-    clearInterval(poll)
+    poll.stop()
   }
   check()
   return {

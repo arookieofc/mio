@@ -1,4 +1,4 @@
-import { statSync } from 'node:fs'
+import { stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { getCatalogModel } from './model-catalog'
 import { SILERO_VAD_MODEL, type SpeechModelDownload } from './model-download-catalog'
@@ -19,14 +19,16 @@ export function downloadSileroVadInBackground(models: Pick<ModelManager, 'downlo
 // Settings never lists the VAD, so once its file is in place it stays; only a new models folder rechecks.
 let verifiedVadPath: string | undefined
 
-function placedSileroVadPath(models: Pick<ModelManager, 'getModelDir'>): string | undefined {
+async function placedSileroVadPath(
+  models: Pick<ModelManager, 'getModelDir'>
+): Promise<string | undefined> {
   const [file] = SILERO_VAD_MODEL.downloadFiles
   const path = join(models.getModelDir(SILERO_VAD_MODEL.id), file.name)
   if (path === verifiedVadPath) {
     return path
   }
   try {
-    if (statSync(path).size === file.sizeBytes) {
+    if ((await stat(path)).size === file.sizeBytes) {
       verifiedVadPath = path
       return path
     }
@@ -37,18 +39,18 @@ function placedSileroVadPath(models: Pick<ModelManager, 'getModelDir'>): string 
 }
 
 /** Whether a model-state change for `modelId` means the Silero VAD file is now in place. */
-export function sileroVadLanded(
+export async function sileroVadLanded(
   models: Pick<ModelManager, 'getModelDir'>,
   modelId: string
-): boolean {
-  return modelId === SILERO_VAD_MODEL.id && placedSileroVadPath(models) !== undefined
+): Promise<boolean> {
+  return modelId === SILERO_VAD_MODEL.id && (await placedSileroVadPath(models)) !== undefined
 }
 
 /** The downloaded Silero VAD file; when it's missing, starts fetching it and returns undefined. */
-export function sileroVadModelPath(
+export async function sileroVadModelPath(
   models: Pick<ModelManager, 'downloadModel' | 'getModelDir'>
-): string | undefined {
-  const path = placedSileroVadPath(models)
+): Promise<string | undefined> {
+  const path = await placedSileroVadPath(models)
   if (!path) {
     downloadSileroVadInBackground(models)
   }

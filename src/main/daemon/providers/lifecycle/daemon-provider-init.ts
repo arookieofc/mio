@@ -82,8 +82,8 @@ export async function initDaemonPtyProvider(
   // Publish the spawner and adapter together after initialization succeeds.
   const info = await newSpawner.ensureRunning()
   // Reclaim superseded hosts after every adoption or spawn, retaining current and live-pinned versions.
-  void pruneOldDaemonHosts(collectPinnedDaemonVersions(runtimeDir), () =>
-    recheckPinnedDaemonVersions(runtimeDir)
+  void collectPinnedDaemonVersions(runtimeDir).then((evidence) =>
+    pruneOldDaemonHosts(evidence, () => recheckPinnedDaemonVersions(runtimeDir))
   )
   const launchMode = newSpawner.getHandle()?.mode
   const quarantine = newSpawner.getHandle()?.quarantine
@@ -149,7 +149,7 @@ export async function initDaemonPtyProvider(
             // A severed daemon can pass health checks; require a new incarnation before routing fresh terminals.
             probeCurrentDaemonSpawn: async () =>
               (quarantine !== 'host-image-severed' ||
-                hasSeveredDaemonBeenReplaced(getDaemonPidPath(runtimeDir))) &&
+                (await hasSeveredDaemonBeenReplaced(getDaemonPidPath(runtimeDir)))) &&
               (await checkDaemonHealth(info.socketPath, info.tokenPath)) === 'healthy'
           })
         : legacyAdapters.length > 0 || isHoldingForNewerProtocolDaemon()

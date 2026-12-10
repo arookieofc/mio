@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import { DaemonClient } from '../transport/client/daemon-client'
 import type { DaemonEndpointIdentity } from '../protocol/daemon-hello-protocol'
 import { readDaemonProcessIncarnation } from '../endpoint/identity/daemon-ready-identity'
@@ -60,7 +60,11 @@ export async function reconcileDaemonPidOwnership(
   pidPath?: string
 ): Promise<void> {
   const endpointIdentity = readDaemonEndpointIdentity(client)
-  if (!pidPath || !endpointIdentity || pidRecordMatchesEndpoint(pidPath, endpointIdentity)) {
+  if (
+    !pidPath ||
+    !endpointIdentity ||
+    (await pidRecordMatchesEndpoint(pidPath, endpointIdentity))
+  ) {
     return
   }
   // Rebuild freshness, host-pinning and PID-reuse metadata from the authenticated owner.
@@ -98,17 +102,22 @@ async function readDaemonOwnerMetadata(
   return metadata
 }
 
-function pidRecordMatchesEndpoint(pidPath: string, identity: DaemonEndpointIdentity): boolean {
+async function pidRecordMatchesEndpoint(
+  pidPath: string,
+  identity: DaemonEndpointIdentity
+): Promise<boolean> {
   try {
-    const record = JSON.parse(readFileSync(pidPath, 'utf8')) as {
-      pid?: unknown
-      startedAtMs?: unknown
-      launchNonce?: unknown
+    const parsed: unknown = JSON.parse(await readFile(pidPath, 'utf8'))
+    if (typeof parsed !== 'object' || parsed === null) {
+      return false
     }
     return (
-      record.pid === identity.pid &&
-      record.startedAtMs === identity.startedAtMs &&
-      record.launchNonce === identity.launchNonce
+      'pid' in parsed &&
+      parsed.pid === identity.pid &&
+      'startedAtMs' in parsed &&
+      parsed.startedAtMs === identity.startedAtMs &&
+      'launchNonce' in parsed &&
+      parsed.launchNonce === identity.launchNonce
     )
   } catch {
     return false

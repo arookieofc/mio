@@ -619,7 +619,7 @@ export class SshConnection {
       if (!controlPath || !this.isCurrentConnectAttempt(connectGeneration)) {
         throw err
       }
-      removeControlSocketPath(controlPath)
+      await removeControlSocketPath(controlPath)
       // A stuck master can cause the first timeout; give it one retry before doubling ladder backoff.
       if (
         isDefiniteSystemSshHostFailure(err) ||

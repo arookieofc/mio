@@ -1,4 +1,5 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
+import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
 import { readProfileStateSplitDocumentForRow } from '../document-parts/profile-state-document-parts-reader'
 import type Database from '../../../sqlite/sync-database'
 import {
@@ -107,9 +108,18 @@ function assertProfileOpens(
 ): void {
   const authority = new ProfileStateSqliteAuthority(location.databaseFile, location.profileId)
   try {
-    const opened = existsSync(location.dataFile)
-      ? authority.readAcceptedState(readFileSync(location.dataFile, 'utf8'))
-      : authority.readInitialState()
+    let retainedJson: string | undefined
+    try {
+      retainedJson = readFileSync(location.dataFile, 'utf8')
+    } catch (error) {
+      if (!isDefinitiveAbsence(error)) {
+        throw error
+      }
+    }
+    const opened =
+      retainedJson !== undefined
+        ? authority.readAcceptedState(retainedJson)
+        : authority.readInitialState()
     if (opened === undefined) {
       throw new Error('the retained JSON copy no longer matches')
     }

@@ -44,16 +44,32 @@ export function useRecheckWhileBroken(target: RuntimeClientTarget, broken: boole
       return undefined
     }
     const until = Date.now() + RECHECK_FOR_MS
-    const timer = setInterval(() => {
-      if (Date.now() > until) {
-        clearInterval(timer)
+    let timer: ReturnType<typeof setTimeout> | null = null
+    let disposed = false
+    const schedule = (): void => {
+      if (disposed || Date.now() > until) {
         return
       }
-      void refreshGoogle(runtimeTargetForOwnerEnvironment(environmentId), {
-        check: true
-      })
-    }, RECHECK_EVERY_MS)
-    return () => clearInterval(timer)
+      timer = setTimeout(() => {
+        timer = null
+        if (disposed || Date.now() > until) {
+          return
+        }
+        if (typeof document === 'undefined' || document.visibilityState === 'visible') {
+          void refreshGoogle(runtimeTargetForOwnerEnvironment(environmentId), {
+            check: true
+          })
+        }
+        schedule()
+      }, RECHECK_EVERY_MS)
+    }
+    schedule()
+    return () => {
+      disposed = true
+      if (timer !== null) {
+        clearTimeout(timer)
+      }
+    }
   }, [broken, environmentId])
 }
 

@@ -15,7 +15,7 @@ import { WorktreeVisibilityDefaultsUpdate } from '../workspaces/worktree-visibil
 import { WorkspaceCleanupRulesParam } from '../workspace-cleanup/workspace-cleanup-policy-params'
 import { AGENT_CHAT_PERMISSION_MODES } from '../../agent-launch/permissions/agent-chat-permission-mode'
 import { PR_AUTO_REFRESH_CADENCES } from '../../source-control/hosted-review/review-refresh-policy'
-import { HOST_OWNED_SETTING_UPDATE_SHAPE } from '../../settings/host-owned-settings'
+import { hostOwnedSettingUpdateShape } from '../../settings/host-owned-settings'
 
 export const TaskProviderParam = lazyZodSchema(() =>
   z.custom<TaskProvider>(isTaskProvider, {
@@ -28,8 +28,8 @@ export const PRBotAuthorOverrideUpdate = lazyZodSchema(() =>
 )
 
 export const NativeChatSessionOptionPickBase = {
-  modelId: z.string().trim().min(1).max(512),
-  adoptModelAsLaunchDefault: z.boolean().optional()
+  modelId: lazyZodSchema(() => z.string().trim().min(1).max(512)),
+  adoptModelAsLaunchDefault: lazyZodSchema(() => z.boolean().optional())
 }
 
 export const NativeChatSessionOptionPick = lazyZodSchema(() =>
@@ -117,7 +117,7 @@ const HostNotificationSettingsUpdate = lazyZodSchema(() =>
 export const SettingsUpdate = lazyZodSchema(() =>
   z
     .object({
-      ...HOST_OWNED_SETTING_UPDATE_SHAPE,
+      ...hostOwnedSettingUpdateShape(),
       machineName: z.string().trim().max(MACHINE_NAME_MAX_LENGTH).optional(),
       worktreeVisibilityDefaults: WorktreeVisibilityDefaultsUpdate.optional(),
       defaultTuiAgent: z

@@ -31,13 +31,20 @@ export function applyJournalSqlTombstoneCommand(
     [...result.items.map((item) => item.itemId), ...result.removedItemIds]
   )
   if (operation.kind === 'goal-withdraw') {
-    const goals = new JournalGoalAttachmentInverse(target.sessionId)
+    const goals = new JournalGoalAttachmentInverse()
     if (command.facts?.goals) {
       goals.adopt(command.facts.goals)
     }
-    const withdrawal = goals.withdraw(agentJournalItemKey(operation.identity))
-    withdrawal.write?.(db)
-    withdrawal.committed?.()
+    const withdrawal = goals.withdrawUploadIds(agentJournalItemKey(operation.identity))
+    if (withdrawal.releasedUploads.length > 0) {
+      const deleteClaim = db.prepare(
+        'DELETE FROM agent_session_attachment_claims WHERE upload_id = ? AND session_id = ?'
+      )
+      for (const uploadId of withdrawal.releasedUploads) {
+        deleteClaim.run(uploadId, target.sessionId)
+      }
+    }
+    withdrawal.commit()
     commit.goals = goals.snapshot()
   }
   return commit

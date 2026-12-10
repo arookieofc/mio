@@ -1,17 +1,16 @@
-import { readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { parseDaemonPidFile } from '../endpoint/identity/daemon-pid-file-parse'
 import { hasErrorCode } from '../endpoint/identity/daemon-process-inspection'
 import { getDaemonPidPath } from './daemon-spawner'
 
 /** An older-protocol daemon's pid file names a process that still exists (it may be alive). */
-export function legacyDaemonProcessMayBeAlive(
+export async function legacyDaemonProcessMayBeAlive(
   runtimeDir: string,
   protocolVersion: number
-): boolean {
+): Promise<boolean> {
   try {
     const parsed = parseDaemonPidFile(
-      readFileSync(getDaemonPidPath(runtimeDir, protocolVersion), 'utf8')
+      await readFile(getDaemonPidPath(runtimeDir, protocolVersion), 'utf8')
     )
     if (!parsed) {
       return false

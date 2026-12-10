@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { posix } from 'node:path'
 import { trimBoundedCollection } from '../../../shared/collections/bounded-collection'
 
@@ -65,9 +65,6 @@ function fishFlagsExport(flags: string): boolean {
 }
 
 function readStartupFile(path: string): string | null {
-  if (!existsSync(path)) {
-    return null
-  }
   try {
     return readFileSync(path, 'utf8')
   } catch {

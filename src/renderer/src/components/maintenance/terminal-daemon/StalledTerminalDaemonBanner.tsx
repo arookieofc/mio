@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { TriangleAlert } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
+import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { openTerminalManageSessions } from '../../settings/terminal/session-management/open-terminal-manage-sessions'
 
 const POLL_INTERVAL_MS = 30_000
@@ -34,15 +35,16 @@ export function StalledTerminalDaemonBanner(): React.JSX.Element | null {
       }
     }
     const onVisible = (): void => void refresh()
-    void refresh()
     window.addEventListener('focus', onVisible)
-    document.addEventListener('visibilitychange', onVisible)
-    const timer = window.setInterval(onVisible, POLL_INTERVAL_MS)
+    const stopInterval = installWindowVisibilityInterval({
+      run: onVisible,
+      intervalMs: POLL_INTERVAL_MS,
+      slowWhileUnfocused: true
+    })
     return () => {
       disposed = true
-      window.clearInterval(timer)
+      stopInterval()
       window.removeEventListener('focus', onVisible)
-      document.removeEventListener('visibilitychange', onVisible)
     }
   }, [])
 

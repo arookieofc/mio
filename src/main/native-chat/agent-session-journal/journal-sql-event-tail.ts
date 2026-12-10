@@ -1,6 +1,6 @@
 import { appendJournalRequestEvent } from './journal-writer-request-events'
 import type Database from '../../sqlite/sync-database'
-import type { JournalDomainEventChanges } from './journal-domain-schema'
+import type { JournalDomainEventChanges } from './journal-domain-event-changes'
 import { invalidateJournalDomainQueue } from './journal-domain-queue-revision'
 
 export const JOURNAL_EVENT_HISTORY_MS = 24 * 60 * 60 * 1000

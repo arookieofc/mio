@@ -1,6 +1,5 @@
 import { join } from 'node:path'
-import { existsSync, lstatSync } from 'node:fs'
-import { realpath, readdir, stat } from 'node:fs/promises'
+import { access, lstat, realpath, readdir, stat } from 'node:fs/promises'
 import {
   getMioManagedCodexHomePath,
   getSystemCodexHomePath
@@ -68,37 +67,43 @@ export function getCodexSessionsDirectory(): string {
   return join(getMioManagedCodexHomePath(), 'sessions')
 }
 
-function ownedSessionsDirectory(home: string): string[] {
+async function ownedSessionsDirectory(home: string): Promise<string[]> {
   const sessionsPath = join(home, 'sessions')
   try {
     // Why: a redirected sessions root could make usage scan unrelated, unbounded trees.
-    return lstatSync(sessionsPath).isDirectory() ? [sessionsPath] : []
+    return (await lstat(sessionsPath)).isDirectory() ? [sessionsPath] : []
   } catch {
     return []
   }
 }
 
-export function getCodexSessionDirectories(): string[] {
+export async function getCodexSessionDirectories(): Promise<string[]> {
+  const guestSessionDirs = (
+    await Promise.all(listGuestCodexAccountHomes().map(ownedSessionsDirectory))
+  ).flat()
   // Include runtime, system and account homes to avoid undercounting multi-account usage.
   return [
     getCodexSessionsDirectory(),
     join(getSystemCodexHomePath(), 'sessions'),
     ...getCodexAccountHomeSessionDirectories(),
     // Homes a paired desktop's chosen Codex accounts run in on this host.
-    ...listGuestCodexAccountHomes().flatMap(ownedSessionsDirectory)
+    ...guestSessionDirs
   ].filter((dirPath, index, allDirPaths) => allDirPaths.indexOf(dirPath) === index)
 }
 
-function hasLegacyCopiedSessionBridgeMarkers(): boolean {
-  return existsSync(join(getMioManagedCodexHomePath(), '.mio-session-copies'))
+async function hasLegacyCopiedSessionBridgeMarkers(): Promise<boolean> {
+  return access(join(getMioManagedCodexHomePath(), '.mio-session-copies')).then(
+    () => true,
+    () => false
+  )
 }
 
 export async function listCodexSessionFiles(): Promise<string[]> {
   const files: string[] = []
-  for (const dirPath of getCodexSessionDirectories()) {
+  for (const dirPath of await getCodexSessionDirectories()) {
     appendDiscoveredFiles(files, await walkJsonlFiles(dirPath))
   }
-  return dedupeCodexSessionFileAliases(files, hasLegacyCopiedSessionBridgeMarkers())
+  return dedupeCodexSessionFileAliases(files, await hasLegacyCopiedSessionBridgeMarkers())
 }
 
 async function dedupeCodexSessionFileAliases(
@@ -108,7 +113,7 @@ async function dedupeCodexSessionFileAliases(
   const excludedAliases = new Set<string>()
   if (hasLegacyBridgeMarkers) {
     for (const [index, filePath] of files.entries()) {
-      const legacyCopyBridge = getLegacyCopiedCodexSessionBridgeScanPreference(filePath)
+      const legacyCopyBridge = await getLegacyCopiedCodexSessionBridgeScanPreference(filePath)
       if ((index + 1) % YIELD_EVERY_DISCOVERY_ENTRIES === 0) {
         await yieldToEventLoop()
       }
@@ -160,16 +165,16 @@ async function getPhysicalFileAliasKey(filePath: string): Promise<string> {
   return `path:${await canonicalizePath(filePath)}`
 }
 
-export function getLegacySourceSkipBytesByPath(
+export async function getLegacySourceSkipBytesByPath(
   files: string[],
-  hasLegacyBridgeMarkers = hasLegacyCopiedSessionBridgeMarkers()
-): Map<string, number> {
+  hasLegacyBridgeMarkers?: boolean
+): Promise<Map<string, number>> {
   const sourceSkipBytesByPath = new Map<string, number>()
-  if (!hasLegacyBridgeMarkers) {
+  if (!(hasLegacyBridgeMarkers ?? (await hasLegacyCopiedSessionBridgeMarkers()))) {
     return sourceSkipBytesByPath
   }
   for (const filePath of files) {
-    const legacyCopyBridge = getLegacyCopiedCodexSessionBridgeScanPreference(filePath)
+    const legacyCopyBridge = await getLegacyCopiedCodexSessionBridgeScanPreference(filePath)
     if (!legacyCopyBridge || legacyCopyBridge.sourceSkipBytes === null) {
       continue
     }

@@ -150,13 +150,32 @@ function startWakeSources(): () => void {
   })
   const stopDevicePixelRatio = watchDevicePixelRatio()
   // Unchanged rects write nothing, so this requests no frame; a corrected host's style write wakes the burst.
-  const recheck = setInterval(() => {
-    if (frame === null) {
-      syncAll()
+  let disposed = false
+  let recheckTimer: ReturnType<typeof setTimeout> | null = null
+  const scheduleRecheck = (): void => {
+    if (disposed) {
+      return
     }
-  }, BROWSER_CLIENT_PAGE_POSITION_RECHECK_MS)
+    recheckTimer = setTimeout(() => {
+      recheckTimer = null
+      if (disposed) {
+        return
+      }
+      if (
+        frame === null &&
+        (typeof document === 'undefined' || document.visibilityState === 'visible')
+      ) {
+        syncAll()
+      }
+      scheduleRecheck()
+    }, BROWSER_CLIENT_PAGE_POSITION_RECHECK_MS)
+  }
+  scheduleRecheck()
   return () => {
-    clearInterval(recheck)
+    disposed = true
+    if (recheckTimer !== null) {
+      clearTimeout(recheckTimer)
+    }
     for (const type of WINDOW_WAKE_EVENTS) {
       window.removeEventListener(type, wake, options)
     }

@@ -78,7 +78,7 @@ export class RuntimeAccountController {
   /** miod's store: starts from the last pushed env, so launches before a reconnect keep it. */
   restoreHostLaunchEnv(
     saved: HostAccountLaunchEnv | null,
-    persist: (launchEnv: HostAccountLaunchEnv) => void,
+    persist: (launchEnv: HostAccountLaunchEnv) => void | Promise<void>,
     options: { expectDesktopPush?: boolean; refreshClaudeProfile?: HostClaudeProfileRefresh } = {}
   ): void {
     this.hostAccounts.restoreHostLaunchEnv(saved, persist, options)

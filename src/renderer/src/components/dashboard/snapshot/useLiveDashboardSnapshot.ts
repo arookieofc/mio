@@ -14,6 +14,7 @@ import {
 
 /** Build in-window snapshots from the store; pop-out windows instead receive the bridge’s serialized version of the same builder. */
 export function useLiveDashboardSnapshot(): DashboardSnapshot {
+  // oxlint-disable app-store-performance/no-whole-hot-map-selector -- the fleet dashboard renders every entry across all worktrees, so it must subscribe to the whole maps
   const inputs = useAppStore(
     useShallow((s) => ({
       activeWorktreeId: s.activeWorktreeId,
@@ -47,6 +48,7 @@ export function useLiveDashboardSnapshot(): DashboardSnapshot {
       paneForegroundAgentByPaneKey: s.paneForegroundAgentByPaneKey
     }))
   )
+  // oxlint-enable app-store-performance/no-whole-hot-map-selector
   const statusProjection = useAppStore((s) => s.agentStatusByPaneKey.projection)
   const statusCursor = useAppStore((s) => s.agentStatusByPaneKey.projection.changeCursor())
   const runtimeStatusByEnvironmentId = useRuntimeStatusByEnvironmentId()

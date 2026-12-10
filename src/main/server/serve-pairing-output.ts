@@ -1,5 +1,5 @@
 /** Keep desktop --serve and miod readiness stdout consistent. */
-import { statSync } from 'node:fs'
+import { stat } from 'node:fs/promises'
 import { isAbsolute } from 'node:path'
 
 export async function renderServePairingQr(pairingUrl: string): Promise<string | null> {
@@ -17,11 +17,11 @@ export async function renderServePairingQr(pairingUrl: string): Promise<string |
 }
 
 /** The recipe line names this root, so it must be a real absolute directory. */
-export function assertServeProjectRoot(projectRoot: string): string {
+export async function assertServeProjectRoot(projectRoot: string): Promise<string> {
   if (!isAbsolute(projectRoot)) {
     throw new Error(`--serve-project-root must be absolute: ${projectRoot}`)
   }
-  if (!statSync(projectRoot).isDirectory()) {
+  if (!(await stat(projectRoot)).isDirectory()) {
     throw new Error(`--serve-project-root must be a directory: ${projectRoot}`)
   }
   return projectRoot

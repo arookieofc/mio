@@ -2,7 +2,7 @@ import { setTimeout, clearTimeout } from 'node:timers'
 import { spawnWorkerThread } from '../../../worker-threads/worker-thread-spawn'
 import type { WorkerRequestTransport } from '../../../worker-threads/worker-thread-transport'
 import { journalCheckpointWorkerSource } from './journal-checkpoint-worker-source'
-import { JOURNAL_SIZE_LIMIT_BYTES } from './journal-database'
+import { JOURNAL_SIZE_LIMIT_BYTES } from './journal-database-paths'
 
 export const JOURNAL_CHECKPOINT_FRAMES = 1000
 export const JOURNAL_CHECKPOINT_IDLE_TEARDOWN_MS = 10_000

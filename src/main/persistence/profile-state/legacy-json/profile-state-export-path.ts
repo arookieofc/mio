@@ -1,5 +1,6 @@
-import { existsSync, readdirSync } from 'node:fs'
+import { readdirSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
+import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
 
 /** Immutable artifact from the initial transition to SQLite authority. */
 export function profileStateJsonExportPath(dataFile: string, revision: number): string {
@@ -12,10 +13,14 @@ export function profileStateJsonExportPath(dataFile: string, revision: number): 
 /** Newest-first rollback artifacts, available even if SQLite cannot open. */
 export function profileStateJsonExportPaths(dataFile: string): readonly string[] {
   const directory = dirname(dataFile)
-  if (!existsSync(directory)) {
-    return []
+  try {
+    return parseExportPaths(dataFile, readdirSync(directory))
+  } catch (error) {
+    if (isDefinitiveAbsence(error)) {
+      return []
+    }
+    throw error
   }
-  return parseExportPaths(dataFile, readdirSync(directory))
 }
 
 function parseExportPaths(dataFile: string, entries: string[]): readonly string[] {

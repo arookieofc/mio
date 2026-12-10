@@ -45,7 +45,7 @@ export function groupWorkspaceSpaceDecisionInputs(
       owners.add(row.worktreeId)
     }
   }
-  for (const [key, entry] of Array.from(inputs.agentStatusByPaneKey.entries())) {
+  for (const [key, entry] of inputs.agentStatusByPaneKey.entries()) {
     const tabId = getPaneKeyTabId(entry.paneKey || key)
     if (!tabId) {
       continue

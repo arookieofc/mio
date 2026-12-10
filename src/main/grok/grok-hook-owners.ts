@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto'
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
-import { readdir, readFile, rm } from 'node:fs/promises'
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
+import { hasErrorCode } from '../daemon/endpoint/identity/daemon-process-inspection'
 
 const ownerToken = randomUUID()
 const OWNER_FILE_PATTERN = /^owner-([\da-f-]{36})\.json$/i
@@ -17,24 +17,24 @@ function ownerPath(directory = ownerDirectory()): string {
   return join(directory, `owner-${ownerToken}.json`)
 }
 
-export function registerGrokHookOwner(): void {
+export async function registerGrokHookOwner(): Promise<void> {
   const directory = ownerDirectory()
-  mkdirSync(directory, { recursive: true })
+  await mkdir(directory, { recursive: true })
   try {
-    writeFileSync(
+    await writeFile(
       ownerPath(directory),
       `${JSON.stringify({ token: ownerToken, pid: process.pid } satisfies GrokHookOwner)}\n`,
       { encoding: 'utf8', flag: 'wx', mode: 0o600 }
     )
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'EEXIST') {
+    if (!hasErrorCode(error, 'EEXIST')) {
       throw error
     }
   }
 }
 
-export function unregisterGrokHookOwnerSync(): void {
-  rmSync(ownerPath(), { force: true })
+export async function unregisterGrokHookOwner(): Promise<void> {
+  await rm(ownerPath(), { force: true })
 }
 
 export async function releaseGrokHookOwnerAndCheckForPeers(): Promise<boolean> {

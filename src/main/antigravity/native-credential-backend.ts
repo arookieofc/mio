@@ -17,14 +17,11 @@ import {
   getAntigravityWindowsHome
 } from './native-windows-credentials'
 import {
+  antigravityUsesFileStoreAsync,
   createAntigravityFileCredentialBackend,
-  isAntigravityContainerOrWslHost,
-  isAntigravityFileStorageHost
+  forcesAntigravityFileStore
 } from './native-file-credentials'
-export {
-  createAntigravityFileCredentialBackend,
-  isAntigravityFileStorageHost
-} from './native-file-credentials'
+export { createAntigravityFileCredentialBackend } from './native-file-credentials'
 
 const markerPresent = (path: string): Promise<boolean> =>
   stat(path).then(
@@ -65,14 +62,19 @@ export function createAntigravityHostCredentialBackend(home: string): Antigravit
   }
   const root = join(home, '.gemini', 'antigravity-cli')
   const file = createAntigravityFileCredentialBackend(join(root, 'antigravity-oauth-token'))
-  if (
-    isAntigravityFileStorageHost(process.env) ||
-    (process.platform === 'linux' && isAntigravityContainerOrWslHost())
-  ) {
+  if (forcesAntigravityFileStore(process.env)) {
     return file
   }
   const keyring = hostKeyring()
   const marker = antigravityKeyringFallbackMarker(home)
+  let fileStorePromise: Promise<boolean> | null = null
+  const usesFileStore = (): Promise<boolean> => {
+    if (process.platform !== 'linux') {
+      return Promise.resolve(false)
+    }
+    fileStorePromise ??= antigravityUsesFileStoreAsync(process.env)
+    return fileStorePromise
+  }
   async function refuseMarker() {
     if (await markerPresent(marker)) {
       throw new Error(
@@ -81,6 +83,9 @@ export function createAntigravityHostCredentialBackend(home: string): Antigravit
     }
   }
   async function read() {
+    if (await usesFileStore()) {
+      return file.read()
+    }
     await refuseMarker()
     return (await keyring.read()) ?? (await file.read())
   }
@@ -98,6 +103,9 @@ export function createAntigravityHostCredentialBackend(home: string): Antigravit
         }
       : {}),
     async write(contents, expected) {
+      if (await usesFileStore()) {
+        return file.write(contents, expected)
+      }
       if ((await read())?.contents !== (expected ?? undefined)) {
         throw new Error(CONFLICT)
       }

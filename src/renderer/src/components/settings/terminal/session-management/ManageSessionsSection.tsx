@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
+import { useShallow } from 'zustand/react/shallow'
 import type { PtyManagementSession } from '../../../../../../shared/desktop-api/api/terminal/pty-management-api'
 import { SearchableSetting } from '../../section-layout/SearchableSetting'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
@@ -21,6 +22,8 @@ import { useTranslate } from '@/i18n/use-translate'
 
 type ConfirmKind = 'killOne'
 
+const EMPTY_PTY_ID_TO_TAB_ID: Record<string, string> = {}
+
 export function ManageSessionsSection(): React.JSX.Element {
   const t = useTranslate()
   const [sessions, setSessions] = useState<PtyManagementSession[]>([])
@@ -34,34 +37,46 @@ export function ManageSessionsSection(): React.JSX.Element {
   const mutationInFlight = useRef(false)
   const notifyingOwnInvalidation = useRef(false)
 
-  const tabsByWorktree = useAppStore((s) => s.tabsByWorktree)
-  const ptyIdsByTabId = useAppStore((s) => s.ptyIdsByTabId)
   const setActiveView = useAppStore((s) => s.setActiveView)
   const closeSettingsPage = useAppStore((s) => s.closeSettingsPage)
 
-  const ptyIdToTabId = useMemo(() => {
-    const map = new Map<string, string>()
-    for (const [tabId, ptyIds] of Object.entries(ptyIdsByTabId)) {
-      for (const ptyId of ptyIds) {
-        map.set(ptyId, tabId)
+  const sessionIds = useMemo(
+    () => new Set(sessions.map((session) => session.sessionId)),
+    [sessions]
+  )
+  const ptyIdToTabIdRecord = useAppStore(
+    useShallow((s) => {
+      if (sessionIds.size === 0) {
+        return EMPTY_PTY_ID_TO_TAB_ID
       }
-    }
-    return map
-  }, [ptyIdsByTabId])
+      const matched: Record<string, string> = {}
+      for (const [tabId, ptyIds] of Object.entries(s.ptyIdsByTabId)) {
+        for (const ptyId of ptyIds) {
+          if (sessionIds.has(ptyId)) {
+            matched[ptyId] = tabId
+          }
+        }
+      }
+      return matched
+    })
+  )
 
-  const tabIdToWorktreeId = useMemo(() => {
-    const map = new Map<string, string>()
-    for (const [worktreeId, tabs] of Object.entries(tabsByWorktree)) {
-      for (const tab of tabs) {
-        map.set(tab.id, worktreeId)
-      }
-    }
-    return map
-  }, [tabsByWorktree])
+  const ptyIdToTabId = useMemo(
+    () => new Map<string, string>(Object.entries(ptyIdToTabIdRecord)),
+    [ptyIdToTabIdRecord]
+  )
 
   const handleNavigate = useCallback(
     (tabId: string) => {
-      const worktreeId = tabIdToWorktreeId.get(tabId)
+      let worktreeId: string | undefined
+      for (const [candidateWorktreeId, tabs] of Object.entries(
+        useAppStore.getState().tabsByWorktree
+      )) {
+        if (tabs.some((tab) => tab.id === tabId)) {
+          worktreeId = candidateWorktreeId
+          break
+        }
+      }
       if (worktreeId) {
         activateAndRevealWorktree(worktreeId)
       }
@@ -69,7 +84,7 @@ export function ManageSessionsSection(): React.JSX.Element {
       activateTabAndFocusPane(tabId, null)
       closeSettingsPage()
     },
-    [tabIdToWorktreeId, setActiveView, closeSettingsPage]
+    [setActiveView, closeSettingsPage]
   )
 
   useEffect(() => {

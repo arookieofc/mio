@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { existsSync, readFileSync } from 'node:fs'
+import { access, readFile } from 'node:fs/promises'
 import { connect, type Socket } from 'node:net'
 import { encodeNdjson } from '../../../shared/json-stream/main-process-ndjson-framer'
 import { ptySpawnHealthPlatformCoverage } from './daemon-health-identity'
@@ -136,28 +136,35 @@ function startDaemonHealthExchange<TResult>(
   }
 }
 
-export function checkDaemonHealthWithCoverage(
+export async function checkDaemonHealthWithCoverage(
   socketPath: string,
   tokenPath: string
 ): Promise<DaemonHealthCheck> {
+  // Missing coverage from older Windows daemons proves only the handshake, never PTY spawning.
+  const fallbackCoverage = ptySpawnHealthPlatformCoverage()
+  if (process.env[E2E_FORCE_DAEMON_HEALTH_UNREACHABLE_ENV] === '1') {
+    return { verdict: 'unreachable', coverage: fallbackCoverage }
+  }
+
+  if (process.platform !== 'win32') {
+    const socketExists = await access(socketPath).then(
+      () => true,
+      () => false
+    )
+    if (!socketExists) {
+      return { verdict: 'unreachable', coverage: fallbackCoverage }
+    }
+  }
+
+  let token: string
+  try {
+    token = (await readFile(tokenPath, 'utf8')).trim()
+  } catch {
+    return { verdict: 'unreachable', coverage: fallbackCoverage }
+  }
+
   return new Promise((resolve) => {
-    // Missing coverage from older Windows daemons proves only the handshake, never PTY spawning.
-    const fallbackCoverage = ptySpawnHealthPlatformCoverage()
     const unreachable: DaemonHealthCheck = { verdict: 'unreachable', coverage: fallbackCoverage }
-    if (
-      process.env[E2E_FORCE_DAEMON_HEALTH_UNREACHABLE_ENV] === '1' ||
-      (process.platform !== 'win32' && !existsSync(socketPath))
-    ) {
-      resolve(unreachable)
-      return
-    }
-    let token: string
-    try {
-      token = readFileSync(tokenPath, 'utf8').trim()
-    } catch {
-      resolve(unreachable)
-      return
-    }
     const exchange = startDaemonHealthExchange<DaemonHealthCheck>(
       token,
       {
@@ -193,27 +200,31 @@ function isSystemResolverHealth(value: unknown): value is SystemResolverHealth {
   return value === 'healthy' || value === 'unhealthy' || value === 'unknown'
 }
 
-export function getMacDaemonSystemResolverHealth(
+export async function getMacDaemonSystemResolverHealth(
   socketPath: string,
   tokenPath: string,
   protocolVersion = PROTOCOL_VERSION
 ): Promise<SystemResolverHealth> {
   if (process.platform !== 'darwin') {
-    return Promise.resolve('unknown')
+    return 'unknown'
+  }
+
+  const socketExists = await access(socketPath).then(
+    () => true,
+    () => false
+  )
+  if (!socketExists) {
+    return 'unknown'
+  }
+
+  let token: string
+  try {
+    token = (await readFile(tokenPath, 'utf8')).trim()
+  } catch {
+    return 'unknown'
   }
 
   return new Promise((resolve) => {
-    if (!existsSync(socketPath)) {
-      resolve('unknown')
-      return
-    }
-    let token: string
-    try {
-      token = readFileSync(tokenPath, 'utf8').trim()
-    } catch {
-      resolve('unknown')
-      return
-    }
     const exchange = startDaemonHealthExchange<SystemResolverHealth>(
       token,
       {

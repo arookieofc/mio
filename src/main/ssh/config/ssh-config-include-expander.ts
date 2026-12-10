@@ -1,4 +1,4 @@
-import { existsSync, globSync, readFileSync, realpathSync, statSync } from 'node:fs'
+import { globSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { homedir, hostname, userInfo } from 'node:os'
 import { posix, win32 } from 'node:path'
 import { compareCodePoints } from '../../../shared/sidebar-list/sorting/text-order'
@@ -143,7 +143,7 @@ function resolveIncludePaths(pattern: string, context: IncludeExpansionContext):
     }
   }
 
-  return existsSync(absolutePattern) ? [absolutePattern] : []
+  return [absolutePattern]
 }
 
 function expandEnvironmentVariables(input: string): string | null {

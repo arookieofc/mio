@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto'
-import { existsSync } from 'node:fs'
+import { access } from 'node:fs/promises'
 import { join } from 'node:path'
 import { getAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
 import { waitForPromiseWithSignal } from '../../../../shared/concurrency/abort-signal-reason'
@@ -63,9 +63,19 @@ const GUEST_NODE_PROBE =
   "if(typeof Promise.withResolvers!=='function'||typeof AbortSignal.any!=='function'||typeof AbortSignal.timeout!=='function'||typeof fetch!=='function'||typeof ReadableStream!=='function')process.exit(3);process.stdout.write(process.execPath)"
 
 async function prepareGuestRuntime(distro: string): Promise<OpenCodeWslGuestRuntime> {
-  const helper = relayBundleCandidates('wsl')
-    .map((directory) => join(directory, OPENCODE_WSL_TEXT_TASK_FILENAME))
-    .find(existsSync)
+  let helper: string | undefined
+  for (const directory of relayBundleCandidates('wsl')) {
+    const candidate = join(directory, OPENCODE_WSL_TEXT_TASK_FILENAME)
+    if (
+      await access(candidate).then(
+        () => true,
+        () => false
+      )
+    ) {
+      helper = candidate
+      break
+    }
+  }
   if (!helper) {
     throw new Error('The bundled WSL OpenCode text task is missing. Reinstall Mio to repair it.')
   }

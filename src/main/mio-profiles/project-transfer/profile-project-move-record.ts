@@ -1,5 +1,6 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
+import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 import '../../persistence/profile-state/documents/profile-state-documents'
 import {
   hashProfileStatePayload as hashProfileStateJson,
@@ -56,11 +57,18 @@ export function readPendingProfileProjectMoveIntents(
   userDataPath: string
 ): ProfileProjectMoveIntent[] {
   const directory = getMioProfileMoveIntentDirectory(userDataPath)
-  return existsSync(directory)
-    ? readdirSync(directory)
-        .filter((file) => INTENT_FILE_PATTERN.test(file))
-        .map((file) => readProfileProjectMoveIntent(join(directory, file)))
-    : []
+  let entries: string[]
+  try {
+    entries = readdirSync(directory)
+  } catch (error) {
+    if (isDefinitiveAbsence(error)) {
+      return []
+    }
+    throw error
+  }
+  return entries
+    .filter((file) => INTENT_FILE_PATTERN.test(file))
+    .map((file) => readProfileProjectMoveIntent(join(directory, file)))
 }
 
 function readProfileProjectMoveIntent(path: string): ProfileProjectMoveIntent {

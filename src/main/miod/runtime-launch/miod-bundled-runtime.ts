@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, realpathSync } from 'node:fs'
+import { access, readFile, realpath } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { constants } from 'node:os'
 import { spawnProcess } from '@mio/process-host'
@@ -15,13 +15,23 @@ import { NODE_RUNTIME_PIN, nodeRuntimeAsset } from '../../../shared/node-runtime
 export class MiodBundledRuntimeError extends Error {}
 export const MIOD_BUNDLED_LAUNCHER_ENV = 'MIO_BUNDLED_LAUNCHER_CHANNEL'
 
+async function pathExists(path: string): Promise<boolean> {
+  return await access(path).then(
+    () => true,
+    () => false
+  )
+}
+
 /** Null for unpackaged entries; reject torn/foreign runtime references in packaged slots. */
-export function resolveBundledMiodRuntime(directory: string): string | null {
+export async function resolveBundledMiodRuntime(directory: string): Promise<string | null> {
   const markerPath = join(directory, MIOD_NODE_RUNTIME_MARKER_FILENAME)
   const targetPath = join(directory, MIOD_SERVER_TARGET_FILENAME)
-  const hasMarker = existsSync(markerPath)
-  const hasTarget = existsSync(targetPath)
-  if (!hasMarker && !hasTarget && !existsSync(join(directory, MIOD_VERSION_FILENAME))) {
+  const [hasMarker, hasTarget, hasVersion] = await Promise.all([
+    pathExists(markerPath),
+    pathExists(targetPath),
+    pathExists(join(directory, MIOD_VERSION_FILENAME))
+  ])
+  if (!hasMarker && !hasTarget && !hasVersion) {
     return null
   }
   if (!hasTarget) {
@@ -30,13 +40,13 @@ export function resolveBundledMiodRuntime(directory: string): string | null {
   if (!hasMarker) {
     throw new MiodBundledRuntimeError('The bundled Mio runtime reference is missing')
   }
-  const target = readFileSync(targetPath, 'utf8').trim()
+  const target = (await readFile(targetPath, 'utf8')).trim()
   // Compat targets use the same Node version built for older glibc.
   const asset = nodeRuntimeAsset(target)
   if (!asset) {
     throw new MiodBundledRuntimeError(`The bundled Mio runtime target is invalid: ${target}`)
   }
-  const executableSha256 = readFileSync(markerPath, 'utf8').trim()
+  const executableSha256 = (await readFile(markerPath, 'utf8')).trim()
   // Validate the exact runtime pin: this marker becomes a path segment.
   if (executableSha256 !== asset.executableSha256) {
     throw new MiodBundledRuntimeError(
@@ -44,29 +54,29 @@ export function resolveBundledMiodRuntime(directory: string): string | null {
     )
   }
   const runtime = join(directory, ...miodNodeRuntimeRelativePath(target, executableSha256))
-  if (!existsSync(runtime)) {
+  if (!(await pathExists(runtime))) {
     throw new MiodBundledRuntimeError('The bundled Mio runtime is missing')
   }
   return runtime
 }
 
-export function resolveBundledMiodSlot(script = process.argv[1]): string {
-  return resolveMiodInstallRoot(script && realpathSync(script))
+export async function resolveBundledMiodSlot(script = process.argv[1]): Promise<string> {
+  return resolveMiodInstallRoot(script ? await realpath(script) : script)
 }
 
-export function isRunningAsBundledMiodRuntime(directory: string): boolean {
-  const runtime = resolveBundledMiodRuntime(directory)
-  return runtime !== null && realpathSync(process.execPath) === realpathSync(runtime)
+export async function isRunningAsBundledMiodRuntime(directory: string): Promise<boolean> {
+  const runtime = await resolveBundledMiodRuntime(directory)
+  return runtime !== null && (await realpath(process.execPath)) === (await realpath(runtime))
 }
 
 /** Reject substituted runtimes before opening profile state. */
-export function assertMiodServerRuntime(): void {
+export async function assertMiodServerRuntime(): Promise<void> {
   if (Number(process.versions.node.split('.')[0]) < 24) {
     throw new MiodBundledRuntimeError('The Mio server requires Node.js 24 or newer')
   }
-  const directory = resolveBundledMiodSlot()
-  const runtime = resolveBundledMiodRuntime(directory)
-  if (runtime && !isRunningAsBundledMiodRuntime(directory)) {
+  const directory = await resolveBundledMiodSlot()
+  const runtime = await resolveBundledMiodRuntime(directory)
+  if (runtime && !(await isRunningAsBundledMiodRuntime(directory))) {
     throw new MiodBundledRuntimeError('Start the Mio server with its bundled Node.js runtime')
   }
   if (runtime && process.versions.node !== NODE_RUNTIME_PIN.version) {
@@ -77,17 +87,17 @@ export function assertMiodServerRuntime(): void {
 }
 
 /** Hand old service commands to pinned Node before they can open profile state. */
-export function handoffToBundledMiod(): boolean {
+export async function handoffToBundledMiod(): Promise<boolean> {
   const script = process.argv[1]
   if (!script) {
     return false
   }
-  const entry = realpathSync(script)
-  const runtime = resolveBundledMiodRuntime(dirname(entry))
+  const entry = await realpath(script)
+  const runtime = await resolveBundledMiodRuntime(dirname(entry))
   if (!runtime) {
     return false
   }
-  if (realpathSync(process.execPath) === realpathSync(runtime)) {
+  if ((await realpath(process.execPath)) === (await realpath(runtime))) {
     if (process.versions.node !== NODE_RUNTIME_PIN.version) {
       throw new MiodBundledRuntimeError(
         `The bundled Mio runtime must be Node ${NODE_RUNTIME_PIN.version}`

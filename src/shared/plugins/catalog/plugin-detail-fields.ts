@@ -37,62 +37,78 @@ const NEXT = PLUGIN_MANIFEST_V2_SINCE
 
 /** Optional manifest fields shown on the plugin's detail page. */
 export const pluginManifestDetailFields = {
-  license: spdxLicenseSchema
-    .optional()
-    .meta(pluginFieldDoc('SPDX license expression.', NEXT, ['MIT', 'Apache-2.0 OR MIT'])),
-  homepage: httpsUrlSchema
-    .optional()
-    .meta(pluginFieldDoc('Project homepage, https only.', NEXT, ['https://example.com/gleam']))
+  license: lazyZodSchema(() =>
+    spdxLicenseSchema
+      .optional()
+      .meta(pluginFieldDoc('SPDX license expression.', NEXT, ['MIT', 'Apache-2.0 OR MIT']))
+  ),
+  homepage: lazyZodSchema(() =>
+    httpsUrlSchema
+      .optional()
+      .meta(pluginFieldDoc('Project homepage, https only.', NEXT, ['https://example.com/gleam']))
+  )
 }
 
 /** Why `.catch`: a newer or sloppy catalog must never hide a plugin over a display-only field, so
  *  an invalid value is dropped. The published schema still states the strict shape. */
 export const pluginCatalogReleaseDetailFields = {
-  license: spdxLicenseSchema
-    .optional()
-    .catch(undefined)
-    .meta(pluginFieldDoc('SPDX license expression.', NEXT, ['MIT'])),
-  repository: httpsUrlSchema
-    .optional()
-    .catch(undefined)
-    .meta(
-      pluginFieldDoc(
-        "Source repository page, https only. Mio links it when it is a github.com or gitlab.com repository of the plugin's publisher.",
-        NEXT,
-        ['https://github.com/acme/mio-gleam-syntax']
+  license: lazyZodSchema(() =>
+    spdxLicenseSchema
+      .optional()
+      .catch(undefined)
+      .meta(pluginFieldDoc('SPDX license expression.', NEXT, ['MIT']))
+  ),
+  repository: lazyZodSchema(() =>
+    httpsUrlSchema
+      .optional()
+      .catch(undefined)
+      .meta(
+        pluginFieldDoc(
+          "Source repository page, https only. Mio links it when it is a github.com or gitlab.com repository of the plugin's publisher.",
+          NEXT,
+          ['https://github.com/acme/mio-gleam-syntax']
+        )
       )
-    ),
-  sourceUnavailable: z
-    .literal(true)
-    .optional()
-    .catch(undefined)
-    .meta(
-      pluginFieldDoc(
-        "Set when the release's `repository` is gone and `source` serves an archived copy, so Mio links `source` instead.",
-        PLUGIN_DERIVED_PUBLISHER_SINCE,
-        [true]
+  ),
+  sourceUnavailable: lazyZodSchema(() =>
+    z
+      .literal(true)
+      .optional()
+      .catch(undefined)
+      .meta(
+        pluginFieldDoc(
+          "Set when the release's `repository` is gone and `source` serves an archived copy, so Mio links `source` instead.",
+          PLUGIN_DERIVED_PUBLISHER_SINCE,
+          [true]
+        )
       )
-    ),
-  homepage: httpsUrlSchema
-    .optional()
-    .catch(undefined)
-    .meta(pluginFieldDoc('Project homepage, https only.', NEXT, ['https://example.com/gleam'])),
-  updatedAt: releaseDateSchema
-    .optional()
-    .catch(undefined)
-    .meta(
-      pluginFieldDoc('When this release was published, as an ISO 8601 date or date-time.', NEXT, [
-        '2026-10-20'
-      ])
-    ),
-  changelog: changelogSchema
-    .optional()
-    .catch(undefined)
-    .meta(
-      pluginFieldDoc(
-        `What changed in this release, as plain text. At most ${PLUGIN_CHANGELOG_MAX_LENGTH} characters.`,
-        NEXT,
-        ['Adds highlighting for use expressions.']
+  ),
+  homepage: lazyZodSchema(() =>
+    httpsUrlSchema
+      .optional()
+      .catch(undefined)
+      .meta(pluginFieldDoc('Project homepage, https only.', NEXT, ['https://example.com/gleam']))
+  ),
+  updatedAt: lazyZodSchema(() =>
+    releaseDateSchema
+      .optional()
+      .catch(undefined)
+      .meta(
+        pluginFieldDoc('When this release was published, as an ISO 8601 date or date-time.', NEXT, [
+          '2026-10-20'
+        ])
       )
-    )
+  ),
+  changelog: lazyZodSchema(() =>
+    changelogSchema
+      .optional()
+      .catch(undefined)
+      .meta(
+        pluginFieldDoc(
+          `What changed in this release, as plain text. At most ${PLUGIN_CHANGELOG_MAX_LENGTH} characters.`,
+          NEXT,
+          ['Adds highlighting for use expressions.']
+        )
+      )
+  )
 }

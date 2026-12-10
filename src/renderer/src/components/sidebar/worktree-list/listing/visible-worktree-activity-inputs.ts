@@ -41,6 +41,41 @@ export function getVisibleWorktreeBrowserActivityTabs(
   return browserProjection.project(browserTabsByWorktree)
 }
 
+const LIVE_PTY_SENTINEL: string[] = ['live']
+let lastPtySource: Record<string, string[]> | null = null
+let lastLivePtyTabs: Record<string, string[]> = {}
+
+/** Project ptyIdsByTabId to a stable live-tab presence map so pane splits/restarts inside an already-live tab keep reference identity. */
+export function getVisibleWorktreeLivePtyTabs(
+  ptyIdsByTabId: Record<string, string[]>
+): Record<string, string[]> {
+  if (ptyIdsByTabId === lastPtySource) {
+    return lastLivePtyTabs
+  }
+  lastPtySource = ptyIdsByTabId
+  let nextCount = 0
+  let sameAsPrev = true
+  for (const [tabId, ptyIds] of Object.entries(ptyIdsByTabId)) {
+    if (ptyIds.length > 0) {
+      nextCount += 1
+      if (lastLivePtyTabs[tabId] !== LIVE_PTY_SENTINEL) {
+        sameAsPrev = false
+      }
+    }
+  }
+  if (sameAsPrev && nextCount === Object.keys(lastLivePtyTabs).length) {
+    return lastLivePtyTabs
+  }
+  const next: Record<string, string[]> = {}
+  for (const [tabId, ptyIds] of Object.entries(ptyIdsByTabId)) {
+    if (ptyIds.length > 0) {
+      next[tabId] = LIVE_PTY_SENTINEL
+    }
+  }
+  lastLivePtyTabs = next
+  return next
+}
+
 export const EMPTY_STRUCTURED_CHAT_WORKTREE_IDS: ReadonlySet<string> = new Set()
 const EMPTY_SLEPT_CHATS: StructuredChatSleptAtByPaneKey = {}
 const structuredChatWorktreeIds = new WeakMap<

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { existsSync, readFileSync } from 'node:fs'
+import { access, readFile } from 'node:fs/promises'
 import { durableWriteTempPath, writeFileDurableSync } from '../../../filesystem/durable-file-write'
 import type {
   BrowserIdentityModeSetResult,
@@ -22,6 +22,16 @@ type BrowserIdentityModeStore = {
 
 let modeStore: BrowserIdentityModeStore | null = null
 const snapshotListeners = new Set<(snapshot: BrowserIdentityModeSnapshot) => void>()
+let modeWriteChain: Promise<unknown> = Promise.resolve()
+
+function enqueueModeWrite<T>(task: () => Promise<T>): Promise<T> {
+  const next = modeWriteChain.then(task, task)
+  modeWriteChain = next.then(
+    () => undefined,
+    () => undefined
+  )
+  return next
+}
 
 function writeRecord(userDataPath: string, record: BrowserIdentityModeRecord): void {
   const filePath = browserIdentityModeRecordPath(userDataPath)
@@ -33,11 +43,15 @@ function writeRecord(userDataPath: string, record: BrowserIdentityModeRecord): v
 }
 
 /** Back up unhealthy bytes before reset; refuse to reuse an existing backup path. */
-function backupUnhealthyRecord(userDataPath: string): string {
+async function backupUnhealthyRecord(userDataPath: string): Promise<string> {
   const filePath = browserIdentityModeRecordPath(userDataPath)
-  const bytes = readFileSync(filePath)
+  const bytes = await readFile(filePath)
   const backupPath = `${filePath}.${Date.now()}.${randomUUID().slice(0, 8)}.bak`
-  if (existsSync(backupPath)) {
+  const backupExists = await access(backupPath).then(
+    () => true,
+    () => false
+  )
+  if (backupExists) {
     throw new Error(`Browser identity backup ${backupPath} already exists`)
   }
   writeFileDurableSync(durableWriteTempPath(backupPath), backupPath, bytes)
@@ -81,69 +95,71 @@ function notifySnapshotListeners(snapshot: BrowserIdentityModeSnapshot): void {
   }
 }
 
-/** Writes are synchronous; serialize them if persistence becomes asynchronous. */
-export async function setBrowserIdentityMode(
+/** Serializes mode mutations across async backup/persistence steps. */
+export function setBrowserIdentityMode(
   mode: BrowserUserAgentMode,
   options: { reset?: boolean } = {}
 ): Promise<BrowserIdentityModeSetResult> {
-  const store = requireModeStore()
-  const current = store.snapshot
-  if (current.configuredMode === null) {
-    // Unhealthy or newer data needs an explicit reset and a successful backup.
-    if (!options.reset) {
-      return {
-        ok: false,
-        error: {
-          code: 'browser_identity_reset_required',
-          message:
-            current.state === 'future'
-              ? 'Browser identity data was written by a newer Mio; update Mio, or reset it explicitly to overwrite it.'
-              : `Browser identity data is ${current.state}; reset it explicitly to overwrite it.`
-        },
-        identity: current
+  return enqueueModeWrite(async () => {
+    const store = requireModeStore()
+    const current = store.snapshot
+    if (current.configuredMode === null) {
+      // Unhealthy or newer data needs an explicit reset and a successful backup.
+      if (!options.reset) {
+        return {
+          ok: false,
+          error: {
+            code: 'browser_identity_reset_required',
+            message:
+              current.state === 'future'
+                ? 'Browser identity data was written by a newer Mio; update Mio, or reset it explicitly to overwrite it.'
+                : `Browser identity data is ${current.state}; reset it explicitly to overwrite it.`
+          },
+          identity: current
+        }
+      }
+      try {
+        await backupUnhealthyRecord(store.userDataPath)
+      } catch (error) {
+        return {
+          ok: false,
+          error: {
+            code: 'browser_identity_backup_failed',
+            message: error instanceof Error ? error.message : String(error)
+          },
+          identity: current
+        }
       }
     }
+    const record: BrowserIdentityModeRecord = {
+      version: BROWSER_IDENTITY_MODE_VERSION,
+      mode,
+      explicitSelection: true,
+      migrationNoticePending: false
+    }
     try {
-      backupUnhealthyRecord(store.userDataPath)
+      writeRecord(store.userDataPath, record)
     } catch (error) {
+      // Publish the new snapshot only after the write succeeds.
       return {
         ok: false,
         error: {
-          code: 'browser_identity_backup_failed',
+          code: 'browser_identity_write_failed',
           message: error instanceof Error ? error.message : String(error)
         },
         identity: current
       }
     }
-  }
-  const record: BrowserIdentityModeRecord = {
-    version: BROWSER_IDENTITY_MODE_VERSION,
-    mode,
-    explicitSelection: true,
-    migrationNoticePending: false
-  }
-  try {
-    writeRecord(store.userDataPath, record)
-  } catch (error) {
-    // Publish the new snapshot only after the write succeeds.
-    return {
-      ok: false,
-      error: {
-        code: 'browser_identity_write_failed',
-        message: error instanceof Error ? error.message : String(error)
-      },
-      identity: current
+    const identity: BrowserIdentityModeSnapshot = {
+      state: 'valid',
+      appliedMode: current.appliedMode,
+      configuredMode: mode,
+      explicitSelection: true,
+      migrationNoticePending: false,
+      restartRequired: mode !== current.appliedMode
     }
-  }
-  const identity: BrowserIdentityModeSnapshot = {
-    state: 'valid',
-    appliedMode: current.appliedMode,
-    configuredMode: mode,
-    explicitSelection: true,
-    migrationNoticePending: false,
-    restartRequired: mode !== current.appliedMode
-  }
-  store.snapshot = identity
-  notifySnapshotListeners(identity)
-  return { ok: true, identity }
+    store.snapshot = identity
+    notifySnapshotListeners(identity)
+    return { ok: true, identity }
+  })
 }

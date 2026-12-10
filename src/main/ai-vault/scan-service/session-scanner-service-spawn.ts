@@ -10,7 +10,7 @@ import type {
 import { withSpan } from '../../observability/tracer'
 
 import { sessionSearchServiceInit } from '../../ai-vault-search/session-search-service-init'
-import { getSessionParseCachePersistenceOptions } from '../parse-cache/session-parse-cache-persistence'
+import { getSessionParseCachePersistenceOptions } from '../parse-cache/session-parse-cache-options'
 import { buildAiVaultServiceEnv } from './session-scanner-service-env'
 import { AiVaultScannerServiceClient } from './session-scanner-service-client'
 import { getAiVaultServiceEntryPath } from './session-scanner-service-entry-path'

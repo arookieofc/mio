@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { type ConfigParseResult, type HermesConfig, parseHermesConfig } from './hermes-config-yaml'
@@ -48,7 +48,14 @@ type ConfigFileReadResult =
 
 export function readConfigFile(configPath: string): ConfigFileReadResult {
   const readPath = resolveHooksJsonWritePath(configPath)
-  const content = existsSync(readPath) ? readFileSync(readPath, 'utf-8') : ''
+  let content = ''
+  try {
+    content = readFileSync(readPath, 'utf-8')
+  } catch (error) {
+    if (!isNoEntryError(error)) {
+      throw error
+    }
+  }
   const parsed = parseHermesConfig(content)
   return parsed.ok ? { ...parsed, content } : parsed
 }

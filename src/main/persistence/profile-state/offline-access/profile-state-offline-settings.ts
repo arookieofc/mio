@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
+import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
 import type { PersistedState } from '../../../../shared/mio-profiles/persisted-state-types'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import { getDefaultPersistedState } from '../../../../shared/mio-profiles/constants'
@@ -120,9 +121,14 @@ export function updateAgentHookSettingsFromProfileState(
   if (classification === 'json-only' || classification === 'neither') {
     assertProfileStateCanInitialize(location)
     assertOfflineProfileStateMutationRuntime()
-    const rawJson = existsSync(location.dataFile)
-      ? readFileSync(location.dataFile, 'utf8')
-      : undefined
+    let rawJson: string | undefined
+    try {
+      rawJson = readFileSync(location.dataFile, 'utf8')
+    } catch (error) {
+      if (!isDefinitiveAbsence(error)) {
+        throw error
+      }
+    }
     const migrated = migrateProfileStateToSqlite({
       ...location,
       expectedLegacyJson: rawJson,
@@ -189,9 +195,18 @@ function assertAcceptedLegacyJson(
 }
 
 function readAgentHookSettingsFromJson(dataFile: string): AgentHookSettings {
-  const settings = existsSync(dataFile)
-    ? parseProfileStateRoot(readFileSync(dataFile, 'utf8')).settings
-    : getDefaultPersistedState(homedir()).settings
+  let rawJson: string | undefined
+  try {
+    rawJson = readFileSync(dataFile, 'utf8')
+  } catch (error) {
+    if (!isDefinitiveAbsence(error)) {
+      throw error
+    }
+  }
+  const settings =
+    rawJson !== undefined
+      ? parseProfileStateRoot(rawJson).settings
+      : getDefaultPersistedState(homedir()).settings
   return readAgentHookSettingsFromSettingsValue(settings)
 }
 

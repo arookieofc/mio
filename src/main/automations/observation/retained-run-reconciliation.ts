@@ -11,11 +11,13 @@ export type RetainedRunReconcilerDeps = {
   strand: (run: AutomationRun) => void
 }
 
+import { startRepeatingTimer, type RepeatingTimerHandle } from '../../lib/repeating-timer'
+
 /** Pane lookup failures prove loss only after the surface is ready and its grace expires. */
 export class RetainedRunReconciler {
   private readonly deps: RetainedRunReconcilerDeps
   private readonly pending = new Map<string, AutomationRun>()
-  private timer: ReturnType<typeof setInterval> | null = null
+  private timer: RepeatingTimerHandle | null = null
   private surfaceReadyAt: number | null = null
   private disposed = false
 
@@ -72,16 +74,14 @@ export class RetainedRunReconciler {
     if (this.timer || this.disposed) {
       return
     }
-    const timer = setInterval(() => this.sweep(), RETRY_INTERVAL_MS)
-    ;(timer as { unref?: () => void }).unref?.()
-    this.timer = timer
+    this.timer = startRepeatingTimer(() => this.sweep(), RETRY_INTERVAL_MS, { unref: true })
   }
 
   private disarm(): void {
     if (!this.timer) {
       return
     }
-    clearInterval(this.timer)
+    this.timer.stop()
     this.timer = null
   }
 }

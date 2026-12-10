@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
@@ -63,11 +63,11 @@ export class CodexAccountIdentity {
   }
 
   /** `trustedHomePath` has already passed the managed-home ownership check. */
-  readFromTrustedHome(trustedHomePath: string): ResolvedCodexIdentity {
+  async readFromTrustedHome(trustedHomePath: string): Promise<ResolvedCodexIdentity> {
     const authFilePath = join(trustedHomePath, 'auth.json')
     let contents: string
     try {
-      contents = readFileSync(authFilePath, 'utf-8')
+      contents = await readFile(authFilePath, 'utf-8')
     } catch (error) {
       // Preserve authenticated homes during rollback when credential reads fail transiently.
       if (isDefinitiveAbsence(error)) {
@@ -103,13 +103,13 @@ export class CodexAccountIdentity {
   }
 
   // Resolve the system default live from ~/.codex rather than stored managed-account identity.
-  resolveSystemDefault(provider: string | null): CodexSystemDefaultIdentity {
+  async resolveSystemDefault(provider: string | null): Promise<CodexSystemDefaultIdentity> {
     const usesProviderAuth = provider !== null && PROVIDERS_WITHOUT_OPENAI_AUTH.has(provider)
     let contents: string
     try {
-      contents = readFileSync(join(homedir(), '.codex', 'auth.json'), 'utf-8')
+      contents = await readFile(join(homedir(), '.codex', 'auth.json'), 'utf-8')
     } catch (error) {
-      const code = (error as NodeJS.ErrnoException | null)?.code
+      const code = error && typeof error === 'object' && 'code' in error ? error.code : undefined
       if (code === 'ENOENT' || code === 'ENOTDIR') {
         // Environment API keys can authenticate without an auth.json file.
         return this.systemDefaultIdentity(

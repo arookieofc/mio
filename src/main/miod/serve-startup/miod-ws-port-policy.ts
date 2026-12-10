@@ -38,12 +38,12 @@ export function miodWsPortOptions(
 }
 
 /** Older managed miods saved desktop ports as their fallback; drop one so a busy preferred port cannot pull miod back. */
-export function clearDesktopRuntimeFallbackPort(
+export async function clearDesktopRuntimeFallbackPort(
   userDataPath: string,
   env: NodeJS.ProcessEnv = process.env
-): void {
-  const saved = readWsFallbackPort(userDataPath)
+): Promise<void> {
+  const saved = await readWsFallbackPort(userDataPath)
   if (env[MIOD_MANAGED_ACTIVATION_ROOT_ENV] && saved !== undefined && isDesktopRuntimePort(saved)) {
-    clearWsFallbackPort(userDataPath)
+    await clearWsFallbackPort(userDataPath)
   }
 }

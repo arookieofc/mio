@@ -1,4 +1,3 @@
-import { existsSync, readFileSync, statSync } from 'node:fs'
 import { lstat, mkdir, readFile, stat } from 'node:fs/promises'
 import { inCredentialFileOrder } from '../credentials/credential-file-io'
 import { dirname } from 'node:path'
@@ -14,20 +13,7 @@ const sessionBusAddressMissing = (env: NodeJS.ProcessEnv): boolean =>
   ['', 'none:', 'disabled:'].includes(env.DBUS_SESSION_BUS_ADDRESS ?? '')
 const sessionBusSocket = (): string => `/run/user/${process.getuid?.()}/bus`
 
-// Mirrors agy's Linux dbus detector: no session bus address and no per-user bus socket.
-function lacksAntigravitySessionBus(env: NodeJS.ProcessEnv): boolean {
-  if (!sessionBusAddressMissing(env)) {
-    return false
-  }
-  try {
-    return !statSync(sessionBusSocket()).isSocket()
-  } catch {
-    return true
-  }
-}
-
-/** `isAntigravityFileStorageHost` and `isAntigravityContainerOrWslHost` together, read without
- *  blocking: where agy keeps its login in its token file on Linux. */
+/** Detects whether agy keeps its login in its token file rather than a keyring, without blocking. */
 export async function antigravityUsesFileStoreAsync(env: NodeJS.ProcessEnv): Promise<boolean> {
   if (await isAntigravityFileStorageHostAsync(env)) {
     return true
@@ -56,7 +42,7 @@ export function forcesAntigravityFileStore(env: NodeJS.ProcessEnv): boolean {
   )
 }
 
-/** `isAntigravityFileStorageHost` without blocking. */
+/** Detects a remote, WSL, or headless Linux session without blocking. */
 export async function isAntigravityFileStorageHostAsync(env: NodeJS.ProcessEnv): Promise<boolean> {
   if (forcesAntigravityFileStore(env)) {
     return true
@@ -71,32 +57,11 @@ export async function isAntigravityFileStorageHostAsync(env: NodeJS.ProcessEnv):
   )
 }
 
-export function isAntigravityFileStorageHost(env: NodeJS.ProcessEnv): boolean {
-  return (
-    forcesAntigravityFileStore(env) ||
-    (process.platform === 'linux' && lacksAntigravitySessionBus(env))
-  )
-}
-
 const DOCKER_MARKER = '/.dockerenv'
 const CONTAINER_OR_WSL_MARKERS = [
   ['/proc/1/cgroup', /docker|containerd|kubepods/],
   ['/proc/sys/kernel/osrelease', /microsoft|wsl/i]
 ] as const
-
-export function isAntigravityContainerOrWslHost(): boolean {
-  if (existsSync(DOCKER_MARKER)) {
-    return true
-  }
-  for (const [path, pattern] of CONTAINER_OR_WSL_MARKERS) {
-    try {
-      if (pattern.test(readFileSync(path, 'utf8'))) {
-        return true
-      }
-    } catch {}
-  }
-  return false
-}
 
 export async function readAntigravityCredentialFile(path: string): Promise<string | null> {
   try {

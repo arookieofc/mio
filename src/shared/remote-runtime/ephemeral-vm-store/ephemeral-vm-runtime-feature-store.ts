@@ -1,6 +1,6 @@
-import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { z } from 'zod'
+import { isDefinitiveAbsence } from '../../errors/definitive-filesystem-absence'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { readNodeFileSyncWithinLimit } from '../../file-content/node-bounded-file-reader'
 import { writeSecureJsonFileWithinLimit } from '../../secure-storage/bounded-secure-json-file'
@@ -56,19 +56,21 @@ export function readEphemeralVmRuntimeFeatureStore(
   userDataPath: string
 ): EphemeralVmRuntimeFeatureStoreSnapshot {
   const path = getEphemeralVmRuntimeFeatureStorePath(userDataPath)
-  if (!existsSync(path)) {
-    return { writable: true, features: [], retainedRecords: [] }
+  let raw: string
+  try {
+    raw = readNodeFileSyncWithinLimit(
+      path,
+      MAX_EPHEMERAL_VM_RUNTIME_FEATURE_STORE_FILE_BYTES
+    ).buffer.toString('utf8')
+  } catch (error) {
+    if (isDefinitiveAbsence(error)) {
+      return { writable: true, features: [], retainedRecords: [] }
+    }
+    return { writable: false, features: [], retainedRecords: [] }
   }
   try {
     hardenExistingSecureFile(path)
-    const parsed = EphemeralVmRuntimeFeatureStoreSchema.parse(
-      JSON.parse(
-        readNodeFileSyncWithinLimit(
-          path,
-          MAX_EPHEMERAL_VM_RUNTIME_FEATURE_STORE_FILE_BYTES
-        ).buffer.toString('utf8')
-      )
-    )
+    const parsed = EphemeralVmRuntimeFeatureStoreSchema.parse(JSON.parse(raw))
     return parseFeatureRecords(parsed.records)
   } catch {
     return { writable: false, features: [], retainedRecords: [] }

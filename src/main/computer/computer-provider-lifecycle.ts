@@ -8,7 +8,7 @@ import {
 type ComputerProvider = MacOSNativeProviderClient | DesktopScriptProviderClient
 
 type ComputerProviderLifecycleDeps = {
-  shouldUseMacOSNativeProvider: () => boolean
+  shouldUseMacOSNativeProvider: () => boolean | Promise<boolean>
   createMacOSNativeProvider: () => MacOSNativeProviderClient
   shouldUseDesktopScriptProvider: () => boolean
   createDesktopScriptProvider: () => DesktopScriptProviderClient
@@ -27,12 +27,12 @@ export class ComputerProviderLifecycle {
 
   constructor(private readonly deps: ComputerProviderLifecycleDeps = defaultDeps) {}
 
-  current(platform: NodeJS.Platform = process.platform): ComputerProvider | null {
+  async current(platform: NodeJS.Platform = process.platform): Promise<ComputerProvider | null> {
     if (platform === 'darwin') {
       if (this.nativeMacOSProvider) {
         return this.nativeMacOSProvider
       }
-      if (this.deps.shouldUseMacOSNativeProvider()) {
+      if (await this.deps.shouldUseMacOSNativeProvider()) {
         this.nativeMacOSProvider = this.deps.createMacOSNativeProvider()
         return this.nativeMacOSProvider
       }
@@ -58,7 +58,7 @@ export class ComputerProviderLifecycle {
 
 const lifecycle = new ComputerProviderLifecycle()
 
-export function currentComputerProvider(): ComputerProvider | null {
+export async function currentComputerProvider(): Promise<ComputerProvider | null> {
   return lifecycle.current()
 }
 

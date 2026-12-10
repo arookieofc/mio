@@ -1,4 +1,5 @@
 import type { MioCloudAuthConfig } from '../../mio-profiles/cloud-auth/profile-cloud-auth-config'
+import { startRepeatingTimer, type RepeatingTimerHandle } from '../../lib/repeating-timer'
 import type { MobilePairingConnectionContext } from '../rpc/server/runtime-rpc-pairing-types'
 import type { MioRuntimeRpcServer } from '../rpc/server/runtime-rpc'
 import type {
@@ -45,7 +46,7 @@ export class DesktopRelayService {
   private readonly runtimeRpc: MioRuntimeRpcServer
   private readonly demandLedger: RelayDemandLedger
   private demandExpiryTimer: ReturnType<typeof setTimeout> | null = null
-  private livenessTimer: ReturnType<typeof setInterval> | null = null
+  private livenessTimer: RepeatingTimerHandle | null = null
   private stopped = false
 
   constructor(options: DesktopRelayServiceOptions) {
@@ -107,7 +108,7 @@ export class DesktopRelayService {
   fenceAndCloseNow(hostCloseReason?: RelayHostCloseReason): void {
     // Hard sign-out fences must stop ticks until the next auth mutation re-arms demand.
     if (this.livenessTimer) {
-      clearInterval(this.livenessTimer)
+      this.livenessTimer.stop()
       this.livenessTimer = null
     }
     this.coordinator.fenceAndCloseNow(hostCloseReason)
@@ -232,7 +233,7 @@ export class DesktopRelayService {
       this.demandExpiryTimer = null
     }
     if (this.livenessTimer) {
-      clearInterval(this.livenessTimer)
+      this.livenessTimer.stop()
       this.livenessTimer = null
     }
     this.coordinator.stop()
@@ -301,7 +302,7 @@ export class DesktopRelayService {
       return
     }
     if (!this.livenessTimer) {
-      this.livenessTimer = setInterval(() => this.ensureLive(), RELAY_LIVENESS_INTERVAL_MS)
+      this.livenessTimer = startRepeatingTimer(() => this.ensureLive(), RELAY_LIVENESS_INTERVAL_MS)
     }
     if (this.demandExpiryTimer) {
       clearTimeout(this.demandExpiryTimer)

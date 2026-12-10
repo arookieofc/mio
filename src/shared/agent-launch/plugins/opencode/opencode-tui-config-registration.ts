@@ -1,7 +1,8 @@
-import { existsSync, readFileSync, realpathSync } from 'node:fs'
+import { readFileSync, realpathSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { applyEdits, modify, parse, type ParseError } from 'jsonc-parser'
+import { isDefinitiveAbsence } from '../../../errors/definitive-filesystem-absence'
 import {
   writeCanonicalOpenCodePluginAtomically,
   writeOverlayOpenCodePluginAtomically
@@ -15,10 +16,22 @@ export function registerOpenCodeTuiPlugin(
   entry: string,
   ownership: 'canonical' | 'overlay'
 ): void {
-  const configPath =
-    ['tui.jsonc', 'tui.json'].map((name) => join(configDir, name)).find(existsSync) ??
-    join(configDir, 'tui.json')
-  const text = existsSync(configPath) ? readFileSync(configPath, 'utf8') : '{}\n'
+  let configPath = join(configDir, 'tui.json')
+  let text = '{}\n'
+  let configExists = false
+  for (const name of ['tui.jsonc', 'tui.json']) {
+    const candidate = join(configDir, name)
+    try {
+      text = readFileSync(candidate, 'utf8')
+      configPath = candidate
+      configExists = true
+      break
+    } catch (error) {
+      if (!isDefinitiveAbsence(error)) {
+        throw error
+      }
+    }
+  }
   const errors: ParseError[] = []
   const config: unknown = parse(text, errors, { allowTrailingComma: true })
   if (errors.length || typeof config !== 'object' || !config || Array.isArray(config)) {
@@ -30,7 +43,7 @@ export function registerOpenCodeTuiPlugin(
       'Cannot register OpenCode TUI plugin in invalid plugin list'
     )
   }
-  const sourceDir = existsSync(configPath) ? dirname(realpathSync(configPath)) : configDir
+  const sourceDir = configExists ? dirname(realpathSync(configPath)) : configDir
   const entries: unknown[] = previous ?? []
   const plugin = pathToFileURL(entry).href
   const rebase = (item: unknown): unknown =>

@@ -157,13 +157,33 @@ export function useAppSessionPersistence(): void {
 
   // Hard kills skip beforeunload; periodically retain agent resume IDs, without expensive scrollback capture.
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      if (!shouldPersistWorkspaceSession(useAppStore.getState())) {
+    let disposed = false
+    let timer: number | null = null
+    const schedule = (): void => {
+      if (disposed) {
         return
       }
-      useAppStore.getState().captureAllSleepingAgentSessions('periodic')
-    }, SLEEPING_AGENT_RESUME_CAPTURE_INTERVAL_MS)
-    return () => window.clearInterval(timer)
+      timer = window.setTimeout(() => {
+        timer = null
+        if (disposed) {
+          return
+        }
+        if (
+          (typeof document === 'undefined' || document.visibilityState === 'visible') &&
+          shouldPersistWorkspaceSession(useAppStore.getState())
+        ) {
+          useAppStore.getState().captureAllSleepingAgentSessions('periodic')
+        }
+        schedule()
+      }, SLEEPING_AGENT_RESUME_CAPTURE_INTERVAL_MS)
+    }
+    schedule()
+    return () => {
+      disposed = true
+      if (timer !== null) {
+        window.clearTimeout(timer)
+      }
+    }
   }, [])
 
   // App remains mounted on Landing, where File→Exit/Ctrl+Q still need a listener (#5144).

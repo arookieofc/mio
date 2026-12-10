@@ -2,7 +2,7 @@ import { legacyDestinationFileIdentity } from './journal-legacy-retirement-files
 import { JournalForkStages } from './journal-fork-stages'
 import { JOURNAL_ASYNC_QUESTION_INDEXES } from './database/journal-async-question-index'
 import { JOURNAL_ENDED_TURN_COUNTS_SCHEMA } from './database/journal-ended-turn-counts'
-import { runJournalTransaction } from './database/journal-database'
+import { runJournalTransaction } from './database/journal-database-worker'
 import { mkdirSync, lstatSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { parentPort, workerData } from 'node:worker_threads'

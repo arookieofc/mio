@@ -25,7 +25,7 @@ export type PanelWatchdog = {
 export function createPanelWatchdog(options: PanelWatchdogOptions): PanelWatchdog {
   const pingIntervalMs = options.pingIntervalMs ?? PANEL_WATCHDOG_PING_INTERVAL_MS
   const pongTimeoutMs = options.pongTimeoutMs ?? PANEL_WATCHDOG_PONG_TIMEOUT_MS
-  let pingTimer: ReturnType<typeof setInterval> | null = null
+  let pingTimer: ReturnType<typeof setTimeout> | null = null
   let deadlineTimer: ReturnType<typeof setTimeout> | null = null
   let nextPingId = 0
   let awaitedPingId: number | null = null
@@ -38,6 +38,29 @@ export function createPanelWatchdog(options: PanelWatchdogOptions): PanelWatchdo
       clearTimeout(deadlineTimer)
       deadlineTimer = null
     }
+  }
+
+  const clearPingTimer = (): void => {
+    if (pingTimer !== null) {
+      clearTimeout(pingTimer)
+      pingTimer = null
+    }
+  }
+
+  const scheduleNextPing = (): void => {
+    clearPingTimer()
+    if (!active) {
+      return
+    }
+    const scheduledGeneration = generation
+    pingTimer = setTimeout(() => {
+      pingTimer = null
+      if (!active || generation !== scheduledGeneration) {
+        return
+      }
+      ping()
+      scheduleNextPing()
+    }, pingIntervalMs)
   }
 
   const ping = (): void => {
@@ -55,10 +78,7 @@ export function createPanelWatchdog(options: PanelWatchdogOptions): PanelWatchdo
     deadlineTimer = setTimeout(() => {
       if (active && generation === deadlineGeneration && awaitedPingId !== null) {
         active = false
-        if (pingTimer) {
-          clearInterval(pingTimer)
-          pingTimer = null
-        }
+        clearPingTimer()
         deadlineTimer = null
         awaitedPingId = null
         options.onUnresponsive()
@@ -76,7 +96,6 @@ export function createPanelWatchdog(options: PanelWatchdogOptions): PanelWatchdo
       active = true
       awaitedPingId = null
       clearDeadline()
-      pingTimer = setInterval(ping, pingIntervalMs)
       unsubscribeVisibility?.()
       // Ping immediately on resume instead of waiting out the interval that kept ticking while hidden.
       unsubscribeVisibility = subscribeWindowParkVisibility(() => {
@@ -85,16 +104,14 @@ export function createPanelWatchdog(options: PanelWatchdogOptions): PanelWatchdo
         }
       })
       ping()
+      scheduleNextPing()
     },
     stop() {
       active = false
       generation += 1
       unsubscribeVisibility?.()
       unsubscribeVisibility = null
-      if (pingTimer) {
-        clearInterval(pingTimer)
-        pingTimer = null
-      }
+      clearPingTimer()
       clearDeadline()
       awaitedPingId = null
     },

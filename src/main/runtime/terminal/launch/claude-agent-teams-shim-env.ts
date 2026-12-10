@@ -1,5 +1,5 @@
-import { chmod, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
-import { accessSync, constants, existsSync } from 'node:fs'
+import { access, chmod, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { constants } from 'node:fs'
 import { homedir } from 'node:os'
 import { delimiter, dirname, isAbsolute, join } from 'node:path'
 import {
@@ -47,7 +47,7 @@ export async function buildClaudeAgentTeamsLaunchPlan(args: {
       env: { CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS: '1' }
     }
   }
-  const shimBin = resolveClaudeAgentTeamsShimBin(args.baseEnv)
+  const shimBin = await resolveClaudeAgentTeamsShimBin(args.baseEnv)
   if (!shimBin) {
     // Refuse cwd-relative CLI resolution when no absolute binary can be found.
     return {
@@ -64,9 +64,9 @@ export async function buildClaudeAgentTeamsLaunchPlan(args: {
   }
 }
 
-export function resolveClaudeAgentTeamsShimBin(
+export async function resolveClaudeAgentTeamsShimBin(
   env: Record<string, string | undefined> = process.env
-): string | null {
+): Promise<string | null> {
   // Windows environments may spell this key Path.
   const pathValue = env[resolvePathEnvKey(env, process.platform)]
   const rawOverride = env.MIO_AGENT_TEAMS_SHIM_BIN
@@ -74,7 +74,7 @@ export function resolveClaudeAgentTeamsShimBin(
   const override = rawOverride
     ? isAbsolute(rawOverride)
       ? rawOverride
-      : findExecutableOnPath(rawOverride, pathValue)
+      : await findExecutableOnPath(rawOverride, pathValue)
     : null
   // Inherited team overrides may point at an older leader’s stale GUI binary.
   const inheritedFromTeam = Boolean(env.MIO_AGENT_TEAMS_TEAM_ID)
@@ -83,21 +83,23 @@ export function resolveClaudeAgentTeamsShimBin(
   }
   // Headless hosts lack resourcesPath; prefer their launcher before PATH can select AppImage’s GUI binary.
   const hostLauncher = hasAppEnvironment() ? getAppEnvironment().getCliLauncherPath?.() : null
-  if (hostLauncher && isAbsolute(hostLauncher) && isExecutableFile(hostLauncher)) {
+  if (hostLauncher && isAbsolute(hostLauncher) && (await isExecutableFile(hostLauncher))) {
     return hostLauncher
   }
   const bundled = process.resourcesPath
     ? getBundledLauncherPath(process.platform, process.resourcesPath)
     : null
-  if (bundled && isExecutableFile(bundled)) {
+  if (bundled && (await isExecutableFile(bundled))) {
     return bundled
   }
   if (override) {
     return override
   }
   return (
-    findExecutableOnPath(process.platform === 'win32' ? 'mio-dev.cmd' : 'mio-dev', pathValue) ??
-    findExecutableOnPath(getMioCliCommandNameForPlatform(process.platform), pathValue)
+    (await findExecutableOnPath(
+      process.platform === 'win32' ? 'mio-dev.cmd' : 'mio-dev',
+      pathValue
+    )) ?? (await findExecutableOnPath(getMioCliCommandNameForPlatform(process.platform), pathValue))
   )
 }
 
@@ -105,26 +107,26 @@ function defaultShimRoot(): string {
   return join(homedir(), '.mio', 'claude-agent-teams-bin')
 }
 
-function findExecutableOnPath(command: string, pathValue: string | undefined): string | null {
+async function findExecutableOnPath(
+  command: string,
+  pathValue: string | undefined
+): Promise<string | null> {
   for (const directory of pathValue?.split(delimiter) ?? []) {
     // Empty/relative PATH entries could execute a cwd-planted binary with the team token.
     if (!directory || !isAbsolute(directory)) {
       continue
     }
     const candidate = join(directory, command)
-    if (isExecutableFile(candidate)) {
+    if (await isExecutableFile(candidate)) {
       return candidate
     }
   }
   return null
 }
 
-function isExecutableFile(candidate: string): boolean {
+async function isExecutableFile(candidate: string): Promise<boolean> {
   try {
-    if (!existsSync(candidate)) {
-      return false
-    }
-    accessSync(candidate, process.platform === 'win32' ? constants.F_OK : constants.X_OK)
+    await access(candidate, process.platform === 'win32' ? constants.F_OK : constants.X_OK)
     return true
   } catch {
     return false

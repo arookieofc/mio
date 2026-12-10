@@ -1,7 +1,17 @@
 import { randomUUID } from 'node:crypto'
-import { existsSync, type Dirent } from 'node:fs'
+import type { Dirent } from 'node:fs'
 
-import { lstat, readlink, readdir, rename, rm, rmdir, symlink, unlink } from 'node:fs/promises'
+import {
+  access,
+  lstat,
+  readlink,
+  readdir,
+  rename,
+  rm,
+  rmdir,
+  symlink,
+  unlink
+} from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import {
   APPIMAGE_SOURCE_RECORD_NAME,
@@ -153,12 +163,15 @@ async function pruneNamespace(
       continue
     } else if (
       protectedRoots.has(resolve(entryPath)) ||
-      (existsSync(getAppImageActiveExtractionPath(entryPath)) &&
+      ((await access(getAppImageActiveExtractionPath(entryPath)).then(
+        () => true,
+        () => false
+      )) &&
         !(await isOlderThanGrace(getAppImageActiveExtractionPath(entryPath))))
     ) {
       continue
     }
-    residentScan ??= scanResidentExecutables()
+    residentScan ??= await scanResidentExecutables()
     if (await isGenerationInUse(cacheRootPath, entryPath, residentScan)) {
       continue
     }
@@ -178,7 +191,7 @@ async function isGenerationInUse(
   rootPath: string,
   residentScan: ResidentExecutableScan
 ): Promise<boolean> {
-  const resident = residencyOfGeneration(residentScan, rootPath)
+  const resident = await residencyOfGeneration(residentScan, rootPath)
   if (resident.status !== 'exited') {
     return true
   }

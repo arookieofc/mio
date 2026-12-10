@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
+import { mkdirSync, readFileSync, rmSync } from 'node:fs'
 import { dirname } from 'node:path'
+import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
 import { publishProfileStateDatabase } from '../database/profile-state-database-publication'
 import { ensureProfileStateAuthorityMarker } from '../database/profile-state-authority-marker'
 import { openProfileStateDatabase } from '../database/profile-state-database'
@@ -80,9 +81,14 @@ function assertMigrationSourceUnchanged(options: ProfileStateMigrationOptions): 
   ) {
     throw new Error('Profile state storage changed while importing legacy JSON')
   }
-  const currentJson = existsSync(options.dataFile)
-    ? readFileSync(options.dataFile, 'utf8')
-    : undefined
+  let currentJson: string | undefined
+  try {
+    currentJson = readFileSync(options.dataFile, 'utf8')
+  } catch (error) {
+    if (!isDefinitiveAbsence(error)) {
+      throw error
+    }
+  }
   if (currentJson !== options.expectedLegacyJson) {
     throw new Error('Profile state JSON changed while importing legacy JSON')
   }

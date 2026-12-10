@@ -9,7 +9,7 @@ import { botMailSession, botMailSessionStillCurrent } from '../../../bots/bot-ma
 import { ownerCommentAttachmentBody } from '../../../bots/bot-item-comment-attachment-body'
 import { takeAdmittedCommentClaim } from '../../../bots/bot-item-comment-admitted-claims'
 import type { AgentJournalMessageItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
-import { isAgentSessionAttachmentExpiredError } from '../../../native-chat/agent-session-attachments/agent-session-attachment-claims'
+import { isAgentSessionAttachmentExpiredError } from '../../../native-chat/agent-session-attachments/agent-session-attachment-expired-error'
 import {
   getAgentSessionAttachmentClaimer,
   getAgentSessionAttachmentStore,

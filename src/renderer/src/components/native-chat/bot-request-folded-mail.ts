@@ -6,6 +6,7 @@ import { useSyncExternalStore } from 'react'
 import type { AgentMessageSource } from '../../../../shared/agent-session/journal/agent-session-message-source'
 import { mailNoticeMessageIds } from '../../../../shared/bots/bot-request-card-view'
 
+const MAX_FOLDED_MAIL_IDS = 1_000
 const folded = new Set<string>()
 const listeners = new Set<() => void>()
 
@@ -16,6 +17,12 @@ export function foldBotRequestMail(ids: readonly string[]): void {
   }
   for (const id of fresh) {
     folded.add(id)
+  }
+  for (const oldest of folded) {
+    if (folded.size <= MAX_FOLDED_MAIL_IDS) {
+      break
+    }
+    folded.delete(oldest)
   }
   for (const listener of listeners) {
     listener()

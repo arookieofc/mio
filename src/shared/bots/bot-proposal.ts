@@ -37,18 +37,20 @@ export function refusedForOlderHostPurposeLimit(
 }
 
 /** What goes into the new bot's SOUL.md. */
-export const BotProposalSeedSchema = z.object({
-  /** One sentence: what the bot is for. SOUL.md's first paragraph, so `bot list` shows it. */
-  purpose: line(BOT_PURPOSE_MAX_LENGTH),
-  watches: line(300).optional(),
-  does: line(500).optional(),
-  /** Where and how often it reports ("Here, weekday mornings"). */
-  reports: line(200).optional(),
-  /** Automations it should set up once its owner agrees ("Weekdays 9:00: triage new relay issues"). */
-  automations: z.array(line(200)).max(3).optional(),
-  /** A built-in template's id; an id this build doesn't know shows no "From" line. */
-  templateId: z.string().max(64).optional()
-})
+export const BotProposalSeedSchema = lazyZodSchema(() =>
+  z.object({
+    /** One sentence: what the bot is for. SOUL.md's first paragraph, so `bot list` shows it. */
+    purpose: line(BOT_PURPOSE_MAX_LENGTH),
+    watches: line(300).optional(),
+    does: line(500).optional(),
+    /** Where and how often it reports ("Here, weekday mornings"). */
+    reports: line(200).optional(),
+    /** Automations it should set up once its owner agrees ("Weekdays 9:00: triage new relay issues"). */
+    automations: z.array(line(200)).max(3).optional(),
+    /** A built-in template's id; an id this build doesn't know shows no "From" line. */
+    templateId: z.string().max(64).optional()
+  })
+)
 
 export type BotProposalSeed = z.infer<typeof BotProposalSeedSchema>
 

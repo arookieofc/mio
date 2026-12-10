@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
-import { createReadStream, statSync } from 'node:fs'
+import { createReadStream } from 'node:fs'
+import { stat } from 'node:fs/promises'
 import {
   DOWNLOAD_RETRY_DELAYS_MS,
   MAX_NO_PROGRESS_ATTEMPTS,
@@ -13,9 +14,9 @@ import { SpeechModelHttpDownload } from './speech-model-http-download'
 import { delayUnlessAborted } from '../../shared/concurrency/abort-aware-delay'
 
 export abstract class SpeechModelDownloadTransport extends SpeechModelHttpDownload {
-  protected getPartialDownloadBytes(filePath: string): number {
+  protected async getPartialDownloadBytes(filePath: string): Promise<number> {
     try {
-      return statSync(filePath).size
+      return (await stat(filePath)).size
     } catch {
       return 0
     }
@@ -36,7 +37,7 @@ export abstract class SpeechModelDownloadTransport extends SpeechModelHttpDownlo
     const totals: DownloadTotals = { totalBytes: expectedSize, completedBytes, modelTotalBytes }
     for (;;) {
       requestCount += 1
-      const offset = this.getPartialDownloadBytes(filePath)
+      const offset = await this.getPartialDownloadBytes(filePath)
       // The final write can precede transport failure; SHA-256 remains authoritative.
       if (offset === totals.totalBytes) {
         return
@@ -63,7 +64,7 @@ export abstract class SpeechModelDownloadTransport extends SpeechModelHttpDownlo
           offset,
           totals
         )
-        const receivedBytes = this.getPartialDownloadBytes(filePath)
+        const receivedBytes = await this.getPartialDownloadBytes(filePath)
         if (receivedBytes === totals.totalBytes) {
           return
         }
@@ -86,7 +87,7 @@ export abstract class SpeechModelDownloadTransport extends SpeechModelHttpDownlo
         if (isAborted() || signal.aborted) {
           throw err
         }
-        const receivedBytes = this.getPartialDownloadBytes(filePath)
+        const receivedBytes = await this.getPartialDownloadBytes(filePath)
         if (receivedBytes === totals.totalBytes) {
           return
         }

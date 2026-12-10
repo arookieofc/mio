@@ -102,7 +102,7 @@ export class MacOSNativeProviderClient {
   }
   private async send(method: NativeMethod, params: unknown): Promise<unknown> {
     const id = this.nextId++
-    const helperExecutablePath = resolveMacOSComputerUseExecutablePath()
+    const helperExecutablePath = await resolveMacOSComputerUseExecutablePath()
     if (!helperExecutablePath) {
       throw new RuntimeClientError('accessibility_error', 'Mio Computer Use.app was not found')
     }

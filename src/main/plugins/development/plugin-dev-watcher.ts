@@ -1,10 +1,9 @@
-import { realpathSync, statSync, type BigIntStats } from 'node:fs'
+import type { BigIntStats } from 'node:fs'
 import { realpath, stat } from 'node:fs/promises'
 import { basename, dirname, resolve } from 'node:path'
 import { subscribeViaWatcherProcess } from '../../ipc/filesystem/watcher-process/parcel-watcher-process'
 import type { WatcherProcessSubscribeOptions } from '../../ipc/filesystem/watcher-process/parcel-watcher-process-protocol'
 import type { WatcherProcessSubscription } from '../../ipc/filesystem/watcher-process/parcel-watcher-process-subscription'
-import { resolveWatcherRootPaths } from '../../ipc/filesystem/watcher-process/root-paths/watcher-event-root-path-rewrite'
 import { watcherDirectoryIdentity } from '../../ipc/filesystem/watcher-process/root-paths/watcher-directory-identity'
 import { bumpPluginDevRevision, recordPluginDevEdit } from './plugin-dev-revision'
 import { isIgnoredPluginDevPath, pluginDevWatchIgnoreOptions } from './plugin-dev-watcher-ignore'
@@ -14,8 +13,19 @@ function releaseSubscription(subscription: WatcherProcessSubscription): void {
   void subscription.unsubscribe().catch(() => undefined)
 }
 
-function addPluginRootParent(parentNames: Map<string, Set<string>>, root: string): void {
-  const { watchRoot: parent } = resolveWatcherRootPaths(dirname(root))
+async function resolveRealpathOrSelf(candidate: string): Promise<string> {
+  try {
+    return await realpath(candidate)
+  } catch {
+    return candidate
+  }
+}
+
+async function addPluginRootParent(
+  parentNames: Map<string, Set<string>>,
+  root: string
+): Promise<void> {
+  const parent = await resolveRealpathOrSelf(dirname(root))
   const names = parentNames.get(parent) ?? new Set<string>()
   names.add(basename(root))
   parentNames.set(parent, names)
@@ -29,9 +39,11 @@ function pluginRootBinding(physicalRoot: string, entry: BigIntStats): PluginRoot
   return entry.isDirectory() ? { physicalRoot, identity: watcherDirectoryIdentity(entry) } : null
 }
 
-function readPluginRootBindingSync(physicalRoot: string): PluginRootBinding | null {
+async function readPluginRootBindingAtPhysicalRoot(
+  physicalRoot: string
+): Promise<PluginRootBinding | null> {
   try {
-    return pluginRootBinding(physicalRoot, statSync(physicalRoot, { bigint: true }))
+    return pluginRootBinding(physicalRoot, await stat(physicalRoot, { bigint: true }))
   } catch {
     return null
   }
@@ -61,28 +73,50 @@ export class PluginDevWatcher {
     onWatcherError?: PluginDevWatcherError
   ): void {
     this.stopSubscriptions()
+    const generation = this.generation
     const requestedRoots = new Set(devPaths.map((path) => resolve(path)))
     for (const path of this.physicalRoots.keys()) {
       if (!requestedRoots.has(path)) {
         this.physicalRoots.delete(path)
       }
     }
+    void this.startGeneration(generation, requestedRoots, refresh, onWatcherError)
+  }
+
+  private async startGeneration(
+    generation: number,
+    requestedRoots: ReadonlySet<string>,
+    refresh: () => void,
+    onWatcherError?: PluginDevWatcherError
+  ): Promise<void> {
     const parentNames = new Map<string, Set<string>>()
     for (const requestedRoot of requestedRoots) {
-      const { watchRoot } = resolveWatcherRootPaths(requestedRoot, {
-        realpath: (candidate) => {
-          const physicalRoot = realpathSync.native(candidate)
-          this.physicalRoots.set(requestedRoot, physicalRoot)
-          return physicalRoot
+      let watchRoot = requestedRoot
+      try {
+        watchRoot = await realpath(requestedRoot)
+        if (generation !== this.generation) {
+          return
         }
-      })
-      this.rootBindings.set(requestedRoot, readPluginRootBindingSync(watchRoot))
+        this.physicalRoots.set(requestedRoot, watchRoot)
+      } catch {
+        if (generation !== this.generation) {
+          return
+        }
+      }
+      const binding = await readPluginRootBindingAtPhysicalRoot(watchRoot)
+      if (generation !== this.generation) {
+        return
+      }
+      this.rootBindings.set(requestedRoot, binding)
       // macOS parent streams are recursive; Windows child edits also report parent names.
       if (process.platform !== 'darwin' && process.platform !== 'win32') {
         // A dangling symlink still needs its last physical parent watched.
         const physicalRoot = this.physicalRoots.get(requestedRoot) ?? watchRoot
         for (const root of new Set([requestedRoot, physicalRoot])) {
-          addPluginRootParent(parentNames, root)
+          await addPluginRootParent(parentNames, root)
+          if (generation !== this.generation) {
+            return
+          }
         }
       }
       this.subscribe(
@@ -92,15 +126,21 @@ export class PluginDevWatcher {
           ...pluginDevWatchIgnoreOptions()
         },
         false,
+        Boolean(binding),
         refresh,
         onWatcherError
       )
     }
     for (const [parent, names] of parentNames) {
+      const retrySetupFailure = (await readPluginRootBindingAtPhysicalRoot(parent)) !== null
+      if (generation !== this.generation) {
+        return
+      }
       this.subscribe(
         parent,
         { mode: 'shallow', include: [...names] },
         true,
+        retrySetupFailure,
         refresh,
         onWatcherError
       )
@@ -163,13 +203,11 @@ export class PluginDevWatcher {
     path: string,
     options: WatcherProcessSubscribeOptions,
     parent: boolean,
+    retrySetupFailure: boolean,
     refresh: () => void,
     onWatcherError?: PluginDevWatcherError
   ): void {
     const generation = this.generation
-    const retrySetupFailure = parent
-      ? readPluginRootBindingSync(path) !== null
-      : !!this.rootBindings.get(path)
     let subscription: WatcherProcessSubscription | null = null
     let closed = false
     const isActive = (): boolean => generation === this.generation && !closed

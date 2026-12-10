@@ -13,10 +13,7 @@ import {
   subscribeHiddenVmCheckouts,
   withoutHiddenVmWorktreesByRepo
 } from '@/runtime/ephemeral-vm/vm-create-hidden-checkouts'
-import {
-  selectPaletteIndexStatusSnapshot,
-  selectPaletteStatusInputs
-} from './worktree-jump-palette-status-inputs'
+import { selectPaletteIndexStatusSnapshot } from './worktree-jump-palette-status-inputs'
 import { selectWorktreePaletteCacheInputs } from '@/components/cmd-j/worktree-palette-cache-inputs'
 import { resolveQualifiedIndexedFolderWorkspace } from '@/store/folder-workspaces/folder-workspace-record-index'
 import {
@@ -29,9 +26,9 @@ import type { Worktree } from '../../../../../shared/worktree/types'
 
 const NO_WORKTREES_BY_REPO: AppState['worktreesByRepo'] = {}
 const NO_WORKSPACES: Worktree[] = []
-const NO_UNIFIED_TABS: AppState['unifiedTabsByWorktree'] = {}
-const NO_BROWSER_PAGES: AppState['browserPagesByWorkspace'] = {}
 const NO_OPEN_FILES: AppState['openFiles'] = []
+// Shared frozen empty record for inactive per-field palette subscriptions; never has no keys.
+const EMPTY_PALETTE_FIELD_RECORD: Readonly<Record<string, never>> = Object.freeze({})
 
 export function useWorktreeJumpPaletteStoreState({
   visible,
@@ -94,8 +91,68 @@ export function useWorktreeJumpPaletteStoreState({
   const pluginCommands = usePluginCommands()
   const pluginNewFiles = usePluginNewFiles()
   const paletteStatusInputsActive = (visible || lingering) && resultsReady
-  const { ptyIdsByTabId, terminalLayoutsByTabId, tabsByWorktree } = useAppStore(
-    useShallow((state) => selectPaletteStatusInputs(state, paletteStatusInputsActive))
+  // Per-field subscriptions keep tab membership and PTY liveness live through the close animation
+  // while inactive selectors share one frozen empty record, so closed palettes never wake on churn.
+  const inactivePaletteRecord = EMPTY_PALETTE_FIELD_RECORD
+  const ptyIdsByTabId = useAppStore((state) =>
+    paletteStatusInputsActive
+      ? // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- the jump palette renders one row per worktree, so it consumes every fleet-map entry while open; inactive palettes share the frozen empty record.
+        state.ptyIdsByTabId
+      : inactivePaletteRecord
+  )
+  const terminalLayoutsByTabId = useAppStore((state) =>
+    paletteStatusInputsActive
+      ? // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- the jump palette renders one row per worktree, so it consumes every fleet-map entry while open; inactive palettes share the frozen empty record.
+        state.terminalLayoutsByTabId
+      : inactivePaletteRecord
+  )
+  const tabsByWorktree = useAppStore((state) =>
+    paletteStatusInputsActive
+      ? // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- the jump palette renders one row per worktree, so it consumes every fleet-map entry while open; inactive palettes share the frozen empty record.
+        state.tabsByWorktree
+      : inactivePaletteRecord
+  )
+  const unifiedTabsByWorktree = useAppStore((state) =>
+    paletteStatusInputsActive
+      ? // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- the jump palette renders one row per worktree, so it consumes every fleet-map entry while open; inactive palettes share the frozen empty record.
+        state.unifiedTabsByWorktree
+      : inactivePaletteRecord
+  )
+  const browserTabsByWorktree = useAppStore((state) =>
+    paletteStatusInputsActive
+      ? // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- the jump palette renders one row per worktree, so it consumes every fleet-map entry while open; inactive palettes share the frozen empty record.
+        state.browserTabsByWorktree
+      : inactivePaletteRecord
+  )
+  const browserPagesByWorkspace = useAppStore((state) =>
+    paletteStatusInputsActive
+      ? // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- the jump palette renders one row per worktree, so it consumes every fleet-map entry while open; inactive palettes share the frozen empty record.
+        state.browserPagesByWorkspace
+      : inactivePaletteRecord
+  )
+  const activeTabIdByWorktree = useAppStore((state) =>
+    paletteStatusInputsActive
+      ? // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- the jump palette renders one row per worktree, so it consumes every fleet-map entry while open; inactive palettes share the frozen empty record.
+        state.activeTabIdByWorktree
+      : inactivePaletteRecord
+  )
+  const activeGroupIdByWorktree = useAppStore((state) =>
+    paletteStatusInputsActive
+      ? // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- the jump palette renders one row per worktree, so it consumes every fleet-map entry while open; inactive palettes share the frozen empty record.
+        state.activeGroupIdByWorktree
+      : inactivePaletteRecord
+  )
+  const groupsByWorktree = useAppStore((state) =>
+    paletteStatusInputsActive
+      ? // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- the jump palette renders one row per worktree, so it consumes every fleet-map entry while open; inactive palettes share the frozen empty record.
+        state.groupsByWorktree
+      : inactivePaletteRecord
+  )
+  const lastVisitedAtByWorktreeId = useAppStore((state) =>
+    paletteStatusInputsActive
+      ? // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- the jump palette renders one row per worktree, so it consumes every fleet-map entry while open; inactive palettes share the frozen empty record.
+        state.lastVisitedAtByWorktreeId
+      : inactivePaletteRecord
   )
   const { prCache, issueCache, hostedReviewCache } = useAppStore(
     useShallow((state) => selectWorktreePaletteCacheInputs(state, paletteStatusInputsActive))
@@ -108,18 +165,10 @@ export function useWorktreeJumpPaletteStoreState({
   )
   const activeTabType = useAppStore((state) => state.activeTabType)
   const activeTabId = useAppStore((state) => state.activeTabId)
-  const activeTabIdByWorktree = useAppStore((state) => state.activeTabIdByWorktree)
   const activeFileId = useAppStore((state) => state.activeFileId)
   const activeFileIdByWorktree = useAppStore((state) => state.activeFileIdByWorktree)
   const activeTabTypeByWorktree = useAppStore((state) => state.activeTabTypeByWorktree)
   const activeBrowserTabId = useAppStore((state) => state.activeBrowserTabId)
-  const browserTabsByWorktree = useAppStore((state) => state.browserTabsByWorktree)
-  const browserPagesByWorkspace = useAppStore((state) =>
-    resultsReady ? state.browserPagesByWorkspace : NO_BROWSER_PAGES
-  )
-  const unifiedTabsByWorktree = useAppStore((state) =>
-    resultsReady ? state.unifiedTabsByWorktree : NO_UNIFIED_TABS
-  )
   const structuredChatSleptAtByPaneKey = useAppStore(
     (state) => state.structuredChatSleptAtByPaneKey
   )
@@ -130,17 +179,15 @@ export function useWorktreeJumpPaletteStoreState({
   )
   const {
     agentStatusByPaneKey,
+    paneForegroundAgentByPaneKey,
     runtimePaneTitlesByTabId,
     unreadTerminalTabs,
     unreadAgentCompletionPanes
   } = paletteIndexStatus
   const openFiles = useAppStore((state) => (resultsReady ? state.openFiles : NO_OPEN_FILES))
-  const activeGroupIdByWorktree = useAppStore((state) => state.activeGroupIdByWorktree)
-  const groupsByWorktree = useAppStore((state) => state.groupsByWorktree)
   const sleepingAgentSessionsByPaneKey = useAppStore(
     (state) => state.sleepingAgentSessionsByPaneKey
   )
-  const paneForegroundAgentByPaneKey = useAppStore((state) => state.paneForegroundAgentByPaneKey)
   const settings = useAppStore((state) => state.settings)
   const worktreeVisibilityDefaultsByHost = useAppStore(
     (state) => state.worktreeVisibilityDefaultsByHost
@@ -162,7 +209,6 @@ export function useWorktreeJumpPaletteStoreState({
   const alwaysShowDefaultBranchWorkspace = useAppStore(
     (state) => state.alwaysShowDefaultBranchWorkspace
   )
-  const lastVisitedAtByWorktreeId = useAppStore((state) => state.lastVisitedAtByWorktreeId)
   const workspacePortScan = useAppStore((state) => state.workspacePortScan?.result ?? null)
   const openNewBrowserTabInActiveWorkspace = useAppStore(
     (state) => state.openNewBrowserTabInActiveWorkspace

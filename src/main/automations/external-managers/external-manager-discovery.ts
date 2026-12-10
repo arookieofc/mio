@@ -1,6 +1,5 @@
+import { access, readFile } from 'node:fs/promises'
 import { isRecord } from '../../../shared/validation/is-record'
-import { existsSync } from 'node:fs'
-import { readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import type {
@@ -16,7 +15,11 @@ const PROVIDER_LABELS: Record<ExternalAutomationProvider, string> = {
 }
 
 async function readLocalOpenClawJobs(): Promise<unknown[]> {
-  if (!existsSync(OPENCLAW_JOBS_FILE)) {
+  const exists = await access(OPENCLAW_JOBS_FILE).then(
+    () => true,
+    () => false
+  )
+  if (!exists) {
     return []
   }
   const content = await readFile(OPENCLAW_JOBS_FILE, 'utf-8')

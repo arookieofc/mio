@@ -1,5 +1,4 @@
 import { fork, type ChildProcess } from 'node:child_process'
-
 import {
   PLUGIN_WORKER_INVOKE_TIMEOUT_MS,
   PLUGIN_WORKER_READY_TIMEOUT_MS,

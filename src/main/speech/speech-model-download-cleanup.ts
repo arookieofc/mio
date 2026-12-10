@@ -1,9 +1,12 @@
-import { rmSync } from 'node:fs'
+import { rm } from 'node:fs/promises'
 
-export function removeModelDownloadStaging(stagingDir: string, legacyArchivePath: string): void {
+export async function removeModelDownloadStaging(
+  stagingDir: string,
+  legacyArchivePath: string
+): Promise<void> {
   for (const path of [stagingDir, legacyArchivePath]) {
     try {
-      rmSync(path, { recursive: true, force: true })
+      await rm(path, { recursive: true, force: true })
     } catch {
       // best-effort
     }

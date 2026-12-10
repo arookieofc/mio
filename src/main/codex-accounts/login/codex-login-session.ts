@@ -1,21 +1,17 @@
 import { join } from 'node:path'
+import { startRepeatingTimer, type RepeatingTimerHandle } from '../../lib/repeating-timer'
 import type { WindowsHostInteractiveLoginSpawn } from '../../providers/shell-launch/windows/windows-interactive-login-spawn'
-import { buildWindowsHostInteractiveLoginSpawn } from '../../providers/shell-launch/windows/windows-interactive-login-spawn'
-import { withCliRuntimeOnPath } from '../../../shared/shell/command-resolution/node-cli-command-resolution'
 import { CODEX_LOGIN_CANCELLED_MESSAGE } from '../../../shared/agent-accounts/codex/codex-auth-errors'
 import { parseWslUncPath } from '../../../shared/file-access/wsl-paths'
-import { resolveCodexCommand } from '../../codex-cli/command'
 import { codexSpawnEnoent } from '../../codex-cli/windows-only-agent-cli'
-import { getSpawnArgsForWindows } from '../../../shared/shell/launch/windows-batch-spawn'
-import { runWslProcess } from '../../wsl/execution/wsl-runner'
 import { parseCodexLoginAuthUrl } from './codex-login-auth-url'
 import { DEVICE_AUTH_TIMEOUT_MS, parseCodexDeviceAuthPrompt } from './codex-device-auth-prompt'
-import { loginAuthChanged, readLoginAuthSnapshot } from './codex-login-auth-snapshot'
 import {
-  buildWslCodexAvailabilityScript,
-  buildWslCodexLoginArgs,
-  WSL_CODEX_AVAILABILITY_TIMEOUT_MS
-} from '../../codex-cli/wsl-codex-command'
+  loginAuthChanged,
+  readLoginAuthSnapshot,
+  readLoginAuthSnapshotAsync
+} from './codex-login-auth-snapshot'
+import { buildWslCodexLoginArgs } from '../../codex-cli/wsl-codex-command'
 
 // Allow copied-link sign-ins to finish across browsers and password managers.
 const LOGIN_TIMEOUT_MS = 180_000
@@ -107,7 +103,7 @@ async function runCodexLoginProcess(
   // Reauthentication requires changed credential bytes; avoid pre-spawn UNC reads for WSL.
   const initialAuthSnapshot = wslInfo
     ? null
-    : readLoginAuthSnapshot(join(managedHomePath, 'auth.json'))
+    : await readLoginAuthSnapshotAsync(join(managedHomePath, 'auth.json'))
   const hasAuthBaseline = !wslInfo
   if (cancellation.isCancelled()) {
     throw new Error(CODEX_LOGIN_CANCELLED_MESSAGE)
@@ -175,7 +171,7 @@ async function runCodexLoginProcess(
     const [readStdout, readStderr] = [readLoginStream(), readLoginStream()]
 
     let timeout: ReturnType<typeof setTimeout> | null = null
-    let authWatchInterval: ReturnType<typeof setInterval> | null = null
+    let authWatchInterval: RepeatingTimerHandle | null = null
     let postAuthExitTimeout: ReturnType<typeof setTimeout> | null = null
     let loginTreeKilledAfterAuth = false
     const authJsonPath = join(managedHomePath, 'auth.json')
@@ -185,7 +181,7 @@ async function runCodexLoginProcess(
         timeout = null
       }
       if (authWatchInterval) {
-        clearInterval(authWatchInterval)
+        authWatchInterval.stop()
         authWatchInterval = null
       }
       if (postAuthExitTimeout) {
@@ -230,18 +226,29 @@ async function runCodexLoginProcess(
 
     // After credentials change, stop lingering Windows login processes that hold home files open.
     if (process.platform === 'win32' && !wslInfo) {
-      authWatchInterval = setInterval(() => {
-        if (!loginAuthChanged(initialAuthSnapshot, readLoginAuthSnapshot(authJsonPath))) {
+      let authPollInFlight = false
+      authWatchInterval = startRepeatingTimer(() => {
+        if (authPollInFlight || settled) {
           return
         }
-        if (authWatchInterval) {
-          clearInterval(authWatchInterval)
-          authWatchInterval = null
-        }
-        postAuthExitTimeout = setTimeout(() => {
-          loginTreeKilledAfterAuth = true
-          dependencies.killProcessTree(child, spawnConfig.interactiveLogin)
-        }, WINDOWS_LOGIN_POST_AUTH_EXIT_GRACE_MS)
+        authPollInFlight = true
+        void readLoginAuthSnapshotAsync(authJsonPath)
+          .then((snapshot) => {
+            if (settled || !loginAuthChanged(initialAuthSnapshot, snapshot)) {
+              return
+            }
+            if (authWatchInterval) {
+              authWatchInterval.stop()
+              authWatchInterval = null
+            }
+            postAuthExitTimeout = setTimeout(() => {
+              loginTreeKilledAfterAuth = true
+              dependencies.killProcessTree(child, spawnConfig.interactiveLogin)
+            }, WINDOWS_LOGIN_POST_AUTH_EXIT_GRACE_MS)
+          })
+          .finally(() => {
+            authPollInFlight = false
+          })
       }, WINDOWS_LOGIN_AUTH_POLL_INTERVAL_MS)
     }
 
@@ -258,13 +265,14 @@ async function runCodexLoginProcess(
 
     const onClose = async (closeEventCode: number | null): Promise<void> => {
       const code = (await spawnConfig.interactiveLogin?.readExitCode()) ?? closeEventCode
+      const finalAuthSnapshot =
+        code !== 0 && loginTreeKilledAfterAuth
+          ? await readLoginAuthSnapshotAsync(authJsonPath)
+          : undefined
       settle(() => {
         // A forced post-auth exit remains successful unless credentials are definitively absent.
         // An unreadable snapshot cannot revoke success and trigger destructive rollback.
-        if (
-          code === 0 ||
-          (loginTreeKilledAfterAuth && readLoginAuthSnapshot(authJsonPath) !== null)
-        ) {
+        if (code === 0 || (loginTreeKilledAfterAuth && finalAuthSnapshot !== null)) {
           resolvePromise()
           return
         }
@@ -286,56 +294,4 @@ async function runCodexLoginProcess(
   })
 }
 
-function createHostLoginSpawn(
-  managedHomePath: string,
-  deviceAuth: boolean
-): {
-  command: string
-  args: string[]
-  env: NodeJS.ProcessEnv
-  codexCommand: string
-  interactiveLogin: WindowsHostInteractiveLoginSpawn | null
-} {
-  const codexCommand = resolveCodexCommand()
-  const loginArgs = deviceAuth ? ['login', '--device-auth'] : ['login']
-  // Windows login needs a console to read paste-code and device-auth prompts.
-  const interactiveLogin =
-    process.platform === 'win32'
-      ? buildWindowsHostInteractiveLoginSpawn(codexCommand, loginArgs)
-      : null
-  const { spawnCmd, spawnArgs } = interactiveLogin
-    ? { spawnCmd: interactiveLogin.command, spawnArgs: interactiveLogin.args }
-    : getSpawnArgsForWindows(codexCommand, loginArgs)
-  return {
-    command: spawnCmd,
-    args: spawnArgs,
-    env: withCliRuntimeOnPath(codexCommand, { ...process.env, CODEX_HOME: managedHomePath }),
-    codexCommand,
-    interactiveLogin
-  }
-}
-
-async function assertWslCodexCliAvailable(wslInfo: {
-  distro: string
-  linuxPath: string
-}): Promise<void> {
-  // Include the login PATH so nvm-installed CLIs can be found.
-  const result = await runWslProcess({
-    distro: wslInfo.distro,
-    loginPath: 'preferred',
-    script: buildWslCodexAvailabilityScript(),
-    // POSIX command lookup; declared because the payload is opaque here.
-    shell: 'sh',
-    timeoutMs: WSL_CODEX_AVAILABILITY_TIMEOUT_MS
-  })
-  if (result.code !== 0 && !result.environmentResolved) {
-    // An unresolved login environment cannot prove the CLI is absent (#9725).
-    throw new Error('Could not check the Codex CLI in WSL. Try again.')
-  }
-  if (result.code !== 0 || result.timedOut) {
-    throw new Error(
-      `Codex CLI is not available in WSL ${wslInfo.distro}. Install Codex in that distro or switch Account location to Windows.`,
-      { cause: new Error(result.stderr.trim() || `codex lookup exited with ${result.code}`) }
-    )
-  }
-}
+import { assertWslCodexCliAvailable, createHostLoginSpawn } from './codex-login-spawn-environment'

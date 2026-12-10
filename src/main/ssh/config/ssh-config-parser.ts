@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { homedir } from 'node:os'
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
@@ -209,13 +208,9 @@ export function loadUserSshConfig(): SshConfigHost[] {
 /** The parsed hosts plus the Include-expanded text, which fingerprints the config for `ssh -G` caching. */
 export function loadUserSshConfigWithText(): { hosts: SshConfigHost[]; text: string } {
   const configPath = join(homedir(), '.ssh', 'config')
-  if (!existsSync(configPath)) {
-    return { hosts: [], text: '' }
-  }
-
   try {
     const text = expandSshConfigIncludes(configPath)
-    return { hosts: parseSshConfig(text), text }
+    return text ? { hosts: parseSshConfig(text), text } : { hosts: [], text: '' }
   } catch {
     console.warn(`[ssh] Failed to read SSH config at ${configPath}`)
     return { hosts: [], text: '' }

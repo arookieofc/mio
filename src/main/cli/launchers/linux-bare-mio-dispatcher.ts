@@ -39,8 +39,6 @@ export async function removeLinuxBareMioDispatcher(homePath = homedir()): Promis
   return false
 }
 
-// AppImage resources live on an ephemeral FUSE mount; dispatch through a persistent copy.
-
 async function isOwnedDispatcher(dispatcherPath: string): Promise<boolean> {
   try {
     return (

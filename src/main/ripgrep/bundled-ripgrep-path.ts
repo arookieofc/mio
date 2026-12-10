@@ -1,4 +1,4 @@
-import { existsSync, realpathSync } from 'node:fs'
+import { realpathSync } from 'node:fs'
 import { join } from 'node:path'
 import { getAppEnvironment, hasAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { quotePosixShell } from '../../shared/shell/launch/shell-argument-quoting'
@@ -44,12 +44,24 @@ function candidatePaths(platform: string): string[] {
   return candidates
 }
 
-function realpathOrSelf(path: string): string {
-  try {
-    return realpathSync(path)
-  } catch {
-    return path
+function resolveExistingCandidatePath(candidates: readonly string[]): string | null {
+  for (const candidate of candidates) {
+    try {
+      // Resolve pnpm symlinks because SSH uploads reject linked paths.
+      return realpathSync(candidate)
+    } catch (error) {
+      if (
+        typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        (error.code === 'ENOENT' || error.code === 'ENOTDIR')
+      ) {
+        continue
+      }
+      return candidate
+    }
   }
+  return null
 }
 
 // Hash failure must not break relay deployment; this key only gates upload.
@@ -57,9 +69,7 @@ function realpathOrSelf(path: string): string {
 /** Absolute path to Mio's own ripgrep for `platform`, or null when this install lacks it. */
 export function resolveBundledRipgrepPath(platform: BundledRipgrepPlatform): string | null {
   if (!resolvedPaths.has(platform)) {
-    const found = candidatePaths(platform).find((path) => existsSync(path))
-    // Resolve pnpm symlinks because SSH uploads reject linked paths.
-    resolvedPaths.set(platform, found ? realpathOrSelf(found) : null)
+    resolvedPaths.set(platform, resolveExistingCandidatePath(candidatePaths(platform)))
   }
   return resolvedPaths.get(platform) ?? null
 }

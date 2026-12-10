@@ -42,7 +42,7 @@ import { ReplacedListLookup } from './replaced-list-lookup'
 
 export const AGENT_HIBERNATION_TICK_MS = 60 * 1000
 
-type IntervalHandle = ReturnType<typeof setInterval>
+type IntervalHandle = ReturnType<typeof setTimeout>
 
 type AgentHibernationCoordinatorOptions = {
   intervalMs?: number
@@ -283,13 +283,24 @@ export function startAgentHibernationCoordinator(
   }
   coordinator.now = options.now ?? (() => Date.now())
   const intervalMs = options.intervalMs ?? AGENT_HIBERNATION_TICK_MS
-  coordinator.interval = setInterval(() => {
-    // Reclaim only while park-visible; macOS can leave raw visibilityState stuck hidden, suppressing all later reclaim.
-    if (!getWindowParkVisible()) {
-      return
-    }
-    void runAgentHibernationTick()
-  }, intervalMs)
+  const scheduleTick = (): void => {
+    coordinator.interval = setTimeout(() => {
+      if (coordinator.interval === null) {
+        return
+      }
+      // Reclaim only while park-visible; macOS can leave raw visibilityState stuck hidden, suppressing all later reclaim.
+      if (!getWindowParkVisible()) {
+        scheduleTick()
+        return
+      }
+      void runAgentHibernationTick().finally(() => {
+        if (coordinator.interval !== null) {
+          scheduleTick()
+        }
+      })
+    }, intervalMs)
+  }
+  scheduleTick()
   // Recheck on resume so two consecutive confirmations cannot span the hidden gap.
   coordinator.unsubscribeVisibility = subscribeWindowParkVisibility(() => {
     if (getWindowParkVisible()) {
@@ -301,7 +312,7 @@ export function startAgentHibernationCoordinator(
 
 export function stopAgentHibernationCoordinator(): void {
   if (coordinator.interval !== null) {
-    clearInterval(coordinator.interval)
+    clearTimeout(coordinator.interval)
     coordinator.interval = null
   }
   coordinator.unsubscribeVisibility?.()

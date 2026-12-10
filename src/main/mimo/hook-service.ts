@@ -49,6 +49,20 @@ function mirrorInto(sourcePath: string, targetDir: string, name: string): void {
 
 // Keep MiMo-written overlay files (installed plugin deps); replace only what was mirrored last time.
 function mirrorConfigDir(sourceConfigDir: string, targetConfigDir: string): void {
+  let entries
+  try {
+    entries = readdirSync(sourceConfigDir, { withFileTypes: true })
+  } catch (error) {
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      (error.code === 'ENOENT' || error.code === 'ENOTDIR')
+    ) {
+      return
+    }
+    throw error
+  }
   clearOpenCodeOverlayManifestEntries(
     targetConfigDir,
     readOpenCodeOverlayManifest(targetConfigDir),
@@ -59,7 +73,7 @@ function mirrorConfigDir(sourceConfigDir: string, targetConfigDir: string): void
     pluginEntries: [],
     sourceConfigDir
   }
-  for (const entry of readdirSync(sourceConfigDir, { withFileTypes: true })) {
+  for (const entry of entries) {
     const sourcePath = join(sourceConfigDir, entry.name)
     // A linked plugins dir must not be linked through, or Mio's plugin lands in the user's folder.
     if (entry.name === 'plugins' && isDirectoryFollowingLinks(sourcePath)) {
@@ -100,7 +114,7 @@ export class MimoCodeHookService {
       if (!ensureRealDirectory(root) || !ensureRealDirectory(overlay)) {
         return fallback
       }
-      if (existingConfigDir && existsSync(existingConfigDir)) {
+      if (existingConfigDir) {
         mirrorConfigDir(existingConfigDir, overlay)
       }
       const pluginsDir = join(overlay, 'plugins')
@@ -139,10 +153,14 @@ export class MimoCodeHookService {
       if (!existsSync(legacyAuth)) {
         return
       }
-      if (!existsSync(auth)) {
-        mkdirSync(dataDir, { recursive: true })
+      mkdirSync(dataDir, { recursive: true })
+      try {
         copyFileSync(legacyAuth, auth, constants.COPYFILE_EXCL)
         chmodSync(auth, 0o600)
+      } catch (error) {
+        if (!(error instanceof Error && 'code' in error && error.code === 'EEXIST')) {
+          throw error
+        }
       }
       // Never restore the Mio-only login later, e.g. after the user deletes the canonical one.
       renameSync(legacyAuth, `${legacyAuth}.migrated`)

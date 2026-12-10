@@ -1,34 +1,35 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { applyEdits, modify, parse as parseJsonc, type ParseError } from 'jsonc-parser'
 import { isPlainObject } from '../agent-hooks/installation/configuration/hooks-json-read'
 import type { HooksConfig } from '../agent-hooks/installation/configuration/hook-config-schema'
 
+function isMissingFileError(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    (error.code === 'ENOENT' || error.code === 'ENOTDIR')
+  )
+}
+
 /** Devin documents config.json as JSONC; stock JSON.parse rejects comments. */
 export function readDevinHooksConfig(configPath: string): HooksConfig | null {
-  if (!existsSync(configPath)) {
-    return {}
-  }
-
   try {
     const text = readFileSync(configPath, 'utf-8')
     return parseDevinHooksConfigText(text, 'Devin config.json')
-  } catch {
-    return null
+  } catch (error) {
+    return isMissingFileError(error) ? {} : null
   }
 }
 
 export function readDevinHooksSource(
   configPath: string
 ): { text: string | null; config: HooksConfig } | null {
-  if (!existsSync(configPath)) {
-    return { text: null, config: {} }
-  }
-
   let text: string
   try {
     text = readFileSync(configPath, 'utf-8')
-  } catch {
-    return null
+  } catch (error) {
+    return isMissingFileError(error) ? { text: null, config: {} } : null
   }
   const config = parseDevinHooksConfigText(text, 'Devin config.json')
   return config === null ? null : { text, config }

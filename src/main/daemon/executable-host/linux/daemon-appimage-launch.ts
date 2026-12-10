@@ -1,5 +1,5 @@
 // Launch APPIMAGE to give the daemon its own FUSE mount; the window's mount dies with its runtime.
-import { readFileSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { relativePathInsideRoot } from '../../../../shared/file-access/cross-platform-path'
 import { resolveAppImageRuntimeIdentity } from '../../../updater/linux-package/appimage-runtime-identity'
@@ -19,7 +19,7 @@ type AppImageDaemonLaunchInput = {
   appPath: string
   appVersion: string
   environment?: NodeJS.ProcessEnv
-  readMountInfo?: () => string
+  readMountInfo?: () => string | Promise<string>
 }
 
 function decodeMountInfoPath(value: string): string {
@@ -41,13 +41,13 @@ export function isFuseMountPoint(mountInfo: string, mountPoint: string): boolean
 }
 
 /** Null outside FUSE AppImages: extract-and-run launches may share an extraction directory. */
-export function resolveAppImageDaemonLaunch({
+export async function resolveAppImageDaemonLaunch({
   entryPath,
   appPath,
   appVersion,
   environment = process.env,
-  readMountInfo = () => readFileSync('/proc/self/mountinfo', 'utf8')
-}: AppImageDaemonLaunchInput): AppImageDaemonLaunch | null {
+  readMountInfo = () => readFile('/proc/self/mountinfo', 'utf8')
+}: AppImageDaemonLaunchInput): Promise<AppImageDaemonLaunch | null> {
   const appDir = environment.APPDIR
   if (!appDir) {
     return null
@@ -63,7 +63,7 @@ export function resolveAppImageDaemonLaunch({
     return null
   }
   try {
-    if (!isFuseMountPoint(readMountInfo(), appDir)) {
+    if (!isFuseMountPoint(await readMountInfo(), appDir)) {
       return null
     }
   } catch {

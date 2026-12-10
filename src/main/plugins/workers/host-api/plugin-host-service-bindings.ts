@@ -130,16 +130,16 @@ export function bindPluginHostServices(input: {
       protection: () => (pluginSecretsProtection().level === 'os' ? 'os-keyring' : 'unavailable')
     },
     settings: {
-      getAll: (key) => ({
+      getAll: async (key) => ({
         ...pluginSettingDefaults(declared.values()),
-        ...new PluginKvStore(pluginsDataDir, key, 'settings.json').getAll()
+        ...(await new PluginKvStore(pluginsDataDir, key, 'settings.json').getAll())
       }),
-      set: (key, itemKey, value) => {
+      set: async (key, itemKey, value) => {
         const setting = declared.get(itemKey)
         const issue = setting ? pluginSettingValueIssue(setting, value) : null
         return issue
           ? { ok: false, error: `${itemKey} ${issue}` }
-          : new PluginKvStore(pluginsDataDir, key, 'settings.json').set(itemKey, value)
+          : await new PluginKvStore(pluginsDataDir, key, 'settings.json').set(itemKey, value)
       }
     }
   }

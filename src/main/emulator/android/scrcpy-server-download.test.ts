@@ -48,6 +48,7 @@ describe('scrcpy server download publication', () => {
   it('keeps concurrent callers waiting for the complete JAR', async () => {
     const download = await prepareDownload()
     const first = download.ensureScrcpyServerJar()
+    await vi.waitFor(() => expect(download.responses[0]).toBeDefined())
     const response = download.responses[0]!
     response.write(Buffer.alloc(16_384, 1))
     const directory = dirname(download.scrcpyServerJarPath())
@@ -66,7 +67,7 @@ describe('scrcpy server download publication', () => {
     )
     await new Promise<void>((resolve) => setImmediate(resolve))
     try {
-      expect(download.isScrcpyServerJarReady()).toBe(false)
+      expect(await download.isScrcpyServerJarReady()).toBe(false)
       expect(completed).toEqual([])
     } finally {
       response.end(Buffer.alloc(49_152, 2))
@@ -86,13 +87,15 @@ describe('scrcpy server download publication', () => {
     const download = await prepareDownload()
     const failed = download.ensureScrcpyServerJar()
     const rejection = expect(failed).rejects.toThrow('interrupted')
+    await vi.waitFor(() => expect(download.responses[0]).toBeDefined())
     download.responses[0]!.write(Buffer.alloc(16_384))
     download.responses[0]!.destroy(new Error('interrupted'))
     await rejection
-    expect(download.isScrcpyServerJarReady()).toBe(false)
+    expect(await download.isScrcpyServerJarReady()).toBe(false)
     expect(await readdir(dirname(download.scrcpyServerJarPath()))).toEqual([])
 
     const retry = download.ensureScrcpyServerJar()
+    await vi.waitFor(() => expect(download.responses[1]).toBeDefined())
     download.responses[1]!.end(Buffer.alloc(32_768, 3))
     expect(await readFile(await retry)).toEqual(Buffer.alloc(32_768, 3))
   })

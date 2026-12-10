@@ -1,5 +1,6 @@
 // Seal legacy integration credentials after key loading; gh/glab own their tokens separately.
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
+import { access, readdir, readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import type { SecretStore } from '../../../shared/secure-storage/secret-store'
@@ -36,9 +37,9 @@ type PlaintextCredentialTarget = {
 
 type PlaintextCredentialMigrationResult = { sealed: number; failed: number }
 
-function encFilesIn(dir: string): string[] {
+async function encFilesIn(dir: string): Promise<string[]> {
   try {
-    return readdirSync(dir)
+    return (await readdir(dir))
       .filter((name) => name.endsWith('.enc'))
       .map((name) => join(dir, name))
   } catch {
@@ -51,11 +52,15 @@ export function miodCredentialRoot(): string {
   return join(homedir(), '.mio')
 }
 
-function listPlaintextCredentialTargets(): PlaintextCredentialTarget[] {
+async function listPlaintextCredentialTargets(): Promise<PlaintextCredentialTarget[]> {
+  const [workspaceEncFiles, jiraEncFiles] = await Promise.all([
+    encFilesIn(getWorkspaceTokenDir()),
+    encFilesIn(getJiraTokenDir())
+  ])
   return [
     { path: getWorkspaceTokenPath(LEGACY_WORKSPACE_ID), raw: true },
-    ...encFilesIn(getWorkspaceTokenDir()).map((path) => ({ path, raw: true })),
-    ...encFilesIn(getJiraTokenDir()).map((path) => ({ path, raw: true })),
+    ...workspaceEncFiles.map((path) => ({ path, raw: true })),
+    ...jiraEncFiles.map((path) => ({ path, raw: true })),
     { path: getBitbucketSecretPath(), raw: true },
     { path: getOpenAiKeyPath(), raw: true },
     { path: getMiniMaxCookiePath(), envelopePrefix: COOKIE_ENVELOPE_PREFIX, raw: true },
@@ -68,7 +73,7 @@ function listPlaintextCredentialTargets(): PlaintextCredentialTarget[] {
 }
 
 async function sealTarget(store: SecretStore, target: PlaintextCredentialTarget): Promise<boolean> {
-  const original = readFileSync(target.path)
+  const original = await readFile(target.path)
   // Restrict permissions even when sealing fails.
   hardenExistingSecureFile(target.path)
   const unchanged = (): boolean => readFileSync(target.path).equals(original)
@@ -113,12 +118,17 @@ async function sealTarget(store: SecretStore, target: PlaintextCredentialTarget)
 /** Never log credential contents or replace bytes when sealing fails. */
 export async function migratePlaintextCredentials(
   store: SecretStore,
-  targets: readonly PlaintextCredentialTarget[] = listPlaintextCredentialTargets(),
+  targets?: readonly PlaintextCredentialTarget[],
   log: (message: string) => void = (message) => console.warn(message)
 ): Promise<PlaintextCredentialMigrationResult> {
+  const resolvedTargets = targets ?? (await listPlaintextCredentialTargets())
   const result: PlaintextCredentialMigrationResult = { sealed: 0, failed: 0 }
-  for (const target of targets) {
-    if (!existsSync(target.path)) {
+  for (const target of resolvedTargets) {
+    const present = await access(target.path).then(
+      () => true,
+      () => false
+    )
+    if (!present) {
       continue
     }
     try {

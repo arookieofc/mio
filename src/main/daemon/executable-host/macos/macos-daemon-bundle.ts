@@ -1,5 +1,4 @@
-import { existsSync } from 'node:fs'
-import { mkdir, mkdtemp, realpath } from 'node:fs/promises'
+import { access, mkdir, mkdtemp, realpath } from 'node:fs/promises'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
 import { runProcess } from '@mio/process-host'
 import { cloneMacTree } from '../../../filesystem/macos-tree-clone'
@@ -89,8 +88,13 @@ export async function materializeMacDaemonBundle(
   }
   const name = `${MAC_DAEMON_COPY_PREFIX}${cdhash}`
   const copy = describeCopy(join(root, name))
+  const pathExists = (path: string): Promise<boolean> =>
+    access(path).then(
+      () => true,
+      () => false
+    )
   // Only verified copies are published, so later launches can reuse them without re-verification.
-  if (existsSync(copy.directory)) {
+  if (await pathExists(copy.directory)) {
     return copy
   }
   ensurePrivateDir(root)
@@ -116,9 +120,9 @@ export async function materializeMacDaemonBundle(
       throw new Error("The macOS terminal host copy does not satisfy the app's signature")
     }
     // Why Windows AV/indexer handles transiently lock fresh staging trees, surfacing as EPERM.
-    await renameFileWithWindowsRetryAsync(staging, copy.directory).catch((error: unknown) => {
+    await renameFileWithWindowsRetryAsync(staging, copy.directory).catch(async (error: unknown) => {
       // A competing publisher verified the same helper before publishing.
-      if (!existsSync(copy.directory)) {
+      if (!(await pathExists(copy.directory))) {
         throw error
       }
     })

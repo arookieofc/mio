@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, statSync } from 'node:fs'
+import { readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { isUnreadableError, writeSecureFile } from '../../../shared/secure-storage/secure-file'
 import { isQualifiedPluginKey } from '../../../shared/plugins/frames/plugin-tab-key'
@@ -34,15 +34,12 @@ export class PluginKvStore {
   }
 
   /** Null means unreadable, never empty. */
-  private read(): Record<string, PluginJsonValue> | null {
+  private async read(): Promise<Record<string, PluginJsonValue> | null> {
     try {
-      if (!existsSync(this.filePath)) {
+      if ((await stat(this.filePath)).size > PLUGIN_STORAGE_TOTAL_MAX_BYTES) {
         return {}
       }
-      if (statSync(this.filePath).size > PLUGIN_STORAGE_TOTAL_MAX_BYTES) {
-        return {}
-      }
-      const parsed: PluginJsonValue = JSON.parse(readFileSync(this.filePath, 'utf8'))
+      const parsed: PluginJsonValue = JSON.parse(await readFile(this.filePath, 'utf8'))
       if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
         return parsed
       }
@@ -56,19 +53,19 @@ export class PluginKvStore {
     return {}
   }
 
-  get(key: string): PluginJsonValue | undefined {
-    return this.read()?.[key]
+  async get(key: string): Promise<PluginJsonValue | undefined> {
+    return (await this.read())?.[key]
   }
 
-  getAll(): Record<string, PluginJsonValue> {
-    return this.read() ?? {}
+  async getAll(): Promise<Record<string, PluginJsonValue>> {
+    return (await this.read()) ?? {}
   }
 
-  keys(): string[] {
-    return Object.keys(this.read() ?? {})
+  async keys(): Promise<string[]> {
+    return Object.keys((await this.read()) ?? {})
   }
 
-  set(key: string, value: PluginJsonValue): PluginKvWriteResult {
+  async set(key: string, value: PluginJsonValue): Promise<PluginKvWriteResult> {
     let serialized: string
     try {
       serialized = JSON.stringify(value)
@@ -81,7 +78,7 @@ export class PluginKvStore {
     if (Buffer.byteLength(serialized, 'utf8') > PLUGIN_STORAGE_VALUE_MAX_BYTES) {
       return { ok: false, error: `value exceeds ${PLUGIN_STORAGE_VALUE_MAX_BYTES} bytes` }
     }
-    const settings = this.read()
+    const settings = await this.read()
     if (!settings) {
       return { ok: false, error: UNREADABLE_STORE_ERROR }
     }
@@ -97,8 +94,8 @@ export class PluginKvStore {
     return { ok: true }
   }
 
-  delete(key: string): void {
-    const settings = this.read()
+  async delete(key: string): Promise<void> {
+    const settings = await this.read()
     if (!settings) {
       // Rewriting what we could not read would drop every other key in the store.
       return

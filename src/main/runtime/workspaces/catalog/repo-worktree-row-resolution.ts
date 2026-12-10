@@ -147,7 +147,7 @@ export async function scanRepoWorktreeRows(
       deps.getCachedSuccessfulScan?.(repo)?.worktrees ??
       listStoredWorktreeRowsForRepo(store, repo, repoOwnerCount)
   }
-  const gitWorktrees = preserveFolderUpgradeWorktreePath(repo, scan.worktrees)
+  const gitWorktrees = await preserveFolderUpgradeWorktreePath(repo, scan.worktrees)
   // Cached reads must not re-prune against a generation captured after their rows were observed.
   const lineage =
     scan.ok && (deps.claimLineagePrune ? deps.claimLineagePrune(scan) : { scanGeneration })

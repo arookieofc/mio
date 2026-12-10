@@ -1,15 +1,22 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { isDefinitiveAbsence } from '../errors/definitive-filesystem-absence'
 
 export const WEB_CLIENT_FILES_FILENAME = '.mio-web-client-files.json'
 
 /** Limits HTTP access when desktop and browser assets share one installed directory. */
 export function readBundledWebClientFiles(root: string): ReadonlySet<string> | undefined {
   const manifestPath = join(root, WEB_CLIENT_FILES_FILENAME)
-  if (!existsSync(manifestPath)) {
-    return undefined
+  let raw: string
+  try {
+    raw = readFileSync(manifestPath, 'utf8')
+  } catch (error) {
+    if (isDefinitiveAbsence(error)) {
+      return undefined
+    }
+    throw error
   }
-  const files: unknown = JSON.parse(readFileSync(manifestPath, 'utf8'))
+  const files: unknown = JSON.parse(raw)
   if (
     !Array.isArray(files) ||
     !files.every(
