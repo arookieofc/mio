@@ -118,7 +118,7 @@ describe('HermesHookService', () => {
 
   it.each(['__init__.py', 'plugin.yaml'])(
     'preserves an existing unmanaged local %s instead of overwriting it',
-    (fileName) => {
+    async (fileName) => {
       const home = makeTempHome()
       const configPath = join(home, 'config.yaml')
       const pluginDir = join(home, 'plugins', HERMES_PLUGIN_NAME)
@@ -129,7 +129,7 @@ describe('HermesHookService', () => {
       writeFileSync(join(pluginDir, fileName), userContent, 'utf-8')
 
       const service = new HermesHookService()
-      const status = service.install()
+      const status = await service.install()
 
       expect(status.state).toBe('partial')
       expect(status.managedHooksPresent).toBe(false)

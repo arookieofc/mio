@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import {
   chmodSync,
-  existsSync,
   lstatSync,
   mkdirSync,
   readlinkSync,
@@ -70,14 +69,16 @@ function writeAtomicFile(targetPath: string, content: string): void {
     existingMode = statSync(targetPath).mode & 0o777
   } catch {}
   const tmpPath = join(dir, `.${basename(targetPath)}.${process.pid}.${randomUUID()}.tmp`)
+  let renamed = false
   try {
     writeFileSync(tmpPath, content, { encoding: 'utf8', mode: existingMode })
     if (existingMode !== undefined) {
       chmodSync(tmpPath, existingMode)
     }
     renameFileWithWindowsRetry(tmpPath, targetPath)
+    renamed = true
   } finally {
-    if (existsSync(tmpPath)) {
+    if (!renamed) {
       try {
         unlinkSync(tmpPath)
       } catch {}

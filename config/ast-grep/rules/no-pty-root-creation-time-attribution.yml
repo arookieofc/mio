@@ -1,0 +1,63 @@
+# Upstream #56220 "Attribute high-commit terminal processes in Windows crash
+# reports" landed 2026-12-03 and was wholesale-reverted two hours later by
+# #56422, with no re-land since. What it added, as a unit:
+#   - readWindowsPtyRootCreationTime: synchronous Windows process-table reads
+#     of the PTY root creation time at spawn and session construction, via
+#     its own cached native-binding loader (loadWindowsProcessTreePackage);
+#   - rootStartedAtMs threaded through the daemon protocol, PtyRegistration
+#     and the terminal-host contracts;
+#   - registry lifetime bookkeeping: noteObservedPtyProcessExit side effects
+#     at exit boundaries, an awaitObservedExit fence in unregisterPty, and an
+#     awaitObservedPtyExit option on clearProviderPtyState;
+#   - relativeStart typeperf sampling plus CIM_UNIX_EPOCH_TICKS and
+#     windowsStartTimeMs to convert ticks to epoch milliseconds.
+# The pre-existing start-order check (startTicks with claimProcessTree's
+# checkStartOrder flag) survived the revert and stays valid, as do
+# readWindowsProcessCreationTime, loadWindowsProcessTree, one-arg
+# unregisterPty and the shared exit-cause helpers. Matching is by name in any
+# syntactic shape: declarations, bare or member calls, imports, property keys,
+# shorthands, destructuring and type members. The TSX document below mirrors
+# the TypeScript one; keep them in sync.
+id: no-pty-root-creation-time-attribution
+language: typescript
+severity: error
+message: 'Upstream #56220 attributed high-commit terminal processes in Windows crash reports by reading the PTY root creation time at spawn and threading rootStartedAtMs and registry exit fences through the daemon protocol; it was reverted wholesale two hours later by #56422 with no re-land, so these names mean the backed-out machinery is being rebuilt — redesign the attribution instead.'
+note: 'If this is a deliberate, redesigned re-land, add `// ast-grep-ignore: no-pty-root-creation-time-attribution -- <reason>` above the match.'
+files:
+  - src/main/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(readWindowsPtyRootCreationTime|loadWindowsProcessTreePackage|noteObservedPtyProcessExit|windowsStartTimeMs|CIM_UNIX_EPOCH_TICKS|awaitObservedExit|rootStartedAtMs|awaitObservedPtyExit|relativeStart)$'
+    - kind: property_identifier
+      regex: '^(readWindowsPtyRootCreationTime|loadWindowsProcessTreePackage|noteObservedPtyProcessExit|windowsStartTimeMs|CIM_UNIX_EPOCH_TICKS|awaitObservedExit|rootStartedAtMs|awaitObservedPtyExit|relativeStart)$'
+    - kind: shorthand_property_identifier
+      regex: '^(readWindowsPtyRootCreationTime|loadWindowsProcessTreePackage|noteObservedPtyProcessExit|windowsStartTimeMs|CIM_UNIX_EPOCH_TICKS|awaitObservedExit|rootStartedAtMs|awaitObservedPtyExit|relativeStart)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(readWindowsPtyRootCreationTime|loadWindowsProcessTreePackage|noteObservedPtyProcessExit|windowsStartTimeMs|CIM_UNIX_EPOCH_TICKS|awaitObservedExit|rootStartedAtMs|awaitObservedPtyExit|relativeStart)$'
+---
+id: no-pty-root-creation-time-attribution-tsx
+language: tsx
+severity: error
+message: 'Upstream #56220 attributed high-commit terminal processes in Windows crash reports by reading the PTY root creation time at spawn and threading rootStartedAtMs and registry exit fences through the daemon protocol; it was reverted wholesale two hours later by #56422 with no re-land, so these names mean the backed-out machinery is being rebuilt — redesign the attribution instead.'
+note: 'If this is a deliberate, redesigned re-land, add `// ast-grep-ignore: no-pty-root-creation-time-attribution-tsx -- <reason>` above the match.'
+files:
+  - src/main/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(readWindowsPtyRootCreationTime|loadWindowsProcessTreePackage|noteObservedPtyProcessExit|windowsStartTimeMs|CIM_UNIX_EPOCH_TICKS|awaitObservedExit|rootStartedAtMs|awaitObservedPtyExit|relativeStart)$'
+    - kind: property_identifier
+      regex: '^(readWindowsPtyRootCreationTime|loadWindowsProcessTreePackage|noteObservedPtyProcessExit|windowsStartTimeMs|CIM_UNIX_EPOCH_TICKS|awaitObservedExit|rootStartedAtMs|awaitObservedPtyExit|relativeStart)$'
+    - kind: shorthand_property_identifier
+      regex: '^(readWindowsPtyRootCreationTime|loadWindowsProcessTreePackage|noteObservedPtyProcessExit|windowsStartTimeMs|CIM_UNIX_EPOCH_TICKS|awaitObservedExit|rootStartedAtMs|awaitObservedPtyExit|relativeStart)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(readWindowsPtyRootCreationTime|loadWindowsProcessTreePackage|noteObservedPtyProcessExit|windowsStartTimeMs|CIM_UNIX_EPOCH_TICKS|awaitObservedExit|rootStartedAtMs|awaitObservedPtyExit|relativeStart)$'

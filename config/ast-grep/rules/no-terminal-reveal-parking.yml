@@ -1,0 +1,69 @@
+# Upstream iterated on terminal reveal rendering four times and reverted
+# the whole set. #10692 (8f5a45401fc6, 2026-07-26, "stop switch bold
+# flash and Windows lag") added the retained-WebGL LRU and the
+# layout-phase visibility transition; #10794 (4681edb520a7, 2026-07-26)
+# was itself a partial revert limiting pre-paint WebGL resume to macOS;
+# #10871 (5a6a9e0b28d7, 2026-07-26, "avoid flash while restoring parked
+# terminals") added the cold-parked presentation gating #11016 fed;
+# #10907 (97cb32c1ccd4, 2026-07-27) released abandoned synchronized-
+# output frames on reveal. #11338 (3a80fbe162de, 2026-07-29) reverted
+# all four for flashing and lost content, keeping only the forwardRef
+# signature from #10433; visibility resume returned to passive disposal
+# and recreation and the WebGL context ceiling to a flat 128. The
+# JavaScript document below covers the retired e2e-fixture names;
+# keep it in sync. Fork and upstream grep clean for these ids today.
+id: no-terminal-reveal-parking
+language: typescript
+severity: error
+message: |
+  This is the reverted terminal reveal parking vocabulary: #10692
+  (8f5a45401fc6), #10794 (4681edb520a7), #10871 (5a6a9e0b28d7) and
+  #10907 (97cb32c1ccd4) built the pre-paint visibility transitions,
+  cold-parked presentation gating and synchronized-output frame
+  release, and #11338 (3a80fbe162de) reverted the set for flashing
+  and lost content. Keep the live activateTerminalTab / createTerminal /
+  TerminalOverlayAssignment reveal vocabulary instead of
+  reintroducing the parked-presentation pipeline.
+note: 'If the reveal parking pipeline is genuinely needed again, add `// ast-grep-ignore: no-terminal-reveal-parking -- <reason>` above the match.'
+files:
+  - '**/src/renderer/src/components/terminal-pane/**'
+  - '**/src/renderer/src/lib/pane-manager/**'
+  - '**/tests/e2e/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(ApplyTerminalVisibilityTransitionArgs|COLD_PARKED_PRESENTATION_FALLBACK_MS|ColdParkedPresentationState|DrawStats|EVIDENCE_DIR|FALLBACK_RECT_MIN_CHANGE_PX|FIXTURE_PATH|FRAME_RE|GateState|InitialRenderPaneManager|MAX_VISIBLE_FRAME_LAG|MaybeSynchronizedOutputModes|PresentationEntry|PresentationInputs|RendererGeometry|RevealProbe|StreamingTabSetup|TAIL_RE|TerminalPresentationFrame|TerminalVisibilityBookkeepingRefs|TerminalVisibilityEffectPhase|TerminalVisibilityPostPaintRecovery|TerminalWithSynchronizedOutput|activeWebglTerminalReady|applyTerminalVisibilityTransition|assertBufferConverged|assertRevealPixelsNeedNoRepair|availableTargetIds|buildTerminalOverlayAssignments|createColdParkedPresentationState|createGatedPane|describeProbe|drainVisibleTerminalBacklog|forceRefreshAndRead|forceWebglOnActiveTab|freezeMidFrameAndSwitchWorktree|getDecPrivateModes|getTerminalVisibilityEffectPhase|hasWebglPane|haveSameEntries|heartbeatFrame|instrumentDrawCommands|latestMatch|measureInkRatio|paneClip|paneClipRect|presentedTargetId|probeRevealedPane|readRendererGeometry|readScreenText|readSynchronizedOutputLatch|readTerminalPresentationObservation|releaseAbandonedSynchronizedOutput|renderPresentationHook|resolveColdParkedPresentation|resumeTerminalVisibilityBeforePaint|scheduleTerminalInitialRenderSettled|setUpWebglPane|settlePresentationTarget|startStreamingAltScreenTui|startTerminalPresentationObservation|streamWhileHidden|useColdParkedTerminalPresentation|useTerminalOverlayPresentation|useTerminalVisibilityEffect|webglTerminalReady|withCpuThrottle|writeToPane)$'
+    - kind: property_identifier
+      regex: '^(ApplyTerminalVisibilityTransitionArgs|COLD_PARKED_PRESENTATION_FALLBACK_MS|ColdParkedPresentationState|DrawStats|EVIDENCE_DIR|FALLBACK_RECT_MIN_CHANGE_PX|FIXTURE_PATH|FRAME_RE|GateState|InitialRenderPaneManager|MAX_VISIBLE_FRAME_LAG|MaybeSynchronizedOutputModes|PresentationEntry|PresentationInputs|RendererGeometry|RevealProbe|StreamingTabSetup|TAIL_RE|TerminalPresentationFrame|TerminalVisibilityBookkeepingRefs|TerminalVisibilityEffectPhase|TerminalVisibilityPostPaintRecovery|TerminalWithSynchronizedOutput|activeWebglTerminalReady|applyTerminalVisibilityTransition|assertBufferConverged|assertRevealPixelsNeedNoRepair|availableTargetIds|buildTerminalOverlayAssignments|createColdParkedPresentationState|createGatedPane|describeProbe|drainVisibleTerminalBacklog|forceRefreshAndRead|forceWebglOnActiveTab|freezeMidFrameAndSwitchWorktree|getDecPrivateModes|getTerminalVisibilityEffectPhase|hasWebglPane|haveSameEntries|heartbeatFrame|instrumentDrawCommands|latestMatch|measureInkRatio|paneClip|paneClipRect|presentedTargetId|probeRevealedPane|readRendererGeometry|readScreenText|readSynchronizedOutputLatch|readTerminalPresentationObservation|releaseAbandonedSynchronizedOutput|renderPresentationHook|resolveColdParkedPresentation|resumeTerminalVisibilityBeforePaint|scheduleTerminalInitialRenderSettled|setUpWebglPane|settlePresentationTarget|startStreamingAltScreenTui|startTerminalPresentationObservation|streamWhileHidden|useColdParkedTerminalPresentation|useTerminalOverlayPresentation|useTerminalVisibilityEffect|webglTerminalReady|withCpuThrottle|writeToPane)$'
+    - kind: shorthand_property_identifier
+      regex: '^(ApplyTerminalVisibilityTransitionArgs|COLD_PARKED_PRESENTATION_FALLBACK_MS|ColdParkedPresentationState|DrawStats|EVIDENCE_DIR|FALLBACK_RECT_MIN_CHANGE_PX|FIXTURE_PATH|FRAME_RE|GateState|InitialRenderPaneManager|MAX_VISIBLE_FRAME_LAG|MaybeSynchronizedOutputModes|PresentationEntry|PresentationInputs|RendererGeometry|RevealProbe|StreamingTabSetup|TAIL_RE|TerminalPresentationFrame|TerminalVisibilityBookkeepingRefs|TerminalVisibilityEffectPhase|TerminalVisibilityPostPaintRecovery|TerminalWithSynchronizedOutput|activeWebglTerminalReady|applyTerminalVisibilityTransition|assertBufferConverged|assertRevealPixelsNeedNoRepair|availableTargetIds|buildTerminalOverlayAssignments|createColdParkedPresentationState|createGatedPane|describeProbe|drainVisibleTerminalBacklog|forceRefreshAndRead|forceWebglOnActiveTab|freezeMidFrameAndSwitchWorktree|getDecPrivateModes|getTerminalVisibilityEffectPhase|hasWebglPane|haveSameEntries|heartbeatFrame|instrumentDrawCommands|latestMatch|measureInkRatio|paneClip|paneClipRect|presentedTargetId|probeRevealedPane|readRendererGeometry|readScreenText|readSynchronizedOutputLatch|readTerminalPresentationObservation|releaseAbandonedSynchronizedOutput|renderPresentationHook|resolveColdParkedPresentation|resumeTerminalVisibilityBeforePaint|scheduleTerminalInitialRenderSettled|setUpWebglPane|settlePresentationTarget|startStreamingAltScreenTui|startTerminalPresentationObservation|streamWhileHidden|useColdParkedTerminalPresentation|useTerminalOverlayPresentation|useTerminalVisibilityEffect|webglTerminalReady|withCpuThrottle|writeToPane)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(ApplyTerminalVisibilityTransitionArgs|COLD_PARKED_PRESENTATION_FALLBACK_MS|ColdParkedPresentationState|DrawStats|EVIDENCE_DIR|FALLBACK_RECT_MIN_CHANGE_PX|FIXTURE_PATH|FRAME_RE|GateState|InitialRenderPaneManager|MAX_VISIBLE_FRAME_LAG|MaybeSynchronizedOutputModes|PresentationEntry|PresentationInputs|RendererGeometry|RevealProbe|StreamingTabSetup|TAIL_RE|TerminalPresentationFrame|TerminalVisibilityBookkeepingRefs|TerminalVisibilityEffectPhase|TerminalVisibilityPostPaintRecovery|TerminalWithSynchronizedOutput|activeWebglTerminalReady|applyTerminalVisibilityTransition|assertBufferConverged|assertRevealPixelsNeedNoRepair|availableTargetIds|buildTerminalOverlayAssignments|createColdParkedPresentationState|createGatedPane|describeProbe|drainVisibleTerminalBacklog|forceRefreshAndRead|forceWebglOnActiveTab|freezeMidFrameAndSwitchWorktree|getDecPrivateModes|getTerminalVisibilityEffectPhase|hasWebglPane|haveSameEntries|heartbeatFrame|instrumentDrawCommands|latestMatch|measureInkRatio|paneClip|paneClipRect|presentedTargetId|probeRevealedPane|readRendererGeometry|readScreenText|readSynchronizedOutputLatch|readTerminalPresentationObservation|releaseAbandonedSynchronizedOutput|renderPresentationHook|resolveColdParkedPresentation|resumeTerminalVisibilityBeforePaint|scheduleTerminalInitialRenderSettled|setUpWebglPane|settlePresentationTarget|startStreamingAltScreenTui|startTerminalPresentationObservation|streamWhileHidden|useColdParkedTerminalPresentation|useTerminalOverlayPresentation|useTerminalVisibilityEffect|webglTerminalReady|withCpuThrottle|writeToPane)$'
+    - kind: type_identifier
+      regex: '^(ApplyTerminalVisibilityTransitionArgs|COLD_PARKED_PRESENTATION_FALLBACK_MS|ColdParkedPresentationState|DrawStats|EVIDENCE_DIR|FALLBACK_RECT_MIN_CHANGE_PX|FIXTURE_PATH|FRAME_RE|GateState|InitialRenderPaneManager|MAX_VISIBLE_FRAME_LAG|MaybeSynchronizedOutputModes|PresentationEntry|PresentationInputs|RendererGeometry|RevealProbe|StreamingTabSetup|TAIL_RE|TerminalPresentationFrame|TerminalVisibilityBookkeepingRefs|TerminalVisibilityEffectPhase|TerminalVisibilityPostPaintRecovery|TerminalWithSynchronizedOutput|activeWebglTerminalReady|applyTerminalVisibilityTransition|assertBufferConverged|assertRevealPixelsNeedNoRepair|availableTargetIds|buildTerminalOverlayAssignments|createColdParkedPresentationState|createGatedPane|describeProbe|drainVisibleTerminalBacklog|forceRefreshAndRead|forceWebglOnActiveTab|freezeMidFrameAndSwitchWorktree|getDecPrivateModes|getTerminalVisibilityEffectPhase|hasWebglPane|haveSameEntries|heartbeatFrame|instrumentDrawCommands|latestMatch|measureInkRatio|paneClip|paneClipRect|presentedTargetId|probeRevealedPane|readRendererGeometry|readScreenText|readSynchronizedOutputLatch|readTerminalPresentationObservation|releaseAbandonedSynchronizedOutput|renderPresentationHook|resolveColdParkedPresentation|resumeTerminalVisibilityBeforePaint|scheduleTerminalInitialRenderSettled|setUpWebglPane|settlePresentationTarget|startStreamingAltScreenTui|startTerminalPresentationObservation|streamWhileHidden|useColdParkedTerminalPresentation|useTerminalOverlayPresentation|useTerminalVisibilityEffect|webglTerminalReady|withCpuThrottle|writeToPane)$'
+---
+id: no-terminal-reveal-parking-js
+language: javascript
+severity: error
+message: |
+  This is the reverted terminal reveal parking vocabulary: #10692
+  (8f5a45401fc6), #10794 (4681edb520a7), #10871 (5a6a9e0b28d7) and
+  #10907 (97cb32c1ccd4) built the pre-paint visibility transitions,
+  cold-parked presentation gating and synchronized-output frame
+  release, and #11338 (3a80fbe162de) reverted the set for flashing
+  and lost content. Keep the live activateTerminalTab / createTerminal /
+  TerminalOverlayAssignment reveal vocabulary instead of
+  reintroducing the parked-presentation pipeline.
+note: 'If the reveal parking pipeline is genuinely needed again, add `// ast-grep-ignore: no-terminal-reveal-parking-js -- <reason>` above the match.'
+files:
+  - '**/tests/e2e/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(BADGES|FREEZE_MID_FRAME_SENTINEL|FREEZE_SENTINEL|MAX_SENTINEL_LEN|TICKS_PER_SECOND|fullFrame|heartbeatPath)$'
+    - kind: property_identifier
+      regex: '^(BADGES|FREEZE_MID_FRAME_SENTINEL|FREEZE_SENTINEL|MAX_SENTINEL_LEN|TICKS_PER_SECOND|fullFrame|heartbeatPath)$'
+    - kind: shorthand_property_identifier
+      regex: '^(BADGES|FREEZE_MID_FRAME_SENTINEL|FREEZE_SENTINEL|MAX_SENTINEL_LEN|TICKS_PER_SECOND|fullFrame|heartbeatPath)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(BADGES|FREEZE_MID_FRAME_SENTINEL|FREEZE_SENTINEL|MAX_SENTINEL_LEN|TICKS_PER_SECOND|fullFrame|heartbeatPath)$'

@@ -1,5 +1,6 @@
 // One wake socket: it only says "poll now". Keepalives go out every interval; the cloud answers them.
 import WebSocket, { type RawData } from 'ws'
+import { startRepeatingTimer, type RepeatingTimerHandle } from '../lib/repeating-timer'
 import {
   CONNECTOR_WAKE_CLOSE_CODE,
   CONNECTOR_WAKE_FRAME,
@@ -82,7 +83,7 @@ export function openConnectorWakeSocket(
   let opened = false
   let done = false
   let preUpgrade: { status: number; retryAfterMs: number | null } | null = null
-  let timer: ReturnType<typeof setInterval> | null = null
+  let timer: RepeatingTimerHandle | null = null
   let lastTickAt = 0
   let lastHeardAt = 0
   let lastSentAt = 0
@@ -96,7 +97,7 @@ export function openConnectorWakeSocket(
     }
     done = true
     if (timer) {
-      clearInterval(timer)
+      timer.stop()
       timer = null
     }
     if (end) {
@@ -131,8 +132,7 @@ export function openConnectorWakeSocket(
     }
     opened = true
     lastTickAt = lastHeardAt = Date.now()
-    timer = setInterval(tick, interval)
-    timer.unref?.()
+    timer = startRepeatingTimer(tick, interval, { unref: true })
     handlers.opened()
   })
   socket.on('message', (data) => {

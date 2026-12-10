@@ -1,4 +1,4 @@
-import { chmodSync, existsSync } from 'node:fs'
+import { chmodSync } from 'node:fs'
 
 /** Restrict a SQLite database and its sidecars to the owning user. */
 export function hardenSqliteDatabaseFiles(dbPath: (string & {}) | ':memory:'): void {
@@ -8,11 +8,9 @@ export function hardenSqliteDatabaseFiles(dbPath: (string & {}) | ':memory:'): v
   }
   for (const path of [dbPath, `${dbPath}-wal`, `${dbPath}-shm`]) {
     try {
-      if (existsSync(path)) {
-        chmodSync(path, 0o600)
-      }
+      chmodSync(path, 0o600)
     } catch {
-      // Network filesystems may reject chmod; permission hardening must not prevent DB startup.
+      // Missing sidecars or network filesystems may reject chmod; hardening must not prevent DB startup.
     }
   }
 }

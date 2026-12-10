@@ -1,0 +1,27 @@
+id: no-log-family-format-without-signature-suppression
+valid:
+  - "const h = ['show', '--no-show-signature', '--no-patch', '--format=%P', commitId, '--']"
+  - "const i = ['log', '--no-show-signature', '--format=%s', range]"
+  - "const j = ['reflog', 'show', '--no-show-signature', '--format=%H%x00%gs', '--']"
+  - "const k = ['show', '--no-patch', commitId]"
+  - "const l = ['commit', '--format=%P']"
+  - "const f = ['-C', repoPath, 'log', '--format=%s', '--']"
+invalid:
+  - "const a = ['show', '--no-patch', '--format=%P', commitId, '--']"
+  - "const b = ['log', '--format=%s', `${from}..${to}`]"
+  - "const c = ['reflog', 'show', '--format=%H%x00%gs', '--']"
+  - "const d = ['whatchanged', '--pretty=%H', rev]"
+  - "const e = ['log', ...revs, '--format=%H']"
+  - "const g = ['show', '--pretty', 'oneline', rev]"
+  - "const n = ['log', `--format=%s`, range]"
+---
+id: no-log-family-format-without-signature-suppression-tsx
+valid:
+  - "const i = ['log', '--no-show-signature', '--format=%s', range]"
+  - "const k = ['show', '--no-patch', commitId]"
+  - "const f = ['-C', repoPath, 'log', '--format=%s', '--']"
+invalid:
+  - "const a = ['show', '--no-patch', '--format=%P', commitId, '--']"
+  - "const b = ['log', '--format=%s', `${from}..${to}`]"
+  - "const d = ['whatchanged', '--pretty=%H', rev]"
+  - "const n = ['log', `--format=%s`, range]"

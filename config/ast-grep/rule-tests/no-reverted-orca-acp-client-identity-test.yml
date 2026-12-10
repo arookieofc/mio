@@ -1,0 +1,25 @@
+id: no-reverted-orca-acp-client-identity
+valid:
+  - |
+    import { acpClientInfo, ORCA_ACP_CLIENT_INFO } from '../acp-client-info'
+  - |
+    const identity = acpClientInfo(spec)
+  - |
+    export const ZED_CLIENT_INFO = { name: 'zed', version: '1' }
+  - |
+    const RETIRED_ACP_IDENTITY_NAMES = ['orcaAcpClientInfo']
+  - |
+    const orcaAcpClient = 'orca'
+invalid:
+  - |
+    export function orcaAcpClientInfo(spec: unknown): unknown {
+      return spec
+    }
+  - |
+    const identity = orcaAcpClientInfo(spec)
+  - |
+    const identity = { orcaAcpClientInfo }
+  - |
+    const { orcaAcpClientInfo } = spec
+  - |
+    type orcaAcpClientInfo = { name: string }

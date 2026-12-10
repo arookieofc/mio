@@ -1,0 +1,57 @@
+id: no-reverted-sent-connector-call-ledger
+valid:
+  - |
+    export type SentConnectmioll = (
+      path: string,
+      body: unknown,
+      result: ConnectorResult<unknown>
+    ) => void
+  - |
+    let installed: SentConnectmioll | null = null
+  - |
+    export function installSentConnectmiolls(watch: SentConnectmioll | null): void {
+      installed = watch
+    }
+  - |
+    export function noteSentConnectmioll(
+      path: string,
+      body: unknown,
+      result: ConnectorResult<unknown>
+    ): void {}
+  - |
+    import { noteSentConnectmioll, type SentConnectmioll } from './connector-sent-calls'
+  - |
+    class ConnectorTransport {
+      private readonly observe: SentConnectmioll = noteSentConnectmioll
+    }
+  - |
+    installSentConnectmiolls((path, body, result) => status.observed(path, body, result))
+invalid:
+  - |
+    export type SentConnectorCall = (
+      path: string,
+      body: unknown,
+      result: ConnectorResult<unknown>
+    ) => void
+  - |
+    let installed: SentConnectorCall | null = null
+  - |
+    export function installSentConnectorCalls(watch: SentConnectorCall | null): void {
+      installed = watch
+    }
+  - |
+    export function noteSentConnectorCall(
+      path: string,
+      body: unknown,
+      result: ConnectorResult<unknown>
+    ): void {}
+  - |
+    import { noteSentConnectorCall, type SentConnectorCall } from './connector-sent-calls'
+  - |
+    class ConnectorTransport {
+      private readonly observe: SentConnectorCall = noteSentConnectorCall
+    }
+  - |
+    const hooks = { noteSentConnectorCall, installSentConnectorCalls }
+  - |
+    installSentConnectorCalls((path, body, result) => status.observed(path, body, result))

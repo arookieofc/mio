@@ -1,0 +1,66 @@
+# Upstream #23175 (d9d5993cd5a0, 2026-09-26) taught the markdown editor
+# surface to hand keyboard focus back from the find bar:
+# shouldReturnFocusToEditor gated a left-button click inside .ProseMirror
+# to blur the open find bar's search input and refocus the editor while
+# the bar stayed open. Five days later #24500 (9e34bd06e7f) reverted the
+# change wholesale with no replacement. The helper's name appears in the
+# surface file only in the land and the revert, and it has stayed dead
+# since: upstream/main and every fork ref lack it, and when #38037
+# (8d0e7a1bc638, 2026-11-03) later reorganized the editor components into
+# rich-markdown/instance/ the moved surface still did not regain the
+# helper. Every other token of the revert's minus vocabulary is live
+# focus/search vocabulary in the live refs, so the dropped model's only
+# dead-everywhere token is the helper's own name. Pin it inside the
+# editor tree that held the surface then and now.
+id: no-dropped-find-bar-focus-return-ids
+language: typescript
+severity: error
+message: |
+  shouldReturnFocusToEditor rebuilds the find-bar focus handoff that
+  upstream landed in #23175 and reverted five days later in #24500 with no
+  replacement: a left-button click inside .ProseMirror blurs the open find
+  bar's search input and hands keyboard focus back to the editor. Reusing
+  the dropped helper name revives a focus model upstream deliberately
+  rolled back.
+note: 'If the dropped find-bar focus helper is genuinely needed again, add `// ast-grep-ignore: no-dropped-find-bar-focus-return-ids -- <reason>` above the match.'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(shouldReturnFocusToEditor)$'
+    - kind: property_identifier
+      regex: '^(shouldReturnFocusToEditor)$'
+    - kind: shorthand_property_identifier
+      regex: '^(shouldReturnFocusToEditor)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(shouldReturnFocusToEditor)$'
+    - kind: type_identifier
+      regex: '^(shouldReturnFocusToEditor)$'
+files:
+  - '**/src/renderer/src/components/editor/**'
+# The TSX document below mirrors the TypeScript one; keep them in sync.
+---
+id: no-dropped-find-bar-focus-return-ids-tsx
+language: tsx
+severity: error
+message: |
+  shouldReturnFocusToEditor rebuilds the find-bar focus handoff that
+  upstream landed in #23175 and reverted five days later in #24500 with no
+  replacement: a left-button click inside .ProseMirror blurs the open find
+  bar's search input and hands keyboard focus back to the editor. Reusing
+  the dropped helper name revives a focus model upstream deliberately
+  rolled back.
+note: 'If the dropped find-bar focus helper is genuinely needed again, add `// ast-grep-ignore: no-dropped-find-bar-focus-return-ids-tsx -- <reason>` above the match.'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(shouldReturnFocusToEditor)$'
+    - kind: property_identifier
+      regex: '^(shouldReturnFocusToEditor)$'
+    - kind: shorthand_property_identifier
+      regex: '^(shouldReturnFocusToEditor)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(shouldReturnFocusToEditor)$'
+    - kind: type_identifier
+      regex: '^(shouldReturnFocusToEditor)$'
+files:
+  - '**/src/renderer/src/components/editor/**'

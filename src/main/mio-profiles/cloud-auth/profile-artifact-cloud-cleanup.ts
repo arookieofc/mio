@@ -1,5 +1,6 @@
-import { existsSync, readFileSync, rmSync } from 'node:fs'
+import { readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
+import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 import type {
   MioProfileCloudSummary,
   MioProfileSummary
@@ -45,12 +46,18 @@ function readCleanupMarker(
   userDataPath: string
 ): ArtifactCloudCleanupMarker | null {
   const path = cleanupMarkerPath(profileId, userDataPath)
-  if (!existsSync(path)) {
-    return null
+  let raw: string
+  try {
+    raw = readFileSync(path, 'utf8')
+  } catch (error) {
+    if (isDefinitiveAbsence(error)) {
+      return null
+    }
+    throw new Error('Artifact cloud cleanup marker could not be read safely.', { cause: error })
   }
   let parsed: unknown
   try {
-    parsed = JSON.parse(readFileSync(path, 'utf8'))
+    parsed = JSON.parse(raw)
   } catch (error) {
     throw new Error('Artifact cloud cleanup marker could not be read safely.', { cause: error })
   }

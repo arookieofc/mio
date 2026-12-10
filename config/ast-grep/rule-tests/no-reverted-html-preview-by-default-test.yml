@@ -1,0 +1,20 @@
+id: no-reverted-html-preview-by-default
+valid:
+  - |
+    export function isHtmlFilePath(path: string): boolean {
+      return path.endsWith('.html')
+    }
+  - |
+    const plan = getWorkspaceFilePreviewPlan(path)
+invalid:
+  - |
+    import { recordLocalHtmlPreviewNavigation } from './local-html-preview-freshness'
+  - |
+    export async function refreshLocalHtmlPreview(): Promise<void> {}
+  - |
+    const opener: WorkspaceFileOpener = opener
+  - |
+    const signature = getActiveOpenFileSignature()
+    const page = findWorkspaceShowingPage(signature)
+  - |
+    const { openFilePreviewTab } = routing

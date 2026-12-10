@@ -1,0 +1,31 @@
+id: no-dropped-worker-output-archive-ids
+valid:
+  - |
+    export function captureWorkerOutputReference(args: { terminalId: string }) {
+      return { kind: 'reference', terminalId: args.terminalId }
+    }
+  - |
+    void import('../workers/archives/worker-output-archive').then(({ readWorkerOutputReference }) => {
+      void readWorkerOutputReference(reference, { signal })
+    })
+invalid:
+  - |
+    const droppedWorkerOutputArchiveVocabulary1 = {
+      archiveBoundFilled: 1,
+      captureRetiredLineageArchive: 1,
+      captureWorkerOutputArchive: 1,
+      capturedArchive: 1,
+      closedSessionsWarning: 1,
+      earlierPreserved: 1,
+      hasScreen: 1,
+    }
+  - |
+    const droppedWorkerOutputArchiveVocabulary2 = {
+      isSshSession: 1,
+      readRetiredLineageJournalPage: 1,
+      readStructuredLineageArchiveJournal: 1,
+      readWorkerTerminalArchive: 1,
+      redactedHistory: 1,
+      redactedScreen: 1,
+      transcriptFallbackReason: 1,
+    }

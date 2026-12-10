@@ -22,20 +22,6 @@ export function canShowRightSidebarForView(activeView: ActiveView): boolean {
   return !RIGHT_SIDEBAR_SUPPRESSED_VIEWS.has(activeView)
 }
 
-/** Workspace and creation surfaces have no titlebar strip, so the closed sidebar needs its own toggle there. */
-export function showsFloatingRightSidebarToggle(layout: {
-  activeView: ActiveView
-  workspaceChromeActive: boolean
-  creationLayoutActive: boolean
-  rightSidebarOpen: boolean
-}): boolean {
-  return (
-    (layout.workspaceChromeActive || layout.creationLayoutActive) &&
-    !layout.rightSidebarOpen &&
-    canShowRightSidebarForView(layout.activeView)
-  )
-}
-
 export function rightSidebarShowsPullRequestData(
   state: Pick<
     AppState,

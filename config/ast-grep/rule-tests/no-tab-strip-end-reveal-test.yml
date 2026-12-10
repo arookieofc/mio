@@ -1,0 +1,27 @@
+id: no-tab-strip-end-reveal
+valid:
+  - |
+    const strip = stripRef.current
+    if (isLastTabStripTab(tabs, activeVisibleTabIdRef.current)) {
+      strip?.scrollIntoView({ block: 'nearest' })
+    }
+invalid:
+  - |
+    const retiredTabStripEndReveal = {
+      TAB_STRIP_END_PAD_ATTR: 1,
+      TAB_STRIP_REVEAL_INSET_PX: 1,
+      TAB_STRIP_TAB_ID_SELECTOR: 1,
+      revealNewEndTab: 1,
+      scrollTabStripTabIntoView: 1,
+      syncTabStripEndPad: 1,
+      computeTabStripEndInset: 1,
+      computeTabStripScrollLeft: 1,
+      findLastTabStripTab: 1,
+    }
+  - |
+    export function revealNewEndTab(tabs: TabEntry[]): void {
+      const el = strip.querySelector(TAB_STRIP_TAB_ID_SELECTOR)
+      scrollTabStripTabIntoView(strip, computeTabStripEndInset(el) + TAB_STRIP_REVEAL_INSET_PX)
+      syncTabStripEndPad(strip, computeTabStripScrollLeft(strip))
+      const last = findLastTabStripTab(tabs)
+    }

@@ -1,0 +1,16 @@
+id: no-win-update-harness-remnants
+valid:
+  - |
+    const surface = '.xterm-screen'
+  - |
+    await page.click('button')
+invalid:
+  - |
+    const retiredNoWinUpdateHarnessRemnants = {
+      TERMINAL_SURFACE: 1,
+      scrollbackFidelity: 1,
+    }
+  - |
+    const surface = TERMINAL_SURFACE
+  - |
+    assert(scrollbackFidelity(page))

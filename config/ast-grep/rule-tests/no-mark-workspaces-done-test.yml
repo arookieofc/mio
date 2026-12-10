@@ -1,0 +1,38 @@
+id: no-mark-workspaces-done
+valid:
+  - |
+    const status = getWorktreeStatus(worktreeId)
+  - |
+    archiveWorktree(worktreeId)
+invalid:
+  - |
+    const retiredNoMarkWorkspacesDone = {
+      DONE_WORKSPACE_STATUS_ID: 1,
+      WorktreeCompletionAction: 1,
+      WorktreeCompletionActionKind: 1,
+      getWorktreeCompletionAction: 1,
+    }
+  - |
+    const action: WorktreeCompletionAction = getWorktreeCompletionAction(status)
+  - |
+    const doneId = DONE_WORKSPACE_STATUS_ID
+---
+id: no-mark-workspaces-done-tsx
+valid:
+  - |
+    export const WorktreeStatusBadge = (props: { status: string }) => <span>{props.status}</span>
+  - |
+    const quickActions = workspaceMenuActions(status)
+invalid:
+  - |
+    const retiredNoMarkWorkspacesDone = {
+      completionAction: 1,
+      completionTargetStatus: 1,
+      getWorktreeCompletionAction: 1,
+      handleAssignCompletionStatus: 1,
+      showCompletionQuickAction: 1,
+      showHeaderActions: 1,
+      showWorkspaceQuickAction: 1,
+    }
+  - |
+    export const CompletionMenu = () => <div>{completionAction}{completionTargetStatus}</div>

@@ -1,5 +1,6 @@
 /** Probe forwarding on each managed-tunnel start; sshd policy refusal selects the stdio bridge. */
 import { connect, type Socket } from 'node:net'
+import { startRepeatingTimer, type RepeatingTimerHandle } from '../../lib/repeating-timer'
 import type { ClientChannel } from 'ssh2'
 import type { SshConnection } from '../connection/ssh-connection'
 import type { StartedPortForward } from './ssh-port-forward-provider'
@@ -103,7 +104,7 @@ export function checkForwardChannel(
   }
   return new Promise((resolve) => {
     let settled = false
-    let poll: ReturnType<typeof setInterval> | undefined
+    let poll: RepeatingTimerHandle | undefined
     let redial: ReturnType<typeof setTimeout> | undefined
     let socket: Socket | undefined
     let everConnected = false
@@ -114,7 +115,7 @@ export function checkForwardChannel(
       settled = true
       clearTimeout(timer)
       clearTimeout(redial)
-      clearInterval(poll)
+      poll?.stop()
       signal?.removeEventListener('abort', onTimeout)
       socket?.destroy()
       resolve(verdict)
@@ -133,7 +134,7 @@ export function checkForwardChannel(
           settle(verdict ?? 'unverifiable')
         }
       }
-      poll = setInterval(check, FORWARD_CHANNEL_FAILURE_LOG_POLL_MS)
+      poll = startRepeatingTimer(check, FORWARD_CHANNEL_FAILURE_LOG_POLL_MS)
       check()
     }
     const dial = (): void => {

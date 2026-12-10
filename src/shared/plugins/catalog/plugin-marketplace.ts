@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { safePluginDisplayText } from '../manifest/plugin-display-text'
 import { isAllowedPluginGitUrl } from '../installation/plugin-install-lockfile'
 import { isQualifiedPluginKey } from '../manifest/plugin-manifest'
@@ -18,10 +19,13 @@ export const PLUGIN_MARKETPLACE_FILENAME = 'mio-marketplace.json'
 export const PLUGIN_MARKETPLACE_ENTRY_LIMIT = 2_048
 export const PLUGIN_MARKETPLACE_CATEGORY_LIMIT = 16
 
-export const OFFICIAL_PLUGIN_PUBLISHER = 'stablyai'
-export const OFFICIAL_PLUGIN_ID_PREFIX = 'mio-'
-export const OFFICIAL_MARKETPLACE_OWNER = 'stablyai'
-export const OFFICIAL_MARKETPLACE_REPOSITORY = 'orca-plugins'
+export {
+  OFFICIAL_MARKETPLACE_OWNER,
+  OFFICIAL_MARKETPLACE_REPOSITORY,
+  OFFICIAL_PLUGIN_ID_PREFIX,
+  OFFICIAL_PLUGIN_PUBLISHER
+} from './plugin-official-identity'
+import { OFFICIAL_PLUGIN_ID_PREFIX, OFFICIAL_PLUGIN_PUBLISHER } from './plugin-official-identity'
 
 // Why: skill contributions are not supported, so a plugin declaring one fails to install.
 // Shared catalogs this build does not control still list such packs; hide them so users never
@@ -32,19 +36,23 @@ export function isMarketplaceListingSupported(categories: readonly string[]): bo
   return !categories.some((category) => UNSUPPORTED_MARKETPLACE_CATEGORIES.includes(category))
 }
 
-export const marketplaceOwnerSchema = z
-  .string()
-  .min(1)
-  .max(128)
-  .regex(/^[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?$/, 'invalid marketplace owner')
+export const marketplaceOwnerSchema = lazyZodSchema(() =>
+  z
+    .string()
+    .min(1)
+    .max(128)
+    .regex(/^[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?$/, 'invalid marketplace owner')
+)
 
-export const marketplaceCategorySchema = z
-  .string()
-  .min(1)
-  .max(64)
-  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'categories must be lowercase slugs')
+export const marketplaceCategorySchema = lazyZodSchema(() =>
+  z
+    .string()
+    .min(1)
+    .max(64)
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'categories must be lowercase slugs')
+)
 
-const gitSourceFields = {
+const gitSourceFields = () => ({
   kind: z.literal('git').meta(pluginFieldDoc('Source kind. Only `git` is supported.', NEXT)),
   url: z
     .string()
@@ -71,13 +79,15 @@ const gitSourceFields = {
         ['main']
       )
     )
-}
+})
 
-export const pluginMarketplaceGitSourceSchema = z.strictObject(gitSourceFields)
+export const pluginMarketplaceGitSourceSchema = lazyZodSchema(() =>
+  z.strictObject(gitSourceFields())
+)
 
 // Why v2 only: the frozen v1 file cannot carry it, and an old client would install the repository root.
-const catalogGitSourceFields = {
-  ...gitSourceFields,
+const catalogGitSourceFields = () => ({
+  ...gitSourceFields(),
   path: z
     .string()
     .max(1_024)
@@ -94,12 +104,14 @@ const catalogGitSourceFields = {
         ['plugins/gleam-syntax']
       )
     )
-}
+})
 
 // Why strip-unknown in v2: a later optional source field must not make older clients drop the entry.
-export const catalogV2GitSourceSchema = z
-  .object(catalogGitSourceFields)
-  .meta({ id: 'CatalogGitSource', description: 'Where the plugin source lives.' })
+export const catalogV2GitSourceSchema = lazyZodSchema(() =>
+  z
+    .object(catalogGitSourceFields())
+    .meta({ id: 'CatalogGitSource', description: 'Where the plugin source lives.' })
+)
 
 // Why regex then refine: the regex is the published `pattern`; the refine adds length and
 // reserved-name rules without reporting a bad key twice.
@@ -107,34 +119,42 @@ const QUALIFIED_PLUGIN_KEY_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*\.[a-z0-9]+(?:-[a-z0-9
 
 export const marketplaceEntryFields = {
   /** Canonical `<publisher>.<id>` install identity; the manifest must carry the same `id`. */
-  id: z
-    .string()
-    .regex(QUALIFIED_PLUGIN_KEY_RE, 'invalid qualified plugin key')
-    .refine(
-      (key) => !QUALIFIED_PLUGIN_KEY_RE.test(key) || isQualifiedPluginKey(key),
-      'invalid qualified plugin key'
-    )
-    .meta(
-      pluginFieldDoc(
-        "`<publisher>.<id>`: the publisher is the repository owner, lowercased (Mio installs under this key, whatever the manifest's deprecated `publisher` says), and the id is the manifest's `id`. Each half is at most 64 characters, and the reserved names `constructor` and `prototype` are refused.",
-        NEXT,
-        ['acme.gleam-syntax']
+  id: lazyZodSchema(() =>
+    z
+      .string()
+      .regex(QUALIFIED_PLUGIN_KEY_RE, 'invalid qualified plugin key')
+      .refine(
+        (key) => !QUALIFIED_PLUGIN_KEY_RE.test(key) || isQualifiedPluginKey(key),
+        'invalid qualified plugin key'
       )
-    ),
+      .meta(
+        pluginFieldDoc(
+          "`<publisher>.<id>`: the publisher is the repository owner, lowercased (Mio installs under this key, whatever the manifest's deprecated `publisher` says), and the id is the manifest's `id`. Each half is at most 64 characters, and the reserved names `constructor` and `prototype` are refused.",
+          NEXT,
+          ['acme.gleam-syntax']
+        )
+      )
+  ),
   source: pluginMarketplaceGitSourceSchema,
-  description: safePluginDisplayText(z.string().min(1).max(4_096))
-    .optional()
-    .meta(pluginFieldDoc('Listing text shown in the marketplace.', NEXT)),
-  categories: z
-    .array(marketplaceCategorySchema)
-    .max(PLUGIN_MARKETPLACE_CATEGORY_LIMIT)
-    .default([])
-    .meta({
-      ...pluginFieldDoc('Lowercase slugs used to filter the marketplace, each listed once.', NEXT, [
-        ['themes']
-      ]),
-      uniqueItems: true
-    })
+  description: lazyZodSchema(() =>
+    safePluginDisplayText(z.string().min(1).max(4_096))
+      .optional()
+      .meta(pluginFieldDoc('Listing text shown in the marketplace.', NEXT))
+  ),
+  categories: lazyZodSchema(() =>
+    z
+      .array(marketplaceCategorySchema)
+      .max(PLUGIN_MARKETPLACE_CATEGORY_LIMIT)
+      .default([])
+      .meta({
+        ...pluginFieldDoc(
+          'Lowercase slugs used to filter the marketplace, each listed once.',
+          NEXT,
+          [['themes']]
+        ),
+        uniqueItems: true
+      })
+  )
 }
 
 function rejectDuplicateCategories(
@@ -171,46 +191,66 @@ function rejectDuplicatePluginIds(
   }
 }
 
-export const pluginMarketplaceEntrySchema = z
-  .strictObject(marketplaceEntryFields)
-  .superRefine(rejectDuplicateCategories)
+export const pluginMarketplaceEntrySchema = lazyZodSchema(() =>
+  z.strictObject(marketplaceEntryFields).superRefine(rejectDuplicateCategories)
+)
 
 /** Normalized entry held in memory and in the snapshot cache, from either catalog file. */
-const pluginMarketplaceListingEntrySchema = z
-  .strictObject({
-    ...marketplaceEntryFields,
-    source: z.strictObject(catalogGitSourceFields),
-    releases: z.array(pluginCatalogReleaseSchema).min(1).optional()
-  })
-  .superRefine(rejectDuplicateCategories)
+const pluginMarketplaceListingEntrySchema = lazyZodSchema(() =>
+  z
+    .strictObject({
+      ...marketplaceEntryFields,
+      source: z.strictObject(catalogGitSourceFields()),
+      releases: z.array(pluginCatalogReleaseSchema).min(1).optional()
+    })
+    .superRefine(rejectDuplicateCategories)
+)
 
 export const marketplaceHeaderFields = {
-  name: safePluginDisplayText(z.string().min(1).max(256)).meta(
-    pluginFieldDoc('Catalog display name.', NEXT, ['Mio Plugins'])
+  name: lazyZodSchema(() =>
+    safePluginDisplayText(z.string().min(1).max(256)).meta(
+      pluginFieldDoc('Catalog display name.', NEXT, ['Mio Plugins'])
+    )
   ),
-  owner: marketplaceOwnerSchema.meta(
-    pluginFieldDoc('Account that publishes the catalog.', NEXT, ['stablyai'])
+  owner: lazyZodSchema(() =>
+    marketplaceOwnerSchema.meta(
+      pluginFieldDoc('Account that publishes the catalog.', NEXT, ['stablyai'])
+    )
   )
 }
 
-export const pluginMarketplaceSchema = z
-  .strictObject({
-    ...marketplaceHeaderFields,
-    plugins: z.array(pluginMarketplaceEntrySchema).max(PLUGIN_MARKETPLACE_ENTRY_LIMIT)
-  })
-  .superRefine(rejectDuplicatePluginIds)
+export const pluginMarketplaceSchema = lazyZodSchema(() =>
+  z
+    .strictObject({
+      ...marketplaceHeaderFields,
+      plugins: z.array(pluginMarketplaceEntrySchema).max(PLUGIN_MARKETPLACE_ENTRY_LIMIT)
+    })
+    .superRefine(rejectDuplicatePluginIds)
+)
 
-export const pluginMarketplaceListingSchema = z
-  .strictObject({
-    ...marketplaceHeaderFields,
-    plugins: z.array(pluginMarketplaceListingEntrySchema).max(PLUGIN_MARKETPLACE_ENTRY_LIMIT)
-  })
-  .superRefine(rejectDuplicatePluginIds)
+export const pluginMarketplaceListingSchema = lazyZodSchema(() =>
+  z
+    .strictObject({
+      ...marketplaceHeaderFields,
+      plugins: z.array(pluginMarketplaceListingEntrySchema).max(PLUGIN_MARKETPLACE_ENTRY_LIMIT)
+    })
+    .superRefine(rejectDuplicatePluginIds)
+)
 
 export type PluginMarketplace = z.infer<typeof pluginMarketplaceListingSchema>
 export type PluginMarketplaceEntry = z.infer<typeof pluginMarketplaceListingEntrySchema>
 export type PluginMarketplaceGitSource = z.infer<typeof pluginMarketplaceGitSourceSchema>
 export type PluginCatalogGitSource = z.infer<typeof catalogV2GitSourceSchema>
+
+export {
+  gitRepositoryOwnerLabel,
+  isOfficialMarketplaceGitSource,
+  isOfficialOrganizationGitSource,
+  isSameGitRepository,
+  isSamePluginSource,
+  parseGitRepositoryIdentity,
+  pluginSourceLabel
+} from './plugin-git-repository-identity'
 
 export const OFFICIAL_MARKETPLACE_GIT_SOURCE: PluginMarketplaceGitSource = {
   kind: 'git',
@@ -244,98 +284,4 @@ export function isReservedPluginIdentity(pluginKey: string): boolean {
 /** Mio's own publisher; reserved, so only the official catalog and bundled content carry it. */
 export function hasOfficialPluginPublisher(pluginKey: string): boolean {
   return splitQualifiedPluginKey(pluginKey)?.publisher === OFFICIAL_PLUGIN_PUBLISHER
-}
-
-type GitRepositoryIdentity = {
-  host: string
-  owner: string
-  repository: string
-  /** Every path segment, so a GitLab subgroup move is a different repository. */
-  path: string
-}
-
-// Why only these: a self-hosted server may serve `team/Plugin` and `team/plugin` as two repositories.
-const CASE_INSENSITIVE_GIT_HOSTS = new Set(['github.com', 'gitlab.com', 'bitbucket.org'])
-
-/** Extracts the host and first owner segment from the HTTPS/SSH Git forms the
- * installer accepts. It is intentionally only a provenance parser. */
-export function parseGitRepositoryIdentity(url: string): GitRepositoryIdentity | null {
-  const trimmed = url.trim()
-  const scp = /^[^\s@/:]+@([^\s:]+):(.+)$/.exec(trimmed)
-  if (scp) {
-    return repositoryIdentity(scp[1]!, scp[2]!)
-  }
-  try {
-    const parsed = new URL(trimmed)
-    if (parsed.protocol !== 'https:' && parsed.protocol !== 'ssh:') {
-      return null
-    }
-    return repositoryIdentity(parsed.hostname, parsed.pathname)
-  } catch {
-    return null
-  }
-}
-
-function repositoryIdentity(host: string, repositoryPath: string): GitRepositoryIdentity | null {
-  const segments = repositoryPath
-    .replace(/^\/+|\/+$/g, '')
-    .split('/')
-    .filter(Boolean)
-  // Why: the scp form is not normalized, so `stablyai/../evil` would read as the official owner.
-  if (segments.length < 2 || segments.includes('..')) {
-    return null
-  }
-  const repository = segments.at(-1)!.replace(/\.git$/i, '')
-  if (!repository) {
-    return null
-  }
-  const lowerHost = host.toLowerCase()
-  const exactPath = [...segments.slice(0, -1), repository].join('/')
-  const path = CASE_INSENSITIVE_GIT_HOSTS.has(lowerHost) ? exactPath.toLowerCase() : exactPath
-  return { host: lowerHost, owner: segments[0]!, repository, path }
-}
-
-/** `host/owner` of a repository, with every GitLab subgroup (`gitlab.com/acme/tools`). */
-export function gitRepositoryOwnerLabel(url: string): string | null {
-  const identity = parseGitRepositoryIdentity(url)
-  return identity
-    ? [identity.host, ...identity.path.split('/').slice(0, -1)].join('/').toLowerCase()
-    : null
-}
-
-/** Same repository regardless of URL spelling (https vs scp, `.git`, case where the host ignores it). */
-export function isSameGitRepository(left: string, right: string): boolean {
-  const a = parseGitRepositoryIdentity(left)
-  const b = parseGitRepositoryIdentity(right)
-  if (!a || !b) {
-    return left.trim() === right.trim()
-  }
-  return a.host === b.host && a.path === b.path
-}
-
-/** Same plugin location: one repository and one directory in it; a moved directory is a move. */
-export function isSamePluginSource(
-  left: { url: string; path?: string },
-  right: { url: string; path?: string }
-): boolean {
-  return isSameGitRepository(left.url, right.url) && (left.path ?? '') === (right.path ?? '')
-}
-
-/** Display form of a plugin location, naming the directory when it is not the repository root. */
-export function pluginSourceLabel(source: { url: string; path?: string }): string {
-  return source.path ? `${source.url} (${source.path})` : source.url
-}
-
-export function isOfficialOrganizationGitSource(url: string): boolean {
-  const source = parseGitRepositoryIdentity(url)
-  return source?.host === 'github.com' && source.owner.toLowerCase() === OFFICIAL_PLUGIN_PUBLISHER
-}
-
-export function isOfficialMarketplaceGitSource(url: string): boolean {
-  const source = parseGitRepositoryIdentity(url)
-  return (
-    source?.host === 'github.com' &&
-    source.owner.toLowerCase() === OFFICIAL_MARKETPLACE_OWNER &&
-    source.repository.toLowerCase() === OFFICIAL_MARKETPLACE_REPOSITORY
-  )
 }

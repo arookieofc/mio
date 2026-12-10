@@ -1,0 +1,30 @@
+# Upstream #40469 (c66199ab941, 2026-11-09) made the split pane landing
+# rows outline buttons, replacing the LANDING_ROW_CLASS class string with
+# a LandingRowLabel component so the label could truncate on its own.
+# #40580 (c8569725a99, 2026-11-10) restored the class-string row the next
+# day and LandingRowLabel never came back. SplitPaneLandingAgentRow predates
+# the pair (already present at c66199ab941~1, its file died in later
+# unrelated work), so it is not pinned.
+id: no-reverted-split-pane-landing-row-label
+language: typescript
+severity: error
+message: |
+  This is the split pane landing row label upstream added in #40469
+  (c66199ab941) and reverted the next day in #40580 (c8569725a99): the
+  landing rows went back from the label component to the LANDING_ROW_CLASS
+  class string. Do not reintroduce the retired landing row label.
+note: 'If the split pane landing row label is genuinely needed again, add `// ast-grep-ignore: no-reverted-split-pane-landing-row-label -- <reason>` above the match.'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(LandingRowLabel)$'
+    - kind: property_identifier
+      regex: '^(LandingRowLabel)$'
+    - kind: shorthand_property_identifier
+      regex: '^(LandingRowLabel)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(LandingRowLabel)$'
+    - kind: type_identifier
+      regex: '^(LandingRowLabel)$'
+files:
+  - '**/src/renderer/**'

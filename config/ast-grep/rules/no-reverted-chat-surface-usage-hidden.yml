@@ -1,0 +1,33 @@
+# Upstream #47778 (85d8985d9e0, 2026-11-23 12:41) hid the status-bar
+# usage readout while a native chat pane was the focused workspace
+# surface, deriving nativeChatSurfaceVisible (with shownCreation and
+# focusedWorkspaceTab inputs) instead of the generic usageHidden flag.
+# #47933 (b2065bb81ed, 16:15 the same day) reverted it - usage stays
+# visible behind chat panes - and the derived names never came back.
+# usageHidden and toVisibleTabType stayed live, and the AccountSurfaceOwner
+# fixture the revert added stays live, so only the derived-state names
+# are pinned.
+id: no-reverted-chat-surface-usage-hidden
+language: typescript
+severity: error
+message: |
+  This is the focused-chat-surface usage hiding upstream added in #47778
+  (85d8985d9e0) and reverted the same day in #47933 (b2065bb81ed): the
+  status bar hid its usage readout while a native chat pane was the
+  focused workspace surface. Do not reintroduce the retired derived-state
+  names.
+note: 'If hiding usage behind a focused chat surface is genuinely needed again, add `// ast-grep-ignore: no-reverted-chat-surface-usage-hidden -- <reason>` above the match.'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(nativeChatSurfaceVisible|shownCreation|focusedWorkspaceTab)$'
+    - kind: property_identifier
+      regex: '^(nativeChatSurfaceVisible|shownCreation|focusedWorkspaceTab)$'
+    - kind: shorthand_property_identifier
+      regex: '^(nativeChatSurfaceVisible|shownCreation|focusedWorkspaceTab)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(nativeChatSurfaceVisible|shownCreation|focusedWorkspaceTab)$'
+    - kind: type_identifier
+      regex: '^(nativeChatSurfaceVisible|shownCreation|focusedWorkspaceTab)$'
+files:
+  - '**/src/renderer/**'

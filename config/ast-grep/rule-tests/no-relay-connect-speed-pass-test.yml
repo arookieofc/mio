@@ -1,0 +1,36 @@
+id: no-relay-connect-speed-pass
+valid:
+  - |
+    export function monotonicNowMs(): number {
+      return Date.now()
+    }
+    export function elapsedMs(since: number): number {
+      return Date.now() - since
+    }
+invalid:
+  - |
+    export const RELAY_DIAL_STAGE_NAMES = ['connect', 'tls', 'relay'] as const
+    export type RelayDialStageTiming = { stage: (typeof RELAY_DIAL_STAGE_NAMES)[number]; at: number }
+    export interface RelayDialStageLog {
+      timings: RelayDialStageTiming[]
+    }
+  - |
+    import { MobileRelayCredentialRefresh } from '../transport/mobile-relay-credential-refresh'
+    export class TerminalEnginePrewarm {
+      private watchdog = createRelaySessionLivenessWatchdog(MobileRelayCredentialRefresh)
+      render(): null {
+        return null
+      }
+    }
+  - |
+    export const CONNECTION_STATE_NAMES = ['connecting', 'online', 'offline'] as const
+    export interface ConnectionLogTiming { state: string; dwellMs: number }
+    export function summarizeConnectionLogTimings(log: ConnectionLogTiming[]): string {
+      return log.length + ' timings'
+    }
+  - |
+    import type { MobileSessionTabStripPreview } from './mobile-session-reconnect-view-state'
+    import { RelayLostRaceDamper, RelayRecoveryIntentQueue } from '../transport'
+    export function unreachableDirect(queue: RelayRecoveryIntentQueue): boolean {
+      return new RelayLostRaceDamper(queue).directUnreachable && MobileSessionTabStripPreview !== null
+    }

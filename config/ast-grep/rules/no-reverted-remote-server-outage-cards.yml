@@ -1,0 +1,51 @@
+# Upstream #50138 (de6977feacbd, 2026-11-26) unified remote reconnect
+# notices across panes on a window-wide outage store: remote-server-
+# outage-signals exported nudgeRemoteServerOutageCard,
+# useRemoteServerOutageNudge, usePublishRemoteServerDownTab and
+# useTabHasDownServer, remote-server-pane-retries exported the
+# RemoteServerPaneRetries type and classifyRemoteServerPaneRetries,
+# and the card UI added RemoteServerOutageCard,
+# RemoteServerOutageCardLine, RemoteServerOutageCardStack,
+# RemoteServerOutageCards and RemoteServerPaneVeil, while
+# remote-server-notice-claims gained useReportRemoteServerPaneRetries,
+# the useRemoteServerOutageCardInputs hook (returning the
+# RemoteServerOutageCardInputs type) and the useRemoteServerOutageIds
+# store read, threading the
+# window-wide store into TerminalPaneRecoveryPortals and the card.
+# #50777 (59ed5b93503b, 2026-11-27) reverted the whole design a day
+# later - every pane's outage change woke every window-wide subscriber
+# - restoring the RemoteServerOutageNotice flow and adding
+# remote-server-outage-subscribers.test.ts, whose REMOVED_MODULES and
+# REMOVED_SUBSCRIBERS lists keep the retired names only as string
+# literals. The revert even swallowed the unrelated
+# ghost-muted-disclosure button variant, restored by #50816
+# (3b5e924ea419). The retired names stay dead as identifiers in
+# upstream main, this fork's base and its feature branches, so pin
+# them: this fires where the guard test's raw-text scan cannot, on
+# imports, definitions and type references anywhere in the renderer.
+id: no-reverted-remote-server-outage-cards
+language: typescript
+severity: error
+message: |
+  This is the window-wide remote server outage store upstream added in
+  #50138 (de6977feacbd) and reverted the next day in #50777
+  (59ed5b93503b): every pane's outage change woke every subscriber.
+  Upstream restored the RemoteServerOutageNotice design and guards the
+  revert with remote-server-outage-subscribers.test.ts. Do not
+  reintroduce the retired outage card, veil, signals or pane-retries
+  names.
+note: 'If the window-wide outage store is genuinely needed again, add `// ast-grep-ignore: no-reverted-remote-server-outage-cards -- <reason>` above the match.'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(RemoteServerOutageCard|RemoteServerOutageCards|RemoteServerOutageCardLine|RemoteServerOutageCardStack|RemoteServerPaneVeil|RemoteServerPaneRetries|useReportRemoteServerPaneRetries|useRemoteServerOutageCardInputs|RemoteServerOutageCardInputs|useRemoteServerOutageIds|useTabHasDownServer|useRemoteServerOutageNudge|usePublishRemoteServerDownTab|nudgeRemoteServerOutageCard|classifyRemoteServerPaneRetries)$'
+    - kind: property_identifier
+      regex: '^(RemoteServerOutageCard|RemoteServerOutageCards|RemoteServerOutageCardLine|RemoteServerOutageCardStack|RemoteServerPaneVeil|RemoteServerPaneRetries|useReportRemoteServerPaneRetries|useRemoteServerOutageCardInputs|RemoteServerOutageCardInputs|useRemoteServerOutageIds|useTabHasDownServer|useRemoteServerOutageNudge|usePublishRemoteServerDownTab|nudgeRemoteServerOutageCard|classifyRemoteServerPaneRetries)$'
+    - kind: shorthand_property_identifier
+      regex: '^(RemoteServerOutageCard|RemoteServerOutageCards|RemoteServerOutageCardLine|RemoteServerOutageCardStack|RemoteServerPaneVeil|RemoteServerPaneRetries|useReportRemoteServerPaneRetries|useRemoteServerOutageCardInputs|RemoteServerOutageCardInputs|useRemoteServerOutageIds|useTabHasDownServer|useRemoteServerOutageNudge|usePublishRemoteServerDownTab|nudgeRemoteServerOutageCard|classifyRemoteServerPaneRetries)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(RemoteServerOutageCard|RemoteServerOutageCards|RemoteServerOutageCardLine|RemoteServerOutageCardStack|RemoteServerPaneVeil|RemoteServerPaneRetries|useReportRemoteServerPaneRetries|useRemoteServerOutageCardInputs|RemoteServerOutageCardInputs|useRemoteServerOutageIds|useTabHasDownServer|useRemoteServerOutageNudge|usePublishRemoteServerDownTab|nudgeRemoteServerOutageCard|classifyRemoteServerPaneRetries)$'
+    - kind: type_identifier
+      regex: '^(RemoteServerOutageCard|RemoteServerOutageCards|RemoteServerOutageCardLine|RemoteServerOutageCardStack|RemoteServerPaneVeil|RemoteServerPaneRetries|useReportRemoteServerPaneRetries|useRemoteServerOutageCardInputs|RemoteServerOutageCardInputs|useRemoteServerOutageIds|useTabHasDownServer|useRemoteServerOutageNudge|usePublishRemoteServerDownTab|nudgeRemoteServerOutageCard|classifyRemoteServerPaneRetries)$'
+files:
+  - '**/src/renderer/**'

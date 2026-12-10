@@ -1,6 +1,6 @@
 /** Escape Win32-OpenSSH’s session job so detached children survive disconnect. libuv does not request breakaway; the staged addon uses CreateProcessW.
  * Legacy relay scripts alone may fall back to WMI, which standard-user network logons deny; miod has no fallback. */
-import { closeSync, openSync, readSync, renameSync, statSync, writeFileSync } from 'node:fs'
+import { open, rename, stat, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { quoteWindowsArgument } from '@mio/process-host/windows-command-line'
 import {
@@ -144,42 +144,42 @@ function readSpawnOutsideJobResult(value: unknown): SpawnOutsideJobResult {
   }
 }
 
-export function keepPreviousStderrLog(
+export async function keepPreviousStderrLog(
   path: string,
   maxBytes: number = PREVIOUS_STDERR_LOG_MAX_BYTES
-): void {
+): Promise<void> {
   try {
-    const { size } = statSync(path)
+    const { size } = await stat(path)
     if (size <= maxBytes) {
-      renameSync(path, `${path}.1`)
+      await rename(path, `${path}.1`)
       return
     }
     const tail = Buffer.alloc(maxBytes)
-    const fd = openSync(path, 'r')
+    const handle = await open(path, 'r')
     try {
-      readSync(fd, tail, 0, maxBytes, size - maxBytes)
+      await handle.read(tail, 0, maxBytes, size - maxBytes)
     } finally {
-      closeSync(fd)
+      await handle.close()
     }
-    writeFileSync(`${path}.1`, tail)
+    await writeFile(`${path}.1`, tail)
   } catch {
     // No previous log, or one still held open: the launch must not depend on keeping it.
   }
 }
 
-function writeProcessFile(path: string, contents: string): void {
+async function writeProcessFile(path: string, contents: string): Promise<void> {
   const partial = `${path}.partial-${process.pid}`
-  writeFileSync(partial, contents)
-  renameSync(partial, path)
+  await writeFile(partial, contents)
+  await rename(partial, path)
 }
 
-export function launchOutsideJob(
+export async function launchOutsideJob(
   request: WindowsBreakawayLaunchRequest,
   launcher: WindowsBreakawayLauncher | string,
   runtime: { execPath: string; script: string; cwd: string },
-  writeFile: (path: string, contents: string) => void = writeProcessFile,
+  writeFileFn: (path: string, contents: string) => void | Promise<void> = writeProcessFile,
   terminate: (pid: number) => void = (pid) => process.kill(pid)
-): { report: WindowsBreakawayLaunchReport; exitCode: number } {
+): Promise<{ report: WindowsBreakawayLaunchReport; exitCode: number }> {
   if (typeof launcher === 'string') {
     return {
       report: { method: 'unavailable', reason: launcher },
@@ -209,7 +209,10 @@ export function launchOutsideJob(
   const creationTimeMs = request.processFilePath ? launcher.readCreationTimeMs(result.pid) : null
   if (request.processFilePath) {
     try {
-      writeFile(request.processFilePath, JSON.stringify({ pid: result.pid, creationTimeMs }))
+      await writeFileFn(
+        request.processFilePath,
+        JSON.stringify({ pid: result.pid, creationTimeMs })
+      )
     } catch (error) {
       // Without a process record, later cleanup cannot prove this identity; terminate now rather than orphan it.
       try {
@@ -239,10 +242,10 @@ export function launchOutsideJob(
 }
 
 /** Runs the launcher mode when argv asks for it; false means run the program normally. */
-export function runWindowsBreakawayLaunchIfRequested(
+export async function runWindowsBreakawayLaunchIfRequested(
   contract: WindowsBreakawayLaunchContract,
   argv: readonly string[]
-): boolean {
+): Promise<boolean> {
   const request = parseWindowsBreakawayLaunchRequest(contract, argv)
   if (!request) {
     return false
@@ -250,9 +253,9 @@ export function runWindowsBreakawayLaunchIfRequested(
   // CreateProcessW gets no environment block, so the child inherits this process's, edits included.
   Object.assign(process.env, request.env)
   if (request.keepPreviousStderr) {
-    keepPreviousStderrLog(request.stderrPath)
+    await keepPreviousStderrLog(request.stderrPath)
   }
-  const { report, exitCode } = launchOutsideJob(request, loadWindowsBreakawayLauncher(), {
+  const { report, exitCode } = await launchOutsideJob(request, loadWindowsBreakawayLauncher(), {
     execPath: process.execPath,
     script: argv[1] ?? '',
     cwd: process.cwd()

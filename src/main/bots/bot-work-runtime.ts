@@ -1,6 +1,6 @@
 // The work record as this runtime reads it: links from the conversation store, workers from
 // orchestration, workspaces from the runtime's worktrees.
-import { existsSync } from 'node:fs'
+import { access } from 'node:fs/promises'
 import type { AgentJournalMessageItem } from '../../shared/agent-session/journal/agent-session-journal-types'
 import {
   getRepoExecutionHostId,
@@ -81,10 +81,25 @@ export function workspaceReader(
 }
 
 /** `check`'s answer under `key`, asked once per batch; without a batch, asked every time. */
-function existsOnce(key: string, check: () => boolean, known?: Map<string, boolean>): boolean {
-  const answer = known?.get(key) ?? check()
+async function existsOnce(
+  key: string,
+  check: () => Promise<boolean>,
+  known?: Map<string, boolean>
+): Promise<boolean> {
+  const cached = known?.get(key)
+  if (cached !== undefined) {
+    return cached
+  }
+  const answer = await check()
   known?.set(key, answer)
   return answer
+}
+
+function pathExists(path: string): Promise<boolean> {
+  return access(path).then(
+    () => true,
+    () => false
+  )
 }
 
 /** One of this host's worktrees as the work record reads it; 'gone' only with proof. */
@@ -108,8 +123,12 @@ async function readLocalWorkspace(
   if (
     getRepoExecutionHostId(repo) === LOCAL_EXECUTION_HOST_ID &&
     !parseWslUncPath(parsed.worktreePath) &&
-    existsOnce(`repo:${repo.path}`, () => existsSync(repo.path), exists) &&
-    !existsOnce(`worktree:${parsed.worktreePath}`, () => existsSync(parsed.worktreePath), exists)
+    (await existsOnce(`repo:${repo.path}`, () => pathExists(repo.path), exists)) &&
+    !(await existsOnce(
+      `worktree:${parsed.worktreePath}`,
+      () => pathExists(parsed.worktreePath),
+      exists
+    ))
   ) {
     return 'gone'
   }

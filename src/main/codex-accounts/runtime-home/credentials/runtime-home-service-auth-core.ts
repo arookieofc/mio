@@ -30,7 +30,14 @@ export abstract class CodexRuntimeHomeAuthCore extends CodexRuntimeHomeLegacyMig
 
   protected readSystemDefaultAuth(): string | null {
     const systemDefaultAuthPath = join(getSystemCodexHomePath(), 'auth.json')
-    return existsSync(systemDefaultAuthPath) ? readFileSync(systemDefaultAuthPath, 'utf-8') : null
+    try {
+      return readFileSync(systemDefaultAuthPath, 'utf-8')
+    } catch (error) {
+      if (isDefinitiveAbsence(error)) {
+        return null
+      }
+      throw error
+    }
   }
 
   protected writeRuntimeAuth(

@@ -22,6 +22,7 @@ function candidatePluginDirs(): string[] {
     candidates.push(join(getAppEnvironment().getAppPath(), PLUGIN_DIR_NAME))
     return candidates
   }
+  // ast-grep-ignore: no-cwd-relative-helper-resolution -- dev-only roots behind the packaged guard; tracked for the app-root helper port (upstream #54378).
   for (const root of [
     hasAppEnvironment() ? getAppEnvironment().getAppPath() : null,
     process.cwd()

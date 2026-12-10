@@ -1,4 +1,4 @@
-import { appendFileSync } from 'node:fs'
+import { appendFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -25,12 +25,14 @@ function format(level: string, event: string, data?: unknown): string {
   return `${new Date().toISOString()} [emu:${level}] ${event}${payload}`
 }
 
+let pendingAppend: Promise<void> = Promise.resolve()
+
 function append(text: string): void {
-  try {
-    appendFileSync(EMULATOR_PROBE_LOG, `${text}\n`)
-  } catch {
-    // Best-effort: never let logging break the feature.
-  }
+  pendingAppend = pendingAppend
+    .then(() => appendFile(EMULATOR_PROBE_LOG, `${text}\n`))
+    .catch(() => {
+      // Best-effort: never let logging break the feature.
+    })
 }
 
 export function emulatorProbe(event: string, data?: unknown): void {

@@ -1,0 +1,115 @@
+id: no-bot-item-background-links
+valid:
+  - |
+    export function refocusTriggerIfFocusLost(trigger: HTMLElement | null): void {
+      requestAnimationFrame(() => {
+        const active = document.activeElement
+        if ((!active || active === document.body || !active.isConnected) && trigger?.isConnected) {
+          trigger.focus({ preventScroll: true })
+        }
+      })
+    }
+  - |
+    const fields = prepareRemoteHttpLinkTab(state, worktreeId)
+    const activate = !isHttpLinkBackgroundOpen(state) && reveal.canReveal()
+  - |
+    const click = {
+      worktreeId: context.worktreeId,
+      sourceTabId: context.sourceTabId,
+      ...resolveNativeChatHttpLinkRouting(state, context.worktreeId, route.url),
+      actionsEnabled: plainClickBehavior === 'actions'
+    }
+invalid:
+  - |
+    import { createContext, useContext, useMemo } from 'react'
+    import type { NativeChatFileLinkContext } from '../../native-chat/links/actions/native-chat-file-link-context'
+
+    /** True where the item floats over the app (the Activity popover): its web links open their Orca browser
+     *  tab in the background, so the workspace and focus stay put and the floating item stays open. */
+    export const BotItemLinksInBackgroundContext = createContext(false)
+
+    /** The item's link context, marked to open web links in the background where the item floats. */
+    export function useBotItemLinkContext(
+      base: NativeChatFileLinkContext | null
+    ): NativeChatFileLinkContext | null {
+      const inBackground = useContext(BotItemLinksInBackgroundContext)
+      return useMemo(
+        () => (base && inBackground ? { ...base, openWebLinksInBackground: true } : base),
+        [base, inBackground]
+      )
+    }
+  - |
+    export type NativeChatFileLinkContext = {
+      pathBase?: string
+      /** Web links open their Orca browser tab in the background (no workspace switch, no focus move), for
+       *  a surface floating over the app such as the Activity item popover. */
+      openWebLinksInBackground?: boolean
+    }
+  - |
+    const click = {
+      worktreeId: context.worktreeId,
+      sourceTabId: context.sourceTabId,
+      ...resolveNativeChatHttpLinkRouting(state, context.worktreeId, route.url),
+      ...(context.openWebLinksInBackground ? { background: true } : {}),
+      actionsEnabled: plainClickBehavior === 'actions'
+    }
+---
+id: no-bot-item-background-links-tsx
+valid:
+  - |
+    <fieldset disabled={offline} className="flex min-h-0 min-w-0 flex-1 flex-col">
+      {children(commentRef)}
+    </fieldset>
+  - |
+    export function useOpenWeb(): (url: string, event: MouseEvent<HTMLElement>) => void {
+      const onLinkClick = useNativeChatLinkClick()
+      return (url, event) => {
+        if (!onLinkClick) {
+          openAppHttpLink(url, { event })
+          return
+        }
+        onLinkClick(event, url)
+      }
+    }
+  - |
+    const handingOff = useRef(false)
+    const runAction = (action: LinkAction): void => {
+      handingOff.current = true
+    }
+  - |
+    export function refocusTriggerIfFocusLost(trigger: HTMLElement | null): void {
+      requestAnimationFrame(() => {
+        const active = document.activeElement
+        if ((!active || active === document.body || !active.isConnected) && trigger?.isConnected) {
+          trigger.focus({ preventScroll: true })
+        }
+      })
+    }
+invalid:
+  - |
+    {/* A link opened in front would switch workspace and take focus, closing this popover mid-review. */}
+    <BotItemLinksInBackgroundContext value>
+      {children(commentRef)}
+    </BotItemLinksInBackgroundContext>
+  - |
+    export function useOpenWeb(): (url: string, event: MouseEvent<HTMLElement>) => void {
+      const onLinkClick = useNativeChatLinkClick()
+      const background = useContext(BotItemLinksInBackgroundContext)
+      return (url, event) => {
+        if (!onLinkClick) {
+          openAppHttpLink(url, { event, ...(background ? { background } : {}) })
+          return
+        }
+        onLinkClick(event, url)
+      }
+    }
+  - |
+    // Every link surface here (text, chips, image previews) reads this one context, so the flag reaches all of them.
+    const fileLinkContext = useBotItemLinkContext(fileContext?.fileLinkContext ?? null)
+  - |
+    const refocusTrigger = useRef(false)
+    const runAction = (action: LinkAction): void => {
+      refocusTrigger.current =
+        target === null && fileLinkContext?.openWebLinksInBackground === true && action.external !== true
+      handingOff.current = !refocusTrigger.current
+    }

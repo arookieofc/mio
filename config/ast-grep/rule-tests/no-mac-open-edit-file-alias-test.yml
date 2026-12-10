@@ -1,0 +1,146 @@
+id: no-mac-open-edit-file-alias
+valid:
+  - |
+    export function getOpenedEditFileIdAfterOpen(
+      state: {
+        openFiles: { id: string; filePath: string; worktreeId: string; mode: string }[]
+        activeFileIdByWorktree: Record<string, string | null>
+      },
+      filePath: string,
+      worktreeId: string
+    ): string {
+      const activeFileId = state.activeFileIdByWorktree[worktreeId]
+      const activeFile = state.openFiles.find(
+        (file) =>
+          file.id === activeFileId &&
+          file.filePath === filePath &&
+          file.worktreeId === worktreeId &&
+          file.mode === 'edit'
+      )
+      if (activeFile) {
+        return activeFile.id
+      }
+      return (
+        state.openFiles.find(
+          (file) => file.filePath === filePath && file.worktreeId === worktreeId && file.mode === 'edit'
+        )?.id ?? filePath
+      )
+    }
+  - |
+    export function findMarkdownPreviewOpenedEditFileId(
+      openFiles: { id: string; filePath: string; worktreeId: string; mode: string }[],
+      activeFileIdByWorktree: Record<string, string | null>,
+      params: { filePath: string; worktreeId: string }
+    ): string {
+      const activeFileId = activeFileIdByWorktree[params.worktreeId]
+      const activeFile = openFiles.find(
+        (file) =>
+          file.id === activeFileId &&
+          file.filePath === params.filePath &&
+          file.worktreeId === params.worktreeId &&
+          file.mode === 'edit'
+      )
+      if (activeFile) {
+        return activeFile.id
+      }
+      return (
+        openFiles.find(
+          (file) =>
+            file.filePath === params.filePath &&
+            file.worktreeId === params.worktreeId &&
+            file.mode === 'edit'
+        )?.id ?? params.filePath
+      )
+    }
+  - |
+    export function applyOpenFileToState(
+      s: { openFiles: { id: string; filePath: string; mode: string }[] },
+      file: { filePath: string; mode: string }
+    ): string {
+      const existing = s.openFiles.find(
+        (f) => f.filePath === file.filePath || canReuseLocalWslAlias(s, f, file, null)
+      )
+      return existing ? existing.id : file.filePath
+    }
+  - |
+    export function canReuseLocalWslAlias(
+      s: { openFiles: unknown[] },
+      f: { filePath: string },
+      file: { filePath: string },
+      runtimeEnvironmentId: string | null
+    ): boolean {
+      void s
+      return f.filePath === file.filePath && runtimeEnvironmentId === null
+    }
+
+    export function runtimeOwnerKey(runtimeEnvironmentId: string | null): string | null {
+      return runtimeEnvironmentId
+    }
+
+    export function resolveEditorFileIdForOwner(
+      filePath: string,
+      worktreeId: string,
+      runtimeEnvironmentId: string | null
+    ): string {
+      return runtimeOwnerKey(runtimeEnvironmentId) === null
+        ? filePath
+        : buildOwnedEditorFileId(filePath, worktreeId, runtimeEnvironmentId)
+    }
+invalid:
+  - |
+    const isMacUserAgent = (): boolean => false
+    const isPairedWebClientWindow = (): boolean => false
+    const composeQuickOpenText = (path: string): string => path
+
+    export function findLocalMacOpenEditFileAlias(
+      state: { openFiles: { id: string; filePath: string; mode: string; externalSshTargetId?: string }[] },
+      worktreeId: string,
+      filePath: string,
+      options?: { preferExact: boolean }
+    ): { id: string } | undefined {
+      if (!isMacUserAgent() || isPairedWebClientWindow()) {
+        return undefined
+      }
+      if (options?.preferExact) {
+        return state.openFiles.find(
+          (file) => file.filePath === filePath && file.mode === 'edit' && !file.externalSshTargetId
+        )
+      }
+      const composed = composeQuickOpenText(filePath)
+      return state.openFiles.find((file) => composeQuickOpenText(file.filePath) === composed)
+    }
+  - |
+    export function applyOpenFileToState(
+      s: { openFiles: { id: string; filePath: string; mode: string }[] },
+      file: { filePath: string; mode: string }
+    ): string {
+      const exactOrWslMatch = s.openFiles.find(
+        (f) => f.filePath === file.filePath && f.mode === file.mode
+      )
+      const existing =
+        exactOrWslMatch ??
+        (file.mode === 'edit'
+          ? findLocalMacOpenEditFileAlias(s, 'worktree', file.filePath)
+          : undefined)
+      if (existing) {
+        return existing.id
+      }
+      return file.filePath
+    }
+  - |
+    export function promotePreviewFile(
+      findAlias: (
+        worktreeId: string,
+        path: string,
+        options: { preferExact: boolean }
+      ) => { id: string } | undefined,
+      activeWorktreeId: string | null,
+      node: { path: string; operationOwner?: { kind: string } },
+      makePreviewFilePermanent: (id: string) => void
+    ): void {
+      const alias =
+        node.operationOwner?.kind === 'local' && activeWorktreeId
+          ? findAlias(activeWorktreeId, node.path, { preferExact: true })
+          : undefined
+      makePreviewFilePermanent(alias?.id ?? node.path)
+    }

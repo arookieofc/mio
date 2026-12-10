@@ -107,10 +107,6 @@ export function mioYamlPath(repoPath: string): string {
 
 export function loadHooks(repoPath: string): MioHooks | null {
   const yamlPath = mioYamlPath(repoPath)
-  if (!existsSync(yamlPath)) {
-    return null
-  }
-
   try {
     const content = readFileSync(yamlPath, 'utf-8')
     return parseMioYaml(content)

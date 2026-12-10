@@ -1,6 +1,5 @@
 import { createHash } from 'node:crypto'
-import { readFileSync, realpathSync, rmSync, statSync } from 'node:fs'
-import { realpath, stat, writeFile } from 'node:fs/promises'
+import { readFile, realpath, rm, stat, writeFile } from 'node:fs/promises'
 
 type SymlinkCleanupMarker = {
   realPath: string
@@ -35,13 +34,21 @@ export async function recordGrokSymlinkCleanup(
   })
 }
 
-export function matchesRecordedGrokSymlinkCleanup(configPath: string, contents: string): boolean {
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
+
+export async function matchesRecordedGrokSymlinkCleanup(
+  configPath: string,
+  contents: string
+): Promise<boolean> {
   try {
-    const marker = JSON.parse(
-      readFileSync(markerPath(configPath), 'utf8')
-    ) as Partial<SymlinkCleanupMarker>
-    const realPath = realpathSync(configPath)
-    const stats = statSync(realPath)
+    const marker: unknown = JSON.parse(await readFile(markerPath(configPath), 'utf8'))
+    if (!isRecord(marker)) {
+      return false
+    }
+    const realPath = await realpath(configPath)
+    const stats = await stat(realPath)
     return (
       marker.realPath === realPath &&
       marker.mtimeMs === stats.mtimeMs &&
@@ -53,6 +60,6 @@ export function matchesRecordedGrokSymlinkCleanup(configPath: string, contents: 
   }
 }
 
-export function clearGrokSymlinkCleanupMarker(configPath: string): void {
-  rmSync(markerPath(configPath), { force: true })
+export async function clearGrokSymlinkCleanupMarker(configPath: string): Promise<void> {
+  await rm(markerPath(configPath), { force: true })
 }

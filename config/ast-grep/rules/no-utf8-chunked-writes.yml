@@ -1,0 +1,35 @@
+# Upstream hardened large app-state UTF-8 writes and reverted the
+# hardening the same day. #4587 (996b69dce0b2, 2026-06-03,
+# "Harden large app state UTF-8 writes") added the chunked UTF-8
+# writer (writeUtf8FileInChunks, encodeUtf8Chunks,
+# writeThreeByteCodePoint, REPLACEMENT_CHARACTER,
+# UTF8_WRITE_BUFFER_BYTES) across the state-persistence paths, and
+# 6e77c02fc6dc (#4598, 2026-06-03) reverted it while updating
+# Electron. The chunked writer never came back. Fork and upstream
+# grep clean for these ids today.
+id: no-utf8-chunked-writes
+language: typescript
+severity: error
+message: |
+  This is the same-day-reverted UTF-8 write hardening: #4587
+  (996b69dce0b2) added the chunked writer with its astral-
+  boundary splitting and #4598 (6e77c02fc6dc) reverted it. Keep
+  the live atomic state-write vocabulary instead of the chunked
+  UTF-8 pipeline.
+note: 'If the chunked UTF-8 write pipeline is genuinely needed again, add `// ast-grep-ignore: no-utf8-chunked-writes -- <reason>` above the match.'
+files:
+  - '**/src/main/**'
+  - '**/src/relay/**'
+  - '**/src/shared/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(REPLACEMENT_CHARACTER|UTF8_WRITE_BUFFER_BYTES|Utf8FileWriteOptions|blockedUserDataPath|boundaryAstral|buildBoundaryJson|buildLargeJson|buildSparseNonAsciiChunk|encodeUtf8Chunks|firstCodeUnit|getTempFile|loadCollectorModule|openPathForWrite|openPathForWriteSync|secondCodeUnit|writeBufferFully|writeBufferFullySync|writeThreeByteCodePoint|writeToDiskBestEffort|writeUtf8FileInChunks|writeUtf8FileInChunksSync|writeUtf8StringToFdInChunksSync|writeUtf8StringToHandleInChunks)$'
+    - kind: property_identifier
+      regex: '^(REPLACEMENT_CHARACTER|UTF8_WRITE_BUFFER_BYTES|Utf8FileWriteOptions|blockedUserDataPath|boundaryAstral|buildBoundaryJson|buildLargeJson|buildSparseNonAsciiChunk|encodeUtf8Chunks|firstCodeUnit|getTempFile|loadCollectorModule|openPathForWrite|openPathForWriteSync|secondCodeUnit|writeBufferFully|writeBufferFullySync|writeThreeByteCodePoint|writeToDiskBestEffort|writeUtf8FileInChunks|writeUtf8FileInChunksSync|writeUtf8StringToFdInChunksSync|writeUtf8StringToHandleInChunks)$'
+    - kind: shorthand_property_identifier
+      regex: '^(REPLACEMENT_CHARACTER|UTF8_WRITE_BUFFER_BYTES|Utf8FileWriteOptions|blockedUserDataPath|boundaryAstral|buildBoundaryJson|buildLargeJson|buildSparseNonAsciiChunk|encodeUtf8Chunks|firstCodeUnit|getTempFile|loadCollectorModule|openPathForWrite|openPathForWriteSync|secondCodeUnit|writeBufferFully|writeBufferFullySync|writeThreeByteCodePoint|writeToDiskBestEffort|writeUtf8FileInChunks|writeUtf8FileInChunksSync|writeUtf8StringToFdInChunksSync|writeUtf8StringToHandleInChunks)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(REPLACEMENT_CHARACTER|UTF8_WRITE_BUFFER_BYTES|Utf8FileWriteOptions|blockedUserDataPath|boundaryAstral|buildBoundaryJson|buildLargeJson|buildSparseNonAsciiChunk|encodeUtf8Chunks|firstCodeUnit|getTempFile|loadCollectorModule|openPathForWrite|openPathForWriteSync|secondCodeUnit|writeBufferFully|writeBufferFullySync|writeThreeByteCodePoint|writeToDiskBestEffort|writeUtf8FileInChunks|writeUtf8FileInChunksSync|writeUtf8StringToFdInChunksSync|writeUtf8StringToHandleInChunks)$'
+    - kind: type_identifier
+      regex: '^(REPLACEMENT_CHARACTER|UTF8_WRITE_BUFFER_BYTES|Utf8FileWriteOptions|blockedUserDataPath|boundaryAstral|buildBoundaryJson|buildLargeJson|buildSparseNonAsciiChunk|encodeUtf8Chunks|firstCodeUnit|getTempFile|loadCollectorModule|openPathForWrite|openPathForWriteSync|secondCodeUnit|writeBufferFully|writeBufferFullySync|writeThreeByteCodePoint|writeToDiskBestEffort|writeUtf8FileInChunks|writeUtf8FileInChunksSync|writeUtf8StringToFdInChunksSync|writeUtf8StringToHandleInChunks)$'

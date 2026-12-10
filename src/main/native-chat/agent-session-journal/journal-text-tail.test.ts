@@ -9,7 +9,7 @@ import {
   readJournalDomainItemDetail
 } from './journal-domain-item-presentation'
 import { openJournalDomainDatabase } from './database/journal-domain-database'
-import { runJournalTransaction } from './database/journal-database'
+import { runJournalTransaction } from './database/journal-database-worker'
 import { writeJournalDomainCurrentItem } from './journal-domain-current-item'
 
 const switches = vi.hoisted(() => ({ writes: true }))

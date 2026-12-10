@@ -1,0 +1,38 @@
+# altScreenForcesZeroRows was born with the mobile scrollback hydration (#1423,
+# d1b26e2eb705, 2026-05-04): while an alt-screen agent was up, the
+# serializeBuffer options forced the normal buffer's scrollbackRows to zero.
+# The flag spread through the module splits (#1510, #4781, #5050, #15166,
+# #15172, #16711, #17605, the preload split) into 16 files across src/main,
+# src/preload and src/renderer, until #17952 (57681ecd09d5, 2026-09-02) removed
+# it everywhere: zeroing the rows while an alt-screen agent was up left the
+# model with no pre-TUI history to restore from (#6106). Only a stale spec
+# survived and was cleaned later (#43589, #46786). scrollbackRows and
+# MOBILE_SUBSCRIBE_SCROLLBACK_ROWS stayed live and are not pinned. Fork and
+# upstream grep clean for this id today.
+id: no-alt-screen-forced-zero-rows
+language: typescript
+severity: error
+message: |
+  This is the alt-screen scrollback-zeroing flag: born in #1423 (d1b26e2eb705)
+  with the mobile scrollback hydration, it forced serializeBuffer to zero the
+  normal buffer's rows whenever an alt-screen agent was up, until #17952
+  (57681ecd09d5) removed it - zeroed rows left the model with no pre-TUI
+  history to restore from (#6106). It is dead in every upstream ref since and
+  this fork never carried it. Serialize the real scrollbackRows
+  (MOBILE_SUBSCRIBE_SCROLLBACK_ROWS) instead of forcing zero for alt-screen
+  agents.
+note: 'If the alt-screen zero-rows flag is genuinely needed again, add `// ast-grep-ignore: no-alt-screen-forced-zero-rows -- <reason>` above the match.'
+files:
+  - '**/src/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(altScreenForcesZeroRows)$'
+    - kind: property_identifier
+      regex: '^(altScreenForcesZeroRows)$'
+    - kind: shorthand_property_identifier
+      regex: '^(altScreenForcesZeroRows)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(altScreenForcesZeroRows)$'
+    - kind: type_identifier
+      regex: '^(altScreenForcesZeroRows)$'

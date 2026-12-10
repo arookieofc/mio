@@ -1,0 +1,36 @@
+id: no-hidden-terminal-renderer-pause
+valid:
+  - |
+    const hidden = shouldHideTerminalOutput(paneKey)
+  - |
+    syncTerminalVisibility(ptyId)
+invalid:
+  - |
+    const retiredNoHiddenTerminalRendererPause = {
+      backgroundCount: 1,
+      backgroundSpawns: 1,
+      canPauseRendererOutput: 1,
+      clearHiddenStartupRendererQueryTimer: 1,
+      dateNowSpy: 1,
+      hiddenStartupRendererQueryTimer: 1,
+      isRendererPtyOutputPaused: 1,
+      originalClearTimeout: 1,
+      originalSetTimeout: 1,
+      pauseCall: 1,
+      pauseOutput: 1,
+      pauseRendererOutput: 1,
+      rendererOutputPausedPtyId: 1,
+      rendererPausedMode2031ScanTailByPty: 1,
+      rendererPausedOutputPtys: 1,
+      respondToPausedRendererMode2031Subscribe: 1,
+      scheduleHiddenStartupRendererQueryExpiry: 1,
+      scheduledTimers: 1,
+      setRendererOutputPaused: 1,
+      setRendererPtyOutputPaused: 1,
+      spawnIndex: 1,
+      syncRendererOutputVisibility: 1,
+    }
+  - |
+    const paused = pauseRendererOutput(ptyId)
+  - |
+    setRendererPtyOutputPaused(ptyId, true)

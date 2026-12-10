@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type JSX, type ReactNode } from 'react'
 import { usePrefersReducedMotion } from '@/hooks/theme/usePrefersReducedMotion'
+import { isWindowVisible } from '@/lib/window-activity/window-visibility-interval'
 
 export type FeatureTipRotatingSlotItem = { key: string; label: string; icon: ReactNode }
 
@@ -34,16 +35,36 @@ export function FeatureTipRotatingSlot({
     if (still) {
       return
     }
-    let intervalId: number | undefined
-    const startId = window.setTimeout(() => {
-      intervalId = window.setInterval(
-        () => setIndex((current) => current + 1),
-        ROTATING_SLOT_STEP_MS
-      )
-    }, delayMs)
+    let stepId: number | undefined
+    const schedule = (waitMs: number): void => {
+      stepId = window.setTimeout(() => {
+        stepId = undefined
+        if (!isWindowVisible()) {
+          return
+        }
+        setIndex((current) => current + 1)
+        schedule(ROTATING_SLOT_STEP_MS)
+      }, waitMs)
+    }
+    const onVisibilityChange = (): void => {
+      if (isWindowVisible()) {
+        if (stepId === undefined) {
+          schedule(ROTATING_SLOT_STEP_MS)
+        }
+      } else if (stepId !== undefined) {
+        window.clearTimeout(stepId)
+        stepId = undefined
+      }
+    }
+    if (isWindowVisible()) {
+      schedule(delayMs + ROTATING_SLOT_STEP_MS)
+    }
+    document.addEventListener('visibilitychange', onVisibilityChange)
     return () => {
-      window.clearTimeout(startId)
-      window.clearInterval(intervalId)
+      if (stepId !== undefined) {
+        window.clearTimeout(stepId)
+      }
+      document.removeEventListener('visibilitychange', onVisibilityChange)
     }
   }, [delayMs, still])
 

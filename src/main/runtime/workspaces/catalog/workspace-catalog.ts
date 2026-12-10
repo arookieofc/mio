@@ -254,7 +254,7 @@ export abstract class RuntimeWorkspaceCatalog extends MioRuntimeWithReadKittyFil
       ...cached,
       worktrees: collapsePathEqualWorktreeRows(
         repo,
-        preserveFolderUpgradeWorktreePath(repo, cached.worktrees),
+        await preserveFolderUpgradeWorktreePath(repo, cached.worktrees),
         (worktreeId) => readRuntimeWorktreeMetadata(store, repo, worktreeId) !== undefined
       )
     }

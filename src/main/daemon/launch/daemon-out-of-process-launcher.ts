@@ -39,7 +39,7 @@ import { resolveDaemonFdClosingExec } from './daemon-fd-closing-exec'
 import { ensureDaemonSocketDir } from '../endpoint/publication/daemon-socket-endpoint-path'
 import { inspectDaemonHostImage } from '../executable-host/linux/daemon-host-image'
 import { noteSeveredDaemon } from '../providers/lifecycle/daemon-host-image-state'
-import { readDaemonPidRecord } from '../endpoint/identity/daemon-endpoint-incarnation'
+import { readDaemonPidRecordAsync } from '../endpoint/identity/daemon-endpoint-incarnation'
 
 // Carry the adapter's cause into launch reporting even if the outgoing daemon self-retires first.
 let attributedReplaceReason: DaemonReplaceReason | null = null
@@ -53,18 +53,18 @@ export function attributeNextDaemonReplacement(reason: DaemonReplaceReason): voi
 }
 
 // Check every adoption: severed AppImage daemons can answer RPCs but must not receive new terminals.
-function createPreservedDaemonHandle(
+async function createPreservedDaemonHandle(
   runtimeDir: string,
   pidPath: string,
   mode?: 'degraded-new-pty-fallback'
-): DaemonProcessHandle {
+): Promise<DaemonProcessHandle> {
   const handle: DaemonProcessHandle = {
     adopted: true,
     shutdown: async () => {
       await cleanupDaemonForProtocol(runtimeDir, PROTOCOL_VERSION)
     }
   }
-  const hostImage = inspectDaemonHostImage(readDaemonPidRecord(pidPath))
+  const hostImage = await inspectDaemonHostImage(await readDaemonPidRecordAsync(pidPath))
   if (hostImage.verdict === 'severed') {
     console.warn(
       `[daemon] DEGRADED MODE: keeping daemon PID ${hostImage.pid} whose AppImage files are gone. Existing sessions keep working; fresh terminals run on the local provider WITHOUT daemon persistence until you restart the terminal daemon.`
@@ -126,7 +126,7 @@ export function createOutOfProcessLauncher(
     ): Promise<DaemonProcessHandle> => {
       const connectedClient = adoptionClient ?? undefined
       adoptionClient = null
-      return holdDaemonAdoptionLease(createPreservedDaemonHandle(runtimeDir, pidPath, mode), {
+      return holdDaemonAdoptionLease(await createPreservedDaemonHandle(runtimeDir, pidPath, mode), {
         socketPath,
         tokenPath,
         pidPath,
@@ -135,14 +135,14 @@ export function createOutOfProcessLauncher(
     }
     try {
       const environment = getAppEnvironment()
-      const appImage = resolveAppImageDaemonLaunch({
+      const appImage = await resolveAppImageDaemonLaunch({
         entryPath,
         appPath: environment.getAppPath(),
         appVersion: environment.getVersion()
       })
       const resolveGeneration = (): ReturnType<typeof resolveAppImageGenerationDaemonLaunch> =>
         resolveAppImageGenerationDaemonLaunch({ entryPath, appVersion: environment.getVersion() })
-      let generation = resolveGeneration()
+      let generation = await resolveGeneration()
       const extractedGeneration = generation && 'launch' in generation ? generation.launch : null
       const preservedHandle = await prepareDaemonReplacement({
         runtimeDir,
@@ -169,7 +169,7 @@ export function createOutOfProcessLauncher(
         generation.fallback === 'no-extracted-copy' &&
         (await waitForAppImageCopyPreExtraction())
       ) {
-        generation = resolveGeneration()
+        generation = await resolveGeneration()
       }
       const launchGeneration = generation && 'launch' in generation ? generation.launch : null
       const userDataPath = environment.getPath('userData')
@@ -228,11 +228,14 @@ export function createOutOfProcessLauncher(
           '[daemon] Endpoint was taken by another daemon during startup — adopting it instead'
         )
         // Adoption repairs PID records that name another incarnation.
-        return await holdDaemonAdoptionLease(createPreservedDaemonHandle(runtimeDir, pidPath), {
-          socketPath,
-          tokenPath,
-          pidPath
-        })
+        return await holdDaemonAdoptionLease(
+          await createPreservedDaemonHandle(runtimeDir, pidPath),
+          {
+            socketPath,
+            tokenPath,
+            pidPath
+          }
+        )
       }
 
       try {

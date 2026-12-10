@@ -1,0 +1,49 @@
+# Upstream routed plugin agent launches through the user's Chat and CLI
+# preferences in #54964 (c911b9ecd0f, 27 files +837/-320): a structured
+# launch surface resolving plugin chat launches, a background-creation
+# fence holding and tracking chat preparations during cancellation and
+# shutdown, deferred account preparation on the chat launch path, and a
+# prompt-required error for plugin Chat launches. The whole layer was
+# reverted in #55639 (ef7e88f4486, 22 files +373/-695) alongside the fix
+# preserving protected plugin terminal launch delivery, and the revert
+# still stands in upstream/main 1303 commits later with no reland. A
+# whole-token census of the land patch against the revert tree,
+# upstream/main, and every fork ref finds exactly these eleven ids
+# land-introduced and dead everywhere, so pin them inside the trees where
+# the land introduced them.
+id: no-dropped-plugin-launch-preference-ids
+language: typescript
+severity: error
+message: |
+  These ids rebuild the plugin agent-launch preference layer that upstream
+  landed in #54964 and reverted in #55639, keeping only the protected
+  plugin terminal launch delivery fix. The live design resolves launch
+  surfaces through agentLaunchSurfaceFactory with the agentLaunchPolicy
+  assertActive check, reads launch choices via toAgentLaunchPreferences,
+  creates structured sessions through createStructuredAgentSessionForWorktree,
+  and delivers prompts with deliverTerminalAgentLaunchPrompt -- no
+  structured-surface indirection, no background-creation fence, no
+  account-preparation deferral, and no prompt-required error for plugin
+  Chat launches. Reusing the dropped ids revives a superseded
+  preference-routing layer upstream deliberately did not keep.
+note: 'If the dropped plugin launch preference vocabulary is genuinely needed again, add `// ast-grep-ignore: no-dropped-plugin-launch-preference-ids -- <reason>` above the match.'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(PluginChatPromptRequiredError|agentLaunchStructuredSurface|assertBackgroundChatCreateActive|backgroundCreations|chatPreference|createRealChat|deferAccountPreparation|holdChatPreparation|preferChat|structuredSessionsShuttingDown|trackBackgroundChatCreate)$'
+    - kind: property_identifier
+      regex: '^(PluginChatPromptRequiredError|agentLaunchStructuredSurface|assertBackgroundChatCreateActive|backgroundCreations|chatPreference|createRealChat|deferAccountPreparation|holdChatPreparation|preferChat|structuredSessionsShuttingDown|trackBackgroundChatCreate)$'
+    - kind: shorthand_property_identifier
+      regex: '^(PluginChatPromptRequiredError|agentLaunchStructuredSurface|assertBackgroundChatCreateActive|backgroundCreations|chatPreference|createRealChat|deferAccountPreparation|holdChatPreparation|preferChat|structuredSessionsShuttingDown|trackBackgroundChatCreate)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(PluginChatPromptRequiredError|agentLaunchStructuredSurface|assertBackgroundChatCreateActive|backgroundCreations|chatPreference|createRealChat|deferAccountPreparation|holdChatPreparation|preferChat|structuredSessionsShuttingDown|trackBackgroundChatCreate)$'
+    - kind: type_identifier
+      regex: '^(PluginChatPromptRequiredError|agentLaunchStructuredSurface|assertBackgroundChatCreateActive|backgroundCreations|chatPreference|createRealChat|deferAccountPreparation|holdChatPreparation|preferChat|structuredSessionsShuttingDown|trackBackgroundChatCreate)$'
+files:
+  - '**/src/main/plugins/runtime/**'
+  - '**/src/main/plugins/workers/host-api/**'
+  - '**/src/main/runtime/agent-session/installation/**'
+  - '**/src/main/runtime/agent-session/ownership/**'
+  - '**/src/main/runtime/rpc/methods/agent-launch/**'
+  - '**/src/main/runtime/rpc/methods/structured-sessions/**'
+  - '**/src/main/runtime/session-tabs/chat/**'

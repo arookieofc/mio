@@ -1,0 +1,90 @@
+id: no-connection-keyed-spawn-admission
+valid:
+  - |
+    class ProjectTerminalStop {
+      private readonly removedProjectHosts = new Map<string, Set<ExecutionHostId>>()
+
+      override async acquireWorktreeTerminalSpawn(
+        target: HostWorktreeTarget | undefined,
+        opts: WorktreeTerminalSpawnLeaseOptions = {}
+      ): Promise<() => void> {
+        return this.acquireProjectTerminalSpawn(target, opts)
+      }
+
+      private removedProjectAdmitsSpawn(
+        repoId: string,
+        removedHosts: ReadonlySet<ExecutionHostId>,
+        spawnHostId: ExecutionHostId
+      ): boolean {
+        const survivors = (this.store?.getRepos?.() ?? []).filter((row) => row.id === repoId)
+        return survivors.some(
+          (row) => getConnectionExecutionHostId(getRepoSshConnectionId(row)) === spawnHostId
+        )
+      }
+
+      private projectSiblingSharesFence(repoId: string, connectionId: string | null): boolean {
+        return this.rowsRunHere().some((row) => getRepoSshConnectionId(row) === connectionId)
+      }
+    }
+  - |
+    class WorktreeTerminalStop {
+      async acquireWorktreeTerminalSpawn(
+        target: HostWorktreeTarget | undefined,
+        opts: { refuseSleptWorktree?: boolean } = {}
+      ): Promise<() => void> {
+        if (!target) {
+          return () => {}
+        }
+        const release = await this.acquireWorktreeTerminalMutation(target.id, 'shared')
+        return release
+      }
+    }
+  - |
+    const fence = { resolvedConnectionId: getRepoSshConnectionId(repo) }
+    const removedHosts = this.removedProjectHosts.get(repo.id) ?? new Set<ExecutionHostId>()
+    removedHosts.add(getConnectionExecutionHostId(fence.resolvedConnectionId))
+    this.removedProjectHosts.set(repo.id, removedHosts)
+invalid:
+  - |
+    class ProjectTerminalStop {
+      override async acquireWorktreeTerminalSpawn(
+        worktreeId?: string,
+        opts: { refuseSleptWorktree?: boolean; connectionId?: string | null } = {}
+      ): Promise<() => void> {
+        const release = await super.acquireWorktreeTerminalSpawn(worktreeId, opts)
+        return release
+      }
+    }
+  - |
+    class WorktreeTerminalStop {
+      async acquireWorktreeTerminalSpawn(
+        worktreeId?: string,
+        opts: { refuseSleptWorktree?: boolean } = {}
+      ): Promise<() => void> {
+        if (!worktreeId) {
+          return () => {}
+        }
+        const release = await this.acquireWorktreeTerminalMutation(worktreeId, 'shared')
+        return release
+      }
+    }
+  - |
+    const fence = { resolvedConnectionId: getRepoSshConnectionId(repo) }
+    const removedFences = this.removedProjectFences.get(repo.id) ?? new Set<string | null>()
+    removedFences.add(fence.resolvedConnectionId)
+    this.removedProjectFences.set(repo.id, removedFences)
+  - |
+    class ProjectTerminalStop {
+      private removedProjectAdmitsSpawn(
+        repoId: string,
+        removedFences: ReadonlySet<string | null>,
+        spawnConnectionId: string | null | undefined
+      ): boolean {
+        const connectionId = normalizeHostPart(spawnConnectionId)
+        const survivors = (this.store?.getRepos?.() ?? []).filter((row) => row.id === repoId)
+        if (!removedFences.has(connectionId)) {
+          return survivors.length > 0
+        }
+        return survivors.some((row) => getRepoSshConnectionId(row) === connectionId)
+      }
+    }

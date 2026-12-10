@@ -83,7 +83,7 @@ export abstract class DaemonPtySpawnRequest extends DaemonPtyRuntimeState {
     opts?: { final?: boolean; teardown?: boolean }
   ): Promise<Set<string>>
   protected abstract publishAuditObservation(observation: DaemonAuditObservation): void
-  protected abstract isRetiredEndpointTokenMissing(): boolean
+  protected abstract isRetiredEndpointTokenMissing(): Promise<boolean>
   protected abstract withDaemonRetry<T>(fn: () => Promise<T>): Promise<T>
   protected abstract replaceUnhealthyMacResolverDaemonBeforeNewPty(): Promise<void>
   protected abstract replaceStaleBundleDaemonBeforeNewPty(): Promise<void>

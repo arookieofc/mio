@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
-import { createReadStream, existsSync } from 'node:fs'
-import { readFile } from 'node:fs/promises'
+import { createReadStream } from 'node:fs'
+import { access, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z } from 'zod'
 import {
@@ -46,7 +46,12 @@ export async function listMiodArtifactFilenames(directory: string): Promise<stri
     target,
     miodMobileWebAssetFilenames(await readFile(join(directory, MIOD_MOBILE_WEB_MANIFEST), 'utf8'))
   )
-  if (existsSync(join(directory, browser))) {
+  if (
+    await access(join(directory, browser)).then(
+      () => true,
+      () => false
+    )
+  ) {
     filenames.push(browser)
   }
   return filenames

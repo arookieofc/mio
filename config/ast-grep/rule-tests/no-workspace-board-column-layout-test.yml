@@ -1,0 +1,51 @@
+id: no-workspace-board-column-layout
+valid:
+  - |
+    const layout = loadWorkspaceBoardLayout()
+  - |
+    renderWorkspaceBoard({ layout })
+invalid:
+  - |
+    const retiredNoWorkspaceBoardColumnLayout = {
+      WORKSPACE_BOARD_COLUMN_GAP: 1,
+      WORKSPACE_BOARD_COLUMN_LAYOUT_DEFAULT: 1,
+      WorkspaceBoardColumnLayout: 1,
+      capWidth: 1,
+      fitWorkspaceBoardColumnWidth: 1,
+      normalizeWorkspaceBoardColumnLayout: 1,
+      perColumn: 1,
+      setWorkspaceBoardColumnLayout: 1,
+      workspaceBoardColumnLayout: 1,
+    }
+  - |
+    const layout = workspaceBoardColumnLayout
+  - |
+    const normalized = normalizeWorkspaceBoardColumnLayout(layout)
+---
+id: no-workspace-board-column-layout-tsx
+valid:
+  - |
+    export const WorkspaceBoardRows = (props: { rows: number }) => <div>{props.rows}</div>
+  - |
+    const width = boardWidth
+invalid:
+  - |
+    const retiredNoWorkspaceBoardColumnLayout = {
+      WORKSPACE_BOARD_COLUMN_GAP: 1,
+      WorkspaceBoardColumnLayout: 1,
+      attachLaneScroller: 1,
+      boardContentWidth: 1,
+      boardWidthCss: 1,
+      capWidth: 1,
+      columnLayout: 1,
+      fitPanelBoardWidthCss: 1,
+      fitWorkspaceBoardColumnWidth: 1,
+      fullBoardWidthCss: 1,
+      laneScrollerResizeRef: 1,
+      onColumnLayoutChange: 1,
+      renderColumnWidth: 1,
+      setWorkspaceBoardColumnLayout: 1,
+      workspaceBoardColumnLayout: 1,
+    }
+  - |
+    export const BoardLane = () => <div className={boardWidthCss}>{columnLayout}</div>

@@ -1,0 +1,42 @@
+# Worktree path comparison has one home: areWorktreePathsEqual carries the POSIX guard,
+# the WSL UNC fold, and the macOS /private/tmp fold, and looksLikePosixAbsolutePath is the
+# exported POSIX root sniff. Upstream's common-dir check grew a private copy anyway
+# (#17388, "complete a create Git can confirm but cannot list"): areWorktreePathsEqual
+# case-folded every path on a Windows host at the time, so isSameCommonDirPath kept its own
+# isPosixAbsolutePath and compared POSIX candidates with posix.resolve(left) ===
+# posix.resolve(right), under a "Why not areWorktreePathsEqual alone" comment. #20273
+# ("keep a WSL checkout case so delete cannot take the twin branch") then gave the shared
+# helper its leftIsPosix guard and foldWslUncPathCaseInsensitiveParts fold, and the copy was
+# redundant from that moment -- yet it lingered a month until #30263 ("the common-dir check
+# uses areWorktreePathsEqual") deleted it, noting the one behavioral difference was macOS
+# treating /tmp and /private/tmp as one directory, which they are. The same commit exported
+# looksLikePosixAbsolutePath so the frozen comparison key could drop its inline root sniff
+# (const isPosixAbsolute = pathValue.startsWith('/') && !pathValue.startsWith('//')).
+#
+# The fork carries the final shape: the catalog listing calls areWorktreePathsEqual directly
+# and the comparison key calls looksLikePosixAbsolutePath. This rule flags the two deleted
+# shapes -- a hand-rolled posix.resolve equality compare and a const-assigned inline POSIX
+# root sniff -- so the private copy cannot quietly come back beside the shared helpers that
+# already answer both.
+id: no-private-posix-path-comparison-copy
+language: typescript
+severity: error
+message: |
+  Worktree path comparison has shared helpers: areWorktreePathsEqual carries the
+  POSIX guard, the WSL UNC fold, and the macOS /private/tmp fold, and
+  looksLikePosixAbsolutePath is the exported POSIX root sniff. A private copy of
+  either drifts once the helper catches up: upstream #30263 deleted
+  isSameCommonDirPath's private POSIX copy a month after it became redundant.
+  Reuse the shared helpers instead of hand-rolling posix.resolve equality or an
+  inline root sniff.
+note: 'If this code genuinely needs POSIX semantics the shared helpers cannot express, add `// ast-grep-ignore: no-private-posix-path-comparison-copy -- <reason>` above the match.'
+files:
+  - src/main/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  any:
+    - pattern: 'posix.resolve($LEFT) === posix.resolve($RIGHT)'
+    - pattern: "const $SNIFF = $X.startsWith('/') && !$X.startsWith('//')"

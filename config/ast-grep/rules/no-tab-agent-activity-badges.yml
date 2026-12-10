@@ -1,0 +1,57 @@
+# Upstream showed agent activity badges on terminal tabs and
+# reverted them the same day. #4470 (f5a637b5fcb3, 2026-06-02,
+# "Show agent activity badges on terminal tabs") added the
+# TabAgentActivity badge feed (getTabAgentActivity,
+# useTerminalTabAgentActivity, TerminalTabAgentIcon,
+# FreshTabStatusEntry) with its drag-data and fresh-entry helpers,
+# and f03791015fb3 (#4503, 2026-06-02) reverted it. The badges
+# never came back. The TSX document below mirrors the TypeScript
+# one; keep them in sync. Fork and upstream grep clean for
+# these ids today.
+id: no-tab-agent-activity-badges
+language: typescript
+severity: error
+message: |
+  This is the same-day-reverted terminal tab agent activity
+  badge set: #4470 (f5a637b5fcb3) added the badge feed and #4503
+  (f03791015fb3) reverted it. Show terminal status with the live
+  tab vocabulary instead of the agent activity badges.
+note: 'If the terminal tab agent activity badges is genuinely needed again, add `// ast-grep-ignore: no-tab-agent-activity-badges -- <reason>` above the match.'
+files:
+  - '**/src/renderer/src/components/tab-bar/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(FIRST_LEAF_ID|FreshTabStatusEntry|TabAgentActivity|TabAgentActivityInput|entryPaneKey|entryTabId|freshEntries|getFreshAgentStatusEntriesForTab|getTabAgentActivity|getTitleDerivedActivity|legacyNumericPaneId|titlePaneHasFreshExplicitStatus|useTerminalTabAgentActivity)$'
+    - kind: property_identifier
+      regex: '^(FIRST_LEAF_ID|FreshTabStatusEntry|TabAgentActivity|TabAgentActivityInput|entryPaneKey|entryTabId|freshEntries|getFreshAgentStatusEntriesForTab|getTabAgentActivity|getTitleDerivedActivity|legacyNumericPaneId|titlePaneHasFreshExplicitStatus|useTerminalTabAgentActivity)$'
+    - kind: shorthand_property_identifier
+      regex: '^(FIRST_LEAF_ID|FreshTabStatusEntry|TabAgentActivity|TabAgentActivityInput|entryPaneKey|entryTabId|freshEntries|getFreshAgentStatusEntriesForTab|getTabAgentActivity|getTitleDerivedActivity|legacyNumericPaneId|titlePaneHasFreshExplicitStatus|useTerminalTabAgentActivity)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(FIRST_LEAF_ID|FreshTabStatusEntry|TabAgentActivity|TabAgentActivityInput|entryPaneKey|entryTabId|freshEntries|getFreshAgentStatusEntriesForTab|getTabAgentActivity|getTitleDerivedActivity|legacyNumericPaneId|titlePaneHasFreshExplicitStatus|useTerminalTabAgentActivity)$'
+    - kind: type_identifier
+      regex: '^(FIRST_LEAF_ID|FreshTabStatusEntry|TabAgentActivity|TabAgentActivityInput|entryPaneKey|entryTabId|freshEntries|getFreshAgentStatusEntriesForTab|getTabAgentActivity|getTitleDerivedActivity|legacyNumericPaneId|titlePaneHasFreshExplicitStatus|useTerminalTabAgentActivity)$'
+---
+id: no-tab-agent-activity-badges-tsx
+language: tsx
+severity: error
+message: |
+  This is the same-day-reverted terminal tab agent activity
+  badge set: #4470 (f5a637b5fcb3) added the badge feed and #4503
+  (f03791015fb3) reverted it. Show terminal status with the live
+  tab vocabulary instead of the agent activity badges.
+note: 'If the terminal tab agent activity badges is genuinely needed again, add `// ast-grep-ignore: no-tab-agent-activity-badges-tsx -- <reason>` above the match.'
+files:
+  - '**/src/renderer/src/components/tab-bar/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(TerminalTabAgentIcon|TerminalTabAgentIconProps|makeDragData|mockSortableTabStoreState|mockTabAgent|onSplitGroup|showDoneBadge|showWorkingAgentBadge|showWorkingBadge|tabAgentActivity|useTerminalTabAgentActivity)$'
+    - kind: property_identifier
+      regex: '^(TerminalTabAgentIcon|TerminalTabAgentIconProps|makeDragData|mockSortableTabStoreState|mockTabAgent|onSplitGroup|showDoneBadge|showWorkingAgentBadge|showWorkingBadge|tabAgentActivity|useTerminalTabAgentActivity)$'
+    - kind: shorthand_property_identifier
+      regex: '^(TerminalTabAgentIcon|TerminalTabAgentIconProps|makeDragData|mockSortableTabStoreState|mockTabAgent|onSplitGroup|showDoneBadge|showWorkingAgentBadge|showWorkingBadge|tabAgentActivity|useTerminalTabAgentActivity)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(TerminalTabAgentIcon|TerminalTabAgentIconProps|makeDragData|mockSortableTabStoreState|mockTabAgent|onSplitGroup|showDoneBadge|showWorkingAgentBadge|showWorkingBadge|tabAgentActivity|useTerminalTabAgentActivity)$'
+    - kind: type_identifier
+      regex: '^(TerminalTabAgentIcon|TerminalTabAgentIconProps|makeDragData|mockSortableTabStoreState|mockTabAgent|onSplitGroup|showDoneBadge|showWorkingAgentBadge|showWorkingBadge|tabAgentActivity|useTerminalTabAgentActivity)$'

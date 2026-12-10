@@ -12,18 +12,18 @@ export class RelayAgentPresence {
 
   constructor(private readonly state: Pick<HookListenerState, 'lastStatusByPaneKey'>) {}
 
-  check(
+  async check(
     row: AgentHookEventPayload | undefined,
     current: () => AgentHookEventPayload | undefined,
     publish: (event: AgentHookEventPayload) => void
   ): Promise<void> {
     if (row) {
-      this.followClaudeSessionContinuation(row, publish)
+      await this.followClaudeSessionContinuation(row, current, publish)
     }
     // Why re-read: a rebinding above replaced the cached row the probe must compare against.
     const owner = row ? current() : undefined
     if (!owner?.agentPresence?.process || owner.agentPresence.ended) {
-      return Promise.resolve()
+      return
     }
     const existing = this.pending.get(owner)
     if (existing) {
@@ -59,16 +59,17 @@ export class RelayAgentPresence {
   }
 
   /** Same rebinding as the client's hook server (#24117); the relay owns this host's transcripts. */
-  private followClaudeSessionContinuation(
+  private async followClaudeSessionContinuation(
     row: AgentHookEventPayload,
+    current: () => AgentHookEventPayload | undefined,
     publish: (event: AgentHookEventPayload) => void
-  ): void {
-    const next = resolvePaneClaudeContinuation(
+  ): Promise<void> {
+    const next = await resolvePaneClaudeContinuation(
       this.claudeContinuations,
       this.state.lastStatusByPaneKey,
       row.paneKey
     )
-    if (next) {
+    if (next && current() === row) {
       publish({
         ...row,
         providerSession: next,

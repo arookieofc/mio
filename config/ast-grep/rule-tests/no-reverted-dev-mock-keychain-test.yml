@@ -1,0 +1,36 @@
+id: no-reverted-dev-mock-keychain
+valid:
+  - |
+    export function usesMockKeychain(): boolean {
+      return process.platform === 'darwin' && app.commandLine.hasSwitch('use-mock-keychain')
+    }
+  - |
+    const MOCK_KEYCHAIN_PREFIX = Buffer.from('v1')
+  - |
+    export function clearKeychainSnapshots(profileId: string): void {}
+  - |
+    const RETIRED_KEYCHAIN_NAMES = [
+      'configureDevKeychain',
+      'isMockKeychainCiphertext',
+      'MOCK_KEYCHAIN_CIPHERTEXT_PREFIX',
+      'clearBrowserSessionCookieSnapshots'
+    ]
+invalid:
+  - |
+    import { configureDevKeychain } from './startup/chromium-policy/configure-dev-keychain'
+  - |
+    export function configureDevKeychain(): void {
+      app.commandLine.appendSwitch('use-mock-keychain')
+    }
+  - |
+    export const MOCK_KEYCHAIN_CIPHERTEXT_PREFIX = Buffer.from('orca-mock-keychain-v1')
+  - |
+    export function isMockKeychainCiphertext(raw: Buffer): boolean {
+      return raw.subarray(0, MOCK_KEYCHAIN_CIPHERTEXT_PREFIX.length).equals(MOCK_KEYCHAIN_CIPHERTEXT_PREFIX)
+    }
+  - |
+    export async function clearBrowserSessionCookieSnapshots(profileId: string): Promise<void> {}
+  - |
+    const policy = { configureDevKeychain, usesMockKeychain }
+  - |
+    const { clearBrowserSessionCookieSnapshots } = restore

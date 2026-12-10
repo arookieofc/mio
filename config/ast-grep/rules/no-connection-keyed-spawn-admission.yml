@@ -1,0 +1,79 @@
+# A terminal spawn must name its host, and a removed project's fence must key by
+# execution host. Upstream keyed both by SSH connection id: acquireWorktreeTerminalSpawn
+# took a bare worktree id plus an optional connectionId, the removed-project fence stored
+# raw connection ids, and removedProjectAdmitsSpawn compared each surviving row's
+# getRepoSshConnectionId to the spawn's, so a paired server's same-id residue row for a
+# removed local project still readmitted its spawn (upstream #30798, "a terminal spawn
+# names its host; the removed-project fence keys by host", squash-landed
+# b30a798deedbbc6d3d2350b4b0ce35b05dfb64fe on 2026-10-19).
+#
+# Upstream reworked the fix in two rounds inside that squash chain:
+#   - the spawn lease takes the spawn's HostWorktreeTarget instead of a bare id plus an
+#     optional connectionId, the removal fence records ExecutionHostIds, and the
+#     admission recheck counts only surviving rows that run in this process;
+#   - the review round kept every surviving row in the fence and normalized the spawn
+#     connection before comparing.
+#
+# The fork carried the final shape: removedProjectHosts is a Map<string, Set<ExecutionHostId>>,
+# the acquire call site passes spawnWorktreeTarget(worktreeId, connectionId), the lease
+# options carry no connectionId, and removedProjectAdmitsSpawn compares
+# getConnectionExecutionHostId(getRepoSshConnectionId(row)) === spawnHostId under a
+# "Why every row" comment. projectSiblingSharesFence still compares raw connection ids,
+# but only across rows that run in this process, so it stays allowed.
+#
+# This rule flags the four pre-fix shapes: an acquireWorktreeTerminalSpawn signature
+# keyed by a bare worktreeId string, the same signature taking a connectionId option, a
+# removal fence that adds fence.resolvedConnectionId raw, and an admission recheck that
+# compares getRepoSshConnectionId(row) === connectionId inside removedProjectAdmitsSpawn.
+id: no-connection-keyed-spawn-admission
+language: typescript
+severity: error
+message: |
+  Terminal spawn admission must key by execution host, not SSH connection id: a paired
+  server's same-id residue row for a removed local project readmits its spawn. Pass the
+  spawn's HostWorktreeTarget, record ExecutionHostIds in the removal fence, and compare
+  hosts in the admission recheck (upstream #30798).
+note: 'If this lease genuinely cannot share a host with the removed project, add `// ast-grep-ignore: no-connection-keyed-spawn-admission -- <reason>` above the match.'
+files:
+  - src/main/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  any:
+    - all:
+        - kind: method_definition
+        - has:
+            field: name
+            kind: property_identifier
+            regex: '^acquireWorktreeTerminalSpawn$'
+        - has:
+            field: parameters
+            kind: formal_parameters
+            regex: 'worktreeId\??: string'
+        - not:
+            has:
+              field: parameters
+              kind: formal_parameters
+              regex: '(HostWorktreeTarget|ExecutionHostId)'
+    - all:
+        - kind: method_definition
+        - has:
+            field: name
+            kind: property_identifier
+            regex: '^acquireWorktreeTerminalSpawn$'
+        - has:
+            field: parameters
+            kind: formal_parameters
+            regex: 'connectionId\?:'
+    - pattern: '$SET.add($FENCE.resolvedConnectionId)'
+    - all:
+        - pattern: 'getRepoSshConnectionId($ROW) === $CONNECTION'
+        - inside:
+            stopBy: end
+            kind: method_definition
+            has:
+              field: name
+              kind: property_identifier
+              regex: '^removedProjectAdmitsSpawn$'

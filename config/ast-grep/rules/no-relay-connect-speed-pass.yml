@@ -1,0 +1,43 @@
+# Two same-day mobile passes bought faster reconnects with new architecture and
+# were pulled back the day they landed. #19245 (83b1558ecce) timed the relay dial
+# stages: relay-dial-stage-log.ts (RelayDialStageLog, RelayDialStageTiming,
+# RELAY_DIAL_STAGE_NAMES), connection-log-timing-summary.ts
+# (summarizeConnectionLogTimings, ConnectionLogTiming, CONNECTION_STATE_NAMES),
+# relay-session-liveness-profile.ts (createRelaySessionLivenessWatchdog).
+# #19308 (ceafdcad2f8) raced the direct and relay dials from t=0:
+# mobile-relay-lost-race-damper.ts (RelayLostRaceDamper, unreachableDirect),
+# mobile-relay-credential-refresh.ts (MobileRelayCredentialRefresh). #19260
+# (c37413271e9) opened sessions with parallel startup RPCs and a pre-warmed
+# terminal engine (TerminalEnginePrewarm). The tab-strip and reconnect-path cuts
+# shipped twice - #19258/#19236 first (0ba7f8dc8d2/23df74d85a0:
+# MobileSessionTabStripPreview, RelayRecoveryIntentQueue), held by #19265
+# (d74f8cb787c) "for a separate mobile pass", then re-landed as that pass
+# (#19281 643571def68, #19280 e628090ad4e). #19348 (d936d8da82c) pulled the whole
+# connect-speed batch back the same day, pending "a smaller, verified re-land"
+# that never reused this vocabulary. The react-doctor startup-timer suppression
+# predating #19260 stayed, monotonicNowMs and elapsedMs live in other modules,
+# and the unpaired-host credential-deletion family was re-landed elsewhere.
+# Fork and upstream grep clean for these ids today.
+id: no-relay-connect-speed-pass
+language: typescript
+severity: error
+message: |
+  The relay connect-speed mobile pass was pulled back the day it landed (#19348
+  reverting #19245/#19308/#19281/#19260/#19280 and #19265 reverting
+  #19258/#19236, 2026-09-07) pending a smaller, verified re-land that never
+  reused this vocabulary. These ids re-open the retired pass.
+note: 'If the connect-speed pass is re-landed with this vocabulary, add `// ast-grep-ignore: no-relay-connect-speed-pass -- <reason>` above the match.'
+files:
+  - '**/mobile/src/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(RelayDialStageLog|RelayDialStageTiming|RELAY_DIAL_STAGE_NAMES|CONNECTION_STATE_NAMES|createRelaySessionLivenessWatchdog|summarizeConnectionLogTimings|ConnectionLogTiming|MobileRelayCredentialRefresh|RelayLostRaceDamper|unreachableDirect|RelayRecoveryIntentQueue|MobileSessionTabStripPreview|TerminalEnginePrewarm)$'
+    - kind: property_identifier
+      regex: '^(RelayDialStageLog|RelayDialStageTiming|RELAY_DIAL_STAGE_NAMES|CONNECTION_STATE_NAMES|createRelaySessionLivenessWatchdog|summarizeConnectionLogTimings|ConnectionLogTiming|MobileRelayCredentialRefresh|RelayLostRaceDamper|unreachableDirect|RelayRecoveryIntentQueue|MobileSessionTabStripPreview|TerminalEnginePrewarm)$'
+    - kind: shorthand_property_identifier
+      regex: '^(RelayDialStageLog|RelayDialStageTiming|RELAY_DIAL_STAGE_NAMES|CONNECTION_STATE_NAMES|createRelaySessionLivenessWatchdog|summarizeConnectionLogTimings|ConnectionLogTiming|MobileRelayCredentialRefresh|RelayLostRaceDamper|unreachableDirect|RelayRecoveryIntentQueue|MobileSessionTabStripPreview|TerminalEnginePrewarm)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(RelayDialStageLog|RelayDialStageTiming|RELAY_DIAL_STAGE_NAMES|CONNECTION_STATE_NAMES|createRelaySessionLivenessWatchdog|summarizeConnectionLogTimings|ConnectionLogTiming|MobileRelayCredentialRefresh|RelayLostRaceDamper|unreachableDirect|RelayRecoveryIntentQueue|MobileSessionTabStripPreview|TerminalEnginePrewarm)$'
+    - kind: type_identifier
+      regex: '^(RelayDialStageLog|RelayDialStageTiming|RELAY_DIAL_STAGE_NAMES|CONNECTION_STATE_NAMES|createRelaySessionLivenessWatchdog|summarizeConnectionLogTimings|ConnectionLogTiming|MobileRelayCredentialRefresh|RelayLostRaceDamper|unreachableDirect|RelayRecoveryIntentQueue|MobileSessionTabStripPreview|TerminalEnginePrewarm)$'

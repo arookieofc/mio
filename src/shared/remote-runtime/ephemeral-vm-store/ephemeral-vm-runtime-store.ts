@@ -1,5 +1,5 @@
-import { existsSync } from 'node:fs'
 import { join } from 'node:path'
+import { isDefinitiveAbsence } from '../../errors/definitive-filesystem-absence'
 import { JsonStringifyByteLimitError } from '../../json-stream/node-bounded-json-stringify'
 import { readNodeFileSyncWithinLimit } from '../../file-content/node-bounded-file-reader'
 import { writeSecureJsonFileWithinLimit } from '../../secure-storage/bounded-secure-json-file'
@@ -156,22 +156,30 @@ type LoadedEphemeralVmRuntimeStore = {
 
 function readEphemeralVmRuntimeStore(userDataPath: string): LoadedEphemeralVmRuntimeStore {
   const path = getEphemeralVmRuntimeStorePath(userDataPath)
-  if (!existsSync(path)) {
-    return {
-      store: {
-        version: 1,
-        runtimes: withWriteAheadRuntimes(userDataPath, []).sort(compareRuntimeRecords)
-      },
-      features: readEphemeralVmRuntimeFeatureStore(userDataPath)
+  let raw: string
+  try {
+    raw = readNodeFileSyncWithinLimit(
+      path,
+      MAX_EPHEMERAL_VM_RUNTIME_STORE_FILE_BYTES
+    ).buffer.toString('utf8')
+  } catch (error) {
+    if (isDefinitiveAbsence(error)) {
+      return {
+        store: {
+          version: 1,
+          runtimes: withWriteAheadRuntimes(userDataPath, []).sort(compareRuntimeRecords)
+        },
+        features: readEphemeralVmRuntimeFeatureStore(userDataPath)
+      }
     }
+    throw new EphemeralVmRuntimeStoreError(
+      'runtime_error',
+      `Could not read Mio ephemeral VM runtimes at ${path}; the file is invalid.`
+    )
   }
   try {
     hardenExistingSecureFile(path)
-    const persisted = JSON.parse(
-      readNodeFileSyncWithinLimit(path, MAX_EPHEMERAL_VM_RUNTIME_STORE_FILE_BYTES).buffer.toString(
-        'utf8'
-      )
-    )
+    const persisted = JSON.parse(raw)
     const parsed = EphemeralVmRuntimeStoreSchema.parse(persisted)
     const features = readEphemeralVmRuntimeFeatureStore(userDataPath)
     const store: EphemeralVmRuntimeStore = {

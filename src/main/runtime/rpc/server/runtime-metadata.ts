@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import {
   getRuntimeMetadataPath,
@@ -16,10 +16,16 @@ export function writeRuntimeMetadata(userDataPath: string, metadata: RuntimeMeta
 
 export function readRuntimeMetadata(userDataPath: string): RuntimeMetadata | null {
   const metadataPath = getRuntimeMetadataPath(userDataPath)
-  if (!existsSync(metadataPath)) {
-    return null
+  let raw: string
+  try {
+    raw = readFileSync(metadataPath, 'utf-8')
+  } catch (error) {
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT') {
+      return null
+    }
+    throw error
   }
-  return JSON.parse(readFileSync(metadataPath, 'utf-8')) as RuntimeMetadata
+  return JSON.parse(raw) as RuntimeMetadata
 }
 
 /** Off-thread twin of {@link readRuntimeMetadata} for pollers; a missing file is not an error. */

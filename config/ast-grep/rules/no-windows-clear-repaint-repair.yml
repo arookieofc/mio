@@ -1,0 +1,56 @@
+# Upstream fixed a Windows terminal clear repaint and reverted the
+# fix the same day. #6382 (daab519c5cff, 2026-06-26, "Fix Windows
+# terminal clear repaint") added the active-viewport marker and
+# repair pipeline (writeActiveViewportMarker, repairWindowsClear,
+# shouldRepairWindowsClear, getActiveTerminalSnapshot) with its
+# e2e probe helpers, and 59def7474ad2 (2026-06-26) reverted it.
+# The repair pipeline never came back. The TSX document below
+# covers the terminal-pane component names; keep it in sync. Fork
+# and upstream grep clean for these ids today.
+id: no-windows-clear-repaint-repair
+language: typescript
+severity: error
+message: |
+  This is the same-day-reverted Windows clear repaint repair:
+  #6382 (daab519c5cff) added the viewport marker and repair
+  pipeline and 59def7474ad2 reverted it. Keep the live clear and
+  repaint vocabulary without the Windows-specific repair pass.
+note: 'If the Windows clear repaint repair is genuinely needed again, add `// ast-grep-ignore: no-windows-clear-repaint-repair -- <reason>` above the match.'
+files:
+  - '**/tests/e2e/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(cursorLineIndex|getActiveTerminalSnapshot|inputMarker|oldViewportPresent|promptMarker|promptPreserved|staleRowsPresent|typedOnCursorLine|writeActiveViewportMarker)$'
+    - kind: property_identifier
+      regex: '^(cursorLineIndex|getActiveTerminalSnapshot|inputMarker|oldViewportPresent|promptMarker|promptPreserved|staleRowsPresent|typedOnCursorLine|writeActiveViewportMarker)$'
+    - kind: shorthand_property_identifier
+      regex: '^(cursorLineIndex|getActiveTerminalSnapshot|inputMarker|oldViewportPresent|promptMarker|promptPreserved|staleRowsPresent|typedOnCursorLine|writeActiveViewportMarker)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(cursorLineIndex|getActiveTerminalSnapshot|inputMarker|oldViewportPresent|promptMarker|promptPreserved|staleRowsPresent|typedOnCursorLine|writeActiveViewportMarker)$'
+    - kind: type_identifier
+      regex: '^(cursorLineIndex|getActiveTerminalSnapshot|inputMarker|oldViewportPresent|promptMarker|promptPreserved|staleRowsPresent|typedOnCursorLine|writeActiveViewportMarker)$'
+---
+id: no-windows-clear-repaint-repair-tsx
+language: tsx
+severity: error
+message: |
+  This is the same-day-reverted Windows clear repaint repair:
+  #6382 (daab519c5cff) added the viewport marker and repair
+  pipeline and 59def7474ad2 reverted it. Keep the live clear and
+  repaint vocabulary without the Windows-specific repair pass.
+note: 'If the Windows clear repaint repair is genuinely needed again, add `// ast-grep-ignore: no-windows-clear-repaint-repair-tsx -- <reason>` above the match.'
+files:
+  - '**/src/renderer/src/components/terminal-pane/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(isRemoteRuntimePty|repairWindowsClear|shouldRepairWindowsClear)$'
+    - kind: property_identifier
+      regex: '^(isRemoteRuntimePty|repairWindowsClear|shouldRepairWindowsClear)$'
+    - kind: shorthand_property_identifier
+      regex: '^(isRemoteRuntimePty|repairWindowsClear|shouldRepairWindowsClear)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(isRemoteRuntimePty|repairWindowsClear|shouldRepairWindowsClear)$'
+    - kind: type_identifier
+      regex: '^(isRemoteRuntimePty|repairWindowsClear|shouldRepairWindowsClear)$'

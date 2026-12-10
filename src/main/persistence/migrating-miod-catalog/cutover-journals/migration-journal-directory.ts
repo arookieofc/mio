@@ -67,14 +67,19 @@ export function createMigrationJournalDirectory<T extends { migrationId: string 
     directory,
     list: (userDataPath) => {
       const dir = directory(userDataPath)
-      if (!existsSync(dir)) {
-        parsed.delete(dir)
-        return []
-      }
       let names: string[]
       try {
         names = readdirSync(dir)
       } catch (error) {
+        if (
+          typeof error === 'object' &&
+          error !== null &&
+          'code' in error &&
+          error.code === 'ENOENT'
+        ) {
+          parsed.delete(dir)
+          return []
+        }
         throw options.unreadable(errorMessage(error))
       }
       if (options.sweepOrphanedTemporaries && !swept.has(dir)) {
@@ -113,8 +118,7 @@ export function createMigrationJournalDirectory<T extends { migrationId: string 
         throw new Error('miod_migration_cutover_id_invalid')
       }
       const dir = directory(userDataPath)
-      const created = !existsSync(dir)
-      mkdirSync(dir, { recursive: true, mode: 0o700 })
+      const created = mkdirSync(dir, { recursive: true, mode: 0o700 }) !== undefined
       writeSecureJsonFileWithinLimit(
         join(dir, `${valid.migrationId}.json`),
         valid,

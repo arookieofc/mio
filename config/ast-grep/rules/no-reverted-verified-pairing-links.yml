@@ -1,0 +1,37 @@
+# Upstream #27475 (20f8cb02c12, 2026-10-11) verified mobile pairing through
+# https association links so the custom scheme carried no secret:
+# src/shared/verified-pairing-link.ts built and parsed the links
+# (VERIFIED_PAIRING_LINK_HOST, VERIFIED_PAIRING_LINK_PATH, toVerifiedPairingLink,
+# buildVerifiedPairingLink, extractVerifiedPairingLinkCode, parseUrlUsingCustomBase,
+# describePairingHost, DEV_CLIENT_HOST, IOS_ASSOCIATED_DOMAINS), config/verified-links/
+# hosted the apple and android association assets, and mobile redirected incoming
+# links (redirectIncomingPairingLink, routerParams, parseOuterUrl, resolveRouterTarget,
+# LinkRefusedNotice, PAIRING_ROUTES, REFUSED_PATH, PAIR_SCAN_LINK_REFUSED_NOTICE).
+# #27693 (cf58a132028, 2026-10-11) reverted it the same day and the custom-scheme
+# pairing stayed. encodePairingOffer, encodePairingQr, createMobilePairingOffer and
+# safeDecode stayed live and are not pinned; redirectSystemPath came back in
+# mobile/app/+native-intent.tsx and is not pinned; TRIMMED was too generic to pin.
+id: no-reverted-verified-pairing-links
+language: typescript
+severity: error
+message: |
+  This is the verified https pairing-link flow upstream added in #27475
+  (20f8cb02c12) and reverted the same day in #27693 (cf58a132028) when the
+  pairing went back to the custom scheme. Do not reintroduce the verified
+  pairing links.
+note: 'If verified https pairing links are genuinely needed again, add `// ast-grep-ignore: no-reverted-verified-pairing-links -- <reason>` above the match.'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(VERIFIED_PAIRING_LINK_HOST|VERIFIED_PAIRING_LINK_PATH|IOS_ASSOCIATED_DOMAINS|PAIR_SCAN_LINK_REFUSED_NOTICE|REFUSED_PATH|PAIRING_ROUTES|DEV_CLIENT_HOST|routerParams|parseOuterUrl|LinkRefusedNotice|describePairingHost|toVerifiedPairingLink|buildVerifiedPairingLink|extractVerifiedPairingLinkCode|parseUrlUsingCustomBase|resolveRouterTarget|redirectIncomingPairingLink)$'
+    - kind: property_identifier
+      regex: '^(VERIFIED_PAIRING_LINK_HOST|VERIFIED_PAIRING_LINK_PATH|IOS_ASSOCIATED_DOMAINS|PAIR_SCAN_LINK_REFUSED_NOTICE|REFUSED_PATH|PAIRING_ROUTES|DEV_CLIENT_HOST|routerParams|parseOuterUrl|LinkRefusedNotice|describePairingHost|toVerifiedPairingLink|buildVerifiedPairingLink|extractVerifiedPairingLinkCode|parseUrlUsingCustomBase|resolveRouterTarget|redirectIncomingPairingLink)$'
+    - kind: shorthand_property_identifier
+      regex: '^(VERIFIED_PAIRING_LINK_HOST|VERIFIED_PAIRING_LINK_PATH|IOS_ASSOCIATED_DOMAINS|PAIR_SCAN_LINK_REFUSED_NOTICE|REFUSED_PATH|PAIRING_ROUTES|DEV_CLIENT_HOST|routerParams|parseOuterUrl|LinkRefusedNotice|describePairingHost|toVerifiedPairingLink|buildVerifiedPairingLink|extractVerifiedPairingLinkCode|parseUrlUsingCustomBase|resolveRouterTarget|redirectIncomingPairingLink)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(VERIFIED_PAIRING_LINK_HOST|VERIFIED_PAIRING_LINK_PATH|IOS_ASSOCIATED_DOMAINS|PAIR_SCAN_LINK_REFUSED_NOTICE|REFUSED_PATH|PAIRING_ROUTES|DEV_CLIENT_HOST|routerParams|parseOuterUrl|LinkRefusedNotice|describePairingHost|toVerifiedPairingLink|buildVerifiedPairingLink|extractVerifiedPairingLinkCode|parseUrlUsingCustomBase|resolveRouterTarget|redirectIncomingPairingLink)$'
+    - kind: type_identifier
+      regex: '^(VERIFIED_PAIRING_LINK_HOST|VERIFIED_PAIRING_LINK_PATH|IOS_ASSOCIATED_DOMAINS|PAIR_SCAN_LINK_REFUSED_NOTICE|REFUSED_PATH|PAIRING_ROUTES|DEV_CLIENT_HOST|routerParams|parseOuterUrl|LinkRefusedNotice|describePairingHost|toVerifiedPairingLink|buildVerifiedPairingLink|extractVerifiedPairingLinkCode|parseUrlUsingCustomBase|resolveRouterTarget|redirectIncomingPairingLink)$'
+files:
+  - '**/mobile/**'
+  - '**/src/**'

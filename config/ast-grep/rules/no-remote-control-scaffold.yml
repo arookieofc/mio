@@ -1,0 +1,31 @@
+# Upstream scaffolded an iOS companion remote-control architecture
+# and reverted it the same day. #1252 (cf6867aa6b8, 2026-05-14,
+# "Scaffold iOS companion control architecture") added the
+# RemoteControl service, capability, session and snapshot types,
+# and the revert 2c7da06b2a1 (#1858, 2026-05-14) removed the
+# scaffold. The remote-control vocabulary never came back. Fork
+# and upstream grep clean for these ids today.
+id: no-remote-control-scaffold
+language: typescript
+severity: error
+message: |
+  This is the same-day-reverted iOS companion control scaffold:
+  #1252 (cf6867aa6b8) added the RemoteControl vocabulary and
+  #1858 removed it. Keep companion control out until a real
+  client ships.
+note: 'If the iOS companion control scaffold is genuinely needed again, add `// ast-grep-ignore: no-remote-control-scaffold -- <reason>` above the match.'
+files:
+  - '**/src/main/**'
+  - '**/src/shared/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(DEFAULT_PAIRING_TTL_MS|RemoteControlCapability|RemoteControlClientCommand|RemoteControlPairingState|RemoteControlServerEvent|RemoteControlService|RemoteControlSession|RemoteControlSnapshot|RemoteControlTransportMode|buildCapabilities|buildRemoteControlSessions|compareRemoteControlSessions|createPairingState)$'
+    - kind: property_identifier
+      regex: '^(DEFAULT_PAIRING_TTL_MS|RemoteControlCapability|RemoteControlClientCommand|RemoteControlPairingState|RemoteControlServerEvent|RemoteControlService|RemoteControlSession|RemoteControlSnapshot|RemoteControlTransportMode|buildCapabilities|buildRemoteControlSessions|compareRemoteControlSessions|createPairingState)$'
+    - kind: shorthand_property_identifier
+      regex: '^(DEFAULT_PAIRING_TTL_MS|RemoteControlCapability|RemoteControlClientCommand|RemoteControlPairingState|RemoteControlServerEvent|RemoteControlService|RemoteControlSession|RemoteControlSnapshot|RemoteControlTransportMode|buildCapabilities|buildRemoteControlSessions|compareRemoteControlSessions|createPairingState)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(DEFAULT_PAIRING_TTL_MS|RemoteControlCapability|RemoteControlClientCommand|RemoteControlPairingState|RemoteControlServerEvent|RemoteControlService|RemoteControlSession|RemoteControlSnapshot|RemoteControlTransportMode|buildCapabilities|buildRemoteControlSessions|compareRemoteControlSessions|createPairingState)$'
+    - kind: type_identifier
+      regex: '^(DEFAULT_PAIRING_TTL_MS|RemoteControlCapability|RemoteControlClientCommand|RemoteControlPairingState|RemoteControlServerEvent|RemoteControlService|RemoteControlSession|RemoteControlSnapshot|RemoteControlTransportMode|buildCapabilities|buildRemoteControlSessions|compareRemoteControlSessions|createPairingState)$'

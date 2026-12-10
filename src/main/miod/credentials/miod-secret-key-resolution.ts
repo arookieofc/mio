@@ -45,7 +45,7 @@ export type MiodSecretStorePrepareOptions = {
   env?: NodeJS.ProcessEnv
   legacyKeyring?: MiodLegacyKeyringReader | null
   machineIdentity?: () => string | null
-  isTemporaryKeyDir?: (keyDir: string) => boolean
+  isTemporaryKeyDir?: (keyDir: string) => boolean | Promise<boolean>
 }
 
 type Context = {
@@ -92,7 +92,7 @@ async function migrateKeyringRecord(
           check: stored.check
         }
       : newFileRecord(context.machineId)
-  const replaced = replaceRecord(context.statePath, record, stored)
+  const replaced = await replaceRecord(context.statePath, record, stored)
   if (replaced === 'changed') {
     return 'reload'
   }
@@ -120,7 +120,7 @@ async function loadStoredRecord(
       context.statePath,
       async () => {
         // Another start may have migrated the record while this one waited.
-        const current = readStoredRecord(context.statePath)
+        const current = await readStoredRecord(context.statePath)
         return current.kind === 'record' &&
           current.stored.backend === 'os-keyring' &&
           current.stored.check === stored.check
@@ -162,7 +162,7 @@ export async function resolveState(
   // Disposable runs must not alter persistent keys or re-seal credentials that outlive them.
   if (
     options.userDataPath &&
-    (options.isTemporaryKeyDir ?? isTemporaryKeyDir)(options.userDataPath)
+    (await (options.isTemporaryKeyDir ?? isTemporaryKeyDir)(options.userDataPath))
   ) {
     return { kind: 'plaintext', reason: describeMiodDisposableProfile() }
   }
@@ -183,7 +183,7 @@ export async function resolveState(
   }
   // Reload the winning record after publication races or migration.
   for (let attempt = 0; attempt < 3; attempt += 1) {
-    const existing = readStoredRecord(statePath)
+    const existing = await readStoredRecord(statePath)
     if (existing.kind === 'record') {
       const loaded = await loadStoredRecord(existing.stored, context)
       if (loaded !== 'reload') {
@@ -196,7 +196,7 @@ export async function resolveState(
     }
     const record = newFileRecord(machineId)
     // A key that never reaches disk would lose every sealed credential on restart.
-    const published = publishRecordExclusively(statePath, record)
+    const published = await publishRecordExclusively(statePath, record)
     if (published === 'published') {
       continue
     }

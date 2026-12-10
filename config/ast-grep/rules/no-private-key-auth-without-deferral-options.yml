@@ -1,0 +1,57 @@
+# Upstream #29397 (2026-10-15): with an SSH agent configured, the
+# first connection attempt carries only unencrypted explicit keys and
+# defers the default-name (~/.ssh/id_*) and encrypted keys to the
+# no-agent retry. keyboard-interactive sat at the end of the first
+# attempt's method ladder, so a host collecting its password via
+# keyboard-interactive showed the Password dialog before the deferred
+# key that would have authenticated had been tried; cancelling marked
+# the attempt cancelled, which also skips the deferred key retry, so
+# the connection failed outright instead of falling back to the
+# waiting key. The rework went four rounds: hold the challenge until
+# the deferred key has been tried; keep an agent key's second-factor
+# challenge when the host first offered both methods; defer only for
+# a single waiting key; read the deferred key only after the agent
+# attempt reaches the challenge. The landed shape is a 4th options
+# argument on configurePrivateKeyAuthentication carrying
+# deferKeyboardInteractive -- a call site in the older two-to-three
+# argument shape silently drops the whole deferral, and the #29541
+# follow-up (offer the held-back challenge when a strict MaxAuthTries
+# host drops the key retry) builds on the same options plumbing.
+# Every call must pass the options object; member calls and
+# differently named functions do not match. The TSX document below
+# mirrors the TypeScript one; keep them in sync.
+id: no-private-key-auth-without-deferral-options
+language: typescript
+severity: error
+message: 'A configurePrivateKeyAuthentication call without the 4th options argument drops the keyboard-interactive deferral entirely: the host challenge fires before the deferred ~/.ssh key has been tried, and cancelling it marks the attempt cancelled so the deferred key retry never happens and the connection fails outright (upstream #29397). Pass the options object with deferKeyboardInteractive like the buildConnectConfig call site.'
+note: 'If this call genuinely cannot defer the challenge, add `// ast-grep-ignore: no-private-key-auth-without-deferral-options -- <reason>` above the line.'
+files:
+  - src/main/ssh/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  any:
+    - pattern: 'configurePrivateKeyAuthentication()'
+    - pattern: 'configurePrivateKeyAuthentication($A)'
+    - pattern: 'configurePrivateKeyAuthentication($A, $B)'
+    - pattern: 'configurePrivateKeyAuthentication($A, $B, $C)'
+---
+id: no-private-key-auth-without-deferral-options-tsx
+language: tsx
+severity: error
+message: 'A configurePrivateKeyAuthentication call without the 4th options argument drops the keyboard-interactive deferral entirely: the host challenge fires before the deferred ~/.ssh key has been tried, and cancelling it marks the attempt cancelled so the deferred key retry never happens and the connection fails outright (upstream #29397). Pass the options object with deferKeyboardInteractive like the buildConnectConfig call site.'
+note: 'If this call genuinely cannot defer the challenge, add `// ast-grep-ignore: no-private-key-auth-without-deferral-options-tsx -- <reason>` above the line.'
+files:
+  - src/main/ssh/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  any:
+    - pattern: 'configurePrivateKeyAuthentication()'
+    - pattern: 'configurePrivateKeyAuthentication($A)'
+    - pattern: 'configurePrivateKeyAuthentication($A, $B)'
+    - pattern: 'configurePrivateKeyAuthentication($A, $B, $C)'

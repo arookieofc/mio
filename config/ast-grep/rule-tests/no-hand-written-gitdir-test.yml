@@ -1,0 +1,22 @@
+id: no-hand-written-gitdir
+valid:
+  - "const link = /^gitdir:\\s*(.+)$/m.exec(readFileSync(dotGit, 'utf8'))?.[1]?.trim() ?? ''"
+  - "const pointer = text.startsWith('gitdir: ') ? text.slice(8) : ''"
+  - "await writeFile(markerPath, payload, 'utf8')"
+  - "await writeFile(join(dir, 'HEAD.lock'), `lock: ${id}\\n`, { flag: 'wx' })"
+  - "await fs.readFile(gitFile, 'utf8')"
+invalid:
+  - "await writeFile(join(checkout, '.git'), `gitdir: ${adminDir}\\n`, { flag: 'wx' })"
+  - "writeFileSync(gitFile, 'gitdir: C:/repo/.git/worktrees/feature\\n')"
+  - "await appendFile(lockLog, 'gitdir: leftover\\n')"
+  - "await fsPromises.writeFile(path.join(root, '.git'), `gitdir: ${target}`)"
+  - "await writeFile(gitFile, 'gitdir: ' + adminDir + '\\n')"
+---
+id: no-hand-written-gitdir-tsx
+valid:
+  - "const pointer = text.startsWith('gitdir: ') ? text.slice(8) : ''"
+  - "await fs.readFile(gitFile, 'utf8')"
+invalid:
+  - "await writeFile(join(checkout, '.git'), `gitdir: ${adminDir}\\n`, { flag: 'wx' })"
+  - "writeFileSync(gitFile, 'gitdir: C:/repo/.git/worktrees/feature\\n')"
+  - "await fsPromises.writeFile(path.join(root, '.git'), `gitdir: ${target}`)"

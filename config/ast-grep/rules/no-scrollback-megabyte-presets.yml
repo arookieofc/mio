@@ -1,0 +1,60 @@
+# Upstream migrated the terminal scrollback setting from megabyte
+# presets to rows. #6593 (b6c0cb4f628a, 2026-06-28, "Migrate
+# terminal scrollback setting from bytes to rows") replaced the
+# SCROLLBACK_PRESETS_MB preset table and the prevScrollbackBytes /
+# scrollbackMb / setPrevScrollbackBytes byte state with
+# terminalScrollbackRows and its byte-limit fallbacks
+# (normalizeDesktopTerminalScrollbackRows,
+# legacyTerminalScrollbackBytesToRows). The megabyte vocabulary
+# never came back. The TSX document below mirrors the TypeScript
+# one; keep them in sync. Fork and upstream grep clean for these
+# ids today.
+id: no-scrollback-megabyte-presets
+language: typescript
+severity: error
+message: |
+  This is the retired megabyte-based scrollback vocabulary: #6593
+  (b6c0cb4f628a) migrated the setting from bytes to rows and
+  removed SCROLLBACK_PRESETS_MB with the prevScrollbackBytes /
+  scrollbackMb state. Keep the live terminalScrollbackRows
+  vocabulary instead of reintroducing megabyte presets.
+note: 'If the megabyte scrollback presets is genuinely needed again, add `// ast-grep-ignore: no-scrollback-megabyte-presets -- <reason>` above the match.'
+files:
+  - '**/src/renderer/src/components/settings/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(SCROLLBACK_PRESETS_MB)$'
+    - kind: property_identifier
+      regex: '^(SCROLLBACK_PRESETS_MB)$'
+    - kind: shorthand_property_identifier
+      regex: '^(SCROLLBACK_PRESETS_MB)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(SCROLLBACK_PRESETS_MB)$'
+    - kind: type_identifier
+      regex: '^(SCROLLBACK_PRESETS_MB)$'
+---
+id: no-scrollback-megabyte-presets-tsx
+language: tsx
+severity: error
+message: |
+  This is the retired megabyte-based scrollback vocabulary: #6593
+  (b6c0cb4f628a) migrated the setting from bytes to rows and
+  removed SCROLLBACK_PRESETS_MB with the prevScrollbackBytes /
+  scrollbackMb state. Keep the live terminalScrollbackRows
+  vocabulary instead of reintroducing megabyte presets.
+note: 'If the megabyte scrollback presets is genuinely needed again, add `// ast-grep-ignore: no-scrollback-megabyte-presets-tsx -- <reason>` above the match.'
+files:
+  - '**/src/renderer/src/components/settings/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(SCROLLBACK_PRESETS_MB|prevScrollbackBytes|scrollbackMb|setPrevScrollbackBytes)$'
+    - kind: property_identifier
+      regex: '^(SCROLLBACK_PRESETS_MB|prevScrollbackBytes|scrollbackMb|setPrevScrollbackBytes)$'
+    - kind: shorthand_property_identifier
+      regex: '^(SCROLLBACK_PRESETS_MB|prevScrollbackBytes|scrollbackMb|setPrevScrollbackBytes)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(SCROLLBACK_PRESETS_MB|prevScrollbackBytes|scrollbackMb|setPrevScrollbackBytes)$'
+    - kind: type_identifier
+      regex: '^(SCROLLBACK_PRESETS_MB|prevScrollbackBytes|scrollbackMb|setPrevScrollbackBytes)$'

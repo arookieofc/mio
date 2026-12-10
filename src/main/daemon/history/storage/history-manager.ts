@@ -1,6 +1,5 @@
 import { join } from 'node:path'
-import { randomUUID } from 'node:crypto'
-import { existsSync } from 'node:fs'
+import { access } from 'node:fs/promises'
 import { getHistorySessionDirName } from './history-paths'
 import { ensurePrivateDir } from '../../endpoint/publication/daemon-private-file-modes'
 import { clearReplayableTerminalHistorySessionFiles } from './terminal-history-session-files'
@@ -12,6 +11,11 @@ import {
   type HistoryRecoveryFreeze
 } from './terminal-history-recovery-quarantine'
 import { TerminalHistoryRecoveryFreezes } from './terminal-history-recovery-freezes'
+import {
+  abandonHistoryRecoveryFreeze,
+  freezeHistorySessionForRecovery,
+  requireActiveHistoryRecoveryFreeze
+} from './terminal-history-recovery-lifecycle'
 import {
   removeTerminalHistorySessionTrees,
   schedulePendingSessionTreeRemovals
@@ -63,7 +67,7 @@ export class HistoryManager {
       this.disabledSessions.delete(sessionId)
       const dir = this.sessionDir(sessionId)
       recoveryFreeze ??= await this.freezeForRecovery(sessionId)
-      const activeFreeze = this.requireRecoveryFreeze(sessionId, recoveryFreeze)
+      const activeFreeze = this.requireActiveFreeze(sessionId, recoveryFreeze)
 
       if (opts.quarantineUnreadableRecovery) {
         quarantineTerminalHistorySession(this.basePath, sessionId, activeFreeze.fingerprint ?? null)
@@ -80,7 +84,7 @@ export class HistoryManager {
       writeTerminalHistoryMeta(dir, newTerminalHistoryMeta(opts, this.hostingResizeModel() ?? null))
 
       if (!opts.quarantineUnreadableRecovery) {
-        clearReplayableTerminalHistorySessionFiles(dir)
+        await clearReplayableTerminalHistorySessionFiles(dir)
       }
 
       this.writers.set(
@@ -96,34 +100,26 @@ export class HistoryManager {
   }
 
   async freezeForRecovery(sessionId: string): Promise<HistoryRecoveryFreeze> {
-    if (this.recoveryFreezes.has(sessionId)) {
-      throw new Error('terminal_history_recovery_already_frozen')
-    }
-
-    this.writers.delete(sessionId)
-    const handle: HistoryRecoveryFreeze = {
-      sessionId,
-      token: randomUUID()
-    }
-    const activeFreeze: ActiveHistoryRecoveryFreeze = { handle }
-    this.recoveryFreezes.hold(sessionId, activeFreeze)
-    try {
-      await this.mutations.wait(sessionId)
-      activeFreeze.fingerprint = fingerprintTerminalHistorySession(this.basePath, sessionId)
-      return handle
-    } catch (err) {
-      if (this.recoveryFreezes.get(sessionId) === activeFreeze) {
-        this.recoveryFreezes.release(sessionId)
-      }
-      throw err
-    }
+    return freezeHistorySessionForRecovery(
+      {
+        basePath: this.basePath,
+        recoveryFreezes: this.recoveryFreezes,
+        mutations: this.mutations,
+        writers: this.writers
+      },
+      sessionId
+    )
   }
 
   abandonRecoveryFreeze(freeze?: HistoryRecoveryFreeze): void {
-    const activeFreeze = freeze ? this.recoveryFreezes.get(freeze.sessionId) : undefined
-    if (activeFreeze && activeFreeze.handle === freeze) {
-      this.recoveryFreezes.release(activeFreeze.handle.sessionId)
-    }
+    abandonHistoryRecoveryFreeze(this.recoveryFreezes, freeze)
+  }
+
+  private requireActiveFreeze(
+    sessionId: string,
+    recoveryFreeze: HistoryRecoveryFreeze
+  ): ActiveHistoryRecoveryFreeze {
+    return requireActiveHistoryRecoveryFreeze(this.recoveryFreezes, sessionId, recoveryFreeze)
   }
 
   // Warm reattach must preserve on-disk recovery until the next checkpoint.
@@ -137,7 +133,7 @@ export class HistoryManager {
     }
     if (recoveryFreeze) {
       try {
-        const activeFreeze = this.requireRecoveryFreeze(sessionId, recoveryFreeze)
+        const activeFreeze = this.requireActiveFreeze(sessionId, recoveryFreeze)
         if (
           fingerprintTerminalHistorySession(this.basePath, sessionId) !== activeFreeze.fingerprint
         ) {
@@ -293,8 +289,11 @@ export class HistoryManager {
     return this.writers.has(sessionId)
   }
 
-  hasHistory(sessionId: string): boolean {
-    return existsSync(join(this.sessionDir(sessionId), 'meta.json'))
+  hasHistory(sessionId: string): Promise<boolean> {
+    return access(join(this.sessionDir(sessionId), 'meta.json')).then(
+      () => true,
+      () => false
+    )
   }
 
   readMeta(sessionId: string): SessionMeta | null {
@@ -324,20 +323,5 @@ export class HistoryManager {
 
   private sessionDir(sessionId: string): string {
     return join(this.basePath, getHistorySessionDirName(sessionId))
-  }
-
-  private requireRecoveryFreeze(
-    sessionId: string,
-    recoveryFreeze: HistoryRecoveryFreeze
-  ): ActiveHistoryRecoveryFreeze {
-    const activeFreeze = this.recoveryFreezes.get(sessionId)
-    if (
-      recoveryFreeze.sessionId !== sessionId ||
-      activeFreeze?.handle !== recoveryFreeze ||
-      activeFreeze.fingerprint === undefined
-    ) {
-      throw new Error('terminal_history_recovery_freeze_invalid')
-    }
-    return activeFreeze
   }
 }

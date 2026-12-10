@@ -1,0 +1,13 @@
+id: no-unconditional-document-relist
+valid:
+  - "function guardedSave(onSave: any, refreshMarkdownDocuments: any, worktreePath: string | null, activeFile: any, isListed: any) { return saveMarkdownAndRefreshDocuments('content', onSave, async () => { const relativePath = worktreePath ? relativePathInsideRoot(worktreePath, activeFile.filePath) : null; if (relativePath === null || !isListed(relativePath)) { await refreshMarkdownDocuments(true) } }) }"
+  - 'function plainRefresh(refresh: any, useCallback: any) { return useCallback(() => refresh(true), [refresh]) }'
+  - 'function cachedList(refreshMarkdownDocuments: any) { return () => refreshMarkdownDocuments(false) }'
+  - 'function eventParam(refreshMarkdownDocuments: any) { return (_event: unknown) => refreshMarkdownDocuments(true) }'
+  - 'function blockBody(refreshMarkdownDocuments: any) { return () => { void refreshMarkdownDocuments(true) } }'
+  - 'function memberCall(controller: any) { return () => controller.refreshMarkdownDocuments(true) }'
+invalid:
+  - "function helperArg(onSave: any, refreshMarkdownDocuments: any) { return saveMarkdownAndRefreshDocuments('content', onSave, () => refreshMarkdownDocuments(true)) }"
+  - 'function forceRelist(refreshMarkdownDocuments: any) { return () => refreshMarkdownDocuments(true) }'
+  - 'function viaUseCallback(useCallback: any, refreshMarkdownDocuments: any) { return useCallback(() => refreshMarkdownDocuments(true), [refreshMarkdownDocuments]) }'
+  - 'function multilineArrow(refreshMarkdownDocuments: any) { const multiline = () => refreshMarkdownDocuments(true); return multiline }'

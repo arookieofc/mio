@@ -1,6 +1,4 @@
-import { lstatSync, rmSync, writeFileSync } from 'node:fs'
 import { lstat, rm, writeFile } from 'node:fs/promises'
-import { readHooksJsonWithRaw } from '../agent-hooks/installation/configuration/hooks-json-read'
 import type { HooksConfig } from '../agent-hooks/installation/configuration/hook-config-schema'
 import { hasErrorCode } from '../daemon/endpoint/identity/daemon-process-inspection'
 import { isMioOwnedRemnant, removeManagedGrokHookEntries } from './grok-hook-config-cleanup'
@@ -27,24 +25,6 @@ function backupAction(config: HooksConfig | null, raw: string | null): BackupAct
 function warnUnlessMissing(error: unknown): void {
   if (!hasErrorCode(error, 'ENOENT')) {
     console.warn('[grok] could not clean the hook backup:', error)
-  }
-}
-
-export function removeGrokHookBackupEntries(configPath: string): void {
-  const backup = `${configPath}.bak`
-  try {
-    if (lstatSync(backup).isSymbolicLink()) {
-      return
-    }
-    const snapshot = readHooksJsonWithRaw(backup)
-    const action = backupAction(snapshot.config, snapshot.raw)
-    if (action?.kind === 'delete') {
-      rmSync(backup, { force: true })
-    } else if (action?.kind === 'rewrite') {
-      writeFileSync(backup, action.contents)
-    }
-  } catch (error) {
-    warnUnlessMissing(error)
   }
 }
 

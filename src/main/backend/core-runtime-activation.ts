@@ -206,7 +206,7 @@ export async function activateBackendRuntime(
   // Restore prior desktop-pushed account selection before automations or CLI launches.
   const { restoreMiodHostAccountLaunchEnv } =
     await import('../miod/account-launch/miod-host-account-launch-env-store')
-  restoreMiodHostAccountLaunchEnv(runtime, runtimeUserDataPath)
+  await restoreMiodHostAccountLaunchEnv(runtime, runtimeUserDataPath)
   featureReadiness.open('accounts')
   sessionSearch = await startMiodHostSearchAndModels(profileStore, runtimeUserDataPath)
   featureReadiness.open('sessionSearch')
@@ -251,7 +251,7 @@ export async function activateBackendRuntime(
 
   const bindHost = resolveMiodBindHost(options.bind)
   bindMiodStopTerminalAdmission(runtime.terminalUpdateAdmission)
-  const rpc = createMiodRuntimeRpcServer(runtime, runtimeUserDataPath, options, bindHost)
+  const rpc = await createMiodRuntimeRpcServer(runtime, runtimeUserDataPath, options, bindHost)
   pairedEnvironments.bindRpc(rpc)
   runtime.setAgentSenderPeerKey(() => rpc.getE2EEPublicKey())
   // Stop RPC before cleanup can tear down writers and runtime state.
@@ -289,7 +289,7 @@ export async function activateBackendRuntime(
     localDesktopDeviceId = readiness.pairing.deviceId
   }
 
-  await new ServeReadinessPublisher().publish(readiness, servePublishMode(options))
+  await new ServeReadinessPublisher().publish(readiness, await servePublishMode(options))
   // Background chat-journal maintenance, CI-line watches and runtime release reclaim start once this host is serving.
   chatJournal.serving(runtime)
   await startMiodManagedRuntimeReleases(runtime)

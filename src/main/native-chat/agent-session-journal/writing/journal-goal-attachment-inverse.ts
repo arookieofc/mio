@@ -1,6 +1,3 @@
-import type Database from '../../../sqlite/sync-database'
-import type { JournalOperationReceipt } from './journal-row-writer'
-
 export type JournalGoalAttachmentSnapshot = {
   uploads: [string, string[]][]
   goals: [string, string[]][]
@@ -10,8 +7,6 @@ export type JournalGoalAttachmentSnapshot = {
 export class JournalGoalAttachmentInverse {
   private readonly uploads = new Map<string, Set<string>>()
   private readonly goals = new Map<string, ReadonlySet<string>>()
-
-  constructor(private readonly sessionId: string) {}
 
   /** The SQL writer works on a copy; the host adopts the copy's state after the command commits. */
   snapshot(): JournalGoalAttachmentSnapshot {
@@ -59,27 +54,24 @@ export class JournalGoalAttachmentInverse {
     this.goals.delete(goalId)
   }
 
-  withdraw(goalId: string): JournalOperationReceipt {
+  withdrawUploadIds(goalId: string): { releasedUploads: string[]; commit: () => void } {
     const next = new Map<string, Set<string>>()
+    const releasedUploads: string[] = []
+    for (const id of this.goals.get(goalId) ?? []) {
+      const live = this.uploads.get(id)
+      if (!live?.has(goalId)) {
+        continue
+      }
+      const remaining = new Set(live)
+      remaining.delete(goalId)
+      next.set(id, remaining)
+      if (remaining.size === 0) {
+        releasedUploads.push(id)
+      }
+    }
     return {
-      write: (db: Database.Database) => {
-        next.clear()
-        for (const id of this.goals.get(goalId) ?? []) {
-          const live = this.uploads.get(id)
-          if (!live?.has(goalId)) {
-            continue
-          }
-          const remaining = new Set(live)
-          remaining.delete(goalId)
-          next.set(id, remaining)
-          if (remaining.size === 0) {
-            db.prepare(
-              'DELETE FROM agent_session_attachment_claims WHERE upload_id = ? AND session_id = ?'
-            ).run(id, this.sessionId)
-          }
-        }
-      },
-      committed: () => {
+      releasedUploads,
+      commit: () => {
         for (const [id, remaining] of next) {
           if (remaining.size) {
             this.uploads.set(id, remaining)

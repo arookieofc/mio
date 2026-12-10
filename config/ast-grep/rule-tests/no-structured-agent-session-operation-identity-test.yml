@@ -1,0 +1,41 @@
+id: no-structured-agent-session-operation-identity
+valid:
+  - |
+    export function writeNamesItsTarget(
+      fingerprintMethod: string,
+      fields: Readonly<Record<string, unknown>>
+    ): boolean {
+      if (fingerprintMethod === 'agentSession.queuedMessagesResume') {
+        return false
+      }
+      if (fingerprintMethod !== 'agentSession.cancel') {
+        return true
+      }
+      return fields.scope === 'background-tasks'
+        ? fields.taskId !== undefined
+        : fields.turnId !== undefined
+    }
+invalid:
+  - |
+    export function structuredAgentSessionWriteNamesItsTarget(
+      fingerprintMethod: string,
+      fields: Readonly<Record<string, unknown>>
+    ): boolean {
+      if (fingerprintMethod === 'agentSession.queuedMessagesResume') {
+        return false
+      }
+      if (fingerprintMethod !== 'agentSession.cancel') {
+        return true
+      }
+      return fields.scope === 'background-tasks'
+        ? fields.taskId !== undefined
+        : fields.turnId !== undefined
+    }
+  - |
+    import { structuredAgentSessionWriteNamesItsTarget } from './structured-agent-session-operation-identity'
+    export function mayReplayCancel(fields: Readonly<Record<string, unknown>>): boolean {
+      return structuredAgentSessionWriteNamesItsTarget('agentSession.cancel', fields)
+    }
+  - |
+    const replayDecisions = { structuredAgentSessionWriteNamesItsTarget }
+    export const mayReplay = replayDecisions.structuredAgentSessionWriteNamesItsTarget

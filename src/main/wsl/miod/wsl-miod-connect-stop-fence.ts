@@ -1,3 +1,5 @@
+import { startRepeatingTimer, type RepeatingTimerHandle } from '../../lib/repeating-timer'
+
 /**
  * E9 for a no-boot connect: its running check passes once, then deploy and launch run many guest
  * commands. A stop heard meanwhile (`wsl --terminate`, a holder exit) fences every later spawn, so
@@ -32,7 +34,7 @@ export function openWslConnectStopFence(
       stopped = true
     }
   })
-  let poll: ReturnType<typeof setInterval> | null = null
+  let poll: RepeatingTimerHandle | null = null
   return {
     assertNotStopped: () => {
       if (stopped) {
@@ -43,8 +45,8 @@ export function openWslConnectStopFence(
       if (poll) {
         return
       }
-      poll = setInterval(() => {
-        void readState().then(
+      poll = startRepeatingTimer(() => {
+        return readState().then(
           (state) => {
             // Unverifiable is not a stop; only a holder proved gone is.
             stopped ||= state === 'exited'
@@ -57,7 +59,7 @@ export function openWslConnectStopFence(
     dispose: () => {
       unsubscribe()
       if (poll) {
-        clearInterval(poll)
+        poll.stop()
       }
     }
   }

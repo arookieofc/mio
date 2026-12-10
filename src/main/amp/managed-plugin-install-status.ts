@@ -1,8 +1,9 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 
 import type { AgentHookInstallStatus } from '../../shared/agent-hook-listener/configuration/agent-hook-types'
+import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
 import { AMP_PLUGIN_FILE, AMP_PLUGIN_MARKER } from './agent-status-plugin-source'
 
 export type PluginFileState =
@@ -36,17 +37,17 @@ function isCompleteManagedPlugin(content: string): boolean {
   )
 }
 
-export function readLocalPluginState(pluginPath: string): PluginFileState {
-  if (!existsSync(pluginPath)) {
-    return { kind: 'absent' }
-  }
+export async function readLocalPluginState(pluginPath: string): Promise<PluginFileState> {
   try {
-    const content = readFileSync(pluginPath, 'utf-8')
+    const content = await readFile(pluginPath, 'utf-8')
     if (!isManagedPlugin(content)) {
       return { kind: 'unmanaged' }
     }
     return { kind: 'managed', complete: isCompleteManagedPlugin(content) }
   } catch (error) {
+    if (isDefinitiveAbsence(error)) {
+      return { kind: 'absent' }
+    }
     return { kind: 'error', detail: error instanceof Error ? error.message : String(error) }
   }
 }

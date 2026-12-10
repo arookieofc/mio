@@ -1,0 +1,75 @@
+id: no-inline-store-selector-loop
+valid:
+  - |
+    const memoized = useAppStore(
+      useMemo(() => {
+        return (state: any) => {
+          let last: string | null = null
+          for (const bot of [] as any[]) {
+            last = bot.id
+          }
+          return last
+        }
+      }, [])
+    )
+  - 'const total = useAppStore((state: any) => state.items.length)'
+invalid:
+  - |
+    const lastId = useAppStore((state: any) => {
+      let last: string | null = null
+      let lastAt = -1
+      for (const bot of [] as any[]) {
+        const at = state.visits[bot.id] ?? 0
+        if (at > lastAt) {
+          last = bot.id
+          lastAt = at
+        }
+      }
+      return last
+    })
+  - |
+    const n = useAppStore((state: any) => {
+      let i = 0
+      while (i < 3) {
+        i++
+      }
+      return i
+    })
+---
+id: no-inline-store-selector-loop-tsx
+valid:
+  - |
+    const memoized = useAppStore(
+      useMemo(() => {
+        return (state: any) => {
+          let last: string | null = null
+          for (const bot of [] as any[]) {
+            last = bot.id
+          }
+          return last
+        }
+      }, [])
+    )
+  - 'const total = useAppStore((state: any) => state.items.length)'
+invalid:
+  - |
+    const lastId = useAppStore((state: any) => {
+      let last: string | null = null
+      let lastAt = -1
+      for (const bot of [] as any[]) {
+        const at = state.visits[bot.id] ?? 0
+        if (at > lastAt) {
+          last = bot.id
+          lastAt = at
+        }
+      }
+      return last
+    })
+  - |
+    const n = useAppStore((state: any) => {
+      let i = 0
+      while (i < 3) {
+        i++
+      }
+      return i
+    })

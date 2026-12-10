@@ -11,7 +11,7 @@ export async function resetServeHostIdentity(userDataPath: string): Promise<void
   // Lazy: only this command needs miod's lock code.
   const { resetHostIdentityUnderLock } =
     await import('../../main/miod/profile-state/miod-host-identity-reset.js')
-  const result = resetHostIdentityUnderLock(userDataPath)
+  const result = await resetHostIdentityUnderLock(userDataPath)
   if (result.status === 'missing') {
     throw new RuntimeClientError('not_found', `No Mio data at ${userDataPath}; nothing to reset.`)
   }

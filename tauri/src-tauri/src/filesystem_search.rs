@@ -145,22 +145,26 @@ fn read_dir_sync(
         } else {
             file_type.is_dir()
         };
-        out.push(DirEntryDto {
-            name,
-            is_directory,
-            is_symlink,
-            modified_at_ms: include_modified_time
-                .then(|| entry_modified_time_ms(&entry))
-                .flatten(),
-        });
+        let lowercase = name.to_lowercase();
+        out.push((
+            lowercase,
+            DirEntryDto {
+                name,
+                is_directory,
+                is_symlink,
+                modified_at_ms: include_modified_time
+                    .then(|| entry_modified_time_ms(&entry))
+                    .flatten(),
+            },
+        ));
     }
-    out.sort_by(|a, b| {
+    out.sort_by(|(a_lower, a), (b_lower, b)| {
         b.is_directory
             .cmp(&a.is_directory)
-            .then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase()))
+            .then_with(|| a_lower.cmp(b_lower))
             .then_with(|| a.name.cmp(&b.name))
     });
-    Ok(out)
+    Ok(out.into_iter().map(|(_, entry)| entry).collect())
 }
 
 fn entry_modified_time_ms(entry: &fs::DirEntry) -> Option<i64> {

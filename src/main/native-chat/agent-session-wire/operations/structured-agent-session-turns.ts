@@ -34,7 +34,7 @@ import type { StructuredAgentSessionLogger } from '../host/structured-agent-sess
 import {
   isAgentSessionAttachmentExpiredError,
   type AgentSessionAttachmentExpiredError
-} from '../../agent-session-attachments/agent-session-attachment-claims'
+} from '../../agent-session-attachments/agent-session-attachment-expired-error'
 import { CommandReceiptExistsError } from '../../agent-session-journal/writing/command-receipt-transaction'
 import type { StructuredAgentRegistry } from '../providers/structured-agent-registry'
 import './structured-agent-session-turns-prompt'

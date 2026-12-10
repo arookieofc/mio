@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import type {
   AgentHookInstallState,
   AgentHookInstallStatus
@@ -190,7 +190,10 @@ function describeInlineApprovals(
   home: CodexHookHome,
   answer: CodexHookAnswer | null
 ): string | null {
-  if (!existsSync(home.tomlPath)) {
+  let previous: string
+  try {
+    previous = readFileSync(home.tomlPath, 'utf-8')
+  } catch {
     return null
   }
   const command = getManagedCommand(getManagedScriptPath())
@@ -221,7 +224,6 @@ function describeInlineApprovals(
       : []
   })
   try {
-    const previous = readFileSync(home.tomlPath, 'utf-8')
     assertLoadableHookTrustConfig(
       home.tomlPath,
       previous,

@@ -1,5 +1,5 @@
 import { runProcess } from '@mio/process-host'
-import { existsSync } from 'node:fs'
+import { access } from 'node:fs/promises'
 
 const MACOS_EXPECT_PATH = '/usr/bin/expect'
 const LOGIN_PREFLIGHT_MARKER = 'MIO_LOGIN_PREFLIGHT_OK'
@@ -27,7 +27,12 @@ export async function runMacosLoginSessionPtyProbe(
   maxOutputBytes: number,
   signal?: AbortSignal
 ): Promise<LoginPreflightOutcome> {
-  if (!existsSync(MACOS_EXPECT_PATH)) {
+  if (
+    !(await access(MACOS_EXPECT_PATH).then(
+      () => true,
+      () => false
+    ))
+  ) {
     return { ok: false, conclusive: false, reason: 'error' }
   }
   try {

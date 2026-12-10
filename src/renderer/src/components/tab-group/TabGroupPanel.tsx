@@ -1,7 +1,7 @@
 import { Suspense, useCallback, useMemo, useRef, useState } from 'react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { useDroppable } from '@dnd-kit/core'
-import { selectLeftTitlebarInset, selectRightWorkspaceColumnOpen } from '@/app-shell/workspace-mode'
+import { selectRightWorkspaceColumnOpen } from '@/app-shell/workspace-docking'
 import { useAppStore } from '../../store/index'
 import { TabGroupRightTitlebarSpacer } from './panel/TabGroupRightTitlebarSpacer'
 import TabBar from '../tab-bar/TabBar'
@@ -79,7 +79,6 @@ export default function TabGroupPanel({
 }): React.JSX.Element {
   const t = useTranslate()
   const rightColumnOpen = useAppStore(selectRightWorkspaceColumnOpen)
-  const reserveLeftInset = useAppStore(selectLeftTitlebarInset)
   const reserveRightTitlebarSpace = reserveClosedExplorerToggleSpace && !rightColumnOpen
   const model = useTabGroupWorkspaceModel({ groupId, worktreeId })
   // A bot's page chrome sits in the top-right strip, the one that spacing flag marks, so splits show it once.
@@ -292,7 +291,7 @@ export default function TabGroupPanel({
         >
           <div className="flex h-full items-stretch pr-1">
             {/* Why: this no-drag spacer keeps the collapsed sidebar toggle clickable. */}
-            {reserveCollapsedSidebarHeaderSpace && reserveLeftInset ? (
+            {reserveCollapsedSidebarHeaderSpace ? (
               <div
                 className="shrink-0"
                 style={

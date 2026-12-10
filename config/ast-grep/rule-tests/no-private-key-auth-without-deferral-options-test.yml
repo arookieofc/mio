@@ -1,0 +1,19 @@
+id: no-private-key-auth-without-deferral-options
+valid:
+  - 'configurePrivateKeyAuthentication(config as ConnectConfig, keys, findEncryptedPrivateKeyPath(keys), { deferKeyboardInteractive: () => true })'
+  - 'configurePrivateKeyAuthentication(config as ConnectConfig, keys, findEncryptedPrivateKeyPath(keys), {})'
+  - 'configureAgentAuthentication(config as ConnectConfig, keys)'
+  - 'session.configurePrivateKeyAuthentication(config as ConnectConfig, keys)'
+invalid:
+  - 'configurePrivateKeyAuthentication(config as ConnectConfig, keys, findEncryptedPrivateKeyPath(keys))'
+  - 'configurePrivateKeyAuthentication(config as ConnectConfig, keys)'
+---
+id: no-private-key-auth-without-deferral-options-tsx
+valid:
+  - 'configurePrivateKeyAuthentication(config as ConnectConfig, keys, findEncryptedPrivateKeyPath(keys), { deferKeyboardInteractive: () => true })'
+  - 'configurePrivateKeyAuthentication(config as ConnectConfig, keys, findEncryptedPrivateKeyPath(keys), {})'
+  - 'configureAgentAuthentication(config as ConnectConfig, keys)'
+  - 'session.configurePrivateKeyAuthentication(config as ConnectConfig, keys)'
+invalid:
+  - 'configurePrivateKeyAuthentication(config as ConnectConfig, keys, findEncryptedPrivateKeyPath(keys))'
+  - 'configurePrivateKeyAuthentication(config as ConnectConfig, keys)'

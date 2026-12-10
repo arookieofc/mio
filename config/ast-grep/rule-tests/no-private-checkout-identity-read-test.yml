@@ -1,0 +1,11 @@
+id: no-private-checkout-identity-read
+valid:
+  - 'const guard = await captureAcceptedCheckoutGuard(worktreePath)'
+  - 'const marker = await readCheckoutMarkerState(checkoutPath)'
+  - 'const identity = readCheckoutMarkerIdentity(marker)'
+  - 'if (!isCheckoutMissingGitLink(marker)) throw differentCheckoutAtPathError(record.worktreePath)'
+invalid:
+  - 'record.checkoutIdentity = { dev: stats.dev, ino: stats.ino, birthtimeMs: stats.birthtimeMs }'
+  - 'if (entry.dev !== recorded.dev || entry.ino !== recorded.ino) throw differentCheckoutAtPathError(record.worktreePath)'
+  - 'const created = accepted.birthtimeMs'
+  - 'if (stats.birthtime < 0) return undefined'

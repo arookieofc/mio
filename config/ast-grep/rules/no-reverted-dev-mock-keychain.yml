@@ -1,0 +1,35 @@
+# Upstream #44285 (b3ea785e9ad3, 2026-11-18 13:31) made fresh dev
+# bundles skip hidden macOS Keychain prompts by default:
+# configure-dev-keychain.ts appended the Electron use-mock-keychain
+# switch for unpackaged darwin runs, secret-at-rest-protection.ts
+# learned the MOCK_KEYCHAIN_CIPHERTEXT_PREFIX / isMockKeychainCiphertext
+# mock-store format, and browser-session-cookie-restore.ts grew
+# clearBrowserSessionCookieSnapshots. #44893 (9a02a1c3123, 2026-11-19
+# 12:59) reverted the whole default the next day. usesMockKeychain was
+# re-landed live in serve-keychain-guard.ts and
+# main-process-ready-foundation.ts, so it is not pinned.
+id: no-reverted-dev-mock-keychain
+language: typescript
+severity: error
+message: |
+  This is the default dev mock-keychain upstream added in #44285
+  (b3ea785e9ad3) and reverted the next day in #44893 (9a02a1c3123):
+  unpackaged darwin runs appended the Electron use-mock-keychain switch
+  and the secret store learned the mock-store ciphertext format. Do
+  not reintroduce the retired keychain defaults.
+note: 'If a default mock keychain is genuinely needed again, add `// ast-grep-ignore: no-reverted-dev-mock-keychain -- <reason>` above the match.'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(configureDevKeychain|MOCK_KEYCHAIN_CIPHERTEXT_PREFIX|isMockKeychainCiphertext|clearBrowserSessionCookieSnapshots)$'
+    - kind: property_identifier
+      regex: '^(configureDevKeychain|MOCK_KEYCHAIN_CIPHERTEXT_PREFIX|isMockKeychainCiphertext|clearBrowserSessionCookieSnapshots)$'
+    - kind: shorthand_property_identifier
+      regex: '^(configureDevKeychain|MOCK_KEYCHAIN_CIPHERTEXT_PREFIX|isMockKeychainCiphertext|clearBrowserSessionCookieSnapshots)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(configureDevKeychain|MOCK_KEYCHAIN_CIPHERTEXT_PREFIX|isMockKeychainCiphertext|clearBrowserSessionCookieSnapshots)$'
+    - kind: type_identifier
+      regex: '^(configureDevKeychain|MOCK_KEYCHAIN_CIPHERTEXT_PREFIX|isMockKeychainCiphertext|clearBrowserSessionCookieSnapshots)$'
+files:
+  - '**/src/main/**'
+  - '**/src/shared/**'

@@ -33,7 +33,12 @@ const { capTerminalScrollbackSessionBuffer } = await import(
 const { TERMINAL_SCROLLBACK_SESSION_BUFFER_BYTE_LIMIT } = await import(
   pathToFileURL(path.join(ROOT, 'src/shared/terminal/replay/terminal-scrollback-limits.ts')).href
 )
-const { remapAcknowledgedAgentPaneKeys } = await import(
+const {
+  indexLegacyPaneKeyRemaps,
+  remapAcknowledgedAgentPaneKeys,
+  remapActivityClearedAtPaneKeys,
+  remapManuallyUnreadTurnPaneKeys
+} = await import(
   pathToFileURL(path.join(ROOT, 'src/main/persistence/restoring-sessions/pane-key-remapping.ts'))
     .href
 )
@@ -110,77 +115,134 @@ report(
   capCurrentMs
 )
 
-const paneKeys = {}
-const leafIdByInputLeafIdByTabId = new Map()
-for (let index = 0; index < PANE_KEYS; index += 1) {
-  const tabId = `tab-${index % 64}`
-  const leafId = `${(index % 64).toString(16).padStart(8, '0')}-0000-4000-8000-${index.toString(16).padStart(12, '0')}`
-  paneKeys[makePaneKey(tabId, leafId)] = index
-  let leaves = leafIdByInputLeafIdByTabId.get(tabId)
-  if (!leaves) {
-    leaves = new Map()
-    leafIdByInputLeafIdByTabId.set(tabId, leaves)
+function makePaneFixture(history, live) {
+  const paneKeys = {}
+  const leavesByTab = new Map()
+  for (let index = 0; index < history; index += 1) {
+    const tabId = `tab-${index % 64}`
+    const leafId = `00000000-0000-4000-8000-${index.toString(16).padStart(12, '0')}`
+    paneKeys[makePaneKey(tabId, leafId)] = index
+    if (index < live) {
+      const leaves = leavesByTab.get(tabId) ?? new Map()
+      leaves.set(leafId, leafId)
+      leavesByTab.set(tabId, leaves)
+    }
   }
-  // Steady state: a stable UUID leaf maps to itself.
-  leaves.set(leafId, leafId)
+  return { paneKeys, leavesByTab }
 }
 
-// Parse every key and rebuild the object; compare steady-state reuse.
-function baselineRemapPaneKeys(values, remap) {
-  if (!values || Object.keys(values).length === 0) {
+// Before: look up aliases by walking accumulated keys, even when all live leaves are durable.
+function scanRemap(values, leavesByTab) {
+  const targetFor = (key) => {
+    if (parsePaneKey(key)) {
+      return null
+    }
+    const delimiter = key.indexOf(':')
+    if (delimiter <= 0 || delimiter === key.length - 1) {
+      return null
+    }
+    const tab = key.slice(0, delimiter)
+    const leaf = leavesByTab.get(tab)?.get(key.slice(delimiter + 1))
+    return leaf && isTerminalLeafId(leaf) ? makePaneKey(tab, leaf) : null
+  }
+  if (!values || !Object.keys(values).some((key) => targetFor(key) !== null)) {
     return { values, changed: false }
   }
-  let changed = false
   const next = {}
-  const setValue = (paneKey, value) => {
-    const existing = next[paneKey]
-    next[paneKey] = existing === undefined ? value : Math.max(existing, value)
+  for (const [key, value] of Object.entries(values)) {
+    const target = targetFor(key) ?? key
+    next[target] = next[target] === undefined ? value : Math.max(next[target], value)
   }
-  for (const [paneKey, value] of Object.entries(values)) {
-    if (parsePaneKey(paneKey)) {
-      setValue(paneKey, value)
-      continue
-    }
-    const delimiter = paneKey.indexOf(':')
-    if (delimiter <= 0 || delimiter === paneKey.length - 1) {
-      setValue(paneKey, value)
-      continue
-    }
-    const tabId = paneKey.slice(0, delimiter)
-    const remappedLeafId = remap.get(tabId)?.get(paneKey.slice(delimiter + 1))
-    if (!remappedLeafId || !isTerminalLeafId(remappedLeafId)) {
-      setValue(paneKey, value)
-      continue
-    }
-    try {
-      setValue(makePaneKey(tabId, remappedLeafId), value)
-      changed = true
-    } catch {
-      setValue(paneKey, value)
-    }
-  }
-  return { values: next, changed }
+  return { values: next, changed: true }
 }
 
-// The write remaps three of these maps: acknowledgements, activity cutoffs, manual unread.
-const REMAP_CALLS_PER_WRITE = 3
-const remapBaselineMs = timeRounds(() => {
-  for (let call = 0; call < REMAP_CALLS_PER_WRITE; call += 1) {
-    baselineRemapPaneKeys(paneKeys, leafIdByInputLeafIdByTabId)
-  }
-})
-const remapCurrentMs = timeRounds(() => {
-  for (let call = 0; call < REMAP_CALLS_PER_WRITE; call += 1) {
-    remapAcknowledgedAgentPaneKeys(paneKeys, leafIdByInputLeafIdByTabId)
-  }
-})
-const remapResult = remapAcknowledgedAgentPaneKeys(paneKeys, leafIdByInputLeafIdByTabId)
-if (remapResult.changed || remapResult.acknowledgements !== paneKeys) {
-  throw new Error('steady-state remap should return the input map untouched')
+function beforeWrite(maps, leavesByTab) {
+  return maps.map((values) => scanRemap(values, leavesByTab))
 }
-report(
-  `2. pane-key remap (${REMAP_CALLS_PER_WRITE} maps/write @ ${PANE_KEYS} keys)`,
-  remapBaselineMs,
-  remapCurrentMs,
-  '  — and 3 discarded objects/write become 0'
+
+function afterWrite([acknowledged, clearedAt, unread], leavesByTab) {
+  const index = indexLegacyPaneKeyRemaps(leavesByTab)
+  const a = remapAcknowledgedAgentPaneKeys(acknowledged, index)
+  const c = remapActivityClearedAtPaneKeys(clearedAt, index)
+  const u = remapManuallyUnreadTurnPaneKeys(unread, index)
+  return [
+    { values: a.acknowledgements, changed: a.changed },
+    { values: c.cutoffs, changed: c.changed },
+    { values: u.turns, changed: u.changed }
+  ]
+}
+
+function checkWrite(maps, leavesByTab) {
+  const before = beforeWrite(maps, leavesByTab)
+  const after = afterWrite(maps, leavesByTab)
+  if (
+    JSON.stringify(before) !== JSON.stringify(after) ||
+    before.some((entry, i) => (entry.values === maps[i]) !== (after[i].values === maps[i]))
+  ) {
+    throw new Error('pane-key remap changed values, enumeration order or no-op identity')
+  }
+}
+
+const uuid = '00000000-0000-4000-8000-000000000001'
+const anotherUuid = '00000000-0000-4000-8000-000000000002'
+const legacy = new Map([
+  [
+    'tab-0',
+    new Map([
+      ['0', uuid],
+      ['legacy:2', uuid],
+      [uuid, anotherUuid],
+      ['bad', 'not-a-uuid']
+    ])
+  ],
+  ['tab:invalid', new Map([['0', uuid]])]
+])
+const mixed = {
+  'tab-0:0': 3,
+  [makePaneKey('tab-0', uuid)]: 5,
+  'tab-0:legacy:2': 7,
+  'tab-0:bad': 6,
+  'tab:invalid:0': 9
+}
+const inherited = Object.create({ 'tab-0:0': 10 })
+const nonEnumerable = Object.defineProperty({}, 'tab-0:0', { value: 1 })
+checkWrite([mixed, inherited, nonEnumerable], legacy)
+checkWrite([undefined, {}, { 'tab-0:0': 2 }], legacy)
+
+function measureWorkload(label, maps, leaves) {
+  checkWrite(maps, leaves)
+  const samples = [[], []]
+  const writesPerSample = 30
+  const runs = [() => beforeWrite(maps, leaves), () => afterWrite(maps, leaves)]
+  for (const run of runs) {
+    for (let i = 0; i < writesPerSample; i += 1) {
+      run()
+    }
+  }
+  for (let round = 0; round < ROUNDS; round += 1) {
+    for (const lane of round % 2 === 0 ? [0, 1] : [1, 0]) {
+      const start = performance.now()
+      for (let i = 0; i < writesPerSample; i += 1) {
+        runs[lane]()
+      }
+      samples[lane].push((performance.now() - start) / writesPerSample)
+    }
+  }
+  report(label, median(samples[0]), median(samples[1]))
+}
+
+for (const live of [Math.min(8, PANE_KEYS), PANE_KEYS]) {
+  const { paneKeys, leavesByTab } = makePaneFixture(PANE_KEYS, live)
+  measureWorkload(
+    `Pane-key remap, 3 maps x ${PANE_KEYS} history keys, ${live} live leaves`,
+    [paneKeys, { ...paneKeys }, { ...paneKeys }],
+    leavesByTab
+  )
+}
+const { paneKeys, leavesByTab } = makePaneFixture(PANE_KEYS, Math.min(8, PANE_KEYS))
+leavesByTab.get('tab-0').set('0', uuid)
+measureWorkload(
+  'Pane-key remap, one matching legacy key in one of three maps',
+  [{ 'tab-0:0': 3, ...paneKeys }, { ...paneKeys }, { ...paneKeys }],
+  leavesByTab
 )

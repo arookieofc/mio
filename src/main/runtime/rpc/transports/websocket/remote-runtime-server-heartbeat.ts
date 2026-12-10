@@ -1,11 +1,12 @@
 import type { WebSocket } from 'ws'
+import { startRepeatingTimer, type RepeatingTimerHandle } from '../../../../lib/repeating-timer'
 import { startSpan } from '../../../../observability/tracer'
 
 // Cellular/Tailscale loss may swallow one pong (STA-3320); require consecutive misses. Three matches web-client tolerance after initial grace.
 const MISSED_PROBE_LIMIT = 3
 
 export class RemoteRuntimeServerHeartbeat {
-  private timer: ReturnType<typeof setInterval> | null = null
+  private timer: RepeatingTimerHandle | null = null
   private lastTickAt: number | null = null
   private readonly alive = new WeakSet<WebSocket>()
   // Absent miss count means zero without retaining state for live sockets.
@@ -48,13 +49,14 @@ export class RemoteRuntimeServerHeartbeat {
       return
     }
     this.lastTickAt = this.now()
-    this.timer = setInterval(() => this.sweep(getClients()), this.intervalMs)
-    this.timer.unref?.()
+    this.timer = startRepeatingTimer(() => this.sweep(getClients()), this.intervalMs, {
+      unref: true
+    })
   }
 
   stop(): void {
     if (this.timer) {
-      clearInterval(this.timer)
+      this.timer.stop()
       this.timer = null
     }
     this.lastTickAt = null

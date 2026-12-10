@@ -6,7 +6,7 @@ import type {
 } from '../../../shared/agent-session/journal/agent-session-journal-types'
 import { journalDomainItemWire } from './journal-domain-item-wire'
 import { journalDomainOutlineSource } from './journal-domain-outline-source'
-import { runJournalTransaction } from './database/journal-database'
+import { runJournalTransaction } from './database/journal-database-worker'
 import { JOURNAL_TEXT_TAIL_WRITES } from './journal-text-tail-writes'
 import { readAgentJournalTurn } from '../../../shared/agent-session/lifecycle/records/agent-session-turn-record'
 

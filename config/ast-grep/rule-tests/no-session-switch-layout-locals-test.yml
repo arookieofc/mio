@@ -1,0 +1,17 @@
+id: no-session-switch-layout-locals
+valid:
+  - |
+    export const Grid = ({ cols }: { cols: number }) => <div data-cols={cols} />
+  - |
+    export const Frame = ({ tag }: { tag: string }) => <section data-tag={tag} />
+invalid:
+  - |
+    const retiredNoSessionSwitchLayoutLocals = {
+      effectiveLayout: 1,
+      wtGroups: 1,
+      wtLayout: 1,
+    }
+  - |
+    const layout = effectiveLayout ?? fallback
+  - |
+    render(wtLayout, wtGroups)

@@ -1,6 +1,6 @@
 // Copies of a tool's saved values an older Mio mirrored into the owner's Claude config, for signing
 // tools in; a relayed tool never signs in, so its mirror entry only holds a secret.
-import { existsSync } from 'node:fs'
+import { access } from 'node:fs/promises'
 import { claudeUnmirrorArgs, readClaudeMirror } from './bot-tools-claude'
 import { readBotToolServers } from './bot-tools-file'
 import { runBotToolsCli, type BotToolsCli } from './bot-tools-host'
@@ -15,7 +15,13 @@ const carriesValues = (entry: unknown): boolean =>
 
 /** Removes the bot's mirrored servers that hold header values; throws when Claude can't remove one. */
 export async function scrubClaudeToolMirror(cli: BotToolsCli): Promise<void> {
-  if (cli.agent !== 'claude' || !existsSync(cli.signInFolder)) {
+  if (
+    cli.agent !== 'claude' ||
+    !(await access(cli.signInFolder).then(
+      () => true,
+      () => false
+    ))
+  ) {
     return
   }
   const relayed = new Set(

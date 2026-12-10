@@ -116,6 +116,8 @@ type RetiredGlobalSettings = {
   geminiCliOAuthEnabled?: unknown
   // Mio no longer keeps its own agy, so its kill switch has nothing to turn off.
   antigravityManagedAgyEnabled?: unknown
+  workspaceMode?: unknown
+  toolsSidebarPosition?: unknown
 }
 
 // Mio's own agy and its retired ACP server lived here; users install agy themselves now.
@@ -163,6 +165,8 @@ export function stripRetiredGlobalSettings(
     experimentalBrowserExtensions: _retiredBrowserExtensionsExperiment,
     geminiCliOAuthEnabled: _retiredGeminiCliOAuth,
     antigravityManagedAgyEnabled: _retiredManagedAgySwitch,
+    workspaceMode: _retiredWorkspaceMode,
+    toolsSidebarPosition: _retiredToolsSidebarPosition,
     ...rest
   } = (settings ?? {}) as Partial<GlobalSettings> & RetiredGlobalSettings
   void _retiredChatPermissionCopies
@@ -181,6 +185,8 @@ export function stripRetiredGlobalSettings(
   void _retiredBrowserExtensionsExperiment
   void _retiredGeminiCliOAuth
   void _retiredManagedAgySwitch
+  void _retiredWorkspaceMode
+  void _retiredToolsSidebarPosition
   const agentCmdOverrides = withoutRetiredAgyCommand(rest.agentCmdOverrides)
   return agentCmdOverrides === rest.agentCmdOverrides ? rest : { ...rest, agentCmdOverrides }
 }

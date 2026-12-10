@@ -1,5 +1,6 @@
 import { TriangleAlert } from 'lucide-react'
-import React, { useMemo } from 'react'
+import React from 'react'
+import { useShallow } from 'zustand/react/shallow'
 import { Button } from '@/components/ui/button'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { useAppStore } from '../../../store/index'
@@ -8,20 +9,21 @@ import { useTranslate } from '@/i18n/use-translate'
 
 export function CodexRestartStatusPrompt(): React.JSX.Element | null {
   const t = useTranslate()
-  const tabsByWorktree = useAppStore((s) => s.tabsByWorktree)
-  const ptyIdsByTabId = useAppStore((s) => s.ptyIdsByTabId)
-  const codexRestartNoticeByPtyId = useAppStore((s) => s.codexRestartNoticeByPtyId)
-  const queuePaneAccountRestarts = useAppStore((s) => s.queuePaneAccountRestarts)
-
-  const staleCodexStatus = useMemo(
-    () =>
-      summarizeCodexRestartStatus({
-        tabsByWorktree,
-        ptyIdsByTabId,
-        codexRestartNoticeByPtyId
-      }),
-    [codexRestartNoticeByPtyId, ptyIdsByTabId, tabsByWorktree]
+  const staleCodexStatus = useAppStore(
+    useShallow((s) => {
+      const summary = summarizeCodexRestartStatus({
+        tabsByWorktree: s.tabsByWorktree,
+        ptyIdsByTabId: s.ptyIdsByTabId,
+        codexRestartNoticeByPtyId: s.codexRestartNoticeByPtyId
+      })
+      return {
+        staleSessionCount: summary.staleSessionCount,
+        staleTabCount: summary.staleTabCount,
+        staleWorktreeCount: summary.staleWorktreeCount
+      }
+    })
   )
+  const queuePaneAccountRestarts = useAppStore((s) => s.queuePaneAccountRestarts)
 
   if (staleCodexStatus.staleTabCount === 0) {
     return null
@@ -53,7 +55,13 @@ export function CodexRestartStatusPrompt(): React.JSX.Element | null {
         asChild
         onSelect={(event) => {
           event.preventDefault()
-          queuePaneAccountRestarts(staleCodexStatus.stalePtyIds, 'codex')
+          const state = useAppStore.getState()
+          const { stalePtyIds } = summarizeCodexRestartStatus({
+            tabsByWorktree: state.tabsByWorktree,
+            ptyIdsByTabId: state.ptyIdsByTabId,
+            codexRestartNoticeByPtyId: state.codexRestartNoticeByPtyId
+          })
+          queuePaneAccountRestarts(stalePtyIds, 'codex')
         }}
       >
         <Button type="button" variant="outline" size="xs" className="shrink-0">

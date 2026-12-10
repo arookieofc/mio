@@ -1,7 +1,7 @@
 import type { TerminalExitCause } from '../../../../shared/terminal/pty/lifecycle/terminal-exit-cause'
 import { emitPtyListeners, createPtyExitPayload } from './daemon-pty-listener-emission'
 import { basename } from 'node:path'
-import { existsSync } from 'node:fs'
+import { access } from 'node:fs/promises'
 import {
   isAgentSessionOwnerBinding,
   type AgentSessionOwnerBinding
@@ -87,7 +87,7 @@ export abstract class DaemonPtySessionInventory extends DaemonPtyProcessInspecti
         }
       })
     } catch (error) {
-      const missingAuthenticatedToken = this.isRetiredEndpointTokenMissing()
+      const missingAuthenticatedToken = await this.isRetiredEndpointTokenMissing()
       const missingNamedPipe = isMissingWindowsNamedPipeError(error)
       this.observeAuditFailure(
         missingAuthenticatedToken
@@ -199,6 +199,18 @@ export abstract class DaemonPtySessionInventory extends DaemonPtyProcessInspecti
       ]
     }
     const shells = ['/bin/zsh', '/bin/bash', '/bin/sh']
-    return shells.filter((s) => existsSync(s)).map((s) => ({ name: basename(s), path: s }))
+    const present = await Promise.all(
+      shells.map(async (shell) =>
+        (await access(shell).then(
+          () => true,
+          () => false
+        ))
+          ? shell
+          : null
+      )
+    )
+    return present
+      .filter((shell): shell is string => shell !== null)
+      .map((s) => ({ name: basename(s), path: s }))
   }
 }

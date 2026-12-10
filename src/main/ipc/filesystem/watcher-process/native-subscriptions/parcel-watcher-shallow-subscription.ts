@@ -1,6 +1,7 @@
 import { statSync, watch, type FSWatcher } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import { join } from 'node:path'
+import { startRepeatingTimer } from '../../../../lib/repeating-timer'
 import type { Event as ParcelWatcherEvent } from '@parcel/watcher'
 import { startShallowFileWatcher } from './parcel-watcher-shallow-file-subscription'
 import { closeFileSystemWatcher } from './rebinding-file-watch'
@@ -171,7 +172,7 @@ export function startShallowDirectoryWatcher(
     emitUpdates(parent, fileNames)
   }
 
-  const rebindTimer = setInterval(() => {
+  const rebindTimer = startRepeatingTimer(() => {
     if (disposed) {
       return
     }
@@ -193,7 +194,7 @@ export function startShallowDirectoryWatcher(
   return {
     unsubscribe: async () => {
       disposed = true
-      clearInterval(rebindTimer)
+      rebindTimer.stop()
       await Promise.all([...watchers.values()].map(closeFileSystemWatcher))
     }
   }

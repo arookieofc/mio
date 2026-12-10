@@ -24,6 +24,7 @@ import {
   type WorkspaceSessionPaneIdentityRemap
 } from '../../restoring-sessions/workspace-pane-normalization'
 import {
+  indexLegacyPaneKeyRemaps,
   remapAcknowledgedAgentPaneKeys,
   remapActivityClearedAtPaneKeys,
   remapManuallyUnreadTurnPaneKeys
@@ -71,17 +72,18 @@ export function setLocalWorkspaceSession(
   for (const entry of normalized.migrationUnsupportedEntries) {
     setMigrationUnsupportedPty(entry)
   }
+  const paneKeyRemaps = indexLegacyPaneKeyRemaps(normalized.leafIdByInputLeafIdByTabId)
   const remappedAcknowledgements = remapAcknowledgedAgentPaneKeys(
     context.runtime.state.ui?.acknowledgedAgentsByPaneKey,
-    normalized.leafIdByInputLeafIdByTabId
+    paneKeyRemaps
   )
   const remappedActivityCutoffs = remapActivityClearedAtPaneKeys(
     context.runtime.state.ui?.activityClearedAtByPaneKey,
-    normalized.leafIdByInputLeafIdByTabId
+    paneKeyRemaps
   )
   const remappedManualUnread = remapManuallyUnreadTurnPaneKeys(
     context.runtime.state.ui?.manuallyUnreadTurnsByPaneKey,
-    normalized.leafIdByInputLeafIdByTabId
+    paneKeyRemaps
   )
   if (
     remappedAcknowledgements.changed ||

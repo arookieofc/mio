@@ -1,4 +1,3 @@
-import { existsSync, readFileSync } from 'node:fs'
 import { access, readFile } from 'node:fs/promises'
 import { join, win32 as winPath } from 'node:path'
 import { isRecord } from '../../../../shared/validation/is-record'
@@ -84,22 +83,6 @@ function inventoryPlan(sources: DaemonHostSources): InventoryPlan {
       destRel: toPosixRelative(sources.appDir, sourcePath)
     }))
   }
-}
-
-/** Code roots the fingerprint covers; null when the install cannot host a relocated daemon. */
-export function inventoryRoots(sources: DaemonHostSources): CodeFileSource[] | null {
-  const plan = inventoryPlan(sources)
-  if (!plan.required.every(existsSync)) {
-    return null
-  }
-  const exportPaths = processHostExportPaths(
-    readFileSync(plan.processHostManifest, 'utf8'),
-    plan.processHostDir
-  )
-  if (!exportPaths?.every(existsSync)) {
-    return null
-  }
-  return [...plan.roots, ...plan.optional.filter((root) => existsSync(root.sourcePath))]
 }
 
 function pathExists(path: string): Promise<boolean> {

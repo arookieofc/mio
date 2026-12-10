@@ -1,0 +1,89 @@
+id: no-restored-mail-attach-redrive
+valid:
+  - |
+    export class RestoredMailRedrive {
+      private readonly queued = new Set<string>()
+      enqueue(handle: string): void {
+        this.queued.add(handle)
+      }
+      next(): string | null {
+        for (const handle of this.queued) {
+          this.queued.delete(handle)
+          return handle
+        }
+        return null
+      }
+    }
+  - |
+    const coordinator = createMailboxNotificationCoordinator({
+      lostWorkerReport: {
+        reportDeps: workerTurnStopReportDeps,
+        lastOutput: async (ptyId: string) => terminalLastOutput(ptysById.get(ptyId))
+      }
+    })
+  - |
+    function parkIfStillOwned(mailboxHandle: string, sessionId: string): void {
+      if (mailboxOwnership.isOwned(mailboxHandle, sessionId)) {
+        mailboxOwnership.park(mailboxHandle)
+      } else {
+        mailboxOwnership.endBurst()
+        mailboxOwnership.unpark(mailboxHandle)
+      }
+    }
+  - |
+    export function owedPointerMessage(sessionId: string): QueuedMessageOwed {
+      const settled = settledStateFor(sessionId)
+      if (settled.owedPointer !== null) {
+        return settled.owedPointer
+      }
+      return queuePointerForDelivery(sessionId)
+    }
+invalid:
+  - |
+    import { cancelRuntimeRestoredMailRedrive } from '../construction/runtime-restored-mail-redrive-cancel'
+    export function stopRestoredMailRedrive(handle: string): void {
+      cancelRuntimeRestoredMailRedrive(this, handle)
+    }
+  - |
+    const coordinator = createMailboxNotificationCoordinator({
+      cancelRestoredRedrive: (handle: string) => redrive.cancelRestoredMailRedrive(handle),
+      lostWorkerReport: createRuntimeLostWorkerReport(workerTurnStopReportDeps, getPty)
+    })
+  - |
+    type RestoredMailRedriveOwner = { cancelRestoredMailRedrive(handle: string): void }
+    export function hasRestoredMailRedrive(owner: unknown): owner is RestoredMailRedriveOwner {
+      return 'cancelRestoredMailRedrive' in owner
+    }
+  - |
+    import { createMailboxParkingOwner, parkMailboxIfStillOwned } from './structured-mailbox-parking-owner'
+    export function holdMailbox(mailboxHandle: string, sessionId: string): void {
+      parkMailboxIfStillOwned({
+        mailboxHandle,
+        sessionId,
+        reservedTypes: [],
+        runningAgentOnly: false,
+        owned: (handle: string) => mailboxIsOwned(handle, sessionId),
+        park: (handle: string) => parkMailbox(handle),
+        endBurst: () => endBurstNow(),
+        unpark: (handle: string) => unparkMailbox(handle),
+        redeliver: (handle: string) => redeliverMail(handle)
+      })
+    }
+    export const parkOwnedMailbox = createMailboxParkingOwner({
+      owned: (handle: string) => mailboxIsOwned(handle, sessionId),
+      park: (handle: string) => parkMailbox(handle),
+      endBurst: () => endBurstNow(),
+      unpark: (handle: string) => unparkMailbox(handle),
+      redeliver: (handle: string) => redeliverMail(handle)
+    })
+  - |
+    import {
+      structuredMailboxOwedNow,
+      withdrawStaleStructuredMailbox,
+      redriveParkedStructuredMail,
+      forgetStructuredMailboxSession,
+      receivingStructuredMailbox,
+      structuredMailboxStatusChanged,
+      createStructuredMailboxIdleOnce
+    } from './structured-mailbox-pointer-delivery-state'
+    export type OwedArgs = StructuredMailboxOwedArgs

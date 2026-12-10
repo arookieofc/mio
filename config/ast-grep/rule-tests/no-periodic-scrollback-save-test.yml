@@ -1,0 +1,13 @@
+id: no-periodic-scrollback-save
+valid:
+  - |
+    export const Timer = ({ ms }: { ms: number }) => <span>{ms}ms</span>
+  - |
+    export const Clock = ({ at }: { at: number }) => <time>{at}</time>
+invalid:
+  - |
+    const retiredNoPeriodicScrollbackSave = {
+      PERIODIC_SAVE_INTERVAL_MS: 1,
+    }
+  - |
+    useEffect(() => { const t = setInterval(save, PERIODIC_SAVE_INTERVAL_MS); return () => clearInterval(t) }, [])

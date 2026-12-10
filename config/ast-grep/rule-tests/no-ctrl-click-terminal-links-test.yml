@@ -1,0 +1,25 @@
+id: no-ctrl-click-terminal-links
+valid:
+  - |
+    const detector = makeLinkMatcher(term)
+  - |
+    const cell = getCellAt(x, y)
+invalid:
+  - |
+    const retiredNoCtrlClickTerminalLinks = {
+      ANSI_RE: 1,
+      TerminalLink: 1,
+      TerminalLinkDetector: 1,
+      URL_RE: 1,
+      cellSizeRef: 1,
+      getCellAtEvent: 1,
+      linkDetector: 1,
+      linkDetectorsRef: 1,
+      resolveClickPane: 1,
+    }
+  - |
+    const detector = new TerminalLinkDetector()
+  - |
+    linkDetectorsRef.current.set(id, detector)
+  - |
+    const match = URL_RE.exec(text)

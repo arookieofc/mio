@@ -1,0 +1,31 @@
+# Upstream fixed terminal split divider edge bleed and reverted the
+# fix the same day. #4607 (fc896b32070, 2026-06-03, "Fix terminal
+# split divider edge bleed") added the pane-tree edge-attribute
+# pipeline (markTerminalSplitEdges, updateTerminalSplitEdgeState,
+# applyTerminalSplitEdgeAttributes, TerminalSplitEdges) with its
+# DOM mocks and tree-walk helpers, and a044a7cf40ea (#4613,
+# 2026-06-03) reverted it. The edge-attribute pipeline never came
+# back. Fork and upstream grep clean for these ids today.
+id: no-terminal-split-edge-attributes
+language: typescript
+severity: error
+message: |
+  This is the same-day-reverted terminal split edge bleed fix:
+  #4607 (fc896b32070) added the DOM edge-attribute pipeline and
+  #4613 (a044a7cf40ea) reverted it. Fix divider styling with the
+  live pane-tree vocabulary instead of the edge-attribute walk.
+note: 'If the terminal split edge attribute pipeline is genuinely needed again, add `// ast-grep-ignore: no-terminal-split-edge-attributes -- <reason>` above the match.'
+files:
+  - '**/src/renderer/src/lib/pane-manager/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(MockElement|MockHTMLElement|TERMINAL_EDGE_ATTRIBUTES|TerminalSplitEdges|applyTerminalSplitEdgeAttributes|classToken|clearTerminalSplitEdgeState|expectEdges|inlineEnd|inlineStart|isPaneTreeHTMLElement|leftNestedHorizontal|markTerminalSplitEdges|promotedSplit|rootSplit|setupDocument|terminalPaneManagerRoot|topNestedVertical|updateTerminalSplitEdgeState|visitPaneTree)$'
+    - kind: property_identifier
+      regex: '^(MockElement|MockHTMLElement|TERMINAL_EDGE_ATTRIBUTES|TerminalSplitEdges|applyTerminalSplitEdgeAttributes|classToken|clearTerminalSplitEdgeState|expectEdges|inlineEnd|inlineStart|isPaneTreeHTMLElement|leftNestedHorizontal|markTerminalSplitEdges|promotedSplit|rootSplit|setupDocument|terminalPaneManagerRoot|topNestedVertical|updateTerminalSplitEdgeState|visitPaneTree)$'
+    - kind: shorthand_property_identifier
+      regex: '^(MockElement|MockHTMLElement|TERMINAL_EDGE_ATTRIBUTES|TerminalSplitEdges|applyTerminalSplitEdgeAttributes|classToken|clearTerminalSplitEdgeState|expectEdges|inlineEnd|inlineStart|isPaneTreeHTMLElement|leftNestedHorizontal|markTerminalSplitEdges|promotedSplit|rootSplit|setupDocument|terminalPaneManagerRoot|topNestedVertical|updateTerminalSplitEdgeState|visitPaneTree)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(MockElement|MockHTMLElement|TERMINAL_EDGE_ATTRIBUTES|TerminalSplitEdges|applyTerminalSplitEdgeAttributes|classToken|clearTerminalSplitEdgeState|expectEdges|inlineEnd|inlineStart|isPaneTreeHTMLElement|leftNestedHorizontal|markTerminalSplitEdges|promotedSplit|rootSplit|setupDocument|terminalPaneManagerRoot|topNestedVertical|updateTerminalSplitEdgeState|visitPaneTree)$'
+    - kind: type_identifier
+      regex: '^(MockElement|MockHTMLElement|TERMINAL_EDGE_ATTRIBUTES|TerminalSplitEdges|applyTerminalSplitEdgeAttributes|classToken|clearTerminalSplitEdgeState|expectEdges|inlineEnd|inlineStart|isPaneTreeHTMLElement|leftNestedHorizontal|markTerminalSplitEdges|promotedSplit|rootSplit|setupDocument|terminalPaneManagerRoot|topNestedVertical|updateTerminalSplitEdgeState|visitPaneTree)$'

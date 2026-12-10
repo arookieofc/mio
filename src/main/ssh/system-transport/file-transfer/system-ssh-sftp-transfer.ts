@@ -1,4 +1,5 @@
-import { accessSync, constants, existsSync, statSync } from 'node:fs'
+import { constants } from 'node:fs'
+import { access, stat } from 'node:fs/promises'
 import { posix, win32 } from 'node:path'
 import type { SshTarget } from '../../../../shared/remote-runtime/ssh/ssh-types'
 import { buildSshArgs, type SystemSshBuildArgsOptions } from '../system-ssh-args'
@@ -58,18 +59,18 @@ function systemSftpCandidates(sshPath: string | null, platform: NodeJS.Platform)
   return candidates
 }
 
-function findSystemSftp(): string | null {
+async function findSystemSftp(): Promise<string | null> {
   if (process.env.MIO_SYSTEM_SFTP_PATH) {
     return process.env.MIO_SYSTEM_SFTP_PATH
   }
   const sshPath = findSystemSsh()
   for (const candidate of systemSftpCandidates(sshPath, process.platform)) {
     try {
-      if (!statSync(candidate).isFile()) {
+      if (!(await stat(candidate)).isFile()) {
         continue
       }
       if (process.platform !== 'win32') {
-        accessSync(candidate, constants.X_OK)
+        await access(candidate, constants.X_OK)
       }
       return candidate
     } catch {
@@ -79,7 +80,7 @@ function findSystemSftp(): string | null {
   return findSftpOnPath()
 }
 
-function findSftpOnPath(): string | null {
+async function findSftpOnPath(): Promise<string | null> {
   const pathValue = process.env.PATH
   if (!pathValue) {
     return null
@@ -92,7 +93,11 @@ function findSftpOnPath(): string | null {
       continue
     }
     const candidate = pathApi.join(directory, executable)
-    if (existsSync(candidate)) {
+    const exists = await access(candidate).then(
+      () => true,
+      () => false
+    )
+    if (exists) {
       return candidate
     }
   }
@@ -110,7 +115,7 @@ export async function runSftpBatch(
   options?: SftpBatchOptions
 ): Promise<void> {
   throwIfAborted(options?.signal)
-  const sftpPath = findSystemSftp()
+  const sftpPath = await findSystemSftp()
   if (!sftpPath) {
     throw new SftpSubsystemUnavailableError('no sftp client binary found alongside ssh')
   }

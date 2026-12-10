@@ -22,7 +22,7 @@ import { AgentDashboardSettingsMenu } from './settings/AgentDashboardSettingsMen
 import { useLiveDashboardSnapshot } from './snapshot/useLiveDashboardSnapshot'
 import { useAgentDashboardTelemetry } from './board/use-agent-dashboard-telemetry'
 import { useTranslate } from '@/i18n/use-translate'
-import { selectWorkspaceSidebarSide } from '@/app-shell/workspace-mode'
+import { WORKSPACE_SIDEBAR_SIDE } from '@/app-shell/workspace-docking'
 import { resolveSidebarDrawerInset } from '@/components/sidebar/chrome/sidebar-drawer-inset'
 import { selectAppRailWidth, selectWorkspaceListOpen } from '@/components/app-rail/app-rail-layout'
 
@@ -187,11 +187,11 @@ export function AgentDashboardDrawer({
   }, [close, open])
 
   const railWidth = useAppStore(selectAppRailWidth)
-  const side = useAppStore(selectWorkspaceSidebarSide)
+  const side = WORKSPACE_SIDEBAR_SIDE
   const inset = resolveSidebarDrawerInset({
     sidebarOpen,
     sidebarWidth,
-    railWidth: side === 'right' ? railWidth : 0
+    railWidth
   })
   // Reserve the same status-row space as App so the portal cannot cover its controls.
   const drawerBottom = `${statusBarVisible ? STATUS_BAR_RESERVE_HEIGHT : 0}px`
@@ -212,11 +212,7 @@ export function AgentDashboardDrawer({
       'clientX' in originalEvent && typeof originalEvent.clientX === 'number'
         ? originalEvent.clientX
         : null
-    if (
-      sheet &&
-      pointerX !== null &&
-      (side === 'left' ? pointerX < sheet.left : pointerX > sheet.right)
-    ) {
+    if (sheet && pointerX !== null && pointerX > sheet.right) {
       // Why: keep the workspace sidebar interactive while the companion board stays open.
       event.preventDefault()
     }

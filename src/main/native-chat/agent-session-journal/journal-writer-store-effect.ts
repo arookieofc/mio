@@ -9,7 +9,7 @@ import type {
 import type { JournalRow } from './durable-rows/journal-row-schema'
 import { resolveJournalWriterStoreMutation } from './journal-writer-store-mutation'
 import { commitAgentSessionPublicationFence } from '../../runtime/agent-session/agent-session-publication-fence'
-import { markJournalChatForgotten } from './journal-forgotten-chats'
+import { markJournalChatForgotten } from './journal-forgotten-chats-worker'
 import { absorbForgottenJournalLegacyChat } from './database/journal-legacy-compare'
 import { forgetJournalConnectorReplies } from './connector-replies/journal-connector-replies'
 

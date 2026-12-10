@@ -1,0 +1,25 @@
+id: no-dropped-worktree-trash-ownership-ids
+valid:
+  - |
+    export const failedWorktreeRemovals = new Map<string, WorktreeRemovalRecord>()
+    export const pendingWorktreeRemovals = new WorktreeRemovalReservations()
+  - |
+    void import('../workspaces/removal/worktree-trash').then(({ sweepStaleWorktreeTrash }) => {
+      void sweepStaleWorktreeTrash(roots, { signal })
+    })
+invalid:
+  - |
+    const droppedTrashOwnershipVocabulary1 = {
+      IndexedFailedWorktreeRemovals: 1,
+      adjustOwnedTrashPath: 1,
+      claimedTrashPaths: 1,
+      collectTrashSweepTargets: 1,
+      isOwnedWorktreeTrashPath: 1,
+    }
+  - |
+    const droppedTrashOwnershipVocabulary2 = {
+      ownedTrashPathRefCounts: 1,
+      protectedRollbackPaths: 1,
+      trackRecordTrashOwnership: 1,
+      tryClaimWorktreeTrashPath: 1,
+    }

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useSyncExternalStore } from 'react'
+import { useNow } from '@/lib/window-activity/use-now'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { runtimeEnvironmentSupportsCapability } from '@/runtime/rpc/compatibility/runtime-capability-proof'
 import {
@@ -144,7 +145,6 @@ export function useWorkerAutoClose(
   )
   const state = useSyncExternalStore(subscribe, () => readPublishedWorkerAutoClose(key))
   const activity = useAppStore((s) => workerActivity(s, paneKey, worktreeId))
-  const [nowMs, setNowMs] = useState(() => Date.now())
 
   useEffect(() => {
     if (activity === null) {
@@ -164,14 +164,7 @@ export function useWorkerAutoClose(
 
   const shown = activity === null ? null : state
   const ticking = active && shown !== null && !shown.kept && shown.closesAt !== null
-  useEffect(() => {
-    if (!ticking) {
-      return
-    }
-    setNowMs(Date.now())
-    const interval = setInterval(() => setNowMs(Date.now()), 1_000)
-    return () => clearInterval(interval)
-  }, [ticking])
+  const nowMs = useNow(1_000, ticking)
 
   const keepOpen = useCallback(() => {
     publishWorkerAutoClose(key, { kept: true })

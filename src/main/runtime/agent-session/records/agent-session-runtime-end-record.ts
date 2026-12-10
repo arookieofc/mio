@@ -1,8 +1,8 @@
 // One file per runtime avoids cross-process read/modify/write loss; record start plus graceful quit/update.
 // Only a recorded start without end implies crash; missing/unreadable/pruned records leave cause unknown.
 
-import { mkdirSync, readdirSync, rmSync, statSync } from 'node:fs'
-import { readdir } from 'node:fs/promises'
+import { mkdirSync, readdirSync, rmSync } from 'node:fs'
+import { readdir, rm, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { durableWriteTempPath, writeFileDurableSync } from '../../../filesystem/durable-file-write'
 import {
@@ -35,13 +35,17 @@ function writeRecord(path: string, record: RuntimeRecord): void {
   writeFileDurableSync(durableWriteTempPath(path), path, JSON.stringify(record))
 }
 
-function prune(directory: string, keep: string): void {
+async function pruneAsync(directory: string, keep: string): Promise<void> {
+  const names = await readdir(directory)
   const records: { name: string; modifiedAt: number }[] = []
-  for (const name of readdirSync(directory)) {
-    const modifiedAt = statSync(join(directory, name), { throwIfNoEntry: false })?.mtimeMs ?? 0
+  for (const name of names) {
+    const modifiedAt = await stat(join(directory, name)).then(
+      (entry) => entry.mtimeMs,
+      () => 0
+    )
     if (name.endsWith('.tmp')) {
       if (Date.now() - modifiedAt > STALE_TEMP_FILE_MS) {
-        rmSync(join(directory, name), { force: true })
+        await rm(join(directory, name), { force: true }).catch(() => {})
       }
     } else if (name !== keep) {
       records.push({ name, modifiedAt })
@@ -49,7 +53,7 @@ function prune(directory: string, keep: string): void {
   }
   records.sort((a, b) => b.modifiedAt - a.modifiedAt)
   for (const { name } of records.slice(MAX_RUNTIME_RECORDS - 1)) {
-    rmSync(join(directory, name), { force: true })
+    await rm(join(directory, name), { force: true }).catch(() => {})
   }
 }
 
@@ -80,7 +84,7 @@ export function beginAgentSessionRuntimeRecord(
   try {
     mkdirSync(directory, { recursive: true })
     writeRecord(current.path, current.record)
-    prune(directory, name)
+    void pruneAsync(directory, name).catch(() => {})
   } catch {
     // Unwritten, this runtime's owners name no cause when they die.
   }

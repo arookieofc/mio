@@ -40,15 +40,11 @@ function contentTab(): Tab {
   })
 }
 
-function storeWithChatColumn(settings: {
-  toolsSidebarPosition: 'left' | 'right'
-  workspaceMode?: 'work' | 'code'
-}): ReturnType<typeof createTestStore> {
+function storeWithChatColumn(): ReturnType<typeof createTestStore> {
   const store = createTestStore()
   const chat = chatTab('agent-session:chat-1', CHAT_GROUP)
   seedStore(store, {
-    // Why: seedStore takes full GlobalSettings, so layer the position over the shared fixture.
-    settings: createGlobalSettingsFixture({ ...settings }),
+    settings: createGlobalSettingsFixture(),
     activeWorktreeId: WORKTREE,
     unifiedTabsByWorktree: { [WORKTREE]: [chat, contentTab()] },
     groupsByWorktree: {
@@ -88,7 +84,7 @@ describe('shouldPinChatPanelColumn', () => {
 
 describe('unpinned chat column tab close', () => {
   it('closes the last chat and collapses the split', () => {
-    const store = storeWithChatColumn({ toolsSidebarPosition: 'right' })
+    const store = storeWithChatColumn()
 
     const result = store.getState().closeUnifiedTab('agent-session:chat-1')
 
@@ -104,7 +100,7 @@ describe('unpinned chat column tab close', () => {
 
 describe('unpinned chat column tab move', () => {
   it('lets the last chat move out and collapses the split', () => {
-    const store = storeWithChatColumn({ toolsSidebarPosition: 'right' })
+    const store = storeWithChatColumn()
 
     const moved = store.getState().moveUnifiedTabToGroup('agent-session:chat-1', CONTENT_GROUP)
 

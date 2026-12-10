@@ -136,9 +136,7 @@ export function writeSecureFile(
   } = {}
 ): boolean {
   const dir = dirname(targetPath)
-  if (!existsSync(dir)) {
-    mkdirSync(dir, { recursive: true, mode: 0o700 })
-  }
+  mkdirSync(dir, { recursive: true, mode: 0o700 })
   // Windows dir hardening stays async + path-cached (it stormed the main thread, #4901); POSIX keeps the metadata cache to catch chmod/ctime drift.
   hardenSecurePathOnce(dir, true)
 

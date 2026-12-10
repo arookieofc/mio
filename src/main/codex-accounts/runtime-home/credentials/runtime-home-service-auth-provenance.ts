@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, rmSync } from 'node:fs'
+import { readFileSync, rmSync } from 'node:fs'
 import { writeFileAtomically } from '../../../filesystem/atomic-file-publication'
 import type {
   CodexSharedRuntimeAuthPendingProvenance,
@@ -95,12 +95,23 @@ export abstract class CodexRuntimeHomeAuthProvenance extends CodexRuntimeHomeAut
 
   protected resolveSharedRuntimeAuthProvenanceStatus(): CodexSharedRuntimeAuthProvenanceStatus {
     const provenancePath = this.getSharedRuntimeAuthProvenancePath()
-    if (!existsSync(provenancePath)) {
-      return { kind: 'missing' }
+    let raw: string
+    try {
+      raw = readFileSync(provenancePath, 'utf-8')
+    } catch (error) {
+      if (
+        typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        (error.code === 'ENOENT' || error.code === 'ENOTDIR')
+      ) {
+        return { kind: 'missing' }
+      }
+      return { kind: 'fenced' }
     }
     let parsed: unknown
     try {
-      parsed = JSON.parse(readFileSync(provenancePath, 'utf-8')) as unknown
+      parsed = JSON.parse(raw)
     } catch {
       return { kind: 'fenced' }
     }

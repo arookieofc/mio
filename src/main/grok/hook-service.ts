@@ -1,21 +1,16 @@
-import { lstatSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
+import { mkdir, readFile, rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import type { SFTPWrapper } from 'ssh2'
 import type { AgentHookInstallStatus } from '../../shared/agent-hook-listener/configuration/agent-hook-types'
 import { getManagedHooksStatus } from '../agent-hooks/installation/configuration/managed-hooks-status'
 import { resolveGrokHomeDir } from '../../shared/agent-hook-listener/providers/grok/grok-session-paths'
-import {
-  readHooksJson,
-  readHooksJsonWithRaw
-} from '../agent-hooks/installation/configuration/hooks-json-read'
+import { readHooksJson } from '../agent-hooks/installation/configuration/hooks-json-read'
 import { writeHooksJson } from '../agent-hooks/installation/configuration/hooks-json-write'
 import { writeManagedScript } from '../agent-hooks/installation/scripts/managed-hook-script-write'
 import { refreshManagedScriptIfPresent } from '../agent-hooks/installation/scripts/managed-hook-script-refresh'
+import { hasErrorCode } from '../daemon/endpoint/identity/daemon-process-inspection'
 import { isMioOwnedRemnant, removeManagedGrokHookEntries } from './grok-hook-config-cleanup'
-import {
-  removeGrokHookBackupEntries,
-  removeGrokHookBackupEntriesAsync
-} from './grok-hook-backup-cleanup'
+import { removeGrokHookBackupEntriesAsync } from './grok-hook-backup-cleanup'
 import { buildInstalledGrokConfig, GROK_EVENTS } from './grok-hook-config'
 import { installRemoteGrokHook } from './grok-hook-remote-install'
 import {
@@ -34,7 +29,7 @@ import {
   hasRegisteredGrokHookOwner,
   registerGrokHookOwner,
   releaseGrokHookOwnerAndCheckForPeers,
-  unregisterGrokHookOwnerSync
+  unregisterGrokHookOwner
 } from './grok-hook-owners'
 import {
   clearGrokSymlinkCleanupMarker,
@@ -47,19 +42,11 @@ function getConfigPath(): string {
   return join(resolveGrokHomeDir(), 'hooks', 'mio-status.json')
 }
 
-function isSymbolicLinkSync(configPath: string): boolean {
+async function readGrokHookConfigRaw(configPath: string): Promise<string | null> {
   try {
-    return lstatSync(configPath).isSymbolicLink()
-  } catch {
-    return false
-  }
-}
-
-function readGrokHookConfigRawSync(configPath: string): string | null {
-  try {
-    return readFileSync(configPath, 'utf8')
+    return await readFile(configPath, 'utf8')
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+    if (hasErrorCode(error, 'ENOENT')) {
       return null
     }
     throw error
@@ -107,10 +94,10 @@ export class GrokHookService {
     )
   }
 
-  install(options?: { userInitiated?: boolean }): AgentHookInstallStatus {
+  async install(options?: { userInitiated?: boolean }): Promise<AgentHookInstallStatus> {
     const configPath = getConfigPath()
     const scriptPath = getGrokManagedScriptPath()
-    const snapshot = readHooksJsonWithRaw(configPath)
+    const snapshot = await readGrokHookConfigSnapshot(configPath)
     const config = snapshot.config
     if (!config) {
       return {
@@ -123,11 +110,11 @@ export class GrokHookService {
     }
 
     // Empty configs mean user opt-out unless explicitly re-enabled or matched to Mio's own symlink-cleanup marker.
-    const configIsSymlink = isSymbolicLinkSync(configPath)
+    const configIsSymlink = await isGrokHookConfigSymlink(configPath)
     const reinstallsOwnSymlinkCleanup =
       configIsSymlink &&
       snapshot.raw !== null &&
-      matchesRecordedGrokSymlinkCleanup(configPath, snapshot.raw)
+      (await matchesRecordedGrokSymlinkCleanup(configPath, snapshot.raw))
     if (
       options?.userInitiated !== true &&
       snapshot.raw !== null &&
@@ -143,23 +130,23 @@ export class GrokHookService {
       getGrokManagedScriptFileName()
     )
     writeManagedScript(scriptPath, getGrokManagedScript())
-    mkdirSync(dirname(configPath), { recursive: true })
-    if (readGrokHookConfigRawSync(configPath) !== snapshot.raw) {
+    await mkdir(dirname(configPath), { recursive: true })
+    if ((await readGrokHookConfigRaw(configPath)) !== snapshot.raw) {
       return notInstalledStatus(configPath, 'Grok hook config changed during installation')
     }
     const ownsWindowsHook = process.platform === 'win32'
     try {
       if (ownsWindowsHook) {
-        registerGrokHookOwner()
+        await registerGrokHookOwner()
       }
       writeHooksJson(configPath, config)
       if (configIsSymlink) {
-        clearGrokSymlinkCleanupMarker(configPath)
+        await clearGrokSymlinkCleanupMarker(configPath)
       }
       return this.getStatus()
     } catch (error) {
       if (ownsWindowsHook) {
-        unregisterGrokHookOwnerSync()
+        await unregisterGrokHookOwner()
       }
       throw error
     }
@@ -178,13 +165,13 @@ export class GrokHookService {
     )
   }
 
-  remove(): AgentHookInstallStatus {
+  async remove(): Promise<AgentHookInstallStatus> {
     const configPath = getConfigPath()
     if (process.platform === 'win32') {
-      unregisterGrokHookOwnerSync()
+      await unregisterGrokHookOwner()
     }
-    clearGrokSymlinkCleanupMarker(configPath)
-    const snapshot = readHooksJsonWithRaw(configPath)
+    await clearGrokSymlinkCleanupMarker(configPath)
+    const snapshot = await readGrokHookConfigSnapshot(configPath)
     const config = snapshot.config
     if (!config) {
       return notInstalledStatus(configPath, 'Could not parse Grok hook config')
@@ -196,16 +183,16 @@ export class GrokHookService {
     if (!cleanup.removedAny) {
       return notInstalledStatus(configPath)
     }
-    if (readGrokHookConfigRawSync(configPath) !== snapshot.raw) {
+    if ((await readGrokHookConfigRaw(configPath)) !== snapshot.raw) {
       return notInstalledStatus(configPath, 'Grok hook config changed during cleanup')
     }
     // Preserve user-owned symlinks: strip entries through their target instead of unlinking the link.
-    if (isMioOwnedRemnant(cleanup.config) && !isSymbolicLinkSync(configPath)) {
-      rmSync(configPath, { force: true })
+    if (isMioOwnedRemnant(cleanup.config) && !(await isGrokHookConfigSymlink(configPath))) {
+      await rm(configPath, { force: true })
     } else {
       writeHooksJson(configPath, cleanup.config)
     }
-    removeGrokHookBackupEntries(configPath)
+    await removeGrokHookBackupEntriesAsync(configPath)
     return notInstalledStatus(configPath)
   }
 

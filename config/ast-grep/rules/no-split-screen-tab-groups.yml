@@ -1,0 +1,55 @@
+# Upstream replaced the tab model with a canonical split-screen group/item
+# model and reverted it the same day. #520 (839d87181b49, 2026-04-12,
+# "Split-screen tab groups with canonical group/item model") introduced
+# the split layouts, the buffer-capture registry and the tabs hydration
+# model, and the revert 71a00699100 (#551, 2026-04-12) removed all of it.
+# The split-group vocabulary never came back. The TSX document below
+# mirrors the TypeScript one; keep them in sync. Fork and upstream grep
+# clean for these ids today.
+id: no-split-screen-tab-groups
+language: typescript
+severity: error
+message: |
+  This is the same-day-reverted split-screen tab groups: #520
+  (839d87181b49) added the canonical group/item vocabulary and #551
+  (71a00699100) removed it. Keep tabs on the live unified model without
+  the retired split groups.
+note: 'If the split-screen tab group model is genuinely needed again, add `// ast-grep-ignore: no-split-screen-tab-groups -- <reason>` above the match.'
+files:
+  - '**/src/renderer/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(captureAllTerminalBuffers|effectiveVisibleRef|existingActiveGroupId|hasTabsSlice|hydrateTabsState|isEditorWorkspaceItemContentType|isSinglePaneFallback|itemEntityId|nextCollapsedState|registerTerminalBufferCapture|replacedPreviewEntityId|savedPtyIds|terminalBufferCaptures)$'
+    - kind: property_identifier
+      regex: '^(captureAllTerminalBuffers|effectiveVisibleRef|existingActiveGroupId|hasTabsSlice|hydrateTabsState|isEditorWorkspaceItemContentType|isSinglePaneFallback|itemEntityId|nextCollapsedState|registerTerminalBufferCapture|replacedPreviewEntityId|savedPtyIds|terminalBufferCaptures)$'
+    - kind: shorthand_property_identifier
+      regex: '^(captureAllTerminalBuffers|effectiveVisibleRef|existingActiveGroupId|hasTabsSlice|hydrateTabsState|isEditorWorkspaceItemContentType|isSinglePaneFallback|itemEntityId|nextCollapsedState|registerTerminalBufferCapture|replacedPreviewEntityId|savedPtyIds|terminalBufferCaptures)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(captureAllTerminalBuffers|effectiveVisibleRef|existingActiveGroupId|hasTabsSlice|hydrateTabsState|isEditorWorkspaceItemContentType|isSinglePaneFallback|itemEntityId|nextCollapsedState|registerTerminalBufferCapture|replacedPreviewEntityId|savedPtyIds|terminalBufferCaptures)$'
+    - kind: type_identifier
+      regex: '^(captureAllTerminalBuffers|effectiveVisibleRef|existingActiveGroupId|hasTabsSlice|hydrateTabsState|isEditorWorkspaceItemContentType|isSinglePaneFallback|itemEntityId|nextCollapsedState|registerTerminalBufferCapture|replacedPreviewEntityId|savedPtyIds|terminalBufferCaptures)$'
+---
+id: no-split-screen-tab-groups-tsx
+language: tsx
+severity: error
+message: |
+  This is the same-day-reverted split-screen tab groups: #520
+  (839d87181b49) added the canonical group/item vocabulary and #551
+  (71a00699100) removed it. Keep tabs on the live unified model without
+  the retired split groups.
+note: 'If the split-screen tab group model is genuinely needed again, add `// ast-grep-ignore: no-split-screen-tab-groups-tsx -- <reason>` above the match.'
+files:
+  - '**/src/renderer/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(EMPTY_RUNTIME_TERMINALS|activeLayout|captureAllTerminalBuffers|captureTerminalSnapshot|effectiveVisibleRef|handleActivateBrowser|handleActivateEditor|handleActivateTerminal|handleCloseGroup|handleCloseToRight|handleCreateSplitGroup|ptyIdEntries|registerTerminalBufferCapture|runtimeTerminalTabById|worktreeUnifiedTabs)$'
+    - kind: property_identifier
+      regex: '^(EMPTY_RUNTIME_TERMINALS|activeLayout|captureAllTerminalBuffers|captureTerminalSnapshot|effectiveVisibleRef|handleActivateBrowser|handleActivateEditor|handleActivateTerminal|handleCloseGroup|handleCloseToRight|handleCreateSplitGroup|ptyIdEntries|registerTerminalBufferCapture|runtimeTerminalTabById|worktreeUnifiedTabs)$'
+    - kind: shorthand_property_identifier
+      regex: '^(EMPTY_RUNTIME_TERMINALS|activeLayout|captureAllTerminalBuffers|captureTerminalSnapshot|effectiveVisibleRef|handleActivateBrowser|handleActivateEditor|handleActivateTerminal|handleCloseGroup|handleCloseToRight|handleCreateSplitGroup|ptyIdEntries|registerTerminalBufferCapture|runtimeTerminalTabById|worktreeUnifiedTabs)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(EMPTY_RUNTIME_TERMINALS|activeLayout|captureAllTerminalBuffers|captureTerminalSnapshot|effectiveVisibleRef|handleActivateBrowser|handleActivateEditor|handleActivateTerminal|handleCloseGroup|handleCloseToRight|handleCreateSplitGroup|ptyIdEntries|registerTerminalBufferCapture|runtimeTerminalTabById|worktreeUnifiedTabs)$'
+    - kind: type_identifier
+      regex: '^(EMPTY_RUNTIME_TERMINALS|activeLayout|captureAllTerminalBuffers|captureTerminalSnapshot|effectiveVisibleRef|handleActivateBrowser|handleActivateEditor|handleActivateTerminal|handleCloseGroup|handleCloseToRight|handleCreateSplitGroup|ptyIdEntries|registerTerminalBufferCapture|runtimeTerminalTabById|worktreeUnifiedTabs)$'

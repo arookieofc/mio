@@ -1,4 +1,3 @@
-import { existsSync, readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
@@ -30,10 +29,10 @@ export type CanonicalCodexConfig = {
 export class CodexConfigMirror {
   private readonly hostModelProvider = createIntegrationStateFileCache({
     filePath: () => join(homedir(), '.codex', 'config.toml'),
-    readFromDisk: () => {
+    readFromDisk: async () => {
       try {
         return readCodexTopLevelModelProvider(
-          this.readHostConfigContents(join(homedir(), '.codex', 'config.toml'))
+          await this.readHostConfigContents(join(homedir(), '.codex', 'config.toml'))
         )
       } catch (error) {
         if (!isDefinitiveAbsence(error)) {
@@ -85,7 +84,7 @@ export class CodexConfigMirror {
   async readForManagedHome(managedHomePath: string): Promise<CanonicalCodexConfig | null> {
     const wslInfo = parseWslUncPath(managedHomePath)
     if (!wslInfo) {
-      return this.readHostConfig()
+      return await this.readHostConfig()
     }
     const wslSystemHome = wslSystemCodexHome(wslInfo.linuxPath)
     if (!wslSystemHome) {
@@ -136,14 +135,9 @@ export class CodexConfigMirror {
         }
         continue
       }
-      try {
-        const synced = this.syncIntoManagedHome(account.managedHomePath, undefined, account.id)
-        if (synced) {
-          pending.push(synced.catch(warn))
-        }
-      } catch (error) {
-        warn(error)
-      }
+      pending.push(
+        this.syncIntoManagedHome(account.managedHomePath, undefined, account.id).catch(warn)
+      )
     }
     for (const { distro, accounts } of wslHomes.values()) {
       pending.push(this.syncWslHomes(distro, accounts, { forLaunch: false }).catch(warn))
@@ -151,36 +145,31 @@ export class CodexConfigMirror {
     await Promise.all(pending)
   }
 
-  /** Synchronous for a home whose ownership check is; otherwise the promise of its sync. */
-  private syncIntoManagedHome(
+  private async syncIntoManagedHome(
     managedHomePath: string,
     canonicalConfig?: CanonicalCodexConfig | null,
     expectedAccountId?: string
-  ): Promise<void> | undefined {
+  ): Promise<void> {
     const distro = parseWslUncPath(managedHomePath)?.distro
     if (distro) {
       // Registration is a user act, so it may start the distro.
-      return this.syncWslHomes(distro, [{ id: expectedAccountId, managedHomePath }], {
+      await this.syncWslHomes(distro, [{ id: expectedAccountId, managedHomePath }], {
         forLaunch: true
       })
+      return
     }
-    const hostConfig = canonicalConfig === undefined ? this.readHostConfig() : canonicalConfig
+    const hostConfig = canonicalConfig === undefined ? await this.readHostConfig() : canonicalConfig
+    const runtimeHomePath = await this.assertManagedHomePath(managedHomePath, expectedAccountId)
     if (hostConfig === null) {
       // Guard long host homes even without source config.
-      return thenWith(
-        this.assertManagedHomePath(managedHomePath, expectedAccountId),
-        ensureCodexDaemonSocketGuard
-      )
+      ensureCodexDaemonSocketGuard(runtimeHomePath)
+      return
     }
     // Refresh ordinary settings without replacing approvals owned by this runtime home.
-    return thenWith(
-      this.assertManagedHomePath(managedHomePath, expectedAccountId),
-      (runtimeHomePath) =>
-        syncSystemConfigIntoManagedCodexHome({
-          runtimeHomePath,
-          systemHomePath: hostConfig.sourceHomePath
-        })
-    )
+    syncSystemConfigIntoManagedCodexHome({
+      runtimeHomePath,
+      systemHomePath: hostConfig.sourceHomePath
+    })
   }
 
   /** The distro's helper syncs every listed home against its ~/.codex in one run. */
@@ -230,20 +219,19 @@ export class CodexConfigMirror {
     })
   }
 
-  private readHostConfigContents(configPath: string): string {
-    return readFileSync(configPath, 'utf-8')
+  private readHostConfigContents(configPath: string): Promise<string> {
+    return readFile(configPath, 'utf-8')
   }
 
-  private readHostConfig(): CanonicalCodexConfig | null {
+  private async readHostConfig(): Promise<CanonicalCodexConfig | null> {
     const sourceHomePath = join(homedir(), '.codex')
     const primaryConfigPath = join(sourceHomePath, 'config.toml')
-    if (!existsSync(primaryConfigPath)) {
-      return null
-    }
     try {
-      return { contents: this.readHostConfigContents(primaryConfigPath), sourceHomePath }
+      return { contents: await this.readHostConfigContents(primaryConfigPath), sourceHomePath }
     } catch (error) {
-      console.warn('[codex-accounts] Failed to read canonical config:', error)
+      if (!isDefinitiveAbsence(error)) {
+        console.warn('[codex-accounts] Failed to read canonical config:', error)
+      }
       return null
     }
   }
@@ -253,18 +241,4 @@ export class CodexConfigMirror {
 function wslSystemCodexHome(linuxManagedHome: string): string | null {
   const markerIndex = linuxManagedHome.indexOf(WSL_MANAGED_ROOT_MARKER)
   return markerIndex === -1 ? null : `${linuxManagedHome.slice(0, markerIndex)}/.codex`
-}
-
-/** Runs `apply` now on a plain value, or once the promise settles. */
-function thenWith(
-  value: string | Promise<string>,
-  apply: (resolved: string) => unknown
-): Promise<void> | undefined {
-  if (typeof value === 'string') {
-    apply(value)
-    return undefined
-  }
-  return value.then((resolved) => {
-    apply(resolved)
-  })
 }

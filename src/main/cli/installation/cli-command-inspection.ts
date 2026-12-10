@@ -1,5 +1,4 @@
-import { existsSync } from 'node:fs'
-import { lstat, readFile, readlink } from 'node:fs/promises'
+import { access, lstat, readFile, readlink } from 'node:fs/promises'
 import { basename, dirname, resolve } from 'node:path'
 import type { CliInstallMethod, CliInstallStatus } from '../../../shared/cli/cli-install-types'
 import { isAppImageExtractedLauncherPath } from '../appimage/appimage-extracted-root'
@@ -81,7 +80,13 @@ export class CliCommandInspection extends CliInstallLocation {
       }
       const resolvedCurrentTarget = resolve(dirname(commandPath), currentTarget)
       const resolvedLauncher = resolve(launcherPath)
-      const isInstalled = resolvedCurrentTarget === resolvedLauncher && existsSync(resolvedLauncher)
+      const launcherExists =
+        resolvedCurrentTarget === resolvedLauncher &&
+        (await access(resolvedLauncher).then(
+          () => true,
+          () => false
+        ))
+      const isInstalled = launcherExists
       const isManagedStaleTarget =
         !isInstalled &&
         (resolvedCurrentTarget === resolvedLauncher ||

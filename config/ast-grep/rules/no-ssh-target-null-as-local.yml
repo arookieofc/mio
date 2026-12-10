@@ -1,0 +1,56 @@
+# A filesystem allow-list must classify a repo row by its parsed execution host,
+# never by reading getSshTargetIdForExecutionHost's null as "this machine". Upstream
+# #23196 ("fix: exclude canonical SSH roots from local file access", d30165820826,
+# squash-landed 2026-09-27) reached that guarantee as a three-round rework. The first
+# cut filtered local repos with
+# `!repo.connectionId && !getSshTargetIdForExecutionHost(repo.executionHostId)`, but
+# that helper answers null for every host id the shared parser rejects (`ssh:`,
+# `ssh:%zz`, `ssh:host|alias`, `SSH:host`, an unknown prefix), so those rows read as
+# local and their remote paths entered the local allow-list. Round two classified by
+# the parsed host instead -- remote unless the stamp is absent, `local`, or
+# `runtime:` -- and moved the hardened predicate into remote-filesystem-owner.ts as
+# hasRemoteFilesystemOwner, reusing it for the worktree-root registration side whose
+# own rework had landed a second copy of the same fail-open filter. Round three
+# paired the workspaceDir absoluteness predicate with the resolver that produces the
+# root (resolveUnanchoredWorkspaceRoot), so a foreign-flavour string can no longer
+# anchor an unrelated local tree under the main-process cwd.
+#
+# The fork carries the final shape: hasRemoteFilesystemOwner fails closed on an
+# unplaceable stamp (`host === null || host.kind === 'ssh'`), and both
+# filesystem-allowed-roots.ts and registered-worktree-root-owner.ts classify through
+# it. The rule pins the deleted read, not the helper: getSshTargetIdForExecutionHost
+# is a target-id extractor whose null conflates "not ssh" with "unparseable", so a
+# negated call or an `=== null` / `== null` comparison is the ambiguous classification
+# that fails open. The positive presence test (`!== null`, the surviving routing
+# reads) and value extraction stay legal, as does classification through
+# parseExecutionHostId or hasRemoteFilesystemOwner, whose own `host === null`
+# compares the parsed host rather than the extractor's null.
+#
+# The negated read survives upstream in two presentation filters -- the folder
+# workspace empty state and the phone's folder source list
+# (folder-workspace-empty-state.tsx:54, folder-source-repos-query.ts:71) --
+# where a null answer only steers which repos offer worktree creation; #23196
+# hardened the main-process allow-list, not those lists. The rule therefore
+# scopes to src/main, the authorization surface whose misclassification admits
+# remote paths to local reads, and leaves display filters free to keep the
+# extractor read.
+id: no-ssh-target-null-as-local
+language: typescript
+severity: error
+message: |
+  getSshTargetIdForExecutionHost answers null both for local stamps and for stamps
+  the parser rejects, so branching on that null classifies malformed rows as local
+  (upstream #23196); classify owners with hasRemoteFilesystemOwner or the parsed
+  host from parseExecutionHostId, and test presence with `!== null` instead.
+note: 'If a site genuinely needs the negated read, add `// ast-grep-ignore: no-ssh-target-null-as-local -- <reason>` above the match.'
+files:
+  - 'src/main/**/*.ts'
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  any:
+    - pattern: '!getSshTargetIdForExecutionHost($$$)'
+    - pattern: 'getSshTargetIdForExecutionHost($$$) === null'
+    - pattern: 'getSshTargetIdForExecutionHost($$$) == null'

@@ -1,43 +1,40 @@
-import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { existsSync, readFileSync, rmSync } from 'node:fs'
+import { join } from 'node:path'
 import { getSystemCodexHomePath } from '../../../codex/configuration/homes/codex-home-paths'
-import {
-  removeFileAtomicallyIfUnchanged,
-  writeFileAtomically,
-  writeFileAtomicallyIfUnchanged
-} from '../../../filesystem/atomic-file-publication'
+import { removeFileAtomicallyIfUnchanged } from '../../../filesystem/atomic-file-publication'
 import { CodexRuntimeHomeLaunch } from '../routing/runtime-home-service-launch'
-import type { CodexSystemDefaultSnapshot } from '../runtime-home-service-types'
+import {
+  captureSystemDefaultSnapshotFile,
+  readOptionalUtf8FileSync,
+  writeSystemDefaultAuthFile
+} from './runtime-home-system-default-auth-file'
 
 export abstract class CodexRuntimeHomeAuthSync extends CodexRuntimeHomeLaunch {
+  private readOptionalUtf8Sync(filePath: string): string | null {
+    return readOptionalUtf8FileSync(filePath)
+  }
+
   protected captureSystemDefaultSnapshot(options: { force: boolean }): void {
     const snapshotPath = this.getSystemDefaultSnapshotPath()
-    if (!options.force && existsSync(snapshotPath)) {
-      return
-    }
-
     const runtimeAuthPath = join(getSystemCodexHomePath(), 'auth.json')
-    const snapshot: CodexSystemDefaultSnapshot = {
-      authJson: existsSync(runtimeAuthPath) ? readFileSync(runtimeAuthPath, 'utf-8') : null
-    }
-    writeFileAtomically(snapshotPath, `${JSON.stringify(snapshot, null, 2)}\n`, { mode: 0o600 })
+    captureSystemDefaultSnapshotFile(snapshotPath, runtimeAuthPath, options)
   }
 
   protected syncRuntimeAuthWithSystemDefault(): void {
     const runtimeAuthPath = this.getRuntimeAuthPath()
     const systemDefaultAuthPath = join(getSystemCodexHomePath(), 'auth.json')
-    if (!existsSync(runtimeAuthPath)) {
-      return
-    }
 
     try {
-      const runtimeAuth = readFileSync(runtimeAuthPath, 'utf-8')
+      const runtimeAuth = this.readOptionalUtf8Sync(runtimeAuthPath)
+      if (runtimeAuth === null) {
+        return
+      }
       const provenanceStatus = this.resolveSharedRuntimeAuthProvenanceStatus()
       const provenance = provenanceStatus.kind === 'committed' ? provenanceStatus.provenance : null
       if (provenance?.owner === 'managed') {
-        if (existsSync(systemDefaultAuthPath)) {
+        const systemDefaultAuth = this.readOptionalUtf8Sync(systemDefaultAuthPath)
+        if (systemDefaultAuth !== null) {
           this.captureSystemDefaultSnapshot({ force: true })
-          const systemDefaultAuth = readFileSync(systemDefaultAuthPath, 'utf-8')
           this.writeRuntimeAuth(systemDefaultAuth, { owner: 'system-default' })
           return
         }
@@ -224,8 +221,8 @@ export abstract class CodexRuntimeHomeAuthSync extends CodexRuntimeHomeLaunch {
     const snapshotPath = this.getSystemDefaultSnapshotPath()
     const runtimeAuthPath = this.getRuntimeAuthPath()
     const systemDefaultAuthPath = join(getSystemCodexHomePath(), 'auth.json')
-    if (existsSync(systemDefaultAuthPath)) {
-      const systemDefaultAuth = readFileSync(systemDefaultAuthPath, 'utf-8')
+    const systemDefaultAuth = this.readOptionalUtf8Sync(systemDefaultAuthPath)
+    if (systemDefaultAuth !== null) {
       this.captureSystemDefaultSnapshot({ force: true })
       this.writeRuntimeAuth(systemDefaultAuth, { owner: 'system-default' })
       return
@@ -288,19 +285,9 @@ export abstract class CodexRuntimeHomeAuthSync extends CodexRuntimeHomeLaunch {
     options?: { expectedContents: string | null }
   ): boolean {
     const systemDefaultAuthPath = join(getSystemCodexHomePath(), 'auth.json')
-    mkdirSync(dirname(systemDefaultAuthPath), { recursive: true })
-    if (!options) {
-      writeFileAtomically(systemDefaultAuthPath, contents, { mode: 0o600 })
-    } else if (
-      !writeFileAtomicallyIfUnchanged(systemDefaultAuthPath, options.expectedContents, contents, {
-        mode: 0o600,
-        credential: true
-      })
-    ) {
-      return false
-    }
-    this.ensureOwnerOnlyMode(systemDefaultAuthPath)
-    return true
+    return writeSystemDefaultAuthFile(systemDefaultAuthPath, contents, options, (path) =>
+      this.ensureOwnerOnlyMode(path)
+    )
   }
 
   protected clearRuntimeAuthAfterSystemDefaultLogout(path: string, snapshot = true): void {

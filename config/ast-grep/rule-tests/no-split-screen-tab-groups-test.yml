@@ -1,0 +1,63 @@
+id: no-split-screen-tab-groups
+valid:
+  - |
+    const tabs = listOpenTabs(session)
+  - |
+    const next = reduceOpenTabs(state, action)
+invalid:
+  - |
+    const retiredNoSplitScreenTabGroups = {
+      captureAllTerminalBuffers: 1,
+      effectiveVisibleRef: 1,
+      existingActiveGroupId: 1,
+      hasTabsSlice: 1,
+      hydrateTabsState: 1,
+      isEditorWorkspaceItemContentType: 1,
+      isSinglePaneFallback: 1,
+      itemEntityId: 1,
+      nextCollapsedState: 1,
+      registerTerminalBufferCapture: 1,
+      replacedPreviewEntityId: 1,
+      savedPtyIds: 1,
+      terminalBufferCaptures: 1,
+    }
+  - |
+    const buffers = captureAllTerminalBuffers()
+  - |
+    registerTerminalBufferCapture(id, capture)
+  - |
+    hydrateTabsState(restored)
+  - |
+    if (isSinglePaneFallback(layout)) return fallback
+---
+id: no-split-screen-tab-groups-tsx
+valid:
+  - |
+    export const Tabs = ({ count }: { count: number }) => <b>{count}</b>
+  - |
+    export const Group = ({ title }: { title: string }) => <nav>{title}</nav>
+invalid:
+  - |
+    const retiredNoSplitScreenTabGroups = {
+      EMPTY_RUNTIME_TERMINALS: 1,
+      activeLayout: 1,
+      captureAllTerminalBuffers: 1,
+      captureTerminalSnapshot: 1,
+      effectiveVisibleRef: 1,
+      handleActivateBrowser: 1,
+      handleActivateEditor: 1,
+      handleActivateTerminal: 1,
+      handleCloseGroup: 1,
+      handleCloseToRight: 1,
+      handleCreateSplitGroup: 1,
+      ptyIdEntries: 1,
+      registerTerminalBufferCapture: 1,
+      runtimeTerminalTabById: 1,
+      worktreeUnifiedTabs: 1,
+    }
+  - |
+    const btn = <button onClick={handleCreateSplitGroup}>split</button>
+  - |
+    const terminals = EMPTY_RUNTIME_TERMINALS
+  - |
+    const snap = captureTerminalSnapshot(pane)

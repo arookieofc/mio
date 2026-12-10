@@ -17,7 +17,7 @@ export function watcherProcessEntryExists(entryPath: string): boolean {
 export function resolveWatcherProcessEntryPath(
   appPath: string,
   isPackaged: boolean,
-  pathExists: (candidate: string) => boolean = existsSync
+  pathExists?: (candidate: string) => boolean
 ): string {
   return resolveForkedChildEntryPath(WATCHER_ENTRY_FILENAME, appPath, isPackaged, pathExists)
 }

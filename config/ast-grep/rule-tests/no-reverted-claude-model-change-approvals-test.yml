@@ -1,0 +1,17 @@
+id: no-reverted-claude-model-change-approvals
+valid:
+  - |
+    const claudeModelTransitionRestart = restart
+  - |
+    export const WAIT_FOR_RESPONSE = 'Wait for the agent to finish responding.'
+invalid:
+  - |
+    import { ClaudeAcquisitionContext } from './claude-structured-session-acquisition'
+  - |
+    const admission: StructuredAgentSessionPreparedAdmission = admission
+  - |
+    const transition: StructuredAgentSessionChildTransition = transition
+  - |
+    const notice = WAIT_FOR_TURN
+  - |
+    const { WAIT_FOR_TURN } = notices

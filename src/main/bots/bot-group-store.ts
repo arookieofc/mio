@@ -15,9 +15,10 @@ import type {
   BotGroupTurn
 } from '../../shared/bots/bot-group'
 import { createBotGroupTables, withoutClearedRoster } from './bot-group-store-tables'
+import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 
 // The row's sequence is the message order; the record keeps everything else.
-const MessageRecordSchema = BotGroupMessageSchema.omit({ sequence: true })
+const MessageRecordSchema = lazyZodSchema(() => BotGroupMessageSchema.omit({ sequence: true }))
 
 export type PendingGroupTurn = { message: BotGroupMessage; turn: BotGroupTurn }
 

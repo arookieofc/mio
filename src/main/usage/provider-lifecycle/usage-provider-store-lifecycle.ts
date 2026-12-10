@@ -1,4 +1,4 @@
-import { readFileSync, statSync } from 'node:fs'
+import { readFile, stat } from 'node:fs/promises'
 import { AgentTokenUsageReporter } from '../reporting/token-usage/agent-token-usage-reporter'
 import { join, parse } from 'node:path'
 import type { UsageStoreHost } from '../usage-store-host'
@@ -134,32 +134,31 @@ export abstract class UsageProviderStoreLifecycle<
     this.state = this.normalizeReport(report)
   }
 
-  private load(): Promise<void> {
+  private async load(): Promise<void> {
     const cacheFile = this.config.resolveCacheFile()
     try {
-      if (statSync(cacheFile).size > MAIN_THREAD_PARSE_MAX_BYTES) {
-        return this.loadOnWorker(cacheFile)
+      if ((await stat(cacheFile)).size > MAIN_THREAD_PARSE_MAX_BYTES) {
+        await this.loadOnWorker(cacheFile)
+        return
       }
-      const text = readFileSync(cacheFile, 'utf-8')
+      const text = await readFile(cacheFile, 'utf-8')
       const parsed: State = JSON.parse(text)
       if (
         Array.isArray(parsed[this.config.sourceKey]) &&
         parsed[this.config.sourceKey].length > 0
       ) {
-        return this.loadOnWorker(cacheFile)
+        await this.loadOnWorker(cacheFile)
+        return
       }
       const applied = this.applyReport(text, parsed)
       if (applied) {
-        return applied.catch((error: unknown) => {
-          console.error(`${this.config.logTag} Failed to load persisted state:`, error)
-        })
+        await applied
       }
     } catch (error) {
       if (!isMissingFileError(error)) {
         console.error(`${this.config.logTag} Failed to load persisted state:`, error)
       }
     }
-    return Promise.resolve()
   }
 
   private async loadOnWorker(cacheFile: string): Promise<void> {

@@ -1,5 +1,5 @@
 import type Database from '../../../sqlite/sync-database'
-import { runJournalTransaction } from './journal-database'
+import { runJournalTransaction } from './journal-database-worker'
 import { isSqliteCorruption, isSqliteStorageFailure } from '../../../sqlite/sqlite-read-failure'
 import {
   readAdoption,

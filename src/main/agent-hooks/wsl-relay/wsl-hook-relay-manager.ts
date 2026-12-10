@@ -160,9 +160,9 @@ export class WslHookRelayManager {
     if (!Number.isInteger(port) || port <= 0 || !coords.MIO_AGENT_HOOK_TOKEN) {
       return
     }
-    const bundle = this.deps.resolveBundle()
-    if (!bundle) {
-      if (!this.warnedBundleMissing) {
+    const bundle = await this.deps.resolveBundle()
+    if (this.disposed || !bundle) {
+      if (!this.disposed && !this.warnedBundleMissing) {
         this.warnedBundleMissing = true
         this.deps.warn('[agent-hooks] WSL hook relay bundle not found; run build:wsl-guest')
       }

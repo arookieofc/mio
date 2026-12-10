@@ -1,5 +1,5 @@
 import { journalForkAttachmentHeld, journalForkStageHeld } from './journal-fork-stage-state'
-import { journalChatBusy } from './journal-forgotten-chats'
+import { journalChatBusy } from './journal-forgotten-chats-worker'
 import { clearSuccessor } from '../../runtime/agent-session/records/agent-session-sender-identity-revision'
 import { pruneJournalWriterOperations } from './journal-writer-operation-expiry'
 import { copyAgentSessionStoreCache } from '../../runtime/agent-session/records/agent-session-store-cache'

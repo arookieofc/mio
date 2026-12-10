@@ -6,7 +6,7 @@ import { agentJournalItemKey } from '../../../shared/agent-session/journal/agent
 import { ensureAgentSessionAttachmentClaimTables } from '../agent-session-attachments/agent-session-attachment-claims'
 import { applyJournalDomainControlCommand } from './journal-domain-control-command'
 import { applyJournalDomainItem, type JournalDomainItemWrite } from './journal-domain-item'
-import { migrateJournalDomainSchema } from './journal-domain-schema'
+import { migrateJournalDomainSchema } from './database/journal-domain-migrations'
 import { readJournalSqlQueue } from './journal-sql-queue-read'
 import { JournalSqlScope } from './journal-sql-scope'
 

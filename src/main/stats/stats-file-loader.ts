@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import type { StatsAggregates, StatsFile } from './types'
 
 export const STATS_SCHEMA_VERSION = 1
@@ -22,14 +22,22 @@ function defaultStatsFile(): StatsFile {
 }
 
 export function loadStatsFile(statsFile: string): StatsFile {
+  let raw: string
   try {
-    if (existsSync(statsFile)) {
-      const parsed = JSON.parse(readFileSync(statsFile, 'utf-8')) as StatsFile
-      return {
-        ...defaultStatsFile(),
-        ...parsed,
-        aggregates: { ...defaultAggregates(), ...parsed.aggregates }
-      }
+    raw = readFileSync(statsFile, 'utf-8')
+  } catch (err) {
+    if (typeof err === 'object' && err !== null && 'code' in err && err.code === 'ENOENT') {
+      return defaultStatsFile()
+    }
+    console.error('[stats] Failed to load stats, starting fresh:', err)
+    return defaultStatsFile()
+  }
+  try {
+    const parsed: Partial<StatsFile> = JSON.parse(raw)
+    return {
+      ...defaultStatsFile(),
+      ...parsed,
+      aggregates: { ...defaultAggregates(), ...parsed.aggregates }
     }
   } catch (err) {
     console.error('[stats] Failed to load stats, starting fresh:', err)

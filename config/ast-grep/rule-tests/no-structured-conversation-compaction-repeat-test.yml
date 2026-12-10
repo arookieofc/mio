@@ -1,0 +1,24 @@
+id: no-structured-conversation-compaction-repeat
+valid:
+  - |
+    import type { AgentJournalSubmission } from '../../../shared/agent-session-journal-types'
+    export function lastCompactSubmission(
+      journal: { submissions(): AgentJournalSubmission[] }
+    ): AgentJournalSubmission | null {
+      return journal.submissions().at(-1) ?? null
+    }
+invalid:
+  - |
+    import type { AgentJournalSubmission } from '../../../shared/agent-session-journal-types'
+    export function repeatedStructuredCompaction(
+      journal: { submissions(): AgentJournalSubmission[] },
+      sentByCaller: (clientMessageId: string) => boolean
+    ): AgentJournalSubmission | null {
+      const last = journal.submissions().at(-1)
+      return last && sentByCaller(last.clientMessageId) ? last : null
+    }
+  - |
+    import { repeatedStructuredCompaction } from './structured-conversation-compaction-repeat'
+    export function answerRepeat(journal: unknown, sent: (id: string) => boolean): unknown {
+      return repeatedStructuredCompaction(journal as never, sent)
+    }

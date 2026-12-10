@@ -1,5 +1,5 @@
 import { runProcess } from '@mio/process-host'
-import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { access, chmod, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { platform, tmpdir } from 'node:os'
 import { delimiter, join } from 'node:path'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
@@ -31,28 +31,37 @@ export type ServeSimExecutable = {
   usesElectronAsNode: boolean
 }
 
-function ensureMacOpenShim(): string | null {
+async function pathExists(path: string): Promise<boolean> {
+  try {
+    await access(path)
+    return true
+  } catch {
+    return false
+  }
+}
+
+async function ensureMacOpenShim(): Promise<string | null> {
   if (platform() !== 'darwin') {
     return null
   }
   try {
-    mkdirSync(MAC_OPEN_SHIM_DIR, { recursive: true })
-    const current = existsSync(MAC_OPEN_SHIM_PATH) ? readFileSync(MAC_OPEN_SHIM_PATH, 'utf8') : ''
+    await mkdir(MAC_OPEN_SHIM_DIR, { recursive: true })
+    const current = await readFile(MAC_OPEN_SHIM_PATH, 'utf8').catch(() => '')
     if (current !== MAC_OPEN_SHIM) {
-      writeFileSync(MAC_OPEN_SHIM_PATH, MAC_OPEN_SHIM, { mode: 0o755 })
+      await writeFile(MAC_OPEN_SHIM_PATH, MAC_OPEN_SHIM, { mode: 0o755 })
     }
-    chmodSync(MAC_OPEN_SHIM_PATH, 0o755)
+    await chmod(MAC_OPEN_SHIM_PATH, 0o755)
     return MAC_OPEN_SHIM_DIR
   } catch {
     return null
   }
 }
 
-function getServeSimEnv(executable: ServeSimExecutable): NodeJS.ProcessEnv {
+async function getServeSimEnv(executable: ServeSimExecutable): Promise<NodeJS.ProcessEnv> {
   const env: NodeJS.ProcessEnv = executable.usesElectronAsNode
     ? { ...process.env, ELECTRON_RUN_AS_NODE: '1' }
     : { ...process.env }
-  const openShimDir = ensureMacOpenShim()
+  const openShimDir = await ensureMacOpenShim()
   if (openShimDir) {
     // Why: serve-sim needs Simulator.app attached for display/rotation, but Mio embeds the stream.
     env.PATH = `${openShimDir}${delimiter}${env.PATH ?? ''}`
@@ -60,9 +69,9 @@ function getServeSimEnv(executable: ServeSimExecutable): NodeJS.ProcessEnv {
   return env
 }
 
-let materializedServeSimPackageDir: string | null | undefined
+let materializedServeSimPackageDir: Promise<string | null> | undefined
 
-function resolveMaterializedServeSimPackageDir(bundledPackageDir: string): string | null {
+function resolveMaterializedServeSimPackageDir(bundledPackageDir: string): Promise<string | null> {
   if (materializedServeSimPackageDir !== undefined) {
     return materializedServeSimPackageDir
   }
@@ -70,17 +79,19 @@ function resolveMaterializedServeSimPackageDir(bundledPackageDir: string): strin
     bundledPackageDir,
     targetRootDir: join(getAppEnvironment().getPath('userData'), 'serve-sim-runtime'),
     version: getAppEnvironment().getVersion()
+  }).then((dir) => {
+    if (dir === null) {
+      console.warn(
+        '[serve-sim] runtime materialization failed; running from the app bundle ' +
+          '(camera injection may hit Gatekeeper on quarantined installs)'
+      )
+    }
+    return dir
   })
-  if (materializedServeSimPackageDir === null) {
-    console.warn(
-      '[serve-sim] runtime materialization failed; running from the app bundle ' +
-        '(camera injection may hit Gatekeeper on quarantined installs)'
-    )
-  }
   return materializedServeSimPackageDir
 }
 
-export function resolveServeSimExecutable(): ServeSimExecutable {
+export async function resolveServeSimExecutable(): Promise<ServeSimExecutable> {
   const bundledResourcesPath =
     process.resourcesPath ??
     (process.platform === 'darwin'
@@ -92,12 +103,12 @@ export function resolveServeSimExecutable(): ServeSimExecutable {
     join(bundledResourcesPath, 'node_modules', 'serve-sim')
   ]) {
     const bundledEntry = join(bundledPackageDir, 'dist', 'serve-sim.js')
-    if (!existsSync(bundledEntry)) {
+    if (!(await pathExists(bundledEntry))) {
       continue
     }
     if (process.platform === 'darwin') {
       // Materialize an unquarantined copy so Gatekeeper accepts the injected simulator dylib.
-      const materializedDir = resolveMaterializedServeSimPackageDir(bundledPackageDir)
+      const materializedDir = await resolveMaterializedServeSimPackageDir(bundledPackageDir)
       if (materializedDir) {
         return {
           command: process.execPath,
@@ -111,7 +122,7 @@ export function resolveServeSimExecutable(): ServeSimExecutable {
 
   const nodeModulesPackageDir = join(getAppEnvironment().getAppPath(), 'node_modules', 'serve-sim')
   const nodeModulesEntry = join(nodeModulesPackageDir, 'dist', 'serve-sim.js')
-  if (existsSync(nodeModulesEntry)) {
+  if (await pathExists(nodeModulesEntry)) {
     return { command: process.execPath, baseArgs: [nodeModulesEntry], usesElectronAsNode: true }
   }
 
@@ -193,7 +204,7 @@ export async function execServeSimCommand(
     result = await runProcess({
       program: executable.command,
       args: [...executable.baseArgs, ...finalArgs],
-      env: getServeSimEnv(executable),
+      env: await getServeSimEnv(executable),
       maxOutputBytes: 10 * 1024 * 1024,
       timeoutMs: timeout
     })

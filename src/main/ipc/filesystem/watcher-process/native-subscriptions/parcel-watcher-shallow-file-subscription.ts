@@ -1,5 +1,6 @@
 import { statSync } from 'node:fs'
 import { join } from 'node:path'
+import { startRepeatingTimer } from '../../../../lib/repeating-timer'
 import type { Event as ParcelWatcherEvent } from '@parcel/watcher'
 import type { ShallowWatcherSubscription } from './parcel-watcher-shallow-subscription'
 import { watchFileAcrossReplacement, type RebindingFileWatch } from './rebinding-file-watch'
@@ -72,24 +73,30 @@ export function startShallowFileWatcher(
     )
   }
 
-  const sweepTimer = setInterval(() => {
-    if (!disposed) {
-      refreshAll(false)
-    }
-  }, REBIND_SWEEP_INTERVAL_MS)
-  sweepTimer.unref?.()
-  const missingFileTimer = setInterval(() => {
-    if (!disposed) {
-      refreshAll(true)
-    }
-  }, MISSING_FILE_SWEEP_INTERVAL_MS)
-  missingFileTimer.unref?.()
+  const sweepTimer = startRepeatingTimer(
+    () => {
+      if (!disposed) {
+        refreshAll(false)
+      }
+    },
+    REBIND_SWEEP_INTERVAL_MS,
+    { unref: true }
+  )
+  const missingFileTimer = startRepeatingTimer(
+    () => {
+      if (!disposed) {
+        refreshAll(true)
+      }
+    },
+    MISSING_FILE_SWEEP_INTERVAL_MS,
+    { unref: true }
+  )
 
   return {
     unsubscribe: async () => {
       disposed = true
-      clearInterval(sweepTimer)
-      clearInterval(missingFileTimer)
+      sweepTimer.stop()
+      missingFileTimer.stop()
       await Promise.all([...watches.values()].map((fileWatch) => fileWatch.close()))
     }
   }

@@ -1,4 +1,3 @@
-import { existsSync, statSync } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import { release } from 'node:os'
 import { isWslUncPath, uncRouteKey } from '../../../shared/file-access/wsl-paths'
@@ -86,10 +85,13 @@ export async function validateWorkingDirectory(cwd: string, signal?: AbortSignal
     return validateWorkingDirectoryAsync(cwd, { signal })
   }
 
-  if (!existsSync(cwd)) {
+  let stats: Awaited<ReturnType<typeof stat>>
+  try {
+    stats = await stat(cwd)
+  } catch {
     throwMissingWorkingDirectory(cwd)
   }
-  if (!statSync(cwd).isDirectory()) {
+  if (!stats.isDirectory()) {
     throw new Error(`Working directory "${cwd}" is not a directory.`)
   }
 }

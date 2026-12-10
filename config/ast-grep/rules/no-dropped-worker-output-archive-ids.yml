@@ -1,0 +1,48 @@
+# Upstream accreted a saved-copy worker output archive layer across five
+# PRs: #12355 (f4b2b782b535, 2026-08-03) landed capture-at-release output
+# archives through captureWorkerOutputArchive; #16904 (06a607a1d712,
+# 2026-09-06) extended them for durable workflows with capturedArchive and
+# transcriptFallbackReason fallbacks; #25875 (31f103535f0e, 2026-10-06)
+# added retired-lineage journal capture with captureRetiredLineageArchive,
+# readRetiredLineageJournalPage, closedSessionsWarning, and earlierPreserved;
+# #27795 (b70f13ff891d, 2026-10-13) added a saved-copy terminal read module
+# with readWorkerTerminalArchive, redactedHistory, and redactedScreen;
+# #41049 (b0c431c1a378, 2026-11-11) added byte-bounded structured-lineage
+# journal archiving with readStructuredLineageArchiveJournal and
+# archiveBoundFilled. One day later #41374 (4d50c440be52, 2026-11-12 01:45
+# -0500, 48 files +767/-1571) dismantled the whole design to read released
+# worker output from its original terminal instead of a saved copy, deleting
+# the worker-terminal-archive-read module and killing the capture path,
+# transcript-fallback plumbing, and lineage journal helpers. The vocabulary
+# stayed dead in every fork and upstream ref with no reland; do not bring it
+# back.
+id: no-dropped-worker-output-archive-ids
+language: typescript
+severity: error
+message: |
+  These ids rebuild the saved-copy worker output archive layer that upstream
+  accreted across #12355 (f4b2b782b535), #16904 (06a607a1d712), #25875
+  (31f103535f0e), #27795 (b70f13ff891d), and #41049 (b0c431c1a378), then
+  deleted in #41374 (4d50c440be52). Released worker output is now read from
+  the terminal it came from -- no capture-at-release archive, saved-copy
+  read module, transcript fallback reason, or structured-lineage journal
+  helpers. Reusing the dropped ids revives a design upstream deliberately
+  removed.
+note: 'If the dropped saved-copy worker output archive vocabulary is genuinely needed again, add `// ast-grep-ignore: no-dropped-worker-output-archive-ids -- <reason>` above the match.'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(archiveBoundFilled|captureRetiredLineageArchive|captureWorkerOutputArchive|capturedArchive|closedSessionsWarning|earlierPreserved|hasScreen|isSshSession|readRetiredLineageJournalPage|readStructuredLineageArchiveJournal|readWorkerTerminalArchive|redactedHistory|redactedScreen|transcriptFallbackReason)$'
+    - kind: property_identifier
+      regex: '^(archiveBoundFilled|captureRetiredLineageArchive|captureWorkerOutputArchive|capturedArchive|closedSessionsWarning|earlierPreserved|hasScreen|isSshSession|readRetiredLineageJournalPage|readStructuredLineageArchiveJournal|readWorkerTerminalArchive|redactedHistory|redactedScreen|transcriptFallbackReason)$'
+    - kind: shorthand_property_identifier
+      regex: '^(archiveBoundFilled|captureRetiredLineageArchive|captureWorkerOutputArchive|capturedArchive|closedSessionsWarning|earlierPreserved|hasScreen|isSshSession|readRetiredLineageJournalPage|readStructuredLineageArchiveJournal|readWorkerTerminalArchive|redactedHistory|redactedScreen|transcriptFallbackReason)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(archiveBoundFilled|captureRetiredLineageArchive|captureWorkerOutputArchive|capturedArchive|closedSessionsWarning|earlierPreserved|hasScreen|isSshSession|readRetiredLineageJournalPage|readStructuredLineageArchiveJournal|readWorkerTerminalArchive|redactedHistory|redactedScreen|transcriptFallbackReason)$'
+    - kind: type_identifier
+      regex: '^(archiveBoundFilled|captureRetiredLineageArchive|captureWorkerOutputArchive|capturedArchive|closedSessionsWarning|earlierPreserved|hasScreen|isSshSession|readRetiredLineageJournalPage|readStructuredLineageArchiveJournal|readWorkerTerminalArchive|redactedHistory|redactedScreen|transcriptFallbackReason)$'
+files:
+  - '**/src/main/runtime/orchestration/workers/archives/**'
+  - '**/src/main/runtime/orchestration/legacy-remote/**'
+  - '**/src/main/runtime/rpc/methods/orchestration/worker/**'
+  - '**/src/main/runtime/rpc/methods/orchestration/structured-workers/**'

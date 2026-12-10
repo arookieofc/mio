@@ -1,0 +1,42 @@
+# Upstream channeled worker-start worktree creation through the managed
+# worktree the dispatching terminal sat in. #14275 (d243137e35d5,
+# 2026-08-13) added creationWorktree to resolve explicit worker worktrees
+# directly; it rode the durable worker-start flow through #16904
+# (06a607a1d712, 2026-09-06, durable multi-agent workflows), #19431
+# (852495d35cf0, 2026-09-08, unified launch routing and structured worker
+# placement), and #26724 (418c601d2021, 2026-10-09, launch-executor worker
+# starts), ending as the PlacedWorktree a caller had to supply. #34388
+# (bd88b2acea26, 2026-10-27) removed it: worker worktree creation now
+# resolves a WorkerWorktreeCreationTarget (repoSelector plus optional
+# parentWorktreeId) instead of requiring a managed caller worktree, so
+# --worktree new-top-level --repo <selector> works from any terminal (fixes
+# #22345) and new-child or repo-less new-top-level requests fail with an
+# actionable invalid_argument before any effect is recorded. The id stayed
+# dead in every fork and upstream ref with no reland; do not bring it back.
+id: no-dropped-worker-creation-worktree-ids
+language: typescript
+severity: error
+message: |
+  This id rebuilds the managed caller-worktree requirement that upstream
+  grew from #14275 (d243137e35d5) through #16904 (06a607a1d712), #19431
+  (852495d35cf0), and #26724 (418c601d2021), then removed in #34388
+  (bd88b2acea26). Resolve a WorkerWorktreeCreationTarget with
+  resolveWorkerWorktreeCreationTarget instead -- repoSelector plus optional
+  parentWorktreeId -- so worker starts also work from terminals outside a
+  managed worktree. Reusing the dropped id revives a constraint upstream
+  deliberately lifted.
+note: 'If the dropped managed caller-worktree vocabulary is genuinely needed again, add `// ast-grep-ignore: no-dropped-worker-creation-worktree-ids -- <reason>` above the match.'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(creationWorktree)$'
+    - kind: property_identifier
+      regex: '^(creationWorktree)$'
+    - kind: shorthand_property_identifier
+      regex: '^(creationWorktree)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(creationWorktree)$'
+    - kind: type_identifier
+      regex: '^(creationWorktree)$'
+files:
+  - '**/src/main/runtime/rpc/methods/orchestration/worker/**'

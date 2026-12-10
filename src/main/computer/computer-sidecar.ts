@@ -44,7 +44,7 @@ async function handleMessage(message: unknown): Promise<void> {
 }
 
 async function dispatch(method: string, params: Record<string, unknown>): Promise<unknown> {
-  const provider = currentComputerProvider()
+  const provider = await currentComputerProvider()
   if (!provider) {
     throw new RuntimeClientError(
       'unsupported_capability',

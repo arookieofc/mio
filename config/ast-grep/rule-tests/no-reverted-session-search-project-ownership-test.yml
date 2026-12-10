@@ -1,0 +1,18 @@
+id: no-reverted-session-search-project-ownership
+valid:
+  - |
+    const sessionSearchService = service
+  - |
+    export function sessionSearchProjectCatalog(): void {}
+invalid:
+  - |
+    import { materializeSessionSearchOwnership } from './session-search-project-ownership'
+  - |
+    const ownership: SessionSearchProjectOwnership = ownership
+  - |
+    export function getNewWorkspaceProjectIds(): string[] {
+      return []
+    }
+  - |
+    const owner = sessionSearchProjectOwner(session)
+    const owns = sessionSearchProjectOwns(session, project)

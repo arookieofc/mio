@@ -1,4 +1,5 @@
 import * as z from 'zod'
+import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import type { GlobalSettings } from './global-settings-types'
 import { DEFAULT_NATIVE_CHAT_IDLE_STOP_MINUTES } from '../native-chat/settings/native-chat-idle-stop'
 import { HOST_OWNED_INTEGRATIONS, type HostOwnedIntegration } from './host-owned-integrations'
@@ -8,26 +9,28 @@ import {
 } from './provider-account-order-schema'
 
 /** Settings a host reads for its own work, so Settings edits them on the host its picker names. */
-const HostOwnedSettingsSchema = z.object({
-  branchPrefix: z.enum(['git-username', 'custom', 'none']),
-  branchPrefixCustom: z.string(),
-  nestWorkspaces: z.boolean(),
-  refreshLocalBaseRefOnWorktreeCreate: z.boolean(),
-  localBaseRefSuggestionDismissed: z.boolean(),
-  codexShareHistoryAcrossAccounts: z.boolean(),
-  providerAccountOrder: ProviderAccountOrderSchema,
-  deleteChatHistoryWithWorkspace: z.boolean(),
-  nativeChatAutoContinueAfterUsageLimit: z.boolean(),
-  nativeChatIdleStopMinutes: z.number().min(0),
-  nativeChatInheritShellEnvironment: z.boolean(),
-  // Names are filtered when a chat starts (normalizeNativeChatShellEnvironmentVariables).
-  nativeChatShellEnvironmentVariables: z.array(z.string()),
-  // Launches the host starts itself (CLI, orchestration workers); desktop launches send their own.
-  agentDefaultSurface: z.enum(['chat', 'terminal']),
-  // Retired with Mio's Antigravity server; still accepted so older clients' updates don't fail.
-  antigravityGoogleSignIn: z.enum(['auto', 'agy', 'mio']),
-  antigravityServerAutoUpdateEnabled: z.boolean()
-} satisfies { [K in keyof GlobalSettings]?: z.ZodType<NonNullable<GlobalSettings[K]>> })
+const HostOwnedSettingsSchema = lazyZodSchema(() =>
+  z.object({
+    branchPrefix: z.enum(['git-username', 'custom', 'none']),
+    branchPrefixCustom: z.string(),
+    nestWorkspaces: z.boolean(),
+    refreshLocalBaseRefOnWorktreeCreate: z.boolean(),
+    localBaseRefSuggestionDismissed: z.boolean(),
+    codexShareHistoryAcrossAccounts: z.boolean(),
+    providerAccountOrder: ProviderAccountOrderSchema,
+    deleteChatHistoryWithWorkspace: z.boolean(),
+    nativeChatAutoContinueAfterUsageLimit: z.boolean(),
+    nativeChatIdleStopMinutes: z.number().min(0),
+    nativeChatInheritShellEnvironment: z.boolean(),
+    // Names are filtered when a chat starts (normalizeNativeChatShellEnvironmentVariables).
+    nativeChatShellEnvironmentVariables: z.array(z.string()),
+    // Launches the host starts itself (CLI, orchestration workers); desktop launches send their own.
+    agentDefaultSurface: z.enum(['chat', 'terminal']),
+    // Retired with Mio's Antigravity server; still accepted so older clients' updates don't fail.
+    antigravityGoogleSignIn: z.enum(['auto', 'agy', 'mio']),
+    antigravityServerAutoUpdateEnabled: z.boolean()
+  } satisfies { [K in keyof GlobalSettings]?: z.ZodType<NonNullable<GlobalSettings[K]>> })
+)
 
 export type HostOwnedSettings = z.output<typeof HostOwnedSettingsSchema>
 export type HostOwnedSettingKey = keyof HostOwnedSettings
@@ -51,13 +54,29 @@ const HOST_OWNED_SETTING_FALLBACKS: HostOwnedSettings = {
   antigravityServerAutoUpdateEnabled: true
 }
 
-export const HOST_OWNED_SETTING_KEYS = HostOwnedSettingsSchema.keyof().options
+export const HOST_OWNED_SETTING_KEYS: readonly HostOwnedSettingKey[] = [
+  'branchPrefix',
+  'branchPrefixCustom',
+  'nestWorkspaces',
+  'refreshLocalBaseRefOnWorktreeCreate',
+  'localBaseRefSuggestionDismissed',
+  'codexShareHistoryAcrossAccounts',
+  'providerAccountOrder',
+  'deleteChatHistoryWithWorkspace',
+  'nativeChatAutoContinueAfterUsageLimit',
+  'nativeChatIdleStopMinutes',
+  'nativeChatInheritShellEnvironment',
+  'nativeChatShellEnvironmentVariables',
+  'agentDefaultSurface',
+  'antigravityGoogleSignIn',
+  'antigravityServerAutoUpdateEnabled'
+] as const
 
 /** Optional fields for the strict settings.update schema. */
-export const HOST_OWNED_SETTING_UPDATE_SHAPE = {
+export const hostOwnedSettingUpdateShape = () => ({
   ...HostOwnedSettingsSchema.partial().shape,
   providerAccountOrder: ProviderAccountOrderUpdateField
-}
+})
 
 /** A host's reported value, or undefined when an older host neither reports nor accepts the key. */
 export function readHostOwnedSetting<K extends HostOwnedSettingKey>(

@@ -1,4 +1,4 @@
-import { existsSync, readdirSync } from 'node:fs'
+import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 
@@ -17,9 +17,6 @@ export function getHistoryRootWsl(distro: string): string {
 
 export function listWslHistoryRoots(): string[] {
   const wslRoot = join(getAppEnvironment().getPath('userData'), HISTORY_DIR_NAME_WSL)
-  if (!existsSync(wslRoot)) {
-    return []
-  }
   try {
     return readdirSync(wslRoot).map((distro) => join(wslRoot, distro))
   } catch {

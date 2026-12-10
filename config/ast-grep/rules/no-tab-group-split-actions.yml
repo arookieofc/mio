@@ -1,0 +1,29 @@
+# Upstream wired split tab groups through dedicated layout, bulk and split
+# action slices and reverted them within days. #393 (da7ddb079271, "Prevent
+# terminal reset when splitting tab groups") introduced the layout ops, the bulk
+# close creators and the split creators, and the revert b60341ff0ce (#403,
+# 2026-04-08) removed them. The split-action vocabulary never came back.
+# Fork and upstream grep clean for these ids today.
+id: no-tab-group-split-actions
+language: typescript
+severity: error
+message: |
+  This is the reverted tab-group split plumbing: #393 (da7ddb079271) added
+  the layout, bulk and split action creators and #403 (b60341ff0ce)
+  removed them. Drive tab groups through the live slice API without the
+  retired action surface.
+note: 'If the tab-group split action surface is genuinely needed again, add `// ast-grep-ignore: no-tab-group-split-actions -- <reason>` above the match.'
+files:
+  - '**/src/renderer/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(closeGroupIfEmpty|collectGroupIds|createCloseGroupIfEmpty|createCloseOtherTabs|createCloseTabsToRight|createFocusGroup|createSplitTabToGroup|diffContentCache|fileContentCache|handleSplitTab|splitTabToGroup)$'
+    - kind: property_identifier
+      regex: '^(closeGroupIfEmpty|collectGroupIds|createCloseGroupIfEmpty|createCloseOtherTabs|createCloseTabsToRight|createFocusGroup|createSplitTabToGroup|diffContentCache|fileContentCache|handleSplitTab|splitTabToGroup)$'
+    - kind: shorthand_property_identifier
+      regex: '^(closeGroupIfEmpty|collectGroupIds|createCloseGroupIfEmpty|createCloseOtherTabs|createCloseTabsToRight|createFocusGroup|createSplitTabToGroup|diffContentCache|fileContentCache|handleSplitTab|splitTabToGroup)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(closeGroupIfEmpty|collectGroupIds|createCloseGroupIfEmpty|createCloseOtherTabs|createCloseTabsToRight|createFocusGroup|createSplitTabToGroup|diffContentCache|fileContentCache|handleSplitTab|splitTabToGroup)$'
+    - kind: type_identifier
+      regex: '^(closeGroupIfEmpty|collectGroupIds|createCloseGroupIfEmpty|createCloseOtherTabs|createCloseTabsToRight|createFocusGroup|createSplitTabToGroup|diffContentCache|fileContentCache|handleSplitTab|splitTabToGroup)$'

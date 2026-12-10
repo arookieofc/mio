@@ -1,0 +1,43 @@
+id: no-terminal-parking-snapshots
+valid:
+  - |
+    const pane = createTerminalPane()
+  - |
+    reattachTerminal(pane)
+invalid:
+  - |
+    const retiredNoTerminalParkingSnapshots = {
+      applyCountBefore: 1,
+      capturedDataCallback: 1,
+      coldParkedWorktreeIds: 1,
+      currentPtyIdAfterMainSnapshot: 1,
+      mainBufferSnapshotApplyCount: 1,
+      nextRecheckAtMs: 1,
+      recencyDelta: 1,
+      restoreMainBufferSnapshotForReattach: 1,
+      restoredMainBufferSnapshot: 1,
+      shouldPreferMainBufferSnapshotForReattach: 1,
+      showUnavailableWarning: 1,
+      transportFactoryQueue: 1,
+    }
+  - |
+    restoreMainBufferSnapshotForReattach(pane)
+  - |
+    const next = nextRecheckAtMs(now)
+---
+id: no-terminal-parking-snapshots-tsx
+valid:
+  - |
+    export const TerminalTabs = () => <div className='tabs' />
+invalid:
+  - |
+    const retiredNoTerminalParkingSnapshots = {
+      currentWorktreeIds: 1,
+      haveSameWorktreeIds: 1,
+      parkedTerminalWorktreeIdsRef: 1,
+      portalWorktreeIds: 1,
+      setTerminalParkingRevision: 1,
+      terminalParkingRevision: 1,
+    }
+  - |
+    export const TerminalTabs = () => <div>{setTerminalParkingRevision}</div>

@@ -1,0 +1,29 @@
+# Upstream wired terminal microphone access into main-process startup and
+# reverted it the same day. #1018 (9ca6314692a9, 2026-04-24,
+# "fix(terminal): terminal mic access") introduced
+# triggerStartupMicrophoneRegistration, and the revert e6abe45bc72 (#1057,
+# 2026-04-24) removed it. The startup microphone vocabulary never came back.
+# Fork and upstream grep clean for these ids today.
+id: no-startup-microphone-registration
+language: typescript
+severity: error
+message: |
+  This is the same-day-reverted startup microphone hook: #1018
+  (9ca6314692a9) added triggerStartupMicrophoneRegistration and #1057
+  (e6abe45bc72) removed it. Keep microphone prompts on the live
+  user-gesture path without the retired startup registration.
+note: 'If the startup microphone registration is genuinely needed again, add `// ast-grep-ignore: no-startup-microphone-registration -- <reason>` above the match.'
+files:
+  - '**/src/main/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(triggerStartupMicrophoneRegistration)$'
+    - kind: property_identifier
+      regex: '^(triggerStartupMicrophoneRegistration)$'
+    - kind: shorthand_property_identifier
+      regex: '^(triggerStartupMicrophoneRegistration)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(triggerStartupMicrophoneRegistration)$'
+    - kind: type_identifier
+      regex: '^(triggerStartupMicrophoneRegistration)$'

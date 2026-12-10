@@ -1,14 +1,6 @@
 import { fileStatSignature } from '../../filesystem/file-stat-signature'
-import {
-  existsSync,
-  lstatSync,
-  readdirSync,
-  rmdirSync,
-  rmSync,
-  statSync,
-  unlinkSync
-} from 'node:fs'
-import { readFile, stat } from 'node:fs/promises'
+import { existsSync, statSync, type BigIntStats } from 'node:fs'
+import { lstat, readdir, readFile, rm, rmdir, stat, unlink } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { z } from 'zod'
@@ -64,10 +56,18 @@ export async function claudeStateFileAsync(
 }
 
 // Cache large, frequently rewritten state files across account-list refreshes.
+// A signature match only proves the file unchanged once its timestamps predate the
+// write clock's granularity: same-tick overwrites on Windows share one signature.
+const STAT_SIGNATURE_STALE_MS = 64
+
 const logins = new Map<
   string,
-  { signature: string; readAt: number; login: ClaudeFolderLogin | null }
+  { signature: string; mtimeMs: number; readAt: number; login: ClaudeFolderLogin | null }
 >()
+
+function isStableSignature(mtimeMs: number): boolean {
+  return Date.now() - mtimeMs > STAT_SIGNATURE_STALE_MS
+}
 const loginObservations = new Map<string, { generation: number; readers: number }>()
 let loginObservationSequence = 0
 
@@ -107,20 +107,22 @@ export function readClaudeFolderLogin(stateFile: string, maxAgeMs = 0): ClaudeFo
     observation.generation = ++loginObservationSequence
   }
   pendingLogins.delete(stateFile)
-  let signature: string
+  let stats: BigIntStats
   try {
-    signature = fileStatSignature(statSync(stateFile, { bigint: true }))
+    stats = statSync(stateFile, { bigint: true })
   } catch {
     logins.delete(stateFile)
     return null
   }
-  if (recent?.signature === signature) {
+  const signature = fileStatSignature(stats)
+  const mtimeMs = Number(stats.mtimeNs / 1_000_000n)
+  if (recent?.signature === signature && isStableSignature(recent.mtimeMs)) {
     recent.readAt = Date.now()
     return recent.login
   }
   const read = readClaudeProfileObject(stateFile)
   const login = read.kind === 'present' ? claudeStateLogin(read.value) : null
-  logins.set(stateFile, { signature, readAt: Date.now(), login })
+  logins.set(stateFile, { signature, mtimeMs, readAt: Date.now(), login })
   return login
 }
 
@@ -163,8 +165,9 @@ async function readObservedLogin(
     return null
   }
   const signature = fileStatSignature(current)
+  const mtimeMs = Number(current.mtimeNs / 1_000_000n)
   const recent = logins.get(stateFile)
-  if (recent?.signature === signature) {
+  if (recent?.signature === signature && isStableSignature(recent.mtimeMs)) {
     pendingLogins.delete(stateFile)
     return recent.login
   }
@@ -179,7 +182,7 @@ async function readObservedLogin(
   // A read superseded by a newer revision (or a deleted file) must not repopulate the cache.
   if (observation.generation === read.generation && pendingLogins.get(stateFile) === read) {
     pendingLogins.delete(stateFile)
-    logins.set(stateFile, { signature: read.signature, readAt: Date.now(), login })
+    logins.set(stateFile, { signature: read.signature, mtimeMs, readAt: Date.now(), login })
   }
   return login
 }
@@ -206,7 +209,7 @@ export async function removeClaudeAccountFolder(
     runtime: 'host'
   })
   if (process.platform === 'darwin') {
-    for (const spelling of claudeConfigDirSpellings(home, homedir())) {
+    for (const spelling of await claudeConfigDirSpellings(home, homedir())) {
       // Each delete removes only one Keychain item for this service.
       for (let attempt = 0; attempt < 4; attempt += 1) {
         const deleted = await execSecurityCommand([
@@ -224,34 +227,34 @@ export async function removeClaudeAccountFolder(
     }
   }
   const folder = dirname(home)
-  unlinkLinks(folder)
-  rmSync(folder, { recursive: true, force: true })
+  await unlinkLinks(folder)
+  await rm(folder, { recursive: true, force: true })
 }
 
 // Unlink shared history before recursive deletion can follow Windows junctions.
-function unlinkLinks(dir: string): void {
+async function unlinkLinks(dir: string): Promise<void> {
   let names: string[]
   try {
-    names = readdirSync(dir)
+    names = await readdir(dir)
   } catch {
     return
   }
   for (const name of names) {
     const path = join(dir, name)
     // Entries may vanish after listing.
-    const stat = lstatSync(path, { throwIfNoEntry: false })
-    if (!stat) {
+    const entryStat = await lstat(path).catch(() => null)
+    if (!entryStat) {
       continue
     }
-    if (stat.isSymbolicLink()) {
+    if (entryStat.isSymbolicLink()) {
       try {
-        unlinkSync(path)
+        await unlink(path)
       } catch {
         // A Windows directory link is removed as a directory.
-        rmdirSync(path)
+        await rmdir(path)
       }
-    } else if (stat.isDirectory()) {
-      unlinkLinks(path)
+    } else if (entryStat.isDirectory()) {
+      await unlinkLinks(path)
     }
   }
 }

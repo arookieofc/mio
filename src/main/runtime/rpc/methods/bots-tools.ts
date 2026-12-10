@@ -24,7 +24,7 @@ import {
   ownedSignInKey
 } from '../../../bots/tool-oauth/bot-tool-owned-sign-in'
 import { ClaudeMirrorScrubs } from '../../../bots/bot-tool-secret-scrub'
-import { existsSync } from 'node:fs'
+import { access } from 'node:fs/promises'
 import { botToolRelay } from '../../../bots/tool-relay/bot-tool-relay'
 import { getProfileUserDataPath } from '../../../mio-profiles/profile-storage-paths'
 import {
@@ -115,7 +115,13 @@ const scrubs = new WeakMap<MioRuntimeService, ClaudeMirrorScrubs>()
  */
 export async function scrubBotToolSecrets(runtime: MioRuntimeService, bot: Bot): Promise<void> {
   await readBotToolServers(botHomeFolder(bot))
-  if (bot.agent !== 'claude' || !existsSync(botToolSignInFolder(bot.id))) {
+  if (
+    bot.agent !== 'claude' ||
+    !(await access(botToolSignInFolder(bot.id)).then(
+      () => true,
+      () => false
+    ))
+  ) {
     return
   }
   let state = scrubs.get(runtime)

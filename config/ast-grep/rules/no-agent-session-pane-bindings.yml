@@ -1,0 +1,46 @@
+# #14615 (15efc87e35c5, 2026-08-17, STA-2069, "bind agent status to the pane
+# its session was spawned into") pinned provider session ids to their spawn
+# pane: AgentSessionPaneBindings (a source-scoped Map bounded at 512, cleared
+# per dying PTY) consulted at hook ingest by resolveBoundPaneOverride inside
+# normalizeHookBodyAgentSessionPane, fed by bindAgentSessionPane /
+# clearAgentSessionPaneBindingsForPty on the agent-hooks server and by spawn
+# plumbing - resolveSpawnStartupShell, pinClaudeLaunchSessionId with
+# isClaudeSessionSelector, isClaudeExecutableToken,
+# readHookBodyProviderSessionId, isFullyModelableStartupCommand. #15295
+# (2f0f9a8a397, 2026-08-18) reverted it the next day on three counts: the
+# shared-daemon premise does not reproduce on Claude Code 2.1.233, the real
+# failure (#9236) is scoped to backgrounded sessions and was fixed properly in
+# #15304, and resolveBoundPaneOverride misattributes a session resumed into
+# another pane onto its original pane. findClaudeExecutableIndex, isValidPaneKey
+# and the observations.rebind() path (kept from #14706 by the revert) stayed
+# live and are not pinned; SESSION_ID_RE is left out because live upstream
+# session-id regexes share the name. Fork and upstream grep clean for these
+# ids today.
+id: no-agent-session-pane-bindings
+language: typescript
+severity: error
+message: |
+  This is the spawn-time agent session pane binding from #14615 (15efc87e35c5):
+  AgentSessionPaneBindings mapped provider session ids to the pane Orca spawned
+  them into, and resolveBoundPaneOverride rewrote posted pane keys at ingest.
+  #15295 (2f0f9a8a397) reverted it the next day - the shared-daemon premise
+  does not reproduce, the real failure (#9236) is a backgrounded-session bug
+  fixed in #15304, and the binding misattributes a session resumed into
+  another pane onto its original pane. None of these ids ever came back. Fix
+  backgrounded-session attribution at the source (#15304) instead of reviving
+  the spawn-time binding registry.
+note: 'If spawn-time pane bindings are genuinely needed again, add `// ast-grep-ignore: no-agent-session-pane-bindings -- <reason>` above the match.'
+files:
+  - '**/src/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(AgentSessionPaneBindings|AgentSessionPaneBinding|agentSessionPaneBindings|bindAgentSessionPane|clearAgentSessionPaneBindingsForPty|resolveBoundPaneOverride|normalizeHookBodyAgentSessionPane|readHookBodyProviderSessionId|isFullyModelableStartupCommand|resolveSpawnStartupShell|pinClaudeLaunchSessionId|isClaudeSessionSelector|isClaudeExecutableToken)$'
+    - kind: property_identifier
+      regex: '^(AgentSessionPaneBindings|AgentSessionPaneBinding|agentSessionPaneBindings|bindAgentSessionPane|clearAgentSessionPaneBindingsForPty|resolveBoundPaneOverride|normalizeHookBodyAgentSessionPane|readHookBodyProviderSessionId|isFullyModelableStartupCommand|resolveSpawnStartupShell|pinClaudeLaunchSessionId|isClaudeSessionSelector|isClaudeExecutableToken)$'
+    - kind: shorthand_property_identifier
+      regex: '^(AgentSessionPaneBindings|AgentSessionPaneBinding|agentSessionPaneBindings|bindAgentSessionPane|clearAgentSessionPaneBindingsForPty|resolveBoundPaneOverride|normalizeHookBodyAgentSessionPane|readHookBodyProviderSessionId|isFullyModelableStartupCommand|resolveSpawnStartupShell|pinClaudeLaunchSessionId|isClaudeSessionSelector|isClaudeExecutableToken)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(AgentSessionPaneBindings|AgentSessionPaneBinding|agentSessionPaneBindings|bindAgentSessionPane|clearAgentSessionPaneBindingsForPty|resolveBoundPaneOverride|normalizeHookBodyAgentSessionPane|readHookBodyProviderSessionId|isFullyModelableStartupCommand|resolveSpawnStartupShell|pinClaudeLaunchSessionId|isClaudeSessionSelector|isClaudeExecutableToken)$'
+    - kind: type_identifier
+      regex: '^(AgentSessionPaneBindings|AgentSessionPaneBinding|agentSessionPaneBindings|bindAgentSessionPane|clearAgentSessionPaneBindingsForPty|resolveBoundPaneOverride|normalizeHookBodyAgentSessionPane|readHookBodyProviderSessionId|isFullyModelableStartupCommand|resolveSpawnStartupShell|pinClaudeLaunchSessionId|isClaudeSessionSelector|isClaudeExecutableToken)$'

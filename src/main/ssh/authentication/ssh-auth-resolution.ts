@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs'
 import type { BaseAgent, ParsedKey } from 'ssh2'
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
 import type { SshResolvedConfig } from '../config/ssh-g-config-resolution'
@@ -32,9 +31,7 @@ export type SkippedIdentityFiles = Map<string, string>
 
 export function findDefaultKeyFile(skipped?: SkippedIdentityFiles): PrivateKeyFile | undefined {
   for (const keyPath of DEFAULT_KEY_PATHS) {
-    const key = existsSync(resolveSshConfigHomePath(keyPath))
-      ? readPrivateKey(keyPath, skipped)
-      : undefined
+    const key = readPrivateKey(keyPath, skipped)
     if (key) {
       return key
     }

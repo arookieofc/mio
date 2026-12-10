@@ -308,7 +308,9 @@ describe('acquireMiodInstanceLock', () => {
 
 describe('instance lock heartbeat', () => {
   function withHeartbeat(run: () => void): void {
-    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] })
+    vi.useFakeTimers({
+      toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date']
+    })
     try {
       run()
     } finally {

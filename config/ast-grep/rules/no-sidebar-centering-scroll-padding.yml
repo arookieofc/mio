@@ -1,0 +1,34 @@
+# Upstream reworked sidebar reveal centering twice and reverted both the
+# next day. #8019 (d280a7cbe8d3, 2026-07-09, "Make sidebar reveal always
+# jump instantly instead of smooth-scrolling") added the scroll-padding
+# centering for boundary sidebar rows with the SidebarCenteringScrollPadding
+# helpers; #8036 (830024dc2ec4, 2026-07-09) removed the temporary centering
+# again. 70ff47ea90f1 (2026-07-10) reverted #8019 and db9bae81bd06
+# (2026-07-10) reverted #8036, both clearing the sidebar jumpiness
+# regression. The centering vocabulary never came back. Fork and upstream
+# grep clean for these ids today.
+id: no-sidebar-centering-scroll-padding
+language: typescript
+severity: error
+message: |
+  This is the reverted sidebar centering scroll-padding vocabulary:
+  #8019 (d280a7cbe8d3) added the scroll-padding centering for boundary
+  sidebar rows, #8036 (830024dc2ec4) removed it again the same day, and
+  70ff47ea90f1 / db9bae81bd06 reverted both for the jumpiness
+  regression. Keep the live revealElementInScrollContainer reveal
+  vocabulary instead of reintroducing the centering padding.
+note: 'If the sidebar centering scroll padding is genuinely needed again, add `// ast-grep-ignore: no-sidebar-centering-scroll-padding -- <reason>` above the match.'
+files:
+  - '**/src/renderer/src/components/sidebar/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(SidebarCenteringScrollPadding|getCenteringScrollPadding|getElementCenteringScrollPadding|makeScrollContainer)$'
+    - kind: property_identifier
+      regex: '^(SidebarCenteringScrollPadding|getCenteringScrollPadding|getElementCenteringScrollPadding|makeScrollContainer)$'
+    - kind: shorthand_property_identifier
+      regex: '^(SidebarCenteringScrollPadding|getCenteringScrollPadding|getElementCenteringScrollPadding|makeScrollContainer)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(SidebarCenteringScrollPadding|getCenteringScrollPadding|getElementCenteringScrollPadding|makeScrollContainer)$'
+    - kind: type_identifier
+      regex: '^(SidebarCenteringScrollPadding|getCenteringScrollPadding|getElementCenteringScrollPadding|makeScrollContainer)$'

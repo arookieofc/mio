@@ -1,3 +1,4 @@
+import { startRepeatingTimer } from '../../../lib/repeating-timer'
 import {
   getRuntimeMetadataPath,
   type RuntimeMetadata
@@ -77,15 +78,16 @@ export function watchRuntimeMetadataOwnership(
     return inFlight
   }
 
-  const timer = setInterval(
-    () => void check(),
-    options.pollIntervalMs ?? RUNTIME_METADATA_OWNERSHIP_POLL_MS
+  const timer = startRepeatingTimer(
+    () => check(),
+    options.pollIntervalMs ?? RUNTIME_METADATA_OWNERSHIP_POLL_MS,
+    { unref: true }
   )
   // Discovery bookkeeping must not keep the process alive.
   timer.unref?.()
   return {
     check,
-    stop: () => clearInterval(timer)
+    stop: () => timer.stop()
   }
 }
 

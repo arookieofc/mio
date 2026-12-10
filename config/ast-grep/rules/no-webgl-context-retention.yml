@@ -1,0 +1,31 @@
+# Upstream retained WebGL contexts to improve Windows terminal
+# performance and reverted it the same day. #7085 (2ce9314acb8a,
+# 2026-07-02, "Improve Windows terminal performance: retain WebGL
+# contexts, warm first ConPTY") added the pane-level WebGL context
+# retention with its suspended-pane cache; 78d3a37b90df (2026-07-02,
+# "Revert WebGL context retention") backed it out. The retention
+# vocabulary never came back. Fork and upstream grep clean for these ids
+# today.
+id: no-webgl-context-retention
+language: typescript
+severity: error
+message: |
+  This is the same-day-reverted WebGL context retention: #7085
+  (2ce9314acb8a) added the pane-level suspended-context cache and
+  78d3a37b90df reverted it. Dispose and recreate WebGL contexts on
+  visibility resume instead of reintroducing the retention cache.
+note: 'If the WebGL context retention is genuinely needed again, add `// ast-grep-ignore: no-webgl-context-retention -- <reason>` above the match.'
+files:
+  - '**/src/renderer/src/lib/pane-manager/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(RETAINED_WEBGL_PANE_CAP|clearRetainedWebglPanes|createAttachedPane|fireContextLoss|retainSuspendedWebglPane|retainedPanes|retainedWebglPaneCount|shouldRetainSuspendedWebglContexts|stubCommonGlobals|unretainWebglPane)$'
+    - kind: property_identifier
+      regex: '^(RETAINED_WEBGL_PANE_CAP|clearRetainedWebglPanes|createAttachedPane|fireContextLoss|retainSuspendedWebglPane|retainedPanes|retainedWebglPaneCount|shouldRetainSuspendedWebglContexts|stubCommonGlobals|unretainWebglPane)$'
+    - kind: shorthand_property_identifier
+      regex: '^(RETAINED_WEBGL_PANE_CAP|clearRetainedWebglPanes|createAttachedPane|fireContextLoss|retainSuspendedWebglPane|retainedPanes|retainedWebglPaneCount|shouldRetainSuspendedWebglContexts|stubCommonGlobals|unretainWebglPane)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(RETAINED_WEBGL_PANE_CAP|clearRetainedWebglPanes|createAttachedPane|fireContextLoss|retainSuspendedWebglPane|retainedPanes|retainedWebglPaneCount|shouldRetainSuspendedWebglContexts|stubCommonGlobals|unretainWebglPane)$'
+    - kind: type_identifier
+      regex: '^(RETAINED_WEBGL_PANE_CAP|clearRetainedWebglPanes|createAttachedPane|fireContextLoss|retainSuspendedWebglPane|retainedPanes|retainedWebglPaneCount|shouldRetainSuspendedWebglContexts|stubCommonGlobals|unretainWebglPane)$'

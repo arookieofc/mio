@@ -1,0 +1,168 @@
+id: no-acp-restart-keepalive
+valid:
+  - |
+    export const MAX_LISTED_CHAT_KEYS = 1_024
+
+    export function listedProviderRelayInfo(): number {
+      return MAX_LISTED_CHAT_KEYS
+    }
+
+    export async function settleUnansweredSpawn(chatKey: string): Promise<void> {
+      void chatKey
+    }
+  - |
+    const CHAT_FOLDER_RE = /^[0-9a-f]{16}$/
+
+    export function chatFolderNameOf(sessionId: string): string {
+      return CHAT_FOLDER_RE.test(sessionId) ? sessionId.slice(0, 16) : ''
+    }
+
+    export function sweepChatFoldersNow(root: string): void {
+      void root
+    }
+  - |
+    async function makeWritable(path: string): Promise<void> {
+      void path
+    }
+
+    export async function removeFolder(path: string): Promise<void> {
+      await makeWritable(path)
+    }
+  - |
+    export function acpSpecRelays(): boolean {
+      return true
+    }
+
+    export function acpLaunchNote(auth: string | undefined): string {
+      return auth ?? '-'
+    }
+
+    const acpTempRoot = (dataRoot: string) => dataRoot
+invalid:
+  - |
+    const CHAT_FOLDER = /^[0-9a-f]{16}$/
+    const OWNER_FILE = '.orca-chat'
+    const CHAT_RESWEEP_MS = 5 * 60_000
+
+    export function chatFolderName(sessionId: string): string {
+      return CHAT_FOLDER.test(sessionId) ? sessionId : ''
+    }
+
+    export function sweepChatFoldersSoon(root: string): void {
+      void CHAT_RESWEEP_MS
+      void OWNER_FILE
+    }
+  - |
+    export type RunningChatAsk = { chatKey: string; relayId?: string }
+
+    export async function listChatRelays(ask: RunningChatAsk): Promise<string[]> {
+      return ask.relayId ? [ask.relayId] : []
+    }
+
+    export async function providerRelayRunningRelays(ask: RunningChatAsk) {
+      return listChatRelays(ask)
+    }
+
+    export async function providerRelayRunningChats() {
+      await relayAcpStructuredLaunch()
+    }
+
+    async function relayAcpStructuredLaunch(): Promise<void> {}
+  - |
+    export type AcpPrivateTemp<Connection> = {
+      path: string
+      connect: (launch: { env: Record<string, string> }) => Connection
+    }
+
+    const tempEnv = (path: string) => ({ TMPDIR: path, TEMP: path, TMP: path })
+    const runSweeps = new Map<string, Promise<void> | true>()
+
+    export async function sweepRunFolders(root: string): Promise<void> {
+      runSweeps.set(root, true)
+    }
+
+    export async function oneRunFolder(root: string): Promise<AcpPrivateTemp<unknown>> {
+      return { path: root, connect: (launch) => void tempEnv(launch.env.TMPDIR ?? '') as never }
+    }
+  - |
+    const NO_SAVED_ACCOUNT = '-'
+
+    export function acpKeptLaunchAccount(note: string | undefined): string | null {
+      return note === undefined ? NO_SAVED_ACCOUNT : note.split(' ')[0]
+    }
+
+    export function acpKeptAuthDiffers(a: string | undefined, b: string | undefined): boolean {
+      return acpKeptLaunchAccount(a) !== acpKeptLaunchAccount(b)
+    }
+  - |
+    export function noteField(note: string | undefined, field: string): string | undefined {
+      if (note === undefined) return undefined
+      const hit = note.split(' ').find((part) => part.startsWith(field + '='))
+      return hit === undefined ? undefined : hit.slice(field.length + 1)
+    }
+
+    export function noteFor(env: Record<string, string>): string {
+      return noteField(env.LAUNCH_NOTE, 'for') ?? ''
+    }
+  - |
+    type KeepaliveSweep = {
+      chatFolder: string
+      emptyChatFolder: boolean
+      countLaunch: number
+    }
+
+    const UNPROVEN_EXIT_RECHECK_MS = 2 * 60_000
+
+    export function sweepStateOf(folder: string, emptied: boolean, launches: number) {
+      const chatFolder = folder
+      const emptyChatFolder = emptied
+      const countLaunch = launches
+      return { chatFolder, emptyChatFolder, countLaunch }
+    }
+  - |
+    const AGY_SIGN_IN_ENV = /^(GEMINI_|GOOGLE_|CLOUDSDK_)/i
+
+    export function acpLaunchAuthDigest(env: Record<string, string>): string {
+      return Object.keys(env).filter((key) => AGY_SIGN_IN_ENV.test(key)).join(',')
+    }
+
+    export function acpLaunchAccountKey(account: string): string {
+      return account.toLowerCase()
+    }
+
+    export async function recordChatFolderRelay(path: string): Promise<void> {
+      void path
+    }
+
+    export function chatFolderLeftBehind(root: string, chat: string): string {
+      return root + '/' + chat
+    }
+
+    export function liveLaunch(root: string, name: string): boolean {
+      return countLaunch(root, name, 0) > 0
+    }
+  - |
+    import { readdir, writeFile } from 'node:fs/promises'
+
+    export async function listRoot(root: string): Promise<string[] | null> {
+      return readdir(root).catch(() => null)
+    }
+
+    const chatSweeps = new Map<string, Promise<void> | true>()
+    const chatSweepNext = new Map<string, number>()
+    const removingChat = new Map<string, Promise<void>>()
+
+    export async function sweepChatFolders(root: string): Promise<void> {
+      chatSweeps.set(root, true)
+      chatSweepNext.set(root, 0)
+      removingChat.set(root, Promise.resolve())
+      await writeOwner(root)
+    }
+
+    async function writeOwner(path: string): Promise<void> {
+      await writeFile(path + '/.orca-chat', '')
+    }
+
+    export async function emptyOrSetAside(path: string): Promise<void> {
+      await sweepChatFolders(path)
+    }

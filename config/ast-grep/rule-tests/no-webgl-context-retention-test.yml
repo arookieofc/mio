@@ -1,0 +1,28 @@
+id: no-webgl-context-retention
+valid:
+  - |
+    const renderer = pane.getRenderer()
+  - |
+    renderer.dispose()
+invalid:
+  - |
+    const retiredNoWebglContextRetention = {
+      RETAINED_WEBGL_PANE_CAP: 1,
+      clearRetainedWebglPanes: 1,
+      createAttachedPane: 1,
+      fireContextLoss: 1,
+      retainSuspendedWebglPane: 1,
+      retainedPanes: 1,
+      retainedWebglPaneCount: 1,
+      shouldRetainSuspendedWebglContexts: 1,
+      stubCommonGlobals: 1,
+      unretainWebglPane: 1,
+    }
+  - |
+    const cap = RETAINED_WEBGL_PANE_CAP
+  - |
+    retainSuspendedWebglPane(pane)
+  - |
+    clearRetainedWebglPanes()
+  - |
+    const keep = shouldRetainSuspendedWebglContexts()

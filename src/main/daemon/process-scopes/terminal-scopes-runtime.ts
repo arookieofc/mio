@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { access } from 'node:fs/promises'
 import { userManagerEnv } from './daemon-cgroup-scope'
 import { warnWhenRealtimeTimeoutIsZero } from './daemon-rttime-limit'
 import { setPtyActiveProcessLimit } from '../../windows/windows-pty-job'
@@ -48,19 +48,26 @@ export function isTerminalScopeWrapper(processName: string): boolean {
 
 const SESSION_KEYS = ['DBUS_SESSION_BUS_ADDRESS', 'XDG_RUNTIME_DIR'] as const
 
+function defaultSliceExists(path: string): Promise<boolean> {
+  return access(path).then(
+    () => true,
+    () => false
+  )
+}
+
 /** Reach the verified user manager, then restore the shell’s session variables inside its terminal scope. */
-export function wrapPtySpawnInTerminalScope(
+export async function wrapPtySpawnInTerminalScope(
   file: string,
   args: string[],
   env: Record<string, string>,
-  sliceExists: (path: string) => boolean = existsSync
-): { file: string; args: string[]; env: Record<string, string> } {
+  sliceExists: (path: string) => boolean | Promise<boolean> = defaultSliceExists
+): Promise<{ file: string; args: string[]; env: Record<string, string> }> {
   if (!active) {
     return { file, args, env }
   }
   const { scopes, log } = active
   // systemd-run would recreate a stopped slice without its original binding or limits.
-  if (!sliceExists(scopes.sliceCgroupPath)) {
+  if (!(await sliceExists(scopes.sliceCgroupPath))) {
     active = null
     log('terminal-scopes-slice-lost', {
       message: 'terminal scope slice lost; later terminals stay in the daemon scope'

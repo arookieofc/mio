@@ -1,0 +1,64 @@
+# Upstream #25075 (38255300d90, six squashed rounds) made a recorded
+# worktree removal refuse to delete a folder that is not the checkout it
+# started deleting. Round 1: a retried or resumed delete force-deleted
+# whatever sat at the recorded path, proven only by "git does not list
+# it and it has no .git", so an ordinary folder the user put there since
+# was deleted; acceptance began recording the checkout's identity --
+# device, inode, creation time -- and retry, startup finish, and the
+# in-slot check refused any folder that was not that directory. Round 2
+# kept inode and a real creation time only: the device number changes
+# when an external volume is reattached, and Windows reports a missing
+# creation time as a NEGATIVE number, not 0. Round 3 made every
+# background removal state the checkout identity it accepted, because a
+# new acceptance site that forgot the identity compiled clean and
+# silently wrote records no retry could ever finish. Round 4: a delete
+# that decided the folder was not the one it started deleting also
+# ended the workspace, or the next Delete of the same workspace went to
+# the cleanup that removes an Orca-created folder Git no longer lists
+# and deleted the user's folder after all. Round 6: the folder check ran
+# before the watcher gate and the delete-slot wait, so a folder
+# restored meanwhile with a copy of the checkout's .git file passed
+# Git's validation and git worktree remove --force deleted it; resume
+# and retry repeat the check inside the slot, right before Git
+# deletes. Rounds 3-6 also finished the migration: the identity left the
+# removal record entirely -- the final WorktreeRemovalRecord has no
+# identity field, and the in-slot isRecordedCheckout trusts Git's own
+# branch and head listing, not a stat fingerprint. Upstream's
+# daemon/AGENTS.md bans identifying an entry by birthtimeMs outright,
+# because Node documents it as sometimes holding the ctime. The fork
+# keeps the stat identity in one home: worktree-removal-gitdir-identity.ts
+# owns captureAcceptedCheckoutGuard, readCheckoutMarkerState,
+# readCheckoutMarkerIdentity, the re-stat race guard, and the
+# ${dev}:${ino} and ${gitdir}#${ino} identity keys (the second canonical
+# home, filesystem/host-tree-removal.ts, sits outside the removal
+# directories). This rule flags raw dev/ino/birthtime member reads
+# anywhere else in the worktree-removal directories -- the round-3
+# shape: a private read compiles clean and writes or trusts an identity
+# no retry can finish.
+id: no-private-checkout-identity-read
+language: typescript
+severity: error
+message: |
+  Checkout identity has one home: worktree-removal-gitdir-identity.ts owns
+  the accepted-checkout guard, the marker state readers, and the re-stat
+  race guard. A raw dev/ino/birthtime read beside them repeats upstream
+  #25075 round 3: a new acceptance site that forgot the identity compiled
+  clean and silently wrote removal records no retry could ever finish.
+  Read the identity through the guards and readers instead of lstat's
+  dev/ino/birthtime fields.
+note: 'If this file genuinely needs a raw stat identity, add `// ast-grep-ignore: no-private-checkout-identity-read -- <reason>` above the match.'
+files:
+  - '**/workspaces/removal/**'
+  - '**/git/worktrees/removal/**'
+  - '**/ipc/worktrees/removal/**'
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixture.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+  - '**/worktree-removal-gitdir-identity.ts'
+rule:
+  kind: member_expression
+  has:
+    field: property
+    regex: '^(dev|ino|birthtime(Ms|Ns)?)$'

@@ -1,19 +1,11 @@
-import {
-  existsSync,
-  lstatSync,
-  mkdirSync,
-  readFileSync,
-  readlinkSync,
-  renameSync,
-  rmSync
-} from 'node:fs'
+import { access, lstat, mkdir, readFile, readlink, rename, rm } from 'node:fs/promises'
 import { dirname, isAbsolute, join, normalize, relative, sep } from 'node:path'
 import {
   getMioManagedCodexHomePath,
   getSystemCodexHomePath
 } from '../../configuration/homes/codex-home-paths'
 import { listCodexSessionJsonlFilesIncrementally } from '../rollouts/codex-session-file-listing'
-import { linkCodexSessionFile, tryHardlinkCodexSessionFile } from '../rollouts/codex-session-link'
+import { linkCodexSessionFileAsync } from '../rollouts/codex-session-link'
 import type { CodexSessionBridgeIncrementalOptions } from '../rollouts/codex-session-file-listing'
 import { legacyCopyLocks } from './codex-legacy-session-copy-lock-holder'
 import {
@@ -65,12 +57,21 @@ export function startSystemCodexSessionBridgeInBackground(
   return task
 }
 
+async function pathExists(path: string): Promise<boolean> {
+  try {
+    await access(path)
+    return true
+  } catch {
+    return false
+  }
+}
+
 export async function syncSystemCodexSessionsIntoManagedHomeIncrementally(
   options: CodexSessionBridgeIncrementalOptions = {},
   sourceCodexHomePath?: string
 ): Promise<CodexSessionBridgeSummary> {
   const systemSessionsRoot = join(sourceCodexHomePath || getSystemCodexHomePath(), 'sessions')
-  if (!existsSync(systemSessionsRoot)) {
+  if (!(await pathExists(systemSessionsRoot))) {
     return { scannedFiles: 0, linkedFiles: 0 }
   }
 
@@ -81,7 +82,7 @@ export async function syncSystemCodexSessionsIntoManagedHomeIncrementally(
     bytes: LEGACY_COPY_READ_BUDGET_BYTES,
     limit: LEGACY_COPY_READ_BUDGET_BYTES
   }
-  const hasLegacyCopies = existsSync(join(managedHome, '.mio-session-copies'))
+  const hasLegacyCopies = await pathExists(join(managedHome, '.mio-session-copies'))
   try {
     for await (const systemSessionFilePath of listCodexSessionJsonlFilesIncrementally(
       systemSessionsRoot,
@@ -93,7 +94,7 @@ export async function syncSystemCodexSessionsIntoManagedHomeIncrementally(
       let bridged: boolean | 'existing' | 'missing'
       let mayBeMovedAside = hasLegacyCopies
       do {
-        bridged = bridgeSystemCodexSessionFile(
+        bridged = await bridgeSystemCodexSessionFile(
           systemSessionFilePath,
           managedSessionFilePath,
           relativePath,
@@ -118,7 +119,10 @@ export async function syncSystemCodexSessionsIntoManagedHomeIncrementally(
         }
       } while (bridged === 'missing')
       if (bridged === 'existing') {
-        if (hasLegacyCopies && existsSync(legacySessionCopyMarkerPath(managedHome, relativePath))) {
+        if (
+          hasLegacyCopies &&
+          (await pathExists(legacySessionCopyMarkerPath(managedHome, relativePath)))
+        ) {
           // Past the read budget a copy waits for a later pass; only its marker is hidden from older builds.
           await (readBudget.exhausted
             ? protectLegacySessionCopy({ managedHome, relativePath })
@@ -140,53 +144,54 @@ export async function syncSystemCodexSessionsIntoManagedHomeIncrementally(
   return summary
 }
 
-function bridgeSystemCodexSessionFile(
+async function bridgeSystemCodexSessionFile(
   systemSessionFilePath: string,
   managedSessionFilePath: string,
   relativePath: string,
   mayBeMovedAside = false
-): boolean | 'existing' | 'missing' {
-  if (existsSync(managedSessionFilePath)) {
+): Promise<boolean | 'existing' | 'missing'> {
+  if (await pathExists(managedSessionFilePath)) {
     return (
-      replaceSymlinkSessionBridgeWithHardlink(
+      (await replaceSymlinkSessionBridgeWithHardlink(
         systemSessionFilePath,
         managedSessionFilePath,
         relativePath
-      ) || 'existing'
+      )) || 'existing'
     )
   }
   // A swap may have stopped with the copy moved aside: linking the source here would hide its bytes.
   if (mayBeMovedAside) {
     return 'missing'
   }
-  mkdirSync(dirname(managedSessionFilePath), { recursive: true })
+  await mkdir(dirname(managedSessionFilePath), { recursive: true })
   return linkSystemCodexSessionFile(systemSessionFilePath, managedSessionFilePath, relativePath)
 }
 
-function linkSystemCodexSessionFile(
+async function linkSystemCodexSessionFile(
   sourcePath: string,
   targetPath: string,
   relativePath: string
-): boolean {
-  const linked = linkCodexSessionFile(sourcePath, targetPath)
+): Promise<boolean> {
+  const linked =
+    (await linkCodexSessionFileAsync(sourcePath, targetPath, { hardlinkOnly: false })) === 'linked'
   if (linked) {
-    clearLegacyCopiedSessionMarker(relativePath)
+    await clearLegacyCopiedSessionMarker(relativePath)
   }
   return linked
 }
 
-function replaceSymlinkSessionBridgeWithHardlink(
+async function replaceSymlinkSessionBridgeWithHardlink(
   sourcePath: string,
   targetPath: string,
   relativePath: string
-): boolean {
+): Promise<boolean> {
   let replacementPath: string | null = null
   try {
-    const targetStat = lstatSync(targetPath)
+    const targetStat = await lstat(targetPath)
     if (!targetStat.isSymbolicLink()) {
       return false
     }
-    const linkTarget = readlinkSync(targetPath)
+    const linkTarget = await readlink(targetPath)
     const absoluteLinkTarget = isAbsolute(linkTarget)
       ? linkTarget
       : join(dirname(targetPath), linkTarget)
@@ -195,12 +200,15 @@ function replaceSymlinkSessionBridgeWithHardlink(
     }
 
     replacementPath = `${targetPath}.mio-link-${process.pid}-${Date.now()}`
-    if (!tryHardlinkCodexSessionFile(sourcePath, replacementPath)) {
+    if (
+      (await linkCodexSessionFileAsync(sourcePath, replacementPath, { hardlinkOnly: true })) !==
+      'linked'
+    ) {
       return false
     }
-    rmSync(targetPath, { force: true })
-    renameSync(replacementPath, targetPath)
-    clearLegacyCopiedSessionMarker(relativePath)
+    await rm(targetPath, { force: true })
+    await rename(replacementPath, targetPath)
+    await clearLegacyCopiedSessionMarker(relativePath)
     return true
   } catch (error) {
     console.warn(
@@ -209,16 +217,16 @@ function replaceSymlinkSessionBridgeWithHardlink(
       error
     )
     if (replacementPath) {
-      rmSync(replacementPath, { force: true })
+      await rm(replacementPath, { force: true })
     }
   }
   return false
 }
 
 /** Keep resume scans coherent until legacy copies can be replaced with links. */
-export function getLegacyCopiedCodexSessionBridgeScanPreference(
+export async function getLegacyCopiedCodexSessionBridgeScanPreference(
   sessionFilePath: string
-): LegacyCopiedCodexSessionBridgeScanPreference | null {
+): Promise<LegacyCopiedCodexSessionBridgeScanPreference | null> {
   const managedSessionsRoot = join(getMioManagedCodexHomePath(), 'sessions')
   const relativePath = relative(managedSessionsRoot, sessionFilePath)
   if (
@@ -229,7 +237,7 @@ export function getLegacyCopiedCodexSessionBridgeScanPreference(
   ) {
     return null
   }
-  const marker = readLegacyCopiedSessionMarker(relativePath)
+  const marker = await readLegacyCopiedSessionMarker(relativePath)
   if (!marker) {
     return null
   }
@@ -237,10 +245,10 @@ export function getLegacyCopiedCodexSessionBridgeScanPreference(
   let targetMatchesMarker = false
   let sourceMatchesMarker = false
   try {
-    targetMatchesMarker = fileStatsMatchMarker(lstatSync(sessionFilePath), marker, 'target')
+    targetMatchesMarker = fileStatsMatchMarker(await lstat(sessionFilePath), marker, 'target')
   } catch {}
   try {
-    sourceMatchesMarker = fileStatsMatchMarker(lstatSync(marker.sourcePath), marker, 'source')
+    sourceMatchesMarker = fileStatsMatchMarker(await lstat(marker.sourcePath), marker, 'source')
   } catch {}
 
   return {
@@ -252,10 +260,15 @@ export function getLegacyCopiedCodexSessionBridgeScanPreference(
   }
 }
 
-function readLegacyCopiedSessionMarker(relativePath: string): LegacyCopiedSessionMarker | null {
+async function readLegacyCopiedSessionMarker(
+  relativePath: string
+): Promise<LegacyCopiedSessionMarker | null> {
   try {
     return parseLegacyCopiedSessionMarker(
-      readFileSync(legacySessionCopyMarkerPath(getMioManagedCodexHomePath(), relativePath), 'utf-8')
+      await readFile(
+        legacySessionCopyMarkerPath(getMioManagedCodexHomePath(), relativePath),
+        'utf-8'
+      )
     )
   } catch {
     return null
@@ -272,6 +285,6 @@ function fileStatsMatchMarker(
   return stat.size === expectedSize && stat.mtimeMs === expectedMtimeMs
 }
 
-function clearLegacyCopiedSessionMarker(relativePath: string): void {
-  rmSync(legacySessionCopyMarkerPath(getMioManagedCodexHomePath(), relativePath), { force: true })
+async function clearLegacyCopiedSessionMarker(relativePath: string): Promise<void> {
+  await rm(legacySessionCopyMarkerPath(getMioManagedCodexHomePath(), relativePath), { force: true })
 }

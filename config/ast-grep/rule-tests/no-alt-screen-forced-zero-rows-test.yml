@@ -1,0 +1,13 @@
+id: no-alt-screen-forced-zero-rows
+valid:
+  - |
+    controller.serializeBuffer!(ptyId, { scrollbackRows: MOBILE_SUBSCRIBE_SCROLLBACK_ROWS })
+invalid:
+  - |
+    controller.serializeBuffer!(ptyId, {
+      scrollbackRows: MOBILE_SUBSCRIBE_SCROLLBACK_ROWS,
+      altScreenForcesZeroRows: true,
+    })
+  - |
+    const altScreenForcesZeroRows = bufferKind === 'alt-screen'
+    if (altScreenForcesZeroRows) return { scrollbackRows: 0 }

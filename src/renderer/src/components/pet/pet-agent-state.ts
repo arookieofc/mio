@@ -31,7 +31,7 @@ export function nextPetDragAnimation(
 }
 
 export type PetAnimationInput = {
-  entries: AgentStatusEntry[]
+  entries: Iterable<AgentStatusEntry>
   acknowledgedAgentsByPaneKey: Record<string, number>
   dragging: boolean
   dragAnimation: PetDragAnimation
@@ -41,7 +41,7 @@ export type PetAnimationInput = {
 }
 
 function agentStateAnimation(
-  entries: AgentStatusEntry[],
+  entries: Iterable<AgentStatusEntry>,
   acknowledgedAgentsByPaneKey: Record<string, number>,
   now: number,
   staleAfterMs: number

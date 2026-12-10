@@ -1,0 +1,11 @@
+id: no-scrollback-capture-and-flush
+valid:
+  - |
+    flushBuffers(leaves)
+invalid:
+  - |
+    const retiredNoScrollbackCaptureAndFlush = {
+      captureAndFlush: 1,
+    }
+  - |
+    captureAndFlush(pane, restore)

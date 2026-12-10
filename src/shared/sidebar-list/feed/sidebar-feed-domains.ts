@@ -1,4 +1,5 @@
 import * as z from 'zod'
+import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import {
   DesktopSidebarFactsSchema,
   type DesktopSidebarFacts
@@ -101,7 +102,7 @@ const entityParsers = {
   pairedServerRows: entityParser(
     PairedServerRowsSnapshotSchema.shape.servers.element.shape.rows.element
   ),
-  repoIcons: entityParser(z.string())
+  repoIcons: entityParser(lazyZodSchema(() => z.string()))
 }
 
 function readKeyedDomain<Entity, Key extends string>(

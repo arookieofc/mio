@@ -28,7 +28,7 @@ export const VM_HANDLERS: Record<string, CommandHandler> = {
     const shouldProvision = flags.get('provision') === true || flags.get('connect') === true
     const result = shouldProvision
       ? await doctorRecipeWithProvision(repoPath, recipeId)
-      : doctorRecipe(repoPath, recipeId)
+      : await doctorRecipe(repoPath, recipeId)
     if (json) {
       console.log(JSON.stringify(result, null, 2))
     } else {
@@ -40,7 +40,7 @@ export const VM_HANDLERS: Record<string, CommandHandler> = {
   }
 }
 
-function doctorRecipe(repoPath: string, recipeId: string): DoctorResult {
+async function doctorRecipe(repoPath: string, recipeId: string): Promise<DoctorResult> {
   const yamlPath = join(repoPath, 'mio.yaml')
   if (!existsSync(yamlPath)) {
     return {
@@ -65,7 +65,7 @@ function doctorRecipe(repoPath: string, recipeId: string): DoctorResult {
     message: hooks ? 'mio.yaml parsed successfully.' : 'mio.yaml has no supported Mio config.',
     ...(hooks ? {} : { remediation: 'Add an environmentRecipes entry to mio.yaml.' })
   }
-  const result = doctorEphemeralVmRecipe({
+  const result = await doctorEphemeralVmRecipe({
     repoPath,
     recipeId,
     recipes: hooks?.environmentRecipes ?? [],
@@ -116,7 +116,7 @@ async function doctorRecipeWithProvision(
   repoPath: string,
   recipeId: string
 ): Promise<DoctorResult> {
-  const baseline = doctorRecipe(repoPath, recipeId)
+  const baseline = await doctorRecipe(repoPath, recipeId)
   if (!baseline.ok) {
     return {
       ...baseline,

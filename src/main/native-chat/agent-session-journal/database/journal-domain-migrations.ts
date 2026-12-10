@@ -1,5 +1,5 @@
 import type Database from '../../../sqlite/sync-database'
-import { runJournalTransaction } from './journal-database'
+import { runJournalTransaction } from './journal-database-worker'
 import { JOURNAL_DOMAIN_SCHEMA_001 } from './journal-domain-schema-001'
 import { ensureJournalConnectorRepliesSchema } from '../connector-replies/journal-connector-replies-schema'
 import { ensureJournalRetirePending } from './journal-retire-pending'

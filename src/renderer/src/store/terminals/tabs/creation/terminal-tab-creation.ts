@@ -23,7 +23,6 @@ import { dedupeTabOrder } from '../../../../../../shared/workspace-layout/tab-gr
 import { createNonSecureContextUuid as createBrowserUuid } from '../../../../../../shared/identifiers/non-secure-context-uuid'
 import { emptySplitGroup, splitGroupEntries } from '../../../slices/tabs/tabs-group-actions'
 import { applyDefaultChatPanelLayout } from '../../../slices/tabs/chat-panel-layout'
-import { resolveWorkspaceMode } from '../../../../app-shell/workspace-mode'
 import { ownsGlobalSelection } from '../../../workspaces/selection/global-selection-owner'
 import { MIO_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
 import {
@@ -271,8 +270,7 @@ export function createTerminalTabCreationActions(
             [tab.id, singlePaneLayoutSnapshot(initialLeafId, options?.initialPtyId)]
           ])
         }
-        const mode = resolveWorkspaceMode(s.settings)
-        return { ...patch, ...applyDefaultChatPanelLayout(patch, worktreeId, mode) }
+        return { ...patch, ...applyDefaultChatPanelLayout(patch, worktreeId) }
       })
       // Switch point: main writes the tab under these ids before any later command names it.
       if (MIO_LAYOUT_OWNER_IS_MAIN) {

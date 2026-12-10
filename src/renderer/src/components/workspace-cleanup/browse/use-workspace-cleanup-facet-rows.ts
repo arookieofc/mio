@@ -2,6 +2,10 @@ import { useMemo } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { useAppStore } from '@/store/index'
 import { getLiveAgentStatusByWorktreeId } from '@/lib/workspace/activity/worktree-activity-state'
+import { getWorktreeVisitTimestamp } from '@/lib/workspace/activation/worktree-visit-recency'
+import { getWorktreeHostIdentity } from '../../../../../shared/worktree/host-qualified-identity'
+import { getWorkspaceCleanupCandidateHostId } from '../../../../../shared/workspace-cleanup/workspace-cleanup-host-identity'
+import type { LiveAgentWorktreeStatus } from '../../../../../shared/sidebar-list/feed-facts/workspace-activity-facts'
 import { translateWorkspaceBoardStatusLabel } from '@/components/sidebar/workspace-status/presentation/workspace-board-status-label'
 import type { HostedReviewProvider } from '../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import type { WorkspaceCleanupCandidate } from '../../../../../shared/workspace-cleanup/workspace-cleanup'
@@ -75,6 +79,9 @@ const EMPTY_FACET_OPTIONS: WorkspaceCleanupFacetOptions = Object.freeze({
   reviewProviders: Object.freeze([])
 })
 
+const EMPTY_VISITS: Record<string, number> = {}
+const EMPTY_LIVE_AGENT_STATUS: Record<string, LiveAgentWorktreeStatus> = {}
+
 /** Join renderer signals with existing workspace-space scan sizes; cache by candidate identity so unchanged streaming rows skip downstream work. */
 export function useWorkspaceCleanupFacetRows({
   candidates,
@@ -99,13 +106,45 @@ export function useWorkspaceCleanupFacetRows({
       settings: s.settings,
       // Statuses are a top-level UI-slice field, not part of GlobalSettings.
       workspaceStatuses: s.workspaceStatuses,
-      lastVisitedAtByWorktreeId: s.lastVisitedAtByWorktreeId,
-      agentStatusByPaneKey: s.agentStatusByPaneKey,
-      tabsByWorktree: s.tabsByWorktree,
       dismissals: s.workspaceCleanupDismissals,
       spaceWorktrees: s.workspaceSpaceAnalysis?.worktrees ?? null,
       spaceMeasurements: s.workspaceSpaceMeasurements
     }))
+  )
+  const lastVisitedAtByWorktreeId = useAppStore(
+    useShallow((s) => {
+      if (candidates.length === 0) {
+        return EMPTY_VISITS
+      }
+      const picked: Record<string, number> = {}
+      for (const candidate of candidates) {
+        const owner = {
+          id: candidate.worktreeId,
+          hostId: getWorkspaceCleanupCandidateHostId(candidate)
+        }
+        const visitedAt = getWorktreeVisitTimestamp(s.lastVisitedAtByWorktreeId, owner)
+        if (visitedAt !== undefined) {
+          picked[getWorktreeHostIdentity(owner)] = visitedAt
+        }
+      }
+      return picked
+    })
+  )
+  const liveAgentStatusRecord = useAppStore(
+    useShallow((s) => {
+      if (candidates.length === 0) {
+        return EMPTY_LIVE_AGENT_STATUS
+      }
+      const all = getLiveAgentStatusByWorktreeId(s.agentStatusByPaneKey, s.tabsByWorktree, now)
+      const picked: Record<string, LiveAgentWorktreeStatus> = {}
+      for (const candidate of candidates) {
+        const status = all.get(candidate.worktreeId)
+        if (status !== undefined) {
+          picked[candidate.worktreeId] = status
+        }
+      }
+      return picked
+    })
   )
   const { hostedReviewCache, repos, settings, worktreesByRepo } = sources
   const candidateIdCounts = useMemo(
@@ -131,8 +170,8 @@ export function useWorkspaceCleanupFacetRows({
     [repos, sources.workspaceStatuses, worktreesByRepo, languageRevision]
   )
   const liveAgentStatusByWorktreeId = useMemo(
-    () => getLiveAgentStatusByWorktreeId(sources.agentStatusByPaneKey, sources.tabsByWorktree, now),
-    [now, sources.agentStatusByPaneKey, sources.tabsByWorktree]
+    () => new Map<string, LiveAgentWorktreeStatus>(Object.entries(liveAgentStatusRecord)),
+    [liveAgentStatusRecord]
   )
   // Dismissals use host-qualified identities; bare worktree IDs never match (STA-4343).
   const dismissedIdentities = useMemo(
@@ -174,7 +213,7 @@ export function useWorkspaceCleanupFacetRows({
           worktreeById: facetContext.worktreeById,
           workspaceStatuses: facetContext.workspaceStatuses,
           sizeBytesByWorktreeId: sizeByWorktreeId,
-          lastVisitedAtByWorktreeId: sources.lastVisitedAtByWorktreeId,
+          lastVisitedAtByWorktreeId,
           liveAgentStatusByWorktreeId,
           reviewInfoByWorktreeId,
           dismissedIdentities
@@ -185,10 +224,10 @@ export function useWorkspaceCleanupFacetRows({
       candidates,
       dismissedIdentities,
       facetContext,
+      lastVisitedAtByWorktreeId,
       liveAgentStatusByWorktreeId,
       reviewInfoByWorktreeId,
-      sizeByWorktreeId,
-      sources.lastVisitedAtByWorktreeId
+      sizeByWorktreeId
     ]
   )
 

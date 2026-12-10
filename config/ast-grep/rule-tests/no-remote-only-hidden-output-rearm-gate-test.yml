@@ -1,0 +1,19 @@
+id: no-remote-only-hidden-output-rearm-gate
+valid:
+  - 'function rearm(ptyId: string, opts: { snapshotPending?: boolean } = {}): boolean { if (!isRemoteExecutionHostPtyId(ptyId) && opts.snapshotPending !== true) { return false } session.cycles += 1; return true }'
+  - 'function completionEligible(ptyId: string): boolean { return !isRemoteExecutionHostPtyId(ptyId) }'
+  - 'function shouldDetach(ptyId: string, isWakeRecord: boolean): boolean { if (ptyId && !isRemoteExecutionHostPtyId(ptyId) && !isWakeRecord) { return false } return true }'
+  - 'function rearm(ptyId: string): boolean { if (!isRemoteExecutionHostPtyId(ptyId)) { return false; session.note() } return true }'
+invalid:
+  - 'function rearm(ptyId: string): boolean { if (!isRemoteExecutionHostPtyId(ptyId)) { return false } return true }'
+  - 'session.rearmHiddenOutputRestoreInsteadOfWarning = function (ptyId: string): boolean { if (!isRemoteExecutionHostPtyId(ptyId)) { return false } session.cycles += 1; return true }'
+---
+id: no-remote-only-hidden-output-rearm-gate-tsx
+valid:
+  - 'function rearm(ptyId: string, opts: { snapshotPending?: boolean } = {}): boolean { if (!isRemoteExecutionHostPtyId(ptyId) && opts.snapshotPending !== true) { return false } session.cycles += 1; return true }'
+  - 'function completionEligible(ptyId: string): boolean { return !isRemoteExecutionHostPtyId(ptyId) }'
+  - 'function shouldDetach(ptyId: string, isWakeRecord: boolean): boolean { if (ptyId && !isRemoteExecutionHostPtyId(ptyId) && !isWakeRecord) { return false } return true }'
+  - 'function rearm(ptyId: string): boolean { if (!isRemoteExecutionHostPtyId(ptyId)) { return false; session.note() } return true }'
+invalid:
+  - 'function rearm(ptyId: string): boolean { if (!isRemoteExecutionHostPtyId(ptyId)) { return false } return true }'
+  - 'session.rearmHiddenOutputRestoreInsteadOfWarning = function (ptyId: string): boolean { if (!isRemoteExecutionHostPtyId(ptyId)) { return false } session.cycles += 1; return true }'

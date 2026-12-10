@@ -1,16 +1,32 @@
 import { readFileSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
+
+function snapshotReadError(error: unknown): null | undefined {
+  const code =
+    typeof error === 'object' && error !== null && 'code' in error ? error.code : undefined
+  if (code === 'ENOENT' || code === 'ENOTDIR') {
+    return null
+  }
+  // Unreadable snapshots cannot prove that a later credential belongs to this login.
+  return undefined
+}
 
 /** The bytes of a managed home's auth.json, null when absent, undefined when unreadable. */
 export function readLoginAuthSnapshot(authJsonPath: string): string | null | undefined {
   try {
     return readFileSync(authJsonPath, 'utf-8')
   } catch (error) {
-    const code = (error as NodeJS.ErrnoException).code
-    if (code === 'ENOENT' || code === 'ENOTDIR') {
-      return null
-    }
-    // Unreadable snapshots cannot prove that a later credential belongs to this login.
-    return undefined
+    return snapshotReadError(error)
+  }
+}
+
+export async function readLoginAuthSnapshotAsync(
+  authJsonPath: string
+): Promise<string | null | undefined> {
+  try {
+    return await readFile(authJsonPath, 'utf-8')
+  } catch (error) {
+    return snapshotReadError(error)
   }
 }
 

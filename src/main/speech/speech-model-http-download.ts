@@ -1,4 +1,5 @@
-import { createWriteStream, rmSync } from 'node:fs'
+import { createWriteStream } from 'node:fs'
+import { rm } from 'node:fs/promises'
 import { pipeline } from 'node:stream/promises'
 import {
   DOWNLOAD_IDLE_TIMEOUT_MS,
@@ -157,38 +158,34 @@ export abstract class SpeechModelHttpDownload {
           (parsedLength <= 0 || parsedLength === contentRange.end - contentRange.start + 1)
 
         if (resumeOffset > 0 && response.statusCode === 206 && !resumed) {
-          // Discard unverified ranges; appending them could silently corrupt the model.
-          try {
-            rmSync(dest)
-          } catch {
-            // best-effort
-          }
           const activeRequest = request
           const rangeError: HttpStatusError = new Error(
             `Invalid Content-Range for resume at byte ${resumeOffset}`
           )
           rangeError.retryable = true
-          rejectOnce(rangeError)
           activeRequest?.abort()
+          // Discard unverified ranges; appending them could silently corrupt the model.
+          void rm(dest, { force: true })
+            .catch(() => {})
+            .finally(() => rejectOnce(rangeError))
           return
         }
 
         if (response.statusCode !== 200 && !resumed) {
-          if (response.statusCode === 416) {
-            // 416 rejects the resume offset; discard the partial and restart.
-            try {
-              rmSync(dest)
-            } catch {
-              // best-effort
-            }
-          }
           const activeRequest = request
           const statusError: HttpStatusError = new Error(`HTTP ${response.statusCode}`)
           statusError.httpStatusCode = response.statusCode
           statusError.retryAfterMs = parseRetryAfterMs(response.headers['retry-after'])
-          rejectOnce(statusError)
           // Abort the error body so retries do not leave unowned transfers.
           activeRequest?.abort()
+          if (response.statusCode === 416) {
+            // 416 rejects the resume offset; discard the partial and restart.
+            void rm(dest, { force: true })
+              .catch(() => {})
+              .finally(() => rejectOnce(statusError))
+            return
+          }
+          rejectOnce(statusError)
           return
         }
 

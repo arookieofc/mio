@@ -1,5 +1,6 @@
 // Claim checks and deletion marks arbitrate with sends in the same journal database.
 // Retain claimed uploads while any recorded chat holds them; resume interrupted deletions on later sweeps.
+import { startRepeatingTimer } from '../../lib/repeating-timer'
 
 import { readdir, stat } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -129,14 +130,13 @@ export function startAgentSessionAttachmentSweeps(
       })
   }
   const initial = setTimeout(run, options.initialDelayMs)
-  const interval = setInterval(run, options.intervalMs)
+  const interval = startRepeatingTimer(run, options.intervalMs, { unref: true })
   initial.unref?.()
-  interval.unref?.()
   return {
     stop: () => {
       stopped = true
       clearTimeout(initial)
-      clearInterval(interval)
+      interval.stop()
     }
   }
 }

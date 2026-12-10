@@ -16,7 +16,7 @@ export function claimJournalSqlItemInputs(
   const userItems = publication.items.filter(
     (item) => item.body.kind === 'message' && item.body.role === 'user'
   )
-  const goals = new JournalGoalAttachmentInverse(target.sessionId)
+  const goals = new JournalGoalAttachmentInverse()
   if (command.facts?.goals) {
     goals.adopt(command.facts.goals)
   }

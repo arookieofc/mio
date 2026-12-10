@@ -1,0 +1,72 @@
+# Upstream #26553 (51e28956ebe9, four squashed rounds) stopped a chat's
+# queue from refusing a queued card because 20 were waiting, and kept
+# the queue from covering the chat. Its round 2 deleted the count-and-
+# budget gate from structured-agent-session-queued-messages.ts:
+#
+#   export const QUEUED_MESSAGES_MAX_COUNT = 20
+#   export const QUEUED_MESSAGES_MAX_TOTAL_BYTES = 1024 * 1024
+#
+#   if (unsettled.length >= QUEUED_MESSAGES_MAX_COUNT || bytes > QUEUED_MESSAGES_MAX_TOTAL_BYTES) {
+#     return { code: 'agent_session_operation_invalid', message: 'The message queue is full. Send again after the current turn ends.' }
+#   }
+#
+# The count refused a card the byte budget still had room for -- twenty
+# waiting cards blocked the next one whatever it published -- while the
+# fixed 1 MiB byte cap ignored what the session could actually send.
+# Round 3 replaced both with one bound: the bytes the queue's unsettled
+# cards publish, sized from the transport (half of what the runtime can
+# spare after the history page) with one maximal message reserved for
+# the person:
+#
+#   QUEUED_MESSAGES_PUBLISHED_MAX_BYTES = (REMOTE_RUNTIME_MAX_OUTBOUND_JSON_BYTES - AGENT_SESSION_HISTORY_MAX_PAGE_BYTES) / 2
+#   QUEUED_MESSAGES_PERSON_RESERVE_BYTES = MAX_PROMPT_BYTES + 1024
+#   queuedMessagesPublishedBytesRefusal(journal, body, fromPerson)
+#
+# The fork's queue admission already lives byte-bound in
+# agent-session-journal (queued-messages/queued-message-published-bytes.ts)
+# and agent-session-wire
+# (delivery/structured-agent-session-queued-published-bytes.ts). This
+# rule fires on any >= or > count cap against a queued/unsettled card
+# collection's .length/.size in those two directories, so the 20-card
+# shape cannot return. Drain/emptiness checks (=== 0, > 0), byte-budget
+# guards, and the journal-legacy-* bounded read of an older Mio's
+# on-disk queue stay clean.
+id: no-queued-card-count-cap
+language: typescript
+severity: error
+message: |
+  A chat's queue is bounded only by the bytes its unsettled cards
+  publish, never by a card count. Upstream #26553 deleted the 20-card
+  QUEUED_MESSAGES_MAX_COUNT limit after it refused queued cards the
+  byte budget still had room for. Do not reintroduce a count cap; bound
+  the queue by published bytes instead (queuedMessagesPublishedBytesRefusal).
+note: 'If this genuinely bounds something other than queue admission (e.g. a bounded read of legacy on-disk data), add `// ast-grep-ignore: no-queued-card-count-cap -- <reason>` above the match.'
+files:
+  - '**/agent-session-journal/**'
+  - '**/agent-session-wire/**'
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixture.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+  - '**/journal-legacy-*'
+rule:
+  all:
+    - kind: binary_expression
+    - has:
+        field: operator
+        regex: ^(>=|>)$
+    - has:
+        field: left
+        all:
+          - kind: member_expression
+          - has:
+              field: object
+              regex: queued|unsettled
+          - has:
+              field: property
+              regex: ^(length|size)$
+    - not:
+        has:
+          field: right
+          regex: ^0$

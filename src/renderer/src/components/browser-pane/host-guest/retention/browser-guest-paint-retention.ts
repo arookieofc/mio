@@ -1,4 +1,3 @@
-import { useMemo } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { useAppStore } from '../../../../store/index'
 import { useBrowserMobileDriverForAny } from '../../../../runtime/browser/ownership/browser-mobile-driver-state'
@@ -27,8 +26,6 @@ export function collectBrowserPageIds(
     tab.pageIds && tab.pageIds.length > 0 ? tab.pageIds : [tab.activePageId ?? tab.id]
   )
 }
-const NO_BROWSER_TABS_BY_WORKTREE: Record<string, BrowserTabPageIdSource[]> = {}
-
 export function useWorktreeBrowserPageIds(worktreeId: string): readonly string[] {
   return useAppStore(
     useShallow((state) => collectBrowserPageIds(state.browserTabsByWorktree[worktreeId]))
@@ -44,15 +41,26 @@ export function useBrowserGuestPaintRetention(browserPageIds: readonly string[])
 
 // Scan only for hidden callers. Include automation bootstrap: mobile driving starts after guest registration, so driver-only gating would deadlock a cold phone screencast.
 export function useAnyBrowserGuestNeedsPaint(enabled: boolean): boolean {
-  const browserTabsByWorktree = useAppStore((state) =>
-    enabled ? state.browserTabsByWorktree : NO_BROWSER_TABS_BY_WORKTREE
-  )
-  const browserPageIds = useMemo(
-    () =>
-      enabled
-        ? Object.values(browserTabsByWorktree).flatMap((tabs) => collectBrowserPageIds(tabs))
-        : NO_BROWSER_PAGE_IDS,
-    [browserTabsByWorktree, enabled]
+  const browserPageIds = useAppStore(
+    useShallow((state) => {
+      if (!enabled) {
+        return NO_BROWSER_PAGE_IDS
+      }
+      const ids: string[] = []
+      for (const tabs of Object.values(state.browserTabsByWorktree)) {
+        if (!tabs || tabs.length === 0) {
+          continue
+        }
+        for (const tab of tabs) {
+          if (tab.pageIds && tab.pageIds.length > 0) {
+            ids.push(...tab.pageIds)
+          } else {
+            ids.push(tab.activePageId ?? tab.id)
+          }
+        }
+      }
+      return ids.length > 0 ? ids : NO_BROWSER_PAGE_IDS
+    })
   )
   return useBrowserGuestPaintRetention(browserPageIds)
 }

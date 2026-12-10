@@ -3,7 +3,6 @@ import {
   getEnvironmentData,
   isMainThread,
   parentPort,
-  setEnvironmentData,
   threadId,
   threadName
 } from 'node:worker_threads'
@@ -13,49 +12,38 @@ import {
   isLargeWorkerMessage,
   type WorkerMessageShape
 } from './worker-message-shape'
+import {
+  HEAP_USED,
+  LARGE_SEND_LOG_KEY,
+  LAST_AT,
+  LAST_BYTES,
+  LAST_DEPTH,
+  LAST_ITEMS,
+  LAST_KIND,
+  LAST_TRUNCATED,
+  MAX_BYTES,
+  MAX_KIND,
+  ownerIndex,
+  PRODUCED_BYTES,
+  ROLE,
+  SENDS,
+  sharedLedger,
+  SLOT_BYTES,
+  SLOTS,
+  TEXT_BYTES
+} from './worker-send-ledger-host'
 import type { WorkerThreadRole } from './worker-thread-roles'
 
-/**
- * Each worker writes what it last posted to its parent into shared memory before posting, so the
- * main thread's diagnostics and the hang watchdog can name a sender even when the main thread is
- * stuck receiving that message. Fixed size: SLOTS workers, no allocation per send.
- */
-const LEDGER_KEY = 'mio.worker-send-ledger.v1'
-const LARGE_SEND_LOG_KEY = 'mio.worker-large-send-log.v1'
-const SLOTS = 48
-const SLOT_BYTES = 192
-const TEXT_BYTES = 40
-const OWNER = 0
-const LAST_DEPTH = 4
-const SENDS = 8
-const LAST_AT = 16
-const LAST_BYTES = 24
-const LAST_ITEMS = 32
-const MAX_BYTES = 40
-const HEAP_USED = 48
-const LAST_TRUNCATED = 56
-const ROLE = 64
-const LAST_KIND = ROLE + TEXT_BYTES
-const MAX_KIND = LAST_KIND + TEXT_BYTES
-const PRODUCED_BYTES = MAX_KIND + TEXT_BYTES
+export {
+  ensureWorkerSendLedger,
+  readWorkerSendLedger,
+  releaseWorkerSendLedgerSlot,
+  setWorkerLargeSendLog,
+  type WorkerSendLedgerEntry
+} from './worker-send-ledger-host'
+
 // Bun's getHeapStatistics walks the heap (~7 ms a call); only the Bun unit-test shards run there.
 const UNDER_BUN = process.versions.bun !== undefined
-
-function sharedLedger(): SharedArrayBuffer | undefined {
-  const ledger = getEnvironmentData(LEDGER_KEY)
-  return ledger instanceof SharedArrayBuffer ? ledger : undefined
-}
-
-function ownerIndex(slot: number): number {
-  return (slot * SLOT_BYTES + OWNER) / 4
-}
-
-/** Main thread, before spawning: workers created afterwards inherit the ledger. */
-export function ensureWorkerSendLedger(): void {
-  if (isMainThread && !sharedLedger()) {
-    setEnvironmentData(LEDGER_KEY, new SharedArrayBuffer(SLOTS * SLOT_BYTES))
-  }
-}
 
 function writeText(view: DataView, offset: number, text: string): void {
   for (let index = 0; index < TEXT_BYTES; index += 1) {
@@ -141,24 +129,4 @@ function logLargeSend(path: string, role: string, shape: WorkerMessageShape): vo
     ...shape,
     heapUsedMB: Math.round(getHeapStatistics().used_heap_size / 2 ** 20)
   })
-}
-
-/**
- * The parent frees an exited worker's slot; thread ids are never reused in a process. A worker
- * whose parent was killed first keeps its slot until the process ends (only nested workers).
- */
-export function releaseWorkerSendLedgerSlot(owner: number): void {
-  const ledger = sharedLedger()
-  if (!ledger) {
-    return
-  }
-  const owners = new Int32Array(ledger)
-  for (let slot = 0; slot < SLOTS; slot += 1) {
-    if (Atomics.load(owners, ownerIndex(slot)) === owner) {
-      // Clear while still owned, then publish the slot as free.
-      new Uint8Array(ledger, slot * SLOT_BYTES + 4, SLOT_BYTES - 4).fill(0)
-      Atomics.compareExchange(owners, ownerIndex(slot), owner, 0)
-      return
-    }
-  }
 }

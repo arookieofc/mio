@@ -1,18 +1,11 @@
 // Verify/start in staging, then publish by rename; commit precedes cleanup so later failures cannot undo installation.
 
 import { randomUUID } from 'node:crypto'
-import { existsSync } from 'node:fs'
-import { chmod, lstat, mkdir, rename, rm, statfs } from 'node:fs/promises'
+import { access, chmod, lstat, mkdir, rename, rm, statfs } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import { renameFileWithWindowsRetryAsync } from '../../shared/file-write/windows-retry-file-operations'
-import {
-  excerptAgentFailureOutput,
-  sanitizeAgentFailureDetail,
-  stripAnsiControlSequences
-} from '../../shared/source-control/ai/generation/commit-message-agent-output'
 import type { ManagedRuntimeOperation } from '../../shared/agent-launch/installation/managed-runtime-install'
 import { getMainHttpClient, type MainHttpClient } from '../network/http-client'
-import { redactString } from '../../shared/observability/redactor'
 import {
   resolveInstalledRuntimeRelease,
   ManagedRuntimeStartError,
@@ -20,8 +13,7 @@ import {
   writeRuntimeReleaseReceipt,
   type ManagedRuntime,
   type ManagedRuntimeMember,
-  type ManagedRuntimePin,
-  type ManagedRuntimeStartFailure
+  type ManagedRuntimePin
 } from './managed-runtime-release'
 import { verifyFileSha256 } from './pinned-runtime-materializer'
 import { extractPinnedZipMembers } from './pinned-zip-members'
@@ -57,12 +49,21 @@ export type RuntimeReleaseInstall = {
   commit: () => void
 }
 
+async function pathExists(path: string): Promise<boolean> {
+  try {
+    await access(path)
+    return true
+  } catch {
+    return false
+  }
+}
+
 export async function installRuntimeRelease(input: RuntimeReleaseInstall): Promise<void> {
   const { agent, root, pin, signal, publish } = input
   const { label } = input.runtime
   const folder = join(root, pin.version)
   await mkdir(root, { recursive: true })
-  if (existsSync(folder)) {
+  if (await pathExists(folder)) {
     const receiptCurrent = (): boolean =>
       resolveInstalledRuntimeRelease(root, pin).release?.current === true
     publish({ phase: 'verifying' })
@@ -155,7 +156,7 @@ export async function installRuntimeRelease(input: RuntimeReleaseInstall): Promi
     await verifyMembers(release, pin, label, signal)
     await validate(input, release)
     await writeRuntimeReleaseReceipt(release, pin)
-    if (existsSync(folder)) {
+    if (await pathExists(folder)) {
       await publishRename(folder, join(staging, 'damaged'), signal)
     }
     await publishRename(release, folder, signal)
@@ -230,42 +231,13 @@ function assertFreeSpace(
   }
 }
 
-/** The whole archive downloaded and its hash isn't the pinned one: the release itself differs. */
-class ArchiveHashMismatchError extends Error {}
-
-/** The downloaded release ran in its check and refused to start, or answered as another version. */
-class RuntimeStartRefusedError extends Error {
-  constructor(
-    message: string,
-    options: ErrorOptions,
-    readonly ranAndRefused: boolean
-  ) {
-    super(message, options)
-  }
-}
-
-/** A failure that recurs on every attempt: the whole archive isn't the pinned one, or the release
- *  ran and refused to start on this host. Timeouts, disk, network, HTTP and odd-sized bodies may pass. */
-export function isFinalInstallFailure(error: unknown): boolean {
-  return (
-    error instanceof ArchiveHashMismatchError ||
-    (error instanceof RuntimeStartRefusedError && error.ranAndRefused)
-  )
-}
-
-export function installFailureText(label: string, error: unknown, deadline: AbortSignal): string {
-  const message = error instanceof Error ? error.message : String(error)
-  if (deadline.aborted) {
-    return `Installing ${label} took longer than 45 minutes. Try again.`
-  }
-  return isChecksumMismatch(error)
-    ? `The ${label} download did not match its pinned checksum, so nothing was installed.`
-    : message
-}
-
-function isChecksumMismatch(error: unknown): boolean {
-  return error instanceof Error && /checksum mismatch/.test(error.message)
-}
+import {
+  ArchiveHashMismatchError,
+  isChecksumMismatch,
+  RuntimeStartRefusedError,
+  startFailureText
+} from './managed-runtime-install-failures'
+export { installFailureText, isFinalInstallFailure } from './managed-runtime-install-failures'
 
 async function validate(input: RuntimeReleaseInstall, folder: string): Promise<void> {
   const { runtime, pin, signal } = input
@@ -281,26 +253,6 @@ async function validate(input: RuntimeReleaseInstall, folder: string): Promise<v
         (observed?.kind === 'exit' && !observed.exit.processless && !observed.exit.outcomeLost)
     )
   })
-}
-
-function startFailureText(failure: ManagedRuntimeStartFailure): string {
-  switch (failure.kind) {
-    case 'timeout':
-      return `It timed out after ${Math.round(failure.timeoutMs / 1000)} seconds.`
-    case 'version': {
-      const answered = sanitizeAgentFailureDetail(
-        redactString(stripAnsiControlSequences(failure.answered))
-      )
-      return `It answered as version ${answered ?? 'unknown'}, expected ${failure.expected}.`
-    }
-    case 'exit': {
-      const { code, signal } = failure.exit
-      const status = code !== null ? `code ${code}` : `signal ${signal ?? 'unknown'}`
-      const stderr = redactString(stripAnsiControlSequences(failure.stderr))
-      const detail = sanitizeAgentFailureDetail(excerptAgentFailureOutput('', stderr))
-      return detail ? `It exited with ${status}: ${detail}` : `It exited with ${status}.`
-    }
-  }
 }
 
 async function verifyMembers(

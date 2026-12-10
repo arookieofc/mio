@@ -3,6 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { BOT_VIEW_KINDS } from '../../../../shared/bots/bot-change-scope'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
+import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { onBotsChanged } from '@/lib/bots-changed-window-event'
 import { callBotRpc, type BotRef } from '@/lib/bot-hosts'
 import type { BotTidyUpView } from '../../../../shared/bots/bot-tidy-up'
@@ -72,8 +73,12 @@ export function useBotTidyUp(bot: BotRef): BotTidyUpControls {
     if (!running) {
       return
     }
-    const timer = setInterval(() => void load(), RUNNING_POLL_MS)
-    return () => clearInterval(timer)
+    return installWindowVisibilityInterval({
+      run: () => void load(),
+      runOnVisible: () => {},
+      intervalMs: RUNNING_POLL_MS,
+      slowWhileUnfocused: true
+    })
   }, [running, load])
 
   const tidyNow = useCallback(async (): Promise<void> => {

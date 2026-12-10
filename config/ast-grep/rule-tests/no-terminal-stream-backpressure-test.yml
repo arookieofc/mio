@@ -1,0 +1,64 @@
+id: no-terminal-stream-backpressure
+valid:
+  - |
+    const line = readLineFromSocket(socket)
+  - |
+    writeTerminalStream(data)
+invalid:
+  - |
+    const retiredNoTerminalStreamBackpressure = {
+      MAX_PENDING_DAEMON_NOTIFICATIONS: 1,
+      PTY_IPC_CHUNK_CHARS: 1,
+      PTY_MAX_IPC_CHUNKS_PER_FLUSH: 1,
+      PendingDaemonNotification: 1,
+      PendingStreamEvent: 1,
+      STREAM_DATA_BACKPRESSURE_WARN_BYTES: 1,
+      STREAM_DATA_DRAIN_TIMEOUT_MS: 1,
+      STREAM_DATA_MAX_EVENTS_PER_FLUSH: 1,
+      STREAM_DATA_MAX_PAYLOAD_CHARS: 1,
+      STREAM_DATA_MAX_QUEUED_BYTES: 1,
+      UNCHANGED_AGENT_STATUS_UPDATE_MIN_INTERVAL_MS: 1,
+      activeMarker: 1,
+      cleanupWait: 1,
+      compactStreamDataBatch: 1,
+      connectRawSocket: 1,
+      createFakeSocket: 1,
+      disconnectGeneration: 1,
+      drainHandler: 1,
+      errorHandler: 1,
+      firstControl: 1,
+      flushedEvents: 1,
+      getQueuedDataForSession: 1,
+      handleTerminal: 1,
+      hasMigrationUnsupportedForPaneKey: 1,
+      inactiveMarker: 1,
+      inactivePane: 1,
+      isUnchangedAgentStatusHeartbeat: 1,
+      newStream: 1,
+      nextSessionData: 1,
+      oldStream: 1,
+      onStreamFailure: 1,
+      parseWrite: 1,
+      queuedDataBytes: 1,
+      queuedEvents: 1,
+      queuedSessionData: 1,
+      readSocketLine: 1,
+      releaseStreamHello: 1,
+      removeQueuedDataForSession: 1,
+      removedCloseHandler: 1,
+      removedDrainHandler: 1,
+      removedErrorHandler: 1,
+      sawStreamHello: 1,
+      secondControl: 1,
+      sendPtyData: 1,
+      staleClose: 1,
+      staleDrain: 1,
+      streamHelloGate: 1,
+      streamInputKey: 1,
+      warnedBackpressure: 1,
+      writeStreamEvent: 1,
+    }
+  - |
+    const batch = compactStreamDataBatch(events)
+  - |
+    const ev: PendingStreamEvent = parseWrite(data)

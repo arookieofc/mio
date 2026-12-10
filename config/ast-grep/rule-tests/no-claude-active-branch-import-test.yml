@@ -1,0 +1,64 @@
+id: no-claude-active-branch-import
+valid:
+  - |
+    export function decodeClaudeTranscriptLine(line: string): unknown {
+      const record: unknown = JSON.parse(line)
+      return mayBeClaudeConversationEntry(record) ? record : null
+    }
+    function mayBeClaudeConversationEntry(record: unknown): boolean {
+      return typeof record === 'object' && record !== null && 'message' in record
+    }
+  - |
+    import { MAX_LEGACY_IMPORT_RECORD_BYTES } from './journal-legacy-transcript-stream'
+    export function importJsonl(source: { content: string }) {
+      return { maxSourceBytes: MAX_LEGACY_IMPORT_RECORD_BYTES, content: source.content }
+    }
+  - |
+    export function createPiTranscriptCollector(
+      identify: (line: string, lineIndex: number) => string
+    ): { record(line: string, fallbackId: string, lineIndex: number): void } {
+      return { record: (line, fallbackId, lineIndex) => identify(line, lineIndex) }
+    }
+invalid:
+  - |
+    import { readClaudeActiveBranch } from './journal-claude-active-branch'
+    export async function openSavedChat(job: { filePath: string }, check: () => void) {
+      return readClaudeActiveBranch(job, check)
+    }
+  - |
+    import { createClaudeBranchIndex, OFF_BRANCH, NOT_LEAF, SIDECHAIN } from './journal-claude-branch-index'
+    export function newIndex() {
+      const index = createClaudeBranchIndex()
+      return index === null ? [OFF_BRANCH, NOT_LEAF, SIDECHAIN] : []
+    }
+  - |
+    import { importClaudeActiveBranch } from './journal-claude-import-worker'
+    export async function importSaved(job: { filePath: string }, signal: AbortSignal) {
+      return importClaudeActiveBranch(job, signal)
+    }
+  - |
+    export class ClaudeTranscriptChangedError extends Error {
+      constructor() {
+        super('The saved Claude conversation changed while it was read. Try again.')
+      }
+    }
+  - |
+    export async function run(job: { filePath: string }): Promise<ClaudeActiveBranchImport> {
+      const typed: ClaudeActiveBranchJob = job
+      const links: ClaudeToolLinks = { uses: [], results: [], source: null }
+      return { typed, links } as ClaudeActiveBranchImport
+    }
+  - |
+    export function summarize(job: unknown, imp: unknown) {
+      const ClaudeActiveBranchJob = job
+      const readClaudeActiveBranch = imp
+      return { ClaudeActiveBranchJob, readClaudeActiveBranch }
+    }
+  - |
+    export function destructure(result: unknown) {
+      const { createClaudeBranchIndex, OFF_BRANCH } = result as {
+        createClaudeBranchIndex: unknown
+        OFF_BRANCH: number
+      }
+      return { createClaudeBranchIndex, OFF_BRANCH }
+    }

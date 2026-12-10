@@ -7,7 +7,7 @@ import { OptionalString } from './rpc-param-primitives'
 export const GoogleCallParams = {
   botToken: OptionalString,
   callerSessionId: OptionalString,
-  account: z.string().trim().toLowerCase().email().max(320).optional()
+  account: lazyZodSchema(() => z.string().trim().toLowerCase().email().max(320).optional())
 }
 
 /** A Google id, ref or link, as a command takes it. */

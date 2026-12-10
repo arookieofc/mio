@@ -1,4 +1,5 @@
 import { isShellProcess } from '../../../../shared/agent-status/process/shell-process-detection'
+import { startRepeatingTimer, type RepeatingTimerHandle } from '../../../lib/repeating-timer'
 import type {
   RuntimeTerminalWait,
   RuntimeTerminalWaitBlockedReason
@@ -73,7 +74,7 @@ type QuietForegroundRead = {
 
 export class RuntimeTerminalIdlePolls {
   private readonly entries = new Set<IdlePollEntry>()
-  private sweepTimer: ReturnType<typeof setInterval> | null = null
+  private sweepTimer: RepeatingTimerHandle | null = null
   private readonly quietForegroundByPtyId = new Map<string, QuietForegroundRead>()
   /** Pending waits per pane: pane-shared read state lives until the last of them ends. */
   private readonly entriesByPtyId = new Map<string, Set<IdlePollEntry>>()
@@ -107,7 +108,7 @@ export class RuntimeTerminalIdlePolls {
     entry.waiter.cancelIdlePoll = () => this.stop(entry)
     // Share one sweep timer so idle main wakeups do not scale with waiter count.
     if (!this.sweepTimer) {
-      this.sweepTimer = setInterval(() => this.sweep(), this.deps.intervalMs)
+      this.sweepTimer = startRepeatingTimer(() => this.sweep(), this.deps.intervalMs)
     }
     // Probe weak ready immediately; short automation waits may expire before the next sweep.
     if (verdict?.kind === 'ready-weak') {
@@ -355,7 +356,7 @@ export class RuntimeTerminalIdlePolls {
     entry.waiter.cancelIdlePoll = null
     clearTimeout(entry.recheckTimer)
     if (this.entries.size === 0 && this.sweepTimer) {
-      clearInterval(this.sweepTimer)
+      this.sweepTimer.stop()
       this.sweepTimer = null
     }
   }

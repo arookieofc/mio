@@ -1,14 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto'
-import {
-  linkSync,
-  lstatSync,
-  readdirSync,
-  readFileSync,
-  realpathSync,
-  renameSync,
-  rmSync,
-  statSync
-} from 'node:fs'
+import { link, lstat, readdir, readFile, realpath, rename, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import process from 'node:process'
@@ -101,25 +92,29 @@ function isInside(root: string, path: string): boolean {
   return !fromRoot.startsWith('..') && !isAbsolute(fromRoot)
 }
 
-export function isTemporaryKeyDir(keyDir: string): boolean {
-  const roots = [tmpdir(), '/tmp', '/var/tmp'].flatMap((root) => {
-    try {
-      return [resolve(root), realpathSync(root)]
-    } catch {
-      return [resolve(root)]
-    }
-  })
+export async function isTemporaryKeyDir(keyDir: string): Promise<boolean> {
+  const roots = (
+    await Promise.all(
+      [tmpdir(), '/tmp', '/var/tmp'].map(async (root) => {
+        try {
+          return [resolve(root), await realpath(root)]
+        } catch {
+          return [resolve(root)]
+        }
+      })
+    )
+  ).flat()
   let target = resolve(keyDir)
   try {
-    target = realpathSync(target)
+    target = await realpath(target)
   } catch {}
   return roots.some((root) => isInside(root, target) || isInside(root, resolve(keyDir)))
 }
 
-export function readStoredRecord(statePath: string): RecordRead {
+export async function readStoredRecord(statePath: string): Promise<RecordRead> {
   let raw: string
   try {
-    raw = readFileSync(statePath, 'utf8')
+    raw = await readFile(statePath, 'utf8')
   } catch (error) {
     // Permission failures must not trigger key creation over an existing record.
     if (hasErrorCode(error, 'ENOENT')) {
@@ -140,7 +135,10 @@ export function readStoredRecord(statePath: string): RecordRead {
       }
 }
 
-export function publishRecordExclusively(path: string, record: StoredKeyState): string {
+export async function publishRecordExclusively(
+  path: string,
+  record: StoredKeyState
+): Promise<string> {
   const staging = `${path}.${process.pid}.${randomBytes(4).toString('hex')}.staging`
   try {
     // Master-key bytes must never be published with unrestricted permissions.
@@ -148,7 +146,7 @@ export function publishRecordExclusively(path: string, record: StoredKeyState): 
       return `its key record ${path} could not be restricted to this user`
     }
     try {
-      linkSync(staging, path)
+      await link(staging, path)
     } catch (error) {
       if (hasErrorCode(error, 'EEXIST')) {
         return 'exists'
@@ -160,21 +158,21 @@ export function publishRecordExclusively(path: string, record: StoredKeyState): 
   } catch (error) {
     return `its key record ${path} could not be written (${errorMessage(error)})`
   } finally {
-    rmSync(staging, { force: true })
+    await rm(staging, { force: true }).catch(() => {})
   }
 }
 
-export function replaceRecord(
+export async function replaceRecord(
   path: string,
   record: StoredKeyState,
   expected: StoredKeyState
-): string {
+): Promise<string> {
   const staging = `${path}.${process.pid}.${randomBytes(4).toString('hex')}.staging`
   try {
     if (!writeSecureFile(staging, JSON.stringify(record), { durable: true })) {
       return `its key record ${path} could not be restricted to this user`
     }
-    const current = readStoredRecord(path)
+    const current = await readStoredRecord(path)
     if (
       current.kind !== 'record' ||
       current.stored.backend !== expected.backend ||
@@ -182,23 +180,23 @@ export function replaceRecord(
     ) {
       return 'changed'
     }
-    renameSync(staging, path)
+    await rename(staging, path)
     bestEffortFsyncDirectorySync(dirname(path))
     return 'replaced'
   } catch (error) {
     return `its key record ${path} could not be written (${errorMessage(error)})`
   } finally {
-    rmSync(staging, { force: true })
+    await rm(staging, { force: true }).catch(() => {})
   }
 }
 
 /** Sweep only this machine's dead-writer staging files; NFS peer PIDs cannot be judged locally. */
-export function sweepStaleRecordStaging(statePath: string): void {
+export async function sweepStaleRecordStaging(statePath: string): Promise<void> {
   const dir = dirname(statePath)
   const prefix = `${basename(statePath)}.`
   let names: string[]
   try {
-    names = readdirSync(dir)
+    names = await readdir(dir)
   } catch {
     return
   }
@@ -212,9 +210,9 @@ export function sweepStaleRecordStaging(statePath: string): void {
     }
     const path = join(dir, name)
     try {
-      const stat = lstatSync(path)
-      if (stat.isFile() && (uid === null || stat.uid === uid)) {
-        rmSync(path, { force: true })
+      const entryStat = await lstat(path)
+      if (entryStat.isFile() && (uid === null || entryStat.uid === uid)) {
+        await rm(path, { force: true })
       }
     } catch {}
   }
@@ -227,7 +225,7 @@ export async function restrictExistingRecord(path: string): Promise<boolean> {
       return await restrictWindowsFile(path)
     }
     hardenExistingSecureFile(path)
-    return (statSync(path).mode & 0o077) === 0
+    return ((await stat(path)).mode & 0o077) === 0
   } catch {
     return false
   }

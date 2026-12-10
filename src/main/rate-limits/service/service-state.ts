@@ -1,4 +1,5 @@
 import type { LocalAccountRuntimeTarget } from '../../../shared/agent-accounts/local-account-runtime'
+import type { RepeatingTimerHandle } from '../../lib/repeating-timer'
 import type { RuntimeDesktopWindow } from '../../runtime/construction/runtime-desktop-surface'
 
 export type RateLimitDesktopWindow = RuntimeDesktopWindow & {
@@ -57,7 +58,7 @@ export abstract class RateLimitServiceState {
   protected miniMaxApiKeyConfigured = false
   protected zcodePlanApiKeyConfigured = false
   protected pollInterval: number = DEFAULT_POLL_MS
-  protected timer: ReturnType<typeof setInterval> | null = null
+  protected timer: RepeatingTimerHandle | null = null
   protected deferredStartupRefreshTimer: ReturnType<typeof setTimeout> | null = null
   // Coalesce focus/show/restore bursts into provider-throttled retries.
   protected lastActiveFailureRetryAtByProvider: Record<ActiveRateLimitProvider, number> = {

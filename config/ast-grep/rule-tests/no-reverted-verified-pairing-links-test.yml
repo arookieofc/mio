@@ -1,0 +1,43 @@
+id: no-reverted-verified-pairing-links
+valid:
+  - |
+    const offer = encodePairingOffer(payload)
+  - |
+    const qr = encodePairingQr(offer)
+  - |
+    const decoded = safeDecode(value)
+invalid:
+  - |
+    export const VERIFIED_PAIRING_LINK_HOST = 'pair.example.com'
+  - |
+    export const VERIFIED_PAIRING_LINK_PATH = '/pair'
+  - |
+    export const IOS_ASSOCIATED_DOMAINS = ['applinks:pair.example.com']
+  - |
+    export const PAIR_SCAN_LINK_REFUSED_NOTICE = 'refused'
+  - |
+    export const REFUSED_PATH = '/refused'
+  - |
+    export const PAIRING_ROUTES = ['/pair']
+  - |
+    export const DEV_CLIENT_HOST = 'localhost:8081'
+  - |
+    export function redirectIncomingPairingLink(link) {}
+  - |
+    export function toVerifiedPairingLink(code) {}
+  - |
+    export function buildVerifiedPairingLink(host, code) {}
+  - |
+    export function extractVerifiedPairingLinkCode(url) {}
+  - |
+    export function parseUrlUsingCustomBase(url, base) {}
+  - |
+    export function resolveRouterTarget(path) {}
+  - |
+    export function describePairingHost(host) {}
+  - |
+    export function parseOuterUrl(url) {}
+  - |
+    export type LinkRefusedNotice = { reason: string }
+  - |
+    const { routerParams } = route

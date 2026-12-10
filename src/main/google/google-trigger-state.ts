@@ -2,11 +2,11 @@
 // since when each bot has listened on an account. No secrets. It sits beside this runtime's own data,
 // not with the shared sign-ins: another Mio on this machine (mio serve, a dev build) has its own
 // rules and must not prune these.
-import { mkdirSync, readFileSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
-import { writeFileAtomically } from '../filesystem/atomic-file-publication'
+import { writeSecureFileAsync } from '../../shared/secure-storage/secure-file-async-write'
 import { getDataFile } from '../persistence/loading-store/user-data-path'
 
 const StateSchema = lazyZodSchema(() =>
@@ -31,9 +31,11 @@ export const googleTriggerStatePath = () => join(dirname(getDataFile()), 'mio-go
 
 export const listenerKey = (botId: string, account: string) => `${botId} ${account}`
 
-export function readGoogleTriggerState(path = googleTriggerStatePath()): GoogleTriggerState {
+export async function readGoogleTriggerState(
+  path = googleTriggerStatePath()
+): Promise<GoogleTriggerState> {
   try {
-    const parsed = StateSchema.safeParse(JSON.parse(readFileSync(path, 'utf-8')))
+    const parsed = StateSchema.safeParse(JSON.parse(await readFile(path, 'utf-8')))
     if (parsed.success) {
       return parsed.data
     }
@@ -43,10 +45,9 @@ export function readGoogleTriggerState(path = googleTriggerStatePath()): GoogleT
   return { accounts: {}, listeners: {} }
 }
 
-export function writeGoogleTriggerState(
+export async function writeGoogleTriggerState(
   state: GoogleTriggerState,
   path = googleTriggerStatePath()
-): void {
-  mkdirSync(dirname(path), { recursive: true })
-  writeFileAtomically(path, `${JSON.stringify(state)}\n`)
+): Promise<void> {
+  await writeSecureFileAsync(path, `${JSON.stringify(state)}\n`)
 }

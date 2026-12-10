@@ -1,0 +1,84 @@
+# Upstream decoupled feature copy from translated locale catalogs and
+# reverted it the same day. #8488 (a5e9e139b1c3, 2026-07-12, "Decouple
+# feature copy from translated locale catalogs") added the catalog
+# generation scripts in config/scripts with the CatalogKey /
+# LocalizationKey types in src/shared and the section-label helpers in
+# the right sidebar; #8500 (43e481b1c313, 2026-07-12) reverted the whole
+# scheme. deleteCatalogEntry stayed live and is not pinned. The TSX and
+# JavaScript documents below cover the sidebar and script-side names;
+# keep them in sync. Fork and upstream grep clean for these ids today.
+id: no-locale-catalog-decoupling
+language: typescript
+severity: error
+message: |
+  This is the same-day-reverted locale catalog decoupling: #8488
+  (a5e9e139b1c3) added the catalog generation scripts with the
+  CatalogKey / LocalizationKey types and section-label helpers, and
+  #8500 (43e481b1c313) reverted the decoupling. Keep feature copy in
+  the translated locale catalogs instead of reintroducing the parallel
+  catalog layer.
+note: 'If the locale catalog decoupling is genuinely needed again, add `// ast-grep-ignore: no-locale-catalog-decoupling -- <reason>` above the match.'
+files:
+  - '**/src/shared/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(CatalogKey|LocalizationKey)$'
+    - kind: property_identifier
+      regex: '^(CatalogKey|LocalizationKey)$'
+    - kind: shorthand_property_identifier
+      regex: '^(CatalogKey|LocalizationKey)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(CatalogKey|LocalizationKey)$'
+    - kind: type_identifier
+      regex: '^(CatalogKey|LocalizationKey)$'
+---
+id: no-locale-catalog-decoupling-tsx
+language: tsx
+severity: error
+message: |
+  This is the same-day-reverted locale catalog decoupling: #8488
+  (a5e9e139b1c3) added the catalog generation scripts with the
+  CatalogKey / LocalizationKey types and section-label helpers, and
+  #8500 (43e481b1c313) reverted the decoupling. Keep feature copy in
+  the translated locale catalogs instead of reintroducing the parallel
+  catalog layer.
+note: 'If the locale catalog decoupling is genuinely needed again, add `// ast-grep-ignore: no-locale-catalog-decoupling-tsx -- <reason>` above the match.'
+files:
+  - '**/src/renderer/src/components/right-sidebar/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(getConflictsSectionLabel|getSourceControlSectionLabel)$'
+    - kind: property_identifier
+      regex: '^(getConflictsSectionLabel|getSourceControlSectionLabel)$'
+    - kind: shorthand_property_identifier
+      regex: '^(getConflictsSectionLabel|getSourceControlSectionLabel)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(getConflictsSectionLabel|getSourceControlSectionLabel)$'
+    - kind: type_identifier
+      regex: '^(getConflictsSectionLabel|getSourceControlSectionLabel)$'
+---
+id: no-locale-catalog-decoupling-js
+language: javascript
+severity: error
+message: |
+  This is the same-day-reverted locale catalog decoupling: #8488
+  (a5e9e139b1c3) added the catalog generation scripts with the
+  CatalogKey / LocalizationKey types and section-label helpers, and
+  #8500 (43e481b1c313) reverted the decoupling. Keep feature copy in
+  the translated locale catalogs instead of reintroducing the parallel
+  catalog layer.
+note: 'If the locale catalog decoupling is genuinely needed again, add `// ast-grep-ignore: no-locale-catalog-decoupling-js -- <reason>` above the match.'
+files:
+  - '**/config/scripts/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(ALLOWLIST_CLASSIFICATIONS|AUDIT_PATH|BULK_REASONS|BatchBlobReader|CATALOG_PATH|COMMIT_CLASSIFICATIONS_PATH|CatalogKey|DENIED_MIGRATION|DISPOSITIONS_PATH|DYNAMIC_ALLOWLIST_PATH|FALLBACK_DRIFT_DISPOSITIONS|I18NEXT_OPTION_NAMES|LEGACY_DRIFT_REASON|LEGACY_GENERIC_ALLOWLIST_REASON|LEGACY_ORPHAN_REASON|LOCALIZATION_LOCALES|LocalizationKey|MIGRATION_ARGS|MIGRATION_ENV|MIGRATION_ENVIRONMENT|MIGRATION_FLAG|ORPHAN_DISPOSITIONS|PLACEHOLDER_NAME_RE|RESERVED_PLACEHOLDER_NAMES|REVIEWED_AUDIT_PATH|SOURCE_AREAS|STATE_RELATIVE_DIR|TEMPLATE_PATH|TRANSLATABLE_VALUE_CONTEXTS|allowlistEntryForCandidate|bootstrapLocale|catalogFromEntries|collectCallSitePlaceholderErrors|collectInconsistentFallbackValues|collectLocalizationSourceFiles|collectOptionNames|collectReviewedCorrectionHistory|commitAll|findAllowlistCountMismatches|formatDynamicReferences|formatPlaceholderErrors|generatedSource|interpolationVariableNames|isTranslatableValueContext|localizationCallRecord|objectLiteralStringBranches|parseLocalizationSource|readReviewedAudit|resolveBlobOids|reviewedAuditMatches|reviewedAuditValueMatches|reviewedByPolicy|revisionSpec|sortedObject|sourceHash|startGit|stateDocument|staticStringBranches|translatableContextKeyForValue|updateDispositions|validateAllowlist|validateBulkReasons|validateDispositionRecords|validateDynamicAllowlist|validateReviewedAudit|validateStateEntry|verifyTranslationState|writeAllowlistSnapshot|writeReviewedAudit)$'
+    - kind: property_identifier
+      regex: '^(ALLOWLIST_CLASSIFICATIONS|AUDIT_PATH|BULK_REASONS|BatchBlobReader|CATALOG_PATH|COMMIT_CLASSIFICATIONS_PATH|CatalogKey|DENIED_MIGRATION|DISPOSITIONS_PATH|DYNAMIC_ALLOWLIST_PATH|FALLBACK_DRIFT_DISPOSITIONS|I18NEXT_OPTION_NAMES|LEGACY_DRIFT_REASON|LEGACY_GENERIC_ALLOWLIST_REASON|LEGACY_ORPHAN_REASON|LOCALIZATION_LOCALES|LocalizationKey|MIGRATION_ARGS|MIGRATION_ENV|MIGRATION_ENVIRONMENT|MIGRATION_FLAG|ORPHAN_DISPOSITIONS|PLACEHOLDER_NAME_RE|RESERVED_PLACEHOLDER_NAMES|REVIEWED_AUDIT_PATH|SOURCE_AREAS|STATE_RELATIVE_DIR|TEMPLATE_PATH|TRANSLATABLE_VALUE_CONTEXTS|allowlistEntryForCandidate|bootstrapLocale|catalogFromEntries|collectCallSitePlaceholderErrors|collectInconsistentFallbackValues|collectLocalizationSourceFiles|collectOptionNames|collectReviewedCorrectionHistory|commitAll|findAllowlistCountMismatches|formatDynamicReferences|formatPlaceholderErrors|generatedSource|interpolationVariableNames|isTranslatableValueContext|localizationCallRecord|objectLiteralStringBranches|parseLocalizationSource|readReviewedAudit|resolveBlobOids|reviewedAuditMatches|reviewedAuditValueMatches|reviewedByPolicy|revisionSpec|sortedObject|sourceHash|startGit|stateDocument|staticStringBranches|translatableContextKeyForValue|updateDispositions|validateAllowlist|validateBulkReasons|validateDispositionRecords|validateDynamicAllowlist|validateReviewedAudit|validateStateEntry|verifyTranslationState|writeAllowlistSnapshot|writeReviewedAudit)$'
+    - kind: shorthand_property_identifier
+      regex: '^(ALLOWLIST_CLASSIFICATIONS|AUDIT_PATH|BULK_REASONS|BatchBlobReader|CATALOG_PATH|COMMIT_CLASSIFICATIONS_PATH|CatalogKey|DENIED_MIGRATION|DISPOSITIONS_PATH|DYNAMIC_ALLOWLIST_PATH|FALLBACK_DRIFT_DISPOSITIONS|I18NEXT_OPTION_NAMES|LEGACY_DRIFT_REASON|LEGACY_GENERIC_ALLOWLIST_REASON|LEGACY_ORPHAN_REASON|LOCALIZATION_LOCALES|LocalizationKey|MIGRATION_ARGS|MIGRATION_ENV|MIGRATION_ENVIRONMENT|MIGRATION_FLAG|ORPHAN_DISPOSITIONS|PLACEHOLDER_NAME_RE|RESERVED_PLACEHOLDER_NAMES|REVIEWED_AUDIT_PATH|SOURCE_AREAS|STATE_RELATIVE_DIR|TEMPLATE_PATH|TRANSLATABLE_VALUE_CONTEXTS|allowlistEntryForCandidate|bootstrapLocale|catalogFromEntries|collectCallSitePlaceholderErrors|collectInconsistentFallbackValues|collectLocalizationSourceFiles|collectOptionNames|collectReviewedCorrectionHistory|commitAll|findAllowlistCountMismatches|formatDynamicReferences|formatPlaceholderErrors|generatedSource|interpolationVariableNames|isTranslatableValueContext|localizationCallRecord|objectLiteralStringBranches|parseLocalizationSource|readReviewedAudit|resolveBlobOids|reviewedAuditMatches|reviewedAuditValueMatches|reviewedByPolicy|revisionSpec|sortedObject|sourceHash|startGit|stateDocument|staticStringBranches|translatableContextKeyForValue|updateDispositions|validateAllowlist|validateBulkReasons|validateDispositionRecords|validateDynamicAllowlist|validateReviewedAudit|validateStateEntry|verifyTranslationState|writeAllowlistSnapshot|writeReviewedAudit)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(ALLOWLIST_CLASSIFICATIONS|AUDIT_PATH|BULK_REASONS|BatchBlobReader|CATALOG_PATH|COMMIT_CLASSIFICATIONS_PATH|CatalogKey|DENIED_MIGRATION|DISPOSITIONS_PATH|DYNAMIC_ALLOWLIST_PATH|FALLBACK_DRIFT_DISPOSITIONS|I18NEXT_OPTION_NAMES|LEGACY_DRIFT_REASON|LEGACY_GENERIC_ALLOWLIST_REASON|LEGACY_ORPHAN_REASON|LOCALIZATION_LOCALES|LocalizationKey|MIGRATION_ARGS|MIGRATION_ENV|MIGRATION_ENVIRONMENT|MIGRATION_FLAG|ORPHAN_DISPOSITIONS|PLACEHOLDER_NAME_RE|RESERVED_PLACEHOLDER_NAMES|REVIEWED_AUDIT_PATH|SOURCE_AREAS|STATE_RELATIVE_DIR|TEMPLATE_PATH|TRANSLATABLE_VALUE_CONTEXTS|allowlistEntryForCandidate|bootstrapLocale|catalogFromEntries|collectCallSitePlaceholderErrors|collectInconsistentFallbackValues|collectLocalizationSourceFiles|collectOptionNames|collectReviewedCorrectionHistory|commitAll|findAllowlistCountMismatches|formatDynamicReferences|formatPlaceholderErrors|generatedSource|interpolationVariableNames|isTranslatableValueContext|localizationCallRecord|objectLiteralStringBranches|parseLocalizationSource|readReviewedAudit|resolveBlobOids|reviewedAuditMatches|reviewedAuditValueMatches|reviewedByPolicy|revisionSpec|sortedObject|sourceHash|startGit|stateDocument|staticStringBranches|translatableContextKeyForValue|updateDispositions|validateAllowlist|validateBulkReasons|validateDispositionRecords|validateDynamicAllowlist|validateReviewedAudit|validateStateEntry|verifyTranslationState|writeAllowlistSnapshot|writeReviewedAudit)$'

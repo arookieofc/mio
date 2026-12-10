@@ -1,0 +1,62 @@
+# Upstream #49061/#49075 (ab61de7adf5, 2026-11-25, reworked during the
+# bug bash) stopped the Markdown editor from relisting the whole
+# worktree on every save. An atomic save arrives as a create or rename
+# onto the .md path, so each save ran the full ripgrep listing twice --
+# once from the save path, which passed a bare force-fresh callback to
+# the save helper, and once more from the watcher, which treated any
+# in-root create/rename as a membership change. The reworked-away save
+# side:
+#
+#   saveMarkdownAndRefreshDocuments(content, onSave, () => refreshMarkdownDocuments(true))
+#
+# The rework gates both sides on the settled listing. The save side
+# (useMarkdownDocuments.ts) became:
+#
+#   const mdSave = useCallback(
+#     (content: string) =>
+#       saveMarkdownAndRefreshDocuments(content, onSave, async () => {
+#         const relativePath = worktreePath
+#           ? relativePathInsideRoot(worktreePath, activeFile.filePath)
+#           : null
+#         // Saving a listed document cannot change membership; only a new one needs a listing.
+#         if (relativePath === null || !isListed(relativePath)) {
+#           await refreshMarkdownDocuments(true)
+#         }
+#       }),
+#     [activeFile.filePath, isListed, onSave, refreshMarkdownDocuments, worktreePath]
+#   )
+#
+# and the watcher's changesDocumentMembership now rescans a create or
+# rename only when the path is not in the settled listing
+# (event.kind === 'delete' || event.isDirectory === true || !isListed(relativePath)),
+# while an armed or in-flight scan still advances freshAfter through the
+# isNeverListed fallback so a delete-then-recreate is not lost. Only the
+# latest listing, once settled, proves membership -- an in-flight one
+# may predate a delete. This rule pins the save side: a bare
+# `() => refresh...Documents(true)` callback can only ever force a
+# fresh full-worktree listing, so it cannot reappear in the markdown
+# document modules.
+id: no-unconditional-document-relist
+language: typescript
+severity: error
+message: |
+  This bare `() => refresh*Documents(true)` callback forces a fresh
+  full-worktree listing every time it runs. Saving a document the
+  settled listing already holds cannot change membership, so ordinary
+  saves must not relist. Compute the root-relative path of the saved
+  file and await the forced refresh only when it is null or not in the
+  settled listing, like mdSave in useMarkdownDocuments.ts.
+note: 'If a caller genuinely must force a fresh listing regardless of membership, add `// ast-grep-ignore: no-unconditional-document-relist -- <reason>` above the callback.'
+files:
+  - '**/components/editor/markdown/documents/**'
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixture.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  all:
+    - pattern: '() => $REFRESH(true)'
+constraints:
+  REFRESH:
+    regex: ^refresh\w*Documents$

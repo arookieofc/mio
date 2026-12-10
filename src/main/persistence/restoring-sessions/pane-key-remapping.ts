@@ -1,75 +1,72 @@
 import type { PersistedState } from '../../../shared/mio-profiles/persisted-state-types'
-import {
-  isTerminalLeafId,
-  makePaneKey,
-  parsePaneKey
-} from '../../../shared/workspace-layout/stable-pane-id'
+import { isTerminalLeafId, makePaneKey } from '../../../shared/workspace-layout/stable-pane-id'
 
-type PaneLeafRemap = Map<string, Map<string, string>>
+type PaneKeyRemaps = ReadonlyMap<string, string>
 
-function resolveRemappedPaneKey(
-  paneKey: string,
-  leafIdByInputLeafIdByTabId: PaneLeafRemap
-): string | null {
-  if (parsePaneKey(paneKey)) {
-    return null
+export function indexLegacyPaneKeyRemaps(
+  leafIdsByTab: ReadonlyMap<string, ReadonlyMap<string, string>>
+): PaneKeyRemaps {
+  const remaps = new Map<string, string>()
+  for (const [tabId, leaves] of leafIdsByTab) {
+    if (!tabId || tabId.includes(':')) {
+      continue
+    }
+    for (const [leafId, target] of leaves) {
+      if (leafId && leafId !== target && !isTerminalLeafId(leafId) && isTerminalLeafId(target)) {
+        remaps.set(`${tabId}:${leafId}`, makePaneKey(tabId, target))
+      }
+    }
   }
-  const delimiter = paneKey.indexOf(':')
-  if (delimiter <= 0 || delimiter === paneKey.length - 1) {
-    return null
-  }
-  const tabId = paneKey.slice(0, delimiter)
-  const remappedLeafId = leafIdByInputLeafIdByTabId.get(tabId)?.get(paneKey.slice(delimiter + 1))
-  // makePaneKey cannot throw here: tabId is non-empty and colon-free by construction.
-  return remappedLeafId && isTerminalLeafId(remappedLeafId)
-    ? makePaneKey(tabId, remappedLeafId)
-    : null
+  return remaps
 }
 
 function remapPaneKeys<T extends number>(
   values: Record<string, T> | undefined,
-  leafIdByInputLeafIdByTabId: PaneLeafRemap
+  remaps: PaneKeyRemaps
 ): { values: Record<string, T> | undefined; changed: boolean } {
-  // Classify first to avoid rebuilding large unchanged maps on every session write.
-  if (
-    !values ||
-    !Object.keys(values).some(
-      (paneKey) => resolveRemappedPaneKey(paneKey, leafIdByInputLeafIdByTabId) !== null
-    )
-  ) {
+  if (!values || remaps.size === 0) {
     return { values, changed: false }
   }
-
+  // Probe live legacy aliases, not the accumulated history in each record.
+  let changed = false
+  for (const paneKey of remaps.keys()) {
+    if (Object.prototype.propertyIsEnumerable.call(values, paneKey)) {
+      changed = true
+      break
+    }
+  }
+  if (!changed) {
+    return { values, changed }
+  }
   const next: Record<string, T> = {}
   for (const [paneKey, value] of Object.entries(values)) {
-    // Promoted UUID keys retain the largest value on collision.
-    const target = resolveRemappedPaneKey(paneKey, leafIdByInputLeafIdByTabId) ?? paneKey
+    const target = remaps.get(paneKey) ?? paneKey
     const existing = next[target]
     next[target] = existing === undefined ? value : (Math.max(existing, value) as T)
   }
-  return { values: next, changed: true }
+  return { values: next, changed }
 }
 
 export function remapAcknowledgedAgentPaneKeys(
   acknowledgements: PersistedState['ui']['acknowledgedAgentsByPaneKey'],
-  leafIdByInputLeafIdByTabId: PaneLeafRemap
+  remaps: PaneKeyRemaps
 ): { acknowledgements: PersistedState['ui']['acknowledgedAgentsByPaneKey']; changed: boolean } {
-  const result = remapPaneKeys(acknowledgements, leafIdByInputLeafIdByTabId)
+  const result = remapPaneKeys(acknowledgements, remaps)
   return { acknowledgements: result.values, changed: result.changed }
 }
 
 export function remapManuallyUnreadTurnPaneKeys(
   turns: PersistedState['ui']['manuallyUnreadTurnsByPaneKey'],
-  leafIdByInputLeafIdByTabId: PaneLeafRemap
+  remaps: PaneKeyRemaps
 ): { turns: PersistedState['ui']['manuallyUnreadTurnsByPaneKey']; changed: boolean } {
-  const result = remapPaneKeys(turns, leafIdByInputLeafIdByTabId)
+  const result = remapPaneKeys(turns, remaps)
   return { turns: result.values, changed: result.changed }
 }
 
 export function remapActivityClearedAtPaneKeys(
   cutoffs: PersistedState['ui']['activityClearedAtByPaneKey'],
-  leafIdByInputLeafIdByTabId: PaneLeafRemap
+  remaps: PaneKeyRemaps
 ): { cutoffs: PersistedState['ui']['activityClearedAtByPaneKey']; changed: boolean } {
-  const result = remapPaneKeys(cutoffs, leafIdByInputLeafIdByTabId)
+  const result = remapPaneKeys(cutoffs, remaps)
   return { cutoffs: result.values, changed: result.changed }
 }

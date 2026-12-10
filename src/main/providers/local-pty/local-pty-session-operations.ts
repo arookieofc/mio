@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { access } from 'node:fs/promises'
 import { basename } from 'node:path'
 import type * as pty from 'node-pty'
 import { readPtsName } from '../../pty/process-retirement/node-pty-pts-name'
@@ -174,7 +174,17 @@ export async function getLocalPtyProfiles(): Promise<{ name: string; path: strin
     return profiles
   }
   const shells = ['/bin/zsh', '/bin/bash', '/bin/sh']
-  const profiles = shells.filter((s) => existsSync(s)).map((s) => ({ name: basename(s), path: s }))
+  const shellExists = await Promise.all(
+    shells.map((s) =>
+      access(s).then(
+        () => true,
+        () => false
+      )
+    )
+  )
+  const profiles = shells
+    .filter((_, index) => shellExists[index])
+    .map((s) => ({ name: basename(s), path: s }))
   const niubashPath = await resolveNiubashPath()
   if (niubashPath) {
     profiles.push({ name: 'Niubash', path: niubashPath })

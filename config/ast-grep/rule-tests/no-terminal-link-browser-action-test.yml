@@ -1,0 +1,35 @@
+id: no-terminal-link-browser-action
+valid:
+  - |
+    const menu = TerminalContextMenu(items)
+  - |
+    shell.openExternal(url)
+invalid:
+  - |
+    const retiredNoTerminalLinkBrowserAction = {
+      getTerminalHttpLinkAtBufferPosition: 1,
+      getTerminalHttpLinkForMouseEvent: 1,
+    }
+  - |
+    const link = getTerminalHttpLinkAtBufferPosition(buffer, position)
+  - |
+    const other = getTerminalHttpLinkForMouseEvent(event)
+---
+id: no-terminal-link-browser-action-tsx
+valid:
+  - |
+    export function QuickCommandButton(props: { onClick: () => void }) {
+      return <button onClick={props.onClick}>+</button>
+    }
+invalid:
+  - |
+    const retiredNoTerminalLinkBrowserAction = {
+      TerminalQuickCommandMenuItem: 1,
+      TerminalQuickCommandMenuItemProps: 1,
+    }
+  - |
+    export function QuickCommandMenu() {
+      const item: TerminalQuickCommandMenuItem = { id: 'new' }
+      const props: TerminalQuickCommandMenuItemProps = {}
+      return <div>{item.id}</div>
+    }

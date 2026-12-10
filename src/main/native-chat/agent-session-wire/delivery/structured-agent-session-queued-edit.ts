@@ -12,7 +12,7 @@ import {
   queuedMessageUpdateDecision,
   type QueuedMessageUpdate
 } from '../../agent-session-journal/queued-messages/queued-message-update'
-import { isAgentSessionAttachmentExpiredError } from '../../agent-session-attachments/agent-session-attachment-claims'
+import { isAgentSessionAttachmentExpiredError } from '../../agent-session-attachments/agent-session-attachment-expired-error'
 import { agentSessionAttachmentExpiredRefusal } from '../operations/structured-agent-session-turns'
 import type { StructuredAgentSessionMutationContext } from '../operations/structured-agent-session-mutation-context'
 import type { StructuredAgentSessionCaller } from '../host/structured-agent-session-host-types'

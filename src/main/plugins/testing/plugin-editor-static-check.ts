@@ -3,7 +3,7 @@
  * loads (its local `<script src>`, inline module scripts, and their relative imports) is
  * transpiled and resolved exactly as the frame loader does. Shipped in mio-test-hooks.mjs.
  */
-import { realpathSync } from 'node:fs'
+import { realpath } from 'node:fs/promises'
 import { posix } from 'node:path'
 import { resolvePluginModuleSpecifier } from '../panels/frame-serving/plugin-frame-module-resolution'
 import { parsePluginTranspileFailure } from '../panels/source-transpilation/plugin-source-transpile-failure'
@@ -131,7 +131,7 @@ export async function checkPluginEditorEntry(
   pluginDir: string,
   entry: string
 ): Promise<PluginEditorStaticCheck> {
-  const root = realpathSync(pluginDir)
+  const root = await realpath(pluginDir)
   const issues: PluginEditorCheckIssue[] = []
   const warnings: PluginEditorCheckIssue[] = []
   const seen = new Set<string>()

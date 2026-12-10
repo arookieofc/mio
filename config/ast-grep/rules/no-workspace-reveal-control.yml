@@ -1,0 +1,57 @@
+# Upstream improved the current workspace reveal control and reverted
+# it the same day. #2327 (288a8b423d6d, 2026-05-19, "Improve current
+# workspace reveal control") added the revealCurrentSidebarWorktree
+# anchoring with its FloatingCurrentWorkspaceButton,
+# shouldQueueStartupSidebarReveal startup queue and virtualized
+# currentWorktreeRowIndex tracking, and 1be56a53d11 (#2392,
+# 2026-05-19, revert of #2327) removed it. The reveal vocabulary
+# never came back. The TSX document below mirrors the TypeScript
+# one; keep them in sync. Fork and upstream grep clean for these ids
+# today.
+id: no-workspace-reveal-control
+language: typescript
+severity: error
+message: |
+  This is the same-day-reverted workspace reveal control vocabulary:
+  #2327 (288a8b423d6d) added the reveal anchoring and #2392
+  (1be56a53d11) removed it. Keep revealing the current workspace
+  with the live sidebar scrolling.
+note: 'If the current workspace reveal control is genuinely needed again, add `// ast-grep-ignore: no-workspace-reveal-control -- <reason>` above the match.'
+files:
+  - '**/src/renderer/src/components/sidebar/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(currentRowIndex|hasQueuedStartupReveal|pendingRevealWorktreeId|renderRowCount|revealCurrentSidebarWorktree|revealSidebarWorktree|shouldConsumeStartupRevealForPendingReveal|shouldQueueStartupSidebarReveal|shouldShowFloatingCurrentWorkspaceButton)$'
+    - kind: property_identifier
+      regex: '^(currentRowIndex|hasQueuedStartupReveal|pendingRevealWorktreeId|renderRowCount|revealCurrentSidebarWorktree|revealSidebarWorktree|shouldConsumeStartupRevealForPendingReveal|shouldQueueStartupSidebarReveal|shouldShowFloatingCurrentWorkspaceButton)$'
+    - kind: shorthand_property_identifier
+      regex: '^(currentRowIndex|hasQueuedStartupReveal|pendingRevealWorktreeId|renderRowCount|revealCurrentSidebarWorktree|revealSidebarWorktree|shouldConsumeStartupRevealForPendingReveal|shouldQueueStartupSidebarReveal|shouldShowFloatingCurrentWorkspaceButton)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(currentRowIndex|hasQueuedStartupReveal|pendingRevealWorktreeId|renderRowCount|revealCurrentSidebarWorktree|revealSidebarWorktree|shouldConsumeStartupRevealForPendingReveal|shouldQueueStartupSidebarReveal|shouldShowFloatingCurrentWorkspaceButton)$'
+    - kind: type_identifier
+      regex: '^(currentRowIndex|hasQueuedStartupReveal|pendingRevealWorktreeId|renderRowCount|revealCurrentSidebarWorktree|revealSidebarWorktree|shouldConsumeStartupRevealForPendingReveal|shouldQueueStartupSidebarReveal|shouldShowFloatingCurrentWorkspaceButton)$'
+---
+id: no-workspace-reveal-control-tsx
+language: tsx
+severity: error
+message: |
+  This is the same-day-reverted workspace reveal control vocabulary:
+  #2327 (288a8b423d6d) added the reveal anchoring and #2392
+  (1be56a53d11) removed it. Keep revealing the current workspace
+  with the live sidebar scrolling.
+note: 'If the current workspace reveal control is genuinely needed again, add `// ast-grep-ignore: no-workspace-reveal-control-tsx -- <reason>` above the match.'
+files:
+  - '**/src/renderer/src/components/sidebar/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(FloatingCurrentWorkspaceButton|ScrollVisibilityItem|activeWorktreeIsFilteredOut|canRevealCurrentWorkspace|currentRowIndex|currentWorktreeRowIndex|currentWorktreeVirtualItem|handleRevealCurrentWorkspace|hasQueuedStartupReveal|hasQueuedStartupRevealRef|onRevealCurrentWorkspace|pendingRevealWorktreeId|renderRowCount|requestScrollViewportUpdate|revealCurrentSidebarWorktree|revealCurrentWorkspaceFromFloatingButton|scrollViewportFrameRef|shouldConsumeStartupRevealForPendingReveal|shouldQueueStartupSidebarReveal|shouldShowFloatingCurrentWorkspaceButton|showFloatingCurrentWorkspaceButton|updateScrollViewport)$'
+    - kind: property_identifier
+      regex: '^(FloatingCurrentWorkspaceButton|ScrollVisibilityItem|activeWorktreeIsFilteredOut|canRevealCurrentWorkspace|currentRowIndex|currentWorktreeRowIndex|currentWorktreeVirtualItem|handleRevealCurrentWorkspace|hasQueuedStartupReveal|hasQueuedStartupRevealRef|onRevealCurrentWorkspace|pendingRevealWorktreeId|renderRowCount|requestScrollViewportUpdate|revealCurrentSidebarWorktree|revealCurrentWorkspaceFromFloatingButton|scrollViewportFrameRef|shouldConsumeStartupRevealForPendingReveal|shouldQueueStartupSidebarReveal|shouldShowFloatingCurrentWorkspaceButton|showFloatingCurrentWorkspaceButton|updateScrollViewport)$'
+    - kind: shorthand_property_identifier
+      regex: '^(FloatingCurrentWorkspaceButton|ScrollVisibilityItem|activeWorktreeIsFilteredOut|canRevealCurrentWorkspace|currentRowIndex|currentWorktreeRowIndex|currentWorktreeVirtualItem|handleRevealCurrentWorkspace|hasQueuedStartupReveal|hasQueuedStartupRevealRef|onRevealCurrentWorkspace|pendingRevealWorktreeId|renderRowCount|requestScrollViewportUpdate|revealCurrentSidebarWorktree|revealCurrentWorkspaceFromFloatingButton|scrollViewportFrameRef|shouldConsumeStartupRevealForPendingReveal|shouldQueueStartupSidebarReveal|shouldShowFloatingCurrentWorkspaceButton|showFloatingCurrentWorkspaceButton|updateScrollViewport)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(FloatingCurrentWorkspaceButton|ScrollVisibilityItem|activeWorktreeIsFilteredOut|canRevealCurrentWorkspace|currentRowIndex|currentWorktreeRowIndex|currentWorktreeVirtualItem|handleRevealCurrentWorkspace|hasQueuedStartupReveal|hasQueuedStartupRevealRef|onRevealCurrentWorkspace|pendingRevealWorktreeId|renderRowCount|requestScrollViewportUpdate|revealCurrentSidebarWorktree|revealCurrentWorkspaceFromFloatingButton|scrollViewportFrameRef|shouldConsumeStartupRevealForPendingReveal|shouldQueueStartupSidebarReveal|shouldShowFloatingCurrentWorkspaceButton|showFloatingCurrentWorkspaceButton|updateScrollViewport)$'
+    - kind: type_identifier
+      regex: '^(FloatingCurrentWorkspaceButton|ScrollVisibilityItem|activeWorktreeIsFilteredOut|canRevealCurrentWorkspace|currentRowIndex|currentWorktreeRowIndex|currentWorktreeVirtualItem|handleRevealCurrentWorkspace|hasQueuedStartupReveal|hasQueuedStartupRevealRef|onRevealCurrentWorkspace|pendingRevealWorktreeId|renderRowCount|requestScrollViewportUpdate|revealCurrentSidebarWorktree|revealCurrentWorkspaceFromFloatingButton|scrollViewportFrameRef|shouldConsumeStartupRevealForPendingReveal|shouldQueueStartupSidebarReveal|shouldShowFloatingCurrentWorkspaceButton|showFloatingCurrentWorkspaceButton|updateScrollViewport)$'

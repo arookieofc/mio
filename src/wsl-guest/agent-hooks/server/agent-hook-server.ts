@@ -20,18 +20,11 @@ import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
 
 import {
-  MIO_HOOK_PROTOCOL_VERSION,
-  MIO_HOOK_RAW_JSON_TRANSPORT
-} from '../../../shared/agent-hook-listener/configuration/agent-hook-types'
-import {
   clearAllListenerCaches,
   clearPaneCacheState,
   createHookListenerState
 } from '../../../shared/agent-hook-listener/listener-state'
-import {
-  getEndpointFileName,
-  writeEndpointFile
-} from '../../../shared/agent-hook-listener/transport/endpoint-publication'
+import { getEndpointFileName } from '../../../shared/agent-hook-listener/transport/endpoint-publication'
 import type { AgentHookEventPayload } from '../../../shared/agent-hook-listener/listener-event'
 import {
   createHookTransportInterferenceTracker,
@@ -39,7 +32,11 @@ import {
 } from '../../../shared/agent-hook-listener/transport/agent-hook-transport-interference'
 import { REMOTE_AGENT_HOOK_ENV } from '../../../shared/agent-hook-listener/transport/agent-hook-relay'
 import type { AgentHookSource } from '../../../shared/agent-hook-listener/transport/agent-hook-relay'
-import { buildRelayHookPtyEnv, defaultEndpointDir } from './agent-hook-endpoint-coordinates'
+import { defaultEndpointDir } from './agent-hook-endpoint-coordinates'
+import {
+  buildRelayHookServerPtyEnv,
+  publishRelayHookEndpointFile
+} from './agent-hook-endpoint-publication'
 import { drainRelayHookSpool } from './agent-hook-spool-ingest'
 import { AgentHookResultRetryScheduler } from '../results/agent-hook-result-retry-scheduler'
 import {
@@ -52,12 +49,12 @@ import { createRelayClaudeTerminalInterrupts } from '../status/claude-terminal-i
 export class RelayAgentHookServer extends RelayAgentHookCanonicalStatus {
   private server: ReturnType<typeof createServer> | null = null
   private readonly startup = new AgentHookStartup()
-  private port = 0
-  private token = ''
-  private env: string
-  private endpointDir: string
-  private endpointFilePath: string
-  private endpointFileWritten = false
+  port = 0
+  token = ''
+  env: string
+  endpointDir: string
+  endpointFilePath: string
+  endpointFileWritten = false
   private state = createHookListenerState()
   private readonly providerNormalization = new RelayProviderHookNormalization()
   private transportInterference = createHookTransportInterferenceTracker((report) => {
@@ -171,28 +168,12 @@ export class RelayAgentHookServer extends RelayAgentHookCanonicalStatus {
       }
     })
     if (isCurrent() && options.publishEndpoint !== false) {
-      this.publishEndpointFile()
+      await this.publishEndpointFile()
     }
   }
 
   get usedPortFallback(): boolean {
     return this.portFallbackApplied
-  }
-
-  publishEndpointFile(): boolean {
-    if (this.port <= 0 || !this.token) {
-      this.endpointFileWritten = false
-      return false
-    }
-    this.endpointFileWritten = writeEndpointFile(this.endpointDir, this.endpointFilePath, {
-      port: this.port,
-      token: this.token,
-      env: this.env,
-      version: MIO_HOOK_PROTOCOL_VERSION,
-      openCodeTui: true,
-      transport: MIO_HOOK_RAW_JSON_TRANSPORT
-    })
-    return this.endpointFileWritten
   }
 
   stop(): void {
@@ -224,6 +205,15 @@ export class RelayAgentHookServer extends RelayAgentHookCanonicalStatus {
       this.forward(buildCachedPaneReplayEnvelope({ event, meta }))
     }
     return replayable.length + this.replayCanonicalHooks()
+  }
+
+  async publishEndpointFile(): Promise<boolean> {
+    return publishRelayHookEndpointFile(this)
+  }
+
+  /** Env vars to inject into relay-spawned PTYs so the hook script/plugin POSTs back to this loopback server. */
+  buildPtyEnv(): Record<string, string> {
+    return buildRelayHookServerPtyEnv(this)
   }
 
   inferInterrupt(request: unknown): boolean {
@@ -278,15 +268,6 @@ export class RelayAgentHookServer extends RelayAgentHookCanonicalStatus {
   }
 
   /** Env vars to inject into relay-spawned PTYs so the hook script/plugin POSTs back to this loopback server. */
-  buildPtyEnv(): Record<string, string> {
-    return buildRelayHookPtyEnv({
-      port: this.port,
-      token: this.token,
-      env: this.env,
-      endpointFilePath: this.endpointFilePath,
-      endpointFileWritten: this.endpointFileWritten
-    })
-  }
 
   getCoordinates(): { port: number; token: string; endpointFilePath: string } {
     return { port: this.port, token: this.token, endpointFilePath: this.endpointFilePath }

@@ -1,6 +1,6 @@
 // History contains terminal content and runtime files contain auth tokens; pin modes instead of trusting umask.
 
-import { chmodSync, existsSync, mkdirSync } from 'node:fs'
+import { chmodSync, mkdirSync } from 'node:fs'
 
 export const PRIVATE_DIR_MODE = 0o700
 export const PRIVATE_FILE_MODE = 0o600
@@ -16,11 +16,9 @@ export function tightenPathMode(path: string, mode: number): void {
     return
   }
   try {
-    if (existsSync(path)) {
-      chmodSync(path, mode)
-    }
+    chmodSync(path, mode)
   } catch {
-    // Read-only volumes, foreign ownership, exotic filesystems: leave the mode as found.
+    // Missing paths, read-only volumes, foreign ownership, exotic filesystems: leave the mode as found.
   }
 }
 

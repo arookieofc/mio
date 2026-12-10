@@ -159,6 +159,7 @@ export function getActiveTabNavOrder(
   worktreeId: string,
   ids: ActiveTabNavOrderIds = {}
 ): VisibleTabRef[] {
+  const workspaceTabs = state.unifiedTabsByWorktree[worktreeId] ?? []
   const terminalIds = ids.terminalIds ?? (state.tabsByWorktree[worktreeId] ?? []).map((t) => t.id)
   const editorIds =
     ids.editorIds ??
@@ -167,24 +168,14 @@ export function getActiveTabNavOrder(
     ids.browserIds ?? (state.browserTabsByWorktree?.[worktreeId] ?? []).map((t) => t.id)
   const simulatorIds =
     ids.simulatorIds ??
-    (state.unifiedTabsByWorktree[worktreeId] ?? [])
-      .filter((tab) => tab.contentType === 'simulator')
-      .map((tab) => tab.id)
-  const agentSessionIds =
-    ids.agentSessionIds ??
-    (state.unifiedTabsByWorktree[worktreeId] ?? [])
-      .filter((tab) => toVisibleTabType(tab.contentType) === 'agent-session')
-      .map((tab) => tab.id)
-
+    workspaceTabs.filter((tab) => tab.contentType === 'simulator').map((tab) => tab.id)
   const activeGroupId = state.activeGroupIdByWorktree[worktreeId]
   const group = activeGroupId
     ? (state.groupsByWorktree[worktreeId] ?? []).find((g) => g.id === activeGroupId)
     : undefined
 
   if (group) {
-    const groupTabs = (state.unifiedTabsByWorktree[worktreeId] ?? []).filter(
-      (tab) => tab.groupId === group.id
-    )
+    const groupTabs = workspaceTabs.filter((tab) => tab.groupId === group.id)
     // Unified terminal tabs render before legacy runtime hydration; keep them cyclable so activation can restore the runtime.
     const groupTerminalIds = new Set([
       ...terminalIds,
@@ -200,6 +191,12 @@ export function getActiveTabNavOrder(
     )
   }
 
+  const agentSessionIds =
+    ids.agentSessionIds ??
+    workspaceTabs
+      .filter((tab) => toVisibleTabType(tab.contentType) === 'agent-session')
+      .map((tab) => tab.id)
+
   const visibleIds = reconcileTabOrder(
     state.tabBarOrderByWorktree[worktreeId],
     terminalIds,
@@ -213,6 +210,14 @@ export function getActiveTabNavOrder(
   const browserIdSet = new Set(browserIds)
   const simulatorIdSet = new Set(simulatorIds)
   const agentSessionIdSet = new Set(agentSessionIds)
+  const sessionsByTabId = new Map<string, Tab>()
+  if (agentSessionIdSet.size > 0) {
+    for (const tab of workspaceTabs) {
+      if (tab.contentType === 'agent-session' && !sessionsByTabId.has(tab.id)) {
+        sessionsByTabId.set(tab.id, tab)
+      }
+    }
+  }
   const result: VisibleTabRef[] = []
   for (const id of visibleIds) {
     if (terminalIdSet.has(id)) {
@@ -224,9 +229,7 @@ export function getActiveTabNavOrder(
     } else if (simulatorIdSet.has(id)) {
       result.push({ type: 'simulator', id })
     } else if (agentSessionIdSet.has(id)) {
-      const tab = (state.unifiedTabsByWorktree[worktreeId] ?? []).find(
-        (candidate) => candidate.id === id && candidate.contentType === 'agent-session'
-      )
+      const tab = sessionsByTabId.get(id)
       if (tab) {
         result.push({ type: 'agent-session', id: tab.entityId, tabId: tab.id })
       }

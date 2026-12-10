@@ -1,4 +1,5 @@
-import { accessSync, constants as fsConstants, existsSync, statSync } from 'node:fs'
+import { constants as fsConstants } from 'node:fs'
+import { access, stat } from 'node:fs/promises'
 import { isAbsolute, join, normalize } from 'node:path'
 import type {
   EphemeralVmRecipeDoctorCheck,
@@ -6,12 +7,12 @@ import type {
 } from './ephemeral-vm-recipes'
 import type { MioVmRecipe } from '../../workspace-setup/mio-yaml-hook-types'
 
-export function doctorEphemeralVmRecipe(args: {
+export async function doctorEphemeralVmRecipe(args: {
   repoPath: string
   recipeId: string
   recipes: readonly MioVmRecipe[]
   localExecutionSupported?: boolean
-}): EphemeralVmRecipeDoctorResult {
+}): Promise<EphemeralVmRecipeDoctorResult> {
   const checks: EphemeralVmRecipeDoctorCheck[] = []
   if (!args.localExecutionSupported) {
     checks.push({
@@ -22,7 +23,8 @@ export function doctorEphemeralVmRecipe(args: {
     })
     return buildDoctorResult(args.recipeId, args.repoPath, checks)
   }
-  if (!existsSync(args.repoPath) || !statSync(args.repoPath).isDirectory()) {
+  const repoStat = await stat(args.repoPath).catch(() => null)
+  if (!repoStat?.isDirectory()) {
     checks.push({
       id: 'repo.path',
       status: 'fail',
@@ -45,7 +47,7 @@ export function doctorEphemeralVmRecipe(args: {
     return buildDoctorResult(args.recipeId, args.repoPath, checks)
   }
 
-  checks.push(checkCommandPath(args.repoPath, recipe.create, 'recipe.create'))
+  checks.push(await checkCommandPath(args.repoPath, recipe.create, 'recipe.create'))
   if (recipe.destroyDisabled) {
     checks.push({
       id: 'recipe.destroy',
@@ -54,7 +56,7 @@ export function doctorEphemeralVmRecipe(args: {
       remediation: 'Only use destroy: none when provider resources are cleaned up elsewhere.'
     })
   } else if (recipe.destroy) {
-    checks.push(checkCommandPath(args.repoPath, recipe.destroy, 'recipe.destroy'))
+    checks.push(await checkCommandPath(args.repoPath, recipe.destroy, 'recipe.destroy'))
   } else {
     checks.push({
       id: 'recipe.destroy',
@@ -65,10 +67,10 @@ export function doctorEphemeralVmRecipe(args: {
   }
 
   if (recipe.suspend) {
-    checks.push(checkCommandPath(args.repoPath, recipe.suspend, 'recipe.suspend'))
+    checks.push(await checkCommandPath(args.repoPath, recipe.suspend, 'recipe.suspend'))
   }
   if (recipe.resume) {
-    checks.push(checkCommandPath(args.repoPath, recipe.resume, 'recipe.resume'))
+    checks.push(await checkCommandPath(args.repoPath, recipe.resume, 'recipe.resume'))
   }
   // Require suspend/resume pairs so suspended workspaces can always wake.
   if (Boolean(recipe.suspend) !== Boolean(recipe.resume)) {
@@ -95,11 +97,11 @@ export function firstRecipeCommandToken(command: string): string | null {
   return trimmed.split(/\s+/)[0] ?? null
 }
 
-function checkCommandPath(
+async function checkCommandPath(
   repoPath: string,
   command: string,
   id: string
-): EphemeralVmRecipeDoctorCheck {
+): Promise<EphemeralVmRecipeDoctorCheck> {
   const executable = firstRecipeCommandToken(command)
   if (!executable) {
     return {
@@ -126,7 +128,11 @@ function checkCommandPath(
     }
   }
   const scriptPath = join(repoPath, normalize(executable))
-  if (!existsSync(scriptPath)) {
+  const scriptExists = await access(scriptPath).then(
+    () => true,
+    () => false
+  )
+  if (!scriptExists) {
     return {
       id,
       status: 'fail',
@@ -137,7 +143,7 @@ function checkCommandPath(
   // Catch confusing create-time EACCES early; executable bits apply only on POSIX.
   if (process.platform !== 'win32') {
     try {
-      accessSync(scriptPath, fsConstants.X_OK)
+      await access(scriptPath, fsConstants.X_OK)
     } catch {
       return {
         id,

@@ -1,0 +1,51 @@
+id: no-reverted-titlebar-chrome-fold
+valid:
+  - |
+    type TitlebarFoldLevel = 0 | 1 | 2
+    const CHROME_FOLD_STEP1_PX = 720
+  - |
+    function useTitlebarChromeFold() {
+      return 0
+    }
+  - |
+    const className = 'titlebar-chrome-fold-level'
+  - |
+    const RETIRED_TITLEBAR_FOLD_NAMES = [
+      'useTitlebarChromeFoldObserver',
+      'resolveTitlebarChromeFoldLevel',
+      'decideTitlebarChromeFold'
+    ]
+invalid:
+  - |
+    import { resolveTitlebarChromeFoldLevel, setTitlebarChromeFoldLevel } from './titlebar-chrome-fold'
+  - |
+    import { useTitlebarChromeFoldObserver } from './use-titlebar-chrome-fold-observer'
+  - |
+    export type TitlebarChromeFoldLevel = 0 | 1 | 2
+  - |
+    export function resolveTitlebarChromeFoldLevel(width: number): TitlebarChromeFoldLevel {
+      return 0
+    }
+  - |
+    export function decideTitlebarChromeFold(width: number, hysteresis: number): TitlebarChromeFoldLevel {
+      return 0
+    }
+  - |
+    export function setTitlebarChromeFoldLevel(level: TitlebarChromeFoldLevel): void {}
+  - |
+    export function setTitlebarChromeMeasurementLevel(level: number): void {}
+  - |
+    export function getTitlebarChromeMeasurementLevel(): number {
+      return 0
+    }
+  - |
+    const CHROME_FOLD_STEP1_BELOW_PX = 720
+    const CHROME_FOLD_STEP2_BELOW_PX = 540
+    const CHROME_FOLD_HYSTERESIS_PX = 24
+  - |
+    useTitlebarChromeFoldObserver(pane, onFold)
+  - |
+    const deps = { useTitlebarChromeFoldObserver, CHROME_FOLD_HYSTERESIS_PX }
+    const steps = { CHROME_FOLD_STEP1_BELOW_PX: 720, CHROME_FOLD_STEP2_BELOW_PX: 540 }
+  - |
+    const { CHROME_FOLD_STEP1_BELOW_PX: step1Px, CHROME_FOLD_STEP2_BELOW_PX: step2Px } = fold

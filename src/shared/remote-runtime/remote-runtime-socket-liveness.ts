@@ -49,43 +49,57 @@ export function startRemoteRuntimeSocketLiveness(args: {
   let resumeProbeTimer: ReturnType<typeof setTimeout> | null = null
   let stopped = false
 
-  const timer = setInterval(() => {
+  let timer: ReturnType<typeof setTimeout> | null = null
+
+  const scheduleTick = (): void => {
     if (stopped) {
       return
     }
-    const tickAt = now()
-    const tickElapsedMs = tickAt - lastTickAt
-    lastTickAt = tickAt
-    // Why: sleep and background throttling age sockets without giving them a chance to answer.
-    if (tickElapsedMs < 0 || tickElapsedMs > pingIntervalMs * 1.5) {
-      probeSentAt = tickAt
-      // Why: a pong for a ping sent before the stall would report the stall as round-trip time.
-      unansweredPingAt = null
-      tryPing()
-      return
+    timer = setTimeout(() => {
+      timer = null
+      if (stopped) {
+        return
+      }
+      const tickAt = now()
+      const tickElapsedMs = tickAt - lastTickAt
+      lastTickAt = tickAt
+      // Why: sleep and background throttling age sockets without giving them a chance to answer.
+      if (tickElapsedMs < 0 || tickElapsedMs > pingIntervalMs * 1.5) {
+        probeSentAt = tickAt
+        // Why: a pong for a ping sent before the stall would report the stall as round-trip time.
+        unansweredPingAt = null
+        tryPing()
+        scheduleTick()
+        return
+      }
+      if (probeSentAt !== null && tickAt - probeSentAt > livenessTimeoutMs) {
+        stop()
+        args.onDead('keepalive_timeout')
+        return
+      }
+      if (probeSentAt === null) {
+        probeSentAt = tickAt
+        tryPing()
+      }
+      scheduleTick()
+    }, pingIntervalMs)
+    // Why: mobile typechecks shared code with DOM timer types where unref is absent.
+    const unrefable = timer as unknown as { unref?: () => void }
+    if (typeof unrefable.unref === 'function') {
+      unrefable.unref()
     }
-    if (probeSentAt !== null && tickAt - probeSentAt > livenessTimeoutMs) {
-      stop()
-      args.onDead('keepalive_timeout')
-      return
-    }
-    if (probeSentAt === null) {
-      probeSentAt = tickAt
-      tryPing()
-    }
-  }, pingIntervalMs)
-  // Why: mobile typechecks shared code with DOM timer types where unref is absent.
-  const unrefable = timer as unknown as { unref?: () => void }
-  if (typeof unrefable.unref === 'function') {
-    unrefable.unref()
   }
+  scheduleTick()
 
   function stop(): void {
     if (stopped) {
       return
     }
     stopped = true
-    clearInterval(timer)
+    if (timer !== null) {
+      clearTimeout(timer)
+      timer = null
+    }
     if (resumeProbeTimer !== null) {
       clearTimeout(resumeProbeTimer)
       resumeProbeTimer = null

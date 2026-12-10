@@ -1,5 +1,5 @@
 import { fork, type ChildProcess } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { access } from 'node:fs/promises'
 import type {
   ComputerActionResult,
   ComputerLaunchAppResult,
@@ -153,15 +153,15 @@ class ComputerSidecarProcess {
     return result
   }
 
-  private send(method: ComputerSidecarMethod, params: unknown): Promise<unknown> {
-    const child = this.ensureStarted()
+  private async send(method: ComputerSidecarMethod, params: unknown): Promise<unknown> {
+    const child = await this.ensureStarted()
     if (!child.send) {
       const error = new RuntimeClientError(
         'accessibility_error',
         'computer sidecar IPC is unavailable'
       )
       this.failActiveChild(child, error)
-      return Promise.reject(error)
+      throw error
     }
     const id = this.nextId++
     const request: ComputerSidecarRequest = { id, method, params }
@@ -203,14 +203,16 @@ class ComputerSidecarProcess {
     child?.kill('SIGTERM')
   }
 
-  private ensureStarted(): ChildProcess {
+  private async ensureStarted(): Promise<ChildProcess> {
     if (this.child && !this.child.killed) {
       return this.child
     }
     this.cleanupActiveChildListeners()
     this.child = null
     // Report the missing entry path before fork reduces it to an opaque exit code.
-    if (!existsSync(this.entryPath)) {
+    try {
+      await access(this.entryPath)
+    } catch {
       throw new RuntimeClientError(
         'unsupported_capability',
         computerSidecarMissingMessage(this.entryPath)

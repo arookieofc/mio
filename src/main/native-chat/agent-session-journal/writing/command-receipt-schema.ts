@@ -1,7 +1,6 @@
 import { isDeepStrictEqual } from 'node:util'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
-import type Database from '../../../sqlite/sync-database'
 import { readAgentSessionRefusalReference } from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
 
 export const commandReceiptScopeSchema = lazyZodSchema(() =>
@@ -120,27 +119,3 @@ export const commandReceiptSchema = lazyZodSchema(() => {
 })
 
 export type CommandReceipt = z.infer<typeof commandReceiptSchema>
-
-// Additive tables preserve older clients' database write compatibility.
-export function ensureCommandReceiptsTable(db: Database.Database): void {
-  db.exec(`
-CREATE TABLE IF NOT EXISTS agent_session_command_receipts (
-  operation_id  TEXT    NOT NULL,
-  session_id    TEXT    NOT NULL REFERENCES agent_session_records(session_id) ON DELETE CASCADE,
-  caller_key    TEXT    NOT NULL,
-  method        TEXT    NOT NULL,
-  fingerprint   TEXT    NOT NULL,
-  status        TEXT    NOT NULL,
-  result_json   TEXT,
-  rejection_json TEXT,
-  accepted_at   INTEGER NOT NULL,
-  PRIMARY KEY (operation_id, caller_key)
-);
-CREATE INDEX IF NOT EXISTS agent_session_command_receipts_session
-  ON agent_session_command_receipts (session_id);
-CREATE INDEX IF NOT EXISTS agent_session_command_receipts_caller
-  ON agent_session_command_receipts (caller_key);
-CREATE INDEX IF NOT EXISTS agent_session_command_receipts_target
-  ON agent_session_command_receipts (session_id, method, fingerprint);
-`)
-}

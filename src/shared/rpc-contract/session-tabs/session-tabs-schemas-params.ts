@@ -273,8 +273,8 @@ export const CreateTerminalTab = lazyZodSchema(() =>
 
 export const MoveTabBase = {
   worktree: WorktreeTabSelector.shape.worktree,
-  tabId: requiredString('Missing tab id'),
-  targetGroupId: requiredString('Missing target group id')
+  tabId: lazyZodSchema(() => requiredString('Missing tab id')),
+  targetGroupId: lazyZodSchema(() => requiredString('Missing target group id'))
 } as const
 
 export const MoveTab = lazyZodSchema(() =>

@@ -326,7 +326,8 @@ describe('removeInstalledPlugin', () => {
       }
       consents[pluginKey] = development.consentFingerprint
       expect(service.findApprovedPlugin(pluginKey)?.isDev).toBe(true)
-      expect(watchedDevRoots).toContain(resolve(source))
+      // Watcher subscription is async: the parent realpath resolves before it lands.
+      await vi.waitFor(() => expect(watchedDevRoots).toContain(resolve(source)))
 
       applyTeamPolicy(false, [])
       expect(service.findApprovedPlugin(pluginKey)).toBeNull()

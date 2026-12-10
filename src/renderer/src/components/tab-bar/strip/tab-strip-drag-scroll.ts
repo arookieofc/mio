@@ -20,7 +20,7 @@ export function useTabStripDragScrollHandlers(
 
   const stopDragScroll = useCallback((): void => {
     if (intervalRef.current !== null) {
-      window.clearInterval(intervalRef.current)
+      window.clearTimeout(intervalRef.current)
       intervalRef.current = null
     }
   }, [])
@@ -40,14 +40,15 @@ export function useTabStripDragScrollHandlers(
       }
 
       const tick = (): void => {
+        intervalRef.current = null
         if (!canScrollInDirection()) {
           stopDragScroll()
           return
         }
         scrollTabStrip(direction, 'auto')
+        intervalRef.current = window.setTimeout(tick, TAB_STRIP_DRAG_SCROLL_INTERVAL_MS)
       }
       tick()
-      intervalRef.current = window.setInterval(tick, TAB_STRIP_DRAG_SCROLL_INTERVAL_MS)
     },
     [isTabDragActive, scrollTabStrip, stopDragScroll]
   )

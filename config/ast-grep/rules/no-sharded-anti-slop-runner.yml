@@ -1,0 +1,33 @@
+# config/oxlint-anti-slop.json turns every native oxlint category off and runs the
+# anti-slop rules through jsPlugins, so the audit is one JS runtime per process and
+# does not scale with oxlint's threaded engine. #23543 (fae0ae7a464, 2026-09-27)
+# bought parallelism with processes instead: config/scripts/run-anti-slop-shards.mjs
+# (shardCount, listFiles, buildUnits, packShards, planShards, runShard, ARGV_BUDGET)
+# split the audit's file set across child processes - measured 3.1x at 4 shards.
+# Reverted the next day (#23575, 3dd7d294559, 2026-09-28) and never re-landed; the
+# wall-time was later recovered by overlapping the audit with the other preflight
+# checks (#37248) instead. Fork and upstream grep clean for every id here today.
+id: no-sharded-anti-slop-runner
+language: typescript
+severity: error
+message: |
+  The anti-slop audit runs as one pass in one JS runtime; its wall-time cost was
+  recovered by overlapping it with the other preflight checks (#37248), not by
+  process sharding. The sharded runner that split the file set across child
+  processes was reverted the day after it landed (#23575 reverting #23543,
+  2026-09-28) and never re-landed. These ids re-open the retired shard runner.
+note: 'If the audit again needs process-level parallelism, add `// ast-grep-ignore: no-sharded-anti-slop-runner -- <reason>` above the match.'
+files:
+  - '**/config/scripts/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(shardCount|planShards|packShards|runShard|buildUnits|ARGV_BUDGET)$'
+    - kind: property_identifier
+      regex: '^(shardCount|planShards|packShards|runShard|buildUnits|ARGV_BUDGET)$'
+    - kind: shorthand_property_identifier
+      regex: '^(shardCount|planShards|packShards|runShard|buildUnits|ARGV_BUDGET)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(shardCount|planShards|packShards|runShard|buildUnits|ARGV_BUDGET)$'
+    - kind: type_identifier
+      regex: '^(shardCount|planShards|packShards|runShard|buildUnits|ARGV_BUDGET)$'

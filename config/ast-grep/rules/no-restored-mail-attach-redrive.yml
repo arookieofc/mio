@@ -1,0 +1,39 @@
+# Restored mail re-drives through the shared RestoredMailRedrive queue after a
+# restart; the fork delivers it without waiting for the chat to attach. Upstream
+# #54910 ("Fix restored mail delivery after restart", squash-landed 43857aa6be8e
+# on 2026-12-02) tried to hold restored mail until the chat attaches: a
+# redrive-cancel path (cancelRuntimeRestoredMailRedrive plus the
+# cancelRestoredRedrive dep key), RestoredMailRedrive.queued re-keyed from
+# Set<string> to an entry-identity Map with a cancel(handle) method, and the
+# parking/delivery logic split into helper modules (runtime-lost-worker-report.ts,
+# runtime-restored-mail-redrive-cancel.ts, structured-mailbox-parking-owner.ts,
+# structured-mailbox-pointer-delivery-state.ts), deleting restored-mail-admission.ts.
+# The PR reworked its own queue map mid-review ("revert(orchestration): remove
+# restored-mail queue map") and lasted twelve hours: #55636 reverted it the same
+# night (3f509abff105 on main, 21ed2e1fa8ae on release/v1.4.288, author-branch
+# revert 13b84a6070b3) with no stated reason. Nothing re-landed it - upstream main
+# greps zero for every id here and no later commit touched these files. The fork
+# never had it - src/ greps zero for all 16 ids.
+id: no-restored-mail-attach-redrive
+language: typescript
+severity: error
+message: |
+  Restored-mail redrive delivers without waiting for the chat to attach; the fork
+  has no cancel path for it. These ids re-open the attach-gated restored-mail
+  delivery rework upstream landed in #54910 and reverted the same day in #55636.
+  Do not rebuild it.
+note: 'If restored-mail redrive genuinely needs an attach-gated cancel path, add `// ast-grep-ignore: no-restored-mail-attach-redrive -- <reason>` above the match.'
+files:
+  - '**/src/main/runtime/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(createRuntimeLostWorkerReport|cancelRuntimeRestoredMailRedrive|hasRestoredMailRedrive|RestoredMailRedriveOwner|cancelRestoredMailRedrive|cancelRestoredRedrive|parkMailboxIfStillOwned|createMailboxParkingOwner|StructuredMailboxOwedArgs|structuredMailboxOwedNow|withdrawStaleStructuredMailbox|redriveParkedStructuredMail|forgetStructuredMailboxSession|receivingStructuredMailbox|structuredMailboxStatusChanged|createStructuredMailboxIdleOnce)$'
+    - kind: property_identifier
+      regex: '^(createRuntimeLostWorkerReport|cancelRuntimeRestoredMailRedrive|hasRestoredMailRedrive|RestoredMailRedriveOwner|cancelRestoredMailRedrive|cancelRestoredRedrive|parkMailboxIfStillOwned|createMailboxParkingOwner|StructuredMailboxOwedArgs|structuredMailboxOwedNow|withdrawStaleStructuredMailbox|redriveParkedStructuredMail|forgetStructuredMailboxSession|receivingStructuredMailbox|structuredMailboxStatusChanged|createStructuredMailboxIdleOnce)$'
+    - kind: shorthand_property_identifier
+      regex: '^(createRuntimeLostWorkerReport|cancelRuntimeRestoredMailRedrive|hasRestoredMailRedrive|RestoredMailRedriveOwner|cancelRestoredMailRedrive|cancelRestoredRedrive|parkMailboxIfStillOwned|createMailboxParkingOwner|StructuredMailboxOwedArgs|structuredMailboxOwedNow|withdrawStaleStructuredMailbox|redriveParkedStructuredMail|forgetStructuredMailboxSession|receivingStructuredMailbox|structuredMailboxStatusChanged|createStructuredMailboxIdleOnce)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(createRuntimeLostWorkerReport|cancelRuntimeRestoredMailRedrive|hasRestoredMailRedrive|RestoredMailRedriveOwner|cancelRestoredMailRedrive|cancelRestoredRedrive|parkMailboxIfStillOwned|createMailboxParkingOwner|StructuredMailboxOwedArgs|structuredMailboxOwedNow|withdrawStaleStructuredMailbox|redriveParkedStructuredMail|forgetStructuredMailboxSession|receivingStructuredMailbox|structuredMailboxStatusChanged|createStructuredMailboxIdleOnce)$'
+    - kind: type_identifier
+      regex: '^(createRuntimeLostWorkerReport|cancelRuntimeRestoredMailRedrive|hasRestoredMailRedrive|RestoredMailRedriveOwner|cancelRestoredMailRedrive|cancelRestoredRedrive|parkMailboxIfStillOwned|createMailboxParkingOwner|StructuredMailboxOwedArgs|structuredMailboxOwedNow|withdrawStaleStructuredMailbox|redriveParkedStructuredMail|forgetStructuredMailboxSession|receivingStructuredMailbox|structuredMailboxStatusChanged|createStructuredMailboxIdleOnce)$'

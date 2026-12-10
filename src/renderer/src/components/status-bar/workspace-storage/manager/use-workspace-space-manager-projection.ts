@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useMemo } from 'react'
+import { useShallow } from 'zustand/react/shallow'
+import { getWorktreeHostIdentity } from '../../../../../../shared/worktree/host-qualified-identity'
+import { getWorktreeVisitTimestamp } from '@/lib/workspace/activation/worktree-visit-recency'
 import {
   filterWorkspaceSpaceRows,
   isWorkspaceSpaceRowReadyToDelete,
@@ -24,6 +27,7 @@ import type { useWorkspaceSpaceGitRefreshAction } from '../decisions/use-workspa
 import { useTranslate } from '@/i18n/use-translate'
 
 const GIT_STATUS_REFRESH_CONCURRENCY = 6
+const EMPTY_VISITS: Record<string, number> = {}
 
 type WorkspaceSpaceManagerBindings = ReturnType<typeof useWorkspaceSpaceManagerBindings>
 type WorkspaceSpaceDecisionProjection = ReturnType<typeof useWorkspaceSpaceDecisionProjection>
@@ -73,8 +77,24 @@ export function useWorkspaceSpaceManagerProjection(args: {
   )
 
   // Switch point: a visit counts as activity once terminals stop stamping Recent.
-  const lastVisitedAtByWorktreeId = useAppStore((s) =>
-    MIO_SIDEBAR_INPUTS_IS_MAIN ? s.lastVisitedAtByWorktreeId : undefined
+  const lastVisitedAtByWorktreeId = useAppStore(
+    useShallow((s) => {
+      if (!MIO_SIDEBAR_INPUTS_IS_MAIN) {
+        return undefined
+      }
+      if (sourceRows.length === 0) {
+        return EMPTY_VISITS
+      }
+      const picked: Record<string, number> = {}
+      for (const row of sourceRows) {
+        const owner = { id: row.worktreeId, hostId: row.executionHostId }
+        const visitedAt = getWorktreeVisitTimestamp(s.lastVisitedAtByWorktreeId, owner)
+        if (visitedAt !== undefined) {
+          picked[getWorktreeHostIdentity(owner)] = visitedAt
+        }
+      }
+      return picked
+    })
   )
   const rows = useMemo(
     () =>

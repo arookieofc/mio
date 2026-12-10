@@ -32,7 +32,15 @@ export const SERVE_INSTALL_HOLD_STUCK_MS = 30 * 60_000
 /** After this delay, exit so the service manager can find the updated launcher. */
 export const SERVE_EXECUTABLE_MISSING_EXIT_MS = 2 * 60_000
 
-type StopListener = () => void
+import {
+  defaultOnStopSignal,
+  defaultSetRepeating,
+  defaultSetTimer,
+  settle,
+  type StopListener
+} from './serve-supervision-defaults'
+
+export { getServeSuperviseValidationError } from './serve-supervision-defaults'
 
 export type SupervisedServeOptions = {
   userDataPath: string
@@ -64,54 +72,6 @@ export type SupervisedAppImageUpdate = {
   inspect: () => AppImageBuildState
   /** Re-execs into the new build and never returns; otherwise resolves with why it could not. */
   restart: (isStopped: () => boolean) => Promise<string>
-}
-
-export function getServeSuperviseValidationError(input: {
-  supervise: boolean
-  recipeJson: boolean
-  platform?: NodeJS.Platform
-}): string | null {
-  if (!input.supervise) {
-    return null
-  }
-  if ((input.platform ?? process.platform) === 'win32') {
-    return '--supervise is not supported on Windows yet. Run `mio serve` under your own service wrapper instead.'
-  }
-  if (input.recipeJson) {
-    return '--recipe-json starts a detached server and returns; it cannot be combined with --supervise.'
-  }
-  return null
-}
-
-function defaultOnStopSignal(listener: StopListener): () => void {
-  const signals: NodeJS.Signals[] =
-    process.platform === 'linux' ? ['SIGINT', 'SIGTERM', 'SIGHUP'] : ['SIGINT', 'SIGTERM']
-  for (const signal of signals) {
-    process.on(signal, listener)
-  }
-  return () => {
-    for (const signal of signals) {
-      process.off(signal, listener)
-    }
-  }
-}
-
-function defaultSetTimer(callback: () => void, ms: number): () => void {
-  const timer = setTimeout(callback, ms)
-  return () => clearTimeout(timer)
-}
-
-function defaultSetRepeating(callback: () => void, ms: number): () => void {
-  const timer = setInterval(callback, ms)
-  return () => clearInterval(timer)
-}
-
-async function settle(run: () => Promise<number>): Promise<PromiseSettledResult<number>> {
-  try {
-    return { status: 'fulfilled', value: await run() }
-  } catch (reason) {
-    return { status: 'rejected', reason }
-  }
 }
 
 /** Own server restarts; exit 0 after giving up so the service manager stops retrying. */

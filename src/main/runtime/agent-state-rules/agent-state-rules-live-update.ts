@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { errorMessage as describeError } from '../../../shared/errors/error-message'
 import { join } from 'node:path'
+import { startRepeatingTimer, type RepeatingTimerHandle } from '../../lib/repeating-timer'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { readFetchResponseTextWithinLimit } from '../../../shared/network/fetch-response-body'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
@@ -102,7 +103,7 @@ export class AgentStateRulesLiveUpdater {
   private downloaded: AgentStateRulesBundle | null = null
   // Restarted settings must fence still-pending reads/fetches from the previous run.
   private run: { channel: AgentStateRulesChannel | null } | null = null
-  private timer: ReturnType<typeof setInterval> | null = null
+  private timer: RepeatingTimerHandle | null = null
 
   constructor(private readonly deps: AgentStateRulesLiveUpdateDeps) {}
 
@@ -131,8 +132,7 @@ export class AgentStateRulesLiveUpdater {
     this.downloaded = cached && cached.version > BUNDLED_AGENT_STATE_RULES_VERSION ? cached : null
     this.activate()
     if (run.channel) {
-      this.timer = setInterval(() => void this.refresh(), REFRESH_INTERVAL_MS)
-      this.timer.unref?.()
+      this.timer = startRepeatingTimer(() => this.refresh(), REFRESH_INTERVAL_MS, { unref: true })
       await this.refresh()
     }
   }
@@ -140,7 +140,7 @@ export class AgentStateRulesLiveUpdater {
   stop(): void {
     this.run = null
     if (this.timer) {
-      clearInterval(this.timer)
+      this.timer.stop()
       this.timer = null
     }
   }

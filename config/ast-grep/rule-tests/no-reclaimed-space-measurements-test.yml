@@ -1,0 +1,85 @@
+id: no-reclaimed-space-measurements
+valid:
+  - |
+    export type DecidedCleanupWorkspace = { ref: string; path: string }
+
+    export function workspaceCleanupRemovalPath(workspace: DecidedCleanupWorkspace): string {
+      return workspace.path
+    }
+  - |
+    export type ReclaimableWorkspaceTarget = { path: string; excludePaths: readonly string[] }
+
+    export async function measureWorkspaceReclaimableBytes(
+      target: ReclaimableWorkspaceTarget,
+      budgetMs: number
+    ): Promise<bigint> {
+      const sizes = await measureRemovalSizes([target.path], budgetMs)
+      return sizes.reduce((total, size) => total + BigInt(size), 0n)
+    }
+  - |
+    type ScanQueue = WorkerThreadRequestQueue<{ kind: 'inventory'; id: number }>
+
+    function createQueue(factory: () => HostedWorkerThread): ScanQueue {
+      return new WorkerThreadRequestQueue(factory)
+    }
+
+    async function handleRequest(request: WorkspaceSpaceScanWorkerRequest): Promise<void> {
+      await Promise.resolve(request.id)
+    }
+invalid:
+  - |
+    const MEASUREMENT_BUDGET_MS = 10_000
+
+    function measurementPathKey(path: string): string {
+      return path.toLowerCase()
+    }
+
+    function nestedParents(path: string): string[] {
+      return measurementPathKey(path).split('/').slice(0, -1)
+    }
+
+    export function createCleanupRemovalMeasurements(budgetMs = MEASUREMENT_BUDGET_MS) {
+      return { budgetMs, keys: new Set<string>() }
+    }
+  - |
+    const STAT_BATCH_SIZE = 16
+    const MAX_PNPM_MANIFEST_BYTES = 256 * 1024
+
+    async function pnpmStoreDevice(root: string): Promise<number | null> {
+      return (await stat(root)).dev ?? null
+    }
+
+    function sharedPnpmVirtualStore(manifestPath: string): string | null {
+      return manifestPath.length > MAX_PNPM_MANIFEST_BYTES ? null : manifestPath
+    }
+
+    export async function measureWorkspaceReclaimableSize(
+      path: string,
+      entries = STAT_BATCH_SIZE
+    ): Promise<bigint> {
+      return BigInt(entries)
+    }
+  - |
+    const MAX_INVENTORY_BYTES = 1024 * 1024
+
+    export async function readWindowsWorkspaceInventory(
+      path: string,
+      sink: string[] = []
+    ): Promise<string[]> {
+      if (sink.length >= MAX_INVENTORY_BYTES) return sink
+      sink.push(path)
+      return sink
+    }
+  - |
+    const RECLAIMABLE_SIZE_TIMEOUT_MS = 2_500
+
+    export async function measureWorkspaceReclaimableSizeViaWorker(
+      path: string,
+      signal?: AbortSignal
+    ): Promise<bigint | null> {
+      return withTimeout(
+        () => measureWorkspaceReclaimableSize(path),
+        RECLAIMABLE_SIZE_TIMEOUT_MS,
+        signal
+      )
+    }

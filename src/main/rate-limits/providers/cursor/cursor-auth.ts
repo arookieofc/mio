@@ -1,5 +1,5 @@
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
-import { existsSync, readFileSync } from 'node:fs'
+import { access, readFile } from 'node:fs/promises'
 import { z } from 'zod'
 import { readKeychainPassword } from '../../../macos-keychain/generic-password'
 import {
@@ -54,12 +54,11 @@ const cliConfigSchema = lazyZodSchema(() =>
 const cliAuthFileSchema = lazyZodSchema(() => z.object({ accessToken: z.unknown() }).partial())
 
 /** `cli-config.json` carries the signed-in identity for keychain-backed CLI sessions. */
-export function readCursorCliIdentity(configPath = getCursorCliConfigPath()): CursorIdentity {
-  if (!existsSync(configPath)) {
-    return emptyIdentity()
-  }
+export async function readCursorCliIdentity(
+  configPath = getCursorCliConfigPath()
+): Promise<CursorIdentity> {
   try {
-    const parsed = cliConfigSchema.safeParse(JSON.parse(readFileSync(configPath, 'utf8')))
+    const parsed = cliConfigSchema.safeParse(JSON.parse(await readFile(configPath, 'utf8')))
     if (!parsed.success) {
       return emptyIdentity()
     }
@@ -91,12 +90,16 @@ async function readKeychainToken(): Promise<TokenReadResult> {
   }
 }
 
-function readCliFileToken(authPath: string): TokenReadResult {
-  if (!existsSync(authPath)) {
+async function readCliFileToken(authPath: string): Promise<TokenReadResult> {
+  const present = await access(authPath).then(
+    () => true,
+    () => false
+  )
+  if (!present) {
     return { status: 'missing' }
   }
   try {
-    const parsed = cliAuthFileSchema.safeParse(JSON.parse(readFileSync(authPath, 'utf8')))
+    const parsed = cliAuthFileSchema.safeParse(JSON.parse(await readFile(authPath, 'utf8')))
     const token = parsed.success ? parsed.data.accessToken : null
     return typeof token === 'string' && token.length > 0
       ? { status: 'ok', token }
@@ -164,20 +167,20 @@ export async function readCursorAuthSession(
   }
   if (keychainRead.status === 'ok') {
     const session = takeLive(
-      sessionFrom(keychainRead.token, 'keychain', readCursorCliIdentity(cliConfigPath))
+      sessionFrom(keychainRead.token, 'keychain', await readCursorCliIdentity(cliConfigPath))
     )
     if (session) {
       return { status: 'ok', session }
     }
   }
 
-  const cliRead = readCliFileToken(cliAuthPath)
+  const cliRead = await readCliFileToken(cliAuthPath)
   if (cliRead.status === 'error') {
     errors.push(cliRead.error)
   }
   if (cliRead.status === 'ok') {
     const session = takeLive(
-      sessionFrom(cliRead.token, 'cli', readCursorCliIdentity(cliConfigPath))
+      sessionFrom(cliRead.token, 'cli', await readCursorCliIdentity(cliConfigPath))
     )
     if (session) {
       return { status: 'ok', session }

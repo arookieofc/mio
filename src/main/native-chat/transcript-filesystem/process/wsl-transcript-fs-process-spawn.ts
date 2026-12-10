@@ -38,6 +38,7 @@ export function resolveWslTranscriptFsProcessEntryPath(
       return packaged
     }
   }
+  // ast-grep-ignore: no-cwd-relative-helper-resolution -- dev-only fallback behind the moduleDir and resourcesPath candidates; tracked for the app-root helper port (upstream #54378).
   return join(process.cwd(), 'out', 'main', PROCESS_ENTRY_FILENAME)
 }
 

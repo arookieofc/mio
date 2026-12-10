@@ -1,6 +1,7 @@
 // A blocked miod event loop keeps its process and listener alive while it accepts nothing (#34410).
 // The check runs on a worker thread, which a blocked main thread cannot starve.
 import inspector from 'node:inspector'
+import { startRepeatingTimer } from '../../lib/repeating-timer'
 import type { Worker } from 'node:worker_threads'
 import { spawnWorkerThread } from '../../worker-threads/worker-thread-spawn'
 
@@ -116,15 +117,15 @@ export function startMiodEventLoopWatchdog(options: {
   })
   worker.on('error', (error) => console.warn('[miod] event loop watchdog failed', error))
   worker.unref()
-  const timer = setInterval(
+  const timer = startRepeatingTimer(
     () => Atomics.add(beats, 0, 1),
-    options.timings?.beatIntervalMs ?? BEAT_INTERVAL_MS
+    options.timings?.beatIntervalMs ?? BEAT_INTERVAL_MS,
+    { unref: true }
   )
-  timer.unref()
   return {
     worker,
     stop: () => {
-      clearInterval(timer)
+      timer.stop()
       void worker.terminate()
     }
   }

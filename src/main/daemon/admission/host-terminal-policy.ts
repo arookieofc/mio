@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'node:crypto'
 import { lstat, mkdir, rm, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
+import { startRepeatingTimer, type RepeatingTimerHandle } from '../../lib/repeating-timer'
 import { readNodeFileWithinLimit } from '../../../shared/file-content/node-bounded-file-reader'
 import { renameFileWithWindowsRetryAsync } from '../../../shared/file-write/windows-retry-file-operations'
 import {
@@ -99,7 +100,7 @@ export class HostTerminalPolicy {
   private disposed = false
   private reading = false
   private initialization?: Promise<void>
-  private timer?: ReturnType<typeof setInterval>
+  private timer?: RepeatingTimerHandle
   private log: (event: string, details: Record<string, unknown>) => void = () => {}
   private readonly environment: number | null
 
@@ -131,8 +132,7 @@ export class HostTerminalPolicy {
           : Math.min(Math.ceil(systemPtyLimit / 2), MAX_CONFIGURED_TERMINALS)
       await awaitDaemonValueWithinCallerDeadline(this.refresh(), Date.now() + 250)
       if (!this.disposed && this.path && this.environment === null) {
-        this.timer = setInterval(() => void this.refresh(), 3_000)
-        this.timer.unref?.()
+        this.timer = startRepeatingTimer(() => this.refresh(), 3_000, { unref: true })
       }
     }))
   }
@@ -140,7 +140,8 @@ export class HostTerminalPolicy {
   dispose(): void {
     this.disposed = true
     this.revision += 1
-    clearInterval(this.timer)
+    this.timer?.stop()
+    this.timer = undefined
   }
 
   private async refresh(): Promise<void> {

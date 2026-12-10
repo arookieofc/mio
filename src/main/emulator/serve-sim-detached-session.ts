@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { EmulatorError } from './emulator-errors'
@@ -26,7 +26,10 @@ export function deriveAvccUrlFromStreamUrl(streamUrl: string): string | undefine
   return `${streamUrl.slice(0, -MJPEG_STREAM_SUFFIX.length)}/stream.avcc`
 }
 
-export function parseServeSimDetachedSession(raw: unknown, udid: string): EmulatorSessionInfo {
+export async function parseServeSimDetachedSession(
+  raw: unknown,
+  udid: string
+): Promise<EmulatorSessionInfo> {
   if (!raw || typeof raw !== 'object') {
     throw new EmulatorError('emulator_helper_failed', emulatorFailureText('serveSimNoEndpoints'))
   }
@@ -49,11 +52,14 @@ export function parseServeSimDetachedSession(raw: unknown, udid: string): Emulat
   }
   try {
     const statePath = join(tmpdir(), 'serve-sim', `server-${info.deviceUdid}.json`)
-    if (existsSync(statePath)) {
-      const state = JSON.parse(readFileSync(statePath, 'utf8')) as { pid?: unknown }
-      if (typeof state.pid === 'number') {
-        info.helperPid = state.pid
-      }
+    const state: unknown = JSON.parse(await readFile(statePath, 'utf8'))
+    if (
+      typeof state === 'object' &&
+      state !== null &&
+      'pid' in state &&
+      typeof state.pid === 'number'
+    ) {
+      info.helperPid = state.pid
     }
   } catch {}
   return info

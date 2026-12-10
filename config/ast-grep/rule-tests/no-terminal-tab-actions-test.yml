@@ -1,0 +1,16 @@
+id: no-terminal-tab-actions
+valid:
+  - |
+    activateFile(worktreeId, path)
+  - |
+    closeTabToRightOf(pane)
+invalid:
+  - |
+    const retiredNoTerminalTabActions = {
+      activateEditorFile: 1,
+      closeTerminalTabsToRight: 1,
+    }
+  - |
+    activateEditorFile(worktreeId, path)
+  - |
+    closeTerminalTabsToRight(tabId)

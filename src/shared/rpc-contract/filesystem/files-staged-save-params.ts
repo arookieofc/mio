@@ -9,9 +9,11 @@ import {
 
 const SaveId = lazyZodSchema(() => z.string().uuid())
 
-export const FileSaveBegin = FileMutationOpen.extend({
-  totalBytes: z.number().int().nonnegative().max(STAGED_FILE_SAVE_LIMITS.maxBytesPerSave)
-})
+export const FileSaveBegin = lazyZodSchema(() =>
+  FileMutationOpen.extend({
+    totalBytes: z.number().int().nonnegative().max(STAGED_FILE_SAVE_LIMITS.maxBytesPerSave)
+  })
+)
 
 export const FileSaveChunk = lazyZodSchema(() =>
   z.object({

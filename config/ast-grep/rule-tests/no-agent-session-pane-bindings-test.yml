@@ -1,0 +1,36 @@
+id: no-agent-session-pane-bindings
+valid:
+  - |
+    const index = findClaudeExecutableIndex(tokens)
+    if (index < 0) return null
+  - |
+    if (!isValidPaneKey(request.paneKey)) {
+      server.sendError(request.id, 'invalid pane key')
+      return
+    }
+invalid:
+  - |
+    const agentSessionPaneBindings = new AgentSessionPaneBindings()
+    agentSessionPaneBindings.bind('claude', sessionId, { paneKey: paneKey, ptyId: ptyId })
+    const binding: AgentSessionPaneBinding | undefined = agentSessionPaneBindings.resolve('claude', sessionId)
+  - |
+    export function bindAgentSessionPane(source: ProviderSource, sessionId: string, binding: AgentSessionPaneBinding): void {
+      agentSessionPaneBindings.bind(source, sessionId, binding)
+    }
+    export function clearAgentSessionPaneBindingsForPty(ptyId: string): void {
+      agentSessionPaneBindings.clearForPty(ptyId)
+    }
+  - |
+    const override = resolveBoundPaneOverride(hook)
+    if (override) {
+      record.paneKey = override.paneKey
+      record.tabId = override.tabId
+    }
+  - |
+    const body = normalizeHookBodyAgentSessionPane(source, rawBody)
+    const providerSessionId = readHookBodyProviderSessionId(source, body)
+  - |
+    if (isFullyModelableStartupCommand(command) && isClaudeSessionSelector(selector) && isClaudeExecutableToken(token)) {
+      pinClaudeLaunchSessionId(providerSessionId)
+      resolveSpawnStartupShell(options)
+    }

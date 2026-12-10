@@ -1,0 +1,58 @@
+id: no-workspace-reveal-control
+valid:
+  - |
+    const row = rowIndexOf(worktree)
+  - |
+    scrollSidebarToWorktree(id)
+invalid:
+  - |
+    const retiredNoWorkspaceRevealControl = {
+      currentRowIndex: 1,
+      hasQueuedStartupReveal: 1,
+      pendingRevealWorktreeId: 1,
+      renderRowCount: 1,
+      revealCurrentSidebarWorktree: 1,
+      revealSidebarWorktree: 1,
+      shouldConsumeStartupRevealForPendingReveal: 1,
+      shouldQueueStartupSidebarReveal: 1,
+      shouldShowFloatingCurrentWorkspaceButton: 1,
+    }
+  - |
+    const row = currentRowIndex
+  - |
+    revealSidebarWorktree(id)
+---
+id: no-workspace-reveal-control-tsx
+valid:
+  - |
+    export const SidebarRow = (props: { index: number }) => <div>{props.index}</div>
+  - |
+    const visible = isWorktreeVisible(worktree)
+invalid:
+  - |
+    const retiredNoWorkspaceRevealControl = {
+      FloatingCurrentWorkspaceButton: 1,
+      ScrollVisibilityItem: 1,
+      activeWorktreeIsFilteredOut: 1,
+      canRevealCurrentWorkspace: 1,
+      currentRowIndex: 1,
+      currentWorktreeRowIndex: 1,
+      currentWorktreeVirtualItem: 1,
+      handleRevealCurrentWorkspace: 1,
+      hasQueuedStartupReveal: 1,
+      hasQueuedStartupRevealRef: 1,
+      onRevealCurrentWorkspace: 1,
+      pendingRevealWorktreeId: 1,
+      renderRowCount: 1,
+      requestScrollViewportUpdate: 1,
+      revealCurrentSidebarWorktree: 1,
+      revealCurrentWorkspaceFromFloatingButton: 1,
+      scrollViewportFrameRef: 1,
+      shouldConsumeStartupRevealForPendingReveal: 1,
+      shouldQueueStartupSidebarReveal: 1,
+      shouldShowFloatingCurrentWorkspaceButton: 1,
+      showFloatingCurrentWorkspaceButton: 1,
+      updateScrollViewport: 1,
+    }
+  - |
+    export const RevealButton = () => <button onClick={handleRevealCurrentWorkspace}>reveal</button>

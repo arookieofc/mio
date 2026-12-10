@@ -1,5 +1,6 @@
 // Derive owed work each tick, independent of viewers; retire quiet children and cached folds,
 // preserving durable conversations for the next send.
+import { startRepeatingTimer, type RepeatingTimerHandle } from '../../../lib/repeating-timer'
 
 import { DEFAULT_NATIVE_CHAT_IDLE_STOP_MINUTES } from '../../../../shared/native-chat/settings/native-chat-idle-stop'
 import { isQueuedAgentJournalSubmission } from '../../../../shared/agent-session/requests/agent-session-queued-submission'
@@ -70,22 +71,22 @@ export function structuredAgentSessionChildHasOpenWork(
 }
 
 export class StructuredAgentSessionIdleSweep {
-  private timer: ReturnType<typeof setInterval> | null = null
+  private timer: RepeatingTimerHandle | null = null
   private running = false
 
   constructor(private readonly deps: StructuredAgentSessionIdleSweepDeps) {}
 
   start(): void {
-    this.timer = setInterval(
-      () => void this.tick(),
-      this.deps.intervalMs ?? STRUCTURED_AGENT_SESSION_IDLE_SWEEP_INTERVAL_MS
+    this.timer = startRepeatingTimer(
+      () => this.tick(),
+      this.deps.intervalMs ?? STRUCTURED_AGENT_SESSION_IDLE_SWEEP_INTERVAL_MS,
+      { unref: true }
     )
-    this.timer.unref?.()
   }
 
   dispose(): void {
     if (this.timer) {
-      clearInterval(this.timer)
+      this.timer.stop()
       this.timer = null
     }
   }

@@ -1,4 +1,5 @@
 import type { UsageLimitContinueDeps } from './structured-agent-session-usage-limit-continue-deps'
+import { startRepeatingTimer, type RepeatingTimerHandle } from '../../../lib/repeating-timer'
 import { AgentSessionPreDispatchError } from '../operations/structured-agent-session-operation-settlement'
 import {
   USAGE_LIMIT_CONTINUE_CHAIN_LIMIT,
@@ -33,7 +34,7 @@ export { readSavedUsageLimitCut } from './structured-agent-session-usage-limit-c
 
 /** Scheduling is derived from the current cut; only a person's cancellation survives restart. */
 export class StructuredAgentSessionUsageLimitContinue {
-  private timer: ReturnType<typeof setInterval> | undefined
+  private timer: RepeatingTimerHandle | undefined
   private stopSettings: (() => void) | undefined
   private stopAccounts?: () => void
   private running = false
@@ -59,8 +60,7 @@ export class StructuredAgentSessionUsageLimitContinue {
   start(): void {
     // Seeded, so a chat closed before the first sweep is still told closed.
     this.shown = new Set(openUsageLimitChats(this.deps.host.store))
-    this.timer = setInterval(() => void this.tick(), 10_000)
-    this.timer.unref?.()
+    this.timer = startRepeatingTimer(() => this.tick(), 10_000, { unref: true })
     // A newly selected saved account can free a held chat at once.
     this.stopAccounts = this.deps.host.usageLimitAutoContinue?.subscribeAccounts?.(this.tick)
     let enabled = this.enabled()
@@ -94,7 +94,8 @@ export class StructuredAgentSessionUsageLimitContinue {
 
   dispose(): void {
     this.disposed = true
-    clearInterval(this.timer)
+    this.timer?.stop()
+    this.timer = undefined
     this.stopSettings?.()
     this.stopAccounts?.()
     this.cold.clear()

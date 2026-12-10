@@ -15,7 +15,9 @@ describe.runIf(process.platform === 'win32')('custom editor command through cmd.
       const output = join(root, 'argv.txt')
       writeFileSync(probe, `@echo %*> "${output}"\r\n`)
 
-      await launchExternalEditor(resolveExternalEditorLaunchSpec(`"${probe}" --flag`, workspace))
+      await launchExternalEditor(
+        await resolveExternalEditorLaunchSpec(`"${probe}" --flag`, workspace)
+      )
 
       // Node's default quoting reaches cmd as --flag \"...\John Smith\", which editors split in two.
       await vi.waitFor(

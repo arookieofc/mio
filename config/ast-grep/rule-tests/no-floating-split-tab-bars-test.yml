@@ -1,0 +1,117 @@
+id: no-floating-split-tab-bars
+valid:
+  - |
+    type UnifiedTab = { id: string }
+
+    export function FloatingSplitTabCloseButton(props: {
+      worktreeId: string
+      tabId: string
+    }): boolean {
+      return props.tabId !== ''
+    }
+
+    export function useFloatingSplitTabClose(
+      worktreeId: string,
+      resolveTab: (state: Record<string, readonly UnifiedTab[]>) => UnifiedTab | null
+    ): boolean {
+      return resolveTab({}) !== null && worktreeId !== ''
+    }
+  - |
+    export function useFloatingTerminalCreateActions(props: {
+      groupId: string
+      markdownDirectory: string
+    }): { newTerminalTab: () => void; newBrowserTab: () => void } {
+      return { newTerminalTab: () => {}, newBrowserTab: () => {} }
+    }
+
+    export function useFloatingTerminalCloseActions(props: {
+      worktreeId: string
+    }): { closeActiveTab: () => void } {
+      return { closeActiveTab: () => {} }
+    }
+  - |
+    export function useFloatingWorkspaceChromeModel(): {
+      visibleTabs: readonly string[]
+      hasVisibleFloatingTabs: boolean
+    } {
+      return { visibleTabs: [], hasVisibleFloatingTabs: false }
+    }
+
+    export function useFloatingTerminalPanelStoreState(): { localState: unknown } {
+      return { localState: null }
+    }
+  - |
+    export type FloatingTerminalPanelInputs = {
+      localState: unknown
+    }
+
+    function createFloatingTerminalPanelInputsSelector(): (
+      state: { localState: unknown }
+    ) => FloatingTerminalPanelInputs {
+      return (state) => ({ localState: state.localState })
+    }
+
+    export const selectFloatingTerminalPanelInputs = createFloatingTerminalPanelInputsSelector()
+invalid:
+  - |
+    export type TabGroupHostChrome =
+      | { kind: 'main-window' }
+      | { kind: 'floating-panel' }
+
+    const MAIN_WINDOW_CHROME: TabGroupHostChrome = { kind: 'main-window' }
+
+    export function TabGroupSplitNodeTree(props: {
+      hostChrome: TabGroupHostChrome
+    }): number {
+      const FLOATING_CONTROLS_STRIP_MIN_WIDTH = 208
+      if (props.hostChrome.kind === 'main-window') {
+        return 0
+      }
+      return FLOATING_CONTROLS_STRIP_MIN_WIDTH
+    }
+  - |
+    export function FloatingTerminalPanelSurface(props: {
+      secondPaneMinWidth: number
+      touchesTopRight: boolean
+      topRightTrailing: boolean
+    }): boolean {
+      const activeTabIsTerminal = true
+      const reserveSidebarHeaderSpace = false
+      const panelControls = props.touchesTopRight || props.topRightTrailing
+      return (
+        activeTabIsTerminal &&
+        reserveSidebarHeaderSpace &&
+        panelControls &&
+        props.secondPaneMinWidth > 0
+      )
+    }
+  - |
+    export function floatingWorkspaceTabCreationCommands(
+      groupId: string | null,
+      markdownDirectory: string
+    ): { openFileTab: (path: string) => void; newTerminalTab: () => void } {
+      return {
+        openFileTab: (path: string) => {
+          void groupId
+          void markdownDirectory
+        },
+        newTerminalTab: () => {
+          void openFloatingMarkdownDocument
+        }
+      }
+    }
+
+    function openFloatingMarkdownDocument(
+      store: unknown,
+      targetGroupId: string
+    ): Promise<void> {
+      return Promise.resolve(store).then(() => void targetGroupId)
+    }
+  - |
+    const FLOATING_PANEL_DRAG_SURFACE = '[data-tab-group-strip-id]'
+
+    function getFloatingPanelDragSurface(target: EventTarget): Element | null {
+      return target instanceof Element && target.matches(FLOATING_PANEL_DRAG_SURFACE)
+        ? target
+        : null
+    }

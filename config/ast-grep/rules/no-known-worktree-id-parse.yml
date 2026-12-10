@@ -1,0 +1,30 @@
+# Upstream's macOS privacy-prompt fix carried a worktree-id parser
+# that the scrollback prune later retired. #1524 (7b83b2dcdc80,
+# 2026-05-06, "fix: avoid repeated macOS privacy prompts") introduced
+# parseKnownWorktreeId, and 29e8eae70e0 (#1753, 2026-05-13,
+# "perf(session): prune local terminal scrollback from persisted
+# sessions") removed it. The parser never came back. Fork and
+# upstream grep clean for these ids today.
+id: no-known-worktree-id-parse
+language: typescript
+severity: error
+message: |
+  This is the retired worktree-id parser: #1524 (7b83b2dcdc80)
+  added parseKnownWorktreeId and #1753 (29e8eae70e0) removed it.
+  Keep worktree identity on the live resolution path without the
+  retired parser.
+note: 'If the known-worktree-id parser is genuinely needed again, add `// ast-grep-ignore: no-known-worktree-id-parse -- <reason>` above the match.'
+files:
+  - '**/src/main/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(parseKnownWorktreeId)$'
+    - kind: property_identifier
+      regex: '^(parseKnownWorktreeId)$'
+    - kind: shorthand_property_identifier
+      regex: '^(parseKnownWorktreeId)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(parseKnownWorktreeId)$'
+    - kind: type_identifier
+      regex: '^(parseKnownWorktreeId)$'

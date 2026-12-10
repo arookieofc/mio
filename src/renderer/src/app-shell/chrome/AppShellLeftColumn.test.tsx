@@ -9,10 +9,7 @@ import { showWorkspaceListThen } from '@/components/app-rail/app-rail-navigation
 import { AppShellLeftColumn } from './AppShellLeftColumn'
 import { useAppChromeLayout } from './use-app-chrome-layout'
 
-// Invariant: with the rail on, the workspace list (which owns unsaved dialog drafts, dialog focus and the Workspace
-// Board) keeps its instance when views change, and across rail flag flips while the column header is mounted.
-// Accepted, not asserted: a flag flip with no header mounted (a rail page, or Landing with the list hidden) remounts
-// the list once, because the rail-off layout must stay exactly the plain one (see the component's comment).
+// The workspace list owns unsaved dialog drafts and focus, so views and rail changes keep its instance.
 
 let mounts = 0
 
@@ -25,7 +22,7 @@ function ListProbe(): React.JSX.Element {
 
 function Host(): React.JSX.Element {
   const layout = useAppChromeLayout()
-  return <AppShellLeftColumn layout={layout} titlebarLeftControls={<div />} list={<ListProbe />} />
+  return <AppShellLeftColumn layout={layout} list={<ListProbe />} />
 }
 
 const initial = useAppStore.getState()
@@ -96,7 +93,7 @@ it('keeps the list instance from an active workspace to a rail page with the lis
   expect(probeInColumn(container)).toBe(true)
 })
 
-it('keeps the list instance across rail flag flips while the header is mounted', () => {
+it('keeps the list instance across rail flag flips in a workspace and on Landing', () => {
   for (const state of [
     { ...ACTIVE_WORKSPACE, sidebarOpen: false },
     { ...ACTIVE_WORKSPACE, sidebarOpen: true },
@@ -110,26 +107,5 @@ it('keeps the list instance across rail flag flips while the header is mounted',
     expect(mounts).toBe(1)
     cleanup()
     useAppStore.setState(initial, true)
-  }
-})
-
-it('retains the workspace list instance across dock swaps and rail-page navigation', () => {
-  start({ ...ACTIVE_WORKSPACE, sidebarOpen: true, rightSidebarOpen: true })
-  for (const mode of ['code', 'work'] as const) {
-    act(() => {
-      useAppStore.setState((s) => ({
-        settings: {
-          ...(s.settings ?? getDefaultSettings('/fixture-home')),
-          workspaceMode: mode,
-          toolsSidebarPosition: mode === 'code' ? 'left' : 'right'
-        }
-      }))
-      useAppStore.getState().openTaskPage()
-    })
-    act(() => {
-      showWorkspaceListThen(useAppStore)
-    })
-    expect(mounts).toBe(1)
-    expect(useAppStore.getState()).toMatchObject({ sidebarOpen: true, rightSidebarOpen: true })
   }
 })

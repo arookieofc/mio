@@ -1,0 +1,43 @@
+# Upstream admitted provider-relayed Claude chat restarts on ended-agent proof
+# on 2026-12-06 in #58320 (2e65b7b4e98, 37 files +3519/-400): a chat could
+# restart when the ended agent and its process group were proven gone on the
+# exact daemon start that held it, re-verified at dispatch, while other cases
+# stayed refused. The change added provider-relay-ended-agent-proof.ts (the
+# ProviderRelayProvenEnd verdict, the markProvenRestart and markRestartByProof
+# proof marks, the restartByProof placement record) and
+# provider-relay-daemon-launch-arguments.ts (DaemonLaunchArguments parsed from
+# flattenedValues ps output), and threaded a daemon ownership-journal chain
+# (bootIdRead, readProviderOwnershipRecord, providerRelayOwnershipJournal,
+# journalNamesDaemon, daemonOwnsAgentGroups, speaksForDaemonStart) through the
+# relay placement, liveness, and restart-candidate records.
+# #58449 (0085524025b) reverted the design the same day, about 9 hours later
+# (38 files +378/-3494), deleting both modules and restoring the
+# refused-by-default behavior. Nothing came back: a pickaxe since the revert
+# finds none of these ids anywhere upstream, and the one later reuse of the
+# RelayedPlacement name (shared-server keep, #57535) was itself reverted in
+# #58708. The rule is not path-scoped because the design spanned the
+# claude-relay, daemon, agent-session-wire, provider-process, provider-relay,
+# runtime agent-session, and shared agent-session trees.
+id: no-ended-agent-proof-restart
+language: typescript
+severity: error
+message: |
+  These ids rebuild the ended-agent-proof restart admission landed in #58320
+  and reverted the same day in #58449. Upstream rolled it back within hours --
+  a provider-relayed Claude chat whose ended agent's close the daemon cannot
+  prove stays refused, and the plain run-gate refusal path (runGate, settled,
+  admitted) remains the supported shape, without proof journals, dispatch
+  re-verification, or proven-restart marks.
+note: 'If the reverted ended-agent-proof restart admission is genuinely needed again, add `// ast-grep-ignore: no-ended-agent-proof-restart -- <reason>` above the match.'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(DISPATCH_LISTING_WAIT_MS|DaemonLaunchArguments|JOURNAL_RECORDS_READ|OWNED_GROUPS_RETRY_MS|OwnedGroups|ProviderRelayProvenEnd|ProviderRelayRunPurpose|RelayedPlacement|agentAndGroupGone|bootIdRead|chatListsNoOtherWriter|daemonLaunchArguments|daemonOwnsAgentGroups|endedAgentGroupProvenGone|endedByProof|endsWithGroup|flattenedValues|groupEndedAgents|journalNamesDaemon|markProvenRestart|markRestartByProof|offProvenStart|ownedGroups|provenRestartAdmitted|providerRelayAgentEndsWithGroup|providerRelayOwnershipJournal|providerRelayRunIdleStoppedThisRun|readProviderOwnershipRecord|relayCanWriteNoMore|restartByProof|restartByProofMarked|restartByProofRecorded|separateValues|speaksForDaemonStart|withRestartByProof)$'
+    - kind: property_identifier
+      regex: '^(DISPATCH_LISTING_WAIT_MS|DaemonLaunchArguments|JOURNAL_RECORDS_READ|OWNED_GROUPS_RETRY_MS|OwnedGroups|ProviderRelayProvenEnd|ProviderRelayRunPurpose|RelayedPlacement|agentAndGroupGone|bootIdRead|chatListsNoOtherWriter|daemonLaunchArguments|daemonOwnsAgentGroups|endedAgentGroupProvenGone|endedByProof|endsWithGroup|flattenedValues|groupEndedAgents|journalNamesDaemon|markProvenRestart|markRestartByProof|offProvenStart|ownedGroups|provenRestartAdmitted|providerRelayAgentEndsWithGroup|providerRelayOwnershipJournal|providerRelayRunIdleStoppedThisRun|readProviderOwnershipRecord|relayCanWriteNoMore|restartByProof|restartByProofMarked|restartByProofRecorded|separateValues|speaksForDaemonStart|withRestartByProof)$'
+    - kind: shorthand_property_identifier
+      regex: '^(DISPATCH_LISTING_WAIT_MS|DaemonLaunchArguments|JOURNAL_RECORDS_READ|OWNED_GROUPS_RETRY_MS|OwnedGroups|ProviderRelayProvenEnd|ProviderRelayRunPurpose|RelayedPlacement|agentAndGroupGone|bootIdRead|chatListsNoOtherWriter|daemonLaunchArguments|daemonOwnsAgentGroups|endedAgentGroupProvenGone|endedByProof|endsWithGroup|flattenedValues|groupEndedAgents|journalNamesDaemon|markProvenRestart|markRestartByProof|offProvenStart|ownedGroups|provenRestartAdmitted|providerRelayAgentEndsWithGroup|providerRelayOwnershipJournal|providerRelayRunIdleStoppedThisRun|readProviderOwnershipRecord|relayCanWriteNoMore|restartByProof|restartByProofMarked|restartByProofRecorded|separateValues|speaksForDaemonStart|withRestartByProof)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(DISPATCH_LISTING_WAIT_MS|DaemonLaunchArguments|JOURNAL_RECORDS_READ|OWNED_GROUPS_RETRY_MS|OwnedGroups|ProviderRelayProvenEnd|ProviderRelayRunPurpose|RelayedPlacement|agentAndGroupGone|bootIdRead|chatListsNoOtherWriter|daemonLaunchArguments|daemonOwnsAgentGroups|endedAgentGroupProvenGone|endedByProof|endsWithGroup|flattenedValues|groupEndedAgents|journalNamesDaemon|markProvenRestart|markRestartByProof|offProvenStart|ownedGroups|provenRestartAdmitted|providerRelayAgentEndsWithGroup|providerRelayOwnershipJournal|providerRelayRunIdleStoppedThisRun|readProviderOwnershipRecord|relayCanWriteNoMore|restartByProof|restartByProofMarked|restartByProofRecorded|separateValues|speaksForDaemonStart|withRestartByProof)$'
+    - kind: type_identifier
+      regex: '^(DISPATCH_LISTING_WAIT_MS|DaemonLaunchArguments|JOURNAL_RECORDS_READ|OWNED_GROUPS_RETRY_MS|OwnedGroups|ProviderRelayProvenEnd|ProviderRelayRunPurpose|RelayedPlacement|agentAndGroupGone|bootIdRead|chatListsNoOtherWriter|daemonLaunchArguments|daemonOwnsAgentGroups|endedAgentGroupProvenGone|endedByProof|endsWithGroup|flattenedValues|groupEndedAgents|journalNamesDaemon|markProvenRestart|markRestartByProof|offProvenStart|ownedGroups|provenRestartAdmitted|providerRelayAgentEndsWithGroup|providerRelayOwnershipJournal|providerRelayRunIdleStoppedThisRun|readProviderOwnershipRecord|relayCanWriteNoMore|restartByProof|restartByProofMarked|restartByProofRecorded|separateValues|speaksForDaemonStart|withRestartByProof)$'

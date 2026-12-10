@@ -204,7 +204,7 @@ async function executeHistoryGc(
     for (const dir of liveFishHistoryDirs) {
       fishDirs.add(dir)
     }
-    const fishOrphans = sweepOrphanedFishHistoryFiles(
+    const fishOrphans = await sweepOrphanedFishHistoryFiles(
       new Set([...liveWorktreeIds].map(hashWorktreeId)),
       fishDirs,
       GC_MIN_AGE_MS

@@ -1,0 +1,68 @@
+id: no-paired-server-share-preference
+valid:
+  - |
+    export function sameHostKeyB64(a: string, b: string): boolean {
+      return canonicalHostKeyB64(a) === canonicalHostKeyB64(b)
+    }
+    function canonicalHostKeyB64(publicKeyB64: string): string {
+      return publicKeyB64.trim().replace(/-/g, '+').replace(/_/g, '/').replace(/=+$/, '')
+    }
+  - |
+    export const RUNTIME_ENVIRONMENT_CATALOG_CHANGED_CHANNEL = 'runtimeEnvironments:catalogChanged'
+  - |
+    type BeforeRemoval = (environmentId: string) => Promise<void>
+    let beforeRemoval: BeforeRemoval | null = null
+    export function setBeforeRuntimeEnvironmentRemoval(hook: BeforeRemoval | null): void {
+      beforeRemoval = hook
+    }
+    export async function runBeforeRuntimeEnvironmentRemoval(environmentId: string): Promise<void> {
+      try {
+        await beforeRemoval?.(environmentId)
+      } catch (error) {
+        console.warn('work before removing a server pairing failed:', error)
+      }
+    }
+  - |
+    const manualDisconnectReasons = new Map<string, string>()
+    export function markRuntimeEnvironmentManuallyDisconnected(environmentId: string, reason: string): void {
+      manualDisconnectReasons.set(environmentId, reason)
+    }
+    export function isRuntimeEnvironmentManuallyDisconnected(environmentId: string): boolean {
+      return manualDisconnectReasons.has(environmentId)
+    }
+invalid:
+  - |
+    export class PairedSharedBotHosts extends SharedBotHosts {
+      override ready(): Promise<void> {
+        return Promise.all([super.ready(), this.paired.pairedHostKeysReady?.().catch(() => {})]).then(() => {})
+      }
+    }
+  - |
+    let stopPairedHostKeysWatch: (() => void) | undefined
+    async function readPairedHostKeys(userDataPath: string): Promise<ReadonlySet<string> | null> {
+      const environments = await listEnvironments(userDataPath)
+      return new Set(environments.map((environment) => canonicalHostKeyB64(environment.endpoints[0].publicKeyB64)))
+    }
+    async function syncPairedHostKeys(previous: ReadonlySet<string>): Promise<void> {
+      await hosts.pairedHostKeysChanged(previous)
+    }
+  - |
+    const catalogChangedListeners = new Set<() => void>()
+    export function onRuntimeEnvironmentCatalogChanged(listener: () => void): () => void {
+      catalogChangedListeners.add(listener)
+      return () => catalogChangedListeners.delete(listener)
+    }
+    export function notifyRuntimeEnvironmentCatalogChanged(): void {
+      for (const listener of catalogChangedListeners) {
+        listener()
+      }
+    }
+  - |
+    import { hasCanonicalHostKey } from './runtime-environment-host-key-match'
+    export function hideShareIfPaired(keys: ReadonlySet<string> | undefined, hostKey: string | undefined): boolean {
+      return hasCanonicalHostKey(keys, hostKey)
+    }
+  - |
+    export const deps: PairedSharedBotHostsDeps = {
+      retireStatusOwner: (environmentId: string) => retireRuntimeEnvironmentStatusOwner(environmentId)
+    }

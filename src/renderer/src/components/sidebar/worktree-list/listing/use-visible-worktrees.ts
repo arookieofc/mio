@@ -19,6 +19,7 @@ import {
 } from '../../../../../../shared/workspace-view/workspace-creator-visibility'
 import {
   getVisibleWorktreeBrowserActivityTabs,
+  getVisibleWorktreeLivePtyTabs,
   getVisibleWorktreeTerminalActivityTabs,
   getStructuredChatWorktreeIds
 } from './visible-worktree-activity-inputs'
@@ -97,7 +98,9 @@ export function useVisibleSidebarWorktrees(args: {
   const tabsByWorktree = useAppStore((s) =>
     needsActivityMaps ? getVisibleWorktreeTerminalActivityTabs(s.tabsByWorktree) : null
   )
-  const ptyIdsByTabId = useAppStore((s) => (needsActivityMaps ? s.ptyIdsByTabId : null))
+  const ptyIdsByTabId = useAppStore((s) =>
+    needsActivityMaps ? getVisibleWorktreeLivePtyTabs(s.ptyIdsByTabId) : null
+  )
   const browserTabsByWorktree = useAppStore((s) =>
     !showSleepingWorkspaces ? getVisibleWorktreeBrowserActivityTabs(s.browserTabsByWorktree) : null
   )

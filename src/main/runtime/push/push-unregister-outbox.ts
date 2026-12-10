@@ -1,6 +1,6 @@
 // Persist gateway token deletion across unpairing, disabled notifications and outages; follow relay-revoke-outbox durability.
 import { randomUUID } from 'node:crypto'
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
   hardenExistingSecureFile,
@@ -69,12 +69,24 @@ export class PushUnregisterOutbox {
   }
 
   private load(): PushUnregisterOutboxItem[] {
-    if (!existsSync(this.path)) {
+    let raw: string
+    try {
+      raw = readFileSync(this.path, 'utf-8')
+    } catch (error) {
+      if (
+        typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        error.code === 'ENOENT'
+      ) {
+        return []
+      }
+      this.outboxUnreadable = isUnreadableError(error)
       return []
     }
     try {
       hardenExistingSecureFile(this.path)
-      const parsed: unknown = JSON.parse(readFileSync(this.path, 'utf-8'))
+      const parsed: unknown = JSON.parse(raw)
       return Array.isArray(parsed) ? parsed.filter(isItem) : []
     } catch (error) {
       this.outboxUnreadable = isUnreadableError(error)

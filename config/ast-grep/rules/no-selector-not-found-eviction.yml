@@ -1,0 +1,38 @@
+# #21363 (07e8c851b8b, 2026-09-17) evicted a mirrored file tab when its runtime
+# session reported selector_not_found: useEditorPanelFileLoadRetry grew an
+# isSelectorNotFoundError(message) check and a noopCloseFile stand-in for the
+# store's closeFile, so the eviction branch deleted editorDrafts[fileId] with no
+# dirty check and notified the host of the close. Reverted the same day by #21368
+# (945ea33541d, 2026-09-17): the repo documents selector_not_found twice as
+# UNKNOWN rather than absence - remote-browser-stream-errors.ts reads it as
+# "I could not resolve this right now", behind a live-worktree scan cached for
+# 1s, and web-runtime-session-tab-lifecycle.ts (#21277) says it "must not become
+# a durable close tombstone" - while tab_not_found and terminal_tab_not_found are
+# the two unambiguous absence codes. The follow-up landed as #21375: keep an
+# unresolvable mirrored tab open with a truthful terminal state. Fork and
+# upstream grep clean for these ids today.
+id: no-selector-not-found-eviction
+language: typescript
+severity: error
+message: |
+  selector_not_found means "I could not resolve this right now", not that the
+  target is gone. The eviction that treated it as absence - closing the mirrored
+  tab and deleting the editor draft with no dirty check - was reverted the day
+  it landed (#21368 reverting #21363, 2026-09-17), and the follow-up kept
+  unresolvable tabs open instead (#21375). Use tab_not_found or
+  terminal_tab_not_found for absence; these ids re-open the retired eviction.
+note: 'If a selector_not_found report must close a tab, add `// ast-grep-ignore: no-selector-not-found-eviction -- <reason>` above the match.'
+files:
+  - '**/src/renderer/src/components/editor/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(isSelectorNotFoundError|noopCloseFile)$'
+    - kind: property_identifier
+      regex: '^(isSelectorNotFoundError|noopCloseFile)$'
+    - kind: shorthand_property_identifier
+      regex: '^(isSelectorNotFoundError|noopCloseFile)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(isSelectorNotFoundError|noopCloseFile)$'
+    - kind: type_identifier
+      regex: '^(isSelectorNotFoundError|noopCloseFile)$'

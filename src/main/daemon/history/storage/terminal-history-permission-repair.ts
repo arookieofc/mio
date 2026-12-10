@@ -1,7 +1,7 @@
 // Repair older umask-derived permissions once per tree; live writers tighten their own session files.
 
-import { existsSync, type Dirent } from 'node:fs'
-import { chmod, readdir, writeFile } from 'node:fs/promises'
+import type { Dirent } from 'node:fs'
+import { access, chmod, readdir, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { addBoundedSetEntry } from '../../../../shared/collections/bounded-collection'
 import {
@@ -72,11 +72,22 @@ async function tightenTree(root: string): Promise<void> {
 
 /** Mark even partial sweeps complete so permanently unfixable paths cannot force a walk every launch. */
 export async function repairTerminalHistoryPermissions(basePath: string): Promise<boolean> {
-  if (!supportsPosixFileModes() || !existsSync(basePath)) {
+  if (
+    !supportsPosixFileModes() ||
+    !(await access(basePath).then(
+      () => true,
+      () => false
+    ))
+  ) {
     return false
   }
   const markerPath = join(basePath, REPAIR_MARKER_NAME)
-  if (existsSync(markerPath)) {
+  if (
+    await access(markerPath).then(
+      () => true,
+      () => false
+    )
+  ) {
     return false
   }
   await tightenTree(basePath)

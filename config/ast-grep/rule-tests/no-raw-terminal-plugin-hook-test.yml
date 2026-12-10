@@ -1,0 +1,29 @@
+id: no-raw-terminal-plugin-hook
+valid:
+  - |
+    export function createWorkspaceBefore(spec: unknown, payload: unknown) {
+      return runPluginHook('workspace.create.before', spec, payload)
+    }
+  - |
+    export function gatesOnInputSource(inputKind: string) {
+      return pluginHookWanted('terminal.send') && inputKind !== 'query-reply'
+    }
+  - |
+    export const specTable = { 'terminal.send': {}, 'agent.prompt.before': {} }
+  - |
+    export function cliTemplate(handler: (event: string, next: () => void) => void) {
+      return mio.hooks.on('terminal.send', handler)
+    }
+invalid:
+  - |
+    export function sendInput(spec: unknown, payload: unknown) {
+      return runPluginHook('terminal.send', spec, payload)
+    }
+  - |
+    export async function interceptPrompt(spec: unknown, payload: unknown) {
+      return await runPluginHook('agent.prompt.before', spec, payload)
+    }
+  - |
+    export function genericSend(spec: unknown, payload: unknown) {
+      return runPluginHook<string>('terminal.send', spec, payload)
+    }

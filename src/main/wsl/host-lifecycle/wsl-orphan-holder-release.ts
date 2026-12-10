@@ -1,5 +1,4 @@
 /** Which recorded `wsl.exe` holders an Mio launch keeps, and releasing the rest (E11). */
-
 import { readWslHostDeployments } from '../../../shared/remote-runtime/host-store/runtime-environment-registry'
 import { sameWslDistro } from './wsl-host-add-admission'
 

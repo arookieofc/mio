@@ -1,0 +1,35 @@
+# The native-chat operation-id branch series ("a Stop naming no target keeps its
+# operation id only for its own call", c6e5e659c6cb 2026-09-27, extended by #23026
+# c49388cd3391) answered "does this write name what it acts on?" with one shared
+# helper: structuredAgentSessionWriteNamesItsTarget in
+# src/shared/structured-agent-session-operation-identity.ts, deciding whether a
+# structured-session write could replay another press's operation id. When the
+# series was re-landed on main as "every chat action press is its own action"
+# (#24301, 71766487597b, 2026-10-01), the re-land came without the helper and its
+# test, and the branch commits that carried it (1b2623775a87, 57f351b47d01,
+# 0c7cdef30504, 64686809da61, ac4c77b771f) never reached main: each press names
+# its own operation id outright. Fork and upstream grep clean for the name today.
+id: no-structured-agent-session-operation-identity
+language: typescript
+severity: error
+message: |
+  Every chat action press is its own operation. The write-naming predicate that
+  decided when a structured-session write could replay another press's operation
+  id was dropped from the #24301 re-land of the #23916 series (2026-10-01) and
+  never reached main. This id re-opens the retired operation-identity helper.
+note: 'If a write must replay an earlier operation id, add `// ast-grep-ignore: no-structured-agent-session-operation-identity -- <reason>` above the match.'
+files:
+  - '**/src/shared/**'
+  - '**/src/main/native-chat/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^structuredAgentSessionWriteNamesItsTarget$'
+    - kind: property_identifier
+      regex: '^structuredAgentSessionWriteNamesItsTarget$'
+    - kind: shorthand_property_identifier
+      regex: '^structuredAgentSessionWriteNamesItsTarget$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^structuredAgentSessionWriteNamesItsTarget$'
+    - kind: type_identifier
+      regex: '^structuredAgentSessionWriteNamesItsTarget$'

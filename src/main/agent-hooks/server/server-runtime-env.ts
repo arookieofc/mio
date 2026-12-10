@@ -37,20 +37,24 @@ export abstract class AgentHookServerRuntimeEnv extends AgentHookServerIngestRem
     return this.lastStatusFilePath
   }
 
-  protected maybeWriteEndpointFile(): void {
+  protected async maybeWriteEndpointFile(): Promise<void> {
     if (!this.endpointDir || !this.endpointFilePathCache) {
       return
     }
+    const port = this.port
+    const token = this.token
     this.endpointFileWritten = false
-    const ok = writeEndpointFile(this.endpointDir, this.endpointFilePathCache, {
-      port: this.port,
-      token: this.token,
+    const ok = await writeEndpointFile(this.endpointDir, this.endpointFilePathCache, {
+      port,
+      token,
       env: this.env,
       version: MIO_HOOK_PROTOCOL_VERSION,
       openCodeTui: true,
       transport: MIO_HOOK_RAW_JSON_TRANSPORT
     })
-    this.endpointFileWritten = ok
+    if (this.port === port && this.token === token) {
+      this.endpointFileWritten = ok
+    }
   }
 
   protected configureEndpointPaths(userDataPath: string, endpointNamespace?: string): void {

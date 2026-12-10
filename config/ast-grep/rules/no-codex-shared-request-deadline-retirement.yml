@@ -1,0 +1,48 @@
+# Shared Codex servers retire on frame silence: retiringHungCodexServers connects the
+# pool through a watcher that stops a server when no frame arrives for
+# CODEX_SHARED_SERVER_HUNG_MS after a request. Upstream #56219 ("Bound unanswered
+# requests on shared Codex servers", squash-landed 1808df00294 on 2026-12-03) replaced
+# that with a per-request deadline retirement: withCodexSharedRequestDeadlines clamped
+# every non-thread-open request to 120s (codexSharedRequestTimeoutMs, thread opens
+# exempted by opensCodexSharedThread), host.requestTimedOut flipped server state
+# deadlineMissed and started draining, and canRetireAfterCodexRequestDeadline,
+# stopSharedCodexServerIfAlone and stopSharedCodexServer retired a server that was
+# alone, guarded by keep.hasHandedOffWork so handed-off work survives cleanup.
+#
+# The rework was total: a sub-fix protecting unopened kept chats during retirement was
+# reverted inside the same squash chain (23b99bef9819), and the whole mechanism was
+# reverted the same day (#56456, e44bfec62d6) - the hang-watch came back,
+# codex-shared-server-request-deadline.ts and codex-shared-server-retirement.ts were
+# deleted, and their file histories record exactly the land and the revert: never
+# re-landed, upstream main still retires shared servers on frame silence.
+#
+# The fork carries the pre-land shape: the pool wires retiringHungCodexServers in
+# codex-shared-server.ts, and lease-requests.ts opens threads through its local
+# OPENS_THREAD set with no per-request timer on the open path. The bare names stay
+# legal outside this domain - requestTimedOut or deadlineMissed read as generic state
+# vocabulary elsewhere. This rule is therefore a tombstone scoped to the
+# shared-servers domain: any of these ids here re-opens the abandoned
+# deadline-retirement path.
+id: no-codex-shared-request-deadline-retirement
+language: typescript
+severity: error
+message: |
+  Shared Codex servers retire on frame silence (retiringHungCodexServers /
+  CODEX_SHARED_SERVER_HUNG_MS), not on per-request deadlines. These ids re-open the
+  deadline retirement upstream landed in #56219 and reverted the same day in #56456;
+  keep the hang-watch retirement.
+note: 'If this domain genuinely needs a per-request deadline retirement, add `// ast-grep-ignore: no-codex-shared-request-deadline-retirement -- <reason>` above the match.'
+files:
+  - '**/src/main/codex/app-server/shared-servers/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(withCodexSharedRequestDeadlines|codexSharedRequestTimeoutMs|opensCodexSharedThread|requestTimedOut|deadlineMissed|canRetireAfterCodexRequestDeadline|stopSharedCodexServer|stopSharedCodexServerIfAlone|hasHandedOffWork)$'
+    - kind: property_identifier
+      regex: '^(withCodexSharedRequestDeadlines|codexSharedRequestTimeoutMs|opensCodexSharedThread|requestTimedOut|deadlineMissed|canRetireAfterCodexRequestDeadline|stopSharedCodexServer|stopSharedCodexServerIfAlone|hasHandedOffWork)$'
+    - kind: shorthand_property_identifier
+      regex: '^(withCodexSharedRequestDeadlines|codexSharedRequestTimeoutMs|opensCodexSharedThread|requestTimedOut|deadlineMissed|canRetireAfterCodexRequestDeadline|stopSharedCodexServer|stopSharedCodexServerIfAlone|hasHandedOffWork)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(withCodexSharedRequestDeadlines|codexSharedRequestTimeoutMs|opensCodexSharedThread|requestTimedOut|deadlineMissed|canRetireAfterCodexRequestDeadline|stopSharedCodexServer|stopSharedCodexServerIfAlone|hasHandedOffWork)$'
+    - kind: type_identifier
+      regex: '^(withCodexSharedRequestDeadlines|codexSharedRequestTimeoutMs|opensCodexSharedThread|requestTimedOut|deadlineMissed|canRetireAfterCodexRequestDeadline|stopSharedCodexServer|stopSharedCodexServerIfAlone|hasHandedOffWork)$'

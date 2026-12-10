@@ -1,0 +1,31 @@
+id: no-session-set-sync
+valid:
+  - |
+    const payload = buildWorkspaceSessionPayload(state)
+  - |
+    const ready = await hydrateWorkspaceSession(session)
+invalid:
+  - |
+    const retiredNoSessionSetSync = {
+      setSync: 1,
+    }
+  - |
+    window.api.session.setSync(payload)
+  - |
+    setSync(buildWorkspaceSessionPayload(freshState))
+---
+id: no-session-set-sync-tsx
+valid:
+  - |
+    export const Saver = ({ onClick }: { onClick: () => void }) => <button onClick={onClick}>save</button>
+  - |
+    export const StatusBar = ({ ready }: { ready: boolean }) => <span>{ready ? 'on' : 'off'}</span>
+invalid:
+  - |
+    const retiredNoSessionSetSync = {
+      setSync: 1,
+    }
+  - |
+    export const Writer = ({ payload }: { payload: unknown }) => <button onClick={() => window.api.session.setSync(payload)}>write</button>
+  - |
+    export const SyncRow = () => <div data-writer={String(setSync)}>sync</div>

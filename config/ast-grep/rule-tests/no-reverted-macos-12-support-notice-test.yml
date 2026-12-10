@@ -1,0 +1,19 @@
+id: no-reverted-macos-12-support-notice
+valid:
+  - |
+    const MACOS_UPDATE_GUIDE_URL = 'https://support.apple.com/en-us/108382'
+  - |
+    const support = getMacosUpgradeSupport()
+  - |
+    const context: MacosUpgradeSupport = context
+invalid:
+  - |
+    import { isMacos12SupportNoticeEligible, getIntelMacos13Support } from './upgrade-support'
+  - |
+    export function MacosSupportNoticeTip(props: unknown): unknown {
+      return props
+    }
+  - |
+    const dialog: MacosSupportNoticeDialog = dialog
+  - |
+    const urls = { MACOS_COMPATIBILITY_URL, OMARCHY_MAC_GUIDE_URL }

@@ -1,0 +1,34 @@
+# Upstream kept hidden-terminal output off the typing path and
+# reverted the change three days later. #3590 (f206611ce978,
+# 2026-05-30, "perf: keep hidden terminal output off typing
+# path") added the background-output input hold
+# (BACKGROUND_OUTPUT_INPUT_QUIET_MS,
+# BACKGROUND_OUTPUT_MAX_INPUT_HOLD_MS,
+# shouldHoldBackgroundFlushForInput, hasRecentRendererInput) with
+# its pending-data drain bookkeeping, and aa726382e805 (#4456,
+# 2026-06-02) reverted it. The input-hold path never came back.
+# Fork and upstream grep clean for these ids today.
+id: no-background-output-input-hold
+language: typescript
+severity: error
+message: |
+  This is the reverted hidden-terminal output typing-path
+  change: #3590 (f206611ce978) added the background flush input
+  hold and #4456 (aa726382e805) reverted it. Keep hidden terminal
+  output on the plain write path without the input-quiet hold.
+note: 'If the background output input hold is genuinely needed again, add `// ast-grep-ignore: no-background-output-input-hold -- <reason>` above the match.'
+files:
+  - '**/src/main/ipc/**'
+  - '**/src/renderer/src/components/terminal-pane/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(BACKGROUND_OUTPUT_INPUT_QUIET_MS|BACKGROUND_OUTPUT_MAX_INPUT_HOLD_MS|activeProc|activeSpawn|backgroundFlushHeldSince|backgroundProc|backgroundSpawn|backgroundedOutput|createMockProc|documentStub|drainPendingDataEntries|getPtyWriteListener|hasPendingDataOutsideRecentInputPty|hasRecentRendererInput|lastRendererInputAt|lastRendererInputPtyId|quietDelay|shouldDrain|shouldHoldBackgroundFlushForInput|writeListener)$'
+    - kind: property_identifier
+      regex: '^(BACKGROUND_OUTPUT_INPUT_QUIET_MS|BACKGROUND_OUTPUT_MAX_INPUT_HOLD_MS|activeProc|activeSpawn|backgroundFlushHeldSince|backgroundProc|backgroundSpawn|backgroundedOutput|createMockProc|documentStub|drainPendingDataEntries|getPtyWriteListener|hasPendingDataOutsideRecentInputPty|hasRecentRendererInput|lastRendererInputAt|lastRendererInputPtyId|quietDelay|shouldDrain|shouldHoldBackgroundFlushForInput|writeListener)$'
+    - kind: shorthand_property_identifier
+      regex: '^(BACKGROUND_OUTPUT_INPUT_QUIET_MS|BACKGROUND_OUTPUT_MAX_INPUT_HOLD_MS|activeProc|activeSpawn|backgroundFlushHeldSince|backgroundProc|backgroundSpawn|backgroundedOutput|createMockProc|documentStub|drainPendingDataEntries|getPtyWriteListener|hasPendingDataOutsideRecentInputPty|hasRecentRendererInput|lastRendererInputAt|lastRendererInputPtyId|quietDelay|shouldDrain|shouldHoldBackgroundFlushForInput|writeListener)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(BACKGROUND_OUTPUT_INPUT_QUIET_MS|BACKGROUND_OUTPUT_MAX_INPUT_HOLD_MS|activeProc|activeSpawn|backgroundFlushHeldSince|backgroundProc|backgroundSpawn|backgroundedOutput|createMockProc|documentStub|drainPendingDataEntries|getPtyWriteListener|hasPendingDataOutsideRecentInputPty|hasRecentRendererInput|lastRendererInputAt|lastRendererInputPtyId|quietDelay|shouldDrain|shouldHoldBackgroundFlushForInput|writeListener)$'
+    - kind: type_identifier
+      regex: '^(BACKGROUND_OUTPUT_INPUT_QUIET_MS|BACKGROUND_OUTPUT_MAX_INPUT_HOLD_MS|activeProc|activeSpawn|backgroundFlushHeldSince|backgroundProc|backgroundSpawn|backgroundedOutput|createMockProc|documentStub|drainPendingDataEntries|getPtyWriteListener|hasPendingDataOutsideRecentInputPty|hasRecentRendererInput|lastRendererInputAt|lastRendererInputPtyId|quietDelay|shouldDrain|shouldHoldBackgroundFlushForInput|writeListener)$'

@@ -1,0 +1,30 @@
+# Upstream notarized the serve-sim camera dylibs in macOS releases and
+# reverted it the same day. #7077 (ee8bdf1aaced, 2026-07-02, "Notarize
+# serve-sim camera dylibs in macOS releases"; reverted as #7165) added
+# the notarization context and host with their Apple ID and notarytool
+# budgets to the electron-builder config; d6fb8e04f991 (2026-07-02)
+# reverted the change. The notarization vocabulary never came back. Fork
+# and upstream grep clean for these ids today.
+id: no-serve-sim-dylib-notarization
+language: javascript
+severity: error
+message: |
+  This is the same-day-reverted serve-sim dylib notarization: #7077
+  (ee8bdf1aaced) added the notarization context and host with their
+  Apple ID and notarytool budgets to the electron-builder config, and
+  d6fb8e04f991 reverted it. Keep macOS releases on the standard
+  electron-builder signing flow instead of reintroducing the dylib
+  notarization plumbing.
+note: 'If the serve-sim dylib notarization is genuinely needed again, add `// ast-grep-ignore: no-serve-sim-dylib-notarization -- <reason>` above the match.'
+files:
+  - '**/config/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(appleIdMacReleaseEnv|createMacNotarizationContext|createMacNotarizationHost|electronBuilderConfigPath|execFileSyncWithRedactedError|expectNotaryCredentials|macDylibArchiveTimeoutMs|macDylibNotarytoolTimeoutMs|macNotaryEnvKeys|macNotarytoolCredentialArgs|macNotarytoolCredentialFlags|macServeSimDylibPaths|notarizeMacServeSimCameraDylibs|notarizeMacServeSimCameraDylibsWithHost|notarizeMacStandaloneBinary|optionalMacServeSimDylibPaths|redactCredentialValues|requiredMacServeSimDylibPaths|runMacAfterSignWithHost|withElectronBuilderConfigEnv|withMacNotarizationHost)$'
+    - kind: property_identifier
+      regex: '^(appleIdMacReleaseEnv|createMacNotarizationContext|createMacNotarizationHost|electronBuilderConfigPath|execFileSyncWithRedactedError|expectNotaryCredentials|macDylibArchiveTimeoutMs|macDylibNotarytoolTimeoutMs|macNotaryEnvKeys|macNotarytoolCredentialArgs|macNotarytoolCredentialFlags|macServeSimDylibPaths|notarizeMacServeSimCameraDylibs|notarizeMacServeSimCameraDylibsWithHost|notarizeMacStandaloneBinary|optionalMacServeSimDylibPaths|redactCredentialValues|requiredMacServeSimDylibPaths|runMacAfterSignWithHost|withElectronBuilderConfigEnv|withMacNotarizationHost)$'
+    - kind: shorthand_property_identifier
+      regex: '^(appleIdMacReleaseEnv|createMacNotarizationContext|createMacNotarizationHost|electronBuilderConfigPath|execFileSyncWithRedactedError|expectNotaryCredentials|macDylibArchiveTimeoutMs|macDylibNotarytoolTimeoutMs|macNotaryEnvKeys|macNotarytoolCredentialArgs|macNotarytoolCredentialFlags|macServeSimDylibPaths|notarizeMacServeSimCameraDylibs|notarizeMacServeSimCameraDylibsWithHost|notarizeMacStandaloneBinary|optionalMacServeSimDylibPaths|redactCredentialValues|requiredMacServeSimDylibPaths|runMacAfterSignWithHost|withElectronBuilderConfigEnv|withMacNotarizationHost)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(appleIdMacReleaseEnv|createMacNotarizationContext|createMacNotarizationHost|electronBuilderConfigPath|execFileSyncWithRedactedError|expectNotaryCredentials|macDylibArchiveTimeoutMs|macDylibNotarytoolTimeoutMs|macNotaryEnvKeys|macNotarytoolCredentialArgs|macNotarytoolCredentialFlags|macServeSimDylibPaths|notarizeMacServeSimCameraDylibs|notarizeMacServeSimCameraDylibsWithHost|notarizeMacStandaloneBinary|optionalMacServeSimDylibPaths|redactCredentialValues|requiredMacServeSimDylibPaths|runMacAfterSignWithHost|withElectronBuilderConfigEnv|withMacNotarizationHost)$'

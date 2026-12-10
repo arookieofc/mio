@@ -1,6 +1,6 @@
 // Run app-side to keep materializers out of the CLI bundle. Prefer a userData miod slot;
 // unsupported packaging/runtime/native conditions fall back to Electron with a diagnostic.
-import { chmodSync, copyFileSync, existsSync, linkSync, mkdirSync, readFileSync } from 'node:fs'
+import { access, chmod, copyFile, link, mkdir, readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { runProcess } from '@mio/process-host'
 import {
@@ -48,6 +48,13 @@ export type ServeRuntimeSelectionInput = {
   profileHasSshTargets?: (userDataPath: string) => boolean
 }
 
+async function pathExists(path: string): Promise<boolean> {
+  return await access(path).then(
+    () => true,
+    () => false
+  )
+}
+
 function isServerTarget(value: string): value is ServerTarget {
   return Object.keys(NODE_RUNTIME_ASSETS).includes(value)
 }
@@ -75,7 +82,13 @@ export async function selectServeRuntime(
   if (!isServerTarget(target)) {
     return electron(`no miod build exists for this host (${target})`)
   }
-  const templateDir = input.templateDirs.find((candidate) => existsSync(candidate))
+  let templateDir: string | undefined
+  for (const candidate of input.templateDirs) {
+    if (await pathExists(candidate)) {
+      templateDir = candidate
+      break
+    }
+  }
   if (!templateDir) {
     return electron('this Mio install carries no miod template')
   }
@@ -92,7 +105,7 @@ export async function selectServeRuntime(
   }
   let runtime: string | null
   try {
-    runtime = resolveBundledMiodRuntime(slotDir)
+    runtime = await resolveBundledMiodRuntime(slotDir)
   } catch (error) {
     return electron(`the miod slot is incomplete: ${errorMessage(error)}`)
   }
@@ -115,7 +128,7 @@ export async function selectServeRuntime(
     kind: 'miod',
     runtime,
     entry,
-    version: readFileSync(join(slotDir, MIOD_VERSION_FILENAME), 'utf8').trim()
+    version: (await readFile(join(slotDir, MIOD_VERSION_FILENAME), 'utf8')).trim()
   }
 }
 
@@ -143,7 +156,7 @@ async function placeSlotRuntime(
     slotDir,
     ...miodNodeRuntimeRelativePath(target, NODE_RUNTIME_ASSETS[target].executableSha256)
   )
-  if (existsSync(destination)) {
+  if (await pathExists(destination)) {
     return
   }
   if (bundledNodeRuntime?.target === target) {
@@ -155,12 +168,12 @@ async function placeSlotRuntime(
     }
   }
   const cached = await materializeRuntime(target, cacheRoot, { fetcher: fetch })
-  mkdirSync(dirname(destination), { recursive: true })
+  await mkdir(dirname(destination), { recursive: true })
   try {
-    linkSync(cached, destination)
+    await link(cached, destination)
   } catch {
-    copyFileSync(cached, destination)
-    chmodSync(destination, 0o755)
+    await copyFile(cached, destination)
+    await chmod(destination, 0o755)
   }
 }
 

@@ -15,7 +15,9 @@ import { FirstHostLaunchEnvGate } from './first-host-launch-env-gate'
 export class HostAccountLaunchEnvState {
   /** Pushed by the desktop that owns this host's accounts; held in memory, re-pushed on connect. */
   private hostLaunchEnv: HostAccountLaunchEnv | null = null
-  private persistHostLaunchEnv: ((launchEnv: HostAccountLaunchEnv) => void) | null = null
+  private persistHostLaunchEnv: ((launchEnv: HostAccountLaunchEnv) => void | Promise<void>) | null =
+    null
+  private pendingHostLaunchEnvPersist: Promise<void> = Promise.resolve()
   private readonly firstHostLaunchEnv = new FirstHostLaunchEnvGate()
   private refreshClaudeProfile: HostClaudeProfileRefresh | null = null
 
@@ -65,18 +67,21 @@ export class HostAccountLaunchEnvState {
       retireAtRestCommandContext()
     }
     this.firstHostLaunchEnv.settle()
-    try {
-      this.persistHostLaunchEnv?.(launchEnv)
-    } catch (error) {
-      // Environment already applies; persistence failure loses it only on restart before the next push.
-      console.warn('[accounts] Could not save the host account env:', error)
+    const persist = this.persistHostLaunchEnv
+    if (persist) {
+      this.pendingHostLaunchEnvPersist = this.pendingHostLaunchEnvPersist
+        .then(() => persist(launchEnv))
+        .catch((error) => {
+          // Environment already applies; persistence failure loses it only on restart before the next push.
+          console.warn('[accounts] Could not save the host account env:', error)
+        })
     }
   }
 
   /** miod's store: starts from the last pushed env, so launches before a reconnect keep it. */
   restoreHostLaunchEnv(
     saved: HostAccountLaunchEnv | null,
-    persist: (launchEnv: HostAccountLaunchEnv) => void,
+    persist: (launchEnv: HostAccountLaunchEnv) => void | Promise<void>,
     options: { expectDesktopPush?: boolean; refreshClaudeProfile?: HostClaudeProfileRefresh } = {}
   ): void {
     this.persistHostLaunchEnv = persist

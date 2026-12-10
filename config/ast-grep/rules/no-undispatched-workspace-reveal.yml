@@ -1,0 +1,162 @@
+# A reveal path may not activate a workspace with a bare setActiveWorktree and
+# then focus a pane in the same function. Upstream #18403 ("fix(dashboard):
+# open remote sessions from every agent reveal path", 232d04f5414e, 2026-09-03,
+# fixes #16731) reached that invariant through a rework. Three reveal paths --
+# the dashboard drawer's handleRevealAgent, the pop-out bridge's onRevealAgent
+# handler, and the Activity row click -- called bare setActiveWorktree +
+# activateTabAndFocusPane, skipping setActiveView('terminal'),
+# ensureWorktreeHasInitialTerminal and resumeSleepingAgentSessionsForWorktree.
+# A parked SSH workspace has no resident tab until those run, so the reveal
+# landed on a workspace with nothing in it; the Activity row click additionally
+# probed tab residency before activating, which made a cold-parked remote
+# thread a silent no-op. The rework routed all three through the incumbent
+# activateAndRevealWorkspace dispatcher (which the sidebar and "Jump to
+# workspace" already use, and which also handles folder workspaces), moved the
+# residency probe after activation -- the tab "may have only just been revived"
+# -- and hoisted the drawer/bridge pair into a shared revealDashboardAgent
+# helper.
+#
+# The fork carries the final shape: dashboard/navigation/reveal-dashboard-agent.ts,
+# the lib reveal-terminal-pane helper and the thread-list activity actions all
+# go through activateAndRevealWorkspace before any activateTabAndFocusPane, and
+# the store's setActiveWorktree implementation sits behind that dispatcher.
+# TypeScript cannot keep a future reveal path from reintroducing the bare
+# pair -- zero type errors, and a parked SSH reveal is silently empty again.
+# The rule pins that surviving regression shape: a result-discarded bare
+# setActiveWorktree(...)/receiver.setActiveWorktree(...) statement (never a
+# setActiveWorktree(null, ...) deactivation) inside a function that also calls
+# activateTabAndFocusPane(...). The checked-predicate form --
+# if (!setActiveWorktree(...)) return -- stays legal because the setter is an
+# if-condition rather than an expression statement (WorkspaceAttachmentOrigins
+# uses it, and upstream kept it after the rework); state-sync, rollback and
+# null-clear setters stay legal because no pane focus shares their function;
+# short-circuit forms stay legal because the statement's direct child is the
+# binary expression, not the call.
+#
+# ast-grep applies a rule only to files of its own language, so the *.tsx
+# entry in files below never reached component files until this gained a
+# TSX document; the TSX document at the end mirrors this one. Keep the two
+# documents in sync.
+id: no-undispatched-workspace-reveal
+language: typescript
+severity: error
+message: |
+  Bare setActiveWorktree paired with activateTabAndFocusPane skips the terminal
+  view switch, initial-terminal seeding and sleeping-session resume that the
+  activateAndRevealWorkspace dispatcher runs; a parked SSH workspace has no
+  resident tab until those run, so the reveal lands on an empty workspace
+  (upstream #18403). Route the reveal through activateAndRevealWorkspace.
+note: 'If the bare pair is genuinely correct, add `// ast-grep-ignore: no-undispatched-workspace-reveal -- <reason>` above the match.'
+files:
+  - 'src/renderer/**/*.ts'
+  - 'src/renderer/**/*.tsx'
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  all:
+    - kind: expression_statement
+    - not:
+        has:
+          regex: 'setActiveWorktree\(\s*null\b'
+    - any:
+        - has:
+            pattern: 'setActiveWorktree($$$)'
+        - has:
+            pattern: '$_.setActiveWorktree($$$)'
+    - any:
+        - inside:
+            kind: function_declaration
+            stopBy: end
+            has:
+              stopBy: end
+              any:
+                - pattern: 'activateTabAndFocusPane($$$)'
+                - pattern: '$_.activateTabAndFocusPane($$$)'
+        - inside:
+            kind: function_expression
+            stopBy: end
+            has:
+              stopBy: end
+              any:
+                - pattern: 'activateTabAndFocusPane($$$)'
+                - pattern: '$_.activateTabAndFocusPane($$$)'
+        - inside:
+            kind: arrow_function
+            stopBy: end
+            has:
+              stopBy: end
+              any:
+                - pattern: 'activateTabAndFocusPane($$$)'
+                - pattern: '$_.activateTabAndFocusPane($$$)'
+        - inside:
+            kind: method_definition
+            stopBy: end
+            has:
+              stopBy: end
+              any:
+                - pattern: 'activateTabAndFocusPane($$$)'
+                - pattern: '$_.activateTabAndFocusPane($$$)'
+---
+id: no-undispatched-workspace-reveal-tsx
+language: tsx
+severity: error
+message: |
+  Bare setActiveWorktree paired with activateTabAndFocusPane skips the terminal
+  view switch, initial-terminal seeding and sleeping-session resume that the
+  activateAndRevealWorkspace dispatcher runs; a parked SSH workspace has no
+  resident tab until those run, so the reveal lands on an empty workspace
+  (upstream #18403). Route the reveal through activateAndRevealWorkspace.
+note: 'If the bare pair is genuinely correct, add `// ast-grep-ignore: no-undispatched-workspace-reveal-tsx -- <reason>` above the match.'
+files:
+  - 'src/renderer/**/*.ts'
+  - 'src/renderer/**/*.tsx'
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  all:
+    - kind: expression_statement
+    - not:
+        has:
+          regex: 'setActiveWorktree\(\s*null\b'
+    - any:
+        - has:
+            pattern: 'setActiveWorktree($$$)'
+        - has:
+            pattern: '$_.setActiveWorktree($$$)'
+    - any:
+        - inside:
+            kind: function_declaration
+            stopBy: end
+            has:
+              stopBy: end
+              any:
+                - pattern: 'activateTabAndFocusPane($$$)'
+                - pattern: '$_.activateTabAndFocusPane($$$)'
+        - inside:
+            kind: function_expression
+            stopBy: end
+            has:
+              stopBy: end
+              any:
+                - pattern: 'activateTabAndFocusPane($$$)'
+                - pattern: '$_.activateTabAndFocusPane($$$)'
+        - inside:
+            kind: arrow_function
+            stopBy: end
+            has:
+              stopBy: end
+              any:
+                - pattern: 'activateTabAndFocusPane($$$)'
+                - pattern: '$_.activateTabAndFocusPane($$$)'
+        - inside:
+            kind: method_definition
+            stopBy: end
+            has:
+              stopBy: end
+              any:
+                - pattern: 'activateTabAndFocusPane($$$)'
+                - pattern: '$_.activateTabAndFocusPane($$$)'

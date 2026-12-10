@@ -1,0 +1,23 @@
+id: no-alias-only-config-host-listing
+valid:
+  - 'searchSshConfigHosts(hosts, existingTargets, query, suppressedAliases, routeDuplicates)'
+  - 'searchSshConfigHosts(getUserSshConfigHosts(true), existingTargets, query, suppressedAliases, options?.routeDuplicateAliases)'
+  - 'listUserSshConfigHostSummaries(existingTargets, query, suppressedAliases, { refresh: true, routeDuplicateAliases: duplicates })'
+invalid:
+  - 'listUserSshConfigHostSummaries(listTargets(), args?.query, listSuppressedSshConfigAliases(), { refresh: args?.refresh === true })'
+  - 'listUserSshConfigHostSummaries(existingTargets)'
+  - 'listUserSshConfigHostSummaries(existingTargets, query)'
+  - 'searchSshConfigHosts(hosts, existingTargets, query, suppressedAliases)'
+  - 'searchSshConfigHosts(hosts, existingTargets)'
+---
+id: no-alias-only-config-host-listing-tsx
+valid:
+  - 'searchSshConfigHosts(hosts, existingTargets, query, suppressedAliases, routeDuplicates)'
+  - 'searchSshConfigHosts(getUserSshConfigHosts(true), existingTargets, query, suppressedAliases, options?.routeDuplicateAliases)'
+  - 'listUserSshConfigHostSummaries(existingTargets, query, suppressedAliases, { refresh: true, routeDuplicateAliases: duplicates })'
+invalid:
+  - 'listUserSshConfigHostSummaries(listTargets(), args?.query, listSuppressedSshConfigAliases(), { refresh: args?.refresh === true })'
+  - 'listUserSshConfigHostSummaries(existingTargets)'
+  - 'listUserSshConfigHostSummaries(existingTargets, query)'
+  - 'searchSshConfigHosts(hosts, existingTargets, query, suppressedAliases)'
+  - 'searchSshConfigHosts(hosts, existingTargets)'

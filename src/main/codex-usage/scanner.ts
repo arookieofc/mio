@@ -45,7 +45,7 @@ export async function scanCodexUsageFiles(
   const previousByPath = new Map(previousProcessedFiles.map((file) => [file.path, file]))
   // Share the per-cwd attribution cache across all files in this scan.
   const resolveWorktree = await createUsageWorktreeResolver(worktrees)
-  const legacySourceSkipBytesByPath = getLegacySourceSkipBytesByPath(files)
+  const legacySourceSkipBytesByPath = await getLegacySourceSkipBytesByPath(files)
 
   const currentPaths = new Set(files)
   // Deleted owners release copied records; reparse only forks that deferred those claims.

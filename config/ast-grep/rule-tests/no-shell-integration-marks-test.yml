@@ -1,0 +1,44 @@
+id: no-shell-integration-marks
+valid:
+  - |
+    const cwd = resolveCwdFromTitle(title)
+  - |
+    const prompt = readPromptMark(text)
+invalid:
+  - |
+    const retiredNoShellIntegrationMarks = {
+      RecordedSemanticMark: 1,
+      SEMANTIC_MARK_RING_CAPACITY: 1,
+      SemanticMark: 1,
+      SemanticMarkKind: 1,
+      parseOsc133Payload: 1,
+      parseOsc7Path: 1,
+      pushSemanticMark: 1,
+      shellIntegrationDisposables: 1,
+      shellIntegrationDisposablesRef: 1,
+    }
+  - |
+    const cwd = parseOsc7Path(payload)
+  - |
+    const payload = parseOsc133Payload(bytes)
+  - |
+    pushSemanticMark(mark)
+---
+id: no-shell-integration-marks-tsx
+valid:
+  - |
+    export const Menu = ({ path }: { path: string }) => <kbd>{path}</kbd>
+  - |
+    export const Dot = ({ active }: { active: boolean }) => <i data-active={active} />
+invalid:
+  - |
+    const retiredNoShellIntegrationMarks = {
+      RecordedSemanticMark: 1,
+      menuPaneCwd: 1,
+      onRevealCwd: 1,
+      paneSemanticMarksRef: 1,
+    }
+  - |
+    export const Reveal = ({ onRevealCwd }: { onRevealCwd: () => void }) => <button onClick={onRevealCwd}>reveal</button>
+  - |
+    const marks = paneSemanticMarksRef.current

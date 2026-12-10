@@ -1,5 +1,5 @@
 import { spawnProcess } from '@mio/process-host'
-import { existsSync, readFileSync } from 'node:fs'
+import { access, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { relayBundleCandidates } from '../../../wsl/execution/relay-bundle-paths'
 import { withWslGuestLauncherRevision } from '../../../wsl/execution/wsl-guest-launcher-revision'
@@ -26,14 +26,21 @@ export type WslBrowserNetworkRelayChild = ReturnType<typeof spawnProcess> & {
 
 type WslBrowserNetworkRelayBundle = { jsPath: string; version: string }
 
-export function resolveWslBrowserNetworkRelayBundle(): WslBrowserNetworkRelayBundle | null {
+async function pathExists(path: string): Promise<boolean> {
+  return await access(path).then(
+    () => true,
+    () => false
+  )
+}
+
+export async function resolveWslBrowserNetworkRelayBundle(): Promise<WslBrowserNetworkRelayBundle | null> {
   for (const dir of relayBundleCandidates('wsl')) {
     const jsPath = join(dir, WSL_BROWSER_NETWORK_RELAY_BUNDLE_NAME)
     const versionPath = join(dir, WSL_BROWSER_NETWORK_RELAY_VERSION_FILE)
-    if (!existsSync(jsPath) || !existsSync(versionPath)) {
+    if (!(await pathExists(jsPath)) || !(await pathExists(versionPath))) {
       continue
     }
-    const version = readFileSync(versionPath, 'utf8').trim()
+    const version = (await readFile(versionPath, 'utf8')).trim()
     if (/^[A-Za-z0-9+.-]+$/.test(version)) {
       return {
         jsPath,
@@ -102,7 +109,7 @@ export async function launchWslBrowserNetworkRelay(
   distro: string,
   signal: AbortSignal
 ): Promise<WslBrowserNetworkRelayChild> {
-  const bundle = resolveWslBrowserNetworkRelayBundle()
+  const bundle = await resolveWslBrowserNetworkRelayBundle()
   if (!bundle || signal.aborted) {
     throw new Error('browser_tunnel_execution_host_unavailable')
   }
@@ -166,17 +173,21 @@ async function startWslBrowserNetworkRelay(
   })
 }
 
-function installWslBrowserNetworkRelay(
+async function installWslBrowserNetworkRelay(
   distro: string,
   bundle: WslBrowserNetworkRelayBundle,
   signal: AbortSignal
 ): Promise<boolean> {
+  const bundleBytes = await readFile(bundle.jsPath)
+  if (signal.aborted) {
+    return false
+  }
   const child = spawnProcess({
     program: 'wsl.exe',
     args: ['-d', distro, '--exec', 'sh', '-s'],
     env: { ...process.env, WSL_UTF8: '1' }
   }) as WslBrowserNetworkRelayChild
-  return new Promise((resolve) => {
+  return await new Promise((resolve) => {
     let settled = false
     const settle = (installed: boolean): void => {
       if (settled) {
@@ -198,8 +209,6 @@ function installWslBrowserNetworkRelay(
     child.on('error', () => settle(false))
     child.on('close', (code) => settle(code === 0))
     child.stdin.on('error', () => {})
-    child.stdin.end(
-      buildWslBrowserNetworkGuestInstallScript(readFileSync(bundle.jsPath), bundle.version)
-    )
+    child.stdin.end(buildWslBrowserNetworkGuestInstallScript(bundleBytes, bundle.version))
   })
 }

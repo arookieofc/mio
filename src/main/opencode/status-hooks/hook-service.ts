@@ -1,5 +1,6 @@
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { join } from 'node:path'
+import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 import {
   existsSync,
   lstatSync,
@@ -190,9 +191,14 @@ export class OpenCodeHookService {
   refreshInstalledPlugins(): void {
     this.refreshLegacySharedPlugin()
     const overlayRoot = this.getOverlayRoot()
-    const overlays = existsSync(overlayRoot)
-      ? readdirSync(overlayRoot).map((name) => join(overlayRoot, name))
-      : []
+    let overlays: string[] = []
+    try {
+      overlays = readdirSync(overlayRoot).map((name) => join(overlayRoot, name))
+    } catch (error) {
+      if (!isDefinitiveAbsence(error)) {
+        throw error
+      }
+    }
     const configDir = resolveOpenCodeConfigDirectory()
     for (const dir of [configDir, ...overlays]) {
       if (!existsSync(join(dir, 'plugins', this.pluginFileName))) {

@@ -109,55 +109,57 @@ export const pluginPanelIconSchema = lazyZodSchema(() =>
   z.union([z.enum(PLUGIN_PANEL_ICONS), pluginPanelPathIconSchema])
 )
 
-export const pluginPanelContributionSchema = z
-  .object({
-    id: pluginIdSchema.meta(
-      pluginFieldDoc(
-        "Panel id, unique among this plugin's panels. The reserved names `constructor` and `prototype` are refused.",
-        PLUGIN_SCHEMA_SINCE_V1,
-        ['dashboard']
-      )
-    ),
-    title: safePluginDisplayText(z.string().min(1).max(256)).meta(
-      pluginFieldDoc('Title shown on the panel tab and its tooltip.', PLUGIN_SCHEMA_SINCE_V1, [
-        'Dashboard'
-      ])
-    ),
-    icon: pluginPanelIconSchema.optional().meta({
-      ...pluginFieldDoc(
-        `Icon shown in the right-sidebar activity bar. Defaults to \`puzzle\`. Either a built-in name, or (manifest format 2, needs \`engines.mio\` \`>=${PLUGIN_PANEL_PATH_ICON_SINCE}\`) an object with inline SVG path data that Mio draws in the theme color: \`path\` (required; up to ${PLUGIN_PANEL_PATH_ICON_MAX_LENGTH} characters of SVG path data starting with \`M\`, separated only by spaces, tabs, line breaks and commas), \`viewBox\` (\`"0 0 W H"\`, W and H from 1 to 1024; default \`"${PLUGIN_PANEL_PATH_ICON_DEFAULT_VIEW_BOX}"\`) and \`mode\` (\`stroke\`, the default, draws a 2-unit outline with round caps and joins like Lucide, which assumes a viewBox of about 24, so validation warns when W or H is above ${PLUGIN_PANEL_PATH_ICON_STROKE_VIEW_BOX_MAX}; \`fill\` fills the shape). Unknown keys are refused. SVG files are not supported. In format 2, an object icon that isn't a valid path icon, or a string ending in \`.svg\`, shows \`puzzle\` with a warning; any other value (a misspelled name, \`null\`, an array, a number or a boolean) is a manifest error. Format 1 shows \`puzzle\` with a warning for any icon that isn't a built-in name. Mio draws a single \`<path>\`: for an icon made of several \`<path>\` elements or other shapes (\`<circle>\`, \`<rect>\`, \`<line>\`), convert each shape to path commands and join every \`d\` into one \`path\`. Example: \`{ "path": "M4 4h16v16H4z", "mode": "stroke" }\`.`,
-
-        PLUGIN_SCHEMA_SINCE_V1,
-        ['database']
-      ),
-      [PLUGIN_ENUM_SINCE_KEY]: PLUGIN_PANEL_ICON_SINCE
-    }),
-    entry: pluginRelativePathSchema.meta(
-      pluginPathFieldDoc(
-        `What the panel runs: an HTML page for \`ui: "html"\`, a \`.js\`/\`.mjs\` module for \`ui: "components"\`. Either may instead be a \`.ts\`/\`.tsx\`/\`.mts\`/\`.jsx\` file, which Mio transpiles when it loads (needs \`engines.mio\` \`>=${PLUGIN_SOURCE_MODULES_SINCE}\`; an \`html\` panel then gets a generated page around it). It is trusted code: install panels you trust.`,
-        PLUGIN_SCHEMA_SINCE_V1,
-        ['dist/panel.html']
-      )
-    ),
-    ui: z
-      .enum(PLUGIN_PANEL_UI_KINDS)
-      .optional()
-      .meta(
+export const pluginPanelContributionSchema = lazyZodSchema(() =>
+  z
+    .object({
+      id: pluginIdSchema.meta(
         pluginFieldDoc(
-          'How the panel draws its UI. `html` (default) shows `entry` as a web page in an isolated frame; `components` runs `entry` as a hidden module and Mio draws the component tree it returns with its own controls.',
-          PLUGIN_PANEL_UI_SINCE,
-          ['components']
+          "Panel id, unique among this plugin's panels. The reserved names `constructor` and `prototype` are refused.",
+          PLUGIN_SCHEMA_SINCE_V1,
+          ['dashboard']
         )
-      )
-  })
-  .strict()
-  .refine((panel) => panel.ui !== 'components' || COMPONENTS_PANEL_ENTRY.test(panel.entry), {
-    path: ['entry'],
-    message: 'a components panel entry must be a .js, .mjs, .ts, .tsx, .mts or .jsx module'
-  })
-  .meta({
-    id: 'PanelContribution',
-    description: 'A sidebar panel. Requires the `sandboxed-ui` execution profile or higher.'
-  })
+      ),
+      title: safePluginDisplayText(z.string().min(1).max(256)).meta(
+        pluginFieldDoc('Title shown on the panel tab and its tooltip.', PLUGIN_SCHEMA_SINCE_V1, [
+          'Dashboard'
+        ])
+      ),
+      icon: pluginPanelIconSchema.optional().meta({
+        ...pluginFieldDoc(
+          `Icon shown in the right-sidebar activity bar. Defaults to \`puzzle\`. Either a built-in name, or (manifest format 2, needs \`engines.mio\` \`>=${PLUGIN_PANEL_PATH_ICON_SINCE}\`) an object with inline SVG path data that Mio draws in the theme color: \`path\` (required; up to ${PLUGIN_PANEL_PATH_ICON_MAX_LENGTH} characters of SVG path data starting with \`M\`, separated only by spaces, tabs, line breaks and commas), \`viewBox\` (\`"0 0 W H"\`, W and H from 1 to 1024; default \`"${PLUGIN_PANEL_PATH_ICON_DEFAULT_VIEW_BOX}"\`) and \`mode\` (\`stroke\`, the default, draws a 2-unit outline with round caps and joins like Lucide, which assumes a viewBox of about 24, so validation warns when W or H is above ${PLUGIN_PANEL_PATH_ICON_STROKE_VIEW_BOX_MAX}; \`fill\` fills the shape). Unknown keys are refused. SVG files are not supported. In format 2, an object icon that isn't a valid path icon, or a string ending in \`.svg\`, shows \`puzzle\` with a warning; any other value (a misspelled name, \`null\`, an array, a number or a boolean) is a manifest error. Format 1 shows \`puzzle\` with a warning for any icon that isn't a built-in name. Mio draws a single \`<path>\`: for an icon made of several \`<path>\` elements or other shapes (\`<circle>\`, \`<rect>\`, \`<line>\`), convert each shape to path commands and join every \`d\` into one \`path\`. Example: \`{ "path": "M4 4h16v16H4z", "mode": "stroke" }\`.`,
+
+          PLUGIN_SCHEMA_SINCE_V1,
+          ['database']
+        ),
+        [PLUGIN_ENUM_SINCE_KEY]: PLUGIN_PANEL_ICON_SINCE
+      }),
+      entry: pluginRelativePathSchema.meta(
+        pluginPathFieldDoc(
+          `What the panel runs: an HTML page for \`ui: "html"\`, a \`.js\`/\`.mjs\` module for \`ui: "components"\`. Either may instead be a \`.ts\`/\`.tsx\`/\`.mts\`/\`.jsx\` file, which Mio transpiles when it loads (needs \`engines.mio\` \`>=${PLUGIN_SOURCE_MODULES_SINCE}\`; an \`html\` panel then gets a generated page around it). It is trusted code: install panels you trust.`,
+          PLUGIN_SCHEMA_SINCE_V1,
+          ['dist/panel.html']
+        )
+      ),
+      ui: z
+        .enum(PLUGIN_PANEL_UI_KINDS)
+        .optional()
+        .meta(
+          pluginFieldDoc(
+            'How the panel draws its UI. `html` (default) shows `entry` as a web page in an isolated frame; `components` runs `entry` as a hidden module and Mio draws the component tree it returns with its own controls.',
+            PLUGIN_PANEL_UI_SINCE,
+            ['components']
+          )
+        )
+    })
+    .strict()
+    .refine((panel) => panel.ui !== 'components' || COMPONENTS_PANEL_ENTRY.test(panel.entry), {
+      path: ['entry'],
+      message: 'a components panel entry must be a .js, .mjs, .ts, .tsx, .mts or .jsx module'
+    })
+    .meta({
+      id: 'PanelContribution',
+      description: 'A sidebar panel. Requires the `sandboxed-ui` execution profile or higher.'
+    })
+)
 
 export type PluginPanelContribution = z.infer<typeof pluginPanelContributionSchema>

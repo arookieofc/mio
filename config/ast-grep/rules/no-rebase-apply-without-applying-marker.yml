@@ -1,0 +1,72 @@
+# Upstream #57133 (2026-12-04), "fix(source-control): show a paused git am as
+# its own operation, not a rebase" (fixes #57128): git am pauses in
+# .git/rebase-apply with an applying marker file, so probing only the
+# directory name reported every paused am as a rebase and offered
+# Continue/Abort rebase, which Git refuses for an am, while the commands Git
+# still allows under a paused am (checkout, cherry-pick, revert, commit,
+# pull, push) stayed wrongly hidden. The readOperationInProgress classifier
+# now requires the quoted 'applying' marker inside the rebase-apply
+# directory, and its answer backs the branch-switch, cherry-pick/revert,
+# pull, fast-forward, commit and push guards. The rule flags a
+# readOperationInProgress classifier (function or arrow form) whose body
+# mentions rebase-apply without probing the quoted 'applying' marker. The
+# TSX document below mirrors the TypeScript one; keep them in sync.
+id: no-rebase-apply-without-applying-marker
+language: typescript
+severity: error
+message: 'A paused git am parks its state in .git/rebase-apply with an applying marker file, so probing only the directory name reports every paused am as a rebase and offers Continue/Abort rebase, which Git refuses for an am, while the commands Git still allows under a paused am stay wrongly hidden (upstream #57128, fixed in #57133). Probe the quoted applying marker inside the rebase-apply directory so a paused am classifies as its own operation and its guards fire on it instead of a phantom rebase.'
+note: 'If this classifier genuinely does not need to tell a paused git am from a rebase, add // ast-grep-ignore: no-rebase-apply-without-applying-marker -- <reason> above the function.'
+files:
+  - src/main/**
+  - src/shared/**
+  - src/cli/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  all:
+    - any:
+        - kind: function_declaration
+          has:
+            field: name
+            regex: '^readOperationInProgress$'
+        - kind: variable_declarator
+          has:
+            field: name
+            regex: '^readOperationInProgress$'
+    - has:
+        regex: 'rebase-apply'
+    - not:
+        has:
+          regex: "'applying'"
+---
+id: no-rebase-apply-without-applying-marker-tsx
+language: tsx
+severity: error
+message: 'A paused git am parks its state in .git/rebase-apply with an applying marker file, so probing only the directory name reports every paused am as a rebase and offers Continue/Abort rebase, which Git refuses for an am, while the commands Git still allows under a paused am stay wrongly hidden (upstream #57128, fixed in #57133). Probe the quoted applying marker inside the rebase-apply directory so a paused am classifies as its own operation and its guards fire on it instead of a phantom rebase.'
+note: 'If this classifier genuinely does not need to tell a paused git am from a rebase, add // ast-grep-ignore: no-rebase-apply-without-applying-marker-tsx -- <reason> above the function.'
+files:
+  - src/main/**
+  - src/shared/**
+  - src/cli/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  all:
+    - any:
+        - kind: function_declaration
+          has:
+            field: name
+            regex: '^readOperationInProgress$'
+        - kind: variable_declarator
+          has:
+            field: name
+            regex: '^readOperationInProgress$'
+    - has:
+        regex: 'rebase-apply'
+    - not:
+        has:
+          regex: "'applying'"

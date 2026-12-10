@@ -1,3 +1,4 @@
+import { startRepeatingTimer, type RepeatingTimerHandle } from '../lib/repeating-timer'
 import {
   isMioAccountApprovalPrompt,
   type MioAccountServerStatus,
@@ -33,7 +34,7 @@ export class MioServerSignIn {
   >
   private readonly listeners = new Set<(status: MioAccountServerStatus) => void>()
   private readonly stopInvalidation: () => void
-  private dailyRefresh: ReturnType<typeof setInterval> | null = null
+  private dailyRefresh: RepeatingTimerHandle | null = null
 
   constructor(private readonly deps: MioServerSignInDeps) {
     this.flows = new CallerOwnedSignInFlows(
@@ -133,8 +134,9 @@ export class MioServerSignIn {
     if (this.dailyRefresh) {
       return
     }
-    this.dailyRefresh = setInterval(() => void this.refreshIfSignedIn(), DAILY_REFRESH_MS)
-    this.dailyRefresh.unref?.()
+    this.dailyRefresh = startRepeatingTimer(() => this.refreshIfSignedIn(), DAILY_REFRESH_MS, {
+      unref: true
+    })
   }
 
   async refreshIfSignedIn(): Promise<void> {
@@ -150,7 +152,7 @@ export class MioServerSignIn {
 
   dispose(): void {
     if (this.dailyRefresh) {
-      clearInterval(this.dailyRefresh)
+      this.dailyRefresh.stop()
       this.dailyRefresh = null
     }
     this.stopInvalidation()

@@ -1,0 +1,74 @@
+# Upstream #50091 (eca471e7421, ten squashed rounds) taught
+# `worker-start --retry-of` to rehydrate the retried dispatch's
+# recorded start options. Round 1 backfilled each preference slot on
+# its own: `launch.requested.model` and `launch.requested.effort`
+# carried over separately, each gated only on the effective agent
+# matching the retried attempt. That left half-configured launches --
+# an inherited model without its effort, or effort without its model --
+# that no single-slot check could refuse. Round 4 reworked the shape
+# into a unit: model and effort are inherited together, and only when
+# the caller passed neither `--model` nor `--effort`; an inherited
+# preference that fails launch-preference, placement, or paired-server
+# capability checks drops the pair back to the agent's defaults under
+# a one-line warning on the start receipt (explicit caller flags still
+# refuse). Rounds 5-10 carried the unit through lint, remote-owned
+# worker starts, federated attachment host refusals, typed retry
+# input, non-ready start receipts, and docs (a local --retry-of of a
+# remote-owned dispatch keeps only the agent). The final invariant in
+# worker-retry-launch-defaults.ts never merges a slot:
+#
+#   const callerSpecifiedPreferences = params.model !== undefined || params.effort !== undefined
+#   const inheritPreferences =
+#     !callerSpecifiedPreferences && sameAgent && Boolean(prior.model || prior.effort)
+#   return {
+#     ...params,
+#     ...(inheritPreferences && prior.model !== undefined ? { model: prior.model } : {}),
+#     ...(inheritPreferences && prior.effort !== undefined ? { effort: prior.effort } : {}),
+#     ...(inheritPreferences ? { inheritedLaunchPreferences: true } : {})
+#   }
+#
+# The agent slot stays per-slot on purpose (`params.agent ?? prior.agent`),
+# and the CLI's effective-vs-requested merge is presentation, not
+# launch inheritance. This rule fires on any `a.model ?? b.model` /
+# `a.effort ?? b.effort` nullish backfill in the orchestration
+# runtime, so the round-1 per-slot shape cannot return.
+id: no-retry-launch-preference-slot-merge
+language: typescript
+severity: error
+message: |
+  Retry launch preferences (model and effort) are inherited as a unit
+  from the retried dispatch, never merged slot by slot. Upstream #50091
+  round 4 replaced per-slot rehydration with the unit gate in
+  worker-retry-launch-defaults.ts after half-inherited pairs produced
+  launches no single-slot check could refuse. Route retries through
+  withRetryWorkerLaunchDefaults and spread the pair conditionally
+  instead of nullish-merging one slot from a second source.
+note: 'If this merge is presentation-time display data (effective vs requested in a view) or a different model/effort concept, add `// ast-grep-ignore: no-retry-launch-preference-slot-merge -- <reason>` above the match.'
+files:
+  - '**/rpc/methods/orchestration/**'
+  - '**/runtime/orchestration/**'
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixture.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  all:
+    - kind: binary_expression
+    - has:
+        field: operator
+        regex: '^\?\?$'
+    - has:
+        field: left
+        all:
+          - kind: member_expression
+          - has:
+              field: property
+              regex: ^(model|effort)$
+    - has:
+        field: right
+        all:
+          - kind: member_expression
+          - has:
+              field: property
+              regex: ^(model|effort)$

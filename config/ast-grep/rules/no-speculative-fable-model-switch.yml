@@ -1,0 +1,41 @@
+# #18055 (5dc1195a47b6, 2026-09-02, "keep disabled CLI models out of the Claude
+# picker") shipped the picker filter together with a speculative Fable
+# model-switch detection: src/renderer/src/components/native-chat/
+# claude-model-switch-confirmation.ts scanned the compacted composer buffer
+# with hasClaudeModelSwitchInteraction and its FABLE_VERSION-derived regexes -
+# FABLE_CONSENT_RE (one-time consent banner) and FABLE_SWITCH_PROMPT_RE
+# ("switch to fable?") - and src/main/rate-limits/claude-oauth-usage-request.ts
+# flagged fable-scoped OAuth requests with FABLE_SCOPE_RE. #18215 (616fa751da77,
+# 2026-09-02) dropped the speculative detection the same day it landed; the
+# buffer heuristics never came back. What stayed live is not pinned: the
+# disabled-row picker filter, compactTerminalText, and the exact
+# lowercase-'fable' scope equality check. Fork and upstream grep clean for
+# these ids today.
+id: no-speculative-fable-model-switch
+language: typescript
+severity: error
+message: |
+  This is the speculative Fable model-switch buffer detection: upstream added it
+  in #18055 (5dc1195a47b6) - hasClaudeModelSwitchInteraction scanning the
+  compacted PTY buffer with the FABLE_VERSION, FABLE_CONSENT_RE and
+  FABLE_SWITCH_PROMPT_RE regexes, plus FABLE_SCOPE_RE flagging fable-scoped
+  OAuth requests - and dropped it the same day in #18215 (616fa751da77). The
+  disabled-row picker filter, compactTerminalText and the exact-match fable
+  scope check stayed live. Match model identity explicitly instead of reviving
+  the buffer-regex heuristics.
+note: 'If the speculative detection is genuinely needed again, add `// ast-grep-ignore: no-speculative-fable-model-switch -- <reason>` above the match.'
+files:
+  - '**/src/renderer/src/components/native-chat/**'
+  - '**/src/main/rate-limits/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(hasClaudeModelSwitchInteraction|FABLE_CONSENT_RE|FABLE_SWITCH_PROMPT_RE|FABLE_SCOPE_RE|FABLE_VERSION)$'
+    - kind: property_identifier
+      regex: '^(hasClaudeModelSwitchInteraction|FABLE_CONSENT_RE|FABLE_SWITCH_PROMPT_RE|FABLE_SCOPE_RE|FABLE_VERSION)$'
+    - kind: shorthand_property_identifier
+      regex: '^(hasClaudeModelSwitchInteraction|FABLE_CONSENT_RE|FABLE_SWITCH_PROMPT_RE|FABLE_SCOPE_RE|FABLE_VERSION)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(hasClaudeModelSwitchInteraction|FABLE_CONSENT_RE|FABLE_SWITCH_PROMPT_RE|FABLE_SCOPE_RE|FABLE_VERSION)$'
+    - kind: type_identifier
+      regex: '^(hasClaudeModelSwitchInteraction|FABLE_CONSENT_RE|FABLE_SWITCH_PROMPT_RE|FABLE_SCOPE_RE|FABLE_VERSION)$'

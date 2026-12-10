@@ -1,0 +1,94 @@
+id: no-private-posix-path-comparison-copy
+valid:
+  - |
+    import { areWorktreePathsEqual } from './worktree-path-comparison'
+
+    async function isSameRepoCommonDir(
+      createdCommonDir: string,
+      candidates: readonly (string | undefined)[]
+    ): Promise<boolean> {
+      const present = candidates.filter((candidate): candidate is string => Boolean(candidate))
+      if (present.some((candidate) => areWorktreePathsEqual(createdCommonDir, candidate))) {
+        return true
+      }
+      const [canonicalCreated, ...canonicalCandidates] = await Promise.all(
+        [createdCommonDir, ...present].map(canonicalizeLocalPath)
+      )
+      return canonicalCandidates.some((candidate) => areWorktreePathsEqual(canonicalCreated, candidate))
+    }
+  - |
+    export function areWorktreePathsEqual(
+      leftPath: string,
+      rightPath: string,
+      platform = process.platform
+    ): boolean {
+      const leftIsPosix = looksLikePosixAbsolutePath(leftPath)
+      if (leftIsPosix || looksLikePosixAbsolutePath(rightPath)) {
+        return (
+          leftIsPosix &&
+          looksLikePosixAbsolutePath(rightPath) &&
+          canonicalWorktreePath(leftPath, platform) === canonicalWorktreePath(rightPath, platform)
+        )
+      }
+      return canonicalWorktreePath(leftPath, 'win32') === canonicalWorktreePath(rightPath, 'win32')
+    }
+
+    export function looksLikePosixAbsolutePath(pathValue: string): boolean {
+      return pathValue.startsWith('/') && !pathValue.startsWith('//')
+    }
+  - |
+    import { win32 } from 'node:path'
+    import { isWindowsAbsolutePathLike } from '../shared/cross-platform-path'
+    import { canonicalWorktreePath, looksLikePosixAbsolutePath } from './git/worktree-path-comparison'
+
+    export function worktreePathComparisonKey(pathValue: string, platform = process.platform): string {
+      if (
+        !looksLikePosixAbsolutePath(pathValue) &&
+        (platform === 'win32' || isWindowsAbsolutePathLike(pathValue))
+      ) {
+        return `windows:${win32.normalize(win32.resolve(pathValue)).toLowerCase()}`
+      }
+      return `posix:${canonicalWorktreePath(pathValue, platform)}`
+    }
+invalid:
+  - |
+    import { posix } from 'node:path'
+    import { areWorktreePathsEqual } from './worktree-path-comparison'
+
+    /**
+     * Why not areWorktreePathsEqual alone: it folds case for every path once the host is Windows, so on
+     * a Windows desktop two WSL repos differing only in case would be accepted as the same object store.
+     */
+    export function isSameCommonDirPath(
+      left: string,
+      right: string,
+      platform = process.platform
+    ): boolean {
+      const leftIsPosix = isPosixAbsolutePath(left)
+      if (leftIsPosix || isPosixAbsolutePath(right)) {
+        return leftIsPosix && isPosixAbsolutePath(right) && posix.resolve(left) === posix.resolve(right)
+      }
+      return areWorktreePathsEqual(left, right, platform)
+    }
+
+    function isPosixAbsolutePath(pathValue: string): boolean {
+      return pathValue.startsWith('/') && !pathValue.startsWith('//')
+    }
+  - |
+    import { win32 } from 'node:path'
+    import { isWindowsAbsolutePathLike } from '../shared/cross-platform-path'
+    import { canonicalWorktreePath } from './git/worktree-path-comparison'
+
+    export function worktreePathComparisonKey(pathValue: string, platform = process.platform): string {
+      const isPosixAbsolute = pathValue.startsWith('/') && !pathValue.startsWith('//')
+      if (!isPosixAbsolute && (platform === 'win32' || isWindowsAbsolutePathLike(pathValue))) {
+        return `windows:${win32.normalize(win32.resolve(pathValue)).toLowerCase()}`
+      }
+      return `posix:${canonicalWorktreePath(pathValue, platform)}`
+    }
+  - |
+    import { posix } from 'node:path'
+
+    function isSamePosixCheckout(left: string, right: string): boolean {
+      return posix.resolve(left) === posix.resolve(right)
+    }

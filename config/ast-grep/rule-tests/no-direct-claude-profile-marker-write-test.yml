@@ -1,0 +1,51 @@
+id: no-direct-claude-profile-marker-write
+valid:
+  - |
+    export async function provisionProfile(
+      profile: ClaudeProfileDescriptor,
+      dataRoot: string,
+      userHome: string
+    ): Promise<void> {
+      const markSetUp = prepareClaudeProfileDirectory(dataRoot, profile, userHome)
+      const firstSetup = !existsSync(claudeProfileMarkerPath(profile))
+      await provisionClaudeProfile({ profileHome: profile.home, firstSetup })
+      // Mark last so interrupted setup is retried before the next launch.
+      markSetUp()
+    }
+  - |
+    export function prepareDirectory(profile: ClaudeProfileDescriptor): () => void {
+      const markerPath = claudeProfileMarkerPath(profile)
+      mkdirSync(profile.home, { recursive: true, mode: 0o700 })
+      return () => {
+        writeFileAtomically(markerPath, `${ownershipRecord}\n`, { mode: 0o600 })
+      }
+    }
+  - |
+    export async function prepareLaunch(profile: ClaudeProfileDescriptor): Promise<void> {
+      if (!isDirectory(profile.home) || !existsSync(claudeProfileMarkerPath(profile))) {
+        await setUp(profile).catch(() => null)
+        return
+      }
+      const refresh = setUp(profile).catch((error: unknown) => {
+        console.warn('[claude-profile] refresh failed:', error)
+      })
+      await Promise.race([refresh, new Promise((resolve) => setTimeout(resolve, 5_000).unref())])
+    }
+  - |
+    export function writePromptCursor(cursor: string, content: string): void {
+      writeFileSync(cursor, `${content.length}\n`, { mode: 0o600 })
+    }
+invalid:
+  - |
+    export function fakeSetup(profile: ClaudeProfileDescriptor): void {
+      mkdirSync(profile.home, { recursive: true })
+      writeFileSync(claudeProfileMarkerPath(profile), '{}')
+    }
+  - |
+    export function markDirectly(profile: ClaudeProfileDescriptor, record: string): void {
+      writeFileAtomically(claudeProfileMarkerPath(profile), `${record}\n`, { mode: 0o600 })
+    }
+  - |
+    export async function markEarly(profile: ClaudeProfileDescriptor): Promise<void> {
+      await writeFile(claudeProfileMarkerPath(profile), '{}')
+    }

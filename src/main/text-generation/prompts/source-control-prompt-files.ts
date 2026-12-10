@@ -1,6 +1,6 @@
 import type { GenerationArgument } from '../../../shared/source-control/ai/generation/generation-argument'
 import { randomUUID } from 'node:crypto'
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { getUtf8ChunkEndIndex } from '../../../shared/text/utf8-byte-limits'
@@ -84,18 +84,18 @@ export function* promptFileContents(content: string): Generator<string> {
   }
 }
 
-export function stageLocalPromptFiles<T extends GenerationArgument>(
+export async function stageLocalPromptFiles<T extends GenerationArgument>(
   plan: CommitMessagePlan<T>,
   own: (directory: string) => void
-): CommitMessagePlan<T | string> {
+): Promise<CommitMessagePlan<T | string>> {
   const files = generationFiles(plan)
   if (!files.length && !plan.promptFile) {
     return plan
   }
-  const directory = mkdtempSync(join(tmpdir(), 'mio-generation-'))
+  const directory = await mkdtemp(join(tmpdir(), 'mio-generation-'))
   own(directory)
   for (const file of files) {
-    writeFileSync(join(directory, file.name), policyContent(file, directory), { mode: 0o600 })
+    await writeFile(join(directory, file.name), policyContent(file, directory), { mode: 0o600 })
   }
   return materializedPlan(plan, directory, files)
 }

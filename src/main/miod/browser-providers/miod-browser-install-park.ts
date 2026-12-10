@@ -1,4 +1,5 @@
 import { SERVE_SUPERVISOR_HEARTBEAT_MS } from '../../../shared/remote-runtime/serve-supervisor/serve-bundle-coordination'
+import { startRepeatingTimer } from '../../lib/repeating-timer'
 import type { ServeBundlePark } from '../../../shared/remote-runtime/serve-supervisor/serve-bundle-park'
 
 const PARK_POLL_MS = 1_000
@@ -128,7 +129,6 @@ export function watchMiodBrowserInstallPark(
 }
 
 function setRepeatingTimer(callback: () => void, ms: number): () => void {
-  const timer = setInterval(callback, ms)
-  timer.unref?.()
-  return () => clearInterval(timer)
+  const timer = startRepeatingTimer(callback, ms, { unref: true })
+  return () => timer.stop()
 }

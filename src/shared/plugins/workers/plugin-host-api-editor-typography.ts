@@ -69,7 +69,7 @@ export const PLUGIN_EDITOR_TYPOGRAPHY_API = {
     capability: null,
     mutation: false,
     surfaces: ALL_SURFACES,
-    params: z.strictObject({}).optional(),
+    params: lazyZodSchema(() => z.strictObject({}).optional()),
     result: pluginEditorTypographySchema
   })
 }

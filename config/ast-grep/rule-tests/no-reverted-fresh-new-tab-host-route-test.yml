@@ -1,0 +1,11 @@
+id: no-reverted-fresh-new-tab-host-route
+valid:
+  - |
+    const tab = openNewTab()
+  - |
+    import { launchAgentInNewTab } from './launch-agent-in-new-tab'
+invalid:
+  - |
+    export function freshNewTabLaunchesThroughHost(settings) {}
+  - |
+    const launch = launchFreshNewTabThroughHost

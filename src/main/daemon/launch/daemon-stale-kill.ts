@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import {
   getDaemonPidPath,
   unlinkDaemonPidFileWhen,
@@ -66,7 +66,7 @@ export async function killStaleDaemon(
   let recordedOwner: ParsedDaemonPid | null = null
   let malformedRecord = false
   try {
-    const parsedPid = parseDaemonPidFile(readFileSync(pidPath, 'utf8'))
+    const parsedPid = parseDaemonPidFile(await readFile(pidPath, 'utf8'))
     recordedOwner = parsedPid
     malformedRecord = parsedPid === null
     const identity = parsedPid

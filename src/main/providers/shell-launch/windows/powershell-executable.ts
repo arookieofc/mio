@@ -1,4 +1,4 @@
-import { existsSync, readlinkSync, statSync } from 'node:fs'
+import { readlinkSync, statSync } from 'node:fs'
 import { win32 as pathWin32 } from 'node:path'
 import { pushUniqueWindowsPathCandidate as pushUniqueCandidate } from '../../../windows/windows-command-paths'
 
@@ -22,9 +22,6 @@ function defaultIsRealExecutable(candidate: string): boolean {
     return false
   }
   try {
-    if (!existsSync(candidate)) {
-      return false
-    }
     const stat = statSync(candidate)
     return stat.isFile() && stat.size > 0
   } catch {

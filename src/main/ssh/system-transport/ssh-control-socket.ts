@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
-import { lstatSync, mkdirSync, rmSync } from 'node:fs'
+import { lstatSync, mkdirSync } from 'node:fs'
+import { rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { isAbsolute, join as pathJoin } from 'node:path'
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
@@ -67,9 +68,9 @@ export function getControlSocketPath(
   return socketPath.length <= CONTROL_SOCKET_PATH_MAX_LENGTH ? socketPath : null
 }
 
-export function removeControlSocketPath(socketPath: string): void {
+export async function removeControlSocketPath(socketPath: string): Promise<void> {
   try {
-    rmSync(socketPath, { force: true })
+    await rm(socketPath, { force: true })
   } catch {}
 }
 

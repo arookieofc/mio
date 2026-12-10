@@ -1,0 +1,91 @@
+id: no-federated-null-filter-spread
+valid:
+  - |
+    export function listActiveFederatedDispatches(
+      this: OrchestrationDb,
+      runId?: string
+    ): FederatedDispatchRow[] {
+      const liveStates = `wd.state IN ('starting', 'ready', 'start_unknown', 'stopping', 'stop_unknown')`
+      const countFederated = this.db.prepare(
+        'SELECT COUNT(*) AS n FROM (SELECT 1 FROM federated_dispatches LIMIT ?)'
+      )
+      const countLive = this.db.prepare(
+        `SELECT COUNT(*) AS n FROM (SELECT 1 FROM worker_dispatches wd WHERE ${liveStates} LIMIT ?)`
+      )
+      let federated = 0
+      let live = 0
+      for (let cap = 64; ; cap *= 4) {
+        federated = (countFederated.get(cap) as { n: number }).n
+        if (federated === 0) {
+          return []
+        }
+        live = (countLive.get(cap) as { n: number }).n
+        if (federated < cap || live < cap) {
+          break
+        }
+      }
+      const drive =
+        live < federated
+          ? `worker_dispatches wd CROSS JOIN federated_dispatches fd ON fd.dispatch_id = wd.dispatch_id`
+          : `federated_dispatches fd CROSS JOIN worker_dispatches wd ON wd.dispatch_id = fd.dispatch_id`
+      const sql = `SELECT fd.* FROM ${drive}
+        CROSS JOIN dispatch_contexts dc ON dc.id = fd.dispatch_id
+        WHERE ${liveStates}${runId == null ? '' : ' AND dc.run_id = ?'}
+        ORDER BY fd.rowid`
+      const statement = this.db.prepare(sql)
+      return (runId == null ? statement.all() : statement.all(runId)) as FederatedDispatchRow[]
+    }
+  - |
+    const OBSERVATION_FENCE_SQL = `SELECT fd.dispatch_id, fd.remote_runtime_epoch, fd.remote_worktree_id,
+      fd.remote_terminal_handle, dc.status AS dispatch_status,
+      t.status AS task_status, wd.runtime_epoch AS worker_runtime_epoch,
+      wd.state AS worker_state, wd.stage AS worker_stage,
+      wd.worktree_id AS worker_worktree_id,
+      wd.agent_terminal_handle AS worker_terminal_handle,
+      wd.setup_state AS worker_setup_state, wd.effects AS worker_effects,
+      wd.residual_resources AS worker_residual_resources,
+      wd.last_error AS worker_last_error
+      FROM federated_dispatches fd
+      INNER JOIN dispatch_contexts dc ON dc.id = fd.dispatch_id
+      INNER JOIN tasks t ON t.id = dc.task_id
+      INNER JOIN worker_dispatches wd ON wd.dispatch_id = fd.dispatch_id
+      WHERE fd.dispatch_id`
+    const byId = db.prepare(`${OBSERVATION_FENCE_SQL} = ?`)
+  - |
+    const terminalProbe = `SELECT fd.dispatch_id AS dispatchId, fd.rowid AS rowId
+      FROM federated_dispatches fd
+      INNER JOIN worker_dispatches wd ON wd.dispatch_id = fd.dispatch_id
+      WHERE wd.state NOT IN ('starting', 'ready', 'stopping', 'start_unknown', 'stop_unknown')
+        AND fd.to_home_acknowledged_sequence < fd.to_home_imported_sequence
+        AND fd.rowid > ?
+      ORDER BY fd.rowid
+      LIMIT 1`
+  - |
+    const relayEligible = `SELECT 1
+      FROM federated_dispatches fd
+      INNER JOIN worker_dispatches wd ON wd.dispatch_id = fd.dispatch_id
+      WHERE fd.dispatch_id = ?
+        AND (
+          wd.state IN ('starting', 'ready', 'stopping', 'start_unknown', 'stop_unknown')
+          OR (
+            fd.to_home_acknowledged_sequence < fd.to_home_imported_sequence
+          )
+        )`
+invalid:
+  - |
+    export function listActiveFederatedDispatches(
+      this: OrchestrationDb,
+      runId?: string
+    ): FederatedDispatchRow[] {
+      return this.db
+        .prepare(
+          `SELECT fd.*
+           FROM federated_dispatches fd
+           INNER JOIN dispatch_contexts dc ON dc.id = fd.dispatch_id
+           INNER JOIN worker_dispatches wd ON wd.dispatch_id = fd.dispatch_id
+           WHERE wd.state IN ('starting', 'ready', 'stopping', 'start_unknown', 'stop_unknown')
+             AND (? IS NULL OR dc.run_id = ?)
+           ORDER BY fd.rowid`
+        )
+        .all(runId ?? null, runId ?? null) as FederatedDispatchRow[]
+    }

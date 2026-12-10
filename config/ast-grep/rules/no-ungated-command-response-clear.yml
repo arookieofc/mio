@@ -1,0 +1,133 @@
+# A command-response watchdog must clear its response timer only for inbound
+# frames that carry live output. Upstream #19006 ("fix: preserve terminal
+# command probes across control frames", a272a1eeafb8, squash-landed
+# 2026-09-06) reached that invariant through a rework. The watchdog's
+# recordInbound() took no argument and unconditionally cleared the response
+# timer, so any inbound frame disarmed the command-response probe: a resize
+# acknowledgement, metadata, a fit-override change, a driver change, or an
+# unsolicited snapshot landing just after Enter read as transport activity and
+# silently cancelled the snapshot recovery that would have refetched the
+# command's answer. The rework made the flag explicit -- recordInbound now
+# takes carriesOutput: boolean, and only output-bearing frames (opcode Output
+# or OutputSpan) clear the response timer, while control frames merely refresh
+# transport activity.
+#
+# The second round hardened the perimeter: the duplicated Output/OutputSpan
+# predicate was hoisted to a single isOutput in the binary frame handler, and
+# carriesOutput became required on every recordInbound call site so none could
+# silently disarm the probe by omitting the argument.
+#
+# The fork carries the final shape: remote-terminal-stream-watchdog.ts scopes
+# clearResponseTimer() inside `if (carriesOutput)`, the binary frame handler
+# passes a derived isOutput, and the response controller passes an explicit
+# false for stream events. TypeScript now forces call sites to pass the
+# argument, but the signature cannot keep a refactor from moving
+# clearResponseTimer() back to the top of the method body -- zero type errors,
+# the round-one bug re-armed. The rule pins that surviving regression shape: a
+# bare clearResponseTimer()/this.clearResponseTimer() statement in any
+# recordInbound implementation that is not nested inside an if. The sibling
+# trip() and dispose() paths legitimately clear the timer unconditionally;
+# they live outside recordInbound and stay legal, as do short-circuit and
+# ternary forms whose statement-level child is not the call.
+#
+# ast-grep applies a rule only to files of its own language, so the *.tsx
+# entry in files below never reached component files until this gained a
+# TSX document; the TSX document at the end mirrors this one. Keep the two
+# documents in sync.
+id: no-ungated-command-response-clear
+language: typescript
+severity: error
+message: |
+  recordInbound clears the command-response timer only when the inbound frame
+  carries live output (upstream #19006); an ungated clear lets a control frame
+  -- a resize ack, metadata, a fit-override or driver change, an unsolicited
+  snapshot -- silently disarm the probe awaiting the command's answer. Gate
+  the clear behind carriesOutput.
+note: 'If a clear genuinely must be ungated, add `// ast-grep-ignore: no-ungated-command-response-clear -- <reason>` above the match.'
+files:
+  - 'src/renderer/**/*.ts'
+  - 'src/renderer/**/*.tsx'
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  all:
+    - kind: expression_statement
+    - not:
+        inside:
+          kind: if_statement
+          stopBy: end
+    - any:
+        - has:
+            pattern: clearResponseTimer()
+        - has:
+            pattern: this.clearResponseTimer()
+    - any:
+        - inside:
+            kind: method_definition
+            stopBy: end
+            has:
+              field: name
+              regex: '^recordInbound$'
+        - inside:
+            kind: function_declaration
+            stopBy: end
+            has:
+              field: name
+              regex: '^recordInbound$'
+        - inside:
+            kind: pair
+            stopBy: end
+            has:
+              field: key
+              regex: '^recordInbound$'
+---
+id: no-ungated-command-response-clear-tsx
+language: tsx
+severity: error
+message: |
+  recordInbound clears the command-response timer only when the inbound frame
+  carries live output (upstream #19006); an ungated clear lets a control frame
+  -- a resize ack, metadata, a fit-override or driver change, an unsolicited
+  snapshot -- silently disarm the probe awaiting the command's answer. Gate
+  the clear behind carriesOutput.
+note: 'If a clear genuinely must be ungated, add `// ast-grep-ignore: no-ungated-command-response-clear-tsx -- <reason>` above the match.'
+files:
+  - 'src/renderer/**/*.ts'
+  - 'src/renderer/**/*.tsx'
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  all:
+    - kind: expression_statement
+    - not:
+        inside:
+          kind: if_statement
+          stopBy: end
+    - any:
+        - has:
+            pattern: clearResponseTimer()
+        - has:
+            pattern: this.clearResponseTimer()
+    - any:
+        - inside:
+            kind: method_definition
+            stopBy: end
+            has:
+              field: name
+              regex: '^recordInbound$'
+        - inside:
+            kind: function_declaration
+            stopBy: end
+            has:
+              field: name
+              regex: '^recordInbound$'
+        - inside:
+            kind: pair
+            stopBy: end
+            has:
+              field: key
+              regex: '^recordInbound$'

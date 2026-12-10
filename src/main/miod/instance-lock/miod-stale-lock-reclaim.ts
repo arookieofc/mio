@@ -1,6 +1,5 @@
 // Shared-home locks need explicit operator confirmation: local silence cannot prove a remote holder exited.
-import { readdirSync, statSync } from 'node:fs'
-import { readdir } from 'node:fs/promises'
+import { readdir, stat } from 'node:fs/promises'
 import { createConnection } from 'node:net'
 import { hostname } from 'node:os'
 import { join } from 'node:path'
@@ -82,7 +81,7 @@ export async function reclaimStaleMiodInstanceLock(
   const contents = readBoundedLockFile(lockPath)
   if (contents === null) {
     // Permission or I/O errors can hide a lock; only absence permits none.
-    return lockIsAbsent(lockPath)
+    return (await lockIsAbsent(lockPath))
       ? result(
           'none',
           `No miod instance lock at ${lockPath}. If a start reported a lock in another data ` +
@@ -173,7 +172,10 @@ async function checkStaleLock(
     return { refusal: 'The lock or this machine has no boot id to compare.' }
   }
   const now = (hooks.now ?? Date.now)()
-  const writtenMs = Math.max(Date.parse(holder.acquiredAt), statOrNull(lockPath)?.mtimeMs ?? now)
+  const writtenMs = Math.max(
+    Date.parse(holder.acquiredAt),
+    (await statOrNull(lockPath))?.mtimeMs ?? now
+  )
   if (!(now - writtenMs >= MIOD_LOCK_FRESH_MS)) {
     return { refusal: `The lock is less than ${MIOD_LOCK_FRESH_MS / 60_000} minutes old.` }
   }
@@ -217,7 +219,7 @@ async function holderEndpoints(dataRoot: string, pid: number): Promise<string[] 
     }
     for (const dir of runtimeSocketDirs(dataRoot)) {
       // A long data root relocates the holder's socket; it only listens in a dir this user can read.
-      const entries = dir === dataRoot ? readdirSync(dir) : await readdir(dir).catch(() => [])
+      const entries = await readdir(dir).catch(() => [])
       entries
         .filter((entry) => RUNTIME_SOCKET_NAME_REGEX.exec(entry)?.[1] === String(pid))
         .forEach((entry) => endpoints.add(join(dir, entry)))
@@ -259,18 +261,18 @@ function currentBootId(): string | null {
   return readMiodProcessIncarnation(process.pid)?.bootId ?? null
 }
 
-function lockIsAbsent(path: string): boolean {
+async function lockIsAbsent(path: string): Promise<boolean> {
   try {
-    statSync(path)
+    await stat(path)
     return false
   } catch (error) {
     return hasErrorCode(error, 'ENOENT')
   }
 }
 
-function statOrNull(path: string): { mtimeMs: number } | null {
+async function statOrNull(path: string): Promise<{ mtimeMs: number } | null> {
   try {
-    return statSync(path)
+    return await stat(path)
   } catch {
     return null
   }

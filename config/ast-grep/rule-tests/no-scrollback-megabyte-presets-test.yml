@@ -1,0 +1,36 @@
+id: no-scrollback-megabyte-presets
+valid:
+  - |
+    const rows = terminalScrollbackRows
+  - |
+    const fallback = legacyTerminalScrollbackBytesToRows(bytes)
+  - |
+    updateSettings({ terminalScrollbackRows: rows })
+invalid:
+  - |
+    const retiredNoScrollbackMegabytePresets = {
+      SCROLLBACK_PRESETS_MB: 1,
+    }
+  - |
+    const presets = SCROLLBACK_PRESETS_MB
+  - |
+    const defaults = SCROLLBACK_PRESETS_MB
+---
+id: no-scrollback-megabyte-presets-tsx
+valid:
+  - |
+    export const ScrollbackRows = (props: { rows: number }) => <input value={props.rows} />
+  - |
+    const rows = normalizeDesktopTerminalScrollbackRows(desktop)
+invalid:
+  - |
+    const retiredNoScrollbackMegabytePresets = {
+      SCROLLBACK_PRESETS_MB: 1,
+      prevScrollbackBytes: 1,
+      scrollbackMb: 1,
+      setPrevScrollbackBytes: 1,
+    }
+  - |
+    export const ScrollbackSetting = () => <div>{scrollbackMb}</div>
+  - |
+    const previous = prevScrollbackBytes

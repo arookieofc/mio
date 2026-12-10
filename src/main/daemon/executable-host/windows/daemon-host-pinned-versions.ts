@@ -1,4 +1,3 @@
-import { readFileSync, readdirSync } from 'node:fs'
 import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { ProcessLivenessVerdict } from '../../endpoint/identity/daemon-incarnation-evidence-types'
@@ -14,11 +13,13 @@ export type PinnedDaemonVersionsEvidence =
   | { status: 'unverifiable'; reason: string }
 
 /** Pin versions conservatively by PID liveness; unreadable records veto pruning. */
-export function collectPinnedDaemonVersions(runtimeDir: string): PinnedDaemonVersionsEvidence {
+export async function collectPinnedDaemonVersions(
+  runtimeDir: string
+): Promise<PinnedDaemonVersionsEvidence> {
   const versionLiveness = new Map<string, ProcessLivenessVerdict>()
   let entries
   try {
-    entries = readdirSync(runtimeDir, { withFileTypes: true })
+    entries = await readdir(runtimeDir, { withFileTypes: true })
   } catch {
     return { status: 'unverifiable', reason: 'the daemon runtime directory could not be read' }
   }
@@ -28,7 +29,7 @@ export function collectPinnedDaemonVersions(runtimeDir: string): PinnedDaemonVer
     }
     let contents
     try {
-      contents = readFileSync(join(runtimeDir, entry.name), 'utf8')
+      contents = await readFile(join(runtimeDir, entry.name), 'utf8')
     } catch {
       // Read failures veto this prune; retry from the record on the next launch.
       return {

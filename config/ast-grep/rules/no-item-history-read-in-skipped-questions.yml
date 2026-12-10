@@ -1,0 +1,27 @@
+# Upstream #47978 (4139d3093ef, "perf(items): read Send anyway's events from its ask
+# on; memoize Google settings' last-visited bot") reworked this read path:
+# skippedQuestionsOf() read the project's ENTIRE item event history through
+# itemEventRecords(db, uid) just to derive one ask's skipped questions, and the fix
+# scoped the SQL to events from the ask on (id >= ?) plus earlier 'commented' events
+# whose json_extract(data, '$.ask') is non-null. waitingAskOf()'s full read stays
+# legal — locating the pending ask genuinely needs the whole history. This branch
+# already carries the scoped query, so the rule is preventive: it keeps any future
+# edit from reintroducing the whole-table read inside the question builder.
+id: no-item-history-read-in-skipped-questions
+language: typescript
+severity: error
+message: |
+  Reading the whole item event history inside skippedQuestionsOf() re-scans every
+  event of the project to answer one ask's skip set. Scope the query like upstream
+  #47978 did — events from the ask on, plus earlier commented events carrying an
+  $.ask — or reuse waitingAskOf()'s read. Suppress with a reason only if this exact
+  read is genuinely required.
+note: 'Suppress with `// ast-grep-ignore: no-item-history-read-in-skipped-questions -- <reason>`.'
+rule:
+  pattern: itemEventRecords($$$)
+  inside:
+    stopBy: end
+    kind: function_declaration
+    has:
+      field: name
+      pattern: skippedQuestionsOf

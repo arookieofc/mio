@@ -1,0 +1,36 @@
+# Upstream #31575 (524fa0039b48, 2026-10-21) previewed HTML files by
+# default: local-html-preview-freshness.ts recorded preview navigation
+# (recordLocalHtmlPreviewNavigation, refreshLocalHtmlPreview), doc
+# preview actions resolved the active signature and preview tab
+# (getActiveOpenFileSignature, openFilePreviewTab, findWorkspaceShowingPage)
+# and a workspace file opener seam was added (WorkspaceFileOpenRequest,
+# WorkspaceFileOpenResult, WorkspaceFileOpener). #31893 (e61d062ef19,
+# 2026-10-22) reverted the default preview for the release and none of
+# the names came back. openBrowserFileSource, getWorkspaceFilePreviewPlan,
+# openWorkspaceFile, FILE_DOC_PREVIEW_RUNTIME_CAPABILITY and
+# isHtmlFilePath stayed live and are not pinned.
+id: no-reverted-html-preview-by-default
+language: typescript
+severity: error
+message: |
+  This is the default HTML preview upstream added in #31575
+  (524fa0039b48) and reverted the next day in #31893 (e61d062ef19):
+  HTML files opened straight into a tracked local preview with a
+  workspace file opener seam. Do not reintroduce the retired default
+  preview.
+note: 'If previewing HTML files by default is genuinely needed again, add `// ast-grep-ignore: no-reverted-html-preview-by-default -- <reason>` above the match.'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(recordLocalHtmlPreviewNavigation|refreshLocalHtmlPreview|getActiveOpenFileSignature|openFilePreviewTab|WorkspaceFileOpenRequest|WorkspaceFileOpenResult|WorkspaceFileOpener|findWorkspaceShowingPage)$'
+    - kind: property_identifier
+      regex: '^(recordLocalHtmlPreviewNavigation|refreshLocalHtmlPreview|getActiveOpenFileSignature|openFilePreviewTab|WorkspaceFileOpenRequest|WorkspaceFileOpenResult|WorkspaceFileOpener|findWorkspaceShowingPage)$'
+    - kind: shorthand_property_identifier
+      regex: '^(recordLocalHtmlPreviewNavigation|refreshLocalHtmlPreview|getActiveOpenFileSignature|openFilePreviewTab|WorkspaceFileOpenRequest|WorkspaceFileOpenResult|WorkspaceFileOpener|findWorkspaceShowingPage)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(recordLocalHtmlPreviewNavigation|refreshLocalHtmlPreview|getActiveOpenFileSignature|openFilePreviewTab|WorkspaceFileOpenRequest|WorkspaceFileOpenResult|WorkspaceFileOpener|findWorkspaceShowingPage)$'
+    - kind: type_identifier
+      regex: '^(recordLocalHtmlPreviewNavigation|refreshLocalHtmlPreview|getActiveOpenFileSignature|openFilePreviewTab|WorkspaceFileOpenRequest|WorkspaceFileOpenResult|WorkspaceFileOpener|findWorkspaceShowingPage)$'
+files:
+  - '**/src/renderer/**'
+  - '**/src/shared/**'

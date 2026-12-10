@@ -1,0 +1,44 @@
+# #14583 (226cf88ba6c9, 2026-08-16, "inset the grid inside the xterm surface")
+# built the render-side scaffolding for an inset grid: pane-background-compositing.ts
+# observed each pane's live xterm background with a MutationObserver
+# (observePaneTerminalBackground / disposePaneTerminalBackgroundObserver, one
+# WeakMap entry per ManagedPaneInternal) and mirrored it into the container's
+# --orca-terminal-live-background CSS variable, while pane-webgl-renderer.ts
+# got normalizeWebglAlphaBlending (standard source-over blendFunc for
+# translucent backgrounds), installWebglContextRestoreHandler /
+# removeWebglContextRestoreHandler with webglContextRestoreHandlers, and
+# markPaneTerminalRenderer writing the dataset.terminalRenderer attribute.
+# #15181 (1412ae2d914, 2026-08-17) reverted the whole inset the next day; the
+# WebGL renderer module that later moved under pane-manager/terminal-rendering/
+# carries none of these ids. XtermWebglAddonInternals stayed live and is not
+# pinned, and the bare terminalRenderer attribute name is left out as too
+# generic. Fork and upstream grep clean for these ids today.
+id: no-xterm-surface-grid-inset
+language: typescript
+severity: error
+message: |
+  This is the render-side scaffolding of the reverted xterm surface grid inset:
+  #14583 (226cf88ba6c9) added the per-pane background compositing observers
+  (observePaneTerminalBackground, disposePaneTerminalBackgroundObserver), the
+  WebGL alpha-blending fix and its context-restore handlers
+  (normalizeWebglAlphaBlending, installWebglContextRestoreHandler,
+  removeWebglContextRestoreHandler, webglContextRestoreHandlers) and
+  markPaneTerminalRenderer; #15181 (1412ae2d914) reverted the whole inset the
+  next day and none of these ids ever came back. Draw pane backgrounds from the
+  theme/settings layer and the stock WebGL renderer instead of reviving the
+  inset scaffolding.
+note: 'If the inset surface is genuinely needed again, add `// ast-grep-ignore: no-xterm-surface-grid-inset -- <reason>` above the match.'
+files:
+  - '**/src/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(observePaneTerminalBackground|disposePaneTerminalBackgroundObserver|normalizeWebglAlphaBlending|installWebglContextRestoreHandler|removeWebglContextRestoreHandler|markPaneTerminalRenderer|webglContextRestoreHandlers)$'
+    - kind: property_identifier
+      regex: '^(observePaneTerminalBackground|disposePaneTerminalBackgroundObserver|normalizeWebglAlphaBlending|installWebglContextRestoreHandler|removeWebglContextRestoreHandler|markPaneTerminalRenderer|webglContextRestoreHandlers)$'
+    - kind: shorthand_property_identifier
+      regex: '^(observePaneTerminalBackground|disposePaneTerminalBackgroundObserver|normalizeWebglAlphaBlending|installWebglContextRestoreHandler|removeWebglContextRestoreHandler|markPaneTerminalRenderer|webglContextRestoreHandlers)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(observePaneTerminalBackground|disposePaneTerminalBackgroundObserver|normalizeWebglAlphaBlending|installWebglContextRestoreHandler|removeWebglContextRestoreHandler|markPaneTerminalRenderer|webglContextRestoreHandlers)$'
+    - kind: type_identifier
+      regex: '^(observePaneTerminalBackground|disposePaneTerminalBackgroundObserver|normalizeWebglAlphaBlending|installWebglContextRestoreHandler|removeWebglContextRestoreHandler|markPaneTerminalRenderer|webglContextRestoreHandlers)$'

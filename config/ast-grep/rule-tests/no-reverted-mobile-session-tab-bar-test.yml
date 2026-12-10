@@ -1,0 +1,26 @@
+id: no-reverted-mobile-session-tab-bar
+valid:
+  - |
+    const MobileSessionTabStrip = strip
+  - |
+    const MobileSessionTabGroup = group
+  - |
+    const SWIPE_SETTLE_MS = 120
+  - |
+    const row = buildMobileSessionTabRow(tab)
+invalid:
+  - |
+    import { MobileSessionTabBar } from './MobileSessionTabBar'
+  - |
+    export function MobileSessionTabBar(props: unknown): unknown {
+      return props
+    }
+  - |
+    const sheet: MobileSessionTabsSheet = sheet
+  - |
+    const dots = { TabBarDot, ArrivingTabBarDot }
+  - |
+    const ring = TILE_DOT_RING
+    const share = SWIPE_ENTRY_SHARE
+  - |
+    const { MobileSessionTabBar } = tabs

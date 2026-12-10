@@ -1,0 +1,15 @@
+id: no-default-task-source-seed
+valid:
+  - |
+    export const Badge = ({ n }: { n: number }) => <span>{n}</span>
+  - |
+    export const Panel = (props: { title: string }) => <section>{props.title}</section>
+invalid:
+  - |
+    const retiredNoDefaultTaskSourceSeed = {
+      defaultTaskSourceSeededRef: 1,
+    }
+  - |
+    export const Seed = () => { if (defaultTaskSourceSeededRef.current) return null; return <div>seeded</div> }
+  - |
+    const seeded = defaultTaskSourceSeededRef.current

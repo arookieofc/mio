@@ -70,7 +70,7 @@ export class RuntimeRpcNetworkExposure extends RuntimeRpcLifecycle {
     try {
       // Persist any fallback port so paired endpoints match it on restart (STA-1511).
       if (this.wsPort !== 0 && widened.transport.resolvedPort !== this.wsPort) {
-        writeWsFallbackPort(this.userDataPath, widened.transport.resolvedPort)
+        await writeWsFallbackPort(this.userDataPath, widened.transport.resolvedPort)
       }
       this.writeMetadata()
     } catch (persistError) {

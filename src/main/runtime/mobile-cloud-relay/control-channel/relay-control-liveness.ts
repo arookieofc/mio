@@ -1,4 +1,5 @@
 import type { RelayControlRequestTimeout } from './relay-control-requests'
+import { startRepeatingTimer, type RepeatingTimerHandle } from '../../../lib/repeating-timer'
 import { RELAY_RENEWAL_JITTER_RATIO } from '../session-lifecycle/relay-renewal-jitter'
 import {
   RELAY_CLIENT_KEEPALIVE_FRAME,
@@ -51,9 +52,9 @@ export type RelayControlLivenessOptions = {
 
 export class RelayControlLiveness {
   private readonly random: () => number
-  private probe: { timer: ReturnType<typeof setInterval>; misses: number } | null = null
-  private silenceTimer: ReturnType<typeof setInterval> | null = null
-  private keepaliveTimer: ReturnType<typeof setInterval> | null = null
+  private probe: { timer: RepeatingTimerHandle; misses: number } | null = null
+  private silenceTimer: RepeatingTimerHandle | null = null
+  private keepaliveTimer: RepeatingTimerHandle | null = null
   private keepaliveAckTimer: ReturnType<typeof setTimeout> | null = null
   private keepaliveSentAt = 0
   private openedAt = 0
@@ -73,7 +74,7 @@ export class RelayControlLiveness {
   start(): void {
     this.openedAt = Date.now()
     this.lastInboundAt = this.openedAt
-    this.silenceTimer = setInterval(() => {
+    this.silenceTimer = startRepeatingTimer(() => {
       if (Date.now() - this.lastInboundAt > SILENCE_LIMIT_MS) {
         // Our own keepalive timer was held back too (a throttled app), so the silence says nothing
         // about the link: send one now and judge on the next check.
@@ -126,8 +127,9 @@ export class RelayControlLiveness {
       return
     }
     this.keepaliveSentAt = Date.now()
-    this.keepaliveTimer = setInterval(() => this.sendKeepalive(), intervalMs)
-    this.keepaliveTimer.unref?.()
+    this.keepaliveTimer = startRepeatingTimer(() => this.sendKeepalive(), intervalMs, {
+      unref: true
+    })
   }
 
   private sendKeepalive(): void {
@@ -157,11 +159,11 @@ export class RelayControlLiveness {
 
   stop(): void {
     if (this.silenceTimer) {
-      clearInterval(this.silenceTimer)
+      this.silenceTimer.stop()
       this.silenceTimer = null
     }
     if (this.keepaliveTimer) {
-      clearInterval(this.keepaliveTimer)
+      this.keepaliveTimer.stop()
       this.keepaliveTimer = null
     }
     if (this.keepaliveAckTimer) {
@@ -197,7 +199,7 @@ export class RelayControlLiveness {
     }
     // Per-run jitter spreads cohorts probing the same slow cell.
     const spread = (this.random() * 2 - 1) * RELAY_RENEWAL_JITTER_RATIO
-    const timer = setInterval(
+    const timer = startRepeatingTimer(
       () => this.onProbeMissed(),
       Math.max(1, Math.floor(PROBE_INTERVAL_MS * (1 + spread)))
     )
@@ -231,7 +233,7 @@ export class RelayControlLiveness {
 
   private clearProbe(): void {
     if (this.probe) {
-      clearInterval(this.probe.timer)
+      this.probe.timer.stop()
       this.probe = null
     }
   }

@@ -1,0 +1,19 @@
+id: no-reverted-terminal-link-file-owner
+valid:
+  - |
+    const scope: OwnerScope = scope
+  - |
+    export function resolveTerminalLinkTarget(path: string): string {
+      return path
+    }
+invalid:
+  - |
+    import { openFileInOwningWorkspace } from './terminal-file-other-workspace-owner'
+  - |
+    const owner = resolveTerminalLinkFileOwner(link)
+  - |
+    const hint: FileInOtherWorkspace = hint
+  - |
+    const routing = { TerminalLinkFileOwner, TerminalLinkOpenFile }
+  - |
+    const { showFileInOtherWorkspaceHint, dismissFileInOtherWorkspaceHint } = hints

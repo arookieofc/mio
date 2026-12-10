@@ -1,0 +1,48 @@
+# Upstream #52840 ("fix(antigravity): keep Antigravity chats working
+# through an Orca restart (macOS and Linux)", squash-landed f7f596c96f1
+# on 2026-11-30, 29 files +1629/-116 after ~47 mid-review reworks) built
+# a restart-keepalive plumbing: per-chat temp folders (chatFolderName,
+# CHAT_FOLDER ids, OWNER_FILE markers, chatFolderLeftBehind retention,
+# liveLaunch/countLaunch bookkeeping) swept through chatSweeps and
+# sweepChatFoldersSoon, run-folder bookkeeping in acp-private-temp
+# (AcpPrivateTemp, oneRunFolder, tempEnv), a relayAcpStructuredLaunch
+# acquire path, providerRelayRunningChats/providerRelayRunningRelays
+# listings behind listChatRelays, and kept-relaunch auth gates
+# (UNPROVEN_EXIT_RECHECK_MS, acpKeptLaunchAccount, acpKeptAuthDiffers,
+# noteField/noteFor launch-note parsing, AGY_SIGN_IN_ENV,
+# acpLaunchAuthDigest, acpLaunchAccountKey). #54306
+# reverted it ~20h later (0e2bd0d0b1a, matching the v1.4.285
+# release-branch revert), sweeping follow-ups #53570 and #54141 with it;
+# the sibling orcad/serve keepalive #52854 fell to #53772 the same day.
+# The Windows wave #52836 (becc35d6b48) re-created only the provider-relay
+# chat-index/unanswered-spawn pair, so those ids stay live and are not
+# pinned here; the later shared-server re-land #57569 was itself reverted
+# by #58708.
+# Nothing rebuilt the first design: upstream main greps zero for every
+# id here, and the fork never had the feature.
+id: no-acp-restart-keepalive
+language: typescript
+severity: error
+message: |
+  A restart deliberately leaves ACP chats behind; the fork ships no
+  restart keepalive. These ids rebuild the temp-folder and relay-listing
+  plumbing upstream landed in #52840 and reverted ~20h later in #54306.
+  Do not rebuild it.
+note: 'If a chat genuinely needs to keep running through a restart, add `// ast-grep-ignore: no-acp-restart-keepalive -- <reason>` above the match.'
+files:
+  - '**/src/main/acp/**'
+  - '**/src/main/provider-relay/**'
+  - '**/src/main/daemon/**'
+  - '**/src/main/antigravity/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(CHAT_FOLDER|CHAT_RESWEEP_MS|OWNER_FILE|listRoot|liveLaunch|countLaunch|chatSweeps|chatSweepNext|removingChat|chatFolderName|sweepChatFolders|sweepChatFoldersSoon|writeOwner|recordChatFolderRelay|emptyChatFolder|chatFolder|chatFolderLeftBehind|emptyOrSetAside|relayAcpStructuredLaunch|AcpPrivateTemp|tempEnv|runSweeps|sweepRunFolders|oneRunFolder|RunningChatAsk|listChatRelays|providerRelayRunningRelays|providerRelayRunningChats|UNPROVEN_EXIT_RECHECK_MS|NO_SAVED_ACCOUNT|acpKeptAuthDiffers|noteField|acpKeptLaunchAccount|AGY_SIGN_IN_ENV|acpLaunchAuthDigest|acpLaunchAccountKey|noteFor)$'
+    - kind: property_identifier
+      regex: '^(CHAT_FOLDER|CHAT_RESWEEP_MS|OWNER_FILE|listRoot|liveLaunch|countLaunch|chatSweeps|chatSweepNext|removingChat|chatFolderName|sweepChatFolders|sweepChatFoldersSoon|writeOwner|recordChatFolderRelay|emptyChatFolder|chatFolder|chatFolderLeftBehind|emptyOrSetAside|relayAcpStructuredLaunch|AcpPrivateTemp|tempEnv|runSweeps|sweepRunFolders|oneRunFolder|RunningChatAsk|listChatRelays|providerRelayRunningRelays|providerRelayRunningChats|UNPROVEN_EXIT_RECHECK_MS|NO_SAVED_ACCOUNT|acpKeptAuthDiffers|noteField|acpKeptLaunchAccount|AGY_SIGN_IN_ENV|acpLaunchAuthDigest|acpLaunchAccountKey|noteFor)$'
+    - kind: shorthand_property_identifier
+      regex: '^(CHAT_FOLDER|CHAT_RESWEEP_MS|OWNER_FILE|listRoot|liveLaunch|countLaunch|chatSweeps|chatSweepNext|removingChat|chatFolderName|sweepChatFolders|sweepChatFoldersSoon|writeOwner|recordChatFolderRelay|emptyChatFolder|chatFolder|chatFolderLeftBehind|emptyOrSetAside|relayAcpStructuredLaunch|AcpPrivateTemp|tempEnv|runSweeps|sweepRunFolders|oneRunFolder|RunningChatAsk|listChatRelays|providerRelayRunningRelays|providerRelayRunningChats|UNPROVEN_EXIT_RECHECK_MS|NO_SAVED_ACCOUNT|acpKeptAuthDiffers|noteField|acpKeptLaunchAccount|AGY_SIGN_IN_ENV|acpLaunchAuthDigest|acpLaunchAccountKey|noteFor)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(CHAT_FOLDER|CHAT_RESWEEP_MS|OWNER_FILE|listRoot|liveLaunch|countLaunch|chatSweeps|chatSweepNext|removingChat|chatFolderName|sweepChatFolders|sweepChatFoldersSoon|writeOwner|recordChatFolderRelay|emptyChatFolder|chatFolder|chatFolderLeftBehind|emptyOrSetAside|relayAcpStructuredLaunch|AcpPrivateTemp|tempEnv|runSweeps|sweepRunFolders|oneRunFolder|RunningChatAsk|listChatRelays|providerRelayRunningRelays|providerRelayRunningChats|UNPROVEN_EXIT_RECHECK_MS|NO_SAVED_ACCOUNT|acpKeptAuthDiffers|noteField|acpKeptLaunchAccount|AGY_SIGN_IN_ENV|acpLaunchAuthDigest|acpLaunchAccountKey|noteFor)$'
+    - kind: type_identifier
+      regex: '^(CHAT_FOLDER|CHAT_RESWEEP_MS|OWNER_FILE|listRoot|liveLaunch|countLaunch|chatSweeps|chatSweepNext|removingChat|chatFolderName|sweepChatFolders|sweepChatFoldersSoon|writeOwner|recordChatFolderRelay|emptyChatFolder|chatFolder|chatFolderLeftBehind|emptyOrSetAside|relayAcpStructuredLaunch|AcpPrivateTemp|tempEnv|runSweeps|sweepRunFolders|oneRunFolder|RunningChatAsk|listChatRelays|providerRelayRunningRelays|providerRelayRunningChats|UNPROVEN_EXIT_RECHECK_MS|NO_SAVED_ACCOUNT|acpKeptAuthDiffers|noteField|acpKeptLaunchAccount|AGY_SIGN_IN_ENV|acpLaunchAuthDigest|acpLaunchAccountKey|noteFor)$'

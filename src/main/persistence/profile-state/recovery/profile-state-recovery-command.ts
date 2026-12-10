@@ -219,7 +219,19 @@ function adoptCurrentDatabase(
     )
     invalidateActiveProfileMarker(userDataPath, result.profileId)
     // Unaccepted retained JSON would fail the compatibility export fence.
-    const divergedJson = existsSync(result.dataFile) ? readFileSync(result.dataFile) : undefined
+    let divergedJson: Buffer | undefined
+    try {
+      divergedJson = readFileSync(result.dataFile)
+    } catch (error) {
+      if (
+        typeof error !== 'object' ||
+        error === null ||
+        !('code' in error) ||
+        (error.code !== 'ENOENT' && error.code !== 'ENOTDIR')
+      ) {
+        throw error
+      }
+    }
     rmSync(result.dataFile, { force: true })
     let revision: number
     try {

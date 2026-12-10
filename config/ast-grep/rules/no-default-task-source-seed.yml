@@ -1,0 +1,30 @@
+# Upstream's pr-bug-scan fix for #1468 seeded the default task source
+# in the renderer and was reverted two days later. #1559
+# (8d9b629b2629, 2026-05-07, "fix: pr-bug-scan findings from
+# #1468") introduced defaultTaskSourceSeededRef, and the revert
+# 2b133972fa6 (#1636, 2026-05-09) removed it. The seeded-ref
+# vocabulary never came back. Fork and upstream grep clean for
+# these ids today.
+id: no-default-task-source-seed
+language: tsx
+severity: error
+message: |
+  This is the reverted default task source seed: #1559
+  (8d9b629b2629) added defaultTaskSourceSeededRef and #1636 removed
+  it. Keep task-source defaults on the live sync path without the
+  retired seeded ref.
+note: 'If the default task source seed is genuinely needed again, add `// ast-grep-ignore: no-default-task-source-seed -- <reason>` above the match.'
+files:
+  - '**/src/renderer/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(defaultTaskSourceSeededRef)$'
+    - kind: property_identifier
+      regex: '^(defaultTaskSourceSeededRef)$'
+    - kind: shorthand_property_identifier
+      regex: '^(defaultTaskSourceSeededRef)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(defaultTaskSourceSeededRef)$'
+    - kind: type_identifier
+      regex: '^(defaultTaskSourceSeededRef)$'

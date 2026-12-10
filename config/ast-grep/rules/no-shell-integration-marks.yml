@@ -1,0 +1,54 @@
+# Upstream recorded shell integration (OSC 7 cwd plus OSC 133 marks) in
+# terminal panes and reverted it the same day. #956 (953a6cdb4a75,
+# 2026-04-22) added the semantic-mark ring, the OSC parsers and the
+# reveal-cwd menu wiring, and the revert 0ace379c9e3 (#957, 2026-04-22)
+# removed all of it. The shell-integration vocabulary never came back. The
+# TSX document below mirrors the TypeScript one; keep them in sync. Fork
+# and upstream grep clean for these ids today.
+id: no-shell-integration-marks
+language: typescript
+severity: error
+message: |
+  This is the same-day-reverted shell integration recording: #956
+  (953a6cdb4a75) added the OSC 7/133 mark vocabulary and #957
+  (0ace379c9e3) removed it. Keep terminal integration out until a vetted
+  design lands.
+note: 'If the shell integration recording is genuinely needed again, add `// ast-grep-ignore: no-shell-integration-marks -- <reason>` above the match.'
+files:
+  - '**/src/renderer/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(RecordedSemanticMark|SEMANTIC_MARK_RING_CAPACITY|SemanticMark|SemanticMarkKind|parseOsc133Payload|parseOsc7Path|pushSemanticMark|shellIntegrationDisposables|shellIntegrationDisposablesRef)$'
+    - kind: property_identifier
+      regex: '^(RecordedSemanticMark|SEMANTIC_MARK_RING_CAPACITY|SemanticMark|SemanticMarkKind|parseOsc133Payload|parseOsc7Path|pushSemanticMark|shellIntegrationDisposables|shellIntegrationDisposablesRef)$'
+    - kind: shorthand_property_identifier
+      regex: '^(RecordedSemanticMark|SEMANTIC_MARK_RING_CAPACITY|SemanticMark|SemanticMarkKind|parseOsc133Payload|parseOsc7Path|pushSemanticMark|shellIntegrationDisposables|shellIntegrationDisposablesRef)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(RecordedSemanticMark|SEMANTIC_MARK_RING_CAPACITY|SemanticMark|SemanticMarkKind|parseOsc133Payload|parseOsc7Path|pushSemanticMark|shellIntegrationDisposables|shellIntegrationDisposablesRef)$'
+    - kind: type_identifier
+      regex: '^(RecordedSemanticMark|SEMANTIC_MARK_RING_CAPACITY|SemanticMark|SemanticMarkKind|parseOsc133Payload|parseOsc7Path|pushSemanticMark|shellIntegrationDisposables|shellIntegrationDisposablesRef)$'
+---
+id: no-shell-integration-marks-tsx
+language: tsx
+severity: error
+message: |
+  This is the same-day-reverted shell integration recording: #956
+  (953a6cdb4a75) added the OSC 7/133 mark vocabulary and #957
+  (0ace379c9e3) removed it. Keep terminal integration out until a vetted
+  design lands.
+note: 'If the shell integration recording is genuinely needed again, add `// ast-grep-ignore: no-shell-integration-marks-tsx -- <reason>` above the match.'
+files:
+  - '**/src/renderer/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(RecordedSemanticMark|menuPaneCwd|onRevealCwd|paneSemanticMarksRef)$'
+    - kind: property_identifier
+      regex: '^(RecordedSemanticMark|menuPaneCwd|onRevealCwd|paneSemanticMarksRef)$'
+    - kind: shorthand_property_identifier
+      regex: '^(RecordedSemanticMark|menuPaneCwd|onRevealCwd|paneSemanticMarksRef)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(RecordedSemanticMark|menuPaneCwd|onRevealCwd|paneSemanticMarksRef)$'
+    - kind: type_identifier
+      regex: '^(RecordedSemanticMark|menuPaneCwd|onRevealCwd|paneSemanticMarksRef)$'

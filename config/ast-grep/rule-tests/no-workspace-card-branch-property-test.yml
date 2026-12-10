@@ -1,0 +1,15 @@
+id: no-workspace-card-branch-property
+valid:
+  - |
+    export const BranchName = (props: { branch: string }) => <span>{props.branch}</span>
+  - |
+    const branch = worktree.branchName
+invalid:
+  - |
+    const retiredNoWorkspaceCardBranchProperty = {
+      showBranch: 1,
+      showChildBranch: 1,
+      showChildRepoBadge: 1,
+    }
+  - |
+    export const CardSettings = () => <div>{showBranch}{showChildBranch}{showChildRepoBadge}</div>

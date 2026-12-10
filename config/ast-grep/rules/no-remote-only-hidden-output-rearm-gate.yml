@@ -1,0 +1,47 @@
+# Upstream #56682 (2026-12-04): after unlock, main can take longer
+# than the 750ms foreground deadline to answer a local pane's
+# hidden-output snapshot request. The rearm helper's gate refused
+# every non-remote PTY, so the deadline treated the still-pending
+# request as proven loss: it wrote the loss banner mid-frame,
+# discarded main's late snapshot, and dumped queued live redraw onto
+# the stale frame, visibly corrupting diff-rendering TUIs. #56700
+# widened the gate -- a local pane now takes the bounded quiet rearm
+# SSH/remote panes already use, but only while its snapshot request
+# is still in flight (opts.snapshotPending); an explicit null answer
+# keeps the immediate banner, and five failed rearms still disclose.
+# This rule guards the gate shape in the output-restore directory:
+# an if whose condition is exactly the negated isRemoteExecutionHostPtyId
+# check and whose body is exactly a bare return false is the
+# pre-#56700 remote-only gate and must carry the snapshotPending
+# escape. Return-expression uses and compound conditions
+# (agent-identity panes) are deliberately not matched. The TSX
+# document below mirrors the TypeScript one; keep them in sync.
+id: no-remote-only-hidden-output-rearm-gate
+language: typescript
+severity: error
+message: 'A hidden-output restore rearm gate that refuses every non-remote PTY also refuses a local pane whose snapshot request is still in flight when the 750ms foreground deadline fires, so a slow main gets disclosed as loss mid-frame and queued live redraw corrupts the stale frame (upstream #56700 escaped the gate with opts.snapshotPending). Keep the local-pending escape alongside the remote check.'
+note: 'If this gate genuinely must stay remote-only, add `// ast-grep-ignore: no-remote-only-hidden-output-rearm-gate -- <reason>` above the if.'
+files:
+  - src/renderer/src/components/terminal-pane/pty-connection/output-restore/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+
+rule:
+  pattern: 'if (!isRemoteExecutionHostPtyId($PTY)) { return false }'
+---
+id: no-remote-only-hidden-output-rearm-gate-tsx
+language: tsx
+severity: error
+message: 'A hidden-output restore rearm gate that refuses every non-remote PTY also refuses a local pane whose snapshot request is still in flight when the 750ms foreground deadline fires, so a slow main gets disclosed as loss mid-frame and queued live redraw corrupts the stale frame (upstream #56700 escaped the gate with opts.snapshotPending). Keep the local-pending escape alongside the remote check.'
+note: 'If this gate genuinely must stay remote-only, add `// ast-grep-ignore: no-remote-only-hidden-output-rearm-gate-tsx -- <reason>` above the if.'
+files:
+  - src/renderer/src/components/terminal-pane/pty-connection/output-restore/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+
+rule:
+  pattern: 'if (!isRemoteExecutionHostPtyId($PTY)) { return false }'

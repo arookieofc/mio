@@ -1,23 +1,44 @@
-import { existsSync } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import type { Worker } from 'node:worker_threads'
 import { spawnWorkerThread } from '../worker-threads/worker-thread-spawn'
 import { currentWorkerEntryLayout } from '../worker-threads/worker-thread-entry-path'
-import type { CursorDesktopProfileReadResult } from './cursor-profile-result'
+import {
+  cursorProfileReadFailure,
+  type CursorDesktopProfileReadResult
+} from './cursor-profile-result'
 import { ForeignSqliteReaderClient } from './foreign-sqlite-reader-client'
 import { resolveForeignSqliteReaderEntryPath } from './foreign-sqlite-reader-entry-path'
 import type { BinderSessionRow, OpenCodeSessionCursor } from './opencode-binder-sessions-result'
-import type {
-  OpenCodePromptFailureQuery,
-  OpenCodePromptFailureResult
+import {
+  openCodePromptFailureUnavailable,
+  type OpenCodePromptFailureQuery,
+  type OpenCodePromptFailureResult
 } from './opencode-prompt-failure-result'
 
-function defaultWorkerFactory(): Worker {
-  const workerPath = resolveForeignSqliteReaderEntryPath(currentWorkerEntryLayout(__dirname))
-  if (!existsSync(workerPath)) {
-    throw new Error(`Foreign SQLite reader entry not found: ${workerPath}`)
+let resolvedWorkerPath: string | null = null
+let missingWorkerWarned = false
+
+async function ensureWorkerEntryPath(): Promise<string | null> {
+  if (resolvedWorkerPath) {
+    return resolvedWorkerPath
   }
-  return spawnWorkerThread(workerPath, { name: 'mio-foreign-sqlite-reader' })
+  const workerPath = await resolveForeignSqliteReaderEntryPath(currentWorkerEntryLayout(__dirname))
+  if (!workerPath) {
+    if (!missingWorkerWarned) {
+      missingWorkerWarned = true
+      console.warn('[foreign-sqlite-readers] Foreign SQLite reader entry not found.')
+    }
+    return null
+  }
+  resolvedWorkerPath = workerPath
+  return workerPath
+}
+
+function defaultWorkerFactory(): Worker {
+  if (!resolvedWorkerPath) {
+    throw new Error('Foreign SQLite reader entry path was not resolved before spawn')
+  }
+  return spawnWorkerThread(resolvedWorkerPath, { name: 'mio-foreign-sqlite-reader' })
 }
 
 let sharedClient: ForeignSqliteReaderClient | null = null
@@ -102,6 +123,10 @@ export async function readCursorDesktopProfile(
       return cached.result
     }
   }
+  if (!(await ensureWorkerEntryPath())) {
+    lastCursorProfileByPath.delete(dbPath)
+    return cursorProfileReadFailure()
+  }
   const result = await getSharedClient().readCursorProfile(dbPath)
   if (result.status === 'ok' && triplet.token !== null && triplet.settled) {
     lastCursorProfileByPath.set(dbPath, { stamp: triplet.token, result })
@@ -111,9 +136,12 @@ export async function readCursorDesktopProfile(
   return result
 }
 
-export function readOpenCodePromptFailure(
+export async function readOpenCodePromptFailure(
   query: OpenCodePromptFailureQuery
 ): Promise<OpenCodePromptFailureResult> {
+  if (!(await ensureWorkerEntryPath())) {
+    return openCodePromptFailureUnavailable()
+  }
   return getSharedClient().readOpenCodePromptFailure(query)
 }
 
@@ -130,6 +158,10 @@ export async function readOpenCodeBinderSessions(
   }
   const stamp = triplet.token !== null ? `${triplet.token}|${cursor.ms}|${cursor.id}` : null
   if (stamp !== null && lastEmptyOpenCodeBinderStampByPath.get(dbPath) === stamp) {
+    return []
+  }
+  if (!(await ensureWorkerEntryPath())) {
+    lastEmptyOpenCodeBinderStampByPath.delete(dbPath)
     return []
   }
   const result = await getSharedClient().readOpenCodeBinderSessionsWithStatus(dbPath, cursor)

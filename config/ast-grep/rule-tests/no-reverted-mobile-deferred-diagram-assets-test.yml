@@ -1,0 +1,53 @@
+id: no-reverted-mobile-deferred-diagram-assets
+valid:
+  - |
+    const MOBILE_WEB_APP_BUNDLE_MAX_EAGER_BYTES = 1024 * 1024
+  - |
+    import { localeCatalogOutputs, pageScriptCount, LOCALE_CATALOG_INPUT } from './build-mobile-web-app-bundle'
+  - |
+    const deferredAsset = assets[0]
+    const deferredAssetCount = assets.length
+  - |
+    const RETIRED_DEFERRED_ASSET_NAMES = [
+      'fetchDeferredAssetsFromDesktop',
+      'publishPageMermaidFetch',
+      'BRIDGE_DEFERRED_CODE_VERB'
+    ]
+invalid:
+  - |
+    import { FetchDeferredAssets, DeferredAssetsFiller, deferredAssetsFiller } from './fetch-deferred-assets'
+  - |
+    export class DeferredAssetsFiller {
+      fill(page: unknown): void {}
+    }
+  - |
+    export function fetchDeferredAssetsFromDesktop(bundle: unknown): Promise<void> {
+      return Promise.resolve()
+    }
+  - |
+    export function fillDeferredAssets(page: unknown, assets: FetchDeferredAssets[]): void {}
+  - |
+    export function isDeferredAsset(asset: unknown): boolean {
+      return false
+    }
+  - |
+    export function publishPageMermaidFetch(page: unknown, fetch: unknown): void {}
+  - |
+    const BRIDGE_DEFERRED_CODE_VERB = 'deferred-code/fetch'
+  - |
+    export const deferredCodeParamsSchema = z.object({ page: z.string() })
+    export const deferredCodeResultSchema = z.object({ output: z.string() })
+  - |
+    export function useDeferredCodeServer(bridge: unknown): void {}
+  - |
+    export function useShellNativeVerbServer(shell: unknown): void {}
+  - |
+    const deferredOutputs = outputsBuiltOnlyFrom(page)
+  - |
+    const DEFERRED_INPUT = 'deferred-input'
+    const MOBILE_WEB_APP_BUNDLE_MAX_DEFERRED_BYTES = 512 * 1024
+  - |
+    const parts = { fetchDeferredAssetsFromDesktop, publishPageMermaidFetch, deferredAssetsFiller }
+    const caps = { MOBILE_WEB_APP_BUNDLE_MAX_DEFERRED_BYTES: 512 * 1024, BRIDGE_DEFERRED_CODE_VERB: verb }
+  - |
+    const { deferredOutputs: outputs, DEFERRED_INPUT: input } = page
