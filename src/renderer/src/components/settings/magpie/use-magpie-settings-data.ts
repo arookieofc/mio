@@ -20,6 +20,24 @@ function buildTarget(environmentId: string | null): RuntimeClientTarget {
   return environmentId ? { kind: 'environment', environmentId } : { kind: 'local' }
 }
 
+async function runToggleWebControlPlane(
+  target: RuntimeClientTarget,
+  running: boolean,
+  onSuccess: (nextWeb: MagpieWebControlPlaneInfo) => void,
+  onBusyChange: (busy: boolean) => void
+): Promise<void> {
+  onBusyChange(true)
+  try {
+    const method = running ? 'magpie.stopWeb' : 'magpie.startWeb'
+    const nextWeb = await callRuntimeRpc<MagpieWebControlPlaneInfo>(target, method, {})
+    onSuccess(nextWeb)
+  } catch (cause) {
+    toast.error(toErrorMessage(cause))
+  } finally {
+    onBusyChange(false)
+  }
+}
+
 export function useMagpieSettingsData(target: RuntimeClientTarget) {
   const [status, setStatus] = useState<MagpieStatusSnapshot | null>(null)
   const [statusError, setStatusError] = useState<string | null>(null)
@@ -173,18 +191,18 @@ export function useMagpieSettingsData(target: RuntimeClientTarget) {
     setRefreshNonce((value) => value + 1)
   }, [])
 
-  const toggleWebControlPlane = useCallback(async () => {
-    setWebBusy(true)
-    try {
-      const method = status?.web.running ? 'magpie.stopWeb' : 'magpie.startWeb'
-      const nextWeb = await callRuntimeRpc<MagpieWebControlPlaneInfo>(target, method, {})
-      setStatus((prev) => (prev ? { ...prev, web: nextWeb } : prev))
-    } catch (cause) {
-      toast.error(toErrorMessage(cause))
-    } finally {
-      setWebBusy(false)
-    }
-  }, [status?.web.running, target])
+  const webRunning = Boolean(status?.web.running)
+
+  const toggleWebControlPlane = useCallback(() => {
+    return runToggleWebControlPlane(
+      buildTarget(environmentId),
+      webRunning,
+      (nextWeb) => {
+        setStatus((prev) => (prev ? { ...prev, web: nextWeb } : prev))
+      },
+      setWebBusy
+    )
+  }, [environmentId, webRunning])
 
   return {
     status,

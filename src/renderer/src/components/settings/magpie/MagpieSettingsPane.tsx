@@ -1,6 +1,7 @@
 import { useCallback } from 'react'
 import { toast } from 'sonner'
 import { useTranslate } from '@/i18n/use-translate'
+import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { useAppStore } from '@/store/index'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { Badge } from '../../ui/badge'
@@ -51,7 +52,7 @@ export function MagpieSettingsPane({
     if (!webUrl || !canOpenExternalBrowser) {
       return
     }
-    void window.api.shell.openUrl(webUrl)
+    openAppHttpLink(webUrl, { destination: 'system' })
   }, [canOpenExternalBrowser, webState?.url])
 
   return (
