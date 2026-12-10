@@ -180,3 +180,89 @@ export type MagpieUsageSummary = {
   agents: MagpieUsageGroup[]
   accounts: MagpieUsageGroup[]
 }
+
+export type MagpieAccountQuotaWindow = {
+  name: string
+  used: number | null
+  remaining: number | null
+  resetsAt: string | null
+  display: string | null
+  unit: string | null
+}
+
+export type MagpieSubscriptionAccount = {
+  agent: string
+  user: string
+  plan: string | null
+  active: boolean
+  on: boolean
+  windows: MagpieAccountQuotaWindow[]
+  readAt: string | null
+}
+
+export type MagpieAccountsResponse = {
+  accounts: MagpieSubscriptionAccount[]
+}
+
+export type MagpieProviderSummary = {
+  name: string
+  id: string
+  custom: boolean
+  host: string | null
+  /** Redacted sign-in identity (email, username or the bare words "API key"); never key material. */
+  signedInAs: string | null
+  enabled: boolean
+  activeModels: number | null
+  totalModels: number | null
+  modelsFetchedAtHint: string | null
+  activeAgents: string[]
+}
+
+export type MagpieProvidersResponse = {
+  providers: MagpieProviderSummary[]
+}
+
+export type MagpieSessionsDay = {
+  date: string
+  input: number
+  output: number
+  cacheRead: number
+  cacheWrite: number
+  cost: number
+  active: number
+}
+
+export type MagpieSessionsModel = {
+  name: string
+  input: number
+  output: number
+  cacheRead: number
+  cacheWrite: number
+  cost: number
+}
+
+export type MagpieSessionsSummary = {
+  from: string | null
+  to: string | null
+  input: number
+  output: number
+  cacheRead: number
+  cacheWrite: number
+  cost: number
+  active: number
+  daysUsed: number
+  unpriced: string[]
+  days: MagpieSessionsDay[]
+  models: MagpieSessionsModel[]
+}
+
+export type MagpieSessionsResponse = {
+  days: number
+  available: boolean
+  message: string | null
+  summary: MagpieSessionsSummary | null
+}
+
+export type MagpieLogsResponse = {
+  lines: string[]
+}

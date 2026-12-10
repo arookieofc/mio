@@ -1,18 +1,31 @@
 import type {
+  MagpieAccountsResponse,
   MagpieAgentsResponse,
   MagpieGatewayControlPlaneInfo,
   MagpieGroupsResponse,
+  MagpieLogsResponse,
   MagpieModelsResponse,
+  MagpieProvidersResponse,
   MagpieProfilesResponse,
   MagpieQuotasResponse,
+  MagpieSessionsResponse,
   MagpieStatusSnapshot,
   MagpieSyncResponse,
   MagpieUsagePeriod,
   MagpieUsageSummary,
   MagpieWebControlPlaneInfo
 } from '../../shared/magpie/magpie-types'
-import { disconnectMagpieAgent, listMagpieAgents, setMagpieAgentModel } from './magpie-agents'
+import { listMagpieAccounts, refreshMagpieAccounts, switchMagpieAccount } from './magpie-accounts'
+import {
+  assertMagpieAgentName,
+  disconnectMagpieAgent,
+  listMagpieAgents,
+  setMagpieAgentModel
+} from './magpie-agents'
 import { findMagpieBinary, resolveMagpieGatewayTarget } from './magpie-discovery'
+import { readMagpieLogs } from './magpie-logs'
+import { listMagpieProviders } from './magpie-providers'
+import { listMagpieSessions } from './magpie-sessions'
 import { listMagpieGroups, syncMagpieCatalog } from './magpie-groups'
 import {
   fetchMagpieModels,
@@ -150,4 +163,52 @@ export async function getMagpieGroups(): Promise<MagpieGroupsResponse> {
 export async function refreshMagpieCatalog(): Promise<MagpieSyncResponse> {
   const output = await syncMagpieCatalog()
   return { output }
+}
+
+export async function getMagpieAccounts(agent?: string): Promise<MagpieAccountsResponse> {
+  const safeAgent = agent !== undefined ? assertMagpieAgentName(agent) : undefined
+  const accounts = await listMagpieAccounts(safeAgent)
+  return { accounts }
+}
+
+export async function applyMagpieAccountSwitch(args: {
+  agent: string
+  target: string
+}): Promise<MagpieAccountsResponse> {
+  const agent = assertMagpieAgentName(args.agent)
+  await switchMagpieAccount(agent, args.target)
+  return getMagpieAccounts()
+}
+
+export async function refreshMagpieAccountSignIns(): Promise<MagpieAccountsResponse> {
+  await refreshMagpieAccounts()
+  return getMagpieAccounts()
+}
+
+export async function getMagpieProviders(): Promise<MagpieProvidersResponse> {
+  const providers = await listMagpieProviders()
+  return { providers }
+}
+
+export async function getMagpieSessions(days?: number): Promise<MagpieSessionsResponse> {
+  try {
+    const result = await listMagpieSessions(days ?? 7)
+    return {
+      days: days ?? 7,
+      available: result.summary !== null,
+      message: result.message,
+      summary: result.summary
+    }
+  } catch (cause) {
+    return {
+      days: days ?? 7,
+      available: false,
+      message: cause instanceof Error ? cause.message : String(cause),
+      summary: null
+    }
+  }
+}
+
+export async function getMagpieLogs(lines?: number): Promise<MagpieLogsResponse> {
+  return { lines: await readMagpieLogs(lines ?? 50) }
 }

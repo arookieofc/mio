@@ -266,6 +266,7 @@ export function useMagpieSettingsData(target: RuntimeClientTarget) {
     webBusy,
     gatewayBusy,
     refresh,
+    refreshNonce,
     toggleWebControlPlane,
     toggleGatewayControlPlane
   }

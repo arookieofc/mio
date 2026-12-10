@@ -1,15 +1,21 @@
 import { defineMethod } from '../../../core'
 import {
+  applyMagpieAccountSwitch,
   applyMagpieProfile,
   applyMagpieAgentModel,
   createMagpieProfile,
+  getMagpieAccounts,
   getMagpieAgents,
   getMagpieGroups,
+  getMagpieLogs,
   getMagpieModels,
   getMagpieProfiles,
+  getMagpieProviders,
   getMagpieQuotas,
+  getMagpieSessions,
   getMagpieStatus,
   getMagpieUsage,
+  refreshMagpieAccountSignIns,
   refreshMagpieCatalog,
   removeMagpieAgentConnection,
   removeMagpieProfile,
@@ -19,11 +25,17 @@ import {
   stopMagpieWeb
 } from '../../../../../magpie/magpie-service'
 import {
+  MagpieAccountsParams,
   MagpieAgentsParams,
   MagpieDeleteProfileParams,
   MagpieDisconnectAgentParams,
   MagpieGroupsParams,
+  MagpieLogsParams,
   MagpieModelsParams,
+  MagpieProvidersParams,
+  MagpieRefreshAccountsParams,
+  MagpieSessionsParams,
+  MagpieSwitchAccountParams,
   MagpieProfilesParams,
   MagpieQuotasParams,
   MagpieSaveProfileParams,
@@ -140,5 +152,41 @@ export const MAGPIE_METHODS = [
     permission: 'host-admin',
     params: MagpieSyncParams,
     handler: () => refreshMagpieCatalog()
+  }),
+  defineMethod({
+    name: 'magpie.accounts',
+    permission: 'workspace',
+    params: MagpieAccountsParams,
+    handler: (params) => getMagpieAccounts(params.agent)
+  }),
+  defineMethod({
+    name: 'magpie.switchAccount',
+    permission: 'host-admin',
+    params: MagpieSwitchAccountParams,
+    handler: (params) => applyMagpieAccountSwitch(params)
+  }),
+  defineMethod({
+    name: 'magpie.refreshAccounts',
+    permission: 'host-admin',
+    params: MagpieRefreshAccountsParams,
+    handler: () => refreshMagpieAccountSignIns()
+  }),
+  defineMethod({
+    name: 'magpie.providers',
+    permission: 'workspace',
+    params: MagpieProvidersParams,
+    handler: () => getMagpieProviders()
+  }),
+  defineMethod({
+    name: 'magpie.sessions',
+    permission: 'workspace',
+    params: MagpieSessionsParams,
+    handler: (params) => getMagpieSessions(params.days)
+  }),
+  defineMethod({
+    name: 'magpie.logs',
+    permission: 'workspace',
+    params: MagpieLogsParams,
+    handler: (params) => getMagpieLogs(params.lines)
   })
 ] as const
