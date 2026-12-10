@@ -1,16 +1,16 @@
 id: no-git-in-admission-recheck
 valid:
-  - "const opts = { canStart: () => !terminated.current }"
-  - "const opts = { canStart: () => eligible && options.canStart?.() !== false }"
-  - "const opts = { canStart: args.canWrite }"
-  - "const opts = { canStart: () => renameGuardsPass(worktreeId, deps, attempt) }"
-  - "const opts = { beforeStart: recheckOwnership }"
+  - 'const opts = { canStart: () => !terminated.current }'
+  - 'const opts = { canStart: () => eligible && options.canStart?.() !== false }'
+  - 'const opts = { canStart: args.canWrite }'
+  - 'const opts = { canStart: () => renameGuardsPass(worktreeId, deps, attempt) }'
+  - 'const opts = { beforeStart: recheckOwnership }'
   - "const opts = { beforeStart: async () => (await readFile(join(commonDir, 'HEAD'), 'utf8')).trim() !== fullRef }"
-  - "const opts = { beforeStart: async () => { const state = await readGitDirState(commonDir.path, stop); return state.reserved.has(fullRef) } }"
+  - 'const opts = { beforeStart: async () => { const state = await readGitDirState(commonDir.path, stop); return state.reserved.has(fullRef) } }'
   - "const opts = { beforeStart: async () => { await Promise.all(gitDirs.map(async (gitDir) => readFile(gitDir, 'utf8'))); return true } }"
   - "const opts = { beforeStart: async () => { await mockGit.execGit(['status'], { cwd }); return true } }"
   - "const opts = { canStart: () => true, onExit: async () => { await gitExecFileAsync(['gc'], { cwd }) } }"
-  - "const result = await gitExecFileAsync(args, { cwd })"
+  - 'const result = await gitExecFileAsync(args, { cwd })'
 invalid:
   - "const opts = { beforeStart: async () => (await gitExecFileAsync(['worktree', 'list', '--porcelain'], { cwd })).stdout.length > 0 }"
   - "const opts = { canStart: () => Boolean(execGit(['rev-parse', '--git-dir'], { cwd })) }"
@@ -26,7 +26,7 @@ invalid:
 ---
 id: no-git-in-admission-recheck-tsx
 valid:
-  - "const opts = { canStart: () => !terminated.current }"
+  - 'const opts = { canStart: () => !terminated.current }'
   - "const opts = { beforeStart: async () => (await readFile(head, 'utf8')).trim() !== fullRef }"
 invalid:
   - "const opts = { beforeStart: async () => (await gitExecFileAsync(['worktree', 'list'], { cwd })).stdout.length > 0 }"

@@ -64,4 +64,3 @@ rule:
       regex: '^(DeveloperPermissionsPaneProps)$'
     - kind: type_identifier
       regex: '^(DeveloperPermissionsPaneProps)$'
-

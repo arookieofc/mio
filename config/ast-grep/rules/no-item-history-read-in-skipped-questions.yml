@@ -16,7 +16,7 @@ message: |
   #47978 did — events from the ask on, plus earlier commented events carrying an
   $.ask — or reuse waitingAskOf()'s read. Suppress with a reason only if this exact
   read is genuinely required.
-note: "Suppress with `// ast-grep-ignore: no-item-history-read-in-skipped-questions -- <reason>`."
+note: 'Suppress with `// ast-grep-ignore: no-item-history-read-in-skipped-questions -- <reason>`.'
 rule:
   pattern: itemEventRecords($$$)
   inside:

@@ -40,10 +40,10 @@ rule:
   all:
     - has:
         field: function
-        regex: "(writeFile|writeFileSync|appendFile|appendFileSync)$"
+        regex: '(writeFile|writeFileSync|appendFile|appendFileSync)$'
     - has:
         field: arguments
-        regex: "gitdir: "
+        regex: 'gitdir: '
 ---
 id: no-hand-written-gitdir-tsx
 language: tsx
@@ -64,7 +64,7 @@ rule:
   all:
     - has:
         field: function
-        regex: "(writeFile|writeFileSync|appendFile|appendFileSync)$"
+        regex: '(writeFile|writeFileSync|appendFile|appendFileSync)$'
     - has:
         field: arguments
-        regex: "gitdir: "
+        regex: 'gitdir: '

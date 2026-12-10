@@ -1,23 +1,23 @@
 id: no-private-worktree-path-equality
 valid:
   - "import { areWorktreePathsEqual, dedupeWorktreesByPath, looksLikePosixAbsolutePath } from '../catalog/worktree-path-comparison'"
-  - "if (areWorktreePathsEqual(row.path, targetPath, platform)) continue"
-  - "const rows = dedupeWorktreesByPath(worktrees, platform, mergeRow)"
-  - "const canonicalWorktreePath = registeredWorktree.path"
-  - "function isSameCheckoutPath(left: string, right: string, platform: NodeJS.Platform): boolean { return areWorktreePathsEqual(left, right, platform) }"
+  - 'if (areWorktreePathsEqual(row.path, targetPath, platform)) continue'
+  - 'const rows = dedupeWorktreesByPath(worktrees, platform, mergeRow)'
+  - 'const canonicalWorktreePath = registeredWorktree.path'
+  - 'function isSameCheckoutPath(left: string, right: string, platform: NodeJS.Platform): boolean { return areWorktreePathsEqual(left, right, platform) }'
 invalid:
-  - "export function areWorktreePathsEqual(leftPath: string, rightPath: string): boolean { return normalizeWindows(leftPath) === normalizeWindows(rightPath) }"
-  - "function canonicalWorktreePath(pathValue: string, platform: NodeJS.Platform): string { return posix.normalize(pathValue).toLowerCase() }"
-  - "export function dedupeWorktreesByPath<T extends { path: string }>(rows: readonly T[]): T[] { return rows }"
-  - "const isSameCommonDirPath = (left: string, right: string): boolean => left === right"
+  - 'export function areWorktreePathsEqual(leftPath: string, rightPath: string): boolean { return normalizeWindows(leftPath) === normalizeWindows(rightPath) }'
+  - 'function canonicalWorktreePath(pathValue: string, platform: NodeJS.Platform): string { return posix.normalize(pathValue).toLowerCase() }'
+  - 'export function dedupeWorktreesByPath<T extends { path: string }>(rows: readonly T[]): T[] { return rows }'
+  - 'const isSameCommonDirPath = (left: string, right: string): boolean => left === right'
   - "const worktreePathComparisonKey = function (pathValue: string): string { return 'posix:' + pathValue }"
-  - "class PathTable { areWorktreePathsEqual(left: string, right: string): boolean { return left.toLowerCase() === right.toLowerCase() } }"
+  - 'class PathTable { areWorktreePathsEqual(left: string, right: string): boolean { return left.toLowerCase() === right.toLowerCase() } }'
   - "function isPosixAbsolutePath(pathValue: string): boolean { return pathValue.startsWith('/') }"
 ---
 id: no-private-worktree-path-equality-tsx
 valid:
-  - "if (areWorktreePathsEqual(row.path, targetPath, platform)) continue"
-  - "const canonicalWorktreePath = registeredWorktree.path"
+  - 'if (areWorktreePathsEqual(row.path, targetPath, platform)) continue'
+  - 'const canonicalWorktreePath = registeredWorktree.path'
 invalid:
-  - "export function areWorktreePathsEqual(leftPath: string, rightPath: string): boolean { return normalizeWindows(leftPath) === normalizeWindows(rightPath) }"
-  - "const isSameCommonDirPath = (left: string, right: string): boolean => left === right"
+  - 'export function areWorktreePathsEqual(leftPath: string, rightPath: string): boolean { return normalizeWindows(leftPath) === normalizeWindows(rightPath) }'
+  - 'const isSameCommonDirPath = (left: string, right: string): boolean => left === right'

@@ -17,18 +17,18 @@ rule:
   any:
     - all:
         - kind: array
-        - has: {kind: string, regex: "^[\"']remote[\"']$"}
-        - has: {kind: string, regex: "^[\"']add[\"']$"}
+        - has: { kind: string, regex: '^["'']remote["'']$' }
+        - has: { kind: string, regex: '^["'']add["'']$' }
         - any:
-            - not: {has: {kind: string, regex: "^[\"'](-t|--track)[\"']$"}}
-            - not: {has: {kind: string, regex: "^[\"']--no-tags[\"']$"}}
+            - not: { has: { kind: string, regex: '^["''](-t|--track)["'']$' } }
+            - not: { has: { kind: string, regex: '^["'']--no-tags["'']$' } }
     - all:
         - kind: arguments
-        - has: {kind: string, regex: "^[\"']remote[\"']$"}
-        - has: {kind: string, regex: "^[\"']add[\"']$"}
+        - has: { kind: string, regex: '^["'']remote["'']$' }
+        - has: { kind: string, regex: '^["'']add["'']$' }
         - any:
-            - not: {has: {kind: string, regex: "^[\"'](-t|--track)[\"']$"}}
-            - not: {has: {kind: string, regex: "^[\"']--no-tags[\"']$"}}
+            - not: { has: { kind: string, regex: '^["''](-t|--track)["'']$' } }
+            - not: { has: { kind: string, regex: '^["'']--no-tags["'']$' } }
 ---
 id: no-unpinned-remote-add-tsx
 language: tsx
@@ -45,15 +45,15 @@ rule:
   any:
     - all:
         - kind: array
-        - has: {kind: string, regex: "^[\"']remote[\"']$"}
-        - has: {kind: string, regex: "^[\"']add[\"']$"}
+        - has: { kind: string, regex: '^["'']remote["'']$' }
+        - has: { kind: string, regex: '^["'']add["'']$' }
         - any:
-            - not: {has: {kind: string, regex: "^[\"'](-t|--track)[\"']$"}}
-            - not: {has: {kind: string, regex: "^[\"']--no-tags[\"']$"}}
+            - not: { has: { kind: string, regex: '^["''](-t|--track)["'']$' } }
+            - not: { has: { kind: string, regex: '^["'']--no-tags["'']$' } }
     - all:
         - kind: arguments
-        - has: {kind: string, regex: "^[\"']remote[\"']$"}
-        - has: {kind: string, regex: "^[\"']add[\"']$"}
+        - has: { kind: string, regex: '^["'']remote["'']$' }
+        - has: { kind: string, regex: '^["'']add["'']$' }
         - any:
-            - not: {has: {kind: string, regex: "^[\"'](-t|--track)[\"']$"}}
-            - not: {has: {kind: string, regex: "^[\"']--no-tags[\"']$"}}
+            - not: { has: { kind: string, regex: '^["''](-t|--track)["'']$' } }
+            - not: { has: { kind: string, regex: '^["'']--no-tags["'']$' } }

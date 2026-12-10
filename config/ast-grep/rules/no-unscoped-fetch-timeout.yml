@@ -23,13 +23,13 @@ rule:
         has:
           all:
             - kind: pair
-            - has: {field: key, kind: property_identifier, regex: "^timeout$"}
-            - has: {field: value, kind: identifier, regex: "^[A-Z0-9_]*FETCH_TIMEOUT[A-Z0-9_]*$"}
+            - has: { field: key, kind: property_identifier, regex: '^timeout$' }
+            - has: { field: value, kind: identifier, regex: '^[A-Z0-9_]*FETCH_TIMEOUT[A-Z0-9_]*$' }
     - not:
         has:
           all:
             - kind: array
-            - has: {kind: string, regex: "^[\"']fetch[\"']$"}
+            - has: { kind: string, regex: '^["'']fetch["'']$' }
 ---
 id: no-unscoped-fetch-timeout-tsx
 language: tsx
@@ -50,10 +50,10 @@ rule:
         has:
           all:
             - kind: pair
-            - has: {field: key, kind: property_identifier, regex: "^timeout$"}
-            - has: {field: value, kind: identifier, regex: "^[A-Z0-9_]*FETCH_TIMEOUT[A-Z0-9_]*$"}
+            - has: { field: key, kind: property_identifier, regex: '^timeout$' }
+            - has: { field: value, kind: identifier, regex: '^[A-Z0-9_]*FETCH_TIMEOUT[A-Z0-9_]*$' }
     - not:
         has:
           all:
             - kind: array
-            - has: {kind: string, regex: "^[\"']fetch[\"']$"}
+            - has: { kind: string, regex: '^["'']fetch["'']$' }

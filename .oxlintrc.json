@@ -137,6 +137,10 @@
         "**/__tests__/**",
         "config/scripts/performance/check-job-log/check-job-log-component-profile.mjs",
         "config/scripts/performance/check-job-log/check-job-log-fix-smoke.mjs",
+        "config/scripts/performance/session-search/session-search-query-benchmark.ts",
+        "config/scripts/performance/session-search/session-search-scope-benchmark.ts",
+        "config/scripts/performance/skills-plugins/plugin-command-bindings-benchmark.mjs",
+        "config/scripts/performance/skills-plugins/plugin-shortcut-conflicts-benchmark.mjs",
         "src/main/github/client/check/check-job-log-host-measurement.mjs"
       ],
       "rules": {

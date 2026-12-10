@@ -44,9 +44,9 @@ note: 'If this read is genuinely bounded, add `// ast-grep-ignore: no-federated-
 files:
   - src/main/runtime/orchestration/**
 ignores:
-  - "**/*.test.*"
-  - "**/*.test-fixtures.*"
-  - "**/*.test-support.*"
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
 rule:
   any:
     - all:

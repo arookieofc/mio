@@ -1,12 +1,12 @@
 id: no-fixed-tunnel-pending-chunk-cap
 valid:
-  - "function flush(stream: any) { return stream.pendingToClient.length >= browserNetworkTunnelMaxPendingChunks(stream.windowBytes) }"
-  - "function gate(stream: any) { return stream.pendingDestinationWriteReleases.size >= browserNetworkTunnelMaxPendingChunks(stream.windowBytes) }"
-  - "function drain(stream: any) { return stream.pendingWrites.length === 0 }"
-  - "function hasWork(stream: any, actions: any) { return stream.pendingToClient.length > 0 && actions.isCurrent() }"
-  - "function bound(stream: any, bytes: any, cap: number) { return stream.pendingWriteBytes + bytes.byteLength > cap }"
+  - 'function flush(stream: any) { return stream.pendingToClient.length >= browserNetworkTunnelMaxPendingChunks(stream.windowBytes) }'
+  - 'function gate(stream: any) { return stream.pendingDestinationWriteReleases.size >= browserNetworkTunnelMaxPendingChunks(stream.windowBytes) }'
+  - 'function drain(stream: any) { return stream.pendingWrites.length === 0 }'
+  - 'function hasWork(stream: any, actions: any) { return stream.pendingToClient.length > 0 && actions.isCurrent() }'
+  - 'function bound(stream: any, bytes: any, cap: number) { return stream.pendingWriteBytes + bytes.byteLength > cap }'
 invalid:
-  - "function flush(stream: any) { return stream.pendingToClient.length >= BROWSER_NETWORK_TUNNEL_MAX_PENDING_SOCKET_CHUNKS }"
-  - "function gate(stream: any) { return stream.pendingDestinationWriteReleases.size >= BROWSER_NETWORK_TUNNEL_MAX_PENDING_SOCKET_CHUNKS }"
-  - "function flush(stream: any) { return stream.pendingWrites.length >= 256 }"
-  - "function bound(stream: any, bytes: any) { return stream.pendingWriteBytes + bytes.byteLength > BROWSER_NETWORK_TUNNEL_MAX_PENDING_SOCKET_BYTES || stream.pendingWrites.length >= BROWSER_NETWORK_TUNNEL_MAX_PENDING_SOCKET_CHUNKS }"
+  - 'function flush(stream: any) { return stream.pendingToClient.length >= BROWSER_NETWORK_TUNNEL_MAX_PENDING_SOCKET_CHUNKS }'
+  - 'function gate(stream: any) { return stream.pendingDestinationWriteReleases.size >= BROWSER_NETWORK_TUNNEL_MAX_PENDING_SOCKET_CHUNKS }'
+  - 'function flush(stream: any) { return stream.pendingWrites.length >= 256 }'
+  - 'function bound(stream: any, bytes: any) { return stream.pendingWriteBytes + bytes.byteLength > BROWSER_NETWORK_TUNNEL_MAX_PENDING_SOCKET_BYTES || stream.pendingWrites.length >= BROWSER_NETWORK_TUNNEL_MAX_PENDING_SOCKET_CHUNKS }'

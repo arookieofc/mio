@@ -1,16 +1,16 @@
 id: no-retry-launch-preference-slot-merge
 valid:
-  - "function mergeAgent(params: any, prior: any) { return { ...params, agent: params.agent ?? prior.agent } }"
-  - "function toNullable(args: any) { return { model: args.model ?? null, effort: args.effort ?? null } }"
-  - "function optionalChain(options: any) { return { model: options?.model ?? null, effort: options?.effort ?? null } }"
-  - "function pickReceipt(receipt: any) { return receipt.effective ?? receipt.requested }"
-  - "function wantsInherit(prior: any) { return Boolean(prior.model || prior.effort) }"
-  - "function callerSpecified(params: any) { return params.model !== undefined || params.effort !== undefined }"
-  - "function inheritUnit(params: any, prior: any, inheritPreferences: boolean) { return { ...params, ...(inheritPreferences && prior.model !== undefined ? { model: prior.model } : {}), ...(inheritPreferences && prior.effort !== undefined ? { effort: prior.effort } : {}) } }"
-  - "function clearPair(args: any) { return { ...args, model: undefined, effort: undefined } }"
+  - 'function mergeAgent(params: any, prior: any) { return { ...params, agent: params.agent ?? prior.agent } }'
+  - 'function toNullable(args: any) { return { model: args.model ?? null, effort: args.effort ?? null } }'
+  - 'function optionalChain(options: any) { return { model: options?.model ?? null, effort: options?.effort ?? null } }'
+  - 'function pickReceipt(receipt: any) { return receipt.effective ?? receipt.requested }'
+  - 'function wantsInherit(prior: any) { return Boolean(prior.model || prior.effort) }'
+  - 'function callerSpecified(params: any) { return params.model !== undefined || params.effort !== undefined }'
+  - 'function inheritUnit(params: any, prior: any, inheritPreferences: boolean) { return { ...params, ...(inheritPreferences && prior.model !== undefined ? { model: prior.model } : {}), ...(inheritPreferences && prior.effort !== undefined ? { effort: prior.effort } : {}) } }'
+  - 'function clearPair(args: any) { return { ...args, model: undefined, effort: undefined } }'
 invalid:
-  - "function merge(params: any, prior: any) { return { model: params.model ?? prior.model } }"
-  - "function mergeEffort(launch: any, recorded: any) { return launch.effort ?? recorded.effort }"
-  - "function backfill(params: any, prior: any) { return { agent: params.agent ?? prior.agent, model: params.model ?? prior.model, effort: params.effort ?? prior.effort } }"
-  - "function nested(params: any, prior: any) { return params.launch.model ?? prior.launch.model }"
-  - "function spreadMerge(args: any, options: any) { return { ...args, model: args.model ?? options.model } }"
+  - 'function merge(params: any, prior: any) { return { model: params.model ?? prior.model } }'
+  - 'function mergeEffort(launch: any, recorded: any) { return launch.effort ?? recorded.effort }'
+  - 'function backfill(params: any, prior: any) { return { agent: params.agent ?? prior.agent, model: params.model ?? prior.model, effort: params.effort ?? prior.effort } }'
+  - 'function nested(params: any, prior: any) { return params.launch.model ?? prior.launch.model }'
+  - 'function spreadMerge(args: any, options: any) { return { ...args, model: args.model ?? options.model } }'

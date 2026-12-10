@@ -39,12 +39,12 @@ rule:
     - kind: function_declaration
       has:
         field: name
-        regex: "^(areWorktreesEqual|areStringArraysEqual|arePullRequestsEqual|areAgentRowsEqual|areMainAgentsEqual)$"
+        regex: '^(areWorktreesEqual|areStringArraysEqual|arePullRequestsEqual|areAgentRowsEqual|areMainAgentsEqual)$'
     - kind: variable_declarator
       all:
         - has:
             field: name
-            regex: "^(areWorktreesEqual|areStringArraysEqual|arePullRequestsEqual|areAgentRowsEqual|areMainAgentsEqual)$"
+            regex: '^(areWorktreesEqual|areStringArraysEqual|arePullRequestsEqual|areAgentRowsEqual|areMainAgentsEqual)$'
         - has:
             field: value
             any:
@@ -53,7 +53,7 @@ rule:
     - kind: method_definition
       has:
         field: name
-        regex: "^(areWorktreesEqual|areStringArraysEqual|arePullRequestsEqual|areAgentRowsEqual|areMainAgentsEqual)$"
+        regex: '^(areWorktreesEqual|areStringArraysEqual|arePullRequestsEqual|areAgentRowsEqual|areMainAgentsEqual)$'
     - kind: binary_expression
       regex: '(?s)\([^()]*\?\?[^()]*\)\s*===\s*\([^()]*\?\?[^()]*\).*\([^()]*\?\?[^()]*\)\s*===\s*\([^()]*\?\?[^()]*\)'
 ---
@@ -74,12 +74,12 @@ rule:
     - kind: function_declaration
       has:
         field: name
-        regex: "^(areWorktreesEqual|areStringArraysEqual|arePullRequestsEqual|areAgentRowsEqual|areMainAgentsEqual)$"
+        regex: '^(areWorktreesEqual|areStringArraysEqual|arePullRequestsEqual|areAgentRowsEqual|areMainAgentsEqual)$'
     - kind: variable_declarator
       all:
         - has:
             field: name
-            regex: "^(areWorktreesEqual|areStringArraysEqual|arePullRequestsEqual|areAgentRowsEqual|areMainAgentsEqual)$"
+            regex: '^(areWorktreesEqual|areStringArraysEqual|arePullRequestsEqual|areAgentRowsEqual|areMainAgentsEqual)$'
         - has:
             field: value
             any:
@@ -88,6 +88,6 @@ rule:
     - kind: method_definition
       has:
         field: name
-        regex: "^(areWorktreesEqual|areStringArraysEqual|arePullRequestsEqual|areAgentRowsEqual|areMainAgentsEqual)$"
+        regex: '^(areWorktreesEqual|areStringArraysEqual|arePullRequestsEqual|areAgentRowsEqual|areMainAgentsEqual)$'
     - kind: binary_expression
       regex: '(?s)\([^()]*\?\?[^()]*\)\s*===\s*\([^()]*\?\?[^()]*\).*\([^()]*\?\?[^()]*\)\s*===\s*\([^()]*\?\?[^()]*\)'

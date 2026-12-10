@@ -41,12 +41,12 @@ rule:
     - kind: function_declaration
       has:
         field: name
-        regex: "^(areWorktreePathsEqual|dedupeWorktreesByPath|isSameCommonDirPath|canonicalWorktreePath|worktreePathComparisonKey|looksLikePosixAbsolutePath|isPosixAbsolutePath)$"
+        regex: '^(areWorktreePathsEqual|dedupeWorktreesByPath|isSameCommonDirPath|canonicalWorktreePath|worktreePathComparisonKey|looksLikePosixAbsolutePath|isPosixAbsolutePath)$'
     - kind: variable_declarator
       all:
         - has:
             field: name
-            regex: "^(areWorktreePathsEqual|dedupeWorktreesByPath|isSameCommonDirPath|canonicalWorktreePath|worktreePathComparisonKey|looksLikePosixAbsolutePath|isPosixAbsolutePath)$"
+            regex: '^(areWorktreePathsEqual|dedupeWorktreesByPath|isSameCommonDirPath|canonicalWorktreePath|worktreePathComparisonKey|looksLikePosixAbsolutePath|isPosixAbsolutePath)$'
         - has:
             field: value
             any:
@@ -55,7 +55,7 @@ rule:
     - kind: method_definition
       has:
         field: name
-        regex: "^(areWorktreePathsEqual|dedupeWorktreesByPath|isSameCommonDirPath|canonicalWorktreePath|worktreePathComparisonKey|looksLikePosixAbsolutePath|isPosixAbsolutePath)$"
+        regex: '^(areWorktreePathsEqual|dedupeWorktreesByPath|isSameCommonDirPath|canonicalWorktreePath|worktreePathComparisonKey|looksLikePosixAbsolutePath|isPosixAbsolutePath)$'
 ---
 id: no-private-worktree-path-equality-tsx
 language: tsx
@@ -77,12 +77,12 @@ rule:
     - kind: function_declaration
       has:
         field: name
-        regex: "^(areWorktreePathsEqual|dedupeWorktreesByPath|isSameCommonDirPath|canonicalWorktreePath|worktreePathComparisonKey|looksLikePosixAbsolutePath|isPosixAbsolutePath)$"
+        regex: '^(areWorktreePathsEqual|dedupeWorktreesByPath|isSameCommonDirPath|canonicalWorktreePath|worktreePathComparisonKey|looksLikePosixAbsolutePath|isPosixAbsolutePath)$'
     - kind: variable_declarator
       all:
         - has:
             field: name
-            regex: "^(areWorktreePathsEqual|dedupeWorktreesByPath|isSameCommonDirPath|canonicalWorktreePath|worktreePathComparisonKey|looksLikePosixAbsolutePath|isPosixAbsolutePath)$"
+            regex: '^(areWorktreePathsEqual|dedupeWorktreesByPath|isSameCommonDirPath|canonicalWorktreePath|worktreePathComparisonKey|looksLikePosixAbsolutePath|isPosixAbsolutePath)$'
         - has:
             field: value
             any:
@@ -91,4 +91,4 @@ rule:
     - kind: method_definition
       has:
         field: name
-        regex: "^(areWorktreePathsEqual|dedupeWorktreesByPath|isSameCommonDirPath|canonicalWorktreePath|worktreePathComparisonKey|looksLikePosixAbsolutePath|isPosixAbsolutePath)$"
+        regex: '^(areWorktreePathsEqual|dedupeWorktreesByPath|isSameCommonDirPath|canonicalWorktreePath|worktreePathComparisonKey|looksLikePosixAbsolutePath|isPosixAbsolutePath)$'

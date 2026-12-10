@@ -1,28 +1,28 @@
 id: no-cwd-relative-helper-resolution
 valid:
   - "const f = join(appRoot, 'ok')"
-  - "const spec = { cwd: process.cwd() }"
-  - "const cwd2 = options.cwd ?? process.cwd()"
-  - "const g = resolve(launch.cwd ?? process.cwd(), selected)"
-  - "const h = realpath(process.cwd())"
-  - "const w = new Worker(process.cwd())"
-  - "function prep(root = process.cwd()) { return root }"
-  - "const locations = [{ path: process.cwd() }]"
+  - 'const spec = { cwd: process.cwd() }'
+  - 'const cwd2 = options.cwd ?? process.cwd()'
+  - 'const g = resolve(launch.cwd ?? process.cwd(), selected)'
+  - 'const h = realpath(process.cwd())'
+  - 'const w = new Worker(process.cwd())'
+  - 'function prep(root = process.cwd()) { return root }'
+  - 'const locations = [{ path: process.cwd() }]'
   - "spawn('x', [], { cwd: process.cwd() })"
 invalid:
   - "const a = join(process.cwd(), 'x')"
   - "const b = resolve(process.cwd(), 'y')"
   - "const c = path.join(process.cwd(), 'z')"
-  - "const d = helper(entryName, process.cwd(), resourcesPath)"
-  - "const roots = [hasAppEnvironment() ? getAppEnvironment().getAppPath() : null, process.cwd()]"
+  - 'const d = helper(entryName, process.cwd(), resourcesPath)'
+  - 'const roots = [hasAppEnvironment() ? getAppEnvironment().getAppPath() : null, process.cwd()]'
   - "for (const root of [appRoot(), process.cwd()]) { candidates.push(join(root, 'resources')) }"
-  - "const i = JSON.stringify([opts, process.cwd(), entries])"
+  - 'const i = JSON.stringify([opts, process.cwd(), entries])'
   - "const arr = [join(process.cwd(), 'nested')]"
 ---
 id: no-cwd-relative-helper-resolution-tsx
 valid:
-  - "const spec = { cwd: process.cwd() }"
-  - "const g = resolve(launch.cwd ?? process.cwd(), selected)"
+  - 'const spec = { cwd: process.cwd() }'
+  - 'const g = resolve(launch.cwd ?? process.cwd(), selected)'
 invalid:
   - "const a = join(process.cwd(), 'x')"
-  - "const roots = [appRoot(), process.cwd()]"
+  - 'const roots = [appRoot(), process.cwd()]'

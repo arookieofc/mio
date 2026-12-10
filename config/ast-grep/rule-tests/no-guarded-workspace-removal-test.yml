@@ -1,73 +1,73 @@
 id: no-guarded-workspace-removal
 valid:
-  - "const index = scanRowIndex(repo, worktrees)"
-  - "const narrowed = scanRowsWithIds(repo, scan, ids)"
-  - "const index: ScanRowIndex = scanRowIndex(repo, worktrees)"
+  - 'const index = scanRowIndex(repo, worktrees)'
+  - 'const narrowed = scanRowsWithIds(repo, scan, ids)'
+  - 'const index: ScanRowIndex = scanRowIndex(repo, worktrees)'
   - "async function remove(): Promise<RemoveWorktreeResult> { throw new Error('not implemented') }"
-  - "function remove<T extends RemoveWorktreeResult>(result: T): T { return result }"
-  - "const target = await runtime.resolveWorktreeRemovalTarget(worktreeSelector, hostId)"
+  - 'function remove<T extends RemoveWorktreeResult>(result: T): T { return result }'
+  - 'const target = await runtime.resolveWorktreeRemovalTarget(worktreeSelector, hostId)'
   - "function resolve(): Promise<RuntimeWorktreeRemovalTarget> { throw new Error('todo') }"
-  - "const owner = mods.resolveWorktreeRemovalRepoOwner(store, removalTarget.repoId, cleanupHostId)"
-  - "const identity = getWorkspaceReferenceIdentity(workspace)"
-  - "const url = parseWorkspaceReferenceUrl(input)"
-  - "const methods = defineMethod(WORKTREE_METHODS, registry)"
-  - "const id = composeWorktreeId(repo, worktree)"
-  - "const hostTarget = opts.hostWorktreeTarget"
-  - "const sessions = readLiveWorkerSessions(db)"
-  - "const workers = listLiveWorkers(db)"
-  - "const equal = worktreeIdsEqual(a, b)"
-  - "const tables = { dispatch_contexts: rows }"
+  - 'const owner = mods.resolveWorktreeRemovalRepoOwner(store, removalTarget.repoId, cleanupHostId)'
+  - 'const identity = getWorkspaceReferenceIdentity(workspace)'
+  - 'const url = parseWorkspaceReferenceUrl(input)'
+  - 'const methods = defineMethod(WORKTREE_METHODS, registry)'
+  - 'const id = composeWorktreeId(repo, worktree)'
+  - 'const hostTarget = opts.hostWorktreeTarget'
+  - 'const sessions = readLiveWorkerSessions(db)'
+  - 'const workers = listLiveWorkers(db)'
+  - 'const equal = worktreeIdsEqual(a, b)'
+  - 'const tables = { dispatch_contexts: rows }'
   - "import { WORKTREE_REMOVE_BRANCH_POLICY_RUNTIME_CAPABILITY } from '../../shared/remote-runtime/protocol/worktree-runtime-capabilities'"
   - "import { refuseRemovalFromOwnTerminal } from './worktree-removal-caller-terminal-refusal'"
 invalid:
   - "export const WORKTREE_REMOVE_METHOD = 'worktree/remove'"
-  - "const result = await guardedWorkspaceRemoval(context, selector, hostId, force, remove)"
-  - "await runtime.guardedWorkspaceRemoval(context, selector, hostId, force, remove)"
+  - 'const result = await guardedWorkspaceRemoval(context, selector, hostId, force, remove)'
+  - 'await runtime.guardedWorkspaceRemoval(context, selector, hostId, force, remove)'
   - "import { guardedWorkspaceRemoval } from './guarded-workspace-removal'"
   - "import { markWorkspaceWorkerRemoval, admitWorkspaceWorker } from '../lifecycle/workspace-worker-lifecycle'"
   - "import type { WorktreeRemovalCaller } from '../../../shared/worktree/removal/worktree-removal-caller'"
   - "import { withRevalidatedWorkerScope as revalidateScope } from '../lifecycle/workspace-worker-lifecycle'"
-  - "const stop = markWorkspaceWorkerRemoval(runtime, parentKey)"
-  - "const stop = lifecycle.markWorkspaceWorkerRemoval(runtime, key)"
-  - "await admitWorkspaceWorker(runtime, locate, operation)"
-  - "await withRevalidatedWorkerScope(runtime, readScope, prepare, parentKey, signal)"
-  - "const key = lifecycleWorkspaceKey(id, hostId)"
-  - "const scope = workerWorkspaceScope(store, workspaceId, hostId)"
-  - "const host = executionHostOfScope(scope)"
-  - "const conflict = worktreeRemovalCallerConflict(caller, target)"
-  - "runtime.assertWorkerWorkspaceCurrent({ id, hostId })"
-  - "assertWorktreeRemovalCallerOutside(removalCaller, worktree)"
-  - "const caller = await resolveWorktreeRemovalCaller(client)"
-  - "await prepareWorktreeRemovalCaller(client, selector)"
-  - "const guard = { guardedWorkspaceRemoval }"
-  - "const legacy = { ...request, guardChildWorkers: true }"
-  - "const { guardChildWorkers } = request"
-  - "const ids = result.detachedChildWorktreeIds"
-  - "if (capabilities.includes(WORKTREE_CHILD_WORKER_GUARD_RUNTIME_CAPABILITY)) return true"
+  - 'const stop = markWorkspaceWorkerRemoval(runtime, parentKey)'
+  - 'const stop = lifecycle.markWorkspaceWorkerRemoval(runtime, key)'
+  - 'await admitWorkspaceWorker(runtime, locate, operation)'
+  - 'await withRevalidatedWorkerScope(runtime, readScope, prepare, parentKey, signal)'
+  - 'const key = lifecycleWorkspaceKey(id, hostId)'
+  - 'const scope = workerWorkspaceScope(store, workspaceId, hostId)'
+  - 'const host = executionHostOfScope(scope)'
+  - 'const conflict = worktreeRemovalCallerConflict(caller, target)'
+  - 'runtime.assertWorkerWorkspaceCurrent({ id, hostId })'
+  - 'assertWorktreeRemovalCallerOutside(removalCaller, worktree)'
+  - 'const caller = await resolveWorktreeRemovalCaller(client)'
+  - 'await prepareWorktreeRemovalCaller(client, selector)'
+  - 'const guard = { guardedWorkspaceRemoval }'
+  - 'const legacy = { ...request, guardChildWorkers: true }'
+  - 'const { guardChildWorkers } = request'
+  - 'const ids = result.detachedChildWorktreeIds'
+  - 'if (capabilities.includes(WORKTREE_CHILD_WORKER_GUARD_RUNTIME_CAPABILITY)) return true'
   - "import { WORKTREE_REMOVE_CALLER_GUARD_RUNTIME_CAPABILITY } from '../../shared/remote-runtime/protocol/worktree-runtime-capabilities'"
-  - "const { worktreeRemovalCallerConflict: checkCaller } = removalUtils"
-  - "class RemovalGuard { markWorkspaceWorkerRemoval(key: string): () => void { return () => undefined } }"
-  - "type RemovalGuard = { guardedWorkspaceRemoval: (ctx: unknown) => Promise<unknown> }"
-  - "export type WorkspaceRef = { id: string; hostId?: string | null }"
-  - "const caller: WorktreeRemovalCaller = makeCaller()"
-  - "const loc: LiveWorkerLocation = { worktreeId, hostId: null }"
-  - "const scopes = new Map<string, WorkspaceRef>()"
-  - "const asCaller = x as WorktreeRemovalCaller"
-  - "interface RemovalCallerExt extends WorktreeRemovalCaller {}"
+  - 'const { worktreeRemovalCallerConflict: checkCaller } = removalUtils'
+  - 'class RemovalGuard { markWorkspaceWorkerRemoval(key: string): () => void { return () => undefined } }'
+  - 'type RemovalGuard = { guardedWorkspaceRemoval: (ctx: unknown) => Promise<unknown> }'
+  - 'export type WorkspaceRef = { id: string; hostId?: string | null }'
+  - 'const caller: WorktreeRemovalCaller = makeCaller()'
+  - 'const loc: LiveWorkerLocation = { worktreeId, hostId: null }'
+  - 'const scopes = new Map<string, WorkspaceRef>()'
+  - 'const asCaller = x as WorktreeRemovalCaller'
+  - 'interface RemovalCallerExt extends WorktreeRemovalCaller {}'
   - "const receipt: WorktreeRemovalReceipt = await client.call('worktree.rm')"
-  - "type RemovalReceipt = WorktreeRemovalReceipt & { warning?: string }"
+  - 'type RemovalReceipt = WorktreeRemovalReceipt & { warning?: string }'
 ---
 id: no-guarded-workspace-removal-tsx
 valid:
-  - "const index = scanRowIndex(repo, worktrees)"
-  - "const target = await runtime.resolveWorktreeRemovalTarget(worktreeSelector, hostId)"
-  - "const identity = getWorkspaceReferenceIdentity(workspace)"
+  - 'const index = scanRowIndex(repo, worktrees)'
+  - 'const target = await runtime.resolveWorktreeRemovalTarget(worktreeSelector, hostId)'
+  - 'const identity = getWorkspaceReferenceIdentity(workspace)'
 invalid:
-  - "const stop = markWorkspaceWorkerRemoval(runtime, key)"
-  - "await runtime.guardedWorkspaceRemoval(context, selector, hostId, force, remove)"
-  - "runtime.assertWorkerWorkspaceCurrent({ id, hostId })"
-  - "const caller: WorktreeRemovalCaller = makeCaller()"
-  - "export type WorkspaceRef = { id: string }"
-  - "const guard = { guardedWorkspaceRemoval }"
-  - "const ids = result.detachedChildWorktreeIds"
-  - "const { guardChildWorkers } = request"
+  - 'const stop = markWorkspaceWorkerRemoval(runtime, key)'
+  - 'await runtime.guardedWorkspaceRemoval(context, selector, hostId, force, remove)'
+  - 'runtime.assertWorkerWorkspaceCurrent({ id, hostId })'
+  - 'const caller: WorktreeRemovalCaller = makeCaller()'
+  - 'export type WorkspaceRef = { id: string }'
+  - 'const guard = { guardedWorkspaceRemoval }'
+  - 'const ids = result.detachedChildWorktreeIds'
+  - 'const { guardChildWorkers } = request'

@@ -14,7 +14,7 @@ message: |
   trailing `#L<line>` fragment in the file name and drops `#L11-L13` ranges. Split the
   fragment off first — splitPathLineHash(rawText) — and parse only the returned path text,
   like upstream #46105 did.
-note: "Suppress with `// ast-grep-ignore: no-unsplit-osc-path-target -- <reason>`."
+note: 'Suppress with `// ast-grep-ignore: no-unsplit-osc-path-target -- <reason>`.'
 rule:
   pattern: 'toParsedTerminalFileLink({ text: rawText, $$$ })'
   inside:

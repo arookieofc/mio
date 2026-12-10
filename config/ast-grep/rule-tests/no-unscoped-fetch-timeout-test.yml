@@ -10,12 +10,12 @@ valid:
   - "await gitExecFileAsync(['config', '--get', key], { timeout: 10_000 })"
   - "await gitExecFileAsync(['add', file], { timeout: Math.min(GIT_READ_TIMEOUT_MS, budget) })"
   - "await runPluginGit(['remote', 'add', name, url], { timeout: options.timeoutMs })"
-  - "await gitExecFileAsync(args, { ...gitOptions, timeout })"
+  - 'await gitExecFileAsync(args, { ...gitOptions, timeout })'
   - "await gitExecFileAsync(['remote', 'add', 'fetch', url], { timeout: DEFERRED_PUSH_TARGET_FETCH_TIMEOUT_MS })"
-  - "const preparedOptions = { timeout: DEFERRED_PUSH_TARGET_FETCH_TIMEOUT_MS }"
+  - 'const preparedOptions = { timeout: DEFERRED_PUSH_TARGET_FETCH_TIMEOUT_MS }'
 invalid:
   - "await gitExecFileAsync(['remote', 'add', '-t', 'main', '--no-tags', name, url], { cwd: repoPath, timeout: DEFERRED_PUSH_TARGET_FETCH_TIMEOUT_MS })"
-  - "await gitExecFileAsync(args, { cwd, ...gitOptions, timeout: DEFERRED_PUSH_TARGET_FETCH_TIMEOUT_MS })"
+  - 'await gitExecFileAsync(args, { cwd, ...gitOptions, timeout: DEFERRED_PUSH_TARGET_FETCH_TIMEOUT_MS })'
   - "await gitExecFileAsync(['clone', url, dir], { timeout: CREATE_BASE_FALLBACK_FETCH_TIMEOUT_MS })"
   - "await gitExecFileAsync(['config', '--add', 'remote.origin.orca-created', 'true'], { cwd: repoPath, timeout: CREATE_BASE_FALLBACK_FETCH_TIMEOUT_MS })"
   - "await gitExecFileAsync(['remote', 'add', name, url], { timeout: DEFERRED_PUSH_TARGET_FETCH_TIMEOUT_MS })"
@@ -25,5 +25,5 @@ valid:
   - "await gitExecFileAsync(['fetch', 'origin', refspec], { cwd: repoPath, timeout: DEFERRED_PUSH_TARGET_FETCH_TIMEOUT_MS })"
   - "await gitExecFileAsync(args, { ...gitOptions, ...(args[0] === 'fetch' ? { timeout: DEFERRED_PUSH_TARGET_FETCH_TIMEOUT_MS } : {}) })"
 invalid:
-  - "await gitExecFileAsync(args, { ...gitOptions, timeout: DEFERRED_PUSH_TARGET_FETCH_TIMEOUT_MS })"
+  - 'await gitExecFileAsync(args, { ...gitOptions, timeout: DEFERRED_PUSH_TARGET_FETCH_TIMEOUT_MS })'
   - "await gitExecFileAsync(['remote', 'add', 'origin', originUrl], { timeout: DEFERRED_PUSH_TARGET_FETCH_TIMEOUT_MS })"

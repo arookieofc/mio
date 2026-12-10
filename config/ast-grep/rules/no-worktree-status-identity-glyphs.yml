@@ -59,4 +59,3 @@ rule:
       regex: '^(IDENTITY_REPLACEABLE_STATUSES|quietWorktreeId|branchIdentityGlyph|waitForLivePty)$'
     - kind: type_identifier
       regex: '^(IDENTITY_REPLACEABLE_STATUSES|quietWorktreeId|branchIdentityGlyph|waitForLivePty)$'
-

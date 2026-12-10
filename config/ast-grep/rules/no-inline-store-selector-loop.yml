@@ -16,7 +16,7 @@ message: |
   Hoist it into a selector factory memoized with useMemo (as upstream #47978 did
   for the last-visited-bot lookup) so the loop re-runs only when its inputs change.
   Suppress with a reason only if the loop is genuinely cheap and state-driven.
-note: "Suppress with `// ast-grep-ignore: no-inline-store-selector-loop -- <reason>`."
+note: 'Suppress with `// ast-grep-ignore: no-inline-store-selector-loop -- <reason>`.'
 rule:
   pattern: useAppStore($$$)
   has:
@@ -42,7 +42,7 @@ message: |
   Hoist it into a selector factory memoized with useMemo (as upstream #47978 did
   for the last-visited-bot lookup) so the loop re-runs only when its inputs change.
   Suppress with a reason only if the loop is genuinely cheap and state-driven.
-note: "Suppress with `// ast-grep-ignore: no-inline-store-selector-loop-tsx -- <reason>`."
+note: 'Suppress with `// ast-grep-ignore: no-inline-store-selector-loop-tsx -- <reason>`.'
 rule:
   pattern: useAppStore($$$)
   has:

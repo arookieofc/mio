@@ -42,9 +42,9 @@ rule:
     - pattern: "['reflog', $$$]"
     - pattern: "['whatchanged', $$$]"
   has:
-    regex: "--(format|pretty)"
+    regex: '--(format|pretty)'
   not:
-    regex: "--no-show-signature"
+    regex: '--no-show-signature'
 ---
 id: no-log-family-format-without-signature-suppression-tsx
 language: tsx
@@ -67,6 +67,6 @@ rule:
     - pattern: "['reflog', $$$]"
     - pattern: "['whatchanged', $$$]"
   has:
-    regex: "--(format|pretty)"
+    regex: '--(format|pretty)'
   not:
-    regex: "--no-show-signature"
+    regex: '--no-show-signature'

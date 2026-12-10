@@ -6,7 +6,7 @@
 # "restore compiled Zod request schemas without override") re-landed the lazy
 # compilation with zod pinned to 4.5.4, keeping the inline cache. #27735
 # (1a1a2a165e00, 2026-10-11) retired the inline cache for good: the dispatcher
-# reads the shared getCompiledSchema from src/main/zod-schema-compilation.ts
+# reads the shared getCompiledSchema from src/main/schema-validation/zod-schema-compilation.ts
 # (Zod 4.6). This fork carries only the shared helper - no getCompiledParams or
 # compiledParams anywhere in this tree - so these ids can only return by
 # porting the first-attempt dispatcher-local cache instead of the shared
@@ -19,7 +19,7 @@ message: |
   #17353 (7b86833120bd), reverted it the same day in #17368 (4bc2085271ed),
   re-landed it in #17374 (c09810b641cf) with zod pinned to 4.5.4, and finally
   retired it in #27735 (1a1a2a165e00) in favor of the shared getCompiledSchema
-  helper in src/main/zod-schema-compilation.ts. This fork only carries the
+  helper in src/main/schema-validation/zod-schema-compilation.ts. This fork only carries the
   shared helper. Compile schemas through getCompiledSchema instead of reviving
   the dispatcher-local WeakMap cache.
 note: 'If the inline compile cache is genuinely needed again, add `// ast-grep-ignore: no-inline-zod-compile-cache -- <reason>` above the match.'

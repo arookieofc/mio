@@ -27,7 +27,7 @@ rule:
   any:
     - all:
         - kind: string
-        - regex: "card-file card[.]json"
+        - regex: 'card-file card[.]json'
     - all:
         - kind: template_string
-        - regex: "card-file card[.]json"
+        - regex: 'card-file card[.]json'
