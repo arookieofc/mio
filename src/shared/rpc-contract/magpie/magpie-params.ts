@@ -60,3 +60,32 @@ export const MagpieDeleteProfileParams = lazyZodSchema(() =>
 export const MagpieGroupsParams = lazyZodSchema(() => z.object({}))
 
 export const MagpieSyncParams = lazyZodSchema(() => z.object({}))
+
+export const MagpieAccountsParams = lazyZodSchema(() =>
+  z.object({
+    agent: z.string().optional()
+  })
+)
+
+export const MagpieSwitchAccountParams = lazyZodSchema(() =>
+  z.object({
+    agent: z.string(),
+    target: z.string()
+  })
+)
+
+export const MagpieRefreshAccountsParams = lazyZodSchema(() => z.object({}))
+
+export const MagpieProvidersParams = lazyZodSchema(() => z.object({}))
+
+export const MagpieSessionsParams = lazyZodSchema(() =>
+  z.object({
+    days: z.number().int().min(1).max(90).optional()
+  })
+)
+
+export const MagpieLogsParams = lazyZodSchema(() =>
+  z.object({
+    lines: z.number().int().min(1).max(200).optional()
+  })
+)

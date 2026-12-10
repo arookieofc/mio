@@ -31,6 +31,58 @@ export function getMagpiePaneSearchEntries(t: Translate = translate): SettingsSe
         ...keyword('settings.magpie.search.webUi', 'magpie web'),
         ...keyword('settings.magpie.search.controlPlane', 'control plane')
       ]
+    },
+    {
+      title: t('settings.magpie.accounts.title', 'Subscription accounts'),
+      description: t(
+        'settings.magpie.accounts.description',
+        'Subscription sign-ins Magpie serves requests on, with their allowance windows.'
+      ),
+      keywords: [
+        ...keyword('settings.magpie.search.accounts', 'subscription accounts'),
+        ...keyword('settings.magpie.search.signIns', 'sign-ins')
+      ],
+      cmdJKeywords: ['accounts', 'subscription'],
+      targetSectionId: 'magpie-accounts'
+    },
+    {
+      title: t('settings.magpie.providers.title', 'Providers overview'),
+      description: t(
+        'settings.magpie.providers.description',
+        'Every provider Magpie knows, its sign-in and how many models it serves. Keys are never shown.'
+      ),
+      keywords: [
+        ...keyword('settings.magpie.search.providers', 'providers'),
+        ...keyword('settings.magpie.search.vendors', 'vendors')
+      ],
+      cmdJKeywords: ['providers'],
+      targetSectionId: 'magpie-providers'
+    },
+    {
+      title: t('settings.magpie.sessions.title', 'Sessions spend'),
+      description: t(
+        'settings.magpie.sessions.description',
+        'Local agent session spend recorded by Magpie, per day and per model.'
+      ),
+      keywords: [
+        ...keyword('settings.magpie.search.sessions', 'sessions'),
+        ...keyword('settings.magpie.search.spend', 'spend')
+      ],
+      cmdJKeywords: ['spend'],
+      targetSectionId: 'magpie-sessions'
+    },
+    {
+      title: t('settings.magpie.logs.title', 'Diagnostic logs'),
+      description: t(
+        'settings.magpie.logs.description',
+        'The Magpie app log with keys masked. Attach it when reporting gateway issues.'
+      ),
+      keywords: [
+        ...keyword('settings.magpie.search.logs', 'logs'),
+        ...keyword('settings.magpie.search.diagnostics', 'diagnostics')
+      ],
+      cmdJKeywords: ['logs'],
+      targetSectionId: 'magpie-logs'
     }
   ]
 }
