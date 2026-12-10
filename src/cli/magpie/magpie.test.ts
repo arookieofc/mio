@@ -762,6 +762,12 @@ describe('magpie command wiring', () => {
   it('renders the magpie group and each command help', () => {
     const groupHelp = formatGroupHelp(COMMAND_SPECS, ['magpie'])
     for (const command of [
+      'accounts',
+      'account switch',
+      'account refresh',
+      'providers',
+      'sessions',
+      'logs',
       'web start',
       'gateway start',
       'gateway stop',
@@ -781,6 +787,15 @@ describe('magpie command wiring', () => {
     expect(formatCommandHelp(specFor('magpie models'))).toContain('--search <text>')
     expect(formatCommandHelp(specFor('magpie quotas'))).toContain('--provider <name>')
     expect(formatCommandHelp(specFor('magpie usage'))).toContain('--period <period>')
+    expect(formatCommandHelp(specFor('magpie accounts'))).toContain('--agent <name>')
+    expect(formatCommandHelp(specFor('magpie account switch'))).toContain('<agent> <target>')
+    expect(formatCommandHelp(specFor('magpie account switch'))).toContain('--target <target>')
+    expect(formatCommandHelp(specFor('magpie account refresh'))).toContain(
+      'mio magpie account refresh'
+    )
+    expect(formatCommandHelp(specFor('magpie providers'))).toContain('mio magpie providers')
+    expect(formatCommandHelp(specFor('magpie sessions'))).toContain('--days <n>')
+    expect(formatCommandHelp(specFor('magpie logs'))).toContain('--lines <n>')
     expect(formatCommandHelp(specFor('magpie web start'))).toContain('mio magpie web start')
     expect(formatCommandHelp(specFor('magpie web stop'))).toContain('mio magpie web stop')
     expect(formatCommandHelp(specFor('magpie gateway start'))).toContain('mio magpie gateway start')
@@ -801,6 +816,6 @@ describe('magpie command wiring', () => {
   it('lists every magpie command in the group help without duplicates', () => {
     const paths = MAGPIE_COMMAND_SPECS.map((spec) => spec.path.join(' '))
     expect(new Set(paths).size).toBe(paths.length)
-    expect(paths).toHaveLength(17)
+    expect(paths).toHaveLength(23)
   })
 })

@@ -13,11 +13,11 @@ import type {
 
 const NUMBER_FORMAT = new Intl.NumberFormat('en-US')
 
-function formatCount(value: number): string {
+export function formatCount(value: number): string {
   return NUMBER_FORMAT.format(value)
 }
 
-function formatCost(value: number): string {
+export function formatCost(value: number): string {
   if (value === 0) {
     return '$0.00'
   }

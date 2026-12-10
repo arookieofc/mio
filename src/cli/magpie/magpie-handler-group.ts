@@ -19,7 +19,13 @@ export const MAGPIE_HANDLER_GROUP: HandlerGroup = {
     'magpie profile use',
     'magpie profile rm',
     'magpie groups',
-    'magpie sync'
+    'magpie sync',
+    'magpie accounts',
+    'magpie account switch',
+    'magpie account refresh',
+    'magpie providers',
+    'magpie sessions',
+    'magpie logs'
   ],
   load: async () => (await import('./magpie.js')).MAGPIE_HANDLERS
 }
