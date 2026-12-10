@@ -1,59 +1,10 @@
-import { runProcess } from '@mio/process-host'
-import type { ProcessResult } from '@mio/process-host/process-spec'
 import type { MagpieAgentSummary } from '../../shared/magpie/magpie-types'
 import { stripAnsiEscapeSequences } from '../../shared/terminal/protocol/escape/ansi-escape-sequences'
-import { findMagpieBinary } from './magpie-discovery'
+import { runMagpieCli, type MagpieCliOptions } from './magpie-cli-runner'
 
-const CLI_TIMEOUT_MS = 15000
+export type { MagpieCliRunResult } from './magpie-cli-runner'
 
-export type MagpieCliRunResult = {
-  code: number | null
-  stdout: string
-  stderr: string
-  timedOut: boolean
-}
-
-export type MagpieAgentsOptions = {
-  binaryPath?: string
-  findBinaryImpl?: () => Promise<string | null>
-  runImpl?: (program: string, args: string[]) => Promise<MagpieCliRunResult>
-}
-
-async function defaultRunImpl(program: string, args: string[]): Promise<MagpieCliRunResult> {
-  const result: ProcessResult = await runProcess({
-    program,
-    args,
-    timeoutMs: CLI_TIMEOUT_MS,
-    maxOutputBytes: 256 * 1024
-  })
-  return {
-    code: result.code,
-    stdout: result.stdout,
-    stderr: result.stderr,
-    timedOut: result.timedOut
-  }
-}
-
-async function runMagpieCli(args: string[], options: MagpieAgentsOptions): Promise<string> {
-  const binary = options.binaryPath ?? (await (options.findBinaryImpl ?? findMagpieBinary)())
-  if (!binary) {
-    throw new Error('Magpie CLI executable was not found on this machine.')
-  }
-  const run = options.runImpl ?? defaultRunImpl
-  const result = await run(binary, args)
-  if (result.timedOut) {
-    throw new Error(`Magpie CLI timed out while running: magpie ${args.join(' ')}`)
-  }
-  const stdout = stripAnsiEscapeSequences(result.stdout)
-  const stderr = stripAnsiEscapeSequences(result.stderr).trim()
-  if (result.code !== 0) {
-    const detail = stderr || stdout.trim()
-    throw new Error(
-      detail ? `magpie ${args.join(' ')} failed: ${detail}` : `magpie exited ${result.code}`
-    )
-  }
-  return stdout
-}
+export type MagpieAgentsOptions = MagpieCliOptions
 
 function parseColumns(line: string): string[] {
   return line
@@ -143,8 +94,17 @@ export function parseMagpieAgentsList(output: string): MagpieAgentSummary[] {
 }
 
 const AGENT_NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9 .+_()]*(?:-[A-Za-z0-9 .+_()]*)*$/
-const MODEL_PATTERN = /^[A-Za-z0-9][A-Za-z0-9 ./+_()]*(?:-[A-Za-z0-9 ./+_()]*)*$/
-const EFFORT_VALUES = new Set(['minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra'])
+const MODEL_PATTERN = /^[A-Za-z0-9][A-Za-z0-9 ./+_():]*(?:-[A-Za-z0-9 ./+_():]*)*$/
+const EFFORT_VALUES = new Set([
+  'default',
+  'minimal',
+  'low',
+  'medium',
+  'high',
+  'xhigh',
+  'max',
+  'ultra'
+])
 
 export function assertMagpieAgentName(agent: string): string {
   const value = agent.trim()

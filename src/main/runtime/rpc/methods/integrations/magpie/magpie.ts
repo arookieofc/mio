@@ -1,12 +1,18 @@
 import { defineMethod } from '../../../core'
 import {
+  applyMagpieProfile,
   applyMagpieAgentModel,
+  createMagpieProfile,
   getMagpieAgents,
+  getMagpieGroups,
   getMagpieModels,
+  getMagpieProfiles,
   getMagpieQuotas,
   getMagpieStatus,
   getMagpieUsage,
+  refreshMagpieCatalog,
   removeMagpieAgentConnection,
+  removeMagpieProfile,
   startMagpieGateway,
   startMagpieWeb,
   stopMagpieGateway,
@@ -14,15 +20,21 @@ import {
 } from '../../../../../magpie/magpie-service'
 import {
   MagpieAgentsParams,
+  MagpieDeleteProfileParams,
   MagpieDisconnectAgentParams,
+  MagpieGroupsParams,
   MagpieModelsParams,
+  MagpieProfilesParams,
   MagpieQuotasParams,
+  MagpieSaveProfileParams,
   MagpieSetAgentModelParams,
   MagpieStartGatewayParams,
   MagpieStartWebParams,
   MagpieStatusParams,
   MagpieStopGatewayParams,
   MagpieStopWebParams,
+  MagpieSyncParams,
+  MagpieUseProfileParams,
   MagpieUsageParams
 } from '../../../../../../shared/rpc-contract/magpie/magpie-params'
 
@@ -92,5 +104,41 @@ export const MAGPIE_METHODS = [
     permission: 'host-admin',
     params: MagpieDisconnectAgentParams,
     handler: (params) => removeMagpieAgentConnection(params.agent)
+  }),
+  defineMethod({
+    name: 'magpie.profiles',
+    permission: 'workspace',
+    params: MagpieProfilesParams,
+    handler: () => getMagpieProfiles()
+  }),
+  defineMethod({
+    name: 'magpie.saveProfile',
+    permission: 'host-admin',
+    params: MagpieSaveProfileParams,
+    handler: (params) => createMagpieProfile(params.name)
+  }),
+  defineMethod({
+    name: 'magpie.useProfile',
+    permission: 'host-admin',
+    params: MagpieUseProfileParams,
+    handler: (params) => applyMagpieProfile(params.name)
+  }),
+  defineMethod({
+    name: 'magpie.deleteProfile',
+    permission: 'host-admin',
+    params: MagpieDeleteProfileParams,
+    handler: (params) => removeMagpieProfile(params.name)
+  }),
+  defineMethod({
+    name: 'magpie.groups',
+    permission: 'workspace',
+    params: MagpieGroupsParams,
+    handler: () => getMagpieGroups()
+  }),
+  defineMethod({
+    name: 'magpie.sync',
+    permission: 'host-admin',
+    params: MagpieSyncParams,
+    handler: () => refreshMagpieCatalog()
   })
 ] as const

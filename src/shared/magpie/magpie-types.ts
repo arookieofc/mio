@@ -54,6 +54,48 @@ export type MagpieAgentsResponse = {
   agents: MagpieAgentSummary[]
 }
 
+export type MagpieProfileAgentSnapshot = {
+  agent: string
+  model: string
+}
+
+export type MagpieProfileSummary = {
+  name: string
+  agents: MagpieProfileAgentSnapshot[]
+  extraAgents: number
+  libraryServers: number
+  summary: string | null
+}
+
+export type MagpieProfilesResponse = {
+  profiles: MagpieProfileSummary[]
+}
+
+export type MagpieRoutingGroupMember = {
+  id: string
+  available: boolean
+  note: string | null
+}
+
+export type MagpieRoutingGroup = {
+  name: string
+  id: string
+  strategy: string | null
+  rules: number | null
+  readyMembers: number
+  totalMembers: number
+  members: MagpieRoutingGroupMember[]
+  activeAgents: string[]
+}
+
+export type MagpieGroupsResponse = {
+  groups: MagpieRoutingGroup[]
+}
+
+export type MagpieSyncResponse = {
+  output: string
+}
+
 export type MagpieModelSummary = {
   id: string
   displayName: string

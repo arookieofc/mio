@@ -13,6 +13,8 @@ import type {
 } from '../../../../../shared/magpie/magpie-types'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { useMagpieAgentsData } from './use-magpie-agents-data'
+import { useMagpieGroupsData } from './use-magpie-groups-data'
+import { useMagpieProfilesData } from './use-magpie-profiles-data'
 
 function toErrorMessage(cause: unknown): string {
   return cause instanceof Error ? cause.message : String(cause)
@@ -239,6 +241,8 @@ export function useMagpieSettingsData(target: RuntimeClientTarget) {
   }, [environmentId, gatewayManaged])
 
   const agentsData = useMagpieAgentsData(target, refreshNonce)
+  const profilesData = useMagpieProfilesData(target, refreshNonce, agentsData.setAgents)
+  const groupsData = useMagpieGroupsData(target, refreshNonce, gatewayReachable, refresh)
 
   return {
     status,
@@ -246,6 +250,8 @@ export function useMagpieSettingsData(target: RuntimeClientTarget) {
     statusLoading,
     gatewayReachable,
     ...agentsData,
+    ...profilesData,
+    ...groupsData,
     period,
     setPeriod,
     usage,

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import type { MagpieModelSummary } from '../../../../../shared/magpie/magpie-types'
 import { Badge } from '../../ui/badge'
+import { Button } from '../../ui/button'
 import { Input } from '../../ui/input'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 
@@ -22,12 +23,16 @@ type MagpieModelsCardProps = {
   models: MagpieModelSummary[] | null
   loading: boolean
   error: string | null
+  syncBusy: boolean
+  onSync: () => void
 }
 
 export function MagpieModelsCard({
   models,
   loading,
-  error
+  error,
+  syncBusy,
+  onSync
 }: MagpieModelsCardProps): React.JSX.Element {
   const t = useTranslate()
   const [filter, setFilter] = useState('')
@@ -56,11 +61,18 @@ export function MagpieModelsCard({
         'Available models and smart routing aliases advertised by your Magpie gateway.'
       )}
       action={
-        models ? (
-          <Badge variant="secondary">
-            {t('settings.magpie.models.count', '{{count}} models', { count: models.length })}
-          </Badge>
-        ) : undefined
+        <div className="flex items-center gap-2">
+          {models ? (
+            <Badge variant="secondary">
+              {t('settings.magpie.models.count', '{{count}} models', { count: models.length })}
+            </Badge>
+          ) : null}
+          <Button size="sm" variant="outline" disabled={syncBusy} onClick={onSync}>
+            {syncBusy
+              ? t('settings.magpie.models.syncing', 'Syncing...')
+              : t('settings.magpie.models.sync', 'Sync catalog')}
+          </Button>
+        </div>
       }
     >
       <div className="space-y-3 py-3">

@@ -1,5 +1,4 @@
 import { useTranslate } from '@/i18n/use-translate'
-import { uiDateTimeFormat, uiNumberFormat } from '@/i18n/ui-intl-formatters'
 import type {
   MagpieQuotaEntry,
   MagpieUsagePeriod,
@@ -8,44 +7,15 @@ import type {
 import { Badge } from '../../ui/badge'
 import { Button } from '../../ui/button'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
+import { MagpieUsageBreakdown } from './MagpieUsageBreakdown'
+import {
+  formatMagpieCompactTokens as formatCompactTokens,
+  formatMagpieCost as formatCost,
+  formatMagpieTimestamp as formatTimestamp,
+  formatMagpieUsageNumber as formatNumber
+} from './magpie-usage-format'
 
 const PERIOD_OPTIONS: readonly MagpieUsagePeriod[] = ['today', 'week', 'month', 'all']
-const INTEGER_FORMAT_OPTIONS: Intl.NumberFormatOptions = { maximumFractionDigits: 0 }
-const TIMESTAMP_FORMAT_OPTIONS: Intl.DateTimeFormatOptions = {
-  dateStyle: 'medium',
-  timeStyle: 'short'
-}
-
-function formatNumber(value: number): string {
-  return uiNumberFormat(INTEGER_FORMAT_OPTIONS).format(Math.round(value))
-}
-
-function formatCompactTokens(value: number): string {
-  if (value >= 1_000_000) {
-    return `${(value / 1_000_000).toFixed(2)}M`
-  }
-  if (value >= 1_000) {
-    return `${(value / 1_000).toFixed(1)}k`
-  }
-  return String(Math.round(value))
-}
-
-function formatCost(cost: number): string {
-  if (cost <= 0) {
-    return '$0.00'
-  }
-  return cost < 0.01 ? `$${cost.toFixed(4)}` : `$${cost.toFixed(2)}`
-}
-
-function formatTimestamp(iso: string | null): string | null {
-  if (!iso) {
-    return null
-  }
-  const date = new Date(iso)
-  return Number.isNaN(date.getTime())
-    ? iso
-    : uiDateTimeFormat(TIMESTAMP_FORMAT_OPTIONS).format(date)
-}
 
 type MagpieUsageQuotasCardProps = {
   period: MagpieUsagePeriod
@@ -114,65 +84,68 @@ export function MagpieUsageQuotasCard({
                 : t('settings.magpie.usage.empty', 'No usage data available.')}
             </p>
           ) : (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-lg border border-border/60 bg-background/40 px-3 py-2">
-                <div className="text-[11px] text-muted-foreground">
-                  {t('settings.magpie.usage.calls', 'Calls')}
+            <>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div className="rounded-lg border border-border/60 bg-background/40 px-3 py-2">
+                  <div className="text-[11px] text-muted-foreground">
+                    {t('settings.magpie.usage.calls', 'Calls')}
+                  </div>
+                  <div className="text-sm font-semibold tabular-nums">
+                    {formatNumber(usage.calls)}
+                  </div>
+                  <div className="text-[11px] text-muted-foreground">
+                    {t(
+                      'settings.magpie.usage.errorsRetried',
+                      '{{errors}} err · {{retried}} retried',
+                      {
+                        errors: usage.errors,
+                        retried: usage.retried
+                      }
+                    )}
+                  </div>
                 </div>
-                <div className="text-sm font-semibold tabular-nums">
-                  {formatNumber(usage.calls)}
+                <div className="rounded-lg border border-border/60 bg-background/40 px-3 py-2">
+                  <div className="text-[11px] text-muted-foreground">
+                    {t('settings.magpie.usage.cost', 'Estimated cost')}
+                  </div>
+                  <div className="text-sm font-semibold tabular-nums">{formatCost(usage.cost)}</div>
+                  <div className="text-[11px] text-muted-foreground">
+                    {t('settings.magpie.usage.sessions', '{{count}} sessions', {
+                      count: usage.sessionCount
+                    })}
+                  </div>
                 </div>
-                <div className="text-[11px] text-muted-foreground">
-                  {t(
-                    'settings.magpie.usage.errorsRetried',
-                    '{{errors}} err · {{retried}} retried',
-                    {
-                      errors: usage.errors,
-                      retried: usage.retried
-                    }
-                  )}
+                <div className="rounded-lg border border-border/60 bg-background/40 px-3 py-2">
+                  <div className="text-[11px] text-muted-foreground">
+                    {t('settings.magpie.usage.tokensInOut', 'Input / Output')}
+                  </div>
+                  <div className="text-sm font-semibold tabular-nums">
+                    {formatCompactTokens(usage.input)} / {formatCompactTokens(usage.output)}
+                  </div>
+                  <div className="text-[11px] text-muted-foreground">
+                    {t('settings.magpie.usage.unpriced', '{{count}} unpriced', {
+                      count: usage.unpriced
+                    })}
+                  </div>
+                </div>
+                <div className="rounded-lg border border-border/60 bg-background/40 px-3 py-2">
+                  <div className="text-[11px] text-muted-foreground">
+                    {t('settings.magpie.usage.cacheReasoning', 'Cache / Reasoning')}
+                  </div>
+                  <div className="text-sm font-semibold tabular-nums">
+                    {formatCompactTokens(usage.cacheRead + usage.cacheWrite)} /{' '}
+                    {formatCompactTokens(usage.reasoning)}
+                  </div>
+                  <div className="text-[11px] text-muted-foreground">
+                    {t('settings.magpie.usage.cacheSplit', '{{read}} read · {{write}} write', {
+                      read: formatCompactTokens(usage.cacheRead),
+                      write: formatCompactTokens(usage.cacheWrite)
+                    })}
+                  </div>
                 </div>
               </div>
-              <div className="rounded-lg border border-border/60 bg-background/40 px-3 py-2">
-                <div className="text-[11px] text-muted-foreground">
-                  {t('settings.magpie.usage.cost', 'Estimated cost')}
-                </div>
-                <div className="text-sm font-semibold tabular-nums">{formatCost(usage.cost)}</div>
-                <div className="text-[11px] text-muted-foreground">
-                  {t('settings.magpie.usage.sessions', '{{count}} sessions', {
-                    count: usage.sessionCount
-                  })}
-                </div>
-              </div>
-              <div className="rounded-lg border border-border/60 bg-background/40 px-3 py-2">
-                <div className="text-[11px] text-muted-foreground">
-                  {t('settings.magpie.usage.tokensInOut', 'Input / Output')}
-                </div>
-                <div className="text-sm font-semibold tabular-nums">
-                  {formatCompactTokens(usage.input)} / {formatCompactTokens(usage.output)}
-                </div>
-                <div className="text-[11px] text-muted-foreground">
-                  {t('settings.magpie.usage.unpriced', '{{count}} unpriced', {
-                    count: usage.unpriced
-                  })}
-                </div>
-              </div>
-              <div className="rounded-lg border border-border/60 bg-background/40 px-3 py-2">
-                <div className="text-[11px] text-muted-foreground">
-                  {t('settings.magpie.usage.cacheReasoning', 'Cache / Reasoning')}
-                </div>
-                <div className="text-sm font-semibold tabular-nums">
-                  {formatCompactTokens(usage.cacheRead + usage.cacheWrite)} /{' '}
-                  {formatCompactTokens(usage.reasoning)}
-                </div>
-                <div className="text-[11px] text-muted-foreground">
-                  {t('settings.magpie.usage.cacheSplit', '{{read}} read · {{write}} write', {
-                    read: formatCompactTokens(usage.cacheRead),
-                    write: formatCompactTokens(usage.cacheWrite)
-                  })}
-                </div>
-              </div>
-            </div>
+              <MagpieUsageBreakdown usage={usage} />
+            </>
           )}
         </div>
       </SettingsGroup>
