@@ -1,4 +1,5 @@
-import { invokeNative, isTauriNativeHost } from './tauri-native-host'
+import { isTauriNativeHost } from './tauri-native-host'
+import { takeTauriRuntimePairing } from './tauri-runtime-handshake'
 import { parseWebPairingInput } from './pairing/web-pairing'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import { setLocalProxyRuntimeEnvironmentId } from '../../../shared/execution-host/local-proxy-runtime-environment'
@@ -18,7 +19,6 @@ import {
   webRuntimeState
 } from './runtime/client/web-runtime-session'
 
-const RUNTIME_PAIRING_RETRY_DELAYS_MS = [500, 1500]
 let nativeRuntimeEnvironmentId: string | undefined
 
 export function getTauriRuntimeEnvironmentId(): string | undefined {
@@ -45,23 +45,6 @@ export function isTauriWorkflowCommandHost(environmentId: string | undefined): b
 // The settings partition bootstrap persists without invoking the focus readers.
 const ACTIVE_RUNTIME_ENVIRONMENT_ID_KEY = 'activeRuntimeEnvironmentId' as const
 
-async function requestTauriRuntimePairingWithRetry(): Promise<string> {
-  let lastError: unknown
-  for (let attempt = 0; attempt <= RUNTIME_PAIRING_RETRY_DELAYS_MS.length; attempt += 1) {
-    try {
-      return await invokeNative<string>('mio_runtime_pairing')
-    } catch (error) {
-      lastError = error
-      const delayMs = RUNTIME_PAIRING_RETRY_DELAYS_MS[attempt]
-      if (delayMs === undefined) {
-        break
-      }
-      await new Promise((resolve) => globalThis.setTimeout(resolve, delayMs))
-    }
-  }
-  throw lastError instanceof Error ? lastError : new Error(String(lastError))
-}
-
 // Why standalone state: bootstrap must know the init failed after catching it,
 // so WebRoot can hold the App (and its reconnecting runtime client) instead of
 // silently reusing the previous launch's stale endpoint.
@@ -76,18 +59,7 @@ export async function initializeTauriRuntime(): Promise<void> {
     return
   }
   try {
-    const identityReady = await invokeNative<boolean>(
-      'mio_browser_identity_set_renderer_user_agent',
-      {
-        args: { userAgent: navigator.userAgent }
-      }
-    )
-    if (!identityReady) {
-      throw new Error(
-        'The Tauri browser identity bridge could not capture the renderer user agent.'
-      )
-    }
-    const pairing = await requestTauriRuntimePairingWithRetry()
+    const pairing = await takeTauriRuntimePairing()
     const offer = parseWebPairingInput(pairing)
     if (offer?.scope !== 'runtime') {
       throw new Error('The local runtime did not provide a runtime pairing offer.')

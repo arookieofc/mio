@@ -71,6 +71,24 @@ describe('Tauri owned runtime startup', () => {
     expect(getStoredSettings().activeRuntimeEnvironmentId).toBe('env-remote-prod')
   })
 
+  it('consumes a prewarmed offer once; a retry starts a fresh native handshake', async () => {
+    const globals = installBrowserGlobals('Windows')
+    const { initializeTauriRuntime, readStoredWebRuntimeEnvironment } = await loadRuntimeStartup()
+    const { prewarmTauriRuntimePairing } = await import('./tauri-runtime-handshake')
+    const invoke = vi.fn((command: string) =>
+      Promise.resolve(command === 'mio_runtime_pairing' ? pairing('ws://127.0.0.1:6888') : true)
+    )
+    Object.assign(globals.window, { __TAURI_INTERNALS__: { invoke } })
+    prewarmTauriRuntimePairing()
+    await initializeTauriRuntime()
+    prewarmTauriRuntimePairing()
+    await initializeTauriRuntime()
+    expect(invoke.mock.calls.filter(([command]) => command === 'mio_runtime_pairing')).toHaveLength(
+      2
+    )
+    expect(JSON.stringify(readStoredWebRuntimeEnvironment())).toContain('ws://127.0.0.1:6888')
+  })
+
   it('fails closed for a mobile offer instead of using stored runtime credentials', async () => {
     const globals = installBrowserGlobals('Windows')
     const { initializeTauriRuntime, readStoredWebRuntimeEnvironment } = await loadRuntimeStartup()
