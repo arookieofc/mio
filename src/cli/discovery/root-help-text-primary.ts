@@ -12,7 +12,7 @@ export const ROOT_HELP_TEXT_PRIMARY = [
   '  diagnostics memory        Collect a memory snapshot for Mio and managed terminals',
   '',
   'Magpie:',
-  '  magpie                    Show Magpie gateway status, models, quotas, usage, and Web UI',
+  '  magpie                    Manage the Magpie gateway, agents, models, quotas, usage, and Web UI',
   '',
   'Agent Discovery:',
   '  agent-context             Print the machine-readable command schema for agents',

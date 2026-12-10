@@ -161,6 +161,17 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
   'magpie usage': {
     period: '--period <period>      today (default), week, month, or all'
   },
+  'magpie agents': {
+    connected: '--connected            Only agents currently connected to the gateway'
+  },
+  'magpie agent set': {
+    agent: '--agent <agent>        Agent to configure; also accepted positionally',
+    model: '--model <model>        Model id to route the agent to; also accepted positionally',
+    effort: '--effort <level>       minimal, low, medium, high, xhigh, max, or ultra'
+  },
+  'magpie agent disconnect': {
+    agent: '--agent <agent>        Agent to disconnect; also accepted positionally'
+  },
   snapshot: {
     interactive:
       '--interactive          Only interactive elements (buttons, inputs, links); no page text',

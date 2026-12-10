@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type {
+  MagpieAgentsResponse,
+  MagpieGatewayControlPlaneInfo,
   MagpieModelsResponse,
   MagpieQuotasResponse,
   MagpieStatusSnapshot,
@@ -24,7 +26,10 @@ const STATUS: MagpieStatusSnapshot = {
     baseUrl: 'http://127.0.0.1:4319',
     reachable: true,
     version: '1.4.2',
-    error: null
+    error: null,
+    managedByMio: true,
+    role: 'serve',
+    pid: 4711
   },
   web: {
     running: true,
@@ -170,6 +175,45 @@ const WEB_RUNNING: MagpieWebControlPlaneInfo = {
   error: null
 }
 
+const GATEWAY_RUNNING: MagpieGatewayControlPlaneInfo = {
+  running: true,
+  managedByMio: true,
+  baseUrl: 'http://127.0.0.1:4319',
+  port: 4319,
+  pid: 4711,
+  role: 'serve',
+  error: null
+}
+
+const AGENTS: MagpieAgentsResponse = {
+  agents: [
+    {
+      agent: 'Claude Code',
+      displayName: 'Claude Code',
+      model: 'devin/swe-2-1',
+      effort: 'high',
+      configPath: '~/.claude/settings.json',
+      connected: true
+    },
+    {
+      agent: 'Codex',
+      displayName: 'Codex',
+      model: null,
+      effort: null,
+      configPath: '~/.codex/config.toml',
+      connected: false
+    },
+    {
+      agent: 'OpenCode',
+      displayName: 'OpenCode',
+      model: 'gpt-4o',
+      effort: null,
+      configPath: null,
+      connected: true
+    }
+  ]
+}
+
 type Call = { method: string; params: unknown }
 
 function parse(argv: string[]) {
@@ -240,6 +284,9 @@ describe('magpie CLI', () => {
     const text = output()
     expect(text).toContain('Gateway: reachable at http://127.0.0.1:4319')
     expect(text).toContain('version 1.4.2')
+    expect(text).toContain('role serve')
+    expect(text).toContain('pid 4711')
+    expect(text).toContain('managed by Mio')
     expect(text).toContain('CLI binary: /usr/local/bin/magpie')
     expect(text).toContain('Web UI: running')
     expect(text).toContain('URL: http://127.0.0.1:4320')
@@ -380,6 +427,149 @@ describe('magpie CLI', () => {
     await run(['magpie', 'web', 'start', '--json'], WEB_RUNNING, true)
     expect(jsonOutput()).toMatchObject({ ok: true, result: WEB_RUNNING })
   })
+
+  it('starts the gateway and prints its URL, port, PID, and role', async () => {
+    const calls = await run(['magpie', 'gateway', 'start'], GATEWAY_RUNNING)
+
+    expect(calls).toEqual([{ method: 'magpie.startGateway', params: undefined }])
+    const text = output()
+    expect(text).toContain('Gateway: running')
+    expect(text).toContain('URL: http://127.0.0.1:4319')
+    expect(text).toContain('Port: 4319')
+    expect(text).toContain('PID: 4711')
+    expect(text).toContain('Role: serve')
+    expect(text).toContain('Managed by Mio')
+  })
+
+  it('stops the gateway and prints its status', async () => {
+    const stopped: MagpieGatewayControlPlaneInfo = {
+      ...GATEWAY_RUNNING,
+      running: false,
+      managedByMio: false,
+      baseUrl: null,
+      port: null,
+      pid: null,
+      role: null
+    }
+    const calls = await run(['magpie', 'gateway', 'stop'], stopped)
+
+    expect(calls).toEqual([{ method: 'magpie.stopGateway', params: undefined }])
+    expect(output()).toContain('Gateway: stopped')
+  })
+
+  it('prints gateway JSON for start and stop', async () => {
+    await run(['magpie', 'gateway', 'start', '--json'], GATEWAY_RUNNING, true)
+    expect(jsonOutput()).toMatchObject({ ok: true, result: GATEWAY_RUNNING })
+
+    await run(['magpie', 'gateway', 'stop', '--json'], GATEWAY_RUNNING, true)
+    expect(jsonOutput()).toMatchObject({ ok: true, result: GATEWAY_RUNNING })
+  })
+
+  it('lists every agent with an aligned model and effort summary', async () => {
+    const calls = await run(['magpie', 'agents'], AGENTS)
+
+    expect(calls).toEqual([{ method: 'magpie.agents', params: undefined }])
+    const text = output()
+    expect(text).toContain('Agents: 3')
+    expect(text).toContain('AGENT')
+    expect(text).toContain('Claude Code')
+    expect(text).toContain('connected')
+    expect(text).toContain('devin/swe-2-1')
+    expect(text).toContain('high')
+    expect(text).toContain('Codex')
+    expect(text).toContain('disconnected')
+    expect(text).toContain('~/.claude/settings.json')
+  })
+
+  it('filters agents to connected ones for text and JSON output', async () => {
+    await run(['magpie', 'agents', '--connected'], AGENTS)
+
+    const text = output()
+    expect(text).toContain('Connected agents: 2')
+    expect(text).toContain('Claude Code')
+    expect(text).toContain('OpenCode')
+    expect(text).not.toContain('Codex')
+
+    await run(['magpie', 'agents', '--connected', '--json'], AGENTS, true)
+    expect(jsonOutput()).toMatchObject({
+      ok: true,
+      result: { agents: [{ agent: 'Claude Code' }, { agent: 'OpenCode' }] }
+    })
+  })
+
+  it('prints every agent in JSON without --connected', async () => {
+    await run(['magpie', 'agents', '--json'], AGENTS, true)
+
+    expect(jsonOutput()).toMatchObject({ ok: true, result: AGENTS })
+  })
+
+  it('sets an agent model with effort', async () => {
+    const calls = await run(
+      ['magpie', 'agent', 'set', 'Claude Code', 'gpt-5.5', '--effort', 'HIGH'],
+      AGENTS
+    )
+
+    expect(calls).toEqual([
+      {
+        method: 'magpie.setAgentModel',
+        params: { agent: 'Claude Code', model: 'gpt-5.5', effort: 'high' }
+      }
+    ])
+    expect(output()).toContain('Set Claude Code -> gpt-5.5 (effort high)')
+  })
+
+  it('sets an agent model without effort', async () => {
+    const calls = await run(['magpie', 'agent', 'set', 'Codex', 'gpt-5.5'], AGENTS)
+
+    expect(calls).toEqual([
+      { method: 'magpie.setAgentModel', params: { agent: 'Codex', model: 'gpt-5.5' } }
+    ])
+    expect(output()).toContain('Set Codex -> gpt-5.5')
+    expect(output()).not.toContain('(effort')
+  })
+
+  it('prints the agent set result as JSON', async () => {
+    await run(['magpie', 'agent', 'set', 'Claude Code', 'gpt-5.5', '--json'], AGENTS, true)
+
+    expect(jsonOutput()).toMatchObject({ ok: true, result: AGENTS })
+  })
+
+  const invalidSetCases: [string[], string][] = [
+    [
+      ['magpie', 'agent', 'set', 'Claude Code', 'gpt-5.5', '--effort', 'extreme'],
+      '--effort must be one of: minimal, low, medium, high, xhigh, max, ultra'
+    ],
+    [['magpie', 'agent', 'set', 'Claude Code'], 'Missing required --model'],
+    [['magpie', 'agent', 'set'], 'Missing required --agent']
+  ]
+
+  it.each(invalidSetCases)('rejects invalid agent set args: %j', async (argv, message) => {
+    await expect(run(argv, AGENTS)).rejects.toMatchObject({
+      code: 'invalid_argument',
+      message
+    })
+  })
+
+  it('disconnects an agent and prints the remaining agents', async () => {
+    const calls = await run(['magpie', 'agent', 'disconnect', 'Codex'], AGENTS)
+
+    expect(calls).toEqual([{ method: 'magpie.disconnectAgent', params: { agent: 'Codex' } }])
+    expect(output()).toContain('Disconnected Codex')
+    expect(output()).toContain('Agents: 3')
+  })
+
+  it('prints the disconnect result as JSON', async () => {
+    await run(['magpie', 'agent', 'disconnect', 'Codex', '--json'], AGENTS, true)
+
+    expect(jsonOutput()).toMatchObject({ ok: true, result: AGENTS })
+  })
+
+  it('rejects a disconnect without an agent', async () => {
+    await expect(run(['magpie', 'agent', 'disconnect'], AGENTS)).rejects.toMatchObject({
+      code: 'invalid_argument',
+      message: 'Missing required --agent'
+    })
+  })
 })
 
 describe('magpie command wiring', () => {
@@ -401,12 +591,34 @@ describe('magpie command wiring', () => {
   })
 
   it('renders the magpie group and each command help', () => {
-    expect(formatGroupHelp(COMMAND_SPECS, ['magpie'])).toContain('web start')
+    const groupHelp = formatGroupHelp(COMMAND_SPECS, ['magpie'])
+    for (const command of [
+      'web start',
+      'gateway start',
+      'gateway stop',
+      'agents',
+      'agent set',
+      'agent disconnect'
+    ]) {
+      expect(groupHelp, command).toContain(command)
+    }
     expect(formatCommandHelp(specFor('magpie status'))).toContain('mio magpie status')
     expect(formatCommandHelp(specFor('magpie models'))).toContain('--search <text>')
     expect(formatCommandHelp(specFor('magpie quotas'))).toContain('--provider <name>')
     expect(formatCommandHelp(specFor('magpie usage'))).toContain('--period <period>')
     expect(formatCommandHelp(specFor('magpie web start'))).toContain('mio magpie web start')
     expect(formatCommandHelp(specFor('magpie web stop'))).toContain('mio magpie web stop')
+    expect(formatCommandHelp(specFor('magpie gateway start'))).toContain('mio magpie gateway start')
+    expect(formatCommandHelp(specFor('magpie gateway stop'))).toContain('mio magpie gateway stop')
+    expect(formatCommandHelp(specFor('magpie agents'))).toContain('--connected')
+    expect(formatCommandHelp(specFor('magpie agent set'))).toContain('--effort <level>')
+    expect(formatCommandHelp(specFor('magpie agent set'))).toContain('<agent> <model>')
+    expect(formatCommandHelp(specFor('magpie agent disconnect'))).toContain('<agent>')
+  })
+
+  it('lists every magpie command in the group help without duplicates', () => {
+    const paths = MAGPIE_COMMAND_SPECS.map((spec) => spec.path.join(' '))
+    expect(new Set(paths).size).toBe(paths.length)
+    expect(paths).toHaveLength(11)
   })
 })

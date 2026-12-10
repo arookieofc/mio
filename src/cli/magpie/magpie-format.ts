@@ -1,4 +1,7 @@
 import type {
+  MagpieAgentSummary,
+  MagpieAgentsResponse,
+  MagpieGatewayControlPlaneInfo,
   MagpieModelsResponse,
   MagpieQuotaEntry,
   MagpieQuotasResponse,
@@ -41,10 +44,36 @@ export function formatMagpieWeb(web: MagpieWebControlPlaneInfo): string {
   return lines.join('\n')
 }
 
+export function formatMagpieGateway(gateway: MagpieGatewayControlPlaneInfo): string {
+  const lines = [gateway.running ? 'Gateway: running' : 'Gateway: stopped']
+  if (gateway.baseUrl) {
+    lines.push(`URL: ${gateway.baseUrl}`)
+  }
+  if (gateway.port !== null) {
+    lines.push(`Port: ${gateway.port}`)
+  }
+  if (gateway.pid !== null) {
+    lines.push(`PID: ${gateway.pid}`)
+  }
+  if (gateway.role) {
+    lines.push(`Role: ${gateway.role}`)
+  }
+  if (gateway.running) {
+    lines.push(gateway.managedByMio ? 'Managed by Mio' : 'Not managed by Mio')
+  }
+  if (gateway.error) {
+    lines.push(`Error: ${gateway.error}`)
+  }
+  return lines.join('\n')
+}
+
 export function formatMagpieStatus(status: MagpieStatusSnapshot): string {
   const gatewayDetails = [
     `port ${status.gateway.configuredPort}`,
     ...(status.gateway.version ? [`version ${status.gateway.version}`] : []),
+    ...(status.gateway.role ? [`role ${status.gateway.role}`] : []),
+    ...(status.gateway.pid !== null ? [`pid ${status.gateway.pid}`] : []),
+    status.gateway.managedByMio ? 'managed by Mio' : 'not managed by Mio',
     ...(status.gateway.error ? [`error: ${status.gateway.error}`] : [])
   ]
   return [
@@ -133,4 +162,49 @@ function appendUsageGroups(lines: string[], title: string, groups: MagpieUsageGr
       `    ${group.id}  calls=${formatCount(group.calls)}  errors=${formatCount(group.errors)}  retried=${formatCount(group.retried)}  input=${formatCount(group.input)}  output=${formatCount(group.output)}  cost=${formatCost(group.cost)}`
     )
   }
+}
+
+const AGENT_EMPTY_CELL = '—'
+
+export function formatMagpieAgents(response: MagpieAgentsResponse, connectedOnly = false): string {
+  const header = connectedOnly
+    ? `Connected agents: ${response.agents.length}`
+    : `Agents: ${response.agents.length}`
+  if (response.agents.length === 0) {
+    return `${header}\n${connectedOnly ? 'No connected agents.' : 'No agents found.'}`
+  }
+  const headings = ['AGENT', 'STATE', 'MODEL', 'EFFORT', 'CONFIG']
+  const rows = response.agents.map(agentRow)
+  const widths = headings.map((heading, index) =>
+    Math.max(heading.length, ...rows.map((row) => row[index].length))
+  )
+  const formatRow = (row: string[]): string =>
+    row
+      .map((cell, index) => (index === row.length - 1 ? cell : cell.padEnd(widths[index])))
+      .join('  ')
+  return [header, ...[headings, ...rows].map(formatRow)].join('\n')
+}
+
+function agentRow(agent: MagpieAgentSummary): string[] {
+  return [
+    agent.displayName || agent.agent,
+    agent.connected ? 'connected' : 'disconnected',
+    agent.model ?? AGENT_EMPTY_CELL,
+    agent.effort ?? AGENT_EMPTY_CELL,
+    agent.configPath ?? AGENT_EMPTY_CELL
+  ]
+}
+
+export function formatMagpieAgentSet(
+  response: MagpieAgentsResponse,
+  agent: string,
+  model: string,
+  effort?: string
+): string {
+  const change = `Set ${agent} -> ${model}${effort ? ` (effort ${effort})` : ''}`
+  return [change, formatMagpieAgents(response)].join('\n')
+}
+
+export function formatMagpieAgentDisconnect(response: MagpieAgentsResponse, agent: string): string {
+  return [`Disconnected ${agent}`, formatMagpieAgents(response)].join('\n')
 }
