@@ -239,10 +239,9 @@ async function branchNetPatchMatchesTargetSquashCommit(
   }
 
   for (const commitOid of commits) {
-    const commitPatchId = await computeStablePatchId(
-      runGit,
-      await readOptionalGitRawStdout(runGit, ['show', '--format=', commitOid])
-    )
+    const showArgs = ['show', '--no-show-signature', '--format=', commitOid]
+    const patch = await readOptionalGitRawStdout(runGit, showArgs)
+    const commitPatchId = await computeStablePatchId(runGit, patch)
     // Why: a matching patch-id identifies a possible squash commit, but the
     // tree merge proves the branch contributes no additional changes there.
     if (

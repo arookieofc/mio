@@ -1,0 +1,35 @@
+# Upstream paused hidden terminal renderer output and reverted it
+# the next day. c608e65d0064 (2026-05-30, "perf: pause hidden
+# terminal renderer output") added the renderer pause set
+# (pauseRendererOutput, setRendererPtyOutputPaused,
+# rendererOutputPausedPtyId) with its hidden startup query timer
+# (hiddenStartupRendererQueryTimer) and spawn accounting, and
+# 4b904a4e4dc (#4314, 2026-05-31, revert of "perf: pause hidden
+# terminal renderer output") removed it. The pause vocabulary never
+# came back. Fork and upstream grep clean for these ids today.
+id: no-hidden-terminal-renderer-pause
+language: typescript
+severity: error
+message: |
+  This is the reverted hidden terminal renderer pause vocabulary:
+  c608e65d0064 added the pause set and #4314 (4b904a4e4dc)
+  removed it. Keep hidden terminal output flowing without the
+  pause plumbing.
+note: 'If the hidden terminal renderer pause is genuinely needed again, add `// ast-grep-ignore: no-hidden-terminal-renderer-pause -- <reason>` above the match.'
+files:
+  - '**/src/main/**'
+  - '**/src/preload/**'
+  - '**/src/renderer/src/components/terminal-pane/**'
+  - '**/src/renderer/src/web/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(backgroundCount|backgroundSpawns|canPauseRendererOutput|clearHiddenStartupRendererQueryTimer|dateNowSpy|hiddenStartupRendererQueryTimer|isRendererPtyOutputPaused|originalClearTimeout|originalSetTimeout|pauseCall|pauseOutput|pauseRendererOutput|rendererOutputPausedPtyId|rendererPausedMode2031ScanTailByPty|rendererPausedOutputPtys|respondToPausedRendererMode2031Subscribe|scheduleHiddenStartupRendererQueryExpiry|scheduledTimers|setRendererOutputPaused|setRendererPtyOutputPaused|spawnIndex|syncRendererOutputVisibility)$'
+    - kind: property_identifier
+      regex: '^(backgroundCount|backgroundSpawns|canPauseRendererOutput|clearHiddenStartupRendererQueryTimer|dateNowSpy|hiddenStartupRendererQueryTimer|isRendererPtyOutputPaused|originalClearTimeout|originalSetTimeout|pauseCall|pauseOutput|pauseRendererOutput|rendererOutputPausedPtyId|rendererPausedMode2031ScanTailByPty|rendererPausedOutputPtys|respondToPausedRendererMode2031Subscribe|scheduleHiddenStartupRendererQueryExpiry|scheduledTimers|setRendererOutputPaused|setRendererPtyOutputPaused|spawnIndex|syncRendererOutputVisibility)$'
+    - kind: shorthand_property_identifier
+      regex: '^(backgroundCount|backgroundSpawns|canPauseRendererOutput|clearHiddenStartupRendererQueryTimer|dateNowSpy|hiddenStartupRendererQueryTimer|isRendererPtyOutputPaused|originalClearTimeout|originalSetTimeout|pauseCall|pauseOutput|pauseRendererOutput|rendererOutputPausedPtyId|rendererPausedMode2031ScanTailByPty|rendererPausedOutputPtys|respondToPausedRendererMode2031Subscribe|scheduleHiddenStartupRendererQueryExpiry|scheduledTimers|setRendererOutputPaused|setRendererPtyOutputPaused|spawnIndex|syncRendererOutputVisibility)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(backgroundCount|backgroundSpawns|canPauseRendererOutput|clearHiddenStartupRendererQueryTimer|dateNowSpy|hiddenStartupRendererQueryTimer|isRendererPtyOutputPaused|originalClearTimeout|originalSetTimeout|pauseCall|pauseOutput|pauseRendererOutput|rendererOutputPausedPtyId|rendererPausedMode2031ScanTailByPty|rendererPausedOutputPtys|respondToPausedRendererMode2031Subscribe|scheduleHiddenStartupRendererQueryExpiry|scheduledTimers|setRendererOutputPaused|setRendererPtyOutputPaused|spawnIndex|syncRendererOutputVisibility)$'
+    - kind: type_identifier
+      regex: '^(backgroundCount|backgroundSpawns|canPauseRendererOutput|clearHiddenStartupRendererQueryTimer|dateNowSpy|hiddenStartupRendererQueryTimer|isRendererPtyOutputPaused|originalClearTimeout|originalSetTimeout|pauseCall|pauseOutput|pauseRendererOutput|rendererOutputPausedPtyId|rendererPausedMode2031ScanTailByPty|rendererPausedOutputPtys|respondToPausedRendererMode2031Subscribe|scheduleHiddenStartupRendererQueryExpiry|scheduledTimers|setRendererOutputPaused|setRendererPtyOutputPaused|spawnIndex|syncRendererOutputVisibility)$'

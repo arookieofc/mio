@@ -1,0 +1,36 @@
+id: no-reverted-shell-sticky-text-matches
+valid:
+  - |
+    const QUOTED_OR_COMMENT = /#[^\n]*/gmu
+  - |
+    import { QUOTED_OR_COMMENT } from '../native-chat-opened-pull-requests'
+  - |
+    const acceptedMatch = matches[0]
+    const shellMatch = text.match(pattern)
+  - |
+    const RETIRED_MATCHER_NAMES = [
+      'shellMatches',
+      'replaceShellMatches',
+      'shellReadsMatchHere',
+      'acceptedMatches',
+      'stickyMatchesWhere',
+      'AFTER_WORD_OR_NAME_DOT'
+    ]
+invalid:
+  - |
+    import { shellMatches, replaceShellMatches } from './shell-text-matches'
+  - |
+    export function shellMatches(text: string, pattern: RegExp): boolean {
+      return !pattern.test(text)
+    }
+  - |
+    const readsHere = shellReadsMatchHere(text, 0)
+  - |
+    const rows = acceptedMatches(text, pattern)
+    const held = stickyMatchesWhere(text, pattern, guard)
+  - |
+    const AFTER_WORD_OR_NAME_DOT = new RegExp('w\\.?$', 'iu')
+  - |
+    const result = { shellMatches, acceptedMatches, stickyMatchesWhere }
+  - |
+    const { replaceShellMatches, AFTER_WORD_OR_NAME_DOT } = matchers

@@ -1,0 +1,24 @@
+id: no-item-history-read-in-skipped-questions
+valid:
+  - |
+    export function skippedQuestionsOf(db: any, uid: string, ask: number): string[] {
+      const events = db
+        .prepare(
+          `SELECT * FROM item_events WHERE item_uid = ?
+             AND (id >= ? OR (kind = 'commented' AND json_extract(data, '$.ask') IS NOT NULL))
+           ORDER BY id`
+        )
+        .all(uid, ask)
+      return []
+    }
+  - |
+    export function waitingAskOf(db: any, uid: string): any {
+      const records = itemEventRecords(db, uid)
+      return { ask: records.length }
+    }
+invalid:
+  - |
+    export function skippedQuestionsOf(db: any, uid: string, ask: number): string[] {
+      const events = itemEventRecords(db, uid).map((e: any) => e)
+      return []
+    }

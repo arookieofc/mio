@@ -1,0 +1,31 @@
+# 25541b7fc07 (2026-09-30, "a /compact or /clear pressed again is answered from the
+# one it repeats") taught the structured-conversation command controller to answer
+# a repeated /compact from the journal submission it repeats, through
+# structured-conversation-compaction-repeat.ts's repeatedStructuredCompaction. The
+# same day f5e0acee4ca9 reverted it on the native-chat branch, and the next day's
+# main re-land (#24301, 71766487597b, 2026-10-01) came without it: every /compact
+# press carries its own id, and nothing that survived the re-land reads a repeat
+# back out of the journal. Fork and upstream grep clean for the name today.
+id: no-structured-conversation-compaction-repeat
+language: typescript
+severity: error
+message: |
+  Every /compact press carries its own operation id. The helper that read a
+  repeated /compact back out of the journal (repeatedStructuredCompaction,
+  25541b7fc07 2026-09-30) was reverted the same day on its branch and left out of
+  the #24301 re-land - it never reached main. This id re-opens the retired helper.
+note: 'If a repeated /compact press must be answered from the one it repeats, add `// ast-grep-ignore: no-structured-conversation-compaction-repeat -- <reason>` above the match.'
+files:
+  - '**/src/main/native-chat/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^repeatedStructuredCompaction$'
+    - kind: property_identifier
+      regex: '^repeatedStructuredCompaction$'
+    - kind: shorthand_property_identifier
+      regex: '^repeatedStructuredCompaction$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^repeatedStructuredCompaction$'
+    - kind: type_identifier
+      regex: '^repeatedStructuredCompaction$'

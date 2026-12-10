@@ -1,0 +1,67 @@
+# Upstream relocated the Windows terminal runtimes out of the install dir
+# for update survival and backed the whole chain out the same day. #7421
+# (509c41e2bf51, 2026-07-05) relocated the node-pty ConPTY runtime
+# outside the Windows install dir; #7463 (3cd23a13a140) kept the runtime
+# dirs a surviving daemon still uses; #7473 (f4faafa9874c) relocated the
+# daemon host image out of the install-dir kill zone; #7486
+# (f0fdd3a716c7) hid console windows for children of the node.exe-hosted
+# daemon; #7499 (8f396badafff, 2026-07-05) preloaded the daemon
+# windowsHide shim via --require. #7505 (6a4b89785cd8, 2026-07-05)
+# reverted the entire chain, and #7538 (c256a5a4172f, 2026-07-07) later
+# re-landed the survival work reworked under new names, without any of
+# the retired chain vocabulary. useConptyDll stayed live in the node-pty
+# patch and is not pinned. The JavaScript document below covers the
+# retired config-side names; keep it in sync. Fork and upstream grep
+# clean for these ids today.
+id: no-install-dir-runtime-relocation
+language: typescript
+severity: error
+message: |
+  This is the reverted Windows install-dir runtime relocation chain: #7421
+  (509c41e2bf51) moved the node-pty ConPTY runtime and the daemon host
+  out of the install dir, #7463 through #7499 extended it, and #7505
+  (6a4b89785cd8) backed the chain out the same day; #7538
+  (c256a5a4172f) later re-landed the survival work under new names.
+  Keep update survival on the live useConptyDll patch and the re-landed
+  vocabulary instead of the retired chain names.
+note: 'If the install-dir runtime relocation is genuinely needed again, add `// ast-grep-ignore: no-install-dir-runtime-relocation -- <reason>` above the match.'
+files:
+  - '**/src/main/daemon/**'
+  - '**/src/main/pty/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(IsDaemonPidAlive|NODE_PTY_NATIVE_DIR_ENV_VAR|PATCHED_APIS|RELOCATED_DAEMON_HOST_EXE|RELOCATION_COMPLETE_MARKER|aliveFor|collectInUseRuntimeVersions|copyRuntimeTree|ensureRelocatedRuntime|getRelocatedDaemonHostExecPath|installHiddenConsoleChildDefaults|installRelocatedDaemonHost|installRelocatedNodePtyNativeRuntime|isDaemonPidAliveDefault|isPlainOptionsObject|removeStaleRuntimeVersions|resolveDaemonHostSourceDir|resolveNodePtyNativeSourceDir|seedSourceDir|stubResourcesPath|withHiddenConsoleDefault|wrapChildProcessApi|writeDaemonPidFile)$'
+    - kind: property_identifier
+      regex: '^(IsDaemonPidAlive|NODE_PTY_NATIVE_DIR_ENV_VAR|PATCHED_APIS|RELOCATED_DAEMON_HOST_EXE|RELOCATION_COMPLETE_MARKER|aliveFor|collectInUseRuntimeVersions|copyRuntimeTree|ensureRelocatedRuntime|getRelocatedDaemonHostExecPath|installHiddenConsoleChildDefaults|installRelocatedDaemonHost|installRelocatedNodePtyNativeRuntime|isDaemonPidAliveDefault|isPlainOptionsObject|removeStaleRuntimeVersions|resolveDaemonHostSourceDir|resolveNodePtyNativeSourceDir|seedSourceDir|stubResourcesPath|withHiddenConsoleDefault|wrapChildProcessApi|writeDaemonPidFile)$'
+    - kind: shorthand_property_identifier
+      regex: '^(IsDaemonPidAlive|NODE_PTY_NATIVE_DIR_ENV_VAR|PATCHED_APIS|RELOCATED_DAEMON_HOST_EXE|RELOCATION_COMPLETE_MARKER|aliveFor|collectInUseRuntimeVersions|copyRuntimeTree|ensureRelocatedRuntime|getRelocatedDaemonHostExecPath|installHiddenConsoleChildDefaults|installRelocatedDaemonHost|installRelocatedNodePtyNativeRuntime|isDaemonPidAliveDefault|isPlainOptionsObject|removeStaleRuntimeVersions|resolveDaemonHostSourceDir|resolveNodePtyNativeSourceDir|seedSourceDir|stubResourcesPath|withHiddenConsoleDefault|wrapChildProcessApi|writeDaemonPidFile)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(IsDaemonPidAlive|NODE_PTY_NATIVE_DIR_ENV_VAR|PATCHED_APIS|RELOCATED_DAEMON_HOST_EXE|RELOCATION_COMPLETE_MARKER|aliveFor|collectInUseRuntimeVersions|copyRuntimeTree|ensureRelocatedRuntime|getRelocatedDaemonHostExecPath|installHiddenConsoleChildDefaults|installRelocatedDaemonHost|installRelocatedNodePtyNativeRuntime|isDaemonPidAliveDefault|isPlainOptionsObject|removeStaleRuntimeVersions|resolveDaemonHostSourceDir|resolveNodePtyNativeSourceDir|seedSourceDir|stubResourcesPath|withHiddenConsoleDefault|wrapChildProcessApi|writeDaemonPidFile)$'
+    - kind: type_identifier
+      regex: '^(IsDaemonPidAlive|NODE_PTY_NATIVE_DIR_ENV_VAR|PATCHED_APIS|RELOCATED_DAEMON_HOST_EXE|RELOCATION_COMPLETE_MARKER|aliveFor|collectInUseRuntimeVersions|copyRuntimeTree|ensureRelocatedRuntime|getRelocatedDaemonHostExecPath|installHiddenConsoleChildDefaults|installRelocatedDaemonHost|installRelocatedNodePtyNativeRuntime|isDaemonPidAliveDefault|isPlainOptionsObject|removeStaleRuntimeVersions|resolveDaemonHostSourceDir|resolveNodePtyNativeSourceDir|seedSourceDir|stubResourcesPath|withHiddenConsoleDefault|wrapChildProcessApi|writeDaemonPidFile)$'
+---
+id: no-install-dir-runtime-relocation-js
+language: javascript
+severity: error
+message: |
+  This is the reverted Windows install-dir runtime relocation chain: #7421
+  (509c41e2bf51) moved the node-pty ConPTY runtime and the daemon host
+  out of the install dir, #7463 through #7499 extended it, and #7505
+  (6a4b89785cd8) backed the chain out the same day; #7538
+  (c256a5a4172f) later re-landed the survival work under new names.
+  Keep update survival on the live useConptyDll patch and the re-landed
+  vocabulary instead of the retired chain names.
+note: 'If the install-dir runtime relocation is genuinely needed again, add `// ast-grep-ignore: no-install-dir-runtime-relocation-js -- <reason>` above the match.'
+files:
+  - '**/config/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(DAEMON_HOST_DIR|DAEMON_HOST_NODE_EXE|ensurePackagedDaemonHostNode|withStubbedExecPath)$'
+    - kind: property_identifier
+      regex: '^(DAEMON_HOST_DIR|DAEMON_HOST_NODE_EXE|ensurePackagedDaemonHostNode|withStubbedExecPath)$'
+    - kind: shorthand_property_identifier
+      regex: '^(DAEMON_HOST_DIR|DAEMON_HOST_NODE_EXE|ensurePackagedDaemonHostNode|withStubbedExecPath)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(DAEMON_HOST_DIR|DAEMON_HOST_NODE_EXE|ensurePackagedDaemonHostNode|withStubbedExecPath)$'

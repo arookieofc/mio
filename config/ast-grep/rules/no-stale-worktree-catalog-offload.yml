@@ -1,0 +1,72 @@
+# Upstream #57099 (2026-12-04) offloaded detected git worktree listing
+# classification to a worktree-catalog utility worker. #57424 reverted it
+# wholesale the same day because hosted listings went stale: meta flags were
+# never seeded per seen id, every settings event forced the in-process
+# fallback, collapsed duplicates drifted from live existence, and overtaken
+# scans answered from retired repos. #57454 re-landed it an hour later with
+# the staleness fixes the revert demanded: seenIds dedupe, a revision-gated
+# isDeepStrictEqual settings compare over worktreeVisibilityDefaults and
+# workspaceDirHistory, META_FLAG_EXISTS existence reconciliation for
+# collapsedDuplicates, overtakenRescans-bounded reruns that reacquire the
+# live repo via isCapturedRepoCurrent/findExactRepoOwner, and renderer
+# joinable/forceFresh freshness. The offload vocabulary — the host
+# transport (requestDetectedGitWorktreesFromWorker,
+# isWorktreeCatalogHostAvailable, hasLiveWorktreeCatalogWorker,
+# shutdownWorktreeCatalogWorkerTransport, setWorktreeCatalogWorkerSpawner),
+# the worker protocol and entry (createWorktreeCatalogWorkerProcessor,
+# computeWorktreeListingMetaFlags, META_FLAG_EXISTS, META_FLAG_STRONG_ORCA,
+# IMPORTED_PATHS_CACHE_MISS, setBoundedLruEntry,
+# MAX_CACHED_IMPORTED_PATH_REPOS), and the hosted builder
+# buildDetectedGitWorktreesAsync — is absent from this tree, so a match
+# means the offload is being rebuilt and must carry those fixes. The
+# pre-existing machinery the revert restored stays valid:
+# scanUntilNotOvertaken, SUPERSEDED_SCAN_RESCANS, buildDetectedGitWorktrees,
+# listDetectedWorktreesForCapturedRepo, isCapturedRepoCurrent,
+# findExactRepoOwner, getRepoExecutionHostId, UTILITY_WORKER_HOST_PAUSED,
+# createDetectedWorktreeRefreshLeaseRegistry, forceFresh, joinable. Matching
+# is by name in any syntactic shape: declarations, bare or member calls,
+# imports, property keys, shorthands, destructuring and type members. The
+# TSX document below mirrors the TypeScript one; keep them in sync.
+id: no-stale-worktree-catalog-offload
+language: typescript
+severity: error
+message: 'Upstream #57099 offloaded detected git worktree listing classification to a utility worker and #57424 reverted it the same day for stale hosted listings; #57454 re-landed it only with the staleness fixes (seenIds dedupe, revision-gated isDeepStrictEqual settings compare, META_FLAG_EXISTS existence reconciliation, overtakenRescans-bounded reruns reacquiring the live repo). These names mean the offload is being rebuilt — port the #57454 fixes with it or redesign the offload.'
+note: 'If this is a deliberate port of the fixed #57454 machinery, add `// ast-grep-ignore: no-stale-worktree-catalog-offload -- <reason>` above the match.'
+files:
+  - src/main/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(buildDetectedGitWorktreesAsync|requestDetectedGitWorktreesFromWorker|isWorktreeCatalogHostAvailable|hasLiveWorktreeCatalogWorker|shutdownWorktreeCatalogWorkerTransport|setWorktreeCatalogWorkerSpawner|installElectronWorktreeCatalogHost|createWorktreeCatalogWorkerProcessor|computeWorktreeListingMetaFlags|META_FLAG_EXISTS|META_FLAG_STRONG_ORCA|IMPORTED_PATHS_CACHE_MISS|setBoundedLruEntry|MAX_CACHED_IMPORTED_PATH_REPOS|overtakenRescans|collapsedDuplicates)$'
+    - kind: property_identifier
+      regex: '^(buildDetectedGitWorktreesAsync|requestDetectedGitWorktreesFromWorker|isWorktreeCatalogHostAvailable|hasLiveWorktreeCatalogWorker|shutdownWorktreeCatalogWorkerTransport|setWorktreeCatalogWorkerSpawner|installElectronWorktreeCatalogHost|createWorktreeCatalogWorkerProcessor|computeWorktreeListingMetaFlags|META_FLAG_EXISTS|META_FLAG_STRONG_ORCA|IMPORTED_PATHS_CACHE_MISS|setBoundedLruEntry|MAX_CACHED_IMPORTED_PATH_REPOS|overtakenRescans|collapsedDuplicates)$'
+    - kind: shorthand_property_identifier
+      regex: '^(buildDetectedGitWorktreesAsync|requestDetectedGitWorktreesFromWorker|isWorktreeCatalogHostAvailable|hasLiveWorktreeCatalogWorker|shutdownWorktreeCatalogWorkerTransport|setWorktreeCatalogWorkerSpawner|installElectronWorktreeCatalogHost|createWorktreeCatalogWorkerProcessor|computeWorktreeListingMetaFlags|META_FLAG_EXISTS|META_FLAG_STRONG_ORCA|IMPORTED_PATHS_CACHE_MISS|setBoundedLruEntry|MAX_CACHED_IMPORTED_PATH_REPOS|overtakenRescans|collapsedDuplicates)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(buildDetectedGitWorktreesAsync|requestDetectedGitWorktreesFromWorker|isWorktreeCatalogHostAvailable|hasLiveWorktreeCatalogWorker|shutdownWorktreeCatalogWorkerTransport|setWorktreeCatalogWorkerSpawner|installElectronWorktreeCatalogHost|createWorktreeCatalogWorkerProcessor|computeWorktreeListingMetaFlags|META_FLAG_EXISTS|META_FLAG_STRONG_ORCA|IMPORTED_PATHS_CACHE_MISS|setBoundedLruEntry|MAX_CACHED_IMPORTED_PATH_REPOS|overtakenRescans|collapsedDuplicates)$'
+---
+id: no-stale-worktree-catalog-offload-tsx
+language: tsx
+severity: error
+message: 'Upstream #57099 offloaded detected git worktree listing classification to a utility worker and #57424 reverted it the same day for stale hosted listings; #57454 re-landed it only with the staleness fixes (seenIds dedupe, revision-gated isDeepStrictEqual settings compare, META_FLAG_EXISTS existence reconciliation, overtakenRescans-bounded reruns reacquiring the live repo). These names mean the offload is being rebuilt — port the #57454 fixes with it or redesign the offload.'
+note: 'If this is a deliberate port of the fixed #57454 machinery, add `// ast-grep-ignore: no-stale-worktree-catalog-offload-tsx -- <reason>` above the match.'
+files:
+  - src/main/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(buildDetectedGitWorktreesAsync|requestDetectedGitWorktreesFromWorker|isWorktreeCatalogHostAvailable|hasLiveWorktreeCatalogWorker|shutdownWorktreeCatalogWorkerTransport|setWorktreeCatalogWorkerSpawner|installElectronWorktreeCatalogHost|createWorktreeCatalogWorkerProcessor|computeWorktreeListingMetaFlags|META_FLAG_EXISTS|META_FLAG_STRONG_ORCA|IMPORTED_PATHS_CACHE_MISS|setBoundedLruEntry|MAX_CACHED_IMPORTED_PATH_REPOS|overtakenRescans|collapsedDuplicates)$'
+    - kind: property_identifier
+      regex: '^(buildDetectedGitWorktreesAsync|requestDetectedGitWorktreesFromWorker|isWorktreeCatalogHostAvailable|hasLiveWorktreeCatalogWorker|shutdownWorktreeCatalogWorkerTransport|setWorktreeCatalogWorkerSpawner|installElectronWorktreeCatalogHost|createWorktreeCatalogWorkerProcessor|computeWorktreeListingMetaFlags|META_FLAG_EXISTS|META_FLAG_STRONG_ORCA|IMPORTED_PATHS_CACHE_MISS|setBoundedLruEntry|MAX_CACHED_IMPORTED_PATH_REPOS|overtakenRescans|collapsedDuplicates)$'
+    - kind: shorthand_property_identifier
+      regex: '^(buildDetectedGitWorktreesAsync|requestDetectedGitWorktreesFromWorker|isWorktreeCatalogHostAvailable|hasLiveWorktreeCatalogWorker|shutdownWorktreeCatalogWorkerTransport|setWorktreeCatalogWorkerSpawner|installElectronWorktreeCatalogHost|createWorktreeCatalogWorkerProcessor|computeWorktreeListingMetaFlags|META_FLAG_EXISTS|META_FLAG_STRONG_ORCA|IMPORTED_PATHS_CACHE_MISS|setBoundedLruEntry|MAX_CACHED_IMPORTED_PATH_REPOS|overtakenRescans|collapsedDuplicates)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(buildDetectedGitWorktreesAsync|requestDetectedGitWorktreesFromWorker|isWorktreeCatalogHostAvailable|hasLiveWorktreeCatalogWorker|shutdownWorktreeCatalogWorkerTransport|setWorktreeCatalogWorkerSpawner|installElectronWorktreeCatalogHost|createWorktreeCatalogWorkerProcessor|computeWorktreeListingMetaFlags|META_FLAG_EXISTS|META_FLAG_STRONG_ORCA|IMPORTED_PATHS_CACHE_MISS|setBoundedLruEntry|MAX_CACHED_IMPORTED_PATH_REPOS|overtakenRescans|collapsedDuplicates)$'

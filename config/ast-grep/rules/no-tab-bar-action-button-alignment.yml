@@ -1,0 +1,31 @@
+# Upstream aligned tab bar action buttons with a lifted quick
+# command toolbar class and reverted it the next day. #2737
+# (5ec39aebd1e3, 2026-05-23) added the quickCommandToolbarLiftClass
+# alignment to the tab bar quick commands, and 15b7433aeb5 (#2767,
+# 2026-05-24, revert of "Align tab bar action buttons") removed it.
+# The alignment class never came back. Fork and upstream grep clean
+# for these ids today.
+id: no-tab-bar-action-button-alignment
+language: tsx
+severity: error
+message: |
+  This is the reverted tab bar action button alignment class: #2737
+  (5ec39aebd1e3) added quickCommandToolbarLiftClass and #2767
+  (15b7433aeb5) removed it. Keep the tab bar chrome aligned with
+  the live toolbar classes.
+note: 'If the quick command toolbar lift alignment is genuinely needed again, add `// ast-grep-ignore: no-tab-bar-action-button-alignment -- <reason>` above the match.'
+files:
+  - '**/src/renderer/src/components/tab-bar/**'
+  - '**/src/renderer/src/components/tab-group/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(quickCommandToolbarLiftClass)$'
+    - kind: property_identifier
+      regex: '^(quickCommandToolbarLiftClass)$'
+    - kind: shorthand_property_identifier
+      regex: '^(quickCommandToolbarLiftClass)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(quickCommandToolbarLiftClass)$'
+    - kind: type_identifier
+      regex: '^(quickCommandToolbarLiftClass)$'

@@ -1,0 +1,15 @@
+id: no-daemon-hello-timeout
+valid:
+  - |
+    const timeout = DAEMON_RESPONSE_TIMEOUT_MS
+  - |
+    const elapsed = Date.now() - startedAt
+invalid:
+  - |
+    const retiredNoDaemonHelloTimeout = {
+      HELLO_TIMEOUT_MS: 1,
+    }
+  - |
+    const deadline = HELLO_TIMEOUT_MS
+  - |
+    client.hello(HELLO_TIMEOUT_MS)

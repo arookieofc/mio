@@ -1,0 +1,56 @@
+# Upstream added a mobile pairing paste flow with Keychain-backed
+# device tokens and reverted it the same day. #1452 (55d3a4207983,
+# 2026-05-05, "feat(mobile): pairing paste flow + Keychain-backed
+# device tokens") introduced the Keychain options, stored-host
+# loaders and pair-code extraction, and the revert 4140d6a4c0e
+# (#1474, 2026-05-05) removed them. The Keychain pairing vocabulary
+# never came back. The TSX document below mirrors the TypeScript one;
+# keep them in sync. Fork and upstream grep clean for these ids
+# today.
+id: no-keychain-pairing-tokens
+language: typescript
+severity: error
+message: |
+  This is the same-day-reverted Keychain pairing flow: #1452
+  (55d3a4207983) added the Keychain-backed device token vocabulary
+  and #1474 removed it. Keep mobile pairing on the live token store
+  without the retired Keychain helpers.
+note: 'If the Keychain-backed pairing flow is genuinely needed again, add `// ast-grep-ignore: no-keychain-pairing-tokens -- <reason>` above the match.'
+files:
+  - '**/mobile/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(KEYCHAIN_OPTIONS|loadStoredHosts|toStored)$'
+    - kind: property_identifier
+      regex: '^(KEYCHAIN_OPTIONS|loadStoredHosts|toStored)$'
+    - kind: shorthand_property_identifier
+      regex: '^(KEYCHAIN_OPTIONS|loadStoredHosts|toStored)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(KEYCHAIN_OPTIONS|loadStoredHosts|toStored)$'
+    - kind: type_identifier
+      regex: '^(KEYCHAIN_OPTIONS|loadStoredHosts|toStored)$'
+---
+id: no-keychain-pairing-tokens-tsx
+language: tsx
+severity: error
+message: |
+  This is the same-day-reverted Keychain pairing flow: #1452
+  (55d3a4207983) added the Keychain-backed device token vocabulary
+  and #1474 removed it. Keep mobile pairing on the live token store
+  without the retired Keychain helpers.
+note: 'If the Keychain-backed pairing flow is genuinely needed again, add `// ast-grep-ignore: no-keychain-pairing-tokens-tsx -- <reason>` above the match.'
+files:
+  - '**/mobile/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(extractPairCode)$'
+    - kind: property_identifier
+      regex: '^(extractPairCode)$'
+    - kind: shorthand_property_identifier
+      regex: '^(extractPairCode)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(extractPairCode)$'
+    - kind: type_identifier
+      regex: '^(extractPairCode)$'

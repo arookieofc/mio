@@ -1,0 +1,36 @@
+id: no-worktree-card-review-status
+valid:
+  - |
+    const cls = branchStatusIconClassName(status)
+    const label = passiveStatusLabel(entry)
+    if (passiveStatus(entry)) return null
+invalid:
+  - |
+    const retiredWorktreeCardReviewStatus = {
+      WorktreeCardReviewStatus: 1,
+      WorktreeCardReviewStatusProps: 1,
+      ReviewOverrides: 1,
+      compactBranchStatusIconClassName: 1,
+      getReviewStatusTooltip: 1,
+      showReviewStatus: 1,
+      showTitleRowIndicators: 1,
+    }
+  - |
+    const tooltip = getReviewStatusTooltip(review)
+    if (showReviewStatus(card)) return showTitleRowIndicators(card)
+---
+id: no-worktree-card-review-status-tsx
+valid:
+  - |
+    export function StatusLane(props: { status: string }) {
+      return <span className={branchStatusIconClassName(props.status)}>{passiveStatusLabel}</span>
+    }
+invalid:
+  - |
+    export function WorktreeCard(props: { review: unknown }) {
+      return <WorktreeCardReviewStatus className={compactBranchStatusIconClassName} overrides={ReviewOverrides} />
+    }
+  - |
+    export function WorktreeIndicators(props: { review: unknown }) {
+      return showTitleRowIndicators(props.review) ? <span>{getReviewStatusTooltip(props.review)}</span> : null
+    }

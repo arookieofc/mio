@@ -1,0 +1,49 @@
+# Upstream landed the bot group posting-order reply model in #55767
+# (5addc990a22f, 2026-12-03): finished mail replies placed in posting order
+# through a dedicated reply-record layer (storedReplyPlacement, recordMailWake),
+# a posted-replies table read through reply intents and wake queries, reply
+# refresh cursors in the command schemas, atWake flags on room rows, and
+# reply pruning in the shared transcript helpers. #56273 (e222e0908c9) rolled
+# the whole model back the same day, deleting the transcript reader, the
+# posted-replies db, and the reply-record layer, and seeding
+# bot-group-reply-intents-db.ts instead. The next day #56820 (e389b43e04b)
+# re-landed the goal in a different shape -- bounded reads under a reply
+# budget, detached replies paged independently, wake rows read back from
+# storage -- and never restored the reply-record layer or the original
+# vocabulary. 1067 commits later bot-group-reply-record.ts is still absent
+# from upstream/main. A whole-token census of the pre-rollback tree against
+# the rollback tree, upstream/main, and every fork ref finds the model's
+# runtime vocabulary dead everywhere, so pin it inside the trees where the
+# model lived.
+id: no-dropped-bot-group-posting-order-ids
+language: typescript
+severity: error
+message: |
+  These ids rebuild the bot group posting-order reply model that upstream
+  landed in #55767, rolled back the same day in #56273, and re-landed the
+  next day in #56820 in a different shape: bounded transcript reads through
+  readBotGroupReplies, wake rows listed through listBotGroupRoomReplyWakes,
+  replies posted through postBotGroupReply, and room timelines through
+  botGroupRoomTimeline -- no reply-record layer, mail-wake lifecycle,
+  refresh cursors, or room-row turn projection. Reusing the dropped ids
+  revives a model upstream deliberately replaced.
+note: 'If the dropped bot group posting-order vocabulary is genuinely needed again, add `// ast-grep-ignore: no-dropped-bot-group-posting-order-ids -- <reason>` above the match.'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(BotGroupReplyOrderSchema|BotGroupReplyRefresh|BotGroupReplyRefreshSchema|MESSAGE_WITH_POSTED_REPLY|POSTED_REPLY_COLUMNS|_postedReply|alreadyPosted|atWake|botGroupPostedReply|botGroupReplyRefresh|botGroupRoomRowTurns|earlierReads|firstSequence|hasBotGroupMailReplyWake|hasMailReplyWake|lastRecentJson|postReply|postedReply|recentJson|recordMailWake|repliesNeedPruning|replyIntent|replyRefresh|replyWakes|roomReplyWakes|settleReplyIntent|storedReplyPlacement|visibleTurns)$'
+    - kind: property_identifier
+      regex: '^(BotGroupReplyOrderSchema|BotGroupReplyRefresh|BotGroupReplyRefreshSchema|MESSAGE_WITH_POSTED_REPLY|POSTED_REPLY_COLUMNS|_postedReply|alreadyPosted|atWake|botGroupPostedReply|botGroupReplyRefresh|botGroupRoomRowTurns|earlierReads|firstSequence|hasBotGroupMailReplyWake|hasMailReplyWake|lastRecentJson|postReply|postedReply|recentJson|recordMailWake|repliesNeedPruning|replyIntent|replyRefresh|replyWakes|roomReplyWakes|settleReplyIntent|storedReplyPlacement|visibleTurns)$'
+    - kind: shorthand_property_identifier
+      regex: '^(BotGroupReplyOrderSchema|BotGroupReplyRefresh|BotGroupReplyRefreshSchema|MESSAGE_WITH_POSTED_REPLY|POSTED_REPLY_COLUMNS|_postedReply|alreadyPosted|atWake|botGroupPostedReply|botGroupReplyRefresh|botGroupRoomRowTurns|earlierReads|firstSequence|hasBotGroupMailReplyWake|hasMailReplyWake|lastRecentJson|postReply|postedReply|recentJson|recordMailWake|repliesNeedPruning|replyIntent|replyRefresh|replyWakes|roomReplyWakes|settleReplyIntent|storedReplyPlacement|visibleTurns)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(BotGroupReplyOrderSchema|BotGroupReplyRefresh|BotGroupReplyRefreshSchema|MESSAGE_WITH_POSTED_REPLY|POSTED_REPLY_COLUMNS|_postedReply|alreadyPosted|atWake|botGroupPostedReply|botGroupReplyRefresh|botGroupRoomRowTurns|earlierReads|firstSequence|hasBotGroupMailReplyWake|hasMailReplyWake|lastRecentJson|postReply|postedReply|recentJson|recordMailWake|repliesNeedPruning|replyIntent|replyRefresh|replyWakes|roomReplyWakes|settleReplyIntent|storedReplyPlacement|visibleTurns)$'
+    - kind: type_identifier
+      regex: '^(BotGroupReplyOrderSchema|BotGroupReplyRefresh|BotGroupReplyRefreshSchema|MESSAGE_WITH_POSTED_REPLY|POSTED_REPLY_COLUMNS|_postedReply|alreadyPosted|atWake|botGroupPostedReply|botGroupReplyRefresh|botGroupRoomRowTurns|earlierReads|firstSequence|hasBotGroupMailReplyWake|hasMailReplyWake|lastRecentJson|postReply|postedReply|recentJson|recordMailWake|repliesNeedPruning|replyIntent|replyRefresh|replyWakes|roomReplyWakes|settleReplyIntent|storedReplyPlacement|visibleTurns)$'
+files:
+  - '**/mobile/src/bots/**'
+  - '**/src/main/bots/**'
+  - '**/src/main/runtime/orchestration/db/bot-groups/**'
+  - '**/src/main/runtime/rpc/methods/**'
+  - '**/src/renderer/src/components/bots/**'
+  - '**/src/shared/bots/**'

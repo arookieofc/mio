@@ -1,0 +1,36 @@
+# Upstream canonicalized persisted PTY hydration for the grok stale
+# pane-width fix and reverted it the same day: #13060 (58531e4caa7a,
+# 2026-08-07, "Fix grok stale pane width") added
+# collectPersistedTerminalPtyIds to walk the persisted rows while
+# canonicalPtyIds and canonicalTerminalIds projected the canonical ids in
+# the terminals store slice; #13098 (7a867f12aac, 2026-08-07) reverted it
+# the same day. The reland (#13132, 68b6e9f70df, 2026-08-09) canonicalized
+# hydration with fresh vocabulary and never touched these ids.
+# runMirrorStepRef stayed live and is not pinned. Fork and upstream grep
+# clean for these ids today.
+id: no-canonical-pty-hydration-ids
+language: typescript
+severity: error
+message: |
+  This is the same-day-reverted canonical PTY hydration vocabulary: #13060
+  (58531e4caa7a) added the canonical id projection to the terminals store
+  slice, and #13098 (7a867f12aac) backed it out before release. The later
+  reland (#13132, 68b6e9f70df) canonicalized hydration with fresh
+  vocabulary and none of these ids ever came back. Keep the live
+  runMirrorStepRef hydration steps instead of reintroducing the canonical
+  id projection.
+note: 'If canonical id projection is genuinely needed again, add `// ast-grep-ignore: no-canonical-pty-hydration-ids -- <reason>` above the match.'
+files:
+  - '**/src/renderer/src/store/slices/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(canonicalPtyIds|canonicalTerminalIds|collectPersistedTerminalPtyIds)$'
+    - kind: property_identifier
+      regex: '^(canonicalPtyIds|canonicalTerminalIds|collectPersistedTerminalPtyIds)$'
+    - kind: shorthand_property_identifier
+      regex: '^(canonicalPtyIds|canonicalTerminalIds|collectPersistedTerminalPtyIds)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(canonicalPtyIds|canonicalTerminalIds|collectPersistedTerminalPtyIds)$'
+    - kind: type_identifier
+      regex: '^(canonicalPtyIds|canonicalTerminalIds|collectPersistedTerminalPtyIds)$'

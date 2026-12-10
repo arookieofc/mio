@@ -1,0 +1,114 @@
+id: no-ssh-reattach-occupancy-ids
+valid:
+  - |
+    const incarnationId: PtyIncarnationId = expectedIncarnationId
+    const ptyId = currentPtyId(session)
+    const proof = exitProof
+    const write = writePtyInput(session, data, { accepted: writePtyInputAccepted })
+    const deadline = withDeadline(HEALTH_CHECK_TIMEOUT_MS)
+    const pid = readVerifiedDaemonPid(socketPath)
+invalid:
+  - |
+    const retiredSshReattachOccupancy = {
+      CLASSIFICATION_EVIDENCE_MIN_MS: 1,
+      COMPACT_ACTIONS_MAX_WIDTH_PX: 1,
+      DAEMON_SELF_SPAWNED_PTY_COMMANDS: 1,
+      DaemonDegradedNotice: 1,
+      DaemonLaunchMode: 1,
+      DaemonOccupancy: 1,
+      DaemonOccupancyDeps: 1,
+      DaemonPtyOwnership: 1,
+      DaemonPtyOwnershipDeps: 1,
+      DisconnectedBannerVariant: 1,
+      LegacyExpectedPtyIdentity: 1,
+      MACOS_LOGIN_WRAPPER_PREFIX: 1,
+      MAX_REMEMBERED_PTY_EXITS: 1,
+      OCCUPANCY_CONNECT_BUDGET_MS: 1,
+      OCCUPANCY_REQUEST_BUDGET_MS: 1,
+      POSIX_OWNERSHIP_PROBE_DEADLINE_MS: 1,
+      PTY_EXIT_CODE_OBSERVED_GONE: 1,
+      PTY_OWNERSHIP_PROBE_ATTEMPTS: 1,
+      PtyWriteFence: 1,
+      REQUEST_TIMED_OUT: 1,
+      SSH_PTY_EXITED_ERROR: 1,
+      SSH_PTY_EXITED_MESSAGE: 1,
+      SSH_REJECTED_PTY_RECOVERY_PARK_MS: 1,
+      SSH_SOURCE_RESTORE_REQUIRED_ERROR: 1,
+      SYNTHESIZED_PTY_INCARNATION_PREFIX: 1,
+      TerminalPaneDisconnectedBanner: 1,
+      VisibleRecoveryPhase: 1,
+      WEDGED_DAEMON_CLASSIFICATION_BUDGET_MS: 1,
+      activePaneShowsUnreachableCard: 1,
+      askDaemonWhatItHosts: 1,
+      attachIdentityMismatches: 1,
+      bindPaneShell: 1,
+      bindingsBefore: 1,
+      buildSshPtyReconnectAttachParams: 1,
+      clientUnderstandsExitProof: 1,
+      collectLivePtyDescendants: 1,
+      connectBudgetMs: 1,
+      countLiveSessionsOverIpc: 1,
+      currentLeases: 1,
+      daemonLooksUnreachable: 1,
+      describeOccupancy: 1,
+      divertToUnreachableCard: 1,
+      findLeafBinding: 1,
+      formatPtyExitedError: 1,
+      hasLiveLease: 1,
+      holdIncumbentDaemon: 1,
+      inspectDaemonPtyOwnership: 1,
+      isCurrentPtyWrite: 1,
+      isDaemonSelfSpawnedPty: 1,
+      isLivePtySessionLeader: 1,
+      isNewerSshRemotePtyLease: 1,
+      isProvenSshSessionGoneError: 1,
+      isPtyProvenGoneForReplacement: 1,
+      isRelayAttestedPtyIncarnationId: 1,
+      isSshPtyExitedError: 1,
+      isSshPtyExitedMessage: 1,
+      isSshPtyIdentityMismatchMessage: 1,
+      isSshSourceRestoreRequiredError: 1,
+      isStrandedLoginWrapper: 1,
+      isSupersededPtyId: 1,
+      legacyExpectedIdentityForLease: 1,
+      mayHaveCreatedTheSession: 1,
+      ownerForDaemonOwnedOperation: 1,
+      parseMatchingPtyExitedError: 1,
+      parsePtyExitedError: 1,
+      patientConnectBudgetMs: 1,
+      probeOnce: 1,
+      raiseOccupancyWithProcessEvidence: 1,
+      republishIfDeclined: 1,
+      resolveDaemonOccupancy: 1,
+      resolveOccupancyOverIpc: 1,
+      resolvePaneShellTabId: 1,
+      runRecoveryAction: 1,
+      terminatedLeaseIds: 1,
+      useCompactDisconnectedBannerActions: 1,
+      winnerByPane: 1,
+    }
+  - |
+    const attach = buildSshPtyReconnectAttachParams(pane, legacyExpectedIdentityForLease(lease))
+    const occupancy = await resolveDaemonOccupancy({ probe: probeOnce, budgetMs: OCCUPANCY_CONNECT_BUDGET_MS })
+    const fence = new PtyWriteFence(bindPaneShell, findLeafBinding(pane))
+    raiseOccupancyWithProcessEvidence(occupancy, isDaemonSelfSpawnedPty(process))
+---
+id: no-ssh-reattach-occupancy-ids-tsx
+valid:
+  - |
+    export function WaitingPane(props: { ptyId: string }) {
+      return <div data-pty={props.ptyId}>waiting for {props.ptyId}</div>
+    }
+invalid:
+  - |
+    export function PaneBanner(props: { phase: VisibleRecoveryPhase }) {
+      return <TerminalPaneDisconnectedBanner phase={props.phase} notice={DaemonDegradedNotice} />
+    }
+  - |
+    export function PaneActions() {
+      return (
+        <div style={{ maxWidth: COMPACT_ACTIONS_MAX_WIDTH_PX }}>
+          {activePaneShowsUnreachableCard(pane) ? useCompactDisconnectedBannerActions() : runRecoveryAction('reconnect')}
+        </div>
+      )
+    }

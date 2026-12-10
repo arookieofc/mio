@@ -1,0 +1,52 @@
+id: no-codex-shared-request-deadline-retirement
+valid:
+  - |
+    const OPENS_THREAD = new Set(['thread/start', 'thread/resume', 'thread/fork'])
+    export function openTimeoutFor(method: string, timeoutMs?: number): number | null {
+      const opensThread = OPENS_THREAD.has(method)
+      if (opensThread) return null
+      return timeoutMs === undefined ? DEFAULT_CODEX_REQUEST_TIMEOUT_MS : timeoutMs
+    }
+  - |
+    import { retiringHungCodexServers } from './codex-shared-server-hang-watch'
+    export function startSharedServer(connect: unknown, start: (c: unknown) => unknown) {
+      return start(retiringHungCodexServers(connect))
+    }
+  - |
+    export function shouldStopIfAlone(openLeases: number, hadHandoff: boolean): boolean {
+      return openLeases === 0 && !hadHandoff
+    }
+invalid:
+  - |
+    import { withCodexSharedRequestDeadlines } from './codex-shared-server-request-deadline'
+    export function startSharedServer(connect: unknown, server: { requestTimedOut: () => void }) {
+      return withCodexSharedRequestDeadlines(connect, server.requestTimedOut)
+    }
+  - |
+    import { opensCodexSharedThread, codexSharedRequestTimeoutMs } from './codex-shared-server-request-deadline'
+    export function leaseTimeoutFor(method: string, timeoutMs?: number): number | null {
+      if (opensCodexSharedThread(method)) return null
+      return codexSharedRequestTimeoutMs(timeoutMs)
+    }
+  - |
+    import {
+      canRetireAfterCodexRequestDeadline,
+      stopSharedCodexServer,
+      stopSharedCodexServerIfAlone,
+    } from './codex-shared-server-retirement'
+    export async function retire(server: unknown, lease: unknown, deadlineMissed: boolean) {
+      if (canRetireAfterCodexRequestDeadline(server, deadlineMissed)) {
+        return stopSharedCodexServer(server)
+      }
+      return stopSharedCodexServerIfAlone(server, lease, deadlineMissed)
+    }
+  - |
+    export class CodexSharedServerKeep {
+      hasHandedOffWork = false
+      deadlineMissed = false
+    }
+  - |
+    export function summarizeKeep(keep: { hasHandedOffWork: boolean }, server: { deadlineMissed: boolean }) {
+      const { hasHandedOffWork } = keep
+      return { hasHandedOffWork, deadlineMissed: server.deadlineMissed }
+    }

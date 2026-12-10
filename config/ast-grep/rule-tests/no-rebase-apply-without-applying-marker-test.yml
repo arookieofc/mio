@@ -1,0 +1,16 @@
+id: no-rebase-apply-without-applying-marker
+valid:
+  - "export async function readOperationInProgress(worktreePath: string, options: GitRuntimeOptions = {}): Promise<Operation | null> { const gitDir = await resolveGitDir(worktreePath, options); const rebaseApplyDir = path.join(gitDir, 'rebase-apply'); return (await pathExists(path.join(rebaseApplyDir, 'applying'))) ? 'git am' : 'rebase' }"
+  - "async function readRebaseState(gitDir: string): Promise<string | null> { return (await pathExists(path.join(gitDir, 'rebase-apply'))) ? 'rebase' : null }"
+  - "const readOperationInProgress = async (worktreePath: string, options: GitRuntimeOptions = {}): Promise<Operation | null> => { const gitDir = await resolveGitDir(worktreePath, options); const rebaseApplyDir = path.join(gitDir, 'rebase-apply'); if (await pathExists(path.join(rebaseApplyDir, 'applying'))) { return 'git am' } return 'rebase' }"
+invalid:
+  - "export async function readOperationInProgress(worktreePath: string, options: GitRuntimeOptions = {}): Promise<Operation | null> { const gitDir = await resolveGitDir(worktreePath, options); if (await pathExists(path.join(gitDir, 'rebase-apply'))) { return 'rebase' } return null }"
+  - "const readOperationInProgress = async (gitDir: string): Promise<string | null> => { return (await pathExists(path.join(gitDir, 'rebase-apply'))) ? 'rebase' : null }"
+---
+id: no-rebase-apply-without-applying-marker-tsx
+valid:
+  - "export async function readOperationInProgress(worktreePath: string, options: GitRuntimeOptions = {}): Promise<Operation | null> { const gitDir = await resolveGitDir(worktreePath, options); const rebaseApplyDir = path.join(gitDir, 'rebase-apply'); return (await pathExists(path.join(rebaseApplyDir, 'applying'))) ? 'git am' : 'rebase' }"
+  - "function classifyConflictOperation(gitDir: string): string { return pathExists(path.join(gitDir, 'rebase-apply')) ? 'rebase' : 'none' }"
+invalid:
+  - "export async function readOperationInProgress(worktreePath: string): Promise<string | null> { const gitDir = await resolveGitDir(worktreePath); if (await pathExists(path.join(gitDir, 'rebase-apply'))) { return 'rebase' } return null }"
+  - "const readOperationInProgress = async (gitDir: string): Promise<string | null> => (await pathExists(path.join(gitDir, 'rebase-apply'))) ? 'rebase' : null"

@@ -1,0 +1,33 @@
+# Upstream #45217 (cab7a6d4c6ff, 2026-11-19 23:31) removed regex
+# lookbehind so the paired mobile-web bundle loads on iOS 16.0-16.3:
+# shell and code matching moved into shell-text-matches.ts (shellMatches,
+# replaceShellMatches, shellReadsMatchHere) and sticky regex acceptance
+# into regex-accepted-matches.ts (acceptedMatches, stickyMatchesWhere),
+# with the AFTER_WORD_OR_NAME_DOT boundary pattern in the filler-words
+# module. #45332 (5050672ec2d3, 00:22 the next day) reverted it - the
+# lookbehind regexes came back - and both files plus the boundary names
+# died. QUOTED_OR_COMMENT predates the pair and stays live, so it is
+# not pinned.
+id: no-reverted-shell-sticky-text-matches
+language: typescript
+severity: error
+message: |
+  This is the lookbehind-free shell and sticky text matching upstream
+  added in #45217 (cab7a6d4c6ff) and reverted the next day in #45332
+  (5050672ec2d3), restoring the lookbehind regexes the paired iOS bundle
+  could not parse. Do not reintroduce the retired matcher helpers.
+note: 'If the lookbehind regexes must be avoided again, add `// ast-grep-ignore: no-reverted-shell-sticky-text-matches -- <reason>` above the match.'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(shellMatches|replaceShellMatches|shellReadsMatchHere|acceptedMatches|stickyMatchesWhere|AFTER_WORD_OR_NAME_DOT)$'
+    - kind: property_identifier
+      regex: '^(shellMatches|replaceShellMatches|shellReadsMatchHere|acceptedMatches|stickyMatchesWhere|AFTER_WORD_OR_NAME_DOT)$'
+    - kind: shorthand_property_identifier
+      regex: '^(shellMatches|replaceShellMatches|shellReadsMatchHere|acceptedMatches|stickyMatchesWhere|AFTER_WORD_OR_NAME_DOT)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(shellMatches|replaceShellMatches|shellReadsMatchHere|acceptedMatches|stickyMatchesWhere|AFTER_WORD_OR_NAME_DOT)$'
+    - kind: type_identifier
+      regex: '^(shellMatches|replaceShellMatches|shellReadsMatchHere|acceptedMatches|stickyMatchesWhere|AFTER_WORD_OR_NAME_DOT)$'
+files:
+  - '**/src/shared/**'

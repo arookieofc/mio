@@ -1,0 +1,45 @@
+# Upstream landed the layout-owner design as a dormant merge stripped from
+# shipped builds in #53177 (b2d547757a3a, 623 files +33537/-5349), gated its
+# leaking pieces behind ORCA_LAYOUT_OWNER_IS_MAIN in #56190 (9269b3fbda0,
+# 7 files +348/-46), reverted both in #56208 (7eb6e255a18, 623 files), and
+# relanded the work switched off by default in #56240 (034dfff56e4, 960
+# files +96281/-6521); the reland is in upstream/main with no later revert.
+# It rebuilt the layer on replacement vocabulary instead of the dormant-era
+# ids: RefsIndex became SessionRefsIndex, extracted to
+# workspace-layout-session-refs-cache.ts with a verifyCachedSessionRefsIndex
+# oracle, projectTerminalSurfaces gave way to the DirectSliceProjection and
+# ProjectionStore family in terminal-surface-index.ts, and the frame-removed
+# workspacesLeft residue helper was restructured away. A whole-token census
+# of the land patch against the reland tree, upstream/main, and every fork
+# ref finds exactly these four ids land-introduced and dead everywhere, so
+# pin them inside the three trees where the dormant merge introduced them.
+id: no-dropped-dormant-layout-merge-ids
+language: typescript
+severity: error
+message: |
+  These ids rebuild the dormant layout-owner merge vocabulary that upstream
+  landed in #53177, guarded in #56190, reverted in #56208, and relanded in
+  #56240 with the path switched off by default -- on replacement names. The
+  live design keeps session refs in SessionRefsIndex inside
+  workspace-layout-session-refs-cache.ts with a verifyCachedSessionRefsIndex
+  oracle, projects terminal surfaces through the DirectSliceProjection
+  family, and computes frame-removed workspace residue without a
+  workspacesLeft helper. Reusing the dropped ids revives a superseded
+  dormant-era layer upstream deliberately did not keep.
+note: 'If the dormant layout-owner vocabulary is genuinely needed again, add `// ast-grep-ignore: no-dropped-dormant-layout-merge-ids -- <reason>` above the match.'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(RefsIndex|projectTerminalSurfaces|sessionRefs|workspacesLeft)$'
+    - kind: property_identifier
+      regex: '^(RefsIndex|projectTerminalSurfaces|sessionRefs|workspacesLeft)$'
+    - kind: shorthand_property_identifier
+      regex: '^(RefsIndex|projectTerminalSurfaces|sessionRefs|workspacesLeft)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(RefsIndex|projectTerminalSurfaces|sessionRefs|workspacesLeft)$'
+    - kind: type_identifier
+      regex: '^(RefsIndex|projectTerminalSurfaces|sessionRefs|workspacesLeft)$'
+files:
+  - '**/src/main/runtime/terminal/surface/**'
+  - '**/src/renderer/src/runtime/workspace-layout/**'
+  - '**/src/shared/workspace-layout/persistence/**'

@@ -1,0 +1,29 @@
+# Upstream guarded terminal shortcuts per worktree with an initialized
+# worktrees ref and reverted it the same day. #542 (0a6ab884b846,
+# 2026-04-12, "fix: terminal shortcuts firing in wrong worktree")
+# introduced initializedWorktreesRef, and the revert 0569eb46a61 (#546,
+# 2026-04-12) removed it. The initialized-worktrees guard never came back.
+# Fork and upstream grep clean for these ids today.
+id: no-initialized-worktrees-ref
+language: tsx
+severity: error
+message: |
+  This is the same-day-reverted worktree shortcut guard: #542
+  (0a6ab884b846) added initializedWorktreesRef and #546 (0569eb46a61)
+  removed it. Route shortcuts through the live active-worktree check
+  without the retired ref.
+note: 'If the initialized-worktrees shortcut guard is genuinely needed again, add `// ast-grep-ignore: no-initialized-worktrees-ref -- <reason>` above the match.'
+files:
+  - '**/src/renderer/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(initializedWorktreesRef)$'
+    - kind: property_identifier
+      regex: '^(initializedWorktreesRef)$'
+    - kind: shorthand_property_identifier
+      regex: '^(initializedWorktreesRef)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(initializedWorktreesRef)$'
+    - kind: type_identifier
+      regex: '^(initializedWorktreesRef)$'

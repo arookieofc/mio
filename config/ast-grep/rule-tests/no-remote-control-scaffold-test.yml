@@ -1,0 +1,27 @@
+id: no-remote-control-scaffold
+valid:
+  - |
+    const sessions = listActiveSessions(store)
+  - |
+    const mode = transportModeForHost(host)
+invalid:
+  - |
+    const retiredNoRemoteControlScaffold = {
+      DEFAULT_PAIRING_TTL_MS: 1,
+      RemoteControlCapability: 1,
+      RemoteControlClientCommand: 1,
+      RemoteControlPairingState: 1,
+      RemoteControlServerEvent: 1,
+      RemoteControlService: 1,
+      RemoteControlSession: 1,
+      RemoteControlSnapshot: 1,
+      RemoteControlTransportMode: 1,
+      buildCapabilities: 1,
+      buildRemoteControlSessions: 1,
+      compareRemoteControlSessions: 1,
+      createPairingState: 1,
+    }
+  - |
+    const service = new RemoteControlService(bridge)
+  - |
+    const snapshot: RemoteControlSnapshot = captureRemoteState()

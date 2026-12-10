@@ -1,0 +1,47 @@
+id: no-reverted-bot-item-needs-you-jump
+valid:
+  - |
+    import { useBotItemView, BotItemViewRead, rereadBotItemView } from './use-bot-item-view'
+  - |
+    import { BotItemNeedsYouCounts, BotNeedsYouCounts, NeedsYouBadgeCount } from '../../main/bots/needs-you-counts'
+  - |
+    const needsYou = rowNeedsYou(row)
+    const shown = stateNeedsYou(state)
+  - |
+    const RETIRED_ITEM_JUMP_NAMES = [
+      'createBotItemNeedsYouWatch',
+      'useBotItemNeedsYouJump',
+      'BotItemReplyButton'
+    ]
+invalid:
+  - |
+    import { createBotItemNeedsYouWatch, BotItemNeedsYouWatch, BotItemNeedsYouPlace, BotItemNeedsYouJumpState } from './bot-item-needs-you-watch'
+  - |
+    import { BotItemNeedsYouJump, useBotItemNeedsYouJump, BotItemReplyButton } from './BotItemReplyJump'
+  - |
+    export function BotItemNeedsYouMark(props: { itemId: string }) {
+      return null
+    }
+  - |
+    export function BotItemNeedsYouMarkBox(props: { top: number }) {
+      return null
+    }
+  - |
+    export function useBotItemNeedsYouJump(itemId: string): void {}
+  - |
+    export function botItemNeedsYouEntryKey(item: { botId: string }): string {
+      return item.botId
+    }
+  - |
+    const BOT_ITEM_NEEDS_YOU_TOP_ATTRIBUTE = 'data-bot-item-needs-you-top'
+  - |
+    const made = item.botItemMadeAt
+  - |
+    export type BotItemNeedsYouJumpState = 'idle' | 'jumping'
+  - |
+    let jump: BotItemNeedsYouJumpState
+  - |
+    const header = { botItemMadeAt, BotItemReplyButton }
+    const attrs = { BOT_ITEM_NEEDS_YOU_TOP_ATTRIBUTE: top, botItemNeedsYouEntryKey: key }
+  - |
+    const { botItemMadeAt: itemMadeAt, botItemNeedsYouEntryKey: entryKey } = activity

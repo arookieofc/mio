@@ -1,0 +1,64 @@
+id: no-stale-terminal-pixel-repair
+valid:
+  - |
+    const terminal = createTerminal(session)
+  - |
+    terminal.focus()
+invalid:
+  - |
+    const retiredNoStaleTerminalPixelRepair = {
+      AtlasRecoveryBurstCallbacks: 1,
+      HiddenOutputWindow: 1,
+      REAL_CLAUDE_PROBE_CYCLES: 1,
+      REFRESH_REPAIR_DIFF_RATIO: 1,
+      REVEAL_RECOVERY_TIMEOUT_MS: 1,
+      RecoveryCounterWindow: 1,
+      RefreshRepairProbe: 1,
+      SIBLING_COLOR_PIXEL_DELTA: 1,
+      SIBLING_COLOR_PIXEL_FLOOR: 1,
+      STRETCHED_HIDDEN_OUTPUT_FALLBACK_MS: 1,
+      TAB_A_MARKER: 1,
+      TAB_B_COLOR: 1,
+      TAB_B_GLYPHS: 1,
+      TAB_B_MARKER: 1,
+      TabBufferProbe: 1,
+      TabIdentity: 1,
+      TerminalRecoveryTestWindow: 1,
+      TimeoutStretchWindow: 1,
+      VISUAL_OVERLAP_PROBE_CYCLES: 1,
+      attachArtifact: 1,
+      captureTabScreen: 1,
+      corruptTabAtlas: 1,
+      countColorPixels: 1,
+      ensureThreeTerminalTabs: 1,
+      ensureTwoTerminalTabs: 1,
+      injectHiddenTuiFrame: 1,
+      instrumentTabResetCounters: 1,
+      isVisibilityRecoverySuppressedForTest: 1,
+      readTabBufferProbe: 1,
+      readTabIdentity: 1,
+      readTabResetCount: 1,
+      readTabResetSnapshot: 1,
+      refreshActiveTabAndCompare: 1,
+      resetAndRefreshTab: 1,
+      restoreFiveHundredMillisecondTimeouts: 1,
+      scheduleTerminalVisibilityWebglRecovery: 1,
+      setTerminalGpuOn: 1,
+      setVisibilityRecoverySuppressed: 1,
+      startClaudeEditSession: 1,
+      startTuiStream: 1,
+      stretchFiveHundredMillisecondTimeouts: 1,
+      waitForTerminalManagerOnTab: 1,
+      waitForTwoAnimationFrames: 1,
+      waitForWebglOnTab: 1,
+      writeDenseStaticFrame: 1,
+      writeSparsePromptFrame: 1,
+    }
+  - |
+    const probe = new RefreshRepairProbe()
+  - |
+    const window = new RecoveryCounterWindow()
+  - |
+    const ratio = REFRESH_REPAIR_DIFF_RATIO
+  - |
+    probe.run(REAL_CLAUDE_PROBE_CYCLES)

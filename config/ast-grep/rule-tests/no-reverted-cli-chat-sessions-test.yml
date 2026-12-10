@@ -1,0 +1,56 @@
+id: no-reverted-cli-chat-sessions
+valid:
+  - |
+    const transcript = chatTranscript(sessionId)
+  - |
+    export type ChatTranscript = { rows: unknown[] }
+  - |
+    export async function waitForChat(id: string): Promise<void> {}
+  - |
+    export const DEFAULT_READ_LIMIT = 20
+  - |
+    const RETIRED_CLI_CHAT_NAMES = [
+      'listChatSessions',
+      'parseChatSessionSelector',
+      'formatChatList',
+      'formatChatRead',
+      'AgentSessionWorkState',
+      'chatWorkStateReader'
+    ]
+invalid:
+  - |
+    import { listChatSessions, parseChatSessionSelector } from '../chat-sessions'
+  - |
+    export function formatChatList(sessions: ChatSessionEntry[]): string {
+      return ''
+    }
+  - |
+    export function formatChatRead(entry: ChatTranscriptEntry): string {
+      return ''
+    }
+  - |
+    export type AgentSessionWorkState = { working: boolean; actionablePrompt: boolean }
+  - |
+    export type ChatWorkState = { working?: boolean }
+    export function chatWorkStateReader(store: unknown): () => ChatWorkState {
+      return () => ({})
+    }
+  - |
+    export async function readSettledTurn(): Promise<unknown> {
+      return null
+    }
+  - |
+    export function formatSettled(result: unknown): string {
+      return ''
+    }
+  - |
+    export function explainChatRefusal(result: unknown): string {
+      return ''
+    }
+  - |
+    const sessions = await listChatSessions(client)
+    const selector = parseChatSessionSelector(arg)
+  - |
+    const tools = { listChatSessions, formatChatRead }
+  - |
+    const { formatChatList, readSettledTurn } = cli

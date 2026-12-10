@@ -1,0 +1,80 @@
+# A background worktree create must contain executeWorktreeCreation's rejection:
+# completeWorktreeCreation is the only remover of the pending creation entry, so an
+# escaped throw strands it. Upstream #20175 ("fix(workspaces): complete a worktree
+# create when a post-create step throws", 70a588c8bf06, squash-landed 2026-09-11)
+# reached that guarantee through a rework. The function's try/catch ended once
+# createWorktree resolved, and all three call sites fired it with a bare `void
+# executeWorktreeCreation(...)` and no .catch, so every unguarded post-create step --
+# activateAndRevealWorktree, ensureWorktreeHasInitialTerminal,
+# ensureWebRuntimeWorktreeTerminalAfterWake (all synchronous), and
+# launchStructuredWorktreeSession's sync prologue -- could throw past it. The pending
+# entry and activePendingCreationId stayed set: the creation surface remained up,
+# workspaceChromeActive went false, and the finished workspace rendered no tab chrome
+# while its panes mounted invisibly behind the panel, clearing only when a workspace
+# switch nulled the pointer -- silently, no toast, no error state.
+#
+# The rework landed in rounds: each follow-up step gained its own guard with the skip
+# paths' fallbacks and a throw from the structured launch read as a failed launch,
+# and all three call sites gained a .catch backstop (startWorktreeCreation) routing
+# escapes to a visible error state plus toast; the next round recovered the terminal
+# after partial activation, trusting a primary tab only from a fresh seed or a
+# stamped agent tab rather than default-tab ordering; the round after preserved the
+# stamped launch tab on that recovery.
+#
+# The fork carries the final shape: workspace/creation/worktree-creation-flow.ts wraps
+# its single call in startWorktreeCreation whose .catch routes to
+# showWorktreeCreationError, and the execute file guards every post-create step. The
+# rule pins the deleted call-site shapes -- the void-marked fire-and-forget (which
+# cannot coexist with a .catch chain: void's operand would be a member expression)
+# and the bare call as a statement. Awaited calls, .catch chains, and the function's
+# own declaration stay legal.
+#
+# ast-grep applies a rule only to files of its own language, so the *.tsx
+# entry in files below never reached component files until this gained a
+# TSX document; the TSX document at the end mirrors this one. Keep the two
+# documents in sync.
+id: no-uncaught-worktree-creation
+language: typescript
+severity: error
+message: |
+  executeWorktreeCreation removes the pending creation entry only by completing, so
+  an uncaught rejection strands the creation surface over a finished workspace with
+  no error shown (upstream #20175). Fire it through startWorktreeCreation, or attach
+  a .catch that routes the failure to a visible error state.
+note: 'If a site genuinely needs the uncaught fire, add `// ast-grep-ignore: no-uncaught-worktree-creation -- <reason>` above the match.'
+files:
+  - 'src/renderer/**/*.ts'
+  - 'src/renderer/**/*.tsx'
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  any:
+    - pattern: 'void executeWorktreeCreation($$$)'
+    - kind: expression_statement
+      has:
+        pattern: 'executeWorktreeCreation($$$)'
+---
+id: no-uncaught-worktree-creation-tsx
+language: tsx
+severity: error
+message: |
+  executeWorktreeCreation removes the pending creation entry only by completing, so
+  an uncaught rejection strands the creation surface over a finished workspace with
+  no error shown (upstream #20175). Fire it through startWorktreeCreation, or attach
+  a .catch that routes the failure to a visible error state.
+note: 'If a site genuinely needs the uncaught fire, add `// ast-grep-ignore: no-uncaught-worktree-creation-tsx -- <reason>` above the match.'
+files:
+  - 'src/renderer/**/*.ts'
+  - 'src/renderer/**/*.tsx'
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  any:
+    - pattern: 'void executeWorktreeCreation($$$)'
+    - kind: expression_statement
+      has:
+        pattern: 'executeWorktreeCreation($$$)'

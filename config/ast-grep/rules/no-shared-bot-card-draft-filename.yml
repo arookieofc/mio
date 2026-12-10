@@ -1,0 +1,33 @@
+# Upstream #56222 (91cbe895426, 2026-12-03) taught Slack bots to answer with
+# rich reply cards and drafted every card as a fixed card.json in the bot's
+# working folder, posting it with `bot reply --card-file card.json`. Threads
+# share that folder, so concurrent replies overwrote each other's drafts.
+# #56344 (74623ca9ba3, 2026-12-03) reverted the whole card guidance; #56782
+# (42cb08d74fcf, 2026-12-04) re-landed it with a fresh UUID draft filename
+# per reply (slack-card-UUID.json) so drafts never collide. The fixed-name
+# convention has stayed dead in every upstream ref since the re-land, and
+# this fork carries no card-draft guidance at all. Do not reintroduce a
+# shared fixed card draft filename.
+id: no-shared-bot-card-draft-filename
+language: typescript
+severity: error
+message: |
+  This is the shared fixed card draft filename from upstream #56222
+  (91cbe895426): bot guidance drafted each reply card as card.json in the
+  bot's working folder and posted it with `bot reply --card-file card.json`,
+  but threads share that folder, so concurrent replies overwrote each
+  other's drafts. #56344 (74623ca9ba3) reverted the card guidance and
+  #56782 (42cb08d74fcf) re-landed it with a fresh UUID draft filename per
+  reply. Draft each card under a unique per-reply path and pass that path
+  to --card-file instead of a shared fixed name.
+note: 'If a shared fixed card draft filename is genuinely wanted, add `// ast-grep-ignore: no-shared-bot-card-draft-filename -- <reason>` above the match.'
+files:
+  - '**/src/**'
+rule:
+  any:
+    - all:
+        - kind: string
+        - regex: 'card-file card[.]json'
+    - all:
+        - kind: template_string
+        - regex: 'card-file card[.]json'

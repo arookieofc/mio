@@ -1,0 +1,38 @@
+# Upstream fixed duplicate editor tabs for the same Mac file on
+# 2026-12-02 in #55069 (f31d71fb3a3, 7 files +69/-72): editor-file-ids
+# gained findLocalMacOpenEditFileAlias, matching an already-open edit
+# tab by the composed spelling of its path on Mac behind user-agent and
+# paired-window guards. applyOpenFileToState renamed its exact/WSL tab
+# match to exactOrWslMatch and fell back to that alias (a preferExact
+# option drove the file explorer's preview promotion), while openFile
+# started returning the opened file id, retiring the post-hoc
+# getOpenedEditFileIdAfterOpen and findMarkdownPreviewOpenedEditFileId
+# lookups. #55285 (cf079079139) reverted all 7 files ~9h later in an
+# exact diffstat mirror, restoring the exact/WSL-only existing find and
+# the post-hoc id lookups. Nothing rebuilt it: a pickaxe across the
+# 1388 commits since finds none of these ids, and upstream main still
+# matches open-file tabs without any alias or composed-spelling logic.
+id: no-mac-open-edit-file-alias
+language: typescript
+severity: error
+message: |
+  These ids rebuild the Mac composed-spelling edit-tab alias reuse
+  landed in #55069 and reverted the same day in #55285; open-file tab
+  matching stays the exact/WSL existing find. Do not rebuild it.
+note: 'If a Mac duplicate-tab fix is genuinely needed again, add `// ast-grep-ignore: no-mac-open-edit-file-alias -- <reason>` above the match.'
+files:
+  - '**/src/renderer/src/components/editor/markdown-preview/**'
+  - '**/src/renderer/src/components/right-sidebar/file-explorer/**'
+  - '**/src/renderer/src/store/slices/editor/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(findLocalMacOpenEditFileAlias|exactOrWslMatch|preferExact)$'
+    - kind: property_identifier
+      regex: '^(findLocalMacOpenEditFileAlias|exactOrWslMatch|preferExact)$'
+    - kind: shorthand_property_identifier
+      regex: '^(findLocalMacOpenEditFileAlias|exactOrWslMatch|preferExact)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(findLocalMacOpenEditFileAlias|exactOrWslMatch|preferExact)$'
+    - kind: type_identifier
+      regex: '^(findLocalMacOpenEditFileAlias|exactOrWslMatch|preferExact)$'

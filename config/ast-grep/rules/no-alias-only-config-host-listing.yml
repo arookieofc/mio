@@ -1,0 +1,80 @@
+# Upstream #35792 (2026-10-29, "fix(ssh): don't import a config alias for a
+# machine already in Orca") squashed three rework rounds: a516060fbbd
+# (2026-10-28) flagged a config host whose route is already registered
+# under another name, because the picker compared aliases only and a
+# machine added by IP reappeared under its config alias; 851c4adb669
+# (2026-10-28) skipped importing a config alias whose ssh -G route is
+# already in Orca, keying a route only when ssh2 and system ssh agree, so
+# anything uncertain or a failed ssh -G gives no key and nothing is
+# matched by guess; a001bcb56c48 (2026-10-29) rebuilt the route snapshot
+# after an import changed targets, because an import outdates its own
+# snapshot and the picker must ignore one past its reuse window. The
+# first round was itself squashed from #15750. The pre-fix handler
+# called listUserSshConfigHostSummaries with { refresh: args?.refresh
+# === true } and no routeDuplicateAliases, so the already-in-Orca
+# decision degraded to alias-only and the import re-added machines that
+# were already targets under another name. The fix threads the route
+# snapshot's duplicate aliases (findSshRouteDuplicates) into
+# searchSshConfigHosts' fifth parameter and the wrapper's options
+# object, making alreadyInMio aliasInMio ||
+# routeDuplicateAliases.has(normalizedAlias). This fork carries the
+# five-parameter picker and the route-snapshot store, but no
+# main-process call site is wired yet, so the rule guards future
+# handlers wherever they land under src/main -- upstream's handler sat
+# in src/main/ipc/ssh, outside src/main/ssh. Call shapes below the fixed
+# arity, and a fourth options argument whose text lacks
+# routeDuplicateAliases, are the alias-only regression. The TSX document
+# below mirrors the TypeScript one; keep them in sync.
+id: no-alias-only-config-host-listing
+language: typescript
+severity: error
+message: 'Listing user SSH config hosts without route-duplicate aliases decides already-in-Mio by alias only, so a machine added by IP is imported again under its config alias (upstream #35792). Thread routeDuplicateAliases from the current route snapshot into searchSshConfigHosts (fifth argument) or the listUserSshConfigHostSummaries options object.'
+note: 'If this call site genuinely has no route data to compare, add `// ast-grep-ignore: no-alias-only-config-host-listing -- <reason>` above the line.'
+files:
+  - src/main/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  any:
+    - pattern: 'listUserSshConfigHostSummaries()'
+    - pattern: 'listUserSshConfigHostSummaries($TARGETS)'
+    - pattern: 'listUserSshConfigHostSummaries($TARGETS, $QUERY)'
+    - pattern: 'listUserSshConfigHostSummaries($TARGETS, $QUERY, $SUPPRESSED)'
+    - all:
+        - pattern: 'listUserSshConfigHostSummaries($TARGETS, $QUERY, $SUPPRESSED, $OPTIONS)'
+        - not:
+            regex: 'routeDuplicateAliases'
+    - pattern: 'searchSshConfigHosts()'
+    - pattern: 'searchSshConfigHosts($HOSTS)'
+    - pattern: 'searchSshConfigHosts($HOSTS, $TARGETS)'
+    - pattern: 'searchSshConfigHosts($HOSTS, $TARGETS, $QUERY)'
+    - pattern: 'searchSshConfigHosts($HOSTS, $TARGETS, $QUERY, $SUPPRESSED)'
+---
+id: no-alias-only-config-host-listing-tsx
+language: tsx
+severity: error
+message: 'Listing user SSH config hosts without route-duplicate aliases decides already-in-Mio by alias only, so a machine added by IP is imported again under its config alias (upstream #35792). Thread routeDuplicateAliases from the current route snapshot into searchSshConfigHosts (fifth argument) or the listUserSshConfigHostSummaries options object.'
+note: 'If this call site genuinely has no route data to compare, add `// ast-grep-ignore: no-alias-only-config-host-listing-tsx -- <reason>` above the line.'
+files:
+  - src/main/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  any:
+    - pattern: 'listUserSshConfigHostSummaries()'
+    - pattern: 'listUserSshConfigHostSummaries($TARGETS)'
+    - pattern: 'listUserSshConfigHostSummaries($TARGETS, $QUERY)'
+    - pattern: 'listUserSshConfigHostSummaries($TARGETS, $QUERY, $SUPPRESSED)'
+    - all:
+        - pattern: 'listUserSshConfigHostSummaries($TARGETS, $QUERY, $SUPPRESSED, $OPTIONS)'
+        - not:
+            regex: 'routeDuplicateAliases'
+    - pattern: 'searchSshConfigHosts()'
+    - pattern: 'searchSshConfigHosts($HOSTS)'
+    - pattern: 'searchSshConfigHosts($HOSTS, $TARGETS)'
+    - pattern: 'searchSshConfigHosts($HOSTS, $TARGETS, $QUERY)'
+    - pattern: 'searchSshConfigHosts($HOSTS, $TARGETS, $QUERY, $SUPPRESSED)'

@@ -1,0 +1,42 @@
+# Upstream #53499 (5168040ac1bb, 2026-12-01 00:53 -0800) landed a worktree
+# trash-ownership protocol: IndexedFailedWorktreeRemovals ref-counted canonical
+# trash paths in ownedTrashPathRefCounts through trackRecordTrashOwnership and
+# adjustOwnedTrashPath, wired via the removal reservations table's onRecordChange
+# callback, plus claim APIs (tryClaimWorktreeTrashPath, isOwnedWorktreeTrashPath,
+# claimedTrashPaths), a process-lifetime protectedRollbackPaths safety net, and
+# collectTrashSweepTargets sweep discovery. Startup cleanup under that model
+# deleted trash folders not recorded in the tables, so #54012 (251886586cd,
+# 2026-12-01 04:47 -0800, four hours later, 8 files +302/-356) dismantled the
+# protocol wholesale: plain Map records, no claim gate, no ref counts, and the
+# 141-line trash-ownership performance test deleted with it. The vocabulary
+# stayed dead in every fork and upstream ref with no reland; do not bring it back.
+id: no-dropped-worktree-trash-ownership-ids
+language: typescript
+severity: error
+message: |
+  These ids rebuild the worktree trash-ownership protocol that upstream
+  #53499 (5168040ac1bb) landed and #54012 (251886586cd) deleted four hours
+  later to stop startup cleanup from deleting unrecorded worktree trash
+  folders. The live design keeps failed removal records in a plain Map,
+  constructs WorktreeRemovalReservations without a record-change callback,
+  and sweeps stale trash with the signal option only -- no ref-counted
+  ownership bookkeeping, claim gate, rollback-path safety net, or dedicated
+  sweep target collection. Reusing the dropped ids revives a protocol
+  upstream deliberately removed.
+note: 'If the dropped worktree trash-ownership vocabulary is genuinely needed again, add `// ast-grep-ignore: no-dropped-worktree-trash-ownership-ids -- <reason>` above the match.'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(IndexedFailedWorktreeRemovals|adjustOwnedTrashPath|claimedTrashPaths|collectTrashSweepTargets|isOwnedWorktreeTrashPath|ownedTrashPathRefCounts|protectedRollbackPaths|trackRecordTrashOwnership|tryClaimWorktreeTrashPath)$'
+    - kind: property_identifier
+      regex: '^(IndexedFailedWorktreeRemovals|adjustOwnedTrashPath|claimedTrashPaths|collectTrashSweepTargets|isOwnedWorktreeTrashPath|ownedTrashPathRefCounts|protectedRollbackPaths|trackRecordTrashOwnership|tryClaimWorktreeTrashPath)$'
+    - kind: shorthand_property_identifier
+      regex: '^(IndexedFailedWorktreeRemovals|adjustOwnedTrashPath|claimedTrashPaths|collectTrashSweepTargets|isOwnedWorktreeTrashPath|ownedTrashPathRefCounts|protectedRollbackPaths|trackRecordTrashOwnership|tryClaimWorktreeTrashPath)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(IndexedFailedWorktreeRemovals|adjustOwnedTrashPath|claimedTrashPaths|collectTrashSweepTargets|isOwnedWorktreeTrashPath|ownedTrashPathRefCounts|protectedRollbackPaths|trackRecordTrashOwnership|tryClaimWorktreeTrashPath)$'
+    - kind: type_identifier
+      regex: '^(IndexedFailedWorktreeRemovals|adjustOwnedTrashPath|claimedTrashPaths|collectTrashSweepTargets|isOwnedWorktreeTrashPath|ownedTrashPathRefCounts|protectedRollbackPaths|trackRecordTrashOwnership|tryClaimWorktreeTrashPath)$'
+files:
+  - '**/src/main/backend/**'
+  - '**/src/main/core-desktop/**'
+  - '**/src/main/workspaces/removal/**'

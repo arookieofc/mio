@@ -1,0 +1,15 @@
+id: no-startup-microphone-registration
+valid:
+  - |
+    const devices = enumerateAudioDevices()
+  - |
+    const zones = listAudioZones(device)
+invalid:
+  - |
+    const retiredNoStartupMicrophoneRegistration = {
+      triggerStartupMicrophoneRegistration: 1,
+    }
+  - |
+    triggerStartupMicrophoneRegistration()
+  - |
+    if (ready) triggerStartupMicrophoneRegistration(app)

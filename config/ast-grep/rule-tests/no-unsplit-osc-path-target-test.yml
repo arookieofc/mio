@@ -1,0 +1,32 @@
+id: no-unsplit-osc-path-target
+valid:
+  - |
+    export function classifyTerminalOscLinkTarget(rawText: string, options: any): any {
+      const pathTarget = (): any => {
+        if (rawText.includes('://')) {
+          return null
+        }
+        const lineHash = splitPathLineHash(rawText)
+        const text = lineHash?.pathText ?? rawText
+        const link = toParsedTerminalFileLink({ text, startIndex: 0, endIndex: text.length })
+        return link
+      }
+      return pathTarget()
+    }
+  - |
+    export function classifyLegacyOscTarget(rawText: string): any {
+      return toParsedTerminalFileLink({ text: rawText, startIndex: 0, endIndex: rawText.length })
+    }
+invalid:
+  - |
+    export function classifyTerminalOscLinkTarget(rawText: string, options: any): any {
+      const link = rawText.includes('://')
+        ? null
+        : toParsedTerminalFileLink({ text: rawText, startIndex: 0, endIndex: rawText.length })
+      return link
+    }
+  - |
+    export function classifyTerminalOscLinkTarget(rawText: string): any {
+      const link = toParsedTerminalFileLink({ text: rawText, startIndex: 0, endIndex: rawText.length })
+      return link
+    }

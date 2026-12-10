@@ -1,0 +1,72 @@
+# Bot-item links open in front: the workspace card's link setting (its popover or the
+# system browser) takes the click, and the floating Activity item popover dismisses on
+# the workspace switch. Upstream #56491 ("Keep the bot item popover open when a link
+# inside it is clicked", squash-landed b2bc17fd86a on 2026-12-04) kept the popover open
+# instead: ActivityInboxBotItemPopover set BotItemLinksInBackgroundContext,
+# useBotItemLinkContext spread openWebLinksInBackground into the item's
+# NativeChatFileLinkContext, the flag threaded a background open through
+# use-native-chat-link-actions and the http-link routing, and NativeChatMarkdownImage's
+# refocusTrigger handed focus back to the closing image preview. The land's own
+# background-open toast with its Show action had already been reworked away inside the PR.
+#
+# It lasted under five hours: links stopped visibly opening (a background Orca browser
+# tab) and the popover could not be dismissed - a P0 release blocker - and #57503
+# reverted it the same night (090abb1756f on main, 35328713ce1 cherry-picked to
+# release/v1.4.291, with an author-branch revert 530c89239f8 on
+# revert/56491-popover-links). It was never re-landed; these ids are its tombstone.
+# The TSX document below mirrors the TypeScript one; keep them in sync.
+id: no-bot-item-background-links
+language: typescript
+severity: error
+message: |
+  Bot-item links open in front through the workspace card's link setting, and the
+  Activity item popover dismisses on the workspace switch. These ids rebuild the
+  background-link mechanism that kept the popover open in #56491 and was reverted
+  the same night as a P0 release blocker (#57503): links stopped visibly opening and
+  the popover could not be dismissed. Do not rebuild it.
+note: 'If this surface genuinely needs background link opens with its own dismissal design, add `// ast-grep-ignore: no-bot-item-background-links -- <reason>` above the match.'
+files:
+  - '**/src/renderer/src/components/activity/inbox/**'
+  - '**/src/renderer/src/components/bots/items/**'
+  - '**/src/renderer/src/components/native-chat/**'
+  - '**/src/renderer/src/lib/browser/navigation/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(BotItemLinksInBackgroundContext|useBotItemLinkContext|openWebLinksInBackground|refocusTrigger)$'
+    - kind: property_identifier
+      regex: '^(BotItemLinksInBackgroundContext|useBotItemLinkContext|openWebLinksInBackground|refocusTrigger)$'
+    - kind: shorthand_property_identifier
+      regex: '^(BotItemLinksInBackgroundContext|useBotItemLinkContext|openWebLinksInBackground|refocusTrigger)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(BotItemLinksInBackgroundContext|useBotItemLinkContext|openWebLinksInBackground|refocusTrigger)$'
+    - kind: type_identifier
+      regex: '^(BotItemLinksInBackgroundContext|useBotItemLinkContext|openWebLinksInBackground|refocusTrigger)$'
+---
+id: no-bot-item-background-links-tsx
+language: tsx
+severity: error
+message: |
+  Bot-item links open in front through the workspace card's link setting, and the
+  Activity item popover dismisses on the workspace switch. These ids rebuild the
+  background-link mechanism that kept the popover open in #56491 and was reverted
+  the same night as a P0 release blocker (#57503): links stopped visibly opening and
+  the popover could not be dismissed. Do not rebuild it.
+note: 'If this surface genuinely needs background link opens with its own dismissal design, add `// ast-grep-ignore: no-bot-item-background-links-tsx -- <reason>` above the match.'
+files:
+  - '**/src/renderer/src/components/activity/inbox/**'
+  - '**/src/renderer/src/components/bots/items/**'
+  - '**/src/renderer/src/components/native-chat/**'
+  - '**/src/renderer/src/lib/browser/navigation/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(BotItemLinksInBackgroundContext|useBotItemLinkContext|openWebLinksInBackground|refocusTrigger)$'
+    - kind: property_identifier
+      regex: '^(BotItemLinksInBackgroundContext|useBotItemLinkContext|openWebLinksInBackground|refocusTrigger)$'
+    - kind: shorthand_property_identifier
+      regex: '^(BotItemLinksInBackgroundContext|useBotItemLinkContext|openWebLinksInBackground|refocusTrigger)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(BotItemLinksInBackgroundContext|useBotItemLinkContext|openWebLinksInBackground|refocusTrigger)$'
+    - kind: type_identifier
+      regex: '^(BotItemLinksInBackgroundContext|useBotItemLinkContext|openWebLinksInBackground|refocusTrigger)$'

@@ -1,0 +1,54 @@
+id: no-korean-won-backquote-remap
+valid:
+  - |
+    const reader: InputSourceIdReader = defaultInputSourceIdReader
+    const sourceId = readInputSourceId(reader)
+    requestRefresh(reader)
+invalid:
+  - |
+    const retiredKoreanWonRemap = {
+      INITIAL_PROBE_BACKOFF_MS: 1,
+      INPUT_TOGGLE_KEY_CODES: 1,
+      KEYBOARD_ACTIVITY_REFRESH_COOLDOWN_MS: 1,
+      KOREAN_INPUT_METHOD_ID_PREFIX: 1,
+      KOREAN_KEYLAYOUT_IDS: 1,
+      PrefetchKoreanInputSourceOptions: 1,
+      TerminalKoreanWonInputAction: 1,
+      TerminalKoreanWonInputEvent: 1,
+      TerminalKoreanWonInputOptions: 1,
+      _resetKoreanInputSourceForTests: 1,
+      _setKoreanInputSourceForTests: 1,
+      getTerminalKoreanWonSearchEntries: 1,
+      isKoreanInputSourceActive: 1,
+      isKoreanInputSourceId: 1,
+      isPlainBackquoteKeystroke: 1,
+      prefetchKoreanInputSource: 1,
+      refreshInputSourceId: 1,
+      resolveTerminalKoreanWonInput: 1,
+      runInitialProbe: 1,
+      stopKoreanInputSourcePrefetch: 1,
+    }
+  - |
+    if (isKoreanInputSourceActive(reader)) {
+      prefetchKoreanInputSource(reader)
+    }
+    stopKoreanInputSourcePrefetch(reader)
+    const entry = isKoreanInputSourceId(sourceId) ? isPlainBackquoteKeystroke(event) : null
+---
+id: no-korean-won-backquote-remap-tsx
+valid:
+  - |
+    export function KoreanKeyboardToggle(props: { reader: InputSourceIdReader }) {
+      return <button onClick={() => requestRefresh(props.reader)}>{readInputSourceId(props.reader)}</button>
+    }
+invalid:
+  - |
+    export function KoreanGate(props: { sourceId: string }) {
+      return <div>{isKoreanInputSourceId(props.sourceId) ? 'on' : 'off'}</div>
+    }
+  - |
+    export function KoreanProbe(props: { reader: InputSourceIdReader }) {
+      const onClick = () =>
+        isKoreanInputSourceActive(props.reader) ? prefetchKoreanInputSource(props.reader) : stopKoreanInputSourcePrefetch(props.reader)
+      return <button onClick={onClick}>probe</button>
+    }

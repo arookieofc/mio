@@ -1,0 +1,36 @@
+# Upstream #36182 (3bae99a2bb25, 2026-10-29) warned macOS 12 users about
+# upcoming support changes: macos-12-support-notice modules in main and
+# shared (getIntelMacos13Support, isMacos12SupportNoticeEligible), a
+# feature-tip dialog and tip (MacosSupportNoticeDialog, MacosSupportNoticeTip)
+# and guide URLs (MACOS_COMPATIBILITY_URL, OMARCHY_MAC_GUIDE_URL). #36209
+# (8f2e24f8938, 2026-10-29) reverted the warning the same day and none of
+# the names came back. The upgrade support core was revived in the
+# separate macos-update-requirement surface (getMacosUpgradeSupport,
+# MacosUpgradeSupport, MACOS_UPDATE_GUIDE_URL) and stays live, so it is
+# not pinned.
+id: no-reverted-macos-12-support-notice
+language: typescript
+severity: error
+message: |
+  This is the macOS 12 support warning upstream added in #36182
+  (3bae99a2bb25) and reverted the same day in #36209 (8f2e24f8938): a
+  Ventura-Intel eligibility check gated a support notice dialog and tip
+  with compatibility guide URLs. Do not reintroduce the retired macOS 12
+  notice.
+note: 'If the macOS 12 support warning is genuinely needed again, add `// ast-grep-ignore: no-reverted-macos-12-support-notice -- <reason>` above the match.'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(getIntelMacos13Support|isMacos12SupportNoticeEligible|MacosSupportNoticeDialog|MacosSupportNoticeTip|MACOS_COMPATIBILITY_URL|OMARCHY_MAC_GUIDE_URL)$'
+    - kind: property_identifier
+      regex: '^(getIntelMacos13Support|isMacos12SupportNoticeEligible|MacosSupportNoticeDialog|MacosSupportNoticeTip|MACOS_COMPATIBILITY_URL|OMARCHY_MAC_GUIDE_URL)$'
+    - kind: shorthand_property_identifier
+      regex: '^(getIntelMacos13Support|isMacos12SupportNoticeEligible|MacosSupportNoticeDialog|MacosSupportNoticeTip|MACOS_COMPATIBILITY_URL|OMARCHY_MAC_GUIDE_URL)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(getIntelMacos13Support|isMacos12SupportNoticeEligible|MacosSupportNoticeDialog|MacosSupportNoticeTip|MACOS_COMPATIBILITY_URL|OMARCHY_MAC_GUIDE_URL)$'
+    - kind: type_identifier
+      regex: '^(getIntelMacos13Support|isMacos12SupportNoticeEligible|MacosSupportNoticeDialog|MacosSupportNoticeTip|MACOS_COMPATIBILITY_URL|OMARCHY_MAC_GUIDE_URL)$'
+files:
+  - '**/src/main/**'
+  - '**/src/shared/**'
+  - '**/src/renderer/**'

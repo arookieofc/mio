@@ -1,0 +1,31 @@
+id: no-shared-bot-card-draft-filename
+valid:
+  - |
+    const BOT_TOOLS = [
+      `- In the Slack thread that woke you, use a card only when a chart, structured table or visual comparison makes the answer clearer than plain text. Write the JSON per \`${BOT_ORCA_CLI} skills get orca-cli --reference slack-cards\`. Use a fresh UUID in the draft filename for every reply because threads share this folder. Never overwrite another draft. Pass your draft's path to \`${BOT_ORCA_CLI} bot reply --card-file <path>\`.`,
+    ]
+  - |
+    const ORCA_CLI_SLACK_CARDS_REFERENCE_MARKDOWN = [
+      'Run `ORCA bot reply --card-file "<your unique card path>"` on its own, using the path you just wrote.',
+    ]
+  - |
+    const draft = `slack-card-${randomUUID()}.json`
+  - |
+    import defaultCardJson from './default-workspace-card.json'
+  - |
+    reply({ flags: { 'card-file': path } })
+  - |
+    const fixtures = postDrafts('card.json', 'card.json')
+invalid:
+  - |
+    const BOT_TOOLS = [
+      `- In the Slack thread that woke you, use a card only when a chart, structured table or visual comparison makes the answer clearer than plain text. Write the JSON per \`${BOT_ORCA_CLI} skills get orca-cli --reference slack-cards\` and send it with \`${BOT_ORCA_CLI} bot reply --card-file card.json\`.`,
+    ]
+  - |
+    const ORCA_CLI_SLACK_CARDS_REFERENCE_MARKDOWN = [
+      "Save one JSON object as `card.json` and run `ORCA bot reply --card-file card.json` on its own. Validation reports up to 20 issues at a time.",
+    ]
+  - |
+    const hint = 'run orca bot reply --card-file card.json on its own'
+  - |
+    const cmd = "--card-file card.json"

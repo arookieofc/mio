@@ -1,0 +1,43 @@
+# Upstream answered "which CLI does this terminal run" with a bare command
+# string: #8561 (17f032dbd554, 2026-07-13) added the
+# getTerminalOrchestrationCliCommand runtime method to fix WSL
+# orchestration preambles, and #34890 (0fa5dae2f914, 2026-11-01)
+# extracted the resolution into resolveRuntimeTerminalOrchestrationCliCommand.
+# A command-only answer cannot say whether the terminal runs on native
+# Windows. #49336 (472bc9346fa6, 2026-11-25, refs #49301) needed that flag:
+# Codex's elevated Windows sandbox runs commands as a separate account that
+# cannot read the per-user install, so sandboxed agents must re-run a
+# not-recognized or access-denied Orca command with escalated permissions,
+# and dispatch callers need the CLI and the native-Windows flag in one
+# runtime call per handle. Both ids were replaced by
+# resolveRuntimeTerminalOrchestrationCliTarget / getTerminalOrchestrationCliTarget
+# returning OrchestrationCliTarget { cliCommand, runsOnNativeWindows }, and
+# stayed dead in every fork and upstream ref with no reland; do not bring
+# them back.
+id: no-dropped-terminal-orchestration-cli-command-ids
+language: typescript
+severity: error
+message: |
+  This id rebuilds the command-only CLI resolver upstream grew from #8561
+  (17f032dbd554) and #34890 (0fa5dae2f914), then removed in #49336
+  (472bc9346fa6). Resolve an OrchestrationCliTarget with
+  resolveRuntimeTerminalOrchestrationCliTarget or getTerminalOrchestrationCliTarget
+  instead -- cliCommand plus runsOnNativeWindows -- so dispatch callers make
+  one runtime call per handle and the Windows sandbox escalation guidance
+  can key off the flag. Reusing the dropped ids revives an answer that
+  cannot carry the native-Windows flag upstream deliberately added.
+note: 'If the dropped command-only resolver vocabulary is genuinely needed again, add `// ast-grep-ignore: no-dropped-terminal-orchestration-cli-command-ids -- <reason>` above the match.'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(getTerminalOrchestrationCliCommand|resolveRuntimeTerminalOrchestrationCliCommand)$'
+    - kind: property_identifier
+      regex: '^(getTerminalOrchestrationCliCommand|resolveRuntimeTerminalOrchestrationCliCommand)$'
+    - kind: shorthand_property_identifier
+      regex: '^(getTerminalOrchestrationCliCommand|resolveRuntimeTerminalOrchestrationCliCommand)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(getTerminalOrchestrationCliCommand|resolveRuntimeTerminalOrchestrationCliCommand)$'
+    - kind: type_identifier
+      regex: '^(getTerminalOrchestrationCliCommand|resolveRuntimeTerminalOrchestrationCliCommand)$'
+files:
+  - '**/src/main/runtime/**'

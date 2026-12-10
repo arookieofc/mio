@@ -1,0 +1,77 @@
+# Upstream removed the source control group order preference and
+# reverted the removal the next day. #12785 (ae1ed5e886ac, 2026-08-05,
+# "Remove source control group order preference") replaced the ordered
+# groups with the mergedGrouped / mergedFilteredGrouped folding behind
+# mergeUntrackedIntoChanges, displayGroups and the discardAllAreaFilter;
+# #12955 (8ddf575fe62, 2026-08-06) reverted it and restored the ordered
+# groups. SOURCE_CONTROL_GROUP_ORDER, SourceControlEntryGroups,
+# AREA_ORDER, discardAllPaths, areaEntries and sanitizedUpdates stayed
+# live and are not pinned. The TSX document below mirrors the
+# TypeScript one; keep them in sync. Fork and upstream grep clean for
+# these ids today.
+id: no-source-control-display-groups
+language: typescript
+severity: error
+message: |
+  This is the next-day-reverted source-control display-group folding:
+  #12785 (ae1ed5e886ac) removed the ordered group preference for the
+  mergedGrouped / mergeUntrackedIntoChanges folding, and #12955
+  (8ddf575fe62) restored the ordered groups. None of these ids ever
+  came back. Keep the live SOURCE_CONTROL_GROUP_ORDER /
+  SourceControlEntryGroups / AREA_ORDER grouping vocabulary instead of
+  reintroducing the un-ordered folding.
+note: 'If the display-group folding is genuinely needed again, add `// ast-grep-ignore: no-source-control-display-groups -- <reason>` above the match.'
+files:
+  - '**/mobile/src/source-control/**'
+  - '**/src/main/**'
+  - '**/src/renderer/src/components/editor/**'
+  - '**/src/renderer/src/components/github/**'
+  - '**/src/renderer/src/components/right-sidebar/**'
+  - '**/src/renderer/src/components/settings/**'
+  - '**/src/shared/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(discardAllAreaFilter|discardHasUntracked|mergeUntrackedIntoChanges|mergedFilteredGrouped|mergedGrouped|stripRetiredSettingsFields|displayGroups)$'
+    - kind: property_identifier
+      regex: '^(discardAllAreaFilter|discardHasUntracked|mergeUntrackedIntoChanges|mergedFilteredGrouped|mergedGrouped|stripRetiredSettingsFields|displayGroups)$'
+    - kind: shorthand_property_identifier
+      regex: '^(discardAllAreaFilter|discardHasUntracked|mergeUntrackedIntoChanges|mergedFilteredGrouped|mergedGrouped|stripRetiredSettingsFields|displayGroups)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(discardAllAreaFilter|discardHasUntracked|mergeUntrackedIntoChanges|mergedFilteredGrouped|mergedGrouped|stripRetiredSettingsFields|displayGroups)$'
+    - kind: type_identifier
+      regex: '^(discardAllAreaFilter|discardHasUntracked|mergeUntrackedIntoChanges|mergedFilteredGrouped|mergedGrouped|stripRetiredSettingsFields|displayGroups)$'
+
+---
+id: no-source-control-display-groups-tsx
+language: tsx
+severity: error
+message: |
+  This is the next-day-reverted source-control display-group folding:
+  #12785 (ae1ed5e886ac) removed the ordered group preference for the
+  mergedGrouped / mergeUntrackedIntoChanges folding, and #12955
+  (8ddf575fe62) restored the ordered groups. None of these ids ever
+  came back. Keep the live SOURCE_CONTROL_GROUP_ORDER /
+  SourceControlEntryGroups / AREA_ORDER grouping vocabulary instead of
+  reintroducing the un-ordered folding.
+note: 'If the display-group folding is genuinely needed again, add `// ast-grep-ignore: no-source-control-display-groups-tsx -- <reason>` above the match.'
+files:
+  - '**/mobile/src/source-control/**'
+  - '**/src/main/**'
+  - '**/src/renderer/src/components/editor/**'
+  - '**/src/renderer/src/components/github/**'
+  - '**/src/renderer/src/components/right-sidebar/**'
+  - '**/src/renderer/src/components/settings/**'
+  - '**/src/shared/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(discardAllAreaFilter|discardHasUntracked|mergeUntrackedIntoChanges|mergedFilteredGrouped|mergedGrouped|stripRetiredSettingsFields|displayGroups)$'
+    - kind: property_identifier
+      regex: '^(discardAllAreaFilter|discardHasUntracked|mergeUntrackedIntoChanges|mergedFilteredGrouped|mergedGrouped|stripRetiredSettingsFields|displayGroups)$'
+    - kind: shorthand_property_identifier
+      regex: '^(discardAllAreaFilter|discardHasUntracked|mergeUntrackedIntoChanges|mergedFilteredGrouped|mergedGrouped|stripRetiredSettingsFields|displayGroups)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(discardAllAreaFilter|discardHasUntracked|mergeUntrackedIntoChanges|mergedFilteredGrouped|mergedGrouped|stripRetiredSettingsFields|displayGroups)$'
+    - kind: type_identifier
+      regex: '^(discardAllAreaFilter|discardHasUntracked|mergeUntrackedIntoChanges|mergedFilteredGrouped|mergedGrouped|stripRetiredSettingsFields|displayGroups)$'

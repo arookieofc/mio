@@ -1,0 +1,29 @@
+id: no-developer-permissions-pane-props
+valid:
+  - |
+    export function DeveloperPermissionsPane() {
+      return null
+    }
+    const target = FULL_DISK_ACCESS_SETTINGS_TARGET_ID
+    const highlightMs = SETTINGS_TARGET_HIGHLIGHT_MS
+invalid:
+  - |
+    const retiredDeveloperPermissionsProps = {
+      DeveloperPermissionsPaneProps: 1,
+    }
+  - |
+    export type DeveloperPermissionsPaneProps = {
+      paneId: string
+    }
+---
+id: no-developer-permissions-pane-props-tsx
+valid:
+  - |
+    export function DeveloperPermissionsPane(props: { id: string }) {
+      return <section id={props.id} data-highlight-ms={SETTINGS_TARGET_HIGHLIGHT_MS} />
+    }
+invalid:
+  - |
+    export function DeveloperPermissionsPane(props: DeveloperPermissionsPaneProps) {
+      return <section {...props} />
+    }

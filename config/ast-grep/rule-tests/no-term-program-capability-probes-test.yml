@@ -1,0 +1,19 @@
+id: no-term-program-capability-probes
+valid:
+  - |
+    const env = buildProcessEnv()
+  - |
+    detectTerminalFromEnv(process.env)
+invalid:
+  - |
+    const retiredNoTermProgramCapabilityProbes = {
+      ORCA_TERM_PROGRAM: 1,
+      ORCA_TERM_PROGRAM_VERSION: 1,
+      XTERM_JS_COMPATIBLE_TERM_PROGRAM: 1,
+      XTERM_JS_COMPATIBLE_TERM_PROGRAM_VERSION: 1,
+      buildTerminalCapabilityEnv: 1,
+    }
+  - |
+    const env = buildTerminalCapabilityEnv()
+  - |
+    process.env.ORCA_TERM_PROGRAM = 'xterm-256color'

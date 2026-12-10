@@ -1,0 +1,65 @@
+# Upstream moved PR review status onto the worktree card and reverted
+# the move the same day. #12793 (4774d3823959, 2026-08-05, "keep PR
+# status visible with activity") added the WorktreeCardReviewStatus card
+# with its ReviewOverrides and compactBranchStatusIconClassName variant
+# behind the getReviewStatusTooltip / showReviewStatus /
+# showTitleRowIndicators helpers; #12815 (3838f6f16c0, 2026-08-05, "put
+# PR status back in the left status lane") reverted it.
+# branchStatusIconClassName, passiveStatus and passiveStatusLabel stayed
+# live and are not pinned. The TSX document below mirrors the TypeScript
+# one; keep them in sync. Fork and upstream grep clean for these ids
+# today.
+id: no-worktree-card-review-status
+language: typescript
+severity: error
+message: |
+  This is the same-day-reverted worktree-card review-status vocabulary:
+  #12793 (4774d3823959) moved PR status onto the WorktreeCardReviewStatus
+  card with the ReviewOverrides and the compact icon variant, and #12815
+  (3838f6f16c0) put the status back in the left status lane. None of
+  these ids ever came back. Keep the live branchStatusIconClassName /
+  passiveStatus / passiveStatusLabel lane vocabulary instead of
+  reintroducing the card overlays.
+note: 'If the card review-status overlays are genuinely needed again, add `// ast-grep-ignore: no-worktree-card-review-status -- <reason>` above the match.'
+files:
+  - '**/src/renderer/src/components/sidebar/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(WorktreeCardReviewStatus|WorktreeCardReviewStatusProps|ReviewOverrides|compactBranchStatusIconClassName|getReviewStatusTooltip|showReviewStatus|showTitleRowIndicators)$'
+    - kind: property_identifier
+      regex: '^(WorktreeCardReviewStatus|WorktreeCardReviewStatusProps|ReviewOverrides|compactBranchStatusIconClassName|getReviewStatusTooltip|showReviewStatus|showTitleRowIndicators)$'
+    - kind: shorthand_property_identifier
+      regex: '^(WorktreeCardReviewStatus|WorktreeCardReviewStatusProps|ReviewOverrides|compactBranchStatusIconClassName|getReviewStatusTooltip|showReviewStatus|showTitleRowIndicators)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(WorktreeCardReviewStatus|WorktreeCardReviewStatusProps|ReviewOverrides|compactBranchStatusIconClassName|getReviewStatusTooltip|showReviewStatus|showTitleRowIndicators)$'
+    - kind: type_identifier
+      regex: '^(WorktreeCardReviewStatus|WorktreeCardReviewStatusProps|ReviewOverrides|compactBranchStatusIconClassName|getReviewStatusTooltip|showReviewStatus|showTitleRowIndicators)$'
+
+---
+id: no-worktree-card-review-status-tsx
+language: tsx
+severity: error
+message: |
+  This is the same-day-reverted worktree-card review-status vocabulary:
+  #12793 (4774d3823959) moved PR status onto the WorktreeCardReviewStatus
+  card with the ReviewOverrides and the compact icon variant, and #12815
+  (3838f6f16c0) put the status back in the left status lane. None of
+  these ids ever came back. Keep the live branchStatusIconClassName /
+  passiveStatus / passiveStatusLabel lane vocabulary instead of
+  reintroducing the card overlays.
+note: 'If the card review-status overlays are genuinely needed again, add `// ast-grep-ignore: no-worktree-card-review-status-tsx -- <reason>` above the match.'
+files:
+  - '**/src/renderer/src/components/sidebar/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(WorktreeCardReviewStatus|WorktreeCardReviewStatusProps|ReviewOverrides|compactBranchStatusIconClassName|getReviewStatusTooltip|showReviewStatus|showTitleRowIndicators)$'
+    - kind: property_identifier
+      regex: '^(WorktreeCardReviewStatus|WorktreeCardReviewStatusProps|ReviewOverrides|compactBranchStatusIconClassName|getReviewStatusTooltip|showReviewStatus|showTitleRowIndicators)$'
+    - kind: shorthand_property_identifier
+      regex: '^(WorktreeCardReviewStatus|WorktreeCardReviewStatusProps|ReviewOverrides|compactBranchStatusIconClassName|getReviewStatusTooltip|showReviewStatus|showTitleRowIndicators)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(WorktreeCardReviewStatus|WorktreeCardReviewStatusProps|ReviewOverrides|compactBranchStatusIconClassName|getReviewStatusTooltip|showReviewStatus|showTitleRowIndicators)$'
+    - kind: type_identifier
+      regex: '^(WorktreeCardReviewStatus|WorktreeCardReviewStatusProps|ReviewOverrides|compactBranchStatusIconClassName|getReviewStatusTooltip|showReviewStatus|showTitleRowIndicators)$'

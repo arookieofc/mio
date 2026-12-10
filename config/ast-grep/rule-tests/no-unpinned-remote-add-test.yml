@@ -1,0 +1,28 @@
+id: no-unpinned-remote-add
+valid:
+  - "const pinned = ['remote', 'add', '-t', branch, '--no-tags', name, url]"
+  - "const longPinned = ['remote', 'add', '--track', branch, '--no-tags', name, url]"
+  - 'const dqPinned = ["remote", "add", "-t", "main", "--no-tags", "origin", url]'
+  - "await runPluginGit([...config, 'remote', 'add', '-t', 'main', '--no-tags', 'origin', input.url], repository)"
+  - "await git('remote', 'add', '-t', 'main', '--no-tags', 'origin', originUrl)"
+  - "const setUrl = ['remote', 'set-url', '--add', 'origin', url]"
+  - "const plainAdd = ['add', 'file.txt']"
+  - "const narrowFetch = ['fetch', 'origin', '+refs/heads/main*:refs/remotes/origin/main*']"
+invalid:
+  - "const wide = ['remote', 'add', name, url]"
+  - "const tagsOnly = ['remote', 'add', '--no-tags', name, url]"
+  - "const branchOnly = ['remote', 'add', '-t', branch, name, url]"
+  - "const trackLong = ['remote', 'add', '--track', branch, name, url]"
+  - "const flagged = ['remote', 'add', '-f', name, url]"
+  - 'const dq = ["remote", "add", name, url]'
+  - "await runPluginGit([...config, 'remote', 'add', 'origin', input.url], repository)"
+  - "await git('remote', 'add', 'origin', originUrl)"
+  - "await git('remote', 'add', '--no-tags', 'origin', originUrl)"
+---
+id: no-unpinned-remote-add-tsx
+valid:
+  - "const pinned = ['remote', 'add', '-t', 'main', '--no-tags', 'origin', url]"
+  - "await git('remote', 'add', '-t', 'main', '--no-tags', 'origin', originUrl)"
+invalid:
+  - "const wide = ['remote', 'add', name, url]"
+  - "await git('remote', 'add', 'origin', url)"

@@ -1,0 +1,58 @@
+# Upstream shipped the serve-sim camera dylib as data and materialized
+# it at runtime, then reverted it the same day. #7168 (f44cb3059b1a,
+# 2026-07-02, "Ship serve-sim camera dylib as data and materialize it at
+# runtime"; reverted as #7172) added the packaging scripts and the
+# runtime materializer with their dylib paths; 087ad66aa275 (2026-07-02)
+# reverted the change. The materializer was later re-landed and
+# materializeServeSimRuntime / pruneStaleServeSimRuntimes are live and
+# are not pinned, as are the fork-live DYLIB_CONTENT and
+# createBundledServeSimPackage. The JavaScript document below covers the
+# retired config-side names; keep it in sync. Fork and upstream grep
+# clean for these ids today.
+id: no-serve-sim-dylib-packaging-remnants
+language: typescript
+severity: error
+message: |
+  This is the same-day-reverted serve-sim dylib packaging vocabulary:
+  #7168 (f44cb3059b1a) shipped the camera dylib as data with the
+  packaging scripts and runtime materializer, and 087ad66aa275 reverted
+  it. Keep the re-landed materializeServeSimRuntime vocabulary instead of
+  reintroducing the dylib packaging remnants.
+note: 'If the serve-sim dylib packaging is genuinely needed again, add `// ast-grep-ignore: no-serve-sim-dylib-packaging-remnants -- <reason>` above the match.'
+files:
+  - '**/src/main/emulator/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(CAMERA_DYLIB_RELATIVE_PATH|EXECUTABLE_RELATIVE_PATHS)$'
+    - kind: property_identifier
+      regex: '^(CAMERA_DYLIB_RELATIVE_PATH|EXECUTABLE_RELATIVE_PATHS)$'
+    - kind: shorthand_property_identifier
+      regex: '^(CAMERA_DYLIB_RELATIVE_PATH|EXECUTABLE_RELATIVE_PATHS)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(CAMERA_DYLIB_RELATIVE_PATH|EXECUTABLE_RELATIVE_PATHS)$'
+    - kind: type_identifier
+      regex: '^(CAMERA_DYLIB_RELATIVE_PATH|EXECUTABLE_RELATIVE_PATHS)$'
+---
+id: no-serve-sim-dylib-packaging-remnants-js
+language: javascript
+severity: error
+message: |
+  This is the same-day-reverted serve-sim dylib packaging vocabulary:
+  #7168 (f44cb3059b1a) shipped the camera dylib as data with the
+  packaging scripts and runtime materializer, and 087ad66aa275 reverted
+  it. Keep the re-landed materializeServeSimRuntime vocabulary instead of
+  reintroducing the dylib packaging remnants.
+note: 'If the serve-sim dylib packaging is genuinely needed again, add `// ast-grep-ignore: no-serve-sim-dylib-packaging-remnants-js -- <reason>` above the match.'
+files:
+  - '**/config/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(compressMacServeSimCameraDylibs|createServeSimPackage)$'
+    - kind: property_identifier
+      regex: '^(compressMacServeSimCameraDylibs|createServeSimPackage)$'
+    - kind: shorthand_property_identifier
+      regex: '^(compressMacServeSimCameraDylibs|createServeSimPackage)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(compressMacServeSimCameraDylibs|createServeSimPackage)$'

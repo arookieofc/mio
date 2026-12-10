@@ -1,0 +1,102 @@
+id: no-dropped-bot-group-posting-order-ids
+valid:
+  - |
+    export function readBotGroupReplies(
+      groups: BotGroupRuntime,
+      groupId: string,
+      threadId: string | undefined,
+      range: BotGroupReplyRange
+    ): BotGroupTranscript {
+      const group = groups.store.room(groupId, threadId)
+      const members = new Set(group.members.map((member) => member.sessionId))
+      const replies: BotGroupPostedReply[] = []
+      const page = { group, messages: [], hasEarlier: false, replies }
+      const wakes = groups.store.roomReplies.listBotGroupRoomReplyWakes(groupId, threadId, range)
+      for (const { reply, position: next } of wakes) {
+        if (reply) {
+          const visible: BotGroupPostedReply = {
+            order: reply.order,
+            turn: {
+              ...reply.turn,
+              reply: reply.turn.reply ? stripQuietBotMarker(reply.turn.reply) : undefined
+            }
+          }
+          replies.push(visible)
+        }
+      }
+      return page
+    }
+  - |
+    export function ensureBotGroupReplyTables({ db }: OrchestrationDbConnection): void {
+      db.exec(`CREATE TABLE IF NOT EXISTS bot_group_posted_replies (
+        group_id TEXT NOT NULL,
+        thread_id TEXT,
+        after_sequence INTEGER NOT NULL
+      )`)
+    }
+
+    export function postBotGroupReply(
+      { db }: OrchestrationDbConnection,
+      message: BotGroupMessage,
+      position: BotGroupReplyPosition
+    ): void {
+      const { id, groupId, threadId } = message
+      db.prepare('INSERT INTO bot_group_posted_replies (group_id, thread_id, message_id) VALUES (?, ?, ?)').run(
+        groupId,
+        threadId ?? null,
+        id
+      )
+    }
+  - |
+    export function botGroupRoomTimeline(messages: readonly BotGroupMessage[]): BotGroupRoomRow[] {
+      const rows: BotGroupRoomRow[] = []
+      for (const message of messages) {
+        rows.push(message)
+      }
+      return rows
+    }
+
+    export function reduceBotGroupTranscript(
+      current: BotGroupTranscript,
+      action: BotGroupTranscriptAction
+    ): BotGroupTranscript {
+      if (action.kind === 'append') {
+        return { ...current, messages: [...current.messages, action.message] }
+      }
+      return current
+    }
+invalid:
+  - |
+    const droppedPostingOrderVocabulary1 = {
+      BotGroupReplyOrderSchema: 1,
+      BotGroupReplyRefresh: 1,
+      BotGroupReplyRefreshSchema: 1,
+      MESSAGE_WITH_POSTED_REPLY: 1,
+      POSTED_REPLY_COLUMNS: 1,
+      _postedReply: 1,
+      alreadyPosted: 1,
+      atWake: 1,
+      botGroupPostedReply: 1,
+      botGroupReplyRefresh: 1,
+      botGroupRoomRowTurns: 1,
+      earlierReads: 1,
+      firstSequence: 1,
+      hasBotGroupMailReplyWake: 1,
+    }
+  - |
+    const droppedPostingOrderVocabulary2 = {
+      hasMailReplyWake: 1,
+      lastRecentJson: 1,
+      postReply: 1,
+      postedReply: 1,
+      recentJson: 1,
+      recordMailWake: 1,
+      repliesNeedPruning: 1,
+      replyIntent: 1,
+      replyRefresh: 1,
+      replyWakes: 1,
+      roomReplyWakes: 1,
+      settleReplyIntent: 1,
+      storedReplyPlacement: 1,
+      visibleTurns: 1,
+    }

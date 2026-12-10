@@ -1,0 +1,29 @@
+id: no-blanket-tar-range-override
+valid:
+  - |
+    overrides:
+      'app-builder-lib@26.15.3>tar': 8.0.2
+      'node-gyp@12.4.0>tar': 8.0.2
+  - |
+    patchedDependencies:
+      tar@8.0.2: config/patches/tar@8.0.2.patch
+  - |
+    overrides:
+      'minimatch@>=7.4.0 <=11.0.7': ^11.0.9
+  - |
+    overrides:
+      'ws@>=8 <8.23.0': ^8.23.1
+invalid:
+  - |
+    overrides:
+      # app-builder-lib and node-gyp still require tar 7.x; GHSA-25mm-r35j-6hgm is fixed in 8.0.0.
+      'tar@>=7.5.22 <8.0.0': ^8.0.2
+  - |
+    overrides:
+      "tar@>=7.5.22 <8.0.0": ^8.0.2
+  - |
+    overrides:
+      tar@>=7.5.22 <8.0.0: 8.0.5
+  - |
+    overrides:
+      'tar@^7.5.22': ^8.0.2

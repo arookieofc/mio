@@ -1,0 +1,40 @@
+# Upstream #40108 (862d31557552, 2026-11-08 22:19) let the orca CLI
+# create workspaces on environment recipes: recipe-workspace-create-params.ts
+# (RecipeWorkspaceCreateParams, RecipeWorkspaceCreation, the zod
+# RecipeWorkspaceResult schema, forwardedCreateFields,
+# assertRecipeWorkspaceCreateSupported), environment-provision.ts
+# (provisionRecipeEnvironment, RecipeEnvironmentProvisionArgs,
+# RecipeEnvironmentProvisionPhase), cli-workspace-create.ts
+# (createCliRecipeWorkspace, listCliEnvironmentRecipes), the
+# worktree-create-recipe handler (createWorktreeOnRecipe,
+# assertRecipeHost), and the vm-recipe-list handler and RPC method
+# (formatRecipeListing, VM_RECIPE_LIST_HANDLERS, VM_RECIPE_LIST_METHOD).
+# #40184 (f36751f79ff5, 23:10 the same day) reverted the whole feature
+# and none of the names came back. The ephemeral-vm cleanup module was
+# re-added upstream, and EphemeralVmProvisionIpcResult is still used
+# by the provision IPC, so neither is pinned.
+id: no-reverted-cli-recipe-workspaces
+language: typescript
+severity: error
+message: |
+  This is the CLI recipe-workspace creation upstream added in #40108
+  (862d31557552) and reverted the same day in #40184 (f36751f79ff5):
+  the CLI resolved environment recipes, provisioned their environments
+  and created worktrees on them. Do not reintroduce the retired recipe
+  creation vocabulary.
+note: 'If creating workspaces on environment recipes is genuinely needed again, add `// ast-grep-ignore: no-reverted-cli-recipe-workspaces -- <reason>` above the match.'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(formatRecipeListing|VM_RECIPE_LIST_HANDLERS|assertRecipeHost|createWorktreeOnRecipe|createCliRecipeWorkspace|listCliEnvironmentRecipes|RecipeEnvironmentProvisionPhase|RecipeEnvironmentProvisionArgs|provisionRecipeEnvironment|RecipeWorkspaceCreateParams|RecipeWorkspaceResult|RecipeWorkspaceCreation|forwardedCreateFields|assertRecipeWorkspaceCreateSupported|VM_RECIPE_LIST_METHOD)$'
+    - kind: property_identifier
+      regex: '^(formatRecipeListing|VM_RECIPE_LIST_HANDLERS|assertRecipeHost|createWorktreeOnRecipe|createCliRecipeWorkspace|listCliEnvironmentRecipes|RecipeEnvironmentProvisionPhase|RecipeEnvironmentProvisionArgs|provisionRecipeEnvironment|RecipeWorkspaceCreateParams|RecipeWorkspaceResult|RecipeWorkspaceCreation|forwardedCreateFields|assertRecipeWorkspaceCreateSupported|VM_RECIPE_LIST_METHOD)$'
+    - kind: shorthand_property_identifier
+      regex: '^(formatRecipeListing|VM_RECIPE_LIST_HANDLERS|assertRecipeHost|createWorktreeOnRecipe|createCliRecipeWorkspace|listCliEnvironmentRecipes|RecipeEnvironmentProvisionPhase|RecipeEnvironmentProvisionArgs|provisionRecipeEnvironment|RecipeWorkspaceCreateParams|RecipeWorkspaceResult|RecipeWorkspaceCreation|forwardedCreateFields|assertRecipeWorkspaceCreateSupported|VM_RECIPE_LIST_METHOD)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(formatRecipeListing|VM_RECIPE_LIST_HANDLERS|assertRecipeHost|createWorktreeOnRecipe|createCliRecipeWorkspace|listCliEnvironmentRecipes|RecipeEnvironmentProvisionPhase|RecipeEnvironmentProvisionArgs|provisionRecipeEnvironment|RecipeWorkspaceCreateParams|RecipeWorkspaceResult|RecipeWorkspaceCreation|forwardedCreateFields|assertRecipeWorkspaceCreateSupported|VM_RECIPE_LIST_METHOD)$'
+    - kind: type_identifier
+      regex: '^(formatRecipeListing|VM_RECIPE_LIST_HANDLERS|assertRecipeHost|createWorktreeOnRecipe|createCliRecipeWorkspace|listCliEnvironmentRecipes|RecipeEnvironmentProvisionPhase|RecipeEnvironmentProvisionArgs|provisionRecipeEnvironment|RecipeWorkspaceCreateParams|RecipeWorkspaceResult|RecipeWorkspaceCreation|forwardedCreateFields|assertRecipeWorkspaceCreateSupported|VM_RECIPE_LIST_METHOD)$'
+files:
+  - '**/src/cli/**'
+  - '**/src/main/**'

@@ -1,0 +1,29 @@
+id: no-unscoped-fetch-timeout
+valid:
+  - "await gitExecFileAsync(['fetch', target.remoteName, refspec], { cwd: repoPath, timeout: DEFERRED_PUSH_TARGET_FETCH_TIMEOUT_MS })"
+  - "await gitExecFileAsync(['fetch', '--no-write-fetch-head', ...fetchArgs], { ...operationOptions, timeout: REBASE_SOURCE_FETCH_TIMEOUT_MS })"
+  - "await gitExecFileAsync(['fetch', 'origin'], { ...localGitExecOptions, timeout: CREATE_BASE_FALLBACK_FETCH_TIMEOUT_MS })"
+  - "await gitExecFileAsync(args, { cwd, ...gitOptions, ...(args[0] === 'fetch' ? { timeout: DEFERRED_PUSH_TARGET_FETCH_TIMEOUT_MS } : {}) })"
+  - "await prepareWorktreePushTargetWithExec((args, cwd) => gitExecFileAsync(args, { cwd, ...gitOptions, ...(args[0] === 'fetch' ? { timeout: DEFERRED_PUSH_TARGET_FETCH_TIMEOUT_MS } : {}) }))"
+  - "await gitExecFileAsync([...GIT_FETCH_SKIP_AUTO_MAINTENANCE_CONFIG_ARGS, 'fetch', '--no-tags', base.remote, refspec], { cwd, ...gitOptions, useConfiguredSshCommandForNetwork: true, timeout })"
+  - "await gitExecFileAsync(['remote', 'get-url', name], { timeout: REMOTE_URL_PROBE_TIMEOUT_MS })"
+  - "await gitExecFileAsync(['config', '--get', key], { timeout: 10_000 })"
+  - "await gitExecFileAsync(['add', file], { timeout: Math.min(GIT_READ_TIMEOUT_MS, budget) })"
+  - "await runPluginGit(['remote', 'add', name, url], { timeout: options.timeoutMs })"
+  - 'await gitExecFileAsync(args, { ...gitOptions, timeout })'
+  - "await gitExecFileAsync(['remote', 'add', 'fetch', url], { timeout: DEFERRED_PUSH_TARGET_FETCH_TIMEOUT_MS })"
+  - 'const preparedOptions = { timeout: DEFERRED_PUSH_TARGET_FETCH_TIMEOUT_MS }'
+invalid:
+  - "await gitExecFileAsync(['remote', 'add', '-t', 'main', '--no-tags', name, url], { cwd: repoPath, timeout: DEFERRED_PUSH_TARGET_FETCH_TIMEOUT_MS })"
+  - 'await gitExecFileAsync(args, { cwd, ...gitOptions, timeout: DEFERRED_PUSH_TARGET_FETCH_TIMEOUT_MS })'
+  - "await gitExecFileAsync(['clone', url, dir], { timeout: CREATE_BASE_FALLBACK_FETCH_TIMEOUT_MS })"
+  - "await gitExecFileAsync(['config', '--add', 'remote.origin.orca-created', 'true'], { cwd: repoPath, timeout: CREATE_BASE_FALLBACK_FETCH_TIMEOUT_MS })"
+  - "await gitExecFileAsync(['remote', 'add', name, url], { timeout: DEFERRED_PUSH_TARGET_FETCH_TIMEOUT_MS })"
+---
+id: no-unscoped-fetch-timeout-tsx
+valid:
+  - "await gitExecFileAsync(['fetch', 'origin', refspec], { cwd: repoPath, timeout: DEFERRED_PUSH_TARGET_FETCH_TIMEOUT_MS })"
+  - "await gitExecFileAsync(args, { ...gitOptions, ...(args[0] === 'fetch' ? { timeout: DEFERRED_PUSH_TARGET_FETCH_TIMEOUT_MS } : {}) })"
+invalid:
+  - 'await gitExecFileAsync(args, { ...gitOptions, timeout: DEFERRED_PUSH_TARGET_FETCH_TIMEOUT_MS })'
+  - "await gitExecFileAsync(['remote', 'add', 'origin', originUrl], { timeout: DEFERRED_PUSH_TARGET_FETCH_TIMEOUT_MS })"

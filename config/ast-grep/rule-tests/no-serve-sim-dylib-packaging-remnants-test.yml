@@ -1,0 +1,33 @@
+id: no-serve-sim-dylib-packaging-remnants
+valid:
+  - |
+    const runtime = materializeServeSimRuntime(dir)
+  - |
+    pruneStaleServeSimRuntimes(dir)
+invalid:
+  - |
+    const retiredNoServeSimDylibPackagingRemnants = {
+      CAMERA_DYLIB_RELATIVE_PATH: 1,
+      EXECUTABLE_RELATIVE_PATHS: 1,
+    }
+  - |
+    const dylib = CAMERA_DYLIB_RELATIVE_PATH
+  - |
+    const paths = EXECUTABLE_RELATIVE_PATHS
+---
+id: no-serve-sim-dylib-packaging-remnants-js
+valid:
+  - |
+    const files = await readdir(dir)
+  - |
+    console.log('packaged')
+invalid:
+  - |
+    const retiredNoServeSimDylibPackagingRemnants = {
+      compressMacServeSimCameraDylibs: 1,
+      createServeSimPackage: 1,
+    }
+  - |
+    compressMacServeSimCameraDylibs(out)
+  - |
+    createServeSimPackage(pkg)

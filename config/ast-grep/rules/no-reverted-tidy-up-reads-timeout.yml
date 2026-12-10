@@ -1,0 +1,40 @@
+# Upstream #52705 (aa629d004f5, 2026-11-30) ran nightly memory tidy-ups two
+# at a time, each at its own point in the night, through bot-tidy-up-slots:
+# BotTidyUpSlots hands out the two run slots and TidyUpReads cuts a run's
+# reads off past their awake-time limit, rejecting with a module-level
+# TIDY_UP_READS_TIMED_OUT constant. #53768 (18dc0d9fae7, 2026-12-01) reverted
+# the whole feature the next day, and #53653 (cddb11fde25, 2026-12-01, "Keep
+# Tidy-up moving when a bot stalls") re-landed it hours later with the cutoff
+# reworked: TidyUpReads now aborts with a reason and rejects with
+# signal.reason, its timeout text a `reason` constructor parameter, so the
+# module constant was retired and stayed dead in every upstream ref since.
+# This fork predates the whole slots layer - no BotTidyUpSlots or TidyUpReads
+# anywhere in this tree - so the constant can only return by porting the
+# first attempt instead of the re-landed vocabulary. Do not bring it back.
+id: no-reverted-tidy-up-reads-timeout
+language: typescript
+severity: error
+message: |
+  This is the reads-cutoff error constant from the first attempt at the
+  two-at-a-time Tidy-up slots: upstream added it in #52705 (aa629d004f5),
+  reverted the feature in #53768 (18dc0d9fae7), and re-landed it in #53653
+  (cddb11fde25) with the cutoff moved onto AbortController reason plumbing
+  (abort(new Error(reason)), signal.reason, a `reason` constructor
+  parameter). The constant stayed dead in every upstream ref afterwards and
+  this fork never carried the slots layer. Pass the cutoff reason through
+  the TidyUpReads constructor instead of reviving the constant.
+note: 'If the first-attempt constant is genuinely needed again, add `// ast-grep-ignore: no-reverted-tidy-up-reads-timeout -- <reason>` above the match.'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(TIDY_UP_READS_TIMED_OUT)$'
+    - kind: property_identifier
+      regex: '^(TIDY_UP_READS_TIMED_OUT)$'
+    - kind: shorthand_property_identifier
+      regex: '^(TIDY_UP_READS_TIMED_OUT)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(TIDY_UP_READS_TIMED_OUT)$'
+    - kind: type_identifier
+      regex: '^(TIDY_UP_READS_TIMED_OUT)$'
+files:
+  - '**/src/main/bots/**'

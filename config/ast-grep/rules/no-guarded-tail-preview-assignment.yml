@@ -1,0 +1,34 @@
+# Upstream #53425 (d59100ba89e, 2026-11-30) moved PTY tails into a ring with
+# lazy previews, and its worktree ps-activity pass read a preview through a
+# temp plus an if guard: const leafPreview = readTerminalTailPreview(leaf);
+# if (leafPreview) { summary.preview = leafPreview }. #53478 (fc58556a5ee)
+# reverted the batch pending in-app measurement, and #53700 (b26dfd7ca3f,
+# 2026-12-01) re-landed it onto main confirmed by in-app benchmark, this time
+# collapsing the guarded form into a || fallback:
+# summary.preview = readTerminalTailPreview(leaf) || summary.preview. The
+# temp-plus-guard form never came back in the ps-activity pass; the fallback
+# is what it reads upstream today. This fork predates the whole ring layer -
+# no readTerminalTailPreview anywhere in its tree - so the guarded form can
+# only arrive by porting the first attempt instead of the re-landed idiom.
+id: no-guarded-tail-preview-assignment
+language: typescript
+severity: error
+message: |
+  This temp-plus-guard preview assignment is the first attempt at the ringed
+  PTY tails: upstream wrote it in #53425 (d59100ba89e), #53478 (fc58556a5ee)
+  reverted the batch pending in-app measurement, and #53700 (b26dfd7ca3f)
+  re-landed it with the assignment collapsed to
+  summary.preview = readTerminalTailPreview(leaf) || summary.preview. The
+  guarded form stayed dead in the upstream ps-activity pass afterwards. Port
+  the re-landed || fallback instead of the first attempt.
+note: 'If the guarded form is genuinely needed again, add `// ast-grep-ignore: no-guarded-tail-preview-assignment -- <reason>` above the match.'
+rule:
+  pattern: |
+    if ($P) {
+      $S.preview = $P
+    }
+  follows:
+    pattern: |
+      const $P = readTerminalTailPreview($X)
+files:
+  - '**/src/main/runtime/workspaces/process-listing/**'

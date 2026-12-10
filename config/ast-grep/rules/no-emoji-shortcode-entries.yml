@@ -1,0 +1,39 @@
+# Upstream added Slack emoji aliases to the workspace emoji suggestions
+# and reverted the addition the same day. #11837 (adc56a71f295,
+# 2026-07-31, "add Slack emoji aliases") swapped the standard emoji
+# shortcode table for the GITHUB_* / SLACK_* per-provider entries behind
+# toEmojiShortcodeEntries with the ACTIVE_SHORTCODE_PATTERN /
+# COMPLETED_SHORTCODE_PATTERN matchers and MAX_SHORTCODE_LENGTH; #11843
+# (3c05e03c6f8, 2026-07-31) reverted the swap. The follow-up emoji work
+# (#11888 340faaa83992, #18149 817827be5b98) later retired the restored
+# entries too. StandardEmojiShortcodeEntry and hexcodeToEmoji stayed
+# live and are not pinned. Fork and upstream grep clean for these ids
+# today.
+id: no-emoji-shortcode-entries
+language: typescript
+severity: error
+message: |
+  This is the same-day-reverted Slack emoji-alias vocabulary: #11837
+  (adc56a71f295) swapped the standard shortcode table for the GITHUB_* /
+  SLACK_* per-provider entries behind toEmojiShortcodeEntries, #11843
+  (3c05e03c6f8) reverted the swap, and the follow-up emoji work retired
+  the restored entries as well. None of these ids exist today. Keep the
+  live StandardEmojiShortcodeEntry / hexcodeToEmoji shortcode vocabulary
+  instead of reintroducing the per-provider tables.
+note: 'If the per-provider shortcode tables are genuinely needed again, add `// ast-grep-ignore: no-emoji-shortcode-entries -- <reason>` above the match.'
+files:
+  - '**/src/renderer/src/components/new-workspace/**'
+  - '**/src/renderer/src/lib/**'
+  - '**/src/shared/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(ACTIVE_SHORTCODE_PATTERN|COMPLETED_SHORTCODE_PATTERN|GITHUB_EMOJI_SHORTCODE_ENTRIES|GITHUB_SHORTCODES|MAX_SHORTCODE_LENGTH|SLACK_EMOJI_SHORTCODE_ENTRIES|STANDARD_EMOJI_SHORTCODE_ENTRIES|toEmojiShortcodeEntries)$'
+    - kind: property_identifier
+      regex: '^(ACTIVE_SHORTCODE_PATTERN|COMPLETED_SHORTCODE_PATTERN|GITHUB_EMOJI_SHORTCODE_ENTRIES|GITHUB_SHORTCODES|MAX_SHORTCODE_LENGTH|SLACK_EMOJI_SHORTCODE_ENTRIES|STANDARD_EMOJI_SHORTCODE_ENTRIES|toEmojiShortcodeEntries)$'
+    - kind: shorthand_property_identifier
+      regex: '^(ACTIVE_SHORTCODE_PATTERN|COMPLETED_SHORTCODE_PATTERN|GITHUB_EMOJI_SHORTCODE_ENTRIES|GITHUB_SHORTCODES|MAX_SHORTCODE_LENGTH|SLACK_EMOJI_SHORTCODE_ENTRIES|STANDARD_EMOJI_SHORTCODE_ENTRIES|toEmojiShortcodeEntries)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(ACTIVE_SHORTCODE_PATTERN|COMPLETED_SHORTCODE_PATTERN|GITHUB_EMOJI_SHORTCODE_ENTRIES|GITHUB_SHORTCODES|MAX_SHORTCODE_LENGTH|SLACK_EMOJI_SHORTCODE_ENTRIES|STANDARD_EMOJI_SHORTCODE_ENTRIES|toEmojiShortcodeEntries)$'
+    - kind: type_identifier
+      regex: '^(ACTIVE_SHORTCODE_PATTERN|COMPLETED_SHORTCODE_PATTERN|GITHUB_EMOJI_SHORTCODE_ENTRIES|GITHUB_SHORTCODES|MAX_SHORTCODE_LENGTH|SLACK_EMOJI_SHORTCODE_ENTRIES|STANDARD_EMOJI_SHORTCODE_ENTRIES|toEmojiShortcodeEntries)$'

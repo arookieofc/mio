@@ -1,0 +1,51 @@
+id: no-projects-sidebar-add-repo
+valid:
+  - |
+    const project = currentProject()
+  - |
+    openSettings()
+invalid:
+  - |
+    const retiredNoProjectsSidebarAddRepo = {
+      ButtonCapture: 1,
+      MenuItemCapture: 1,
+      ReactModule: 1,
+      addToOrca: 1,
+      autoBrowse: 1,
+      autoBrowseHandledRef: 1,
+      dataContextualTourTarget: 1,
+      findMenuItem: 1,
+      initialStepHandledRef: 1,
+      isRepoGrouping: 1,
+      openAddRepo: 1,
+      openLocalFolder: 1,
+      remoteProject: 1,
+    }
+  - |
+    const project: remoteProject = openAddRepo()
+  - |
+    findMenuItem(menu, 'Add')
+---
+id: no-projects-sidebar-add-repo-tsx
+valid:
+  - |
+    export const Projects = (props: { count: number }) => <div>{props.count}</div>
+invalid:
+  - |
+    const retiredNoProjectsSidebarAddRepo = {
+      ButtonCapture: 1,
+      MenuItemCapture: 1,
+      ReactModule: 1,
+      addToOrca: 1,
+      autoBrowse: 1,
+      autoBrowseHandledRef: 1,
+      dataContextualTourTarget: 1,
+      findMenuItem: 1,
+      initialStepHandledRef: 1,
+      isRepoGrouping: 1,
+      openAddRepo: 1,
+      openLocalFolder: 1,
+      remoteProject: 1,
+    }
+  - |
+    export const Projects = () => <button onClick={addToOrca}>Add</button>

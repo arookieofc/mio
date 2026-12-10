@@ -1,0 +1,22 @@
+id: no-speculative-fable-model-switch
+valid:
+  - |
+    export function compactTerminalText(buffer: string): string {
+      return buffer.replace(ansiEscapePattern, '').trim()
+    }
+  - |
+    export function isFableScoped(limit: ClaudeRateLimit): boolean {
+      return limit.scope?.model?.display_name?.trim().toLowerCase() === 'fable'
+    }
+invalid:
+  - |
+    const FABLE_VERSION = String.raw`fable(?:\d+(?:\.\d+)*)?`
+    const FABLE_CONSENT_RE = new RegExp(`${FABLE_VERSION}usesusagecreditsandneedsaone-timeconsent`)
+    const FABLE_SWITCH_PROMPT_RE = new RegExp(`switchto${FABLE_VERSION}\\?`)
+  - |
+    export function hasClaudeModelSwitchInteraction(buffer: string): boolean {
+      return FABLE_SWITCH_PROMPT_RE.test(buffer) || FABLE_CONSENT_RE.test(buffer)
+    }
+  - |
+    const FABLE_SCOPE_RE = /^fable\b/
+    if (scope && FABLE_SCOPE_RE.test(scope)) return true

@@ -1,0 +1,37 @@
+id: no-utf8-chunked-writes
+valid:
+  - |
+    writeFileSync(path, data)
+  - |
+    const text = readTextFile(path)
+invalid:
+  - |
+    const retiredNoUtf8ChunkedWrites = {
+      REPLACEMENT_CHARACTER: 1,
+      UTF8_WRITE_BUFFER_BYTES: 1,
+      Utf8FileWriteOptions: 1,
+      blockedUserDataPath: 1,
+      boundaryAstral: 1,
+      buildBoundaryJson: 1,
+      buildLargeJson: 1,
+      buildSparseNonAsciiChunk: 1,
+      encodeUtf8Chunks: 1,
+      firstCodeUnit: 1,
+      getTempFile: 1,
+      loadCollectorModule: 1,
+      openPathForWrite: 1,
+      openPathForWriteSync: 1,
+      secondCodeUnit: 1,
+      writeBufferFully: 1,
+      writeBufferFullySync: 1,
+      writeThreeByteCodePoint: 1,
+      writeToDiskBestEffort: 1,
+      writeUtf8FileInChunks: 1,
+      writeUtf8FileInChunksSync: 1,
+      writeUtf8StringToFdInChunksSync: 1,
+      writeUtf8StringToHandleInChunks: 1,
+    }
+  - |
+    const options: Utf8FileWriteOptions = { bytes: UTF8_WRITE_BUFFER_BYTES }
+  - |
+    writeUtf8FileInChunks(path, json)

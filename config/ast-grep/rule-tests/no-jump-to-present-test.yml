@@ -1,0 +1,42 @@
+id: no-jump-to-present
+valid:
+  - |
+    const visible = isViewportNearBottom(el)
+  - |
+    const rows = countViewportRows(term)
+invalid:
+  - |
+    const retiredNoJumpToPresent = {
+      PaneJumpState: 1,
+      SCROLLED_AWAY_THRESHOLD: 1,
+      TerminalBufferViewport: 1,
+      getPaneJumpState: 1,
+      hiddenLineCount: 1,
+      nextShowJumpToPresent: 1,
+      paneJumpToPresentVisibleRef: 1,
+      paneScrollListenerDisposables: 1,
+      paneScrollListenerDisposablesRef: 1,
+      resizeDisposable: 1,
+      syncPaneJumpStateFor: 1,
+    }
+  - |
+    const state = getPaneJumpState(pane)
+  - |
+    const viewport = new TerminalBufferViewport(term)
+  - |
+    if (lines > SCROLLED_AWAY_THRESHOLD) showBadge()
+---
+id: no-jump-to-present-tsx
+valid:
+  - |
+    export const Jump = ({ onClick }: { onClick: () => void }) => <button onClick={onClick}>jump</button>
+  - |
+    export const Edge = ({ near }: { near: boolean }) => <footer data-near={near} />
+invalid:
+  - |
+    const retiredNoJumpToPresent = {
+      handleJumpToPresent: 1,
+      paneScrollListenerDisposablesRef: 1,
+    }
+  - |
+    export const Latest = () => <button onClick={handleJumpToPresent}>latest</button>

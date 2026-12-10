@@ -1,0 +1,39 @@
+# Upstream #48081 (bb95a42edc5, 2026-11-23 22:27) compacted bot item
+# headers and added machinery to jump to the open question:
+# bot-item-needs-you-watch.ts exposed createBotItemNeedsYouWatch and
+# the BotItemNeedsYouWatch/Place/JumpState types, BotItemNeedsYouMark
+# and BotItemReplyJump drew the mark and reply button keyed by
+# BOT_ITEM_NEEDS_YOU_TOP_ATTRIBUTE and botItemMadeAt, and bot-item-
+# activity.ts grew botItemNeedsYouEntryKey. #49260 (2994440c38e,
+# 2026-11-25) reverted it all two days later. #57100 (0002a0e0461,
+# 2026-12-04) later re-landed the needs-you concept as main-process
+# counts and badge state (BotNeedsYouCounts and friends under
+# src/main), which stay live; only the retired renderer mark, jump
+# and watch vocabulary is pinned here, and it stays dead as
+# identifiers in upstream main, this fork's base and its feature
+# branches.
+id: no-reverted-bot-item-needs-you-jump
+language: typescript
+severity: error
+message: |
+  This is the compact item-header needs-you jump upstream added in
+  #48081 (bb95a42edc5) and reverted two days later in #49260
+  (2994440c38e). The later #57100 (0002a0e0461) re-landed needs-you
+  as main-process counts, not this renderer machinery. Do not
+  reintroduce the retired mark, jump or watch names.
+note: 'If the item needs-you jump is genuinely needed again, add `// ast-grep-ignore: no-reverted-bot-item-needs-you-jump -- <reason>` above the match.'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(createBotItemNeedsYouWatch|BotItemNeedsYouWatch|BotItemNeedsYouPlace|BotItemNeedsYouJumpState|BotItemNeedsYouJump|BotItemNeedsYouMark|BotItemNeedsYouMarkBox|BOT_ITEM_NEEDS_YOU_TOP_ATTRIBUTE|botItemMadeAt|useBotItemNeedsYouJump|BotItemReplyButton|botItemNeedsYouEntryKey)$'
+    - kind: property_identifier
+      regex: '^(createBotItemNeedsYouWatch|BotItemNeedsYouWatch|BotItemNeedsYouPlace|BotItemNeedsYouJumpState|BotItemNeedsYouJump|BotItemNeedsYouMark|BotItemNeedsYouMarkBox|BOT_ITEM_NEEDS_YOU_TOP_ATTRIBUTE|botItemMadeAt|useBotItemNeedsYouJump|BotItemReplyButton|botItemNeedsYouEntryKey)$'
+    - kind: shorthand_property_identifier
+      regex: '^(createBotItemNeedsYouWatch|BotItemNeedsYouWatch|BotItemNeedsYouPlace|BotItemNeedsYouJumpState|BotItemNeedsYouJump|BotItemNeedsYouMark|BotItemNeedsYouMarkBox|BOT_ITEM_NEEDS_YOU_TOP_ATTRIBUTE|botItemMadeAt|useBotItemNeedsYouJump|BotItemReplyButton|botItemNeedsYouEntryKey)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(createBotItemNeedsYouWatch|BotItemNeedsYouWatch|BotItemNeedsYouPlace|BotItemNeedsYouJumpState|BotItemNeedsYouJump|BotItemNeedsYouMark|BotItemNeedsYouMarkBox|BOT_ITEM_NEEDS_YOU_TOP_ATTRIBUTE|botItemMadeAt|useBotItemNeedsYouJump|BotItemReplyButton|botItemNeedsYouEntryKey)$'
+    - kind: type_identifier
+      regex: '^(createBotItemNeedsYouWatch|BotItemNeedsYouWatch|BotItemNeedsYouPlace|BotItemNeedsYouJumpState|BotItemNeedsYouJump|BotItemNeedsYouMark|BotItemNeedsYouMarkBox|BOT_ITEM_NEEDS_YOU_TOP_ATTRIBUTE|botItemMadeAt|useBotItemNeedsYouJump|BotItemReplyButton|botItemNeedsYouEntryKey)$'
+files:
+  - '**/src/renderer/**'
+  - '**/src/shared/**'

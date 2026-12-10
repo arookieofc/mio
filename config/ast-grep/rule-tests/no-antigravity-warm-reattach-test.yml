@@ -1,0 +1,221 @@
+id: no-antigravity-warm-reattach
+valid:
+  - |
+    export const acpSharedRelayAgent = (agent: string): string => `acp-shared:${agent}`
+
+    export function antigravityRelayOwnershipEnabled(agent: string): boolean {
+      return agent === 'antigravity'
+    }
+
+    export function resolveAcpSharedServerPool(deps: { spec: { agent: string; sharedServer: boolean } }): unknown {
+      return deps.spec.sharedServer && antigravityRelayOwnershipEnabled(deps.spec.agent)
+        ? acpSharedRelayAgent(deps.spec.agent)
+        : undefined
+    }
+  - |
+    export function keptAcpLaunchPermission(agent: string): boolean {
+      return agent !== 'claude'
+    }
+
+    export function sweepAcpKeptTempRoot(root: string): number {
+      return root.length
+    }
+
+    export function takeAcpKeptVersionSkip(sessionId: string): boolean {
+      return sessionId.length > 0
+    }
+
+    export function forgetListedProviderRelayChat(chatKey: string): void {
+      void chatKey
+    }
+
+    export function pooledRelayRunOf(record: unknown): unknown {
+      return record
+    }
+  - |
+    export function attachSharedServerLease(leaseId: string): void {
+      void leaseId
+    }
+
+    export function sendTrackedRawLeaseRequest(input: { method: string }): Promise<unknown> {
+      return Promise.resolve(input.method)
+    }
+
+    export function invokeOrderedLeaseCall(method: string): void {
+      void method
+    }
+
+    export function noteOwnerExited(owner: string): void {
+      void owner
+    }
+  - |
+    export function claimSession(sessionId: string): string | null {
+      return sessionId || null
+    }
+
+    export function sessionIdOf(p: { sessionId?: string }): string | null {
+      return p.sessionId ?? null
+    }
+
+    export function settleQuit(quit: string): void {
+      void quit
+    }
+
+    export function keptSession(chatKey: string): string {
+      return chatKey
+    }
+
+    export function keptOptions(agent: string): { agent: string } {
+      return { agent }
+    }
+invalid:
+  - |
+    type DeleteOnly = { users: number; settling: boolean; settled: PromiseWithResolvers<void> }
+
+    export class AcpKeptServers {
+      private readonly deleteOnly = new Map<string, DeleteOnly>()
+      private readonly keptSessions = new Map<string, unknown>()
+
+      dropClaimedSession(sessionId: string): void {
+        this.keptSessions.delete(sessionId)
+        this.deleteOnly.delete(sessionId)
+      }
+
+      finishDeleteOnly(sessionId: string): void {
+        const entry = this.deleteOnly.get(sessionId)
+        if (entry) {
+          entry.settled.resolve()
+        }
+      }
+    }
+  - |
+    export type AcpLeaseKeepOptions = { holds: boolean; release: () => void }
+
+    export class AcpSharedServerKeep {
+      private readonly leaseBindings = new Map<string, AcpLeaseKeepOptions>()
+
+      bindKeptLeaseHold(leaseId: string, options: AcpLeaseKeepOptions): void {
+        this.leaseBindings.set(leaseId, options)
+      }
+
+      onLeaseAttached(leaseId: string): void {
+        void this.leaseBindings.get(leaseId)?.holds
+      }
+
+      onLeaseReleased(leaseId: string): void {
+        this.leaseBindings.delete(leaseId)
+      }
+
+      loseSession(sessionId: string): boolean {
+        return sessionId.length === 0
+      }
+    }
+
+    function requireLeaseSessionId(leaseId: string | null): string {
+      if (!leaseId) throw new Error('lease session required')
+      return leaseId
+    }
+
+    export function attachServerKeep(keep: AcpSharedServerKeep): void {
+      void keep
+      void requireLeaseSessionId
+    }
+  - |
+    export const RELAY_FALLBACK_EXIT = {
+      code: null,
+      signal: null,
+      processless: false,
+      outcomeLost: true
+    } as const
+
+    export type AcpSharedServerRelayedLaunch = { relayKeep: boolean; reattached: boolean }
+
+    export function prepareSharedRelayTempFolder(input: { relayId: string }): string {
+      return input.relayId
+    }
+
+    export function buildSharedRelayProcessOptions(input: { opts: string[] }): string[] {
+      return input.opts
+    }
+
+    export function wrapRelayedManagedProcess(child: { on: (event: string, fn: () => void) => void }): number {
+      let heldForKept = 0
+      child.on('exit', () => {
+        heldForKept += 1
+      })
+      return heldForKept
+    }
+
+    export function handBackReattached(server: unknown): void {
+      void server
+    }
+
+    export function failRelayedPlacement(reason: string): never {
+      throw new Error(reason)
+    }
+
+    export function cancelRelayedLaunch(chatKey: string): void {
+      void chatKey
+    }
+
+    export function buildRelayedLaunchResult(chatKey: string): AcpSharedServerRelayedLaunch {
+      return { relayKeep: chatKey.length > 0, reattached: false }
+    }
+  - |
+    type RelayCallbacks = {
+      chatUnregisters?: (chatKey: string) => void
+      onOwnerExited?: (owner: string) => void
+      onSessionBound?: (sessionId: string) => void
+    }
+
+    let sharedRelayCallbacks: RelayCallbacks | null = null
+
+    export function onAcpSharedRelayChats(callbacks: RelayCallbacks): void {
+      sharedRelayCallbacks = callbacks
+      sharedRelayCallbacks.chatUnregisters?.('key')
+      sharedRelayCallbacks.onOwnerExited?.('owner')
+      sharedRelayCallbacks.onSessionBound?.('session')
+    }
+  - |
+    type ReattachTarget = { spec: string; input: unknown }
+
+    type StopKeptAcpSharedChat = { sessionId: string; run: unknown }
+
+    type StopKeptInput = {
+      sessionId: string
+      dataDirectory: string
+    }
+
+    export function reattachKeptSharedServer(target: ReattachTarget): StopKeptAcpSharedChat | null {
+      void target
+      return null
+    }
+
+    export function stopKeptAcpSharedChat(input: StopKeptInput): boolean {
+      void input
+      return true
+    }
+  - |
+    export class AcpSharedServerHandshake {
+      seed(init: unknown): void {
+        void init
+      }
+    }
+
+    export function acpSpecUsesRelay(spec: { sharedServer: boolean }): boolean {
+      return spec.sharedServer
+    }
+
+    export function isRelayOwnershipEnabled(agent: string): boolean {
+      return agent === 'antigravity'
+    }
+  - |
+    export type ResolvedKeptOpen = { kind: 'kept'; server: unknown } | { kind: 'stale' }
+
+    type KeepServer = { stopServer: (server: unknown) => void }
+
+    export function finishHandOff(keep: KeepServer, open: ResolvedKeptOpen): void {
+      if (open.kind === 'kept') {
+        keep.stopServer(open.server)
+      }
+    }

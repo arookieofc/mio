@@ -1,0 +1,14 @@
+id: no-sleeping-lineage-restoration
+valid:
+  - |
+    const rows = sidebarRows()
+  - |
+    const visible = filterHidden(rows)
+invalid:
+  - |
+    const retiredNoSleepingLineageRestoration = {
+      canRestoreAncestor: 1,
+      parentLineage: 1,
+    }
+  - |
+    if (canRestoreAncestor(node)) restore(parentLineage)

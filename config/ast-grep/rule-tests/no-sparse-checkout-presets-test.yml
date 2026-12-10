@@ -1,0 +1,39 @@
+id: no-sparse-checkout-presets
+valid:
+  - |
+    const preset = loadPresetByName(repo)
+  - |
+    const dirs = expandDirectoryGlobs(root)
+invalid:
+  - |
+    const retiredNoSparseCheckoutPresets = {
+      isFeatureWorktree: 1,
+      makePreset: 1,
+      parseNullDelimitedWorktreeBlocks: 1,
+      presetDirectories: 1,
+    }
+  - |
+    const draft = makePreset(repo)
+  - |
+    const blocks = parseNullDelimitedWorktreeBlocks(raw)
+  - |
+    if (isFeatureWorktree(row)) return skip(row)
+---
+id: no-sparse-checkout-presets-tsx
+valid:
+  - |
+    export const Tag = ({ text }: { text: string }) => <em>{text}</em>
+  - |
+    export const Card = (props: { heading: string }) => <article>{props.heading}</article>
+invalid:
+  - |
+    const retiredNoSparseCheckoutPresets = {
+      PresetDraft: 1,
+      collidingPreset: 1,
+      nameCollision: 1,
+      renderDraftEditor: 1,
+    }
+  - |
+    const dup = collidingPreset(draft)
+  - |
+    const box = <div>{nameCollision ? <p>exists</p> : null}</div>

@@ -1,0 +1,42 @@
+# Upstream reported disk space reclaimed by Workspace Cleanup on 2026-12-04
+# in #57141 (a2a7477e1ec, 16 files +783/-58): the removal pipeline gained
+# measurements (createCleanupRemovalMeasurements with MEASUREMENT_BUDGET_MS,
+# measurementPathKey, nestedParents), a reclaimable-size module budgeted the
+# sizing walk (measureWorkspaceReclaimableSize with STAT_BATCH_SIZE,
+# MAX_PNPM_MANIFEST_BYTES, pnpmStoreDevice, sharedPnpmVirtualStore), a
+# Windows inventory reader capped directory reads (readWindowsWorkspaceInventory
+# with MAX_INVENTORY_BYTES), and the scan worker client threaded it across the
+# worker boundary (measureWorkspaceReclaimableSizeViaWorker with
+# RECLAIMABLE_SIZE_TIMEOUT_MS). #57395 (1f116b0bc6d) reverted all 16 files
+# 82 minutes later the same day (+58/-783, the 3 added files deleted). The
+# rework point closed on 2026-12-06 when #57432 (5ab33bb59f1, 11 files
+# +322/-32) re-landed the report with a renamed design
+# (measureWorkspaceReclaimableBytes, measureRemovalSizes,
+# measureReclaimableBytesViaWorker, ReclaimableWorkspaceTarget) that reuses
+# none of the reverted ids; the three deleted modules never came back, and a
+# pickaxe across upstream main since the revert finds none of these ids.
+id: no-reclaimed-space-measurements
+language: typescript
+severity: error
+message: |
+  These ids rebuild the reclaimed-space measurement design landed in #57141
+  and reverted the same day in #57395. #57432 re-landed the report with
+  renamed ids (measureWorkspaceReclaimableBytes, measureRemovalSizes,
+  measureReclaimableBytesViaWorker) -- use that vocabulary instead of the
+  reverted design.
+note: 'If the reverted reclaimed-space measurements are genuinely needed again, add `// ast-grep-ignore: no-reclaimed-space-measurements -- <reason>` above the match.'
+files:
+  - '**/src/main/workspaces/cleanup/**'
+  - '**/src/main/workspaces/space-analysis/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(MAX_INVENTORY_BYTES|MAX_PNPM_MANIFEST_BYTES|MEASUREMENT_BUDGET_MS|RECLAIMABLE_SIZE_TIMEOUT_MS|STAT_BATCH_SIZE|createCleanupRemovalMeasurements|measureWorkspaceReclaimableSize|measureWorkspaceReclaimableSizeViaWorker|measurementPathKey|nestedParents|pnpmStoreDevice|readWindowsWorkspaceInventory|sharedPnpmVirtualStore)$'
+    - kind: property_identifier
+      regex: '^(MAX_INVENTORY_BYTES|MAX_PNPM_MANIFEST_BYTES|MEASUREMENT_BUDGET_MS|RECLAIMABLE_SIZE_TIMEOUT_MS|STAT_BATCH_SIZE|createCleanupRemovalMeasurements|measureWorkspaceReclaimableSize|measureWorkspaceReclaimableSizeViaWorker|measurementPathKey|nestedParents|pnpmStoreDevice|readWindowsWorkspaceInventory|sharedPnpmVirtualStore)$'
+    - kind: shorthand_property_identifier
+      regex: '^(MAX_INVENTORY_BYTES|MAX_PNPM_MANIFEST_BYTES|MEASUREMENT_BUDGET_MS|RECLAIMABLE_SIZE_TIMEOUT_MS|STAT_BATCH_SIZE|createCleanupRemovalMeasurements|measureWorkspaceReclaimableSize|measureWorkspaceReclaimableSizeViaWorker|measurementPathKey|nestedParents|pnpmStoreDevice|readWindowsWorkspaceInventory|sharedPnpmVirtualStore)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(MAX_INVENTORY_BYTES|MAX_PNPM_MANIFEST_BYTES|MEASUREMENT_BUDGET_MS|RECLAIMABLE_SIZE_TIMEOUT_MS|STAT_BATCH_SIZE|createCleanupRemovalMeasurements|measureWorkspaceReclaimableSize|measureWorkspaceReclaimableSizeViaWorker|measurementPathKey|nestedParents|pnpmStoreDevice|readWindowsWorkspaceInventory|sharedPnpmVirtualStore)$'
+    - kind: type_identifier
+      regex: '^(MAX_INVENTORY_BYTES|MAX_PNPM_MANIFEST_BYTES|MEASUREMENT_BUDGET_MS|RECLAIMABLE_SIZE_TIMEOUT_MS|STAT_BATCH_SIZE|createCleanupRemovalMeasurements|measureWorkspaceReclaimableSize|measureWorkspaceReclaimableSizeViaWorker|measurementPathKey|nestedParents|pnpmStoreDevice|readWindowsWorkspaceInventory|sharedPnpmVirtualStore)$'

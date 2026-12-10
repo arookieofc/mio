@@ -1,0 +1,46 @@
+id: no-reverted-bot-fold-exception-only
+valid:
+  - |
+    export function botFoldLiveStatus(
+      counts: BotWorkspaceLiveCounts
+    ): 'permission' | 'working' | 'failed' | null {
+      return (['permission', 'working', 'failed'] as const).find((status) => counts[status] > 0) ?? null
+    }
+  - |
+    const ladder = ['permission', 'working', 'failed']
+  - |
+    const needsAttention = ['permission', 'denied']
+  - |
+    const counts: BotWorkspaceLiveCounts = { permission: 1, working: 2, failed: 0 }
+  - |
+    if (status === 'failed') {
+      counts.failed += 1
+    }
+  - |
+    export function rollUpBotStatus(
+      own: WorktreeStatus,
+      workspaces: readonly WorktreeStatus[]
+    ): WorktreeStatus {
+      const all = [own, ...workspaces]
+      if (all.includes('permission')) {
+        return 'permission'
+      }
+      return 'working'
+    }
+invalid:
+  - |
+    export function botFoldLiveStatus(counts: BotWorkspaceLiveCounts): 'permission' | 'failed' | null {
+      return (['permission', 'failed'] as const).find((status) => counts[status] > 0) ?? null
+    }
+  - |
+    const exceptionStatuses = ['permission', 'failed']
+  - |
+    const foldLadder = ['permission', 'failed'] as const
+  - |
+    const foldExceptions = new Set(['permission', 'failed'])
+  - |
+    type FoldGlyphException = 'permission' | 'failed' | null
+  - |
+    function foldGlyph(counts: BotWorkspaceLiveCounts): 'permission' | 'failed' | null {
+      return null
+    }

@@ -1,0 +1,71 @@
+# Upstream added agent hook opt-out controls and reverted them the
+# same day. #2714 (4f81953d1091, 2026-05-23, "Add agent hook opt-out
+# controls") introduced the agent status hooks settings with managed
+# Claude and Codex profile blocks (useOrcaClaudeAgentStatusSettings,
+# useOrcaCodexAgentStatusProfile, appendManagedProfileBlock,
+# stripManagedProfileBlock) and the scoped settings paths
+# (getScopedSettingsPath, CLAUDE_SCOPED_SETTINGS), #2739
+# (28ba9151a56, 2026-05-23, "Revert 'Add agent hook opt-out
+# controls'") removed it, and #2809 (add481978ea, 2026-05-25,
+# "Revert Claude scoped settings launch path") retired the scoped
+# settings launch path that shared this vocabulary. The opt-out
+# controls never came back. The TSX document below covers the
+# settings and floating terminal switch names; keep them in sync.
+# Fork and upstream grep clean for these ids today.
+id: no-agent-hook-opt-out-controls
+language: typescript
+severity: error
+message: |
+  This is the reverted agent hook opt-out vocabulary: #2714
+  (4f81953d1091) added the status hooks settings and managed profile
+  blocks, #2739 (28ba9151a56) removed them and #2809 (add481978ea)
+  removed the scoped settings launch path. Keep agent hooks
+  configured with the live settings vocabulary.
+note: 'If the agent hook opt-out controls is genuinely needed again, add `// ast-grep-ignore: no-agent-hook-opt-out-controls -- <reason>` above the match.'
+files:
+  - '**/src/cli/**'
+  - '**/src/main/**'
+  - '**/src/renderer/src/components/onboarding/**'
+  - '**/src/renderer/src/components/settings/**'
+  - '**/src/renderer/src/hooks/**'
+  - '**/src/renderer/src/lib/**'
+  - '**/src/renderer/src/store/slices/**'
+  - '**/src/shared/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(AGENT_STATUS_HOOKS_DESCRIPTION|AGENT_STATUS_HOOKS_SEARCH_KEYWORDS|AGENT_STATUS_HOOKS_TITLE|AWS_REGION|CLAUDE_SCOPED_SETTINGS|CLAUDE_SETTINGS_FILE|ClaudeSettingsShell|LOCAL_MANAGED_HOOK_REMOVERS|LOCAL_MANAGED_HOOK_STATUS_READERS|ManagedHookRemover|ManagedHookStatusReader|ORCA_CLAUDE_AGENT_STATUS_SETTINGS_ENV|ORCA_CLAUDE_AGENT_STATUS_SETTINGS_FILE|ORCA_CODEX_AGENT_STATUS_PROFILE|ORCA_PROFILE_BLOCK_END|ORCA_PROFILE_BLOCK_START|actualState|appendManagedProfileBlock|appendOrcaClaudeAgentStatusSettings|appendOrcaCodexAgentStatusProfile|awsAuthRefresh|awsCredentialExport|baseConfigPath|buildManagedProfileBlock|buildProfileTrustEntry|claudeBuildPtyEnvMock|escapedCommandLine|existingGlobalConfig|findManagedProfileBlock|getCodexProfileTomlPath|getDataPath|getLegacyConfigPath|getRemoteLegacyConfigPath|getRemoteScopedSettingsPath|getScopedSettingsPath|globalHooks|globalStatus|legacyCommands|legacyConfig|nextProfile|normalizedHome|profileConfig|profileStatus|readEnabledFromDisk|remoteGlobalConfigPath|remoteLegacyConfigPath|remoteProfilePath|removedGlobalHooks|removedManagedHooks|resolveBaseCommand|savedOrcaClaudeSettings|scopedSettingsPath|stripManagedProfileBlock|trimmedExisting|trustMissing|useOrcaAgentStatusHooks|useOrcaClaudeAgentStatusSettings|useOrcaCodexAgentStatusProfile|withUserConfig|writePersistedState)$'
+    - kind: property_identifier
+      regex: '^(AGENT_STATUS_HOOKS_DESCRIPTION|AGENT_STATUS_HOOKS_SEARCH_KEYWORDS|AGENT_STATUS_HOOKS_TITLE|AWS_REGION|CLAUDE_SCOPED_SETTINGS|CLAUDE_SETTINGS_FILE|ClaudeSettingsShell|LOCAL_MANAGED_HOOK_REMOVERS|LOCAL_MANAGED_HOOK_STATUS_READERS|ManagedHookRemover|ManagedHookStatusReader|ORCA_CLAUDE_AGENT_STATUS_SETTINGS_ENV|ORCA_CLAUDE_AGENT_STATUS_SETTINGS_FILE|ORCA_CODEX_AGENT_STATUS_PROFILE|ORCA_PROFILE_BLOCK_END|ORCA_PROFILE_BLOCK_START|actualState|appendManagedProfileBlock|appendOrcaClaudeAgentStatusSettings|appendOrcaCodexAgentStatusProfile|awsAuthRefresh|awsCredentialExport|baseConfigPath|buildManagedProfileBlock|buildProfileTrustEntry|claudeBuildPtyEnvMock|escapedCommandLine|existingGlobalConfig|findManagedProfileBlock|getCodexProfileTomlPath|getDataPath|getLegacyConfigPath|getRemoteLegacyConfigPath|getRemoteScopedSettingsPath|getScopedSettingsPath|globalHooks|globalStatus|legacyCommands|legacyConfig|nextProfile|normalizedHome|profileConfig|profileStatus|readEnabledFromDisk|remoteGlobalConfigPath|remoteLegacyConfigPath|remoteProfilePath|removedGlobalHooks|removedManagedHooks|resolveBaseCommand|savedOrcaClaudeSettings|scopedSettingsPath|stripManagedProfileBlock|trimmedExisting|trustMissing|useOrcaAgentStatusHooks|useOrcaClaudeAgentStatusSettings|useOrcaCodexAgentStatusProfile|withUserConfig|writePersistedState)$'
+    - kind: shorthand_property_identifier
+      regex: '^(AGENT_STATUS_HOOKS_DESCRIPTION|AGENT_STATUS_HOOKS_SEARCH_KEYWORDS|AGENT_STATUS_HOOKS_TITLE|AWS_REGION|CLAUDE_SCOPED_SETTINGS|CLAUDE_SETTINGS_FILE|ClaudeSettingsShell|LOCAL_MANAGED_HOOK_REMOVERS|LOCAL_MANAGED_HOOK_STATUS_READERS|ManagedHookRemover|ManagedHookStatusReader|ORCA_CLAUDE_AGENT_STATUS_SETTINGS_ENV|ORCA_CLAUDE_AGENT_STATUS_SETTINGS_FILE|ORCA_CODEX_AGENT_STATUS_PROFILE|ORCA_PROFILE_BLOCK_END|ORCA_PROFILE_BLOCK_START|actualState|appendManagedProfileBlock|appendOrcaClaudeAgentStatusSettings|appendOrcaCodexAgentStatusProfile|awsAuthRefresh|awsCredentialExport|baseConfigPath|buildManagedProfileBlock|buildProfileTrustEntry|claudeBuildPtyEnvMock|escapedCommandLine|existingGlobalConfig|findManagedProfileBlock|getCodexProfileTomlPath|getDataPath|getLegacyConfigPath|getRemoteLegacyConfigPath|getRemoteScopedSettingsPath|getScopedSettingsPath|globalHooks|globalStatus|legacyCommands|legacyConfig|nextProfile|normalizedHome|profileConfig|profileStatus|readEnabledFromDisk|remoteGlobalConfigPath|remoteLegacyConfigPath|remoteProfilePath|removedGlobalHooks|removedManagedHooks|resolveBaseCommand|savedOrcaClaudeSettings|scopedSettingsPath|stripManagedProfileBlock|trimmedExisting|trustMissing|useOrcaAgentStatusHooks|useOrcaClaudeAgentStatusSettings|useOrcaCodexAgentStatusProfile|withUserConfig|writePersistedState)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(AGENT_STATUS_HOOKS_DESCRIPTION|AGENT_STATUS_HOOKS_SEARCH_KEYWORDS|AGENT_STATUS_HOOKS_TITLE|AWS_REGION|CLAUDE_SCOPED_SETTINGS|CLAUDE_SETTINGS_FILE|ClaudeSettingsShell|LOCAL_MANAGED_HOOK_REMOVERS|LOCAL_MANAGED_HOOK_STATUS_READERS|ManagedHookRemover|ManagedHookStatusReader|ORCA_CLAUDE_AGENT_STATUS_SETTINGS_ENV|ORCA_CLAUDE_AGENT_STATUS_SETTINGS_FILE|ORCA_CODEX_AGENT_STATUS_PROFILE|ORCA_PROFILE_BLOCK_END|ORCA_PROFILE_BLOCK_START|actualState|appendManagedProfileBlock|appendOrcaClaudeAgentStatusSettings|appendOrcaCodexAgentStatusProfile|awsAuthRefresh|awsCredentialExport|baseConfigPath|buildManagedProfileBlock|buildProfileTrustEntry|claudeBuildPtyEnvMock|escapedCommandLine|existingGlobalConfig|findManagedProfileBlock|getCodexProfileTomlPath|getDataPath|getLegacyConfigPath|getRemoteLegacyConfigPath|getRemoteScopedSettingsPath|getScopedSettingsPath|globalHooks|globalStatus|legacyCommands|legacyConfig|nextProfile|normalizedHome|profileConfig|profileStatus|readEnabledFromDisk|remoteGlobalConfigPath|remoteLegacyConfigPath|remoteProfilePath|removedGlobalHooks|removedManagedHooks|resolveBaseCommand|savedOrcaClaudeSettings|scopedSettingsPath|stripManagedProfileBlock|trimmedExisting|trustMissing|useOrcaAgentStatusHooks|useOrcaClaudeAgentStatusSettings|useOrcaCodexAgentStatusProfile|withUserConfig|writePersistedState)$'
+    - kind: type_identifier
+      regex: '^(AGENT_STATUS_HOOKS_DESCRIPTION|AGENT_STATUS_HOOKS_SEARCH_KEYWORDS|AGENT_STATUS_HOOKS_TITLE|AWS_REGION|CLAUDE_SCOPED_SETTINGS|CLAUDE_SETTINGS_FILE|ClaudeSettingsShell|LOCAL_MANAGED_HOOK_REMOVERS|LOCAL_MANAGED_HOOK_STATUS_READERS|ManagedHookRemover|ManagedHookStatusReader|ORCA_CLAUDE_AGENT_STATUS_SETTINGS_ENV|ORCA_CLAUDE_AGENT_STATUS_SETTINGS_FILE|ORCA_CODEX_AGENT_STATUS_PROFILE|ORCA_PROFILE_BLOCK_END|ORCA_PROFILE_BLOCK_START|actualState|appendManagedProfileBlock|appendOrcaClaudeAgentStatusSettings|appendOrcaCodexAgentStatusProfile|awsAuthRefresh|awsCredentialExport|baseConfigPath|buildManagedProfileBlock|buildProfileTrustEntry|claudeBuildPtyEnvMock|escapedCommandLine|existingGlobalConfig|findManagedProfileBlock|getCodexProfileTomlPath|getDataPath|getLegacyConfigPath|getRemoteLegacyConfigPath|getRemoteScopedSettingsPath|getScopedSettingsPath|globalHooks|globalStatus|legacyCommands|legacyConfig|nextProfile|normalizedHome|profileConfig|profileStatus|readEnabledFromDisk|remoteGlobalConfigPath|remoteLegacyConfigPath|remoteProfilePath|removedGlobalHooks|removedManagedHooks|resolveBaseCommand|savedOrcaClaudeSettings|scopedSettingsPath|stripManagedProfileBlock|trimmedExisting|trustMissing|useOrcaAgentStatusHooks|useOrcaClaudeAgentStatusSettings|useOrcaCodexAgentStatusProfile|withUserConfig|writePersistedState)$'
+---
+id: no-agent-hook-opt-out-controls-tsx
+language: tsx
+severity: error
+message: |
+  This is the reverted agent hook opt-out vocabulary: #2714
+  (4f81953d1091) added the status hooks settings and managed profile
+  blocks, #2739 (28ba9151a56) removed them and #2809 (add481978ea)
+  removed the scoped settings launch path. Keep agent hooks
+  configured with the live settings vocabulary.
+note: 'If the agent hook opt-out controls is genuinely needed again, add `// ast-grep-ignore: no-agent-hook-opt-out-controls-tsx -- <reason>` above the match.'
+files:
+  - '**/src/renderer/src/components/floating-terminal/**'
+  - '**/src/renderer/src/components/settings/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(AGENT_STATUS_HOOKS_DESCRIPTION|AGENT_STATUS_HOOKS_TITLE|findSwitch|findSwitchRow|statusSwitch|useOrcaClaudeAgentStatusSettings|useOrcaCodexAgentStatusProfile)$'
+    - kind: property_identifier
+      regex: '^(AGENT_STATUS_HOOKS_DESCRIPTION|AGENT_STATUS_HOOKS_TITLE|findSwitch|findSwitchRow|statusSwitch|useOrcaClaudeAgentStatusSettings|useOrcaCodexAgentStatusProfile)$'
+    - kind: shorthand_property_identifier
+      regex: '^(AGENT_STATUS_HOOKS_DESCRIPTION|AGENT_STATUS_HOOKS_TITLE|findSwitch|findSwitchRow|statusSwitch|useOrcaClaudeAgentStatusSettings|useOrcaCodexAgentStatusProfile)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(AGENT_STATUS_HOOKS_DESCRIPTION|AGENT_STATUS_HOOKS_TITLE|findSwitch|findSwitchRow|statusSwitch|useOrcaClaudeAgentStatusSettings|useOrcaCodexAgentStatusProfile)$'
+    - kind: type_identifier
+      regex: '^(AGENT_STATUS_HOOKS_DESCRIPTION|AGENT_STATUS_HOOKS_TITLE|findSwitch|findSwitchRow|statusSwitch|useOrcaClaudeAgentStatusSettings|useOrcaCodexAgentStatusProfile)$'

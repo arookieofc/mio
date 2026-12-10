@@ -1,0 +1,29 @@
+# Upstream fixed hide-sleeping lineage restoration and reverted
+# the fix the same day. #4543 (195f3e94f945, 2026-06-03, "Fix hide
+# sleeping lineage restoration") added the canRestoreAncestor /
+# parentLineage sidebar walk, and 7c701c9319f3 (2026-06-03)
+# reverted it. The lineage walk never came back. Fork and
+# upstream grep clean for these ids today.
+id: no-sleeping-lineage-restoration
+language: typescript
+severity: error
+message: |
+  This is the same-day-reverted hide-sleeping lineage
+  restoration: #4543 (195f3e94f945) added the ancestor-
+  restoration walk and 7c701c9319f3 reverted it. Keep the live
+  sidebar lineage vocabulary without the canRestoreAncestor walk.
+note: 'If the ancestor restoration walk is genuinely needed again, add `// ast-grep-ignore: no-sleeping-lineage-restoration -- <reason>` above the match.'
+files:
+  - '**/src/renderer/src/components/sidebar/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(canRestoreAncestor|parentLineage)$'
+    - kind: property_identifier
+      regex: '^(canRestoreAncestor|parentLineage)$'
+    - kind: shorthand_property_identifier
+      regex: '^(canRestoreAncestor|parentLineage)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(canRestoreAncestor|parentLineage)$'
+    - kind: type_identifier
+      regex: '^(canRestoreAncestor|parentLineage)$'

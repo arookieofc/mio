@@ -1,0 +1,200 @@
+id: no-unowned-default-surface-seed
+valid:
+  - |
+    useEffect(() => {
+      gateWorktreeAgentActivation(activeWorktreeId).then((outcome: string) => {
+        if (outcome !== 'empty') return
+        if (hasStructuredAgentLaunchInWorktree(activeWorktreeId)) return
+        const { renderableTabCount } = reconcileWorktreeTabModel(activeWorktreeId)
+        if (shouldSeedDefaultSurface(activeWorktreeId, renderableTabCount, false)) {
+          if (createInitialTerminalThroughLayoutOwner(useAppStore.getState, activeWorktreeId, () =>
+            createTab(activeWorktreeId, undefined, undefined, { pendingActivationSpawn: true })
+          )) {
+            return
+          }
+          createTab(activeWorktreeId, undefined, undefined, { pendingActivationSpawn: true })
+        }
+      })
+    }, [activeWorktreeId])
+  - |
+    const seed = async (): Promise<void> => {
+      const state = useAppStore.getState()
+      if (
+        state.tabsByWorktree[worktreeId]?.length ||
+        hasStructuredAgentLaunchInWorktree(worktreeId)
+      ) {
+        return
+      }
+      if (await dispatchWebRuntimeInitialTerminalBootstrap(environmentId, worktreeId)) {
+        requestedInitialTerminal = true
+      }
+    }
+  - |
+    export function ensureTerminalAfterWake(worktreeId: string): boolean {
+      const state = useAppStore.getState()
+      const { renderableTabCount } = state.reconcileWorktreeTabModel(worktreeId)
+      if (!shouldSeedDefaultSurface(worktreeId, renderableTabCount, true)) {
+        return false
+      }
+      return true
+    }
+  - |
+    export function wakeVeto(worktreeId: string): boolean {
+      const { renderableTabCount } = reconcileWorktreeTabModel(worktreeId)
+      if (!(renderableTabCount === 0 && shouldSeedDefaultSurface(worktreeId, renderableTabCount, true))) {
+        return false
+      }
+      return true
+    }
+  - |
+    class WebRuntimeSeeder {
+      async seed(worktreeId: string): Promise<void> {
+        if (hasStructuredAgentLaunchInWorktree(worktreeId)) return
+        await dispatchWebRuntimeInitialTerminalBootstrap(this.environmentId, worktreeId)
+      }
+    }
+invalid:
+  - |
+    useEffect(() => {
+      const { renderableTabCount } = reconcileWorktreeTabModel(activeWorktreeId)
+      if (shouldSeedDefaultSurface(activeWorktreeId, renderableTabCount, false)) {
+        createTab(activeWorktreeId, undefined, undefined, { pendingActivationSpawn: true })
+      }
+    }, [activeWorktreeId])
+  - |
+    useEffect(() => {
+      void dispatchWebRuntimeInitialTerminalBootstrap(environmentId, worktreeId)
+    }, [environmentId, worktreeId])
+  - |
+    export async function bootstrapWorkspaceTerminal(worktreeId: string): Promise<void> {
+      await dispatchWebRuntimeInitialTerminalBootstrap(environmentId, worktreeId)
+    }
+  - |
+    export function syncWorkspaceWatchers(worktreeId: string): void {
+      const state = useAppStore.getState()
+      if (state.tabsByWorktree[worktreeId]?.length) {
+        return
+      }
+      if (shouldSeedDefaultSurface(worktreeId, 0, false)) {
+        createTab(worktreeId, undefined, undefined, { pendingActivationSpawn: true })
+      }
+    }
+  - |
+    export function openStarterTerminal(getState: () => unknown, worktreeId: string): void {
+      createInitialTerminalThroughLayoutOwner(getState, worktreeId, () => createTab(worktreeId))
+    }
+  - |
+    export function ownsSurface(worktreeId: string): boolean {
+      return hasStructuredAgentLaunchInWorktree(worktreeId)
+    }
+
+    export function seedIfEmpty(worktreeId: string): void {
+      if (shouldSeedDefaultSurface(worktreeId, 0, false)) {
+        createTab(worktreeId)
+      }
+    }
+  - |
+    const seedInitial = function (worktreeId: string): void {
+      if (shouldSeedDefaultSurface(worktreeId, 0, false)) {
+        createTab(worktreeId)
+      }
+    }
+  - |
+    class WorkspaceSeeder {
+      seed(worktreeId: string): void {
+        if (shouldSeedDefaultSurface(worktreeId, 0, false)) {
+          createTab(worktreeId)
+        }
+      }
+    }
+---
+id: no-unowned-default-surface-seed-tsx
+valid:
+  - |
+    export function StartupActivationHook(): null {
+      useEffect(() => {
+        if (hasStructuredAgentLaunchInWorktree(activeWorktreeId)) return
+        const { renderableTabCount } = reconcileWorktreeTabModel(activeWorktreeId)
+        if (shouldSeedDefaultSurface(activeWorktreeId, renderableTabCount, false)) {
+          createTab(activeWorktreeId)
+        }
+      }, [activeWorktreeId])
+      return null
+    }
+  - |
+    export function WakeRecovery(worktreeId: string): boolean {
+      if (!shouldSeedDefaultSurface(worktreeId, 0, true)) {
+        return false
+      }
+      return true
+    }
+  - |
+    export function SeededPanel(props: { worktreeId: string }): string {
+      const open = (): void => {
+        if (hasStructuredAgentLaunchInWorktree(props.worktreeId)) return
+        if (shouldSeedDefaultSurface(props.worktreeId, 0, false)) {
+          createTab(props.worktreeId)
+        }
+      }
+      return <button onClick={open}>Open</button>
+    }
+  - |
+    export function RuntimeSync(props: { environmentId: string; worktreeId: string }): null {
+      const seed = async (): Promise<void> => {
+        if (hasStructuredAgentLaunchInWorktree(props.worktreeId)) return
+        await dispatchWebRuntimeInitialTerminalBootstrap(props.environmentId, props.worktreeId)
+      }
+      void seed()
+      return null
+    }
+invalid:
+  - |
+    export function WorkspaceMount(): null {
+      useEffect(() => {
+        if (shouldSeedDefaultSurface(activeWorktreeId, 0, false)) {
+          createTab(activeWorktreeId)
+        }
+      }, [activeWorktreeId])
+      return null
+    }
+  - |
+    export function StarterTerminalButton(props: { worktreeId: string }): string {
+      return (
+        <button
+          onClick={(): void => {
+            if (shouldSeedDefaultSurface(props.worktreeId, 0, false)) {
+              createTab(props.worktreeId)
+            }
+          }}
+        >
+          Open
+        </button>
+      )
+    }
+  - |
+    export function BackgroundBootstrap(props: { environmentId: string; worktreeId: string }): null {
+      void dispatchWebRuntimeInitialTerminalBootstrap(props.environmentId, props.worktreeId)
+      return null
+    }
+  - |
+    export function LayoutOwnerStarter(props: { worktreeId: string }): string {
+      const open = (): void => {
+        createInitialTerminalThroughLayoutOwner(useAppStore.getState, props.worktreeId, () =>
+          createTab(props.worktreeId)
+        )
+      }
+      return <button onClick={open}>Open</button>
+    }
+  - |
+    export function ownsSurface(worktreeId: string): boolean {
+      return hasStructuredAgentLaunchInWorktree(worktreeId)
+    }
+
+    export function SeedIfEmpty(props: { worktreeId: string }): string {
+      const seed = (): void => {
+        if (shouldSeedDefaultSurface(props.worktreeId, 0, false)) {
+          createTab(props.worktreeId)
+        }
+      }
+      return <button onClick={seed}>Seed</button>
+    }

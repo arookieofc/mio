@@ -1,0 +1,22 @@
+id: no-sidebar-centering-scroll-padding
+valid:
+  - |
+    const row = revealElementInScrollContainer(el, container)
+  - |
+    row.scrollIntoView({ block: 'center' })
+invalid:
+  - |
+    const retiredNoSidebarCenteringScrollPadding = {
+      SidebarCenteringScrollPadding: 1,
+      getCenteringScrollPadding: 1,
+      getElementCenteringScrollPadding: 1,
+      makeScrollContainer: 1,
+    }
+  - |
+    const padding = SidebarCenteringScrollPadding.Zero
+  - |
+    const adjust = getCenteringScrollPadding(el)
+  - |
+    const target = getElementCenteringScrollPadding(row)
+  - |
+    makeScrollContainer(target)

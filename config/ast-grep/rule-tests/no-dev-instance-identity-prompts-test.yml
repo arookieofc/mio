@@ -1,0 +1,45 @@
+id: no-dev-instance-identity-prompts
+valid:
+  - |
+    const runner = resolveDevRunner()
+  - |
+    spawnProcess(cliPath, args)
+invalid:
+  - |
+    const retiredNoDevInstanceIdentityPrompts = {
+      ORCA_DEV_BRANCH_APP_NAME: 1,
+      ORCA_DEV_WRAPPER_TEST_ENV_FILE: 1,
+      ORCA_DEV_WRAPPER_TEST_PID_FILE: 1,
+      branchAppName: 1,
+      devWrapperTestEnv: 1,
+      electronExecPath: 1,
+      fakeCliPath: 1,
+      processesToCleanUp: 1,
+      stopWrapperAndTrackedPids: 1,
+      trackPidFile: 1,
+    }
+  - |
+    const pidFile = trackPidFile
+  - |
+    stopWrapperAndTrackedPids(processesToCleanUp)
+---
+id: no-dev-instance-identity-prompts-js
+valid:
+  - |
+    const args = rawForwardedArgs
+  - |
+    console.log(envSnapshot)
+invalid:
+  - |
+    const retiredNoDevInstanceIdentityPrompts = {
+      BRANCH_APP_NAME_FLAG: 1,
+      ORCA_DEV_BRANCH_APP_NAME: 1,
+      branchAppName: 1,
+      branchAppNameRequested: 1,
+      stableNameRequested: 1,
+      useBranchMacAppName: 1,
+    }
+  - |
+    const flag = BRANCH_APP_NAME_FLAG
+  - |
+    const requested = stableNameRequested

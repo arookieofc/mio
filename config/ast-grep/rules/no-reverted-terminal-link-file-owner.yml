@@ -1,0 +1,36 @@
+# Upstream #32320 (359fec1a09f, 2026-10-23) made a terminal file link
+# open in the workspace it was clicked in: terminal-file-other-workspace-
+# owner.ts and terminal-file-link-owner-resolution.ts resolved the owning
+# workspace (resolveTerminalLinkFileOwner, openFileInOwningWorkspace,
+# openFileOwnerScope, openFileOwnerWorktreeId, OwnerScopedFile,
+# ownerScopeCache), surfaced other-workspace hints
+# (showFileInOtherWorkspaceHint, dismissFileInOtherWorkspaceHint,
+# FileInOtherWorkspace) and routed the open (TerminalLinkFileOwner,
+# TerminalLinkOpenFile, siblingWorkspaceLink, otherWorkspaceViewFields).
+# #33304 (537f561d585, 2026-10-24) reverted the routing the next day and
+# none of the names came back. OwnerScope stayed live elsewhere and is
+# not pinned.
+id: no-reverted-terminal-link-file-owner
+language: typescript
+severity: error
+message: |
+  This is the terminal link file-owner routing upstream added in #32320
+  (359fec1a09f) and reverted the next day in #33304 (537f561d585): a
+  file link opened in the workspace it was clicked in while the owning
+  workspace was resolved for the other-workspace hint. Do not
+  reintroduce the retired owner routing.
+note: 'If the terminal link file-owner routing is genuinely needed again, add `// ast-grep-ignore: no-reverted-terminal-link-file-owner -- <reason>` above the match.'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(dismissFileInOtherWorkspaceHint|openFileInOwningWorkspace|openFileOwnerScope|openFileOwnerWorktreeId|otherWorkspaceViewFields|showFileInOtherWorkspaceHint|siblingWorkspaceLink|resolveTerminalLinkFileOwner|FileInOtherWorkspace|TerminalLinkFileOwner|TerminalLinkOpenFile|OwnerScopedFile|ownerScopeCache)$'
+    - kind: property_identifier
+      regex: '^(dismissFileInOtherWorkspaceHint|openFileInOwningWorkspace|openFileOwnerScope|openFileOwnerWorktreeId|otherWorkspaceViewFields|showFileInOtherWorkspaceHint|siblingWorkspaceLink|resolveTerminalLinkFileOwner|FileInOtherWorkspace|TerminalLinkFileOwner|TerminalLinkOpenFile|OwnerScopedFile|ownerScopeCache)$'
+    - kind: shorthand_property_identifier
+      regex: '^(dismissFileInOtherWorkspaceHint|openFileInOwningWorkspace|openFileOwnerScope|openFileOwnerWorktreeId|otherWorkspaceViewFields|showFileInOtherWorkspaceHint|siblingWorkspaceLink|resolveTerminalLinkFileOwner|FileInOtherWorkspace|TerminalLinkFileOwner|TerminalLinkOpenFile|OwnerScopedFile|ownerScopeCache)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(dismissFileInOtherWorkspaceHint|openFileInOwningWorkspace|openFileOwnerScope|openFileOwnerWorktreeId|otherWorkspaceViewFields|showFileInOtherWorkspaceHint|siblingWorkspaceLink|resolveTerminalLinkFileOwner|FileInOtherWorkspace|TerminalLinkFileOwner|TerminalLinkOpenFile|OwnerScopedFile|ownerScopeCache)$'
+    - kind: type_identifier
+      regex: '^(dismissFileInOtherWorkspaceHint|openFileInOwningWorkspace|openFileOwnerScope|openFileOwnerWorktreeId|otherWorkspaceViewFields|showFileInOtherWorkspaceHint|siblingWorkspaceLink|resolveTerminalLinkFileOwner|FileInOtherWorkspace|TerminalLinkFileOwner|TerminalLinkOpenFile|OwnerScopedFile|ownerScopeCache)$'
+files:
+  - '**/src/renderer/**'

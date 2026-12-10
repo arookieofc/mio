@@ -1,0 +1,41 @@
+id: no-ssh-target-null-as-local
+valid:
+  - |
+    export function filterLocalRepos(repos: readonly { connectionId?: string | null; executionHostId?: string | null }[]) {
+      return repos.filter((repo) => !hasRemoteFilesystemOwner(repo))
+    }
+  - |
+    export function pathIsOffClient(client: { isRemote: boolean }, hostId: string) {
+      return client.isRemote || getSshTargetIdForExecutionHost(hostId) !== null
+    }
+  - |
+    export function providerConnectionId(hostId: string) {
+      return hostId === 'foreign' ? null : getSshTargetIdForExecutionHost(hostId)
+    }
+  - |
+    export function hasRemoteFilesystemOwner(scope: { connectionId?: string | null; executionHostId?: string | null }) {
+      if (scope.connectionId) {
+        return true
+      }
+      const stampedHostId = scope.executionHostId?.trim()
+      if (!stampedHostId) {
+        return false
+      }
+      const host = parseExecutionHostId(stampedHostId)
+      return host === null || host.kind === 'ssh'
+    }
+invalid:
+  - |
+    export function getLocalWorktreeRootOwners(repos: readonly { id: string; path: string; connectionId?: string | null; executionHostId?: string | null }[]) {
+      return repos.filter((repo) => !repo.connectionId && !getSshTargetIdForExecutionHost(repo.executionHostId))
+    }
+  - |
+    export function pushLocalRoot(repo: { path: string; executionHostId?: string | null }, roots: string[]) {
+      if (getSshTargetIdForExecutionHost(repo.executionHostId) === null) {
+        roots.push(repo.path)
+      }
+    }
+  - |
+    export function admitsLocalRoot(repo: { path: string; executionHostId?: string | null }) {
+      return getSshTargetIdForExecutionHost(repo.executionHostId) == null ? repo.path : null
+    }

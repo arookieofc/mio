@@ -1,0 +1,30 @@
+# Upstream preserved terminal sessions across worktree switches with
+# dedicated layout locals and reverted it the same day. #535
+# (2ff7de89c68a, 2026-04-12, "fix: preserve terminal sessions when
+# switching worktrees") introduced the wtGroups/wtLayout switch locals, and
+# the revert baec61d1da6 (#547, 2026-04-12) removed them. The
+# session-switch locals never came back. Fork and upstream grep clean for
+# these ids today.
+id: no-session-switch-layout-locals
+language: tsx
+severity: error
+message: |
+  This is the same-day-reverted session-switch layout: #535
+  (2ff7de89c68a) added the wt layout locals and #547 (baec61d1da6)
+  removed them. Keep worktree switching on the live layout path without
+  the retired locals.
+note: 'If the session-switch terminal layout is genuinely needed again, add `// ast-grep-ignore: no-session-switch-layout-locals -- <reason>` above the match.'
+files:
+  - '**/src/renderer/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(effectiveLayout|wtGroups|wtLayout)$'
+    - kind: property_identifier
+      regex: '^(effectiveLayout|wtGroups|wtLayout)$'
+    - kind: shorthand_property_identifier
+      regex: '^(effectiveLayout|wtGroups|wtLayout)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(effectiveLayout|wtGroups|wtLayout)$'
+    - kind: type_identifier
+      regex: '^(effectiveLayout|wtGroups|wtLayout)$'

@@ -1,0 +1,35 @@
+id: no-keychain-pairing-tokens
+valid:
+  - |
+    const hosts = readPairedHosts(config)
+  - |
+    const token = storeDeviceToken(host)
+invalid:
+  - |
+    const retiredNoKeychainPairingTokens = {
+      KEYCHAIN_OPTIONS: 1,
+      loadStoredHosts: 1,
+      toStored: 1,
+    }
+  - |
+    const opts = KEYCHAIN_OPTIONS
+  - |
+    const hosts = await loadStoredHosts()
+  - |
+    const row = toStored(host)
+---
+id: no-keychain-pairing-tokens-tsx
+valid:
+  - |
+    export const Host = ({ name }: { name: string }) => <div>{name}</div>
+  - |
+    export const Token = ({ value }: { value: string }) => <code>{value}</code>
+invalid:
+  - |
+    const retiredNoKeychainPairingTokens = {
+      extractPairCode: 1,
+    }
+  - |
+    export const Paste = () => <input onChange={(e) => extractPairCode(e.target.value)} />
+  - |
+    export const CodeRow = ({ code }: { code: string }) => <b>{extractPairCode(code)}</b>

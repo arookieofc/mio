@@ -18,6 +18,7 @@ export async function resolveMiodAgentBrowserBinary(): Promise<string | null> {
       dirname(process.argv[1] ?? __filename),
       miodAgentBrowserNativeName(platform(), arch(), libc)
     ),
+    // ast-grep-ignore: no-cwd-relative-helper-resolution -- dev-only fallback behind the argv-adjacent candidate; tracked for the app-root helper port (upstream #54378).
     join(process.cwd(), ...agentBrowserDependencyBinaryPath(platform(), arch(), libc))
   ])
   const mode = process.platform === 'win32' ? constants.F_OK : constants.X_OK

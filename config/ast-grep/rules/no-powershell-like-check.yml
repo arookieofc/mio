@@ -1,0 +1,29 @@
+# Upstream's pr-bug-scan fix for #1565 added a PowerShell-like shell
+# check and was reverted the same day. #1613 (e6e45dc22aff,
+# 2026-05-09, "fix: pr-bug-scan findings from #1565") introduced
+# isPowerShellLike in the renderer, and the revert 2e1a3ab17a0
+# (#1634, 2026-05-09) removed it. The PowerShell-like check never
+# came back. Fork and upstream grep clean for these ids today.
+id: no-powershell-like-check
+language: typescript
+severity: error
+message: |
+  This is the reverted PowerShell-like shell check: #1613
+  (e6e45dc22aff) added isPowerShellLike and #1634 removed it.
+  Detect shells through the live platform probes without the
+  retired classifier.
+note: 'If the PowerShell-like shell check is genuinely needed again, add `// ast-grep-ignore: no-powershell-like-check -- <reason>` above the match.'
+files:
+  - '**/src/renderer/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(isPowerShellLike)$'
+    - kind: property_identifier
+      regex: '^(isPowerShellLike)$'
+    - kind: shorthand_property_identifier
+      regex: '^(isPowerShellLike)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(isPowerShellLike)$'
+    - kind: type_identifier
+      regex: '^(isPowerShellLike)$'

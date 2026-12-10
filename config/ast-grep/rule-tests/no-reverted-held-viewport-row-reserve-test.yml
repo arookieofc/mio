@@ -1,0 +1,29 @@
+id: no-reverted-held-viewport-row-reserve
+valid:
+  - |
+    import { RemoteViewportHeldChip } from '../mobile-driver/RemoteViewportHeldChip'
+  - |
+    export function heldViewportRowHeight(terminalHost: Element): number {
+      return 0
+    }
+  - |
+    export const heldViewportRowReservePx = 4
+  - |
+    const pane = terminalHost.closest('[data-has-held-viewport]')
+  - |
+    const reserve = viewportRowReserve(terminalHost)
+invalid:
+  - |
+    export function heldViewportRowReserve(terminalHost: Element): number {
+      return 0
+    }
+  - |
+    import { heldViewportRowReserve } from './held-viewport-row-reserve'
+  - |
+    const reserve = heldViewportRowReserve(parent)
+  - |
+    const fit = { heldViewportRowReserve }
+  - |
+    const fitKeys: Record<string, unknown> = { heldViewportRowReserve: reserve }
+  - |
+    const { heldViewportRowReserve } = rowModule

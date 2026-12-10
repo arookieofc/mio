@@ -1,0 +1,39 @@
+# Upstream made idle bot workspaces reachable in the sidebar on
+# 2026-12-02 in #54940 (7a9e27f9979, 28 files +316/-170): the shared
+# sidebar tree renamed its stray rows to unmatchedWorkspaces and grew an
+# activeLine object plus a listsChat callback, groupBotWorkspacesByChat
+# started returning unmatched workspaces next to its chat groups, the
+# renderer added a new BotSidebarWorkspaces component with an expandable
+# Workspaces heading, and the mobile side drove bot home rows through
+# the paging store under a NUL-prefixed WORKSPACE_STEPS_KEY with
+# hiddenWorkspaces paging counters. #55382 (a279ef97fbf) reverted all 28
+# files ~4h later in an exact diffstat mirror (+170/-316), restoring the
+# design where idle bot workspaces stay in the tree's stray rows.
+# Nothing rebuilt the design: upstream main and this fork grep zero for
+# every id here.
+id: no-idle-bot-workspace-list
+language: typescript
+severity: error
+message: |
+  These ids rebuild the idle-bot Workspaces sidebar section landed in
+  #54940 and reverted the same day in #55382; workspaces without a listed
+  chat stay in the sidebar tree's stray rows. Do not rebuild it.
+note: 'If an idle bot genuinely needs its unlisted workspaces as a distinct sidebar section again, add `// ast-grep-ignore: no-idle-bot-workspace-list -- <reason>` above the match.'
+files:
+  - '**/src/shared/bots/**'
+  - '**/src/renderer/src/components/bots/**'
+  - '**/src/renderer/src/components/sidebar/**'
+  - '**/mobile/src/bots/**'
+  - '**/mobile/src/worktree/workspace-list/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(BotSidebarWorkspaces|MobileBotWorkspacesHeading|WORKSPACE_STEPS_KEY|botWorkspaceCount|hiddenWorkspaces|onToggleWorkspaces|unmatchedWorkspaces|workspaceHeading|workspaceHeadingText)$'
+    - kind: property_identifier
+      regex: '^(BotSidebarWorkspaces|MobileBotWorkspacesHeading|WORKSPACE_STEPS_KEY|botWorkspaceCount|hiddenWorkspaces|onToggleWorkspaces|unmatchedWorkspaces|workspaceHeading|workspaceHeadingText)$'
+    - kind: shorthand_property_identifier
+      regex: '^(BotSidebarWorkspaces|MobileBotWorkspacesHeading|WORKSPACE_STEPS_KEY|botWorkspaceCount|hiddenWorkspaces|onToggleWorkspaces|unmatchedWorkspaces|workspaceHeading|workspaceHeadingText)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(BotSidebarWorkspaces|MobileBotWorkspacesHeading|WORKSPACE_STEPS_KEY|botWorkspaceCount|hiddenWorkspaces|onToggleWorkspaces|unmatchedWorkspaces|workspaceHeading|workspaceHeadingText)$'
+    - kind: type_identifier
+      regex: '^(BotSidebarWorkspaces|MobileBotWorkspacesHeading|WORKSPACE_STEPS_KEY|botWorkspaceCount|hiddenWorkspaces|onToggleWorkspaces|unmatchedWorkspaces|workspaceHeading|workspaceHeadingText)$'

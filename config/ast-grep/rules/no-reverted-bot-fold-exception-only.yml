@@ -1,0 +1,32 @@
+# Upstream #53098 (f41588012e1, 2026-11-30) removed the working mark that sat
+# beside the sidebar chevrons: the folded bot's glyph narrowed to exception
+# statuses only, so botFoldLiveStatus() searched the ['permission', 'failed']
+# pair instead of the three-status ladder and returned the narrowed union
+# 'permission' | 'failed' | null, on the theory that the row's own line
+# already carried the working state. The same night #53116 (38a7031d2d0)
+# reverted the whole change: the working mark beside the chevron stays, and
+# the fold glyph keeps 'working' in its urgency ladder. Both narrowed shapes
+# stayed dead in every upstream ref since, and this fork carries the restored
+# ladder verbatim. Do not re-attempt the exception-only fold glyph.
+id: no-reverted-bot-fold-exception-only
+language: typescript
+severity: error
+message: |
+  This is the exception-only fold glyph from upstream #53098 (f41588012e1):
+  botFoldLiveStatus() narrowed to the ['permission', 'failed'] pair with a
+  'permission' | 'failed' | null return so the folded bot's chevron showed
+  only needs-you and failed statuses, the row's own line carrying the
+  working state. #53116 (38a7031d2d0) reverted the whole change the same
+  night: the working mark beside the chevron stays and the fold glyph keeps
+  'working' in its ladder. Keep the restored three-status ladder
+  ['permission', 'working', 'failed'] instead of re-attempting the
+  exception-only narrowing.
+note: 'If the exception-only fold glyph is genuinely wanted, add `// ast-grep-ignore: no-reverted-bot-fold-exception-only -- <reason>` above the match.'
+files:
+  - '**/src/**'
+rule:
+  any:
+    - pattern: "['permission', 'failed']"
+    - all:
+        - kind: union_type
+        - regex: "^'permission' [|] 'failed' [|] null$"

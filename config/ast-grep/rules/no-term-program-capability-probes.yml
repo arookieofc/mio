@@ -1,0 +1,36 @@
+# Upstream made Claude PR hyperlinks in the terminal program-aware
+# and reverted the fix the same day. #5814 (2226e3cbc270,
+# 2026-06-19, "Fix Claude PR hyperlinks in terminal") added the
+# TERM_PROGRAM capability probes (ORCA_TERM_PROGRAM,
+# ORCA_TERM_PROGRAM_VERSION, XTERM_JS_COMPATIBLE_TERM_PROGRAM,
+# XTERM_JS_COMPATIBLE_TERM_PROGRAM_VERSION) with
+# buildTerminalCapabilityEnv, and 5dbff5d8ea89 (2026-06-19)
+# reverted it. The probes never came back. Fork and upstream grep
+# clean for these ids today.
+id: no-term-program-capability-probes
+language: typescript
+severity: error
+message: |
+  This is the same-day-reverted TERM_PROGRAM capability probe:
+  #5814 (2226e3cbc270) added the env-based terminal capability
+  detection and 5dbff5d8ea89 reverted it. Detect terminal
+  capabilities without the ORCA_TERM_PROGRAM probe vocabulary.
+note: 'If the TERM_PROGRAM capability probes is genuinely needed again, add `// ast-grep-ignore: no-term-program-capability-probes -- <reason>` above the match.'
+files:
+  - '**/src/main/daemon/**'
+  - '**/src/main/ipc/**'
+  - '**/src/main/providers/**'
+  - '**/src/relay/**'
+  - '**/src/shared/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(ORCA_TERM_PROGRAM|ORCA_TERM_PROGRAM_VERSION|XTERM_JS_COMPATIBLE_TERM_PROGRAM|XTERM_JS_COMPATIBLE_TERM_PROGRAM_VERSION|buildTerminalCapabilityEnv)$'
+    - kind: property_identifier
+      regex: '^(ORCA_TERM_PROGRAM|ORCA_TERM_PROGRAM_VERSION|XTERM_JS_COMPATIBLE_TERM_PROGRAM|XTERM_JS_COMPATIBLE_TERM_PROGRAM_VERSION|buildTerminalCapabilityEnv)$'
+    - kind: shorthand_property_identifier
+      regex: '^(ORCA_TERM_PROGRAM|ORCA_TERM_PROGRAM_VERSION|XTERM_JS_COMPATIBLE_TERM_PROGRAM|XTERM_JS_COMPATIBLE_TERM_PROGRAM_VERSION|buildTerminalCapabilityEnv)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(ORCA_TERM_PROGRAM|ORCA_TERM_PROGRAM_VERSION|XTERM_JS_COMPATIBLE_TERM_PROGRAM|XTERM_JS_COMPATIBLE_TERM_PROGRAM_VERSION|buildTerminalCapabilityEnv)$'
+    - kind: type_identifier
+      regex: '^(ORCA_TERM_PROGRAM|ORCA_TERM_PROGRAM_VERSION|XTERM_JS_COMPATIBLE_TERM_PROGRAM|XTERM_JS_COMPATIBLE_TERM_PROGRAM_VERSION|buildTerminalCapabilityEnv)$'

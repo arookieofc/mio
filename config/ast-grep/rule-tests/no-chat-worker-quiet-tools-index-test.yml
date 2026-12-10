@@ -1,0 +1,61 @@
+id: no-chat-worker-quiet-tools-index
+valid:
+  - |
+    export type ChatModelWaitJournal = {
+      observe: (sessionId: string, onItems: (items: string[] | null) => void) => () => void
+    }
+    const hostJournal: ChatModelWaitJournal = {
+      observe: (sessionId, onItems) => {
+        return () => {}
+      }
+    }
+  - |
+    export const WORKER_MODEL_WAIT_MS = 10 * 60_000
+    export const WORKER_QUIET_TOOL_WAIT_MS = 15 * 60_000
+    export type WorkerModelWaitNotice = { since: number; kind: 'retrying' | 'waiting' | 'tool-quiet'; toolName?: string }
+  - |
+    const quietReported = false
+    export function modelWaitDeadline(watch: { tools: Set<string> }): number {
+      return watch.tools.size > 0 ? WORKER_QUIET_TOOL_WAIT_MS : WORKER_MODEL_WAIT_MS
+    }
+  - |
+    export function recordWorkerModelWaitStall(sessionId: string, since: number): void {}
+    export function readWorkerModelWaitStall(sessionId: string): number | undefined {
+      return undefined
+    }
+invalid:
+  - |
+    export type RunningChatTool = { itemId: string; name: string; lastOutputAt: number; quietFrom: number }
+    export class ChatWorkerQuietTools {
+      readonly running = new Map<string, RunningChatTool>()
+      progressOwner(itemId: string, parentRef?: string): RunningChatTool | undefined {
+        return this.running.get(itemId)
+      }
+      updatePause(paused: boolean, now: number): boolean {
+        return paused
+      }
+    }
+  - |
+    type ToolCallLink = { itemId: string; callId: string; parentRef: string | undefined }
+    const linksByItem = new Map<string, ToolCallLink>()
+    const linksByCall = new Map<string, ToolCallLink>()
+    export function quietSince(link: ToolCallLink, quietFrom: number): number {
+      return quietFrom
+    }
+  - |
+    const quietByDispatch = new Map<string, string>()
+    export function quietLabelFor(dispatch: string): string | undefined {
+      const reportedTool = quietByDispatch.get(dispatch)
+      return reportedTool
+    }
+  - |
+    import { ChatWorkerQuietTools } from './chat-worker-quiet-tools'
+    const quietTools = new ChatWorkerQuietTools()
+    export function ownerOf(itemId: string, parentRef?: string) {
+      return quietTools.progressOwner(itemId, parentRef)
+    }
+  - |
+    function describeQuiet(running: RunningChatTool): RunningChatTool {
+      const { quietFrom, name } = running
+      return { quietFrom, name, itemId: running.itemId, lastOutputAt: 0 }
+    }

@@ -1,0 +1,44 @@
+# Upstream landed a Slack/Discord connector service under
+# cloud/apps/connector between 2026-10-26 and 2026-10-30 across #33723,
+# #33734, #33779, #33862, #34088, #34100, #34115, #34125, #34131, #35667
+# and #36560: a provider-neutral core and adapter (ConnectorCore,
+# createConnectorCore, ConnectorAdapter), a server (ConnectorServerOptions,
+# createConnectorServer, listenHostname), a runtime and background loop
+# (createConnectorRuntime, startConnectorBackground), an inbox
+# (ConnectorInbox, INBOX_CHANNEL, ExpiredThread, DeliveryBody), token
+# verification (CONNECTOR_TOKEN_AUDIENCE, ConnectorTokenClaims,
+# createConnectorTokenVerifier, connectorHostId), routing (routeMessage,
+# RoutingDeps, conversationStatus) and storage (ConnectorPosts,
+# ConnectorThreads, ConnectorIdentity, ConnectorHosts, findIdentity,
+# saveIdentity, lockConnectorHost, describeAccountHosts, PostKind,
+# ClaimedPost, saveCheckpoint). #37759 (6c0e7c3b5b2d, 2026-11-03) deleted
+# the whole tree and none of the names came back. The surviving
+# connector-contract package keeps the live ConnectorInboxConversation
+# family and ThreadPlace, InboundMessage, EnqueueResult, Unsettled,
+# CardNote, ConversationView, readBearer, loadCheckpoint, PostBody,
+# conversationKey, conversationOf, threadPlace, NewThread and IdentityKey,
+# none of which is pinned.
+id: no-reverted-cloud-connector-app
+language: typescript
+severity: error
+message: |
+  This is the cloud/apps/connector service upstream landed across
+  #33723..#36560 and deleted wholesale in #37759 (6c0e7c3b5b2d): a
+  provider-neutral Slack/Discord connector with its own core, server,
+  inbox, token verification, routing and storage. Do not reintroduce
+  the retired connector app.
+note: 'If the connector service is genuinely needed again, add `// ast-grep-ignore: no-reverted-cloud-connector-app -- <reason>` above the match.'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(ConnectorCore|createConnectorCore|ConnectorAdapter|ConnectorServerOptions|createConnectorServer|listenHostname|createConnectorRuntime|startConnectorBackground|ConnectorInbox|INBOX_CHANNEL|ExpiredThread|DeliveryBody|CONNECTOR_TOKEN_AUDIENCE|ConnectorTokenClaims|createConnectorTokenVerifier|connectorHostId|lockConnectorHost|describeAccountHosts|routeMessage|RoutingDeps|saveCheckpoint|ConnectorPosts|ConnectorThreads|ConnectorIdentity|ConnectorHosts|findIdentity|saveIdentity|PostKind|ClaimedPost|conversationStatus)$'
+    - kind: property_identifier
+      regex: '^(ConnectorCore|createConnectorCore|ConnectorAdapter|ConnectorServerOptions|createConnectorServer|listenHostname|createConnectorRuntime|startConnectorBackground|ConnectorInbox|INBOX_CHANNEL|ExpiredThread|DeliveryBody|CONNECTOR_TOKEN_AUDIENCE|ConnectorTokenClaims|createConnectorTokenVerifier|connectorHostId|lockConnectorHost|describeAccountHosts|routeMessage|RoutingDeps|saveCheckpoint|ConnectorPosts|ConnectorThreads|ConnectorIdentity|ConnectorHosts|findIdentity|saveIdentity|PostKind|ClaimedPost|conversationStatus)$'
+    - kind: shorthand_property_identifier
+      regex: '^(ConnectorCore|createConnectorCore|ConnectorAdapter|ConnectorServerOptions|createConnectorServer|listenHostname|createConnectorRuntime|startConnectorBackground|ConnectorInbox|INBOX_CHANNEL|ExpiredThread|DeliveryBody|CONNECTOR_TOKEN_AUDIENCE|ConnectorTokenClaims|createConnectorTokenVerifier|connectorHostId|lockConnectorHost|describeAccountHosts|routeMessage|RoutingDeps|saveCheckpoint|ConnectorPosts|ConnectorThreads|ConnectorIdentity|ConnectorHosts|findIdentity|saveIdentity|PostKind|ClaimedPost|conversationStatus)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(ConnectorCore|createConnectorCore|ConnectorAdapter|ConnectorServerOptions|createConnectorServer|listenHostname|createConnectorRuntime|startConnectorBackground|ConnectorInbox|INBOX_CHANNEL|ExpiredThread|DeliveryBody|CONNECTOR_TOKEN_AUDIENCE|ConnectorTokenClaims|createConnectorTokenVerifier|connectorHostId|lockConnectorHost|describeAccountHosts|routeMessage|RoutingDeps|saveCheckpoint|ConnectorPosts|ConnectorThreads|ConnectorIdentity|ConnectorHosts|findIdentity|saveIdentity|PostKind|ClaimedPost|conversationStatus)$'
+    - kind: type_identifier
+      regex: '^(ConnectorCore|createConnectorCore|ConnectorAdapter|ConnectorServerOptions|createConnectorServer|listenHostname|createConnectorRuntime|startConnectorBackground|ConnectorInbox|INBOX_CHANNEL|ExpiredThread|DeliveryBody|CONNECTOR_TOKEN_AUDIENCE|ConnectorTokenClaims|createConnectorTokenVerifier|connectorHostId|lockConnectorHost|describeAccountHosts|routeMessage|RoutingDeps|saveCheckpoint|ConnectorPosts|ConnectorThreads|ConnectorIdentity|ConnectorHosts|findIdentity|saveIdentity|PostKind|ClaimedPost|conversationStatus)$'
+files:
+  - '**/cloud/apps/connector/**'

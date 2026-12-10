@@ -1,0 +1,15 @@
+id: no-initialized-worktrees-ref
+valid:
+  - |
+    export const Guard = ({ ok }: { ok: boolean }) => <small>{ok ? 'yes' : 'no'}</small>
+  - |
+    export const KeyRow = ({ combo }: { combo: string }) => <kbd>{combo}</kbd>
+invalid:
+  - |
+    const retiredNoInitializedWorktreesRef = {
+      initializedWorktreesRef: 1,
+    }
+  - |
+    if (!initializedWorktreesRef.current) return null
+  - |
+    const done = initializedWorktreesRef.current

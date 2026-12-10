@@ -1,0 +1,73 @@
+id: no-dropped-agent-trust-preflight-ids
+valid:
+  - |
+    export async function launchAgentWithPreTrustedFolder(
+      workspacePath: string,
+      preset: AgentTrustPreset
+    ): Promise<void> {
+      if (isTooBroadToPreTrust(preset)) {
+        return
+      }
+      applyAgentWorkspaceTrustToSpawn(workspacePath, preset)
+      await startAgentSession(workspacePath)
+    }
+  - |
+    const agentLaunchTrustConfig = {
+      agentWorkspaceTrustEnabled: true,
+      applyWorkspaceTrustOnThisHost: (workspacePath: string) => {
+        void grantClaudeWorkspaceTrust(workspacePath)
+        void grantClaudeFolderTrust(workspacePath)
+      },
+    }
+invalid:
+  - |
+    export async function ensureWorkspaceTrustBeforeAgentLaunch(workspacePath: string): Promise<void> {
+      const trusted = await preflightAgentTrust(workspacePath, { agentKind: 'claude' })
+      if (!trusted) {
+        await markWorkspaceTrustedForAgent(workspacePath)
+      }
+    }
+  - |
+    const droppedAgentTrustPreflightVocabulary1 = {
+      preflightAgentTrust: 1,
+      registerAgentTrustHandlers: 2,
+      trustAgent: 3,
+    }
+---
+id: no-dropped-agent-trust-preflight-ids-tsx
+valid:
+  - |
+    export function AgentLaunchPanel({ workspacePath, preset }: AgentLaunchPanelProps) {
+      return (
+        <button
+          type="button"
+          onClick={() => {
+            applyAgentWorkspaceTrustToSpawn(workspacePath, preset)
+            void startAgentSession(workspacePath)
+          }}
+        >
+          Launch agent
+        </button>
+      )
+    }
+invalid:
+  - |
+    export function FolderWorkspaceComposerSubmit({ workspacePath }: { workspacePath: string }) {
+      return (
+        <button
+          type="submit"
+          onClick={() => {
+            void preflightAgentTrust(workspacePath).then(() => {
+              void markLocalWorktreeTrusted(workspacePath)
+            })
+          }}
+        >
+          Create folder workspace
+        </button>
+      )
+    }
+  - |
+    const droppedAgentTrustPreflightVocabulary1 = {
+      markRemoteWorktreeTrusted: 1,
+      markDirectWorkItemAgentTrusted: 2,
+    }

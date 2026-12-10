@@ -1,0 +1,61 @@
+# Upstream marked workspaces done without deleting them and
+# reverted it the same day. #3217 (426f869fa345, 2026-05-30, "Mark
+# workspaces done without deleting them") added the
+# WorktreeCompletionAction model with its DONE_WORKSPACE_STATUS_ID
+# status and quick-action menus, and c86539dcd56 (#3996, 2026-05-30,
+# revert of #3217) removed it. The completion vocabulary never came
+# back. The TSX document below covers the sidebar card and menu
+# names; keep them in sync. Fork and upstream grep clean for these
+# ids today.
+id: no-mark-workspaces-done
+language: typescript
+severity: error
+message: |
+  This is the same-day-reverted workspace completion vocabulary:
+  #3217 (426f869fa345) added the completion actions and #3996
+  (c86539dcd56) removed them. Keep deleting or filtering
+  workspaces with the live status vocabulary instead of marking
+  them done.
+note: 'If the mark-workspaces-done completion actions is genuinely needed again, add `// ast-grep-ignore: no-mark-workspaces-done -- <reason>` above the match.'
+files:
+  - '**/src/main/**'
+  - '**/src/renderer/src/components/sidebar/**'
+  - '**/src/renderer/src/store/slices/**'
+  - '**/src/shared/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(DONE_WORKSPACE_STATUS_ID|WorktreeCompletionAction|WorktreeCompletionActionKind|getWorktreeCompletionAction)$'
+    - kind: property_identifier
+      regex: '^(DONE_WORKSPACE_STATUS_ID|WorktreeCompletionAction|WorktreeCompletionActionKind|getWorktreeCompletionAction)$'
+    - kind: shorthand_property_identifier
+      regex: '^(DONE_WORKSPACE_STATUS_ID|WorktreeCompletionAction|WorktreeCompletionActionKind|getWorktreeCompletionAction)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(DONE_WORKSPACE_STATUS_ID|WorktreeCompletionAction|WorktreeCompletionActionKind|getWorktreeCompletionAction)$'
+    - kind: type_identifier
+      regex: '^(DONE_WORKSPACE_STATUS_ID|WorktreeCompletionAction|WorktreeCompletionActionKind|getWorktreeCompletionAction)$'
+---
+id: no-mark-workspaces-done-tsx
+language: tsx
+severity: error
+message: |
+  This is the same-day-reverted workspace completion vocabulary:
+  #3217 (426f869fa345) added the completion actions and #3996
+  (c86539dcd56) removed them. Keep deleting or filtering
+  workspaces with the live status vocabulary instead of marking
+  them done.
+note: 'If the mark-workspaces-done completion actions is genuinely needed again, add `// ast-grep-ignore: no-mark-workspaces-done-tsx -- <reason>` above the match.'
+files:
+  - '**/src/renderer/src/components/sidebar/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(completionAction|completionTargetStatus|getWorktreeCompletionAction|handleAssignCompletionStatus|showCompletionQuickAction|showHeaderActions|showWorkspaceQuickAction)$'
+    - kind: property_identifier
+      regex: '^(completionAction|completionTargetStatus|getWorktreeCompletionAction|handleAssignCompletionStatus|showCompletionQuickAction|showHeaderActions|showWorkspaceQuickAction)$'
+    - kind: shorthand_property_identifier
+      regex: '^(completionAction|completionTargetStatus|getWorktreeCompletionAction|handleAssignCompletionStatus|showCompletionQuickAction|showHeaderActions|showWorkspaceQuickAction)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(completionAction|completionTargetStatus|getWorktreeCompletionAction|handleAssignCompletionStatus|showCompletionQuickAction|showHeaderActions|showWorkspaceQuickAction)$'
+    - kind: type_identifier
+      regex: '^(completionAction|completionTargetStatus|getWorktreeCompletionAction|handleAssignCompletionStatus|showCompletionQuickAction|showHeaderActions|showWorkspaceQuickAction)$'

@@ -1,0 +1,33 @@
+# Upstream #40592 (12e809c7556, 2026-11-10) showed only the open mobile
+# tab, with a tab count and a sheet of every tab: tabs/MobileSessionTabBar.tsx
+# and tabs/MobileSessionTabsSheet.tsx rendered the bar and sheet with dot
+# indicators (TabBarDot, ArrivingTabBarDot, TILE_DOT_RING, SWIPE_ENTRY_SHARE).
+# #40938 (c58ffc00422, 2026-11-11) restored the scrolling session tab strip
+# the next day and none of the names came back. The re-landed MobileNewTabSheet
+# and MobileSessionTabMark files and the live tab-row vocabulary
+# (MobileSessionTabGroup, MobileSessionTabRow, buildMobileSessionTabRow,
+# mobileSessionTabDotState and the swipe constants) are not pinned.
+id: no-reverted-mobile-session-tab-bar
+language: typescript
+severity: error
+message: |
+  This is the open-tab bar and sheet upstream added in #40592
+  (12e809c7556) and reverted the next day in #40938 (c58ffc00422):
+  showing only the open tab with a tab-count bar, a sheet of every tab
+  and dot indicators replaced the scrolling session tab strip. Do not
+  reintroduce the retired tab bar and sheet.
+note: 'If the open-tab bar and sheet is genuinely needed again, add `// ast-grep-ignore: no-reverted-mobile-session-tab-bar -- <reason>` above the match.'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(MobileSessionTabBar|MobileSessionTabsSheet|SWIPE_ENTRY_SHARE|TILE_DOT_RING|TabBarDot|ArrivingTabBarDot)$'
+    - kind: property_identifier
+      regex: '^(MobileSessionTabBar|MobileSessionTabsSheet|SWIPE_ENTRY_SHARE|TILE_DOT_RING|TabBarDot|ArrivingTabBarDot)$'
+    - kind: shorthand_property_identifier
+      regex: '^(MobileSessionTabBar|MobileSessionTabsSheet|SWIPE_ENTRY_SHARE|TILE_DOT_RING|TabBarDot|ArrivingTabBarDot)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(MobileSessionTabBar|MobileSessionTabsSheet|SWIPE_ENTRY_SHARE|TILE_DOT_RING|TabBarDot|ArrivingTabBarDot)$'
+    - kind: type_identifier
+      regex: '^(MobileSessionTabBar|MobileSessionTabsSheet|SWIPE_ENTRY_SHARE|TILE_DOT_RING|TabBarDot|ArrivingTabBarDot)$'
+files:
+  - '**/mobile/**'

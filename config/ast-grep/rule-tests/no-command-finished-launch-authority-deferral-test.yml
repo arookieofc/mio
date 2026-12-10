@@ -1,0 +1,15 @@
+id: no-command-finished-launch-authority-deferral
+valid:
+  - |
+    export function retirePtyAgentLaunchAuthority(ptyId: PtyId): void {
+      authority.revoke(launchTokenHash(ptyId))
+    }
+invalid:
+  - |
+    export function retirePtyAgentLaunchAuthorityAfterCommandFinished(ptyId: PtyId): void {
+      authority.revoke(launchTokenHash(ptyId))
+    }
+  - |
+    session.on('command-finished', () => {
+      retirePtyAgentLaunchAuthorityAfterCommandFinished(ptyId)
+    })

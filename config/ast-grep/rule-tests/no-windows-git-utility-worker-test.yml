@@ -1,0 +1,81 @@
+id: no-windows-git-utility-worker
+valid:
+  - |
+    import { canSpawnOnWorkerThread, spawnProcessOnWorkerThread } from '../worker-thread-child-process'
+    export function launchGitSpec(spec: { program: string; args: string[] }) {
+      if (!canSpawnOnWorkerThread()) {
+        return null
+      }
+      return spawnProcessOnWorkerThread({
+        program: spec.program,
+        args: spec.args,
+        env: process.env
+      })
+    }
+  - |
+    import { utilityProcess } from 'electron'
+    export function startUpdateUtilityProcess(): void {
+      utilityProcess.fork('update-entry.js', [], { serviceName: 'Orca Update' })
+    }
+  - |
+    function defaultWorkerFactory(): Worker {
+      return spawnWorkerThread(workerPath, { name: 'orca-child-process-spawner' })
+    }
+    export const sharedSpawner = defaultWorkerFactory
+  - |
+    export function reportTerminated() {
+      let terminationReported = false
+      return () => {
+        if (!terminationReported) {
+          terminationReported = true
+        }
+        return terminationReported
+      }
+    }
+invalid:
+  - |
+    import { installElectronWindowsGitWorkerHost } from './electron-windows-git-worker-host'
+    export function installElectronNativeServices(): void {
+      installElectronWindowsGitWorkerHost()
+    }
+  - |
+    import { utilityProcess } from 'electron'
+    const GIT_UTILITY_READY_TIMEOUT_MS = 4_000
+    export function startWindowsGitWorker(): WorkerRequestTransport {
+      const child = utilityProcess.fork(getProcessWorkerEntry(), [], { serviceName: 'Orca Git' })
+      return child
+    }
+  - |
+    import type { ProcessWorkerRoute } from '../worker-thread-child-process'
+    export type ExecFileCaptureOptions = Omit<object, 'timeout'> & {
+      workerRoute?: ProcessWorkerRoute
+    }
+  - |
+    export class WorkerThreadChildProcess extends EventEmitter {
+      spawnOutcomeUnverified = false
+      get startupFailed(): boolean {
+        return this.spawnOutcomeUnverified || this.failedToStart
+      }
+    }
+  - |
+    export class WorkerThreadChildProcessHost {
+      private readonly reuseUntilExit = false
+      isolated(): boolean {
+        return this.reuseUntilExit && this.workerAnswered
+      }
+    }
+  - |
+    export function summarize(options: unknown, factory: unknown) {
+      const { workerRoute } = options as { workerRoute: unknown }
+      const windowsGitHost = factory
+      return { windowsGitHost, workerRoute }
+    }
+  - |
+    import { setWindowsGitWorkerFactory } from '../worker-thread-child-process'
+    let windowsGitWorkerFactory: WorkerThreadFactory | undefined
+    export function serveWorkerThreadChildProcesses(port: { copiesOutput?: true }) {
+      if (port.copiesOutput) {
+        setWindowsGitWorkerFactory(createSpawnerWorker)
+      }
+      return windowsGitWorkerFactory
+    }

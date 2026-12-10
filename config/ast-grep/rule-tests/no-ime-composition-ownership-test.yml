@@ -1,0 +1,108 @@
+id: no-ime-composition-ownership
+valid:
+  - |
+    const gesture: EnterGestureOwnership = { imeEnter, imeProps, isPlainEnter }
+    dispatchKey(term, key)
+    const line = getVisibleLine(buffer, markerCell)
+    if (hasCursorAgentHeader(line)) return TERMINAL_DEL_BYTE
+    const commit: TerminalLiveAccessoryInputCommitResult = handleLiveInputSubmit(change)
+invalid:
+  - |
+    const retiredImeComposition = {
+      AUTOMATIC_PERIOD_SUBSTITUTION_KEY: 1,
+      AndroidTerminalInput: 1,
+      AndroidTerminalInputProps: 1,
+      ChecksPanelReviewTitleInput: 1,
+      DeferredSend: 1,
+      DisableMacAutomaticPeriodSubstitutionOptions: 1,
+      ImeChangeEvent: 1,
+      ImeChangeMetrics: 1,
+      ImeEnterGuardedForm: 1,
+      ImeGuardedSubmitProps: 1,
+      JiraIssueTitleInput: 1,
+      LatinShortcutKeyEvent: 1,
+      LinearSubIssueTitleInput: 1,
+      MarkdownAnnotationComposer: 1,
+      PluginMarketplaceRefInput: 1,
+      STATUS_MESSAGES: 1,
+      SlugDialogTitleInput: 1,
+      SshCredentialInput: 1,
+      SshDisconnectedDialog: 1,
+      SshDisconnectedDialogProps: 1,
+      TaskCreationTitleInput: 1,
+      TaskCreationTitleInputProps: 1,
+      TerminalLiveCommit: 1,
+      TerminalLiveInputField: 1,
+      TerminalLiveInputFieldHandle: 1,
+      TerminalLiveInputFieldProps: 1,
+      TerminalLiveInputSubmitEvent: 1,
+      TerminalNativeInputListenerOptions: 1,
+      chipsEstimateImeEnter: 1,
+      commentEnterGesture: 1,
+      composerHold: 1,
+      createDeferredSend: 1,
+      dirImeEnter: 1,
+      disableMacAutomaticPeriodSubstitution: 1,
+      disconnectedMessage: 1,
+      dispatchImplicitSubmit: 1,
+      dispatchOrdinaryImplicitSubmit: 1,
+      dispatchRecordedImeImplicitSubmit: 1,
+      disposeNativeInputListeners: 1,
+      flushSendChain: 1,
+      handleLiveInputChangeWithPreedit: 1,
+      handleReconnect: 1,
+      handleWorktreeMetaCommentKeyDown: 1,
+      hasCursorAgentInputMarker: 1,
+      hasCursorAgentInputRow: 1,
+      imeGuardedSubmitProps: 1,
+      installTerminalNativeInputListeners: 1,
+      inviteImeEnter: 1,
+      isKittyKeyboardActivePane: 1,
+      isLinuxX11Override: 1,
+      isReconnectable: 1,
+      nameImeEnter: 1,
+      noteImeCompositionChange: 1,
+      pendingSendRef: 1,
+      physicalCodeForLetter: 1,
+      propertiesEstimateImeEnter: 1,
+      reconnectingMessage: 1,
+      redirectTypingToComposer: 1,
+      renameImeEnter: 1,
+      replaceEnterGesture: 1,
+      reviewerImeEnter: 1,
+      shouldBypassXtermForMacNativeText: 1,
+      showReconnect: 1,
+      splitsSurrogatePairs: 1,
+      titleImeEnter: 1,
+      toImeEvent: 1,
+      useNativeChatComposerCompositionHold: 1,
+      useNativeChatTypingRedirectHandler: 1,
+      useTerminalLiveInputPreedit: 1,
+      viewportShowsParkedCursorAgentScreen: 1,
+      waitForPendingSend: 1,
+    }
+  - |
+    const handle: TerminalLiveInputFieldHandle = installTerminalNativeInputListeners(field)
+    const change = toImeEvent(event)
+    noteImeCompositionChange(change.metrics)
+    dispatchRecordedImeImplicitSubmit(handle, dispatchImplicitSubmit)
+---
+id: no-ime-composition-ownership-tsx
+valid:
+  - |
+    export function LiveAccessory(props: { change: TerminalLiveInputChangeEvent; imeProps: unknown }) {
+      return <div onInput={() => handleLiveInputChange(props.change)}>{props.imeProps ? 'compose' : 'plain'}</div>
+    }
+invalid:
+  - |
+    export function NativeComposer(props: { field: TerminalLiveInputField }) {
+      return <input ref={props.field} onChange={(e) => toImeEvent(e)} onKeyDown={chipsEstimateImeEnter} />
+    }
+  - |
+    export function ReconnectNotice(props: { session: unknown }) {
+      return showReconnect() ? (
+        <SshDisconnectedDialog message={disconnectedMessage} />
+      ) : isReconnectable(props.session) ? (
+        <div>{reconnectingMessage}</div>
+      ) : null
+    }

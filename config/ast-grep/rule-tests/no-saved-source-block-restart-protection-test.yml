@@ -1,0 +1,274 @@
+id: no-saved-source-block-restart-protection
+valid:
+  - |
+    export function trackSeenMessageIds(seenIds: Set<string>, messageId: string) {
+      seenIds.add(messageId)
+      return seenIds.size
+    }
+  - |
+    export function readTranscriptTail(rows: { uuid: string; role: string }[]) {
+      const tail: { uuid: string; role: string }[] = []
+      for (const row of rows.slice(-50)) {
+        if (row.role === 'assistant') tail.push(row)
+      }
+      return tail
+    }
+  - |
+    export function completeStreamedText(chunks: string[], running: boolean) {
+      if (!running) return chunks.join('')
+      return chunks[chunks.length - 1] ?? ''
+    }
+  - |
+    export function dedupeReusedMessageIds(ids: string[]) {
+      const unique = new Set(ids)
+      return [...unique]
+    }
+invalid:
+  - |
+    const CLAUDE_MESSAGE_ID_BLOOM_BYTES = 64
+    const BLOOM_BIT_MASK = 0x7f
+    const BLOOM_HASH_COUNT = 3
+    const MAX_OPENED_MESSAGE_IDS = 4096
+
+    export function hasClaudeMessageIdBloom(
+      bloom: Uint8Array,
+      encodedId: string
+    ): boolean {
+      const spread = (seed: number) => seed % (bloom.length * 8)
+      return (
+        spread(1) < BLOOM_BIT_MASK &&
+        spread(2) < BLOOM_HASH_COUNT &&
+        encodedId !== ''
+      )
+    }
+
+    export function addClaudeMessageIdBloom(
+      bloom: Uint8Array,
+      encodedId: string
+    ): void {
+      setBit(bloom, encodedId.length % (bloom.length * 8))
+    }
+  - |
+    export interface ClaudeOpenedMessageIdDeps {
+      readonly encodedSession: string
+      readonly openByScope: Map<string, Set<string>>
+      readonly indexReset: boolean
+    }
+
+    export function createClaudeOpenedMessageIds(deps: ClaudeOpenedMessageIdDeps) {
+      const openedIds = new Set<string>()
+      return {
+        markOpened(messageId: string) {
+          openedIds.add(deps.encodedSession + ':' + messageId)
+        },
+        scope(scope: string) {
+          return deps.openByScope.get(scope)
+        },
+        reset() {
+          return deps.indexReset ? new Set<string>() : openedIds
+        }
+      }
+    }
+  - |
+    export interface KeptClaudeSourceBlock {
+      readonly sourceBlockKey: string
+      readonly sourceBlockText: string
+      readonly savedText: string
+      readonly wasComplete: boolean
+    }
+
+    export function claimKeptClaudeSourceBlock(
+      keptClaudeSourceBlocks: KeptClaudeSourceBlock[],
+      claimedSourceKeys: Set<string>
+    ): KeptClaudeSourceBlock | null {
+      const sourceBlocks = keptClaudeSourceBlocks.filter(
+        (block) => !claimedSourceKeys.has(block.sourceBlockKey)
+      )
+      return sourceBlocks[0] ?? null
+    }
+
+    export function createClaudeSourceBlockClaims(priorMessageId: string) {
+      const claimContinuation = priorMessageId !== ''
+      return { claimContinuation, priorMessageId }
+    }
+  - |
+    export interface ClaudeStreamedBlockRegistryDeps {
+      readonly blockIdentityDeps: unknown
+    }
+
+    export function createClaudeSavedSourceBlockCollector(
+      registry: ClaudeStreamedBlockRegistryDeps
+    ) {
+      const savedSourceBlocks: unknown[] = []
+      const keptSourceBlocks: unknown[] = []
+      return {
+        collect(row: { savedBody: string; sourceEnvelope: unknown }) {
+          savedSourceBlocks.push(row.savedBody)
+          keptSourceBlocks.push(row.sourceEnvelope)
+          return savedSourceBlocks.length + keptSourceBlocks.length
+        }
+      }
+    }
+
+    export function readSavedClaudeSourceBlocks(store: unknown) {
+      return indexKeptClaudeSourceBlocks(store)
+    }
+
+    const MAX_EXACT_SAVED_SOURCE_BLOCKS = 512
+    export const exactCap = MAX_EXACT_SAVED_SOURCE_BLOCKS
+  - |
+    export function matchesClaudeThroughAnchor(row: {
+      throughUuid: string
+      throughParentUuid: string | null
+      throughRequestId: string | null
+      throughMarker: string | null
+    }): boolean {
+      if (!row.throughMarker) return false
+      return row.throughUuid !== row.throughParentUuid
+    }
+
+    export function throughAnchorParent(
+      throughMinIndex: number,
+      anchorParentUuid: string | null,
+      anchorParentJournalKeys: string[]
+    ): { parentVerified: boolean } {
+      const parentVerified =
+        anchorParentUuid !== null && anchorParentJournalKeys.length > throughMinIndex
+      return { parentVerified }
+    }
+
+    export function verifiedThrough(
+      rows: string[],
+      onReusedThrough: (id: string) => void
+    ) {
+      const reusedThroughIds: string[] = []
+      for (const id of rows) {
+        reusedThroughIds.push(id)
+        onReusedThrough(id)
+      }
+      return reusedThroughIds
+    }
+  - |
+    export function adoptKeptTurn(turn: {
+      adoptedTurnId: string
+      adoptedKeptTurnId: string | null
+      sameTurnAsSaved: boolean
+      turnStartedInImport: boolean
+    }): boolean {
+      return (
+        turn.adoptedTurnId !== '' &&
+        turn.adoptedKeptTurnId === turn.adoptedTurnId &&
+        turn.sameTurnAsSaved &&
+        !turn.turnStartedInImport
+      )
+    }
+  - |
+    export function afterSavedLeaf(
+      leafSpec: { pastSavedLeaf: boolean; wasComplete: boolean },
+      canResumeSavedBlock: boolean
+    ): boolean {
+      return leafSpec.pastSavedLeaf && canResumeSavedBlock && !leafSpec.wasComplete
+    }
+
+    export function completesRunningSource(
+      liveReused: boolean,
+      canRecoverFull: boolean
+    ): boolean {
+      return liveReused && canRecoverFull
+    }
+
+    export function unresolvedNewTurn(rows: number): boolean {
+      return rows > 0
+    }
+
+    export function reusedIdCatchUp(rows: {
+      initialReusedIds: Set<string>
+      keepReusedTail: boolean
+    }) {
+      const seen = rows.initialReusedIds
+      if (rows.keepReusedTail) {
+        for (const id of seen) markReused(id)
+      }
+      return seen
+    }
+
+    export function claimPriorResume(state: {
+      hasPriorSourceBlock: boolean
+      isCompatibleClaudeSourceContent: boolean
+      priorOnly: boolean
+      reqChanged: boolean
+    }): boolean {
+      return (
+        state.hasPriorSourceBlock &&
+        state.isCompatibleClaudeSourceContent &&
+        (state.priorOnly || state.reqChanged)
+      )
+    }
+
+    export function bloomSize(savedSourceBlocksBloom: Uint8Array) {
+      return savedSourceBlocksBloom.length
+    }
+
+    export function leafScan(leafRow: { prevMax: number }) {
+      return leafRow.prevMax
+    }
+  - |
+    export function blockPrefixLookup(blocks: { blockPrefix: string }[]) {
+      const blockPrefixLength = blocks[0]?.blockPrefix.length ?? 0
+      const nextPrefixBound = blockPrefixLength + 1
+      const lookupKeys: string[] = []
+      const directKeys: string[] = []
+      const parentEntries: unknown[] = []
+      const parentLookup = new Map<string, unknown>()
+      for (const block of blocks) {
+        lookupKeys.push(block.blockPrefix)
+        directKeys.push(block.blockPrefix)
+        parentEntries.push(parentLookup.get(block.blockPrefix))
+      }
+      return { nextPrefixBound, lookupKeys, directKeys, parentEntries }
+    }
+  - |
+    export interface TranscriptRowEnvelope {
+      readonly rowUuid: string
+      readonly seenBlockUuid: string | null
+      readonly siblingOnSameParent: boolean
+    }
+
+    export function extractBlockMessageId(
+      transcriptRowEnvelope: TranscriptRowEnvelope,
+      secondColon: number
+    ): string {
+      const sourceBlockText = transcriptRowEnvelope.rowUuid.slice(secondColon)
+      return sourceBlockText + ':' + (transcriptRowEnvelope.seenBlockUuid ?? '')
+    }
+  - |
+    export function createClaudeImportAssistantIdentityResolver(rows: {
+      assistantIdentities: Map<string, unknown>
+      expectedRole: string
+      finalThinking: unknown[]
+    }) {
+      const { assistantIdentities, expectedRole } = rows
+      return {
+        resolve(incomingAgentId: string, incomingText: string) {
+          if (expectedRole === 'assistant' && incomingAgentId !== '') {
+            assistantIdentities.set(incomingAgentId, incomingText)
+          }
+          return rows.finalThinking
+        }
+      }
+    }
+
+    export function readVerifiedClaudeTranscriptTail(tail: {
+      readPrompts: unknown[]
+      toolUses: unknown[]
+    }) {
+      return { readPrompts: tail.readPrompts, toolUses: tail.toolUses }
+    }
+  - |
+    export function findClaudeProviderSessions(log: {
+      fromConversationStart: boolean
+      fromEarlierStep: number
+    }) {
+      if (log.fromConversationStart) return []
+      return [log.fromEarlierStep]
+    }

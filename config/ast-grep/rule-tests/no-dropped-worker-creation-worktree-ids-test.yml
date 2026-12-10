@@ -1,0 +1,36 @@
+id: no-dropped-worker-creation-worktree-ids
+valid:
+  - |
+    export type WorkerWorktreeCreationTarget = {
+      repoSelector: string
+      parentWorktreeId?: string
+    }
+
+    export async function resolveWorkerWorktreeCreationTarget(args: {
+      runtime: Pick<RuntimeService, 'showManagedWorktree'>
+      requestedWorktree: string
+      repo: string | undefined
+      callerWorktreeId: string
+    }): Promise<WorkerWorktreeCreationTarget> {
+      if (args.requestedWorktree === 'new-top-level' && args.repo) {
+        return { repoSelector: args.repo }
+      }
+      const callerWorktree = await args.runtime.showManagedWorktree(`id:${args.callerWorktreeId}`)
+      return { repoSelector: args.repo ?? callerWorktree.repoId }
+    }
+  - |
+    const creationTarget = await resolveWorkerWorktreeCreationTarget({
+      runtime,
+      requestedWorktree,
+      repo: params.repo,
+      callerWorktreeId
+    })
+    const target = requirePlacement(args.creationTarget)
+invalid:
+  - |
+    const droppedWorkerCreationWorktreeVocabulary = {
+      creationWorktree: 1
+    }
+  - |
+    const coordinatorWorktree = requireWorktree(args.creationWorktree)
+    void coordinatorWorktree.repoId

@@ -1,0 +1,45 @@
+# A Mac paired to a server hides the email share of that same host so the two
+# never both appear; the fork lists every share it receives. Upstream #58660
+# ("Prefer paired server over email share for the same host", squash-landed
+# 524a1d20a6d on 2026-12-06) built that preference: a PairedSharedBotHosts
+# subclass of SharedBotHosts hiding shares whose host key is currently paired
+# (PairedSharedBotHostsDeps with pairedHostKeysReady and retireStatusOwner, a
+# pairedHostKeysChanged retire-and-republish), a readPairedHostKeys/
+# syncPairedHostKeys key-sync chain with a two-second retry and a
+# stopPairedHostKeysWatch in the shared-bot-hosts IPC, a new catalog-change
+# listener bus (onRuntimeEnvironmentCatalogChanged,
+# notifyRuntimeEnvironmentCatalogChanged, catalogChangedListeners) wired into
+# the connectivity and remove handlers, and hasCanonicalHostKey in the
+# host-key match module. The PR reworked itself four times mid-review (a
+# startup key-sync deadlock, keeping phone shares, slimming the pairing wins
+# to the Mac, teammate-view reachability with a key-read retry) and lasted
+# under two hours: #58795 reverted it the same evening (c7fe8ba6dcb) with no
+# stated reason. Nothing re-landed it - upstream main greps zero for every id
+# here and no later commit touched these files. The fork never had it - the
+# shared-with-me module and the shared-bot-hosts IPC are absent from this
+# tree, and every id above greps zero.
+id: no-paired-server-share-preference
+language: typescript
+severity: error
+message: |
+  A paired host's email share lists alongside the pairing; the fork hides
+  nothing by preference. These ids re-open the paired-server-over-email-share
+  preference upstream landed in #58660 and reverted the same day in #58795.
+  Do not rebuild it.
+note: 'If share display genuinely needs a paired-host preference, add `// ast-grep-ignore: no-paired-server-share-preference -- <reason>` above the match.'
+files:
+  - '**/src/main/bots/shared-with-me/**'
+  - '**/src/main/ipc/**'
+  - '**/src/shared/remote-runtime/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(PairedSharedBotHosts|PairedSharedBotHostsDeps|pairedHostKeysChanged|pairedHostKeysReady|retireStatusOwner|readPairedHostKeys|syncPairedHostKeys|stopPairedHostKeysWatch|onRuntimeEnvironmentCatalogChanged|notifyRuntimeEnvironmentCatalogChanged|catalogChangedListeners|hasCanonicalHostKey)$'
+    - kind: property_identifier
+      regex: '^(PairedSharedBotHosts|PairedSharedBotHostsDeps|pairedHostKeysChanged|pairedHostKeysReady|retireStatusOwner|readPairedHostKeys|syncPairedHostKeys|stopPairedHostKeysWatch|onRuntimeEnvironmentCatalogChanged|notifyRuntimeEnvironmentCatalogChanged|catalogChangedListeners|hasCanonicalHostKey)$'
+    - kind: shorthand_property_identifier
+      regex: '^(PairedSharedBotHosts|PairedSharedBotHostsDeps|pairedHostKeysChanged|pairedHostKeysReady|retireStatusOwner|readPairedHostKeys|syncPairedHostKeys|stopPairedHostKeysWatch|onRuntimeEnvironmentCatalogChanged|notifyRuntimeEnvironmentCatalogChanged|catalogChangedListeners|hasCanonicalHostKey)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(PairedSharedBotHosts|PairedSharedBotHostsDeps|pairedHostKeysChanged|pairedHostKeysReady|retireStatusOwner|readPairedHostKeys|syncPairedHostKeys|stopPairedHostKeysWatch|onRuntimeEnvironmentCatalogChanged|notifyRuntimeEnvironmentCatalogChanged|catalogChangedListeners|hasCanonicalHostKey)$'
+    - kind: type_identifier
+      regex: '^(PairedSharedBotHosts|PairedSharedBotHostsDeps|pairedHostKeysChanged|pairedHostKeysReady|retireStatusOwner|readPairedHostKeys|syncPairedHostKeys|stopPairedHostKeysWatch|onRuntimeEnvironmentCatalogChanged|notifyRuntimeEnvironmentCatalogChanged|catalogChangedListeners|hasCanonicalHostKey)$'

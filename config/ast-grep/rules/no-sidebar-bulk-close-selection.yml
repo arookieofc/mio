@@ -1,0 +1,31 @@
+# Upstream added a bulk selection bar for closing sidebar
+# worktrees and reverted it two days later. aabcd29d3202
+# (2026-05-29) added the SidebarBulkSelectionBar with its per-row
+# SidebarSelectionCheckbox, project selection gestures and delete
+# handlers, and 2647ea63c2b (#4298, 2026-05-31, "Revert sidebar
+# bulk close selection") removed it. The bulk selection vocabulary
+# never came back. Fork and upstream grep clean for these ids
+# today.
+id: no-sidebar-bulk-close-selection
+language: tsx
+severity: error
+message: |
+  This is the reverted sidebar bulk close selection vocabulary:
+  aabcd29d3202 added the selection bar and #4298 (2647ea63c2b)
+  removed it. Keep closing worktrees one at a time with the live
+  sidebar actions.
+note: 'If the sidebar bulk close selection is genuinely needed again, add `// ast-grep-ignore: no-sidebar-bulk-close-selection -- <reason>` above the match.'
+files:
+  - '**/src/renderer/src/components/sidebar/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(SidebarBulkSelectionBar|SidebarSelectionCheckbox|bulkSelectedWorktrees|bulkSelectionBar|clearBulkSelection|formatSelectedCount|handleDeleteSelectedWorktrees|handleRemoveSelectedProjects|isBatchRemove|isProjectSelected|onDeleteWorktrees|onProjectCheckboxToggle|onProjectSelectionGesture|onRemoveProjects|onWorktreeCheckboxToggle|prunedProjectSelection|renderedProjectIds|renderedProjects|selectedProjectIds|updateProjectSelectionForCheckbox|updateProjectSelectionForGesture|updateWorktreeSelectionForCheckbox)$'
+    - kind: property_identifier
+      regex: '^(SidebarBulkSelectionBar|SidebarSelectionCheckbox|bulkSelectedWorktrees|bulkSelectionBar|clearBulkSelection|formatSelectedCount|handleDeleteSelectedWorktrees|handleRemoveSelectedProjects|isBatchRemove|isProjectSelected|onDeleteWorktrees|onProjectCheckboxToggle|onProjectSelectionGesture|onRemoveProjects|onWorktreeCheckboxToggle|prunedProjectSelection|renderedProjectIds|renderedProjects|selectedProjectIds|updateProjectSelectionForCheckbox|updateProjectSelectionForGesture|updateWorktreeSelectionForCheckbox)$'
+    - kind: shorthand_property_identifier
+      regex: '^(SidebarBulkSelectionBar|SidebarSelectionCheckbox|bulkSelectedWorktrees|bulkSelectionBar|clearBulkSelection|formatSelectedCount|handleDeleteSelectedWorktrees|handleRemoveSelectedProjects|isBatchRemove|isProjectSelected|onDeleteWorktrees|onProjectCheckboxToggle|onProjectSelectionGesture|onRemoveProjects|onWorktreeCheckboxToggle|prunedProjectSelection|renderedProjectIds|renderedProjects|selectedProjectIds|updateProjectSelectionForCheckbox|updateProjectSelectionForGesture|updateWorktreeSelectionForCheckbox)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(SidebarBulkSelectionBar|SidebarSelectionCheckbox|bulkSelectedWorktrees|bulkSelectionBar|clearBulkSelection|formatSelectedCount|handleDeleteSelectedWorktrees|handleRemoveSelectedProjects|isBatchRemove|isProjectSelected|onDeleteWorktrees|onProjectCheckboxToggle|onProjectSelectionGesture|onRemoveProjects|onWorktreeCheckboxToggle|prunedProjectSelection|renderedProjectIds|renderedProjects|selectedProjectIds|updateProjectSelectionForCheckbox|updateProjectSelectionForGesture|updateWorktreeSelectionForCheckbox)$'
+    - kind: type_identifier
+      regex: '^(SidebarBulkSelectionBar|SidebarSelectionCheckbox|bulkSelectedWorktrees|bulkSelectionBar|clearBulkSelection|formatSelectedCount|handleDeleteSelectedWorktrees|handleRemoveSelectedProjects|isBatchRemove|isProjectSelected|onDeleteWorktrees|onProjectCheckboxToggle|onProjectSelectionGesture|onRemoveProjects|onWorktreeCheckboxToggle|prunedProjectSelection|renderedProjectIds|renderedProjects|selectedProjectIds|updateProjectSelectionForCheckbox|updateProjectSelectionForGesture|updateWorktreeSelectionForCheckbox)$'

@@ -1,0 +1,17 @@
+id: no-reverted-split-pane-landing-row-label
+valid:
+  - |
+    const LANDING_ROW_CLASS = 'flex h-9 w-full items-center'
+  - |
+    const SplitPaneLandingAgentRow = row
+invalid:
+  - |
+    import { LandingRowLabel } from './split-pane-landing-row'
+  - |
+    export function LandingRowLabel(props: { label: string }): string {
+      return props.label
+    }
+  - |
+    const label: LandingRowLabel = label
+  - |
+    const parts = { LandingRowLabel }

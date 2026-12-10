@@ -1,0 +1,26 @@
+id: no-reverted-cloud-connector-app
+valid:
+  - |
+    export const ConnectorInboxConversationSchema = { union: true }
+  - |
+    const inbox = { conversation: ConnectorInboxConversation }
+  - |
+    const place: ThreadPlace = place
+  - |
+    export async function loadCheckpoint(path: string): Promise<void> {}
+invalid:
+  - |
+    import { ConnectorCore, createConnectorCore } from './connector-core'
+  - |
+    export class ConnectorInbox {
+      enqueue(): void {}
+    }
+  - |
+    const server = createConnectorServer({ listenHostname })
+  - |
+    const deps: RoutingDeps = { routeMessage }
+  - |
+    const posts = new ConnectorPosts()
+    const threads = new ConnectorThreads()
+  - |
+    const { ConnectorIdentity, ConnectorHosts } = connector

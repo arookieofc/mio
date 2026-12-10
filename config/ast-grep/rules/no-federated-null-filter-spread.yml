@@ -1,0 +1,57 @@
+# A federated listing that joins federated_dispatches to worker_dispatches must stay
+# bounded by live work. Spreading its optional filter as a (? IS NULL OR ...) pair of
+# bound parameters folds two queries into one prepared statement, which defeats the
+# planner's partial index on live workers and any row bound, so every waiting
+# coordinator's 15 s re-arm read all live workers and all federated history — the window
+# stuttered once the orchestration database grew large (upstream #52809, "Keep the window
+# responsive when the orchestration database is large", squash-landed
+# a7968b7d992c7d41de052ad0968ad82e825a2fec on 2026-11-29).
+#
+# Upstream reworked this listing three times inside that one squash chain:
+#   - round 12 kept the auto-release and federation re-arm reads bounded by live work and
+#     dropped the forced deadline index, which held released terminals' stale deadlines;
+#   - round 13 listed active federated Dispatches from the smaller of federated rows and
+#     live workers, bounding the federated rows with a rowid span read in two seeks and
+#     stopping the live count at that bound;
+#   - round 14 found retention leaves gaps in federated rowids, so the span overstated the
+#     rows; the final shape counts both sides up to a growing cap and drives the CROSS
+#     JOIN from the smaller count.
+#
+# The landed shape keeps the IN list matched to the live workers' partial index text
+# (idx_worker_dispatches_recoverable), picks the CROSS JOIN driver from the smaller of
+# the two capped counts, and applies the optional run filter as a conditional AND string
+# (runId == null ? '' : ' AND dc.run_id = ?') instead of the NULL-spread parameter pair.
+#
+# The fork carried the pre-fix shape verbatim and ported the final shape in 6fecc539ecc
+# ("fix(orchestration): list active federated dispatches from the smaller bounded side").
+#
+# This rule flags any string or template literal whose SQL names FROM federated_dispatches,
+# INNER JOINs worker_dispatches, and spreads an optional filter as (? IS NULL OR ...) in
+# the same text. The sibling reads stay allowed: the by-id observation fence and the
+# relay-eligible check join the same tables without a spread, and the terminal
+# acknowledgment probe reads fd.rowid > ? ... LIMIT 1, so none of them match.
+id: no-federated-null-filter-spread
+language: typescript
+severity: error
+message: |
+  Prepared SQL that joins federated_dispatches to worker_dispatches must not spread an
+  optional filter as (? IS NULL OR ...): one folded statement defeats the partial index
+  and any row bound, so each federation re-arm reads all live workers and all history.
+  Count both sides up to a growing cap, drive the join from the smaller one, and apply
+  the optional filter as a conditional AND string (upstream #52809 reworked this three
+  times to land that shape).
+note: 'If this read is genuinely bounded, add `// ast-grep-ignore: no-federated-null-filter-spread -- <reason>` above the match.'
+files:
+  - src/main/runtime/orchestration/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  any:
+    - all:
+        - kind: template_string
+        - regex: '(?s).*FROM federated_dispatches.*INNER JOIN worker_dispatches.*[?] IS NULL OR.*'
+    - all:
+        - kind: string
+        - regex: '(?s).*FROM federated_dispatches.*INNER JOIN worker_dispatches.*[?] IS NULL OR.*'

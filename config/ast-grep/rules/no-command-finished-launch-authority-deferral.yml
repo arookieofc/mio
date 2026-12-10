@@ -1,0 +1,39 @@
+# #14866 (1da1bdc01c3c, 2026-08-16) preserved the OpenCode session across command
+# completion and deferred retiring the PTY agent-launch authority to a
+# command-finished handler - retirePtyAgentLaunchAuthorityAfterCommandFinished
+# in src/main/runtime/orca-runtime.ts - on the premise that OpenCode emits
+# command-finished in the foreground. Raw PTY capture disproved the premise:
+# every guard failed open and the launch token was never scrubbed, so #14943
+# (ef1224c4f7dc, 2026-08-16) reverted it the same day. #15350 (ab3b1d07cd6c,
+# 2026-08-23) re-landed the session continuity without the deferral. The
+# synchronous retirePtyAgentLaunchAuthority stayed live in
+# src/main/runtime/terminal/lifecycle/pty-exit-lifecycle.ts and is not
+# pinned. Fork and upstream grep clean for this id today.
+id: no-command-finished-launch-authority-deferral
+language: typescript
+severity: error
+message: |
+  This is the command-finished launch-authority deferral from the first attempt
+  at OpenCode session continuity: #14866 (1da1bdc01c3c) deferred retiring PTY
+  agent-launch authority to a command-finished handler on the premise that
+  OpenCode emits command-finished in the foreground, and #14943 (ef1224c4f7dc)
+  reverted it the same day - raw PTY capture showed every guard failing open and
+  the launch token never scrubbed. The continuity re-landed in #15350
+  (ab3b1d07cd6c) without the deferral. Retire the authority synchronously
+  through retirePtyAgentLaunchAuthority instead of deferring to
+  command-finished.
+note: 'If the command-finished deferral is genuinely needed again, add `// ast-grep-ignore: no-command-finished-launch-authority-deferral -- <reason>` above the match.'
+files:
+  - '**/src/main/runtime/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(retirePtyAgentLaunchAuthorityAfterCommandFinished)$'
+    - kind: property_identifier
+      regex: '^(retirePtyAgentLaunchAuthorityAfterCommandFinished)$'
+    - kind: shorthand_property_identifier
+      regex: '^(retirePtyAgentLaunchAuthorityAfterCommandFinished)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(retirePtyAgentLaunchAuthorityAfterCommandFinished)$'
+    - kind: type_identifier
+      regex: '^(retirePtyAgentLaunchAuthorityAfterCommandFinished)$'

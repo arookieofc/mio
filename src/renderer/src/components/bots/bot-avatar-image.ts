@@ -106,6 +106,7 @@ export function readBotUploadSrc(bot: BotRef, version: string): Promise<string |
 
 /** Only an away paired server is offline; this computer, or a host not listed, is tried. */
 function useBotHostAway(hostId: ExecutionHostId): boolean {
+  // ast-grep-ignore: no-raw-bot-host-offline-compare -- away-only read: only an away paired server is offline here; kept raw upstream (#57091)
   const read = (): boolean => readBotHostState(hostId) === 'offline'
   return useSyncExternalStore(subscribeToBotChanges, read, read)
 }

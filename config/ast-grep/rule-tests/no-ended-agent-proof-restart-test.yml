@@ -1,0 +1,101 @@
+id: no-ended-agent-proof-restart
+valid:
+  - |
+    export interface AgentSessionRunPlacement {
+      readonly currentPlacement: string | null
+      readonly bootId: string | null
+      readonly commandLine: string | null
+    }
+
+    export function placementHeldByDaemon(
+      placement: AgentSessionRunPlacement
+    ): boolean {
+      return placement.bootId !== null && placement.commandLine !== null
+    }
+  - |
+    interface ProcessRowRead {
+      readonly pid: number
+      readonly commandLine: string
+    }
+
+    export function toProcessRowRead(row: {
+      pid: number
+      commandLine: string
+    }): ProcessRowRead {
+      return { pid: row.pid, commandLine: row.commandLine.trim() }
+    }
+  - |
+    export function admitsRestart(runGate: {
+      settled: boolean
+      fenced: boolean
+    }): boolean {
+      return runGate.settled && !runGate.fenced
+    }
+
+    export function idleGate(idle: { idleStoppedThisRun: boolean }): boolean {
+      return idle.idleStoppedThisRun
+    }
+  - |
+    const restartCandidates: { admitted: boolean; mayRun: boolean }[] = []
+
+    export function recordCandidate(mayRun: boolean): void {
+      restartCandidates.push({ admitted: false, mayRun })
+    }
+invalid:
+  - |
+    export type ProviderRelayProvenEnd = {
+      endedAgentGroupProvenGone: boolean
+      endedByProof: boolean
+    } & ProviderRelayRunPurpose
+
+    export function markProvenRestart(
+      proof: ProviderRelayProvenEnd
+    ): RelayedPlacement {
+      return {
+        restartByProof: proof.endedByProof,
+        agentAndGroupGone: proof.endsWithGroup
+      }
+    }
+  - |
+    export function admitsByProof(verdict: {
+      provenRestartAdmitted: boolean
+      restartByProofMarked: boolean
+    }): boolean {
+      const { provenRestartAdmitted, restartByProofMarked } = verdict
+      const restartByProofRecorded = provenRestartAdmitted || restartByProofMarked
+      if (!restartByProofRecorded) {
+        return withRestartByProof(markRestartByProof(verdict))
+      }
+      return true
+    }
+  - |
+    export interface DaemonLaunchArguments {
+      readonly flattenedValues: string[]
+      readonly separateValues: string[]
+    }
+
+    const daemonLaunchArguments = readRows(
+      journalNamesDaemon,
+      JOURNAL_RECORDS_READ
+    )
+  - |
+    const DISPATCH_LISTING_WAIT_MS = 250
+    const OWNED_GROUPS_RETRY_MS = 500
+    type OwnedGroups = string[]
+
+    const ownedGroups = daemonOwnsAgentGroups ? groupEndedAgents : []
+  - |
+    export function journalSpeaks(journal: string[]): boolean {
+      const bootIdRead = readProviderOwnershipRecord(providerRelayOwnershipJournal)
+      if (!bootIdRead || !providerRelayRunIdleStoppedThisRun) {
+        return relayCanWriteNoMore(chatListsNoOtherWriter(journal))
+      }
+      return false
+    }
+  - |
+    export function agentSpeaksForStart(row: unknown, agent: unknown): boolean {
+      if (!offProvenStart || !speaksForDaemonStart(row)) {
+        return false
+      }
+      return providerRelayAgentEndsWithGroup(agent)
+    }

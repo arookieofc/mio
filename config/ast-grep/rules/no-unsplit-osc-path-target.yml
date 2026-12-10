@@ -1,0 +1,25 @@
+# Upstream #46105 (c85ecc04307, "fix(terminal): honor #L<line> and line ranges in OSC 8 file
+# links") is a bug-bash rework: the first version of the fix classified a plain-path OSC 8
+# hyperlink by feeding its raw target text straight into toParsedTerminalFileLink, so a
+# trailing `#L<line>` fragment stayed part of the file name and `#L11-L13` ranges dropped the
+# line entirely. The reworked version splits the fragment off first (splitPathLineHash) and
+# parses only the path text. This branch already carries the split, so the rule is
+# preventive: it keeps a future edit from re-feeding the raw target text to the link parser
+# inside the OSC link classifier.
+id: no-unsplit-osc-path-target
+language: typescript
+severity: error
+message: |
+  Feeding rawText to toParsedTerminalFileLink inside classifyTerminalOscLinkTarget keeps a
+  trailing `#L<line>` fragment in the file name and drops `#L11-L13` ranges. Split the
+  fragment off first — splitPathLineHash(rawText) — and parse only the returned path text,
+  like upstream #46105 did.
+note: 'Suppress with `// ast-grep-ignore: no-unsplit-osc-path-target -- <reason>`.'
+rule:
+  pattern: 'toParsedTerminalFileLink({ text: rawText, $$$ })'
+  inside:
+    stopBy: end
+    kind: function_declaration
+    has:
+      field: name
+      pattern: classifyTerminalOscLinkTarget

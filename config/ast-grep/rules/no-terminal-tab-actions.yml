@@ -1,0 +1,31 @@
+# Upstream's first unified-tabs pass kept terminal tab actions in a
+# dedicated module and reworked it twice in one PR. #371 (9e431e6ca73e,
+# "Unified tabs system with titlebar integration") introduced
+# components/terminal/terminal-tab-actions.ts; PR #384 reverted it
+# (72890a3c898, 2026-04-07) and reapplied it the same day (82941850b6af).
+# Most of the vocabulary survived live, but activateEditorFile and
+# closeTerminalTabsToRight never came back. Fork and upstream grep
+# clean for these ids today.
+id: no-terminal-tab-actions
+language: typescript
+severity: error
+message: |
+  This is the retired terminal tab action vocabulary: #371
+  (9e431e6ca73e) added the terminal-tab-actions module and the #384
+  rework left these two names dead. Drive terminal tabs through the
+  live slice API without the retired actions.
+note: 'If the retired terminal tab actions is genuinely needed again, add `// ast-grep-ignore: no-terminal-tab-actions -- <reason>` above the match.'
+files:
+  - '**/src/renderer/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(activateEditorFile|closeTerminalTabsToRight)$'
+    - kind: property_identifier
+      regex: '^(activateEditorFile|closeTerminalTabsToRight)$'
+    - kind: shorthand_property_identifier
+      regex: '^(activateEditorFile|closeTerminalTabsToRight)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(activateEditorFile|closeTerminalTabsToRight)$'
+    - kind: type_identifier
+      regex: '^(activateEditorFile|closeTerminalTabsToRight)$'

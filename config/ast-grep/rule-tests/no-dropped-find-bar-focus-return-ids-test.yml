@@ -1,0 +1,81 @@
+id: no-dropped-find-bar-focus-return-ids
+valid:
+  - |
+    function shouldFocusEmptyEditorFromSurfaceClick(
+      event: React.MouseEvent<HTMLDivElement>,
+      editor: Editor | null
+    ): boolean {
+      if (event.button !== 0) {
+        return true
+      }
+      const target = event.target
+      return !target.closest('.rich-markdown-editor-shell button, .rich-markdown-editor-shell input')
+    }
+  - |
+    const focusGuards = {
+      shouldReturnFocusToEditorPanel: false,
+      shouldReturnFocus: true,
+    }
+  - |
+    searchState.searchInputRef.current?.blur()
+    editor?.commands.focus()
+invalid:
+  - |
+    function shouldReturnFocusToEditor(event: React.MouseEvent<HTMLDivElement>): boolean {
+      if (event.button !== 0) {
+        return false
+      }
+      const target = event.target
+      return target instanceof Element && Boolean(target.closest('.ProseMirror'))
+    }
+  - |
+    const droppedFindBarFocusReturnVocabulary1 = {
+      shouldReturnFocusToEditor: 1,
+    }
+---
+id: no-dropped-find-bar-focus-return-ids-tsx
+valid:
+  - |
+    export function RichMarkdownEditorSurface({
+      editor,
+      searchState
+    }: {
+      editor: Editor | null
+      searchState: FindBarSearchState
+    }) {
+      return (
+        <div
+          className="relative h-full overflow-auto scrollbar-editor"
+          onMouseDown={(event) => {
+            if (shouldFocusEmptyEditorFromSurfaceClick(event, editor)) {
+              editor?.commands.focus()
+            }
+          }}
+        >
+          <EditorContent editor={editor} />
+        </div>
+      )
+    }
+invalid:
+  - |
+    export function RichMarkdownEditorSurface({
+      editor,
+      searchState
+    }: {
+      editor: Editor | null
+      searchState: FindBarSearchState
+    }) {
+      return (
+        <div
+          className="relative h-full overflow-auto scrollbar-editor"
+          onMouseDown={(event) => {
+            if (shouldReturnFocusToEditor(event)) {
+              searchState.searchInputRef.current?.blur()
+              editor?.commands.focus()
+            }
+          }}
+        >
+          <EditorContent editor={editor} />
+        </div>
+      )
+    }

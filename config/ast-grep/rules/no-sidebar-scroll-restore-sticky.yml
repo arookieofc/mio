@@ -1,0 +1,58 @@
+# Upstream fixed sidebar scroll restore below sticky headers and
+# reverted it the same day. #2976 (0c69a713a2bb, 2026-05-28, "Fix
+# sidebar scroll restore below sticky headers") added the
+# virtualized scroll anchor offsets
+# (clampVirtualizedScrollAnchorOffset,
+# resolveVirtualizedScrollAnchorKey) with sticky header insets, and
+# b1d87f310da (#2985, 2026-05-28) removed it. The anchor vocabulary
+# never came back. The TSX document below covers the sidebar
+# component names; keep them in sync. Fork and upstream grep clean
+# for these ids today.
+id: no-sidebar-scroll-restore-sticky
+language: typescript
+severity: error
+message: |
+  This is the same-day-reverted sticky-header scroll restore
+  vocabulary: #2976 (0c69a713a2bb) added the scroll anchors and
+  #2985 (b1d87f310da) removed them. Keep the live sidebar
+  scrolling without the anchor plumbing.
+note: 'If the sticky-header scroll restore anchors is genuinely needed again, add `// ast-grep-ignore: no-sidebar-scroll-restore-sticky -- <reason>` above the match.'
+files:
+  - '**/src/renderer/src/components/sidebar/**'
+  - '**/src/renderer/src/hooks/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(clampVirtualizedScrollAnchorOffset|maxAnchorOffset|resolveVirtualizedScrollAnchorKey)$'
+    - kind: property_identifier
+      regex: '^(clampVirtualizedScrollAnchorOffset|maxAnchorOffset|resolveVirtualizedScrollAnchorKey)$'
+    - kind: shorthand_property_identifier
+      regex: '^(clampVirtualizedScrollAnchorOffset|maxAnchorOffset|resolveVirtualizedScrollAnchorKey)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(clampVirtualizedScrollAnchorOffset|maxAnchorOffset|resolveVirtualizedScrollAnchorKey)$'
+    - kind: type_identifier
+      regex: '^(clampVirtualizedScrollAnchorOffset|maxAnchorOffset|resolveVirtualizedScrollAnchorKey)$'
+---
+id: no-sidebar-scroll-restore-sticky-tsx
+language: tsx
+severity: error
+message: |
+  This is the same-day-reverted sticky-header scroll restore
+  vocabulary: #2976 (0c69a713a2bb) added the scroll anchors and
+  #2985 (b1d87f310da) removed them. Keep the live sidebar
+  scrolling without the anchor plumbing.
+note: 'If the sticky-header scroll restore anchors is genuinely needed again, add `// ast-grep-ignore: no-sidebar-scroll-restore-sticky-tsx -- <reason>` above the match.'
+files:
+  - '**/src/renderer/src/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(STICKY_HEADER_REVEAL_CLEARANCE_PX|WORKTREE_SIDEBAR_MAX_ANCHOR_OFFSET_PX|maxAnchorOffset|stickyHeaderTopInset)$'
+    - kind: property_identifier
+      regex: '^(STICKY_HEADER_REVEAL_CLEARANCE_PX|WORKTREE_SIDEBAR_MAX_ANCHOR_OFFSET_PX|maxAnchorOffset|stickyHeaderTopInset)$'
+    - kind: shorthand_property_identifier
+      regex: '^(STICKY_HEADER_REVEAL_CLEARANCE_PX|WORKTREE_SIDEBAR_MAX_ANCHOR_OFFSET_PX|maxAnchorOffset|stickyHeaderTopInset)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(STICKY_HEADER_REVEAL_CLEARANCE_PX|WORKTREE_SIDEBAR_MAX_ANCHOR_OFFSET_PX|maxAnchorOffset|stickyHeaderTopInset)$'
+    - kind: type_identifier
+      regex: '^(STICKY_HEADER_REVEAL_CLEARANCE_PX|WORKTREE_SIDEBAR_MAX_ANCHOR_OFFSET_PX|maxAnchorOffset|stickyHeaderTopInset)$'

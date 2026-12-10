@@ -1,0 +1,33 @@
+id: no-xterm-surface-grid-inset
+valid:
+  - |
+    const internals = webglAddon as unknown as XtermWebglAddonInternals
+    const gl = internals._renderer?._gl
+invalid:
+  - |
+    const observers = new WeakMap<ManagedPaneInternal, MutationObserver>()
+    export function observePaneTerminalBackground(pane: ManagedPaneInternal): void {
+      disposePaneTerminalBackgroundObserver(pane)
+      observers.set(pane, new MutationObserver(sync))
+    }
+    export function disposePaneTerminalBackgroundObserver(pane: ManagedPaneInternal): void {
+      observers.get(pane)?.disconnect()
+      observers.delete(pane)
+    }
+  - |
+    function normalizeWebglAlphaBlending(webglAddon: WebglAddon): void {
+      const gl = (webglAddon as unknown as XtermWebglAddonInternals)._renderer?._gl
+      gl?.blendFuncSeparate?.(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+    }
+  - |
+    const webglContextRestoreHandlers = new WeakMap<WebglAddon, { canvas: HTMLCanvasElement; handler: EventListener }>()
+    function installWebglContextRestoreHandler(webglAddon: WebglAddon): void {
+      webglContextRestoreHandlers.set(webglAddon, { canvas: canvas, handler: handler })
+    }
+    function removeWebglContextRestoreHandler(webglAddon: WebglAddon | undefined): void {
+      webglContextRestoreHandlers.delete(webglAddon)
+    }
+  - |
+    function markPaneTerminalRenderer(pane: ManagedPaneInternal, renderer: 'dom' | 'webgl'): void {
+      pane.xtermContainer.dataset.terminalRenderer = renderer
+    }

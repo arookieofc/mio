@@ -1,0 +1,25 @@
+id: no-retired-orca-mcp-servers-env-gate
+valid:
+  - |
+    export function isMcpServersFeatureEnabled(): boolean {
+      return process.env.MIO_MCP_SERVERS === '1'
+    }
+  - |
+    const previousSwitch = process.env.MIO_MCP_SERVERS
+  - |
+    process.env.MIO_MCP_SERVERS = '1'
+  - |
+    const disabled = process.env.ORCA_MCP_SERVERS_DISABLED === '1'
+  - |
+    assertMcpServersFeatureEnabled()
+invalid:
+  - |
+    const enabled = process.env.ORCA_MCP_SERVERS === '1'
+  - |
+    delete process.env.ORCA_MCP_SERVERS
+  - |
+    const ORCA_MCP_SERVERS = '1'
+  - |
+    const gates = { ORCA_MCP_SERVERS: '1' }
+  - |
+    const env = { ORCA_MCP_SERVERS }

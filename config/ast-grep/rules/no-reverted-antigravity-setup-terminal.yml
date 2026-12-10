@@ -1,0 +1,34 @@
+# Upstream #39172 (88fa7ed2a9ef, 2026-11-06 13:30) installed
+# Antigravity in an explicit setup terminal during onboarding:
+# AntigravityInstallDialog.tsx drove antigravity-install-target.ts
+# (resolveAntigravityInstallTarget, the AntigravityInstallTarget type,
+# the POSIX_INSTALL_COMMAND and POWERSHELL_INSTALL_COMMAND scripts, and
+# the ANTIGRAVITY_INSTALL_TERMINAL_WORKTREE_ID brand).
+# ab6d40a9df1d (#39282, 20:50 the same day) reverted the installer -
+# onboarding no longer spawns the setup terminal - and none of the
+# names came back. The dozens of other antigravity files in the tree
+# predate the pair and stay live.
+id: no-reverted-antigravity-setup-terminal
+language: typescript
+severity: error
+message: |
+  This is the setup-terminal Antigravity installer upstream added in
+  #39172 (88fa7ed2a9ef) and reverted the same day in #39282
+  (ab6d40a9df1d): onboarding resolved an install target and spawned an
+  explicit terminal worktree to run the install script. Do not
+  reintroduce the retired installer.
+note: 'If installing Antigravity from onboarding is genuinely needed again, add `// ast-grep-ignore: no-reverted-antigravity-setup-terminal -- <reason>` above the match.'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(AntigravityInstallDialog|AntigravityInstallTarget|resolveAntigravityInstallTarget|ANTIGRAVITY_INSTALL_TERMINAL_WORKTREE_ID|POSIX_INSTALL_COMMAND|POWERSHELL_INSTALL_COMMAND)$'
+    - kind: property_identifier
+      regex: '^(AntigravityInstallDialog|AntigravityInstallTarget|resolveAntigravityInstallTarget|ANTIGRAVITY_INSTALL_TERMINAL_WORKTREE_ID|POSIX_INSTALL_COMMAND|POWERSHELL_INSTALL_COMMAND)$'
+    - kind: shorthand_property_identifier
+      regex: '^(AntigravityInstallDialog|AntigravityInstallTarget|resolveAntigravityInstallTarget|ANTIGRAVITY_INSTALL_TERMINAL_WORKTREE_ID|POSIX_INSTALL_COMMAND|POWERSHELL_INSTALL_COMMAND)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(AntigravityInstallDialog|AntigravityInstallTarget|resolveAntigravityInstallTarget|ANTIGRAVITY_INSTALL_TERMINAL_WORKTREE_ID|POSIX_INSTALL_COMMAND|POWERSHELL_INSTALL_COMMAND)$'
+    - kind: type_identifier
+      regex: '^(AntigravityInstallDialog|AntigravityInstallTarget|resolveAntigravityInstallTarget|ANTIGRAVITY_INSTALL_TERMINAL_WORKTREE_ID|POSIX_INSTALL_COMMAND|POWERSHELL_INSTALL_COMMAND)$'
+files:
+  - '**/src/renderer/**'

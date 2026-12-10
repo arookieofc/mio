@@ -1,0 +1,29 @@
+# Upstream started new worktrees with a terminal by default and reverted it
+# the same day. #539 (ca4f1352371e, 2026-04-12, "Start new worktrees with a
+# terminal by default") introduced unifiedTabExists in the terminals slice,
+# and the revert 6b3d2cf250b (#549, 2026-04-12) removed it. The
+# default-terminal vocabulary never came back. Fork and upstream grep
+# clean for these ids today.
+id: no-default-worktree-terminal
+language: typescript
+severity: error
+message: |
+  This is the same-day-reverted default worktree terminal: #539
+  (ca4f1352371e) added unifiedTabExists and #549 (6b3d2cf250b) removed
+  it. Seed new worktree state on the live path without the retired
+  terminal default.
+note: 'If the default worktree terminal is genuinely needed again, add `// ast-grep-ignore: no-default-worktree-terminal -- <reason>` above the match.'
+files:
+  - '**/src/renderer/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(unifiedTabExists)$'
+    - kind: property_identifier
+      regex: '^(unifiedTabExists)$'
+    - kind: shorthand_property_identifier
+      regex: '^(unifiedTabExists)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(unifiedTabExists)$'
+    - kind: type_identifier
+      regex: '^(unifiedTabExists)$'

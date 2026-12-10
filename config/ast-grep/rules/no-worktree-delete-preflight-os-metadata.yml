@@ -1,0 +1,33 @@
+# Upstream allowed OS metadata during worktree delete preflight and
+# reverted it the same day. #2760 (fdb63366d3d3, 2026-05-24,
+# "Allow OS metadata during worktree delete preflight") taught the
+# relay preflight to tolerate disposable metadata files
+# (disposableWorktreeMetadataPathspecs, isDisposableWorktreeMetadataPath)
+# and strip quoted git status output, and 5287a581a66 (#2776,
+# 2026-05-24) removed it. The tolerance vocabulary never came
+# back. Fork and upstream grep clean for these ids today.
+id: no-worktree-delete-preflight-os-metadata
+language: typescript
+severity: error
+message: |
+  This is the same-day-reverted OS-metadata delete preflight
+  vocabulary: #2760 (fdb63366d3d3) added the disposable metadata
+  allowance and #2776 (5287a581a66) removed it. Keep requiring
+  clean worktrees before removal without the metadata exceptions.
+note: 'If the OS metadata delete preflight allowance is genuinely needed again, add `// ast-grep-ignore: no-worktree-delete-preflight-os-metadata -- <reason>` above the match.'
+files:
+  - '**/src/main/git/**'
+  - '**/src/relay/**'
+  - '**/src/shared/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(assertRelayWorktreeCleanForRemoval|disposableWorktreeMetadataFilenames|disposableWorktreeMetadataPathspecs|hasOnlyDisposableWorktreeMetadata|isDisposableWorktreeMetadataPath|statusAfterCleanup|stripSurroundingGitStatusQuotes)$'
+    - kind: property_identifier
+      regex: '^(assertRelayWorktreeCleanForRemoval|disposableWorktreeMetadataFilenames|disposableWorktreeMetadataPathspecs|hasOnlyDisposableWorktreeMetadata|isDisposableWorktreeMetadataPath|statusAfterCleanup|stripSurroundingGitStatusQuotes)$'
+    - kind: shorthand_property_identifier
+      regex: '^(assertRelayWorktreeCleanForRemoval|disposableWorktreeMetadataFilenames|disposableWorktreeMetadataPathspecs|hasOnlyDisposableWorktreeMetadata|isDisposableWorktreeMetadataPath|statusAfterCleanup|stripSurroundingGitStatusQuotes)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(assertRelayWorktreeCleanForRemoval|disposableWorktreeMetadataFilenames|disposableWorktreeMetadataPathspecs|hasOnlyDisposableWorktreeMetadata|isDisposableWorktreeMetadataPath|statusAfterCleanup|stripSurroundingGitStatusQuotes)$'
+    - kind: type_identifier
+      regex: '^(assertRelayWorktreeCleanForRemoval|disposableWorktreeMetadataFilenames|disposableWorktreeMetadataPathspecs|hasOnlyDisposableWorktreeMetadata|isDisposableWorktreeMetadataPath|statusAfterCleanup|stripSurroundingGitStatusQuotes)$'

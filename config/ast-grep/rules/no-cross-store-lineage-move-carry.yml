@@ -1,0 +1,47 @@
+# A move refuses cross-store-linked workspaces before staging anything; the parent link
+# never travels through a migration or transfer payload. Upstream first carried the link:
+# the orcad migration's dormant record kept a crossStoreLineage field with its runtime
+# capability and destination gate, the profile project transfer carried it through the
+# payload with a two-parent conflict checker, and import/subtract/claim code reconciled
+# it on the far side. The rework round inside the same squash chain deleted the carry
+# machinery and refused instead: assertNoCrossStoreLinkedWorkspaceInMove throws before
+# any staging or write when a workspace in the move has a cross-store parent record,
+# readable or not (upstream #38740, "Nest workspaces under parents on other machines",
+# squash-landed a9ba59c9443e on 2026-11-05).
+#
+# The carry lived only inside the squash chain: the parent and final commits both carry
+# zero bare crossStoreLineage lines in the migration and transfer files, so the net diff
+# records no removal, only the squash message does. The fork carried the final shape: the
+# refusal reads crossStoreLineageByChildKey raw keys and runs before staging, both in
+# createTransferPayload (profile-project-transfer-payload.ts) and in
+# collectMiodMigrationSourceDormantState (miod-source-dormant-state.ts).
+#
+# The bare name stays legal outside the move domains: runtime worktree lineage recording
+# returns it as a create-result field, cleanup and listing questions read it, and CLI and
+# IPC shapes carry it, all under different roots. This rule is therefore a tombstone
+# scoped to the two move domains: any bare crossStoreLineage under migrating-miod-catalog
+# or project-transfer re-opens the carried-parent path the refusal removed.
+id: no-cross-store-lineage-move-carry
+language: typescript
+severity: error
+message: |
+  Moves refuse cross-store-linked workspaces before staging anything
+  (assertNoCrossStoreLinkedWorkspaceInMove); the parent link never travels through a
+  migration or transfer payload. A bare crossStoreLineage here re-opens the carried-parent
+  path; refuse before staging instead (upstream #38740).
+note: 'If this move domain genuinely needs a cross-store parent field, add `// ast-grep-ignore: no-cross-store-lineage-move-carry -- <reason>` above the match.'
+files:
+  - '**/src/main/persistence/migrating-miod-catalog/**'
+  - '**/src/main/mio-profiles/project-transfer/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^crossStoreLineage$'
+    - kind: property_identifier
+      regex: '^crossStoreLineage$'
+    - kind: shorthand_property_identifier
+      regex: '^crossStoreLineage$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^crossStoreLineage$'
+    - kind: type_identifier
+      regex: '^crossStoreLineage$'

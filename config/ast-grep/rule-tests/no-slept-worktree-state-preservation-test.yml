@@ -1,0 +1,54 @@
+id: no-slept-worktree-state-preservation
+valid:
+  - |
+    const tabs = listTabs()
+  - |
+    const path = worktreePath(worktree)
+invalid:
+  - |
+    const retiredNoSleptWorktreeStatePreservation = {
+      SleptWorktreeIds: 1,
+      StoreLike: 1,
+      buildSleptWorktreeIds: 1,
+      buildStoreState: 1,
+      buildWindowApi: 1,
+      clearWorktreeSlept: 1,
+      isSleptWorkspace: 1,
+      isTargetWorktree: 1,
+      markRemoteWorkspaceHydrated: 1,
+      markWorktreeSlept: 1,
+      nextSleptWorktreeIds: 1,
+      normalizeOptionalRecord: 1,
+      omitTargetWorktrees: 1,
+      onChangedListenerRef: 1,
+      reconnectWorktreeId: 1,
+      remoteWorkspace: 1,
+      remoteWorkspaceSessionMatchesSnapshot: 1,
+      setRemoteWorkspaceSyncStatus: 1,
+      sleptWorktreeId: 1,
+      sleptWorktreeIds: 1,
+      sleptWorktreePaths: 1,
+      sourceClientId: 1,
+      stubAuxiliaryModules: 1,
+      stubReactSyncEffect: 1,
+      tabsByWorktreePath: 1,
+      unslept: 1,
+      worktreePathFromId: 1,
+    }
+  - |
+    const ids = nextSleptWorktreeIds(state)
+  - |
+    markWorktreeSlept(worktreeId)
+---
+id: no-slept-worktree-state-preservation-tsx
+valid:
+  - |
+    export const SidebarRow = (props: { label: string }) => <div>{props.label}</div>
+invalid:
+  - |
+    const retiredNoSleptWorktreeStatePreservation = {
+      isSleptWorkspace: 1,
+      sleptWorktreeIds: 1,
+    }
+  - |
+    export const SleepingRow = () => <div>{sleptWorktreeIds.length}</div>

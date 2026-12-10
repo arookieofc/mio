@@ -1,0 +1,45 @@
+id: no-sidebar-transition-animation
+valid:
+  - |
+    const width = measureSidebarPx(el)
+  - |
+    const eased = easeInOutCubic(t)
+invalid:
+  - |
+    const retiredNoSidebarTransitionAnimation = {
+      SIDEBAR_TOGGLE_ANIMATION_MS: 1,
+      SidebarContentAnimationState: 1,
+      clampedProgress: 1,
+      easedProgress: 1,
+      fitAndRefreshPane: 1,
+      getRenderedSidebarWidthPx: 1,
+      interpolateSidebarAnimationWidth: 1,
+      onLayoutTransition: 1,
+      restoreGpuRendering: 1,
+    }
+  - |
+    const width = getRenderedSidebarWidthPx(sidebar)
+  - |
+    const mode: SidebarContentAnimationState = start()
+  - |
+    restoreGpuRendering(view)
+---
+id: no-sidebar-transition-animation-tsx
+valid:
+  - |
+    export const Bar = ({ pct }: { pct: number }) => <progress value={pct} />
+  - |
+    export const Strip = ({ wide }: { wide: boolean }) => <div data-wide={wide} />
+invalid:
+  - |
+    const retiredNoSidebarTransitionAnimation = {
+      SIDEBAR_TRANSITION_MS: 1,
+      hasSeenInitialSidebarStateRef: 1,
+      openFrameRef: 1,
+    }
+  - |
+    const ms = SIDEBAR_TRANSITION_MS
+  - |
+    if (hasSeenInitialSidebarStateRef.current) return null
+  - |
+    const frame = openFrameRef.current

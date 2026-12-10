@@ -1,0 +1,49 @@
+id: no-hardcoded-agent-composer-readiness
+valid:
+  - |
+    export function laneGuard(runtime: any, handle: any, agent: string) {
+      return getLaunchedAgentReadinessLane(agent) === 'composer-marker'
+        ? runtime.waitForFreshWorkerComposer(handle, agent, 60_000)
+        : runtime.waitForTerminal(handle, { condition: 'tui-idle', timeoutMs: 60_000 })
+    }
+  - |
+    export function abortAware(runtime: any, handle: any, agent: string, signal: AbortSignal | undefined) {
+      return signal
+        ? runtime.waitForFreshWorkerComposer(handle, agent, 60_000, signal)
+        : runtime.waitForFreshWorkerComposer(handle, agent, 60_000)
+    }
+  - |
+    export function dataDriven(runtime: any, handle: any, params: { agent: string; reusesTerminal?: boolean }) {
+      return waitForWorkerAgentReady(runtime, handle, {
+        agent: params.agent,
+        reusesTerminal: params.reusesTerminal,
+        timeoutMs: 60_000,
+      })
+    }
+  - |
+    export function markerGuard(runtime: any, handle: any, agent: string) {
+      if (workerStartReadsComposerMarker(agent)) {
+        return runtime.waitForFreshWorkerComposer(handle, agent, 60_000)
+      }
+      return runtime.waitForTerminal(handle, { condition: 'tui-idle', timeoutMs: 60_000 })
+    }
+invalid:
+  - |
+    export function zcodeTernary(runtime: any, terminalHandle: any, agent: string, params: { terminal?: boolean; timeoutMs?: number }) {
+      return agent === 'zcode' && !params.terminal
+        ? runtime.waitForFreshWorkerComposer(terminalHandle, agent, params.timeoutMs ?? 60_000)
+        : runtime.waitForTerminal(terminalHandle, { condition: 'tui-idle', timeoutMs: params.timeoutMs ?? 60_000 })
+    }
+  - |
+    export function zcodeIf(runtime: any, handle: any, agent: string) {
+      if (agent !== 'zcode') {
+        return runtime.waitForFreshWorkerComposer(handle, agent, 60_000)
+      }
+      return runtime.waitForTerminal(handle, { condition: 'tui-idle', timeoutMs: 60_000 })
+    }
+  - |
+    export function genericLane(runtime: any, handle: any, agent: string) {
+      return agent === 'zcode'
+        ? runtime.waitForFreshWorkerComposer<unknown>(handle, agent, 60_000)
+        : runtime.waitForTerminal(handle, { condition: 'tui-idle', timeoutMs: 60_000 })
+    }

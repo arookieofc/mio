@@ -1,0 +1,51 @@
+id: no-proportional-scroll-fallback
+valid:
+  - |
+    const offset = computeRowOffset(index)
+  - |
+    const ratio = clampRatio(value)
+invalid:
+  - |
+    const retiredNoProportionalScrollFallback = {
+      LAYOUT_WILL_CHANGE_EVENT: 1,
+      SIGWINCH_SETTLE_MS: 1,
+      captureAllPaneScrollStates: 1,
+      deferredDragScrollRestore: 1,
+      firstVisibleLineContent: 1,
+      lockAllPaneScrollStates: 1,
+      logicalLineOffset: 1,
+      maxDrift: 1,
+      onLayoutWillChange: 1,
+      preResumeScrollStates: 1,
+      proportionalDrift: 1,
+      ratioAfterWheel: 1,
+      resumeAllRendering: 1,
+      scaledOffset: 1,
+      scrollAfterWheel: 1,
+      scrollToLineSync: 1,
+      startLayoutSettlingLoop: 1,
+      startSettlingLoop: 1,
+      suspendAllRendering: 1,
+      unlockAllPaneScrollStates: 1,
+      wheelJump: 1,
+    }
+  - |
+    const drift = proportionalDrift(before, after)
+  - |
+    scrollToLineSync(terminal, line)
+  - |
+    fire(LAYOUT_WILL_CHANGE_EVENT)
+---
+id: no-proportional-scroll-fallback-tsx
+valid:
+  - |
+    export const Meter = ({ pct }: { pct: number }) => <progress value={pct} />
+  - |
+    export const Pane = ({ id }: { id: string }) => <div data-pane={id} />
+invalid:
+  - |
+    const retiredNoProportionalScrollFallback = {
+      LAYOUT_WILL_CHANGE_EVENT: 1,
+    }
+  - |
+    window.dispatchEvent(new CustomEvent(LAYOUT_WILL_CHANGE_EVENT))

@@ -1,0 +1,38 @@
+# #23287 (a86fae08897, 2026-09-26) mapped the mouse Back/Forward buttons onto the
+# shortcut layer: src/shared/mouse-shortcut-input.ts parsed each press into a
+# MouseShortcutInput ({ key: 'MouseBack' | 'MouseForward' } plus modifiers) via
+# parseMouseShortcutInput, src/renderer/src/lib/mouse-shortcut-dispatch.ts's
+# registerMouseShortcutDispatch synthesized a KeyboardEvent keydown for the press
+# (tracking consumedButtons and pressedInputs, and skipping presses while a
+# [data-shortcut-recorder-active] element is on screen), and
+# src/renderer/src/app-shell/register-app-mouse-shortcuts.ts's
+# registerAppMouseShortcuts resolved the resulting input through the window's
+# keybindings. Reverted the same day by #23350 (f5f537ef14e, 2026-09-26) and never
+# re-landed: shortcuts key off keyboard input. The mobile terminal's own
+# mouse-input encoding family (mouseInput) is unrelated and stayed live - not
+# pinned here. Fork and upstream grep clean for these ids today.
+id: no-mouse-shortcut-dispatch
+language: typescript
+severity: error
+message: |
+  Shortcuts key off keyboard input. The layer that parsed mouse Back/Forward
+  presses into MouseShortcutInput values and dispatched them as synthesized
+  KeyboardEvents was reverted the day it landed (#23350 reverting #23287,
+  2026-09-26) and never re-landed. These ids re-open the retired dispatch layer.
+note: 'If mouse buttons must act as shortcuts again, add `// ast-grep-ignore: no-mouse-shortcut-dispatch -- <reason>` above the match.'
+files:
+  - '**/src/renderer/src/app-shell/**'
+  - '**/src/renderer/src/lib/**'
+  - '**/src/shared/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(registerAppMouseShortcuts|registerMouseShortcutDispatch|MouseShortcutInput|parseMouseShortcutInput)$'
+    - kind: property_identifier
+      regex: '^(registerAppMouseShortcuts|registerMouseShortcutDispatch|MouseShortcutInput|parseMouseShortcutInput)$'
+    - kind: shorthand_property_identifier
+      regex: '^(registerAppMouseShortcuts|registerMouseShortcutDispatch|MouseShortcutInput|parseMouseShortcutInput)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(registerAppMouseShortcuts|registerMouseShortcutDispatch|MouseShortcutInput|parseMouseShortcutInput)$'
+    - kind: type_identifier
+      regex: '^(registerAppMouseShortcuts|registerMouseShortcutDispatch|MouseShortcutInput|parseMouseShortcutInput)$'

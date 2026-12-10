@@ -1,0 +1,56 @@
+# Upstream's durable session writer was reworked and later retired.
+# setSync was introduced by #224 (831b65fe6585, 2026-03-30,
+# "restore terminal scrollback on app restart") as the preload
+# session-writer call, #1160 (8c205fb85c8, 2026-05-14) gated it on
+# hydration success, and d31f37c2dd1 (#28152, 2026-10-13, "delete
+# three session paths nothing calls any more") removed it for
+# good. The setSync surface never came back. The TSX document
+# below mirrors the TypeScript one; keep them in sync. Fork and
+# upstream grep clean for these ids today.
+id: no-session-set-sync
+language: typescript
+severity: error
+message: |
+  This is the retired session writer call: setSync was added by
+  #224 (831b65fe6585), reworked by #1160 (8c205fb85c8) and
+  removed by #28152 (d31f37c2dd1). Write session state through
+  the live hydration-aware writer without setSync.
+note: 'If the setSync session writer is genuinely needed again, add `// ast-grep-ignore: no-session-set-sync -- <reason>` above the match.'
+files:
+  - '**/src/preload/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(setSync)$'
+    - kind: property_identifier
+      regex: '^(setSync)$'
+    - kind: shorthand_property_identifier
+      regex: '^(setSync)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(setSync)$'
+    - kind: type_identifier
+      regex: '^(setSync)$'
+---
+id: no-session-set-sync-tsx
+language: tsx
+severity: error
+message: |
+  This is the retired session writer call: setSync was added by
+  #224 (831b65fe6585), reworked by #1160 (8c205fb85c8) and
+  removed by #28152 (d31f37c2dd1). Write session state through
+  the live hydration-aware writer without setSync.
+note: 'If the setSync session writer is genuinely needed again, add `// ast-grep-ignore: no-session-set-sync-tsx -- <reason>` above the match.'
+files:
+  - '**/src/renderer/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(setSync)$'
+    - kind: property_identifier
+      regex: '^(setSync)$'
+    - kind: shorthand_property_identifier
+      regex: '^(setSync)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(setSync)$'
+    - kind: type_identifier
+      regex: '^(setSync)$'

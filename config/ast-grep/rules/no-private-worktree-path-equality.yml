@@ -1,0 +1,94 @@
+# Upstream #30227 (2026-10-18) deleted src/main/ipc/worktree-path-comparison.ts,
+# a private copy of the worktree path-equality contract that had drifted from
+# the canonical one: its Windows fold was a bare win32 normalize-resolve-
+# toLowerCase, so a WSL UNC path's case-sensitive ext4 tail folded too, and two
+# case-twin WSL checkouts merged into one row in removal safety, folder-upgrade
+# dedupe and the SSH listing fallback -- enough for removeWorktree to pick the
+# twin and delete its branch. Every caller now imports the one canonical
+# module, which folds only where Windows really does (the share, the distro
+# and a drvfs /mnt/<letter> tail), keeps the macOS /private/tmp fold, and owns
+# dedupeWorktreesByPath; worktreePathComparisonKey moved to its own module
+# because retirement-namespace keys persist its bytes ("a changed fold would
+# orphan saved retired names -- that is why a WSL UNC tail still folds there;
+# equality uses areWorktreePathsEqual"). Upstream #30263 (2026-10-18) deleted
+# the second private half-copy, isSameCommonDirPath in worktree-listing.ts,
+# whose POSIX-only fast path and isPosixAbsolutePath helper re-guarded what
+# areWorktreePathsEqual's POSIX guard and WSL UNC fold already guarantee. The
+# fork's canonical homes are src/main/git/worktrees/catalog/
+# worktree-path-comparison.ts and src/main/workspaces/catalog/
+# worktree-path-comparison-key.ts; every other module imports the contract.
+# This rule flags any other module defining one of the contract names in
+# function, arrow or method form, so the platform folding rules live in
+# exactly one place. The TSX document below mirrors the TypeScript one; keep
+# them in sync.
+id: no-private-worktree-path-equality
+language: typescript
+severity: error
+message: 'Defining a private copy of the worktree path-equality contract is the bug upstream deleted in #30227/#30263: the ipc copy folded a WSL UNC ext4 tail with a bare toLowerCase, so case-twin checkouts merged into one row and a removal could delete the wrong twin, and the common-dir POSIX half-copy re-guarded what the canonical guard already encodes. Import areWorktreePathsEqual, canonicalWorktreePath, dedupeWorktreesByPath or looksLikePosixAbsolutePath from git/worktrees/catalog/worktree-path-comparison, and worktreePathComparisonKey from workspaces/catalog/worktree-path-comparison-key.'
+note: 'If this module genuinely must become a new canonical home for the contract, add // ast-grep-ignore: no-private-worktree-path-equality -- <reason> above the definition.'
+files:
+  - src/main/**
+  - src/shared/**
+  - src/cli/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+  - src/main/git/worktrees/catalog/worktree-path-comparison.ts
+  - src/main/workspaces/catalog/worktree-path-comparison-key.ts
+rule:
+  any:
+    - kind: function_declaration
+      has:
+        field: name
+        regex: '^(areWorktreePathsEqual|dedupeWorktreesByPath|isSameCommonDirPath|canonicalWorktreePath|worktreePathComparisonKey|looksLikePosixAbsolutePath|isPosixAbsolutePath)$'
+    - kind: variable_declarator
+      all:
+        - has:
+            field: name
+            regex: '^(areWorktreePathsEqual|dedupeWorktreesByPath|isSameCommonDirPath|canonicalWorktreePath|worktreePathComparisonKey|looksLikePosixAbsolutePath|isPosixAbsolutePath)$'
+        - has:
+            field: value
+            any:
+              - kind: arrow_function
+              - kind: function_expression
+    - kind: method_definition
+      has:
+        field: name
+        regex: '^(areWorktreePathsEqual|dedupeWorktreesByPath|isSameCommonDirPath|canonicalWorktreePath|worktreePathComparisonKey|looksLikePosixAbsolutePath|isPosixAbsolutePath)$'
+---
+id: no-private-worktree-path-equality-tsx
+language: tsx
+severity: error
+message: 'Defining a private copy of the worktree path-equality contract is the bug upstream deleted in #30227/#30263: the ipc copy folded a WSL UNC ext4 tail with a bare toLowerCase, so case-twin checkouts merged into one row and a removal could delete the wrong twin, and the common-dir POSIX half-copy re-guarded what the canonical guard already encodes. Import areWorktreePathsEqual, canonicalWorktreePath, dedupeWorktreesByPath or looksLikePosixAbsolutePath from git/worktrees/catalog/worktree-path-comparison, and worktreePathComparisonKey from workspaces/catalog/worktree-path-comparison-key.'
+note: 'If this module genuinely must become a new canonical home for the contract, add // ast-grep-ignore: no-private-worktree-path-equality-tsx -- <reason> above the definition.'
+files:
+  - src/main/**
+  - src/shared/**
+  - src/cli/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+  - src/main/git/worktrees/catalog/worktree-path-comparison.ts
+  - src/main/workspaces/catalog/worktree-path-comparison-key.ts
+rule:
+  any:
+    - kind: function_declaration
+      has:
+        field: name
+        regex: '^(areWorktreePathsEqual|dedupeWorktreesByPath|isSameCommonDirPath|canonicalWorktreePath|worktreePathComparisonKey|looksLikePosixAbsolutePath|isPosixAbsolutePath)$'
+    - kind: variable_declarator
+      all:
+        - has:
+            field: name
+            regex: '^(areWorktreePathsEqual|dedupeWorktreesByPath|isSameCommonDirPath|canonicalWorktreePath|worktreePathComparisonKey|looksLikePosixAbsolutePath|isPosixAbsolutePath)$'
+        - has:
+            field: value
+            any:
+              - kind: arrow_function
+              - kind: function_expression
+    - kind: method_definition
+      has:
+        field: name
+        regex: '^(areWorktreePathsEqual|dedupeWorktreesByPath|isSameCommonDirPath|canonicalWorktreePath|worktreePathComparisonKey|looksLikePosixAbsolutePath|isPosixAbsolutePath)$'

@@ -1,0 +1,48 @@
+# A plugin hook may change or block terminal input only through the wrapper that
+# keeps a person's typing out of the hook path. Upstream #37287 ("feat(plugins):
+# hooks that can change or block terminal sends and workspace creation",
+# ac8c1125f056, squash-landed 2026-11-01) reached that shape through nine review
+# rounds: round 5 restricted terminal.send to programmatic sends (desktop, mobile,
+# and legacy typing never run the hook), exempted query replies, and made
+# hook-rewritten text re-pass the AI Vault resume check; round 7 let only the
+# hook decision hold the terminal write order, so a pending delivery blocks
+# neither human input nor interrupts.
+#
+# The fork carries those guarantees in one file, terminal-send-plugin-hook.ts:
+# terminalSendHookApplies and agentPromptHookApplies gate on the programmatic
+# input source and non-empty text, runTerminalSendPluginHook revalidates
+# rewritten text against the resume allowlist, and TerminalPluginHookOrder keeps
+# the decision as the sole order holder. The two event names fire runPluginHook
+# nowhere else; a new direct call site would silently drop the human-input and
+# query-reply exemptions, the rewritten-text revalidation, and the order
+# discipline.
+#
+# The rule matches the call shape, not the event string: 'terminal.send' also
+# names the RPC method in terminal-send-method.ts and stays legal there and in
+# the spec tables, and sibling hooks keep their own guards at their call sites
+# (agent.tool.before races a decision budget, agent.launch.before rechecks the
+# resume command inline). The CLI authoring template registers through
+# mio.hooks.on and never calls runPluginHook.
+id: no-raw-terminal-plugin-hook
+language: typescript
+severity: error
+message: |
+  terminal.send and agent.prompt.before hooks run only through
+  terminal-send-plugin-hook.ts, which keeps human input and query replies
+  unhooked, revalidates hook-rewritten text, and holds the terminal write order.
+  A direct runPluginHook call bypasses those guarantees (upstream #37287); call
+  the wrapper helpers instead.
+note: 'If a new site genuinely must fire the hook directly, add `// ast-grep-ignore: no-raw-terminal-plugin-hook -- <reason>` above the match.'
+files:
+  - '**/src/**/*.ts'
+ignores:
+  - '**/terminal-send-plugin-hook.ts'
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  any:
+    - pattern: runPluginHook('terminal.send', $$$)
+    - pattern: runPluginHook('agent.prompt.before', $$$)
+    - pattern: runPluginHook<$$$>('terminal.send', $$$)
+    - pattern: runPluginHook<$$$>('agent.prompt.before', $$$)

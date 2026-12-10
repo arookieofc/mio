@@ -1,0 +1,33 @@
+# Upstream #30914 (4833b736f713, 2026-10-25) preserved Claude approval
+# choices across model changes: structured agent sessions gained a
+# prepared admission and child transition seam (ClaudeAcquisitionContext,
+# StructuredAgentSessionPreparedAdmission,
+# StructuredAgentSessionChildTransition) plus a WAIT_FOR_TURN notice
+# ('Wait for the agent to finish responding, or stop it.'). #33823
+# (e4b1e4d22ba, 2026-10-26) reverted the fix the next day and none of the
+# names came back. claudeModelTransitionRestart stayed live and is not
+# pinned.
+id: no-reverted-claude-model-change-approvals
+language: typescript
+severity: error
+message: |
+  This is the Claude approval preservation upstream added in #30914
+  (4833b736f713) and reverted the next day in #33823 (e4b1e4d22ba): a
+  model change carried in-flight approval choices through a prepared
+  admission and child transition seam. Do not reintroduce the retired
+  preservation seam.
+note: 'If preserving approval choices across model changes is genuinely needed again, add `// ast-grep-ignore: no-reverted-claude-model-change-approvals -- <reason>` above the match.'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(ClaudeAcquisitionContext|StructuredAgentSessionChildTransition|StructuredAgentSessionPreparedAdmission|WAIT_FOR_TURN)$'
+    - kind: property_identifier
+      regex: '^(ClaudeAcquisitionContext|StructuredAgentSessionChildTransition|StructuredAgentSessionPreparedAdmission|WAIT_FOR_TURN)$'
+    - kind: shorthand_property_identifier
+      regex: '^(ClaudeAcquisitionContext|StructuredAgentSessionChildTransition|StructuredAgentSessionPreparedAdmission|WAIT_FOR_TURN)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(ClaudeAcquisitionContext|StructuredAgentSessionChildTransition|StructuredAgentSessionPreparedAdmission|WAIT_FOR_TURN)$'
+    - kind: type_identifier
+      regex: '^(ClaudeAcquisitionContext|StructuredAgentSessionChildTransition|StructuredAgentSessionPreparedAdmission|WAIT_FOR_TURN)$'
+files:
+  - '**/src/main/**'

@@ -1,0 +1,31 @@
+# Upstream #26489 (7634bbfffe0, 2026-10-09) started plain new-tab agent
+# launches through the host's agent.launch route:
+# src/renderer/src/lib/launch-agent-new-tab-host-route.ts
+# (freshNewTabLaunchesThroughHost, launchFreshNewTabThroughHost) wired the
+# new-tab buttons and launch dashboard to the host route. #27173
+# (05458416afd, 2026-10-11) reverted it to restore main's window route until
+# the two terminal lanes converge, and the names never came back.
+# agent-launch-through-host.ts stayed live and is not pinned;
+# HostAgentLaunchOutcome predates the change and is not pinned.
+id: no-reverted-fresh-new-tab-host-route
+language: typescript
+severity: error
+message: |
+  This is the fresh new-tab host launch route upstream added in #26489
+  (7634bbfffe0) and reverted in #27173 (05458416afd) to keep main's window
+  route until the terminal lanes converge. Do not reintroduce the route.
+note: 'If launching fresh new-tab agents through the host route is genuinely needed again, add `// ast-grep-ignore: no-reverted-fresh-new-tab-host-route -- <reason>` above the match.'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(freshNewTabLaunchesThroughHost|launchFreshNewTabThroughHost)$'
+    - kind: property_identifier
+      regex: '^(freshNewTabLaunchesThroughHost|launchFreshNewTabThroughHost)$'
+    - kind: shorthand_property_identifier
+      regex: '^(freshNewTabLaunchesThroughHost|launchFreshNewTabThroughHost)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(freshNewTabLaunchesThroughHost|launchFreshNewTabThroughHost)$'
+    - kind: type_identifier
+      regex: '^(freshNewTabLaunchesThroughHost|launchFreshNewTabThroughHost)$'
+files:
+  - '**/src/renderer/**'

@@ -1,0 +1,54 @@
+# Upstream added a quick-delete worktree shortcut and reverted it the same
+# day. #548 (addff9d56bf5, 2026-04-12, "feat: add quick-delete worktree
+# shortcut") introduced the removal-action model and the removal modal
+# wiring, and the revert 0e7d17870f1 (#572, 2026-04-12) removed all of it.
+# The quick-delete vocabulary never came back. The TSX document below
+# mirrors the TypeScript one; keep them in sync. Fork and upstream grep
+# clean for these ids today.
+id: no-quick-delete-worktree
+language: typescript
+severity: error
+message: |
+  This is the same-day-reverted quick-delete shortcut: #548
+  (addff9d56bf5) added the worktree removal vocabulary and #572
+  (0e7d17870f1) removed it. Keep worktree deletion on the live
+  confirmation flow without the retired shortcut.
+note: 'If the quick-delete worktree shortcut is genuinely needed again, add `// ast-grep-ignore: no-quick-delete-worktree -- <reason>` above the match.'
+files:
+  - '**/src/renderer/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(ClearWorktreeDeleteState|WorktreeRemovalAction|getWorktreeRemovalAction|openWorktreeRemovalModal)$'
+    - kind: property_identifier
+      regex: '^(ClearWorktreeDeleteState|WorktreeRemovalAction|getWorktreeRemovalAction|openWorktreeRemovalModal)$'
+    - kind: shorthand_property_identifier
+      regex: '^(ClearWorktreeDeleteState|WorktreeRemovalAction|getWorktreeRemovalAction|openWorktreeRemovalModal)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(ClearWorktreeDeleteState|WorktreeRemovalAction|getWorktreeRemovalAction|openWorktreeRemovalModal)$'
+    - kind: type_identifier
+      regex: '^(ClearWorktreeDeleteState|WorktreeRemovalAction|getWorktreeRemovalAction|openWorktreeRemovalModal)$'
+---
+id: no-quick-delete-worktree-tsx
+language: tsx
+severity: error
+message: |
+  This is the same-day-reverted quick-delete shortcut: #548
+  (addff9d56bf5) added the worktree removal vocabulary and #572
+  (0e7d17870f1) removed it. Keep worktree deletion on the live
+  confirmation flow without the retired shortcut.
+note: 'If the quick-delete worktree shortcut is genuinely needed again, add `// ast-grep-ignore: no-quick-delete-worktree-tsx -- <reason>` above the match.'
+files:
+  - '**/src/renderer/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(getWorktreeRemovalAction|handleQuickDelete|openWorktreeRemovalModal)$'
+    - kind: property_identifier
+      regex: '^(getWorktreeRemovalAction|handleQuickDelete|openWorktreeRemovalModal)$'
+    - kind: shorthand_property_identifier
+      regex: '^(getWorktreeRemovalAction|handleQuickDelete|openWorktreeRemovalModal)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(getWorktreeRemovalAction|handleQuickDelete|openWorktreeRemovalModal)$'
+    - kind: type_identifier
+      regex: '^(getWorktreeRemovalAction|handleQuickDelete|openWorktreeRemovalModal)$'

@@ -1,0 +1,55 @@
+# Upstream animated sidebar toggles to smooth terminal jitter and reverted
+# it the next day. #433 (fee116574714, 2026-04-09, "Smooth sidebar
+# transitions and reduce terminal jitter") introduced the sidebar animation
+# state, the width interpolation and the gpu-restore helpers, and the revert
+# 0ceca040147 (#439, 2026-04-10) removed all of it. The transition
+# vocabulary never came back. The TSX document below mirrors the TypeScript
+# one; keep them in sync. Fork and upstream grep clean for these ids
+# today.
+id: no-sidebar-transition-animation
+language: typescript
+severity: error
+message: |
+  This is the reverted sidebar transition animation: #433
+  (fee116574714) added the animation vocabulary and #439 (0ceca040147)
+  removed it. Resize sidebars on the live measured path without the
+  retired transitions.
+note: 'If the sidebar transition animation is genuinely needed again, add `// ast-grep-ignore: no-sidebar-transition-animation -- <reason>` above the match.'
+files:
+  - '**/src/renderer/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(SIDEBAR_TOGGLE_ANIMATION_MS|SidebarContentAnimationState|clampedProgress|easedProgress|fitAndRefreshPane|getRenderedSidebarWidthPx|interpolateSidebarAnimationWidth|onLayoutTransition|restoreGpuRendering)$'
+    - kind: property_identifier
+      regex: '^(SIDEBAR_TOGGLE_ANIMATION_MS|SidebarContentAnimationState|clampedProgress|easedProgress|fitAndRefreshPane|getRenderedSidebarWidthPx|interpolateSidebarAnimationWidth|onLayoutTransition|restoreGpuRendering)$'
+    - kind: shorthand_property_identifier
+      regex: '^(SIDEBAR_TOGGLE_ANIMATION_MS|SidebarContentAnimationState|clampedProgress|easedProgress|fitAndRefreshPane|getRenderedSidebarWidthPx|interpolateSidebarAnimationWidth|onLayoutTransition|restoreGpuRendering)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(SIDEBAR_TOGGLE_ANIMATION_MS|SidebarContentAnimationState|clampedProgress|easedProgress|fitAndRefreshPane|getRenderedSidebarWidthPx|interpolateSidebarAnimationWidth|onLayoutTransition|restoreGpuRendering)$'
+    - kind: type_identifier
+      regex: '^(SIDEBAR_TOGGLE_ANIMATION_MS|SidebarContentAnimationState|clampedProgress|easedProgress|fitAndRefreshPane|getRenderedSidebarWidthPx|interpolateSidebarAnimationWidth|onLayoutTransition|restoreGpuRendering)$'
+---
+id: no-sidebar-transition-animation-tsx
+language: tsx
+severity: error
+message: |
+  This is the reverted sidebar transition animation: #433
+  (fee116574714) added the animation vocabulary and #439 (0ceca040147)
+  removed it. Resize sidebars on the live measured path without the
+  retired transitions.
+note: 'If the sidebar transition animation is genuinely needed again, add `// ast-grep-ignore: no-sidebar-transition-animation-tsx -- <reason>` above the match.'
+files:
+  - '**/src/renderer/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(SIDEBAR_TRANSITION_MS|hasSeenInitialSidebarStateRef|openFrameRef)$'
+    - kind: property_identifier
+      regex: '^(SIDEBAR_TRANSITION_MS|hasSeenInitialSidebarStateRef|openFrameRef)$'
+    - kind: shorthand_property_identifier
+      regex: '^(SIDEBAR_TRANSITION_MS|hasSeenInitialSidebarStateRef|openFrameRef)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(SIDEBAR_TRANSITION_MS|hasSeenInitialSidebarStateRef|openFrameRef)$'
+    - kind: type_identifier
+      regex: '^(SIDEBAR_TRANSITION_MS|hasSeenInitialSidebarStateRef|openFrameRef)$'
