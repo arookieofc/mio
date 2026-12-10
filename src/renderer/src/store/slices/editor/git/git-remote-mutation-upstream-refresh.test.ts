@@ -4,7 +4,7 @@ import type {
   GitUpstreamStatus
 } from '../../../../../../shared/git/status/git-status-types'
 import { refreshGitStatusForWorktree } from '@/components/right-sidebar/source-control/sync/git-status-refresh'
-import { createEditorStore, flushAsyncRemoteRefresh } from '../editor-slice-test-harness'
+import { createEditorTabsStore } from '../editor-slice-test-harness'
 
 const getStatus = vi.fn()
 const getUpstream = vi.fn()
@@ -37,7 +37,7 @@ function statusWithAhead(ahead: number): GitStatusResult {
 
 describe('upstream refresh after a remote mutation', () => {
   it('keeps the post-push ahead count when a poll that started before the push lands last', async () => {
-    const store = createEditorStore()
+    const store = createEditorTabsStore()
     let finishStatus: (status: GitStatusResult) => void = () => {}
     getStatus.mockReturnValueOnce(new Promise((resolve) => (finishStatus = resolve)))
     const setGitStatus = vi.fn()
@@ -54,12 +54,13 @@ describe('upstream refresh after a remote mutation', () => {
       }
     })
     push.mockResolvedValue(undefined)
-    getUpstream.mockResolvedValue(upstream(0))
+    const postPushStatus = Promise.resolve(upstream(0))
+    getUpstream.mockReturnValue(postPushStatus)
 
     await store
       .getState()
       .pushBranch('wt-1', '/repo', false, undefined, undefined, { runtimeTarget: target })
-    await flushAsyncRemoteRefresh()
+    await postPushStatus
     expect(store.getState().remoteStatusesByWorktree['wt-1']).toEqual(upstream(0))
 
     finishStatus(statusWithAhead(1))
