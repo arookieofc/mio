@@ -1,12 +1,12 @@
 // Shared workspaces mirror multiple runtimes; each frame can retire only its own rows (#31983).
 
 import type { AppState } from '@/store/types'
-import { isRetiredRuntimeEnvironment } from '@/store/host-catalog/removed-runtime-host-rows'
 import type { TerminalTab } from '../../../../../shared/workspace-layout/terminal-tab-types'
 import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
 import type { BrowserPage } from '../../../../../shared/browser/workspaces/browser-workspace-types'
 import { getBrowserPageRemoteOwnerEnvironmentId } from '../../browser/ownership/remote-browser-tab-ownership'
 import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import { normalizeStructuredChatHostId } from '../../native-chat/local-sessions/local-structured-session-owner'
 import { getRemoteRuntimePtyEnvironmentId } from '../../hosted-terminals/identity/remote-runtime-pty-owner'
 import type { WebSessionTabsSyncState } from '../state'
 import { environmentIdsMirroringLocalTab } from './tracking-mappings'
@@ -16,10 +16,7 @@ export type MirrorRowOwnershipState = WebSessionTabsSyncState &
   Partial<
     Pick<
       AppState,
-      | 'removedRuntimeEnvironmentIds'
-      | 'runtimeEnvironments'
-      | 'runtimeEnvironmentCatalogHydrated'
-      | 'runtimeEnvironmentCatalogSettled'
+      'removedRuntimeEnvironmentIds' | 'runtimeEnvironments' | 'runtimeEnvironmentCatalogSettled'
     >
   >
 
@@ -32,14 +29,6 @@ function isLiveEnvironment(state: MirrorRowOwnershipState, environmentId: string
     return true
   }
   return state.runtimeEnvironments.some((environment) => environment.id === environmentId)
-}
-
-export function isAgentSessionTabOfRetiredHost(
-  state: MirrorRowOwnershipState,
-  tab: Pick<Tab, 'executionHostId'>
-): boolean {
-  const host = parseExecutionHostId(tab.executionHostId)
-  return host?.kind === 'runtime' && isRetiredRuntimeEnvironment(state, host.environmentId)
 }
 
 // Pane bindings determine ownership; before the first handle, use the last publishing frames.
@@ -75,11 +64,12 @@ export function isAgentSessionTabOfAnotherHost(
   tab: Pick<Tab, 'executionHostId'>,
   publisherExecutionHostId: string
 ): boolean {
-  if (!tab.executionHostId || tab.executionHostId === publisherExecutionHostId) {
+  const tabHostId = tab.executionHostId ? normalizeStructuredChatHostId(tab.executionHostId) : null
+  if (!tabHostId || tabHostId === publisherExecutionHostId) {
     return false
   }
   // Why: only this machine or a live paired runtime can publish chats; any other stamp is stale.
-  const host = parseExecutionHostId(tab.executionHostId)
+  const host = parseExecutionHostId(tabHostId)
   return (
     host?.kind === 'local' ||
     (host?.kind === 'runtime' && isLiveEnvironment(state, host.environmentId))

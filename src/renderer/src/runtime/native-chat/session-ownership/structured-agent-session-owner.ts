@@ -18,7 +18,10 @@ import {
   resolveOwner
 } from '@/lib/workspace/ownership/resolve-owner'
 import { authorityKey } from '../../../../../shared/execution-host/host-authority'
-import { LOCAL_STRUCTURED_SESSION_OWNER } from '../local-sessions/local-structured-session-owner'
+import {
+  LOCAL_STRUCTURED_SESSION_OWNER,
+  normalizeStructuredChatHostId
+} from '../local-sessions/local-structured-session-owner'
 import { runtimeRpcTargetForAuthorityKey } from '../../rpc/targets/runtime-client-target'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 
@@ -31,7 +34,7 @@ export function structuredAgentSessionTargetForHost(
 ): RuntimeClientTarget | null {
   // Render reads unchecked tab and wire stamps: a non-string owner has no runtime, not a crash.
   const host = typeof executionHostId === 'string' ? parseExecutionHostId(executionHostId) : null
-  return host ? runtimeRpcTargetForAuthorityKey(host.id) : null
+  return host ? runtimeRpcTargetForAuthorityKey(normalizeStructuredChatHostId(host.id)) : null
 }
 
 /**
@@ -51,7 +54,9 @@ export function resolveStructuredAgentSessionOwner(
   ) {
     return null
   }
-  const executionHostId = getExecutionHostIdForWorktree(state, worktreeId)
+  const executionHostId = normalizeStructuredChatHostId(
+    getExecutionHostIdForWorktree(state, worktreeId)
+  )
   return structuredAgentSessionTargetForHost(executionHostId) ? executionHostId : null
 }
 
@@ -71,7 +76,9 @@ export function structuredAgentSessionOwnerForTab(
   state: WorktreeRuntimeOwnerState,
   tab: Pick<Tab, 'worktreeId' | 'executionHostId'>
 ): ExecutionHostId | null {
-  return tab.executionHostId ?? resolveStructuredAgentSessionOwner(state, tab.worktreeId)
+  return tab.executionHostId
+    ? normalizeStructuredChatHostId(tab.executionHostId)
+    : resolveStructuredAgentSessionOwner(state, tab.worktreeId)
 }
 
 /** Automatic transfer cannot treat a selected twin or the routing default as ownership evidence. */
@@ -80,7 +87,7 @@ export function legacyStructuredChatRenameOwner(
   tab: Pick<Tab, 'worktreeId' | 'executionHostId'>
 ): ExecutionHostId | null {
   if (tab.executionHostId) {
-    return tab.executionHostId
+    return normalizeStructuredChatHostId(tab.executionHostId)
   }
   const owner = resolveOwner(
     {
@@ -92,7 +99,9 @@ export function legacyStructuredChatRenameOwner(
     { workspaceId: tab.worktreeId }
   )
   const host = owner.kind === 'resolved' ? parseExecutionHostId(authorityKey(owner.owner)) : null
-  return host && structuredAgentSessionTargetForHost(host.id) ? host.id : null
+  return host && structuredAgentSessionTargetForHost(host.id)
+    ? normalizeStructuredChatHostId(host.id)
+    : null
 }
 
 /** Catalog inputs independent of the user's current workspace selection. */

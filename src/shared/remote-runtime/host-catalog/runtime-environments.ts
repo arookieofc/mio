@@ -50,8 +50,6 @@ export function getMiodSshDeployment(environment: {
 
 export type PublicKnownRuntimeEnvironment = Omit<KnownRuntimeEnvironment, 'endpoints'> & {
   endpoints: PublicRuntimeAccessEndpoint[]
-  /** Legacy selectors that still resolve to this browser pairing. */
-  compatibleEnvironmentIds?: readonly string[]
   /** Digest of the host's persisted E2EE public key, which its pairing handshake proves. */
   hostKeyFingerprint?: string
 }

@@ -3,7 +3,7 @@ import { getRuntimeEnvironmentConnectionGeneration } from '@/store/slices/runtim
 import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import type { RuntimeMobileSessionTabsResult } from '../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { hostSnapshotAffirmsWorktreeContents } from '../../../../../shared/remote-runtime/session-graph/host-session-snapshot-authority'
-import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import { executionHostIdForSessionTabsOwner } from '../../native-chat/local-sessions/local-structured-session-owner'
 import { structuredAgentSessionOwnerForTab } from '../../native-chat/session-ownership/structured-agent-session-owner'
 import { createRuntimeRpcAbortError } from '../../rpc/calls/abortable-runtime-environment-call'
 import { callRuntimeRpcResponse } from '../../rpc/calls/runtime-rpc-call'
@@ -122,7 +122,7 @@ export async function readPairedChatTab(args: {
     return
   }
   const state = useAppStore.getState()
-  const executionHostId = toRuntimeExecutionHostId(environmentId)
+  const executionHostId = executionHostIdForSessionTabsOwner(environmentId)
   const currentTabs = state.unifiedTabsByWorktree[worktreeId] ?? []
   const isOwnerTab = (tab: (typeof currentTabs)[number]) =>
     structuredAgentSessionOwnerForTab(state, tab) === executionHostId

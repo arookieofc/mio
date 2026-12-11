@@ -5,6 +5,7 @@ import { buildPersistedUnifiedTabSessionData } from '@/lib/workspace/persistence
 import { parseWorkspaceSession } from '../../../../shared/workspace-session/workspace-session-schema'
 import { buildHydratedTabState } from './tabs/tabs-hydration'
 import { applyDefaultChatPanelLayout } from './tabs/chat-panel-layout'
+import { setLocalProxyRuntimeEnvironmentId } from '../../../../shared/execution-host/local-proxy-runtime-environment'
 import { buildSplitNode } from '../../../../shared/workspace-layout/tab-groups/tab-group-layout-tree'
 
 vi.mock('sonner', () => ({ toast: { info: vi.fn(), success: vi.fn(), error: vi.fn() } }))
@@ -23,6 +24,49 @@ function chatStore(worktreeId = 'folder:project') {
 }
 
 describe('fixed chat panels', () => {
+  it('restores a legacy local chat with local ownership and the same session', () => {
+    setLocalProxyRuntimeEnvironmentId('web-local-proxy')
+    try {
+      const { store, chat, worktreeId } = chatStore()
+      const saved = buildPersistedUnifiedTabSessionData(store.getState())
+      const restored = buildHydratedTabState(
+        {
+          activeRepoId: null,
+          activeWorktreeId: worktreeId,
+          activeTabId: null,
+          tabsByWorktree: {},
+          terminalLayoutsByTabId: {},
+          ...saved,
+          unifiedTabs: {
+            [worktreeId]: [
+              { ...chat, executionHostId: 'runtime:web-local-proxy' },
+              {
+                ...chat,
+                id: 'remote-chat',
+                entityId: 'remote-session',
+                executionHostId: 'runtime:web-remote'
+              }
+            ]
+          }
+        },
+        new Set([worktreeId])
+      )
+
+      expect(
+        restored.unifiedTabsByWorktree[worktreeId]?.map(({ id, entityId, executionHostId }) => ({
+          id,
+          entityId,
+          executionHostId
+        }))
+      ).toEqual([
+        { id: 'chat-1', entityId: 'session-1', executionHostId: 'local' },
+        { id: 'remote-chat', entityId: 'remote-session', executionHostId: 'runtime:web-remote' }
+      ])
+    } finally {
+      setLocalProxyRuntimeEnvironmentId(undefined)
+    }
+  })
+
   it('keeps chats fixed when a terminal is created from the focused panel', () => {
     const { store, chat, worktreeId } = chatStore()
     const terminal = store.getState().createTab(worktreeId)
