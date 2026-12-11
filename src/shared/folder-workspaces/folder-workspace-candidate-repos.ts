@@ -1,9 +1,9 @@
 import { isPathInsideOrEqual } from '../file-access/cross-platform-path'
 import { getProjectGroupSubtreeIds } from '../project/groups/project-groups'
 import {
-  getRepoExecutionHostId,
-  normalizeHostPart,
-  parseExecutionHostId
+  getRepoRoutingConnectionId,
+  normalizeExecutionHostId,
+  normalizeHostPart
 } from '../execution-host/execution-host'
 import type {
   FolderHostCatalog,
@@ -14,8 +14,10 @@ import type {
 /** Resolve legacy connectionId and unified SSH ownership in both candidate filters and the resolver; raw reads can discard SSH-only rows early.
  * Non-SSH hosts retain raw connectionId for runtime-nested targets, which require the environment to dial. */
 export function getRepoScopeConnectionId(repo: FolderHostRepo): string | null {
-  const host = parseExecutionHostId(getRepoExecutionHostId(repo))
-  return host?.kind === 'ssh' ? host.targetId : normalizeHostPart(repo.connectionId)
+  return getRepoRoutingConnectionId({
+    ...repo,
+    executionHostId: normalizeExecutionHostId(repo.executionHostId)
+  })
 }
 
 function getFolderScopeCandidateRepos<R extends FolderHostRepo>(args: {
