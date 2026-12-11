@@ -6,6 +6,7 @@ import {
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import type { TerminalQuickCommand } from '../../../../../shared/terminal/quick-commands/terminal-quick-command-types'
+import { isLocalProxyExecutionHostId } from '../../../../../shared/execution-host/local-proxy-runtime-environment'
 import { TerminalQuickCommandDialog } from '@/components/terminal-quick-commands/TerminalQuickCommandDialog'
 
 export function TerminalQuickCommandEditorDialog({
@@ -25,9 +26,10 @@ export function TerminalQuickCommandEditorDialog({
   const agentPromptMaxLength = useAppStoreWithHostStatuses((_state, statuses) =>
     getTerminalQuickCommandHostPromptMaxLength(statuses, hostId)
   )
-  const hostRepos = hostId.startsWith('runtime:')
-    ? repos.filter((repo) => getRepoExecutionHostId(repo) === hostId)
-    : repos
+  const hostRepos =
+    hostId.startsWith('runtime:') && !isLocalProxyExecutionHostId(hostId)
+      ? repos.filter((repo) => getRepoExecutionHostId(repo) === hostId)
+      : repos
 
   return (
     <TerminalQuickCommandDialog

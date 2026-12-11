@@ -4,7 +4,7 @@ import type { TerminalQuickCommand } from '../../../../../shared/terminal/quick-
 import { getTerminalQuickCommandScope } from '../../../../../shared/terminal/quick-commands/terminal-quick-commands'
 import { createTerminalQuickCommandDraft } from '@/components/terminal-quick-commands/terminal-quick-command-dialog-draft'
 import { TerminalQuickCommandDialog } from '@/components/terminal-quick-commands/TerminalQuickCommandDialog'
-import { searchTerminalQuickCommands } from '../../../../../shared/terminal/quick-commands/terminal-quick-command-search'
+import { searchHostedTerminalQuickCommands } from '@/lib/terminal/quick-commands/hosted-terminal-quick-command-search'
 import { useRuntimeStatusByEnvironmentId } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { useAppStore } from '../../../store/index'
 import { getTerminalQuickCommandHostPromptMaxLength } from '@/lib/terminal/quick-commands/terminal-quick-command-host-prompt-limit'
@@ -23,9 +23,19 @@ import {
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import {
+  getLocalProxyRuntimeEnvironmentId,
+  isSameOrLocalProxyExecutionHost
+} from '../../../../../shared/execution-host/local-proxy-runtime-environment'
+import {
   getTerminalQuickCommandHostOptions,
   shouldShowTerminalQuickCommandHostOwnership
 } from '@/lib/terminal/quick-commands/use-terminal-quick-command-hosts'
+import {
+  createLocalTerminalQuickCommandHost,
+  createTerminalQuickCommandHost,
+  getQuickCommandRuntimeEnvironmentId,
+  type HostedTerminalQuickCommand
+} from '@/lib/terminal/quick-commands/terminal-quick-command-host-collections'
 
 type QuickCommandsPaneProps = {
   settings: GlobalSettings
@@ -71,7 +81,7 @@ export function isQuickCommandEditorHostCurrent(
 ): boolean {
   const host = parseExecutionHostId(hostId)
   return (
-    hostOptions.some((option) => option.id === hostId) &&
+    hostOptions.some((option) => isSameOrLocalProxyExecutionHost(option.id, hostId)) &&
     (host?.kind !== 'runtime' ||
       (runtimeStatuses.get(host.environmentId)?.connectionGeneration ?? 0) === connectionGeneration)
   )
@@ -98,8 +108,12 @@ export function QuickCommandsPane({
   const ownership = getSettingOwnershipSummary('terminalQuickCommands', t)
   const confirm = useConfirmationDialog()
   const [selectedHostId, setSelectedHostId] = useState<ExecutionHostId>(LOCAL_EXECUTION_HOST_ID)
-  const selectedHost = parseExecutionHostId(selectedHostId)
-  const selectedEnvironmentId = selectedHost?.kind === 'runtime' ? selectedHost.environmentId : null
+  const selectedRemoteEnvironmentId = getQuickCommandRuntimeEnvironmentId(selectedHostId)
+  const localProxyEnvironmentId = getLocalProxyRuntimeEnvironmentId()
+  const selectedEnvironmentId =
+    selectedHostId === LOCAL_EXECUTION_HOST_ID
+      ? localProxyEnvironmentId
+      : selectedRemoteEnvironmentId
   const selectedRuntimeConnectionGeneration = selectedEnvironmentId
     ? (runtimeStatuses.get(selectedEnvironmentId)?.connectionGeneration ?? 0)
     : 0
@@ -108,13 +122,11 @@ export function QuickCommandsPane({
     : undefined
   const selectedRuntimeCommandsAreCurrent =
     selectedRuntimeCommands?.connectionGeneration === selectedRuntimeConnectionGeneration
-  const commands = selectedEnvironmentId
-    ? selectedRuntimeCommandsAreCurrent
-      ? (selectedRuntimeCommands?.commands ?? [])
-      : []
-    : (settings.terminalQuickCommands ?? [])
+  const currentRuntimeCommands = selectedRuntimeCommandsAreCurrent
+    ? selectedRuntimeCommands?.commands
+    : undefined
   const canManageSelectedHost =
-    !selectedEnvironmentId ||
+    !selectedRemoteEnvironmentId ||
     (selectedRuntimeCommandsAreCurrent && selectedRuntimeCommands?.supported === true)
 
   useEffect(() => {
@@ -124,6 +136,16 @@ export function QuickCommandsPane({
   }, [loadRuntimeCommands, selectedEnvironmentId, selectedRuntimeConnectionGeneration])
 
   const hostOptions = getTerminalQuickCommandHostOptions(settings, runtimeEnvironments)
+  const hostLabel = hostOptions.find((host) => host.id === selectedHostId)?.label ?? selectedHostId
+  const collection = selectedRemoteEnvironmentId
+    ? createTerminalQuickCommandHost(selectedHostId, hostLabel, currentRuntimeCommands)
+    : createLocalTerminalQuickCommandHost(
+        hostLabel,
+        settings.terminalQuickCommands,
+        selectedEnvironmentId,
+        selectedRuntimeCommands?.supported === true ? currentRuntimeCommands : undefined
+      )
+  const { commands, hostId: addHostId } = collection
 
   const [editor, setEditor] = useState<EditorState>(null)
   const [consumedAddIntentSignal, setConsumedAddIntentSignal] = useState(0)
@@ -151,10 +173,10 @@ export function QuickCommandsPane({
 
   const hostRepos = useMemo(
     () =>
-      selectedEnvironmentId
+      selectedRemoteEnvironmentId
         ? repos.filter((repo) => getRepoExecutionHostId(repo) === selectedHostId)
         : repos,
-    [repos, selectedEnvironmentId, selectedHostId]
+    [repos, selectedRemoteEnvironmentId, selectedHostId]
   )
   const repoById = useMemo(() => new Map(hostRepos.map((repo) => [repo.id, repo])), [hostRepos])
 
@@ -165,7 +187,7 @@ export function QuickCommandsPane({
   const effectiveSelection: ReadonlySet<string> = scopeSelection ?? allScopeKeys
   const showAll = scopeSelection === null
 
-  const scopedCommands = commands.filter((command) => {
+  const scopedCommands = commands.filter(({ command }) => {
     const scope = getTerminalQuickCommandScope(command)
     if (showAll) {
       return true
@@ -175,7 +197,7 @@ export function QuickCommandsPane({
     }
     return effectiveSelection.has(scope.repoId)
   })
-  const visibleCommands = searchTerminalQuickCommands(scopedCommands, query)
+  const visibleCommands = searchHostedTerminalQuickCommands(scopedCommands, query)
 
   const createDraftForCurrentFilter = useCallback((): TerminalQuickCommand => {
     // Create in a sole selected repo/global scope; otherwise prefer the active repo, then global.
@@ -194,6 +216,14 @@ export function QuickCommandsPane({
     return createTerminalQuickCommandDraft({ type: 'global' })
   }, [activeRepoId, effectiveSelection, repoById, showAll])
 
+  const openAddDialog = (): void =>
+    setEditor({
+      mode: 'add',
+      command: createDraftForCurrentFilter(),
+      connectionGeneration: selectedRuntimeConnectionGeneration,
+      hostId: addHostId
+    })
+
   const intentSignal = addCommandIntentSignal
   if (
     typeof intentSignal === 'number' &&
@@ -201,12 +231,7 @@ export function QuickCommandsPane({
   ) {
     // Consume deep-link add intent before paint so the editor opens without a pane-only flash.
     setConsumedAddIntentSignal(intentSignal)
-    setEditor({
-      mode: 'add',
-      command: createDraftForCurrentFilter(),
-      connectionGeneration: selectedRuntimeConnectionGeneration,
-      hostId: selectedHostId
-    })
+    openAddDialog()
   }
 
   const toggleScope = (key: string): void => {
@@ -249,7 +274,7 @@ export function QuickCommandsPane({
     return await useAppStore.getState().upsertTerminalQuickCommand(editor.hostId, next)
   }
 
-  const removeCommand = async (command: TerminalQuickCommand): Promise<void> => {
+  const removeCommand = async ({ command, hostId }: HostedTerminalQuickCommand): Promise<void> => {
     const confirmed = await confirm({
       title: t('common.delete', 'Delete'),
       description: [
@@ -265,16 +290,8 @@ export function QuickCommandsPane({
     if (!confirmed) {
       return
     }
-    void useAppStore.getState().deleteTerminalQuickCommand(selectedHostId, command.id)
+    void useAppStore.getState().deleteTerminalQuickCommand(hostId, command.id)
   }
-
-  const openAddDialog = (): void =>
-    setEditor({
-      mode: 'add',
-      command: createDraftForCurrentFilter(),
-      connectionGeneration: selectedRuntimeConnectionGeneration,
-      hostId: selectedHostId
-    })
 
   return (
     <div id={QUICK_COMMANDS_SETTINGS_TARGET_ID} className="space-y-4">
@@ -303,14 +320,17 @@ export function QuickCommandsPane({
         toggleScope={toggleScope}
       />
 
-      {selectedRuntimeCommandsAreCurrent && selectedRuntimeCommands?.supported === false ? (
+      {selectedRemoteEnvironmentId &&
+      selectedRuntimeCommandsAreCurrent &&
+      selectedRuntimeCommands?.supported === false ? (
         <div className="px-3 py-6 text-sm text-muted-foreground">
           {t(
             'auto.components.settings.QuickCommandsPane.d59bd333c3',
             'Update this Mio server to manage its quick commands.'
           )}
         </div>
-      ) : selectedRuntimeCommandsAreCurrent &&
+      ) : selectedRemoteEnvironmentId &&
+        selectedRuntimeCommandsAreCurrent &&
         selectedRuntimeCommands?.error &&
         !selectedRuntimeCommands.ready ? (
         <div className="flex items-center justify-between gap-3 rounded-md border border-border/60 px-3 py-3">
@@ -332,7 +352,7 @@ export function QuickCommandsPane({
             {t('auto.components.settings.QuickCommandsPane.7ecfee5b8e', 'Retry')}
           </Button>
         </div>
-      ) : selectedEnvironmentId &&
+      ) : selectedRemoteEnvironmentId &&
         (!selectedRuntimeCommandsAreCurrent ||
           (selectedRuntimeCommands?.loading && !selectedRuntimeCommands.ready)) ? (
         <div className="px-3 py-6 text-sm text-muted-foreground">
@@ -365,19 +385,19 @@ export function QuickCommandsPane({
             </div>
           ) : null}
           <QuickCommandsList
-            commands={commands}
+            hasCommands={commands.length > 0}
             visibleCommands={visibleCommands}
             hasQuery={query.trim().length > 0}
             repoById={repoById}
-            onEdit={(command) =>
+            onEdit={({ command, hostId }) =>
               setEditor({
                 mode: 'edit',
                 command,
                 connectionGeneration: selectedRuntimeConnectionGeneration,
-                hostId: selectedHostId
+                hostId
               })
             }
-            onRemove={(command) => void removeCommand(command)}
+            onRemove={(entry) => void removeCommand(entry)}
           />
         </>
       )}

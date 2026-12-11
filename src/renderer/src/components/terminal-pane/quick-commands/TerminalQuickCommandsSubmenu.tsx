@@ -14,7 +14,7 @@ import { isTerminalAgentQuickCommand } from '../../../../../shared/terminal/quic
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { useTranslate } from '@/i18n/use-translate'
 import {
-  getHostedTerminalQuickCommandKey,
+  type HostedTerminalQuickCommand,
   shouldShowTerminalQuickCommandHostOwnership,
   type TerminalQuickCommandMenuHost
 } from '@/lib/terminal/quick-commands/use-terminal-quick-command-hosts'
@@ -47,11 +47,8 @@ export function TerminalQuickCommandsSubmenu({
   )
   const showHostOwnership = shouldShowTerminalQuickCommandHostOwnership(hosts)
   const singleHost = hosts[0]
-  const renderCommand = (hostId: ExecutionHostId, command: TerminalQuickCommand) => (
-    <DropdownMenuItem
-      key={`${hostId}:${command.id}`}
-      onSelect={() => onRun(command, getHostedTerminalQuickCommandKey(hostId, command.id))}
-    >
+  const renderCommand = ({ command, key }: HostedTerminalQuickCommand) => (
+    <DropdownMenuItem key={key} onSelect={() => onRun(command, key)}>
       {isTerminalAgentQuickCommand(command) ? (
         <span className="flex size-3.5 shrink-0 items-center justify-center text-muted-foreground">
           <AgentIcon agent={command.agent} size={14} />
@@ -85,9 +82,7 @@ export function TerminalQuickCommandsSubmenu({
               <div key={host.hostId}>
                 {index > 0 ? <DropdownMenuSeparator /> : null}
                 <DropdownMenuLabel className="truncate">{host.label}</DropdownMenuLabel>
-                {[...host.repoCommands, ...host.globalCommands].map((command) =>
-                  renderCommand(host.hostId, command)
-                )}
+                {[...host.repoCommands, ...host.globalCommands].map(renderCommand)}
               </div>
             ))
           ) : singleHost ? (
@@ -95,7 +90,7 @@ export function TerminalQuickCommandsSubmenu({
               {repoLabel && singleHost.repoCommands.length > 0 ? (
                 <DropdownMenuLabel className="truncate">{repoLabel}</DropdownMenuLabel>
               ) : null}
-              {singleHost.repoCommands.map((command) => renderCommand(singleHost.hostId, command))}
+              {singleHost.repoCommands.map(renderCommand)}
               {singleHost.repoCommands.length > 0 && singleHost.globalCommands.length > 0 ? (
                 <>
                   <DropdownMenuSeparator />
@@ -104,9 +99,7 @@ export function TerminalQuickCommandsSubmenu({
                   </DropdownMenuLabel>
                 </>
               ) : null}
-              {singleHost.globalCommands.map((command) =>
-                renderCommand(singleHost.hostId, command)
-              )}
+              {singleHost.globalCommands.map(renderCommand)}
             </>
           ) : null
         ) : (
