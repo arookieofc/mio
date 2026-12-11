@@ -52,7 +52,8 @@
     "icon": ["icons/icon.ico", "icons/icon.icns", "../../resources/icon.png"],
     "windows": {
       "nsis": {
-        "installMode": "currentUser"
+        "installMode": "currentUser",
+        "installerHooks": "./windows/terminal-runtime-upgrade.nsh"
       }
     },
     "macOS": {
