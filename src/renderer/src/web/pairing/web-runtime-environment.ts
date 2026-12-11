@@ -184,7 +184,6 @@ export function redactStoredWebRuntimeEnvironment(
   environment: StoredWebRuntimeEnvironment
 ): PublicKnownRuntimeEnvironment {
   const {
-    compatibleEnvironmentIds: _compatibleEnvironmentIds,
     hostDescriptor: _hostDescriptor,
     sessionOnly: _sessionOnly,
     ...publicEnvironment
