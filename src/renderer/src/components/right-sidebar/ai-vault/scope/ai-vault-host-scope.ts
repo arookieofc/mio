@@ -12,6 +12,7 @@ import {
   type ExecutionHostId,
   type ExecutionHostScope
 } from '../../../../../../shared/execution-host/execution-host'
+import { isLocalProxyRuntimeEnvironmentId } from '../../../../../../shared/execution-host/local-proxy-runtime-environment'
 import type { PublicKnownRuntimeEnvironment } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type { AiVaultSessionResumeTargetState } from '../session-actions/ai-vault-session-resume'
 
@@ -139,8 +140,12 @@ export function resolveAiVaultHostScopeDefaults(
   defaultExecutionHostScope: ExecutionHostScope
 } {
   const activeExecutionHost = parseExecutionHostId(activeExecutionHostId)
+  const isLocalProxyRuntime =
+    activeExecutionHost?.kind === 'runtime' &&
+    isLocalProxyRuntimeEnvironmentId(activeExecutionHost.environmentId)
   const activeExecutionHostScope: ExecutionHostId | null =
-    activeExecutionHost?.kind === 'ssh' || activeExecutionHost?.kind === 'runtime'
+    activeExecutionHost?.kind === 'ssh' ||
+    (activeExecutionHost?.kind === 'runtime' && !isLocalProxyRuntime)
       ? activeExecutionHost.id
       : null
   // Unknown workspace ownership must widen to all hosts, not falsely report empty local history (#13713).

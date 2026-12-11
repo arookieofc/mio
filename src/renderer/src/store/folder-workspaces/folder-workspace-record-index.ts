@@ -5,6 +5,7 @@ import type {
 } from '../../../../shared/folder-workspaces/folder-workspace-execution-host'
 import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import { getLocalProxyRuntimeEnvironmentId } from '../../../../shared/execution-host/local-proxy-runtime-environment'
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
 import { selectFolderWorkspaces } from '../workspaces/catalog/workspace-record-fields'
 import type { AppState } from '../types'
@@ -108,7 +109,8 @@ export function resolveQualifiedIndexedFolderWorkspace<W extends FolderHostWorks
     return { kind: 'missing' }
   }
   const cache = qualifiedFolderCacheOf(state, folders)
-  const key = executionHostId ? `${folderWorkspaceId}\0${executionHostId}` : folderWorkspaceId
+  const proxyId = getLocalProxyRuntimeEnvironmentId() ?? ''
+  const key = `${proxyId}\0${folderWorkspaceId}\0${executionHostId ?? ''}`
   let result = cache.results.get(key)
   if (!result) {
     result = resolveQualifiedFolderWorkspaceResult(

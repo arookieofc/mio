@@ -21,7 +21,8 @@ export function sessionTabKey(tabId: string): string {
 }
 
 export function includeRetainedProjectSessions(
-  data: Pick<AllAgentPaneThreadsStoreData, 'getKnownWorktreeById'>,
+  data: Pick<AllAgentPaneThreadsStoreData, 'getKnownWorktreeById'> &
+    Partial<Pick<AllAgentPaneThreadsStoreData, 'repos'>>,
   threads: AgentPaneThread[],
   retainedSessions: readonly RetainedProjectSession[]
 ): AgentPaneThread[] {
@@ -56,8 +57,21 @@ export function includeRetainedProjectSessions(
     if (!worktree) {
       continue
     }
+    const repoHostId = worktree.runtimeOwnerEnvironmentId
+      ? toRuntimeExecutionHostId(worktree.runtimeOwnerEnvironmentId)
+      : record.resume.executionHostId
+    const repo =
+      data.repos &&
+      resolveQualifiedIndexedRepoOwnerForHost(data.repos, worktree.repoId, repoHostId).kind ===
+        'resolved'
+        ? findIndexedRepoOwnerForHost(data.repos, worktree.repoId, repoHostId)
+        : record.thread.repo
     livePaneKeys.add(record.paneKey)
-    surviving.push(record.thread)
+    surviving.push(
+      record.thread.worktree === worktree && record.thread.repo === repo
+        ? record.thread
+        : { ...record.thread, worktree, repo }
+    )
   }
   return surviving.length > 0
     ? [...threads, ...surviving].sort((a, b) => b.latestTimestamp - a.latestTimestamp)
