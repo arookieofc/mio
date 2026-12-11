@@ -111,7 +111,8 @@ export function NativeChatModelCombobox({
         needsUpdate: { minVersion: updateModel.minVersion }
       }
     }
-    const current = choices.find((candidate) => candidate.value === currentValue)
+    const current =
+      choices.find((candidate) => candidate.value === currentValue) ?? listed[0] ?? choices[0]
     return current
       ? {
           value: current.value,
