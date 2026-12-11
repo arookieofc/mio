@@ -41,6 +41,7 @@ import { structuredAgentSessionSubscriptionBase as subscriptionBaseFor } from '.
 import { STRUCTURED_AGENT_SESSION_TURN_COMPLETION_METHODS } from './subscriptions/structured-agent-session-turn-completion-stream'
 import { STRUCTURED_AGENT_SESSION_THREAD_GOAL_METHODS } from './conversation/structured-agent-session-thread-goal'
 import { STRUCTURED_AGENT_SESSION_CONVERSATION_OUTLINE_METHODS } from './history/structured-agent-session-conversation-outline'
+import { PROJECT_CHAT_HISTORY_METHOD } from './history/project-chat-history'
 import { STRUCTURED_AGENT_SESSION_ITEM_METHODS } from './history/structured-agent-session-item'
 import { STRUCTURED_AGENT_SESSION_TOOL_CALLER_METHODS } from './identity/structured-agent-session-tool-caller'
 import { STRUCTURED_AGENT_SESSION_SEND_RECORDED_METHODS } from './history/structured-agent-session-send-recorded'
@@ -69,6 +70,7 @@ import * as queuedImages from './attachments/structured-agent-session-queued-ima
 import { projectReceiptDeviceHistory } from './subscriptions/structured-agent-session-receipt-devices'
 
 export const STRUCTURED_AGENT_SESSION_METHODS = [
+  PROJECT_CHAT_HISTORY_METHOD,
   defineMethod({
     name: 'agentSession.rewind',
     permission: 'workspace',

@@ -7,6 +7,8 @@ import { useAppStore } from '@/store/index'
 import { openNativeChatSubagent } from '@/components/native-chat/subagents/native-chat-open-subagent'
 import { viewClaudeAgentFromRow } from '@/lib/agent-session/navigation/claude-agent-row-view'
 import { reopenRetainedProjectSession } from '@/components/sidebar/project-sessions/reopen-retained-project-session'
+import { openDesktopStructuredSession } from '@/lib/agent-session/open/activate-ai-vault-structured-session'
+import { structuredAgentSessionTargetForHost } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
 import type { AgentChildRowModel } from '../../../../../shared/agent-status/presentation/agent-child-row-model'
 import { agentChildRunStateFor } from '../../../../../shared/agent-status/child-work/agent-status-child-work-display'
 import { chatPaneKeySessionId } from '../../../../../shared/agent-session/view/structured-agent-session-projection'
@@ -53,6 +55,21 @@ export function hasActivityThreadWorkspace(
 }
 
 function activateThreadTarget(thread: AgentPaneThread): void {
+  if (thread.savedProjectChat) {
+    const { sessionId, hostId } = thread.savedProjectChat
+    const target = structuredAgentSessionTargetForHost(hostId)
+    if (target) {
+      void openDesktopStructuredSession(
+        {
+          kind: 'history',
+          structuredSession: { sessionId, workspaceId: thread.worktree.id },
+          agent: thread.agentType
+        },
+        { target }
+      )
+    }
+    return
+  }
   if (thread.isRetainedClosedSession) {
     void reopenRetainedProjectSession(thread.paneKey)
     return

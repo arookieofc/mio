@@ -7,6 +7,7 @@ import type {
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { TerminalTab } from '../../../../../shared/workspace-layout/terminal-tab-types'
 import type { Worktree } from '../../../../../shared/worktree/types'
+import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import type { ActivityPortalReadinessStatus } from '../terminal-portal/activity-portal-readiness-oscillation'
 
 type ActivityEventState = AgentStatusState
@@ -61,6 +62,7 @@ export type AgentPaneThread = {
   events: ActivityEvent[]
   isUnreportedSession?: true
   isRetainedClosedSession?: true
+  savedProjectChat?: { sessionId: string; hostId: ExecutionHostId }
   migrationUnsupportedPtyId?: string
   unread: boolean
 }

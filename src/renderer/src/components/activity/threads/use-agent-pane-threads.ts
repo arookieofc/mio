@@ -5,6 +5,8 @@ import {
   includeUnreportedSessionTabs
 } from '@/components/sidebar/project-sessions/project-session-tabs'
 import { useRetainedProjectSessions } from '@/components/sidebar/project-sessions/retained-project-sessions-registry'
+import { includeProjectChatHistory } from '@/components/sidebar/project-sessions/project-chat-history-threads'
+import { useProjectChatHistory } from '@/components/sidebar/project-sessions/use-project-chat-history'
 import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { isRunningActivityState } from '../events/activity-event-state'
 import {
@@ -114,16 +116,31 @@ export function useAgentPaneThreads(args: {
     allThreads: activityThreads,
     chatNames
   } = useAllAgentPaneThreads({ badgeOnly })
+  const savedProjectChats = useProjectChatHistory(
+    projectSessions && !badgeOnly,
+    unscopedStoreData.structuredTabs
+  )
   const allThreads = useMemo(
     () =>
       projectSessions
-        ? includeRetainedProjectSessions(
+        ? includeProjectChatHistory(
             unscopedStoreData,
-            includeUnreportedSessionTabs(unscopedStoreData, activityThreads, chatNames),
-            retainedProjectSessions
+            includeRetainedProjectSessions(
+              unscopedStoreData,
+              includeUnreportedSessionTabs(unscopedStoreData, activityThreads, chatNames),
+              retainedProjectSessions
+            ),
+            savedProjectChats
           )
         : activityThreads,
-    [projectSessions, unscopedStoreData, activityThreads, chatNames, retainedProjectSessions]
+    [
+      projectSessions,
+      unscopedStoreData,
+      activityThreads,
+      chatNames,
+      retainedProjectSessions,
+      savedProjectChats
+    ]
   )
   const defaultHostId = useAgentPaneThreadsDefaultHostId()
   const storeData = useMemo(
