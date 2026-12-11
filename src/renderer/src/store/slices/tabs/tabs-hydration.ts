@@ -1,4 +1,5 @@
 import { legacyEditorTabs } from './legacy-editor-tab-hydration'
+import { normalizeStructuredChatHostId } from '@/runtime/native-chat/local-sessions/local-structured-session-owner'
 import { structuredLaunchSlotIds } from '@/lib/agent-session/launch/structured-agent-session-launch-persistence'
 import type {
   Tab,
@@ -115,6 +116,13 @@ export function buildHydratedTabState(
     const hydratedTabs = tabs
       .map((tab) => {
         const entityId = tab.entityId ?? tab.id
+        if (tab.contentType === 'agent-session' && tab.executionHostId) {
+          return {
+            ...tab,
+            entityId,
+            executionHostId: normalizeStructuredChatHostId(tab.executionHostId)
+          }
+        }
         if (tab.contentType !== 'terminal') {
           return { ...tab, entityId }
         }
