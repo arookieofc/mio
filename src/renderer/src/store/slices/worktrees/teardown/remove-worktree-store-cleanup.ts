@@ -1,6 +1,7 @@
 import { worktreeWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
 import { forgetCombinedDiffViewsForWorktrees } from '@/components/editor/combined-diff/remember-view/combined-diff-view-cache'
 import { forgetDisplayedPanesForWorktrees } from '@/components/sidebar/workspace-card/slots/worktree-card-slot-pane-index'
+import { pruneRetainedProjectSessionsForWorktrees } from '@/components/sidebar/project-sessions/retained-project-sessions-registry'
 import { forgetDiffCommentFailureOwners } from '../../diff-comments/diff-comment-failure-owners'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import type { WorktreeSliceSet } from '../listing/worktree-slice-types'
@@ -28,6 +29,9 @@ export function applyRemoveWorktreeSuccessState(
   forgetAmbiguousOwnerWarnings([worktreeId])
   forgetCombinedDiffViewsForWorktrees([worktreeId])
   forgetDisplayedPanesForWorktrees([{ id: worktreeId }])
+  pruneRetainedProjectSessionsForWorktrees([
+    { id: worktreeId, ...(executionHostId ? { hostId: executionHostId } : {}) }
+  ])
   forgetDiffCommentFailureOwners([worktreeId])
   set((s) => {
     const worktreeIds = [worktreeId]

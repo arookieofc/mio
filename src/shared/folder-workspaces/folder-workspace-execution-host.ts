@@ -4,8 +4,6 @@
 import type { FolderWorkspace } from './folder-workspace-types'
 import type { ProjectGroup } from '../project/groups/project-group-types'
 import type { Repo } from '../repository/repo-types'
-import { isPathInsideOrEqual } from '../file-access/cross-platform-path'
-import { getProjectGroupSubtreeIds } from '../project/groups/project-groups'
 import {
   getRepoExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
@@ -15,6 +13,14 @@ import {
   toRuntimeExecutionHostId,
   type ExecutionHostId
 } from '../execution-host/execution-host'
+import { isSameOrLocalProxyExecutionHost } from '../execution-host/local-proxy-runtime-environment'
+import {
+  candidateReposForFolder,
+  findFolderWorkspaceCandidateRepos,
+  getRepoScopeConnectionId
+} from './folder-workspace-candidate-repos'
+
+export { findFolderWorkspaceCandidateRepos }
 
 export type FolderWorkspaceHostState = {
   folderWorkspaces: readonly FolderWorkspace[]
@@ -56,74 +62,6 @@ export type FolderWorkspaceHost =
   // A paired server's folder; `sshTargetId` is that server's own target, addressable only with it.
   | { kind: 'runtime'; environmentId: string; sshTargetId: string | null }
   | { kind: 'ambiguous' }
-
-/** Resolve legacy connectionId and unified SSH ownership in both candidate filters and the resolver; raw reads can discard SSH-only rows early.
- * Non-SSH hosts retain raw connectionId for runtime-nested targets, which require the environment to dial. */
-function getRepoScopeConnectionId(repo: FolderHostRepo): string | null {
-  const host = parseExecutionHostId(getRepoExecutionHostId(repo))
-  return host?.kind === 'ssh' ? host.targetId : normalizeHostPart(repo.connectionId)
-}
-
-function getFolderScopeCandidateRepos<R extends FolderHostRepo>(args: {
-  folderPath?: string
-  projectGroupId: string
-  connectionId: string | null
-  projectGroups: FolderHostCatalog<R>['projectGroups']
-  repos: readonly R[]
-}): R[] {
-  const groupIds = getProjectGroupSubtreeIds(args.projectGroups, args.projectGroupId)
-  // Classify once rather than reading projectGroupId in two filters before the same path predicate.
-  const groupRepos: R[] = []
-  const pathRepos: R[] = []
-  for (const repo of args.repos) {
-    const projectGroupId = repo.projectGroupId
-    if (typeof projectGroupId === 'string' && groupIds.has(projectGroupId)) {
-      groupRepos.push(repo)
-    } else if (args.folderPath && repo.path && isPathInsideOrEqual(args.folderPath, repo.path)) {
-      pathRepos.push(repo)
-    }
-  }
-  if (args.connectionId) {
-    return [
-      ...groupRepos,
-      ...pathRepos.filter((repo) => getRepoScopeConnectionId(repo) === args.connectionId)
-    ]
-  }
-  if (groupRepos.length === 0) {
-    return pathRepos
-  }
-  // Resolve both sides or legacy/unified group comparisons diverge again.
-  const groupConnectionIds = new Set(groupRepos.map(getRepoScopeConnectionId))
-  return [
-    ...groupRepos,
-    ...pathRepos.filter((repo) => groupConnectionIds.has(getRepoScopeConnectionId(repo)))
-  ]
-}
-
-export function findFolderWorkspaceCandidateRepos<R extends FolderHostRepo>(
-  state: FolderHostCatalog<R>,
-  folderWorkspaceId: string
-): R[] {
-  const rows = state.folderWorkspaces.filter((entry) => entry.id === folderWorkspaceId)
-  return rows.length === 1 ? candidateReposForFolder(state, rows[0]) : []
-}
-
-function candidateReposForFolder<R extends FolderHostRepo>(
-  state: FolderHostCatalog<R>,
-  workspace: FolderHostWorkspace
-): R[] {
-  const groups = state.projectGroups.filter((entry) => entry.id === workspace.projectGroupId)
-  const connections = new Set(groups.map(getRepoScopeConnectionId))
-  return getFolderScopeCandidateRepos({
-    folderPath: workspace.folderPath,
-    projectGroupId: workspace.projectGroupId,
-    connectionId:
-      normalizeHostPart(workspace.connectionId) ??
-      (connections.size === 1 ? [...connections][0] : null),
-    projectGroups: state.projectGroups,
-    repos: state.repos
-  })
-}
 
 export function resolveFolderWorkspaceHost<R extends FolderHostRepo>(
   state: FolderHostCatalog<R>,
@@ -263,7 +201,7 @@ export function resolveQualifiedFolderWorkspaceResult<W extends FolderHostWorksp
             ? toRuntimeExecutionHostId(host.environmentId)
             : null
     underivable ||= hostId === null
-    return hostId && (!requiredHostId || hostId === requiredHostId)
+    return hostId && (!requiredHostId || isSameOrLocalProxyExecutionHost(hostId, requiredHostId))
       ? [
           {
             workspace,

@@ -8,6 +8,7 @@ import {
   normalizeExecutionHostId,
   type ExecutionHostId
 } from '../../execution-host/execution-host'
+import { isSameOrLocalProxyExecutionHost } from '../../execution-host/local-proxy-runtime-environment'
 import {
   createNormalizedPathInsideOrEqualMatcher,
   isRuntimePathAbsolute,
@@ -86,7 +87,8 @@ function resolveWorktreeInfoFromCandidates(
 ): AiVaultSessionWorktreeInfo | null {
   const sessionHostId = normalizeExecutionHostId(session.executionHostId)
   const hostCandidates = candidates.filter(
-    (candidate) => !sessionHostId || candidate.hostId === sessionHostId
+    (candidate) =>
+      !sessionHostId || isSameOrLocalProxyExecutionHost(candidate.hostId, sessionHostId)
   )
   // A live recorded workspace beats cwd because folder workspaces can share one path.
   const recorded = hostCandidates.find(

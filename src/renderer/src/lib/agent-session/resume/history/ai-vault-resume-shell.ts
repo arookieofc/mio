@@ -3,6 +3,7 @@ import '../../../workspace/ownership/folder-workspace-connection'
 import { findFolderWorkspaceCandidateRepos } from '../../../../../../shared/folder-workspaces/folder-workspace-execution-host'
 import { getAiVaultResumeWorkspaceExecutionHostId } from './ai-vault-resume-target'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../../shared/execution-host/execution-host'
+import { isSameOrLocalProxyExecutionHost } from '../../../../../../shared/execution-host/local-proxy-runtime-environment'
 import { CLIENT_PLATFORM } from '@/lib/workspace/creation/new-workspace'
 import { resolveLocalWindowsTerminalShellOverrideForTab } from '../../../../../../shared/shell/launch/local-windows-terminal-runtime'
 import { resolveWindowsShellStartupFamily } from '../../../../../../shared/shell/launch/windows-terminal-shell'
@@ -103,8 +104,10 @@ export function getAiVaultResumeWorkspaceWslDistro(
   }
   if (workspaceKey?.type === 'folder') {
     if (
-      getAiVaultResumeWorkspaceExecutionHostId(runtimeState, workspaceId ?? null) !==
-      LOCAL_EXECUTION_HOST_ID
+      !isSameOrLocalProxyExecutionHost(
+        getAiVaultResumeWorkspaceExecutionHostId(runtimeState, workspaceId ?? null),
+        LOCAL_EXECUTION_HOST_ID
+      )
     ) {
       return null
     }

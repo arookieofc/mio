@@ -2,6 +2,7 @@ import { retireRemovedWorktreeCommitDrafts } from '@/lib/source-control/drafts/s
 import { forgetCombinedDiffViewsForWorktrees } from '@/components/editor/combined-diff/remember-view/combined-diff-view-cache'
 import { forgetDiffCommentFailureOwners } from '../../diff-comments/diff-comment-failure-owners'
 import { forgetDisplayedPanesForWorktrees } from '@/components/sidebar/workspace-card/slots/worktree-card-slot-pane-index'
+import { pruneRetainedProjectSessionsForWorktrees } from '@/components/sidebar/project-sessions/retained-project-sessions-registry'
 import { forgetHugeRepoWarningDismissalsForWorktrees } from '@/lib/source-control/warnings/source-control-huge-repo-warning-dismissals'
 import { parseWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
 import { pruneHostedReviewLinkMutationGenerations } from '../metadata/hosted-review-link-mutation'
@@ -76,6 +77,7 @@ export function buildWorktreePurgeState(
     ...[...twinScopes].flatMap(([hostId, twins]) => [...twins.keys()].map((id) => ({ id, hostId })))
   ]
   forgetDisplayedPanesForWorktrees(hostKeys)
+  pruneRetainedProjectSessionsForWorktrees(hostKeys)
   const next = { ...s, ...patch }
   return {
     ...patch,
@@ -99,6 +101,7 @@ export function buildFullWorktreePurgeState(
 ): Partial<AppState> {
   const worktreeIdSet = new Set(normalizedTargets.map((target) => target.id))
   forgetDisplayedPanesForWorktrees(normalizedTargets.map(({ id }) => ({ id })))
+  pruneRetainedProjectSessionsForWorktrees(normalizedTargets.map(({ id }) => ({ id })))
   forgetCombinedDiffViewsForWorktrees(worktreeIdSet)
   forgetDiffCommentFailureOwners(worktreeIdSet)
   // Why: bulk purges bypass close actions, so provisional ownership must die before tab state does.

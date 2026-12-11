@@ -7,6 +7,7 @@ import { readWebChatMark } from '@/store/slices/agent-status/structured-sessions
 import {
   getRetainedProjectSession,
   removeRetainedProjectSession,
+  removeRetainedProjectSessions,
   restoreRetainedProjectSessions,
   type RetainedProjectSession
 } from '@/components/sidebar/project-sessions/retained-project-sessions-registry'
@@ -84,8 +85,10 @@ export function clearCompletedActivity(threads: readonly AgentPaneThread[]): boo
     const record = getRetainedProjectSession(thread.paneKey)
     if (record) {
       clearedRetained.push(record)
-      removeRetainedProjectSession(thread.paneKey)
     }
+  }
+  if (clearedRetained.length > 0) {
+    removeRetainedProjectSessions(clearedRetained.map((record) => record.paneKey))
   }
   state.applyActivityClearedAt(plan.cutoffPatch)
   toast(

@@ -22,12 +22,15 @@ import type {
   AiVaultListResult
 } from '../../../../../shared/ai-vault/contracts/ai-vault-types'
 import {
+  ALL_EXECUTION_HOSTS_SCOPE,
+  LOCAL_EXECUTION_HOST_ID,
   normalizeExecutionHostId,
   normalizeExecutionHostScope,
   toRuntimeExecutionHostId,
   type ExecutionHostId,
   type ExecutionHostScope
 } from '../../../../../shared/execution-host/execution-host'
+import { isLocalProxyRuntimeEnvironmentId } from '../../../../../shared/execution-host/local-proxy-runtime-environment'
 
 import {
   assertEnvironmentPairing,
@@ -68,7 +71,10 @@ export function createWebAiVaultApi(): NonNullable<Partial<PreloadApi>['aiVault'
       const requestedScope = normalizeExecutionHostScope(
         args?.executionHostScope ?? executionHostId
       )
-      if (requestedScope !== 'all' && requestedScope !== executionHostId) {
+      const targetsOwnRuntime =
+        requestedScope !== ALL_EXECUTION_HOSTS_SCOPE &&
+        matchesOwnRuntimeHost(requestedScope, environment.id)
+      if (requestedScope !== ALL_EXECUTION_HOSTS_SCOPE && !targetsOwnRuntime) {
         return Promise.resolve(webAiVaultUnavailableResult(requestedScope))
       }
       const hostPairingRevision = environment.pairingRevision ?? environment.createdAt
@@ -78,7 +84,7 @@ export function createWebAiVaultApi(): NonNullable<Partial<PreloadApi>['aiVault'
         limit: args?.limit,
         unlimited: args?.unlimited,
         force: args?.force,
-        ...(requestedScope === executionHostId && args?.afterFingerprint !== undefined
+        ...(targetsOwnRuntime && args?.afterFingerprint !== undefined
           ? { afterFingerprint: args.afterFingerprint }
           : {}),
         scopePaths: args?.scopePaths,
@@ -96,10 +102,9 @@ export function createWebAiVaultApi(): NonNullable<Partial<PreloadApi>['aiVault'
     },
     resolveSessionTitles: (args: AiVaultSessionTitlesArgs) => {
       const environment = requireActiveEnvironment()
-      const executionHostId = toRuntimeExecutionHostId(environment.id)
       if (
         args.executionHostScope &&
-        normalizeExecutionHostScope(args.executionHostScope) !== executionHostId
+        !matchesOwnRuntimeHost(normalizeExecutionHostScope(args.executionHostScope), environment.id)
       ) {
         return Promise.resolve({ titles: [] })
       }
@@ -148,12 +153,25 @@ export function createWebAiVaultApi(): NonNullable<Partial<PreloadApi>['aiVault'
   }
 }
 
+function matchesOwnRuntimeHost(
+  hostScope: ExecutionHostScope | null,
+  environmentId: string
+): boolean {
+  if (!hostScope || hostScope === ALL_EXECUTION_HOSTS_SCOPE) {
+    return false
+  }
+  return (
+    hostScope === toRuntimeExecutionHostId(environmentId) ||
+    (hostScope === LOCAL_EXECUTION_HOST_ID && isLocalProxyRuntimeEnvironmentId(environmentId))
+  )
+}
+
 // Malformed scopes must not become everything; all is a desktop merge and cannot address this browser’s runtime.
 function addressesOwnRuntime(executionHostScope: ExecutionHostScope | undefined): boolean {
-  const ownRuntimeId = toRuntimeExecutionHostId(requireActiveEnvironment().id)
+  const environmentId = requireActiveEnvironment().id
   return (
     executionHostScope === undefined ||
-    normalizeExecutionHostId(executionHostScope) === ownRuntimeId
+    matchesOwnRuntimeHost(normalizeExecutionHostId(executionHostScope), environmentId)
   )
 }
 

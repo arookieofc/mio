@@ -5,9 +5,11 @@ import {
   LOCAL_EXECUTION_HOST_ID,
   normalizeExecutionHostId,
   parseExecutionHostId,
+  toRuntimeExecutionHostId,
   toSshExecutionHostId,
   type ExecutionHostId
 } from '../../execution-host/execution-host'
+import { isSameOrLocalProxyExecutionHost } from '../../execution-host/local-proxy-runtime-environment'
 import { isWslUncPath, parseWslUncPath } from '../../file-access/wsl-paths'
 import { antigravitySessionOrigin } from '../../agent-session/lifecycle/provider-handles/antigravity-session-origin'
 import { getRepoIdFromWorktreeId } from '../../worktree/id'
@@ -58,7 +60,7 @@ export function canResumeAiVaultSessionOnTarget(args: {
     const sourceHost = sessionExecutionHostId ?? LOCAL_EXECUTION_HOST_ID
     const targetHost =
       targetExecutionHostId ?? (args.targetStatus === 'local' ? LOCAL_EXECUTION_HOST_ID : null)
-    if (sourceHost !== targetHost) {
+    if (!isSameOrLocalProxyExecutionHost(sourceHost, targetHost)) {
       // #6270's SSH/UNC labels do not prove this host owns the referenced file.
       return false
     }
@@ -81,7 +83,7 @@ export function canResumeAiVaultSessionOnTarget(args: {
     return Boolean(
       sessionExecutionHostId &&
       targetExecutionHostId &&
-      sessionExecutionHostId === targetExecutionHostId
+      isSameOrLocalProxyExecutionHost(sessionExecutionHostId, targetExecutionHostId)
     )
   }
   if (!isSupportedAiVaultResumeTargetStatus(args.targetStatus)) {
@@ -98,9 +100,12 @@ export function canResumeAiVaultSessionOnTarget(args: {
     return false
   }
   if (sessionExecutionHostId && targetExecutionHostId) {
-    return sessionExecutionHostId === targetExecutionHostId
+    return isSameOrLocalProxyExecutionHost(sessionExecutionHostId, targetExecutionHostId)
   }
-  return !sessionExecutionHostId || sessionExecutionHostId === LOCAL_EXECUTION_HOST_ID
+  return (
+    !sessionExecutionHostId ||
+    isSameOrLocalProxyExecutionHost(sessionExecutionHostId, LOCAL_EXECUTION_HOST_ID)
+  )
 }
 
 /** Separate native/WSL local namespaces (#24408); undefined proves nothing and refuses nothing, while null means native. */
@@ -121,10 +126,25 @@ function isAiVaultSessionInWslNamespace(
 /** The workspaces a resume can target, and how to find a worktree's owning host and repo. */
 export type AiVaultResumeWorkspaceCatalog<R extends FolderHostRepo & { id: string }> =
   FolderHostCatalog<R> & {
-    findWorktree: (
-      worktreeId: string
-    ) => { hostId?: string | null; repoId?: string | null } | undefined
+    findWorktree: (worktreeId: string) =>
+      | {
+          hostId?: string | null
+          repoId?: string | null
+          runtimeOwnerEnvironmentId?: string | null
+        }
+      | undefined
   }
+
+function getWorktreeResumeExecutionHostId(
+  worktree: { hostId?: string | null; runtimeOwnerEnvironmentId?: string | null } | undefined
+): ExecutionHostId | null {
+  const worktreeHostId = normalizeExecutionHostId(worktree?.hostId)
+  const runtimeOwnerId = worktree?.runtimeOwnerEnvironmentId?.trim()
+  if (runtimeOwnerId && (!worktreeHostId || worktreeHostId === LOCAL_EXECUTION_HOST_ID)) {
+    return toRuntimeExecutionHostId(runtimeOwnerId)
+  }
+  return worktreeHostId
+}
 
 export function getAiVaultResumeWorkspaceExecutionHostId<R extends FolderHostRepo & { id: string }>(
   catalog: AiVaultResumeWorkspaceCatalog<R>,
@@ -141,7 +161,7 @@ export function getAiVaultResumeWorkspaceExecutionHostId<R extends FolderHostRep
 
   const worktreeId = workspaceKey?.type === 'worktree' ? workspaceKey.worktreeId : workspaceId
   const worktree = catalog.findWorktree(worktreeId)
-  const worktreeHostId = normalizeExecutionHostId(worktree?.hostId)
+  const worktreeHostId = getWorktreeResumeExecutionHostId(worktree)
   if (worktreeHostId) {
     return worktreeHostId
   }
@@ -165,7 +185,9 @@ export function getAiVaultResumeWorkspaceTargetStatus<R extends FolderHostRepo &
 
   const worktreeId = workspaceKey?.type === 'worktree' ? workspaceKey.worktreeId : workspaceId
   const worktree = catalog.findWorktree(worktreeId)
-  const worktreeHost = getAiVaultResumeExecutionHostTargetStatus(worktree?.hostId)
+  const worktreeHost = getAiVaultResumeExecutionHostTargetStatus(
+    getWorktreeResumeExecutionHostId(worktree)
+  )
   if (worktreeHost !== 'unknown') {
     return worktreeHost
   }
