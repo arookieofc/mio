@@ -2,12 +2,12 @@ import { useCallback, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { shallow } from 'zustand/shallow'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
-import type { TerminalQuickCommand } from '../../../../../shared/terminal/quick-commands/terminal-quick-command-types'
 import {
   LOCAL_EXECUTION_HOST_ID,
-  parseExecutionHostId,
+  toRuntimeExecutionHostId,
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
+import { getLocalProxyRuntimeEnvironmentId } from '../../../../../shared/execution-host/local-proxy-runtime-environment'
 import { getHostDisplayLabelOverrides } from '../../../../../shared/execution-host/host-setting-overrides'
 import { buildExecutionHostRegistry } from '../../../../../shared/execution-host/execution-host-registry'
 import type { PublicKnownRuntimeEnvironment } from '../../../../../shared/remote-runtime/host-catalog/runtime-environments'
@@ -22,33 +22,26 @@ import {
   translateHostDisplayLabel
 } from '@/runtime/hosts/display/execution-host-label'
 import { readUiLanguageMemoInput } from '@/i18n/ui-language-memo-input'
+import {
+  createLocalTerminalQuickCommandHost,
+  createTerminalQuickCommandHost,
+  getQuickCommandRuntimeEnvironmentId,
+  type TerminalQuickCommandHost
+} from './terminal-quick-command-host-collections'
 
-export type TerminalQuickCommandHost = {
-  commands: readonly TerminalQuickCommand[]
-  hostId: ExecutionHostId
-  label: string
-}
-
-export type TerminalQuickCommandMenuHost = {
-  globalCommands: TerminalQuickCommand[]
-  hostId: ExecutionHostId
-  label: string
-  repoCommands: TerminalQuickCommand[]
-}
-
-export type HostedTerminalQuickCommand = {
-  command: TerminalQuickCommand
-  hostId: ExecutionHostId
-  hostLabel: string
-  key: string
-}
+export type {
+  HostedTerminalQuickCommand,
+  TerminalQuickCommandHost,
+  TerminalQuickCommandMenuHost
+} from './terminal-quick-command-host-collections'
 
 type TerminalQuickCommandHostState = {
   executionHostId: ExecutionHostId
   loadRemote: TerminalQuickCommandHostsSlice['loadRuntimeTerminalQuickCommands'] | null
+  localProxyState: RuntimeTerminalQuickCommands | undefined
+  localProxyConnectionGeneration: number
   remoteConnectionGeneration: number
-  remoteEnvironmentId: string | null
-  remoteHostId: ExecutionHostId | null
+  remoteEnvironmentId: string | undefined
   remoteState: RuntimeTerminalQuickCommands | undefined
   runtimeEnvironments: readonly PublicKnownRuntimeEnvironment[]
   settings: GlobalSettings | null
@@ -59,36 +52,17 @@ const DISABLED_TERMINAL_QUICK_COMMAND_HOSTS: TerminalQuickCommandHost[] = []
 const DISABLED_TERMINAL_QUICK_COMMAND_HOST_STATE: TerminalQuickCommandHostState = {
   executionHostId: LOCAL_EXECUTION_HOST_ID,
   loadRemote: null,
+  localProxyState: undefined,
+  localProxyConnectionGeneration: 0,
   remoteConnectionGeneration: 0,
-  remoteEnvironmentId: null,
-  remoteHostId: null,
+  remoteEnvironmentId: undefined,
   remoteState: undefined,
   runtimeEnvironments: EMPTY_RUNTIME_ENVIRONMENTS,
   settings: null
 }
 
-export function getHostedTerminalQuickCommandKey(
-  hostId: ExecutionHostId,
-  commandId: string
-): string {
-  return `${hostId}\0${commandId}`
-}
-
 export function shouldShowTerminalQuickCommandHostOwnership(hosts: readonly unknown[]): boolean {
   return hosts.length > 1
-}
-
-export function flattenTerminalQuickCommandHosts(
-  hosts: readonly TerminalQuickCommandHost[]
-): HostedTerminalQuickCommand[] {
-  return hosts.flatMap((host) =>
-    host.commands.map((command) => ({
-      command,
-      hostId: host.hostId,
-      hostLabel: host.label,
-      key: getHostedTerminalQuickCommandKey(host.hostId, command.id)
-    }))
-  )
 }
 
 export function getTerminalQuickCommandHostOptions(
@@ -101,11 +75,13 @@ export function getTerminalQuickCommandHostOptions(
     hostSource: 'configured-only',
     runtimeEnvironments,
     hostLabelOverrides: getHostDisplayLabelOverrides(settings)
-  }).map((host) => ({
-    id: host.id,
-    label: host.label,
-    isDefaultLocalLabel: host.isDefaultLocalLabel
-  }))
+  })
+    .filter((host) => host.mergedIntoHostId !== LOCAL_EXECUTION_HOST_ID)
+    .map((host) => ({
+      id: host.id,
+      label: host.label,
+      isDefaultLocalLabel: host.isDefaultLocalLabel
+    }))
 }
 
 export function useTerminalQuickCommandHosts(
@@ -120,12 +96,14 @@ export function useTerminalQuickCommandHosts(
 } {
   const { i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? i18n.language
+  const localProxyEnvironmentId = enabled ? getLocalProxyRuntimeEnvironmentId() : undefined
   const {
     executionHostId,
     loadRemote,
+    localProxyState,
+    localProxyConnectionGeneration,
     remoteConnectionGeneration,
     remoteEnvironmentId,
-    remoteHostId,
     remoteState,
     runtimeEnvironments,
     settings
@@ -134,17 +112,22 @@ export function useTerminalQuickCommandHosts(
       return DISABLED_TERMINAL_QUICK_COMMAND_HOST_STATE
     }
     const executionHostId = getExecutionHostIdForWorktree(state, worktreeId)
-    const parsedExecutionHost = parseExecutionHostId(executionHostId)
+    const environmentId = getQuickCommandRuntimeEnvironmentId(executionHostId)
     const remoteEnvironmentId =
-      parsedExecutionHost?.kind === 'runtime' ? parsedExecutionHost.environmentId : null
+      environmentId === localProxyEnvironmentId ? undefined : environmentId
     return {
       executionHostId,
       loadRemote: state.loadRuntimeTerminalQuickCommands,
+      localProxyState: localProxyEnvironmentId
+        ? state.runtimeTerminalQuickCommands.get(localProxyEnvironmentId)
+        : undefined,
+      localProxyConnectionGeneration: localProxyEnvironmentId
+        ? (statuses.get(localProxyEnvironmentId)?.connectionGeneration ?? 0)
+        : 0,
       remoteConnectionGeneration: remoteEnvironmentId
         ? (statuses.get(remoteEnvironmentId)?.connectionGeneration ?? 0)
         : 0,
       remoteEnvironmentId,
-      remoteHostId: parsedExecutionHost?.kind === 'runtime' ? parsedExecutionHost.id : null,
       remoteState: remoteEnvironmentId
         ? state.runtimeTerminalQuickCommands.get(remoteEnvironmentId)
         : undefined,
@@ -154,29 +137,38 @@ export function useTerminalQuickCommandHosts(
   }, shallow)
 
   useEffect(() => {
+    if (loadRemote && localProxyEnvironmentId) {
+      void loadRemote(localProxyEnvironmentId)
+    }
+  }, [loadRemote, localProxyConnectionGeneration, localProxyEnvironmentId])
+
+  useEffect(() => {
     if (loadRemote && remoteEnvironmentId) {
       void loadRemote(remoteEnvironmentId)
     }
   }, [loadRemote, remoteConnectionGeneration, remoteEnvironmentId])
 
   const refreshRemoteHost = useCallback((): void => {
+    if (loadRemote && localProxyEnvironmentId) {
+      void loadRemote(localProxyEnvironmentId, { force: true })
+    }
     if (loadRemote && remoteEnvironmentId) {
       void loadRemote(remoteEnvironmentId, { force: true })
     }
-  }, [loadRemote, remoteEnvironmentId])
+  }, [loadRemote, localProxyEnvironmentId, remoteEnvironmentId])
 
-  const remoteHostPending = Boolean(
-    remoteHostId &&
-    remoteEnvironmentId &&
-    (remoteState?.connectionGeneration !== remoteConnectionGeneration ||
-      remoteState.supported === null ||
-      remoteState === undefined)
-  )
+  const currentProxy =
+    localProxyState?.connectionGeneration === localProxyConnectionGeneration
+      ? localProxyState
+      : undefined
+  const currentRemote =
+    remoteState?.connectionGeneration === remoteConnectionGeneration ? remoteState : undefined
+  const proxyPending = Boolean(localProxyEnvironmentId && currentProxy?.supported == null)
+  const remotePending = Boolean(remoteEnvironmentId && currentRemote?.supported == null)
+  const remoteHostPending = proxyPending || remotePending
   const remoteHostLoadFailed = Boolean(
-    remoteHostPending &&
-    remoteState?.connectionGeneration === remoteConnectionGeneration &&
-    !remoteState.loading &&
-    remoteState.error
+    (proxyPending && !currentProxy?.loading && currentProxy?.error) ||
+    (remotePending && !currentRemote?.loading && currentRemote?.error)
   )
 
   const hosts = useMemo(() => {
@@ -187,35 +179,33 @@ export function useTerminalQuickCommandHosts(
     const hostOptions = getTerminalQuickCommandHostOptions(settings, runtimeEnvironments)
     const localHost = hostOptions.find((host) => host.id === LOCAL_EXECUTION_HOST_ID)
     const result: TerminalQuickCommandHost[] = [
-      {
-        commands: settings?.terminalQuickCommands ?? [],
-        hostId: LOCAL_EXECUTION_HOST_ID,
-        label: localHost
+      createLocalTerminalQuickCommandHost(
+        localHost
           ? translateHostDisplayLabel(localHost)
-          : getTranslatedExecutionHostLabel(LOCAL_EXECUTION_HOST_ID)
-      }
+          : getTranslatedExecutionHostLabel(LOCAL_EXECUTION_HOST_ID),
+        settings?.terminalQuickCommands,
+        localProxyEnvironmentId,
+        currentProxy?.supported === true ? currentProxy.commands : undefined
+      )
     ]
-    if (
-      !remoteHostId ||
-      !remoteEnvironmentId ||
-      remoteState?.supported !== true ||
-      remoteState.connectionGeneration !== remoteConnectionGeneration
-    ) {
-      return result
+    if (remoteEnvironmentId && currentRemote?.supported === true) {
+      const remoteHostId = toRuntimeExecutionHostId(remoteEnvironmentId)
+      result.push(
+        createTerminalQuickCommandHost(
+          remoteHostId,
+          hostOptions.find((host) => host.id === remoteHostId)?.label ?? remoteEnvironmentId,
+          currentRemote.commands
+        )
+      )
     }
-    result.push({
-      commands: remoteState.commands,
-      hostId: remoteHostId,
-      label: hostOptions.find((host) => host.id === remoteHostId)?.label ?? remoteEnvironmentId
-    })
     return result
   }, [
     enabled,
     language,
-    remoteConnectionGeneration,
+    currentProxy,
+    currentRemote,
+    localProxyEnvironmentId,
     remoteEnvironmentId,
-    remoteHostId,
-    remoteState,
     runtimeEnvironments,
     settings
   ])

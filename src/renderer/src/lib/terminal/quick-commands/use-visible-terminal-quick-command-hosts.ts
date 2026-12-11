@@ -20,18 +20,20 @@ export function useVisibleTerminalQuickCommandHosts(
   return useMemo(
     () =>
       hosts.map((host) => {
-        const commands = host.commands.filter(isTerminalQuickCommandComplete)
+        const commands = host.commands.filter(({ command }) =>
+          isTerminalQuickCommandComplete(command)
+        )
         return {
           hostId: host.hostId,
           label: host.label,
           globalCommands: commands.filter(
-            (command) => getTerminalQuickCommandScope(command).type === 'global'
+            ({ command }) => getTerminalQuickCommandScope(command).type === 'global'
           ),
           repoCommands: commands.filter(
-            (command) =>
+            ({ command, hostId }) =>
               getTerminalQuickCommandScope(command).type === 'repo' &&
               terminalQuickCommandMatchesWorkspaceProject(command, {
-                commandHostId: host.hostId,
+                commandHostId: hostId,
                 projectHostSetups: projection.setups,
                 targetHostId: executionHostId,
                 targetRepoId: repoId

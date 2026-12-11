@@ -1,5 +1,5 @@
 import { searchTerminalQuickCommands } from '../../../../../shared/terminal/quick-commands/terminal-quick-command-search'
-import type { HostedTerminalQuickCommand } from '@/lib/terminal/quick-commands/use-terminal-quick-command-hosts'
+import type { HostedTerminalQuickCommand } from './terminal-quick-command-host-collections'
 
 export function searchHostedTerminalQuickCommands(
   entries: readonly HostedTerminalQuickCommand[],

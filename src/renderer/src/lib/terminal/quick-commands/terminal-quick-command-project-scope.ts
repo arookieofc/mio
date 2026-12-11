@@ -1,4 +1,5 @@
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import { isSameOrLocalProxyExecutionHost } from '../../../../../shared/execution-host/local-proxy-runtime-environment'
 import { getTerminalQuickCommandScope } from '../../../../../shared/terminal/quick-commands/terminal-quick-commands'
 import type { ProjectHostSetup } from '../../../../../shared/project/project-types'
 import type { TerminalQuickCommand } from '../../../../../shared/terminal/quick-commands/terminal-quick-command-types'
@@ -21,7 +22,9 @@ function resolveProject(
   repoId: string,
   allowAnyHostFallback: boolean
 ): ProjectResolution {
-  const hostMatches = setups.filter((setup) => setup.hostId === hostId && setup.repoId === repoId)
+  const hostMatches = setups.filter(
+    (setup) => isSameOrLocalProxyExecutionHost(setup.hostId, hostId) && setup.repoId === repoId
+  )
   // Why: commands belong to a settings host, while its repo can execute through that host's SSH.
   const candidates =
     hostMatches.length > 0 || !allowAnyHostFallback
@@ -48,7 +51,10 @@ export function terminalQuickCommandMatchesWorkspaceProject(
   if (context.targetRepoId === null) {
     return false
   }
-  if (context.commandHostId === context.targetHostId && scope.repoId === context.targetRepoId) {
+  if (
+    scope.repoId === context.targetRepoId &&
+    isSameOrLocalProxyExecutionHost(context.commandHostId, context.targetHostId)
+  ) {
     return true
   }
 

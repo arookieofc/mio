@@ -28,7 +28,6 @@ import { useTranslate } from '@/i18n/use-translate'
 import { TabBarQuickCommandsMenu } from './TabBarQuickCommandsMenu'
 import { useQuickCommandEditorPresence } from './quick-command-editor-presence'
 import {
-  flattenTerminalQuickCommandHosts,
   type HostedTerminalQuickCommand,
   useTerminalQuickCommandHosts
 } from '@/lib/terminal/quick-commands/use-terminal-quick-command-hosts'
@@ -38,6 +37,7 @@ import {
 } from '../../../../../shared/execution-host/execution-host'
 import { useProjectHostSetupProjection } from '@/store/projects/use-project-host-setup-projection'
 import { terminalQuickCommandMatchesWorkspaceProject } from '@/lib/terminal/quick-commands/terminal-quick-command-project-scope'
+import { isLocalProxyExecutionHostId } from '../../../../../shared/execution-host/local-proxy-runtime-environment'
 
 type TabBarQuickCommandsButtonProps = {
   worktreeId: string
@@ -69,7 +69,7 @@ export function TabBarQuickCommandsButton({
   const { repoCommands, globalCommands } = useMemo(() => {
     const repoList: HostedTerminalQuickCommand[] = []
     const globalList: HostedTerminalQuickCommand[] = []
-    for (const entry of flattenTerminalQuickCommandHosts(hosts)) {
+    for (const entry of hosts.flatMap((host) => host.commands)) {
       const { command } = entry
       if (!isTerminalQuickCommandComplete(command)) {
         continue
@@ -164,9 +164,10 @@ export function TabBarQuickCommandsButton({
   const editorPromptMaxLength = useAppStoreWithHostStatuses((_state, statuses) =>
     editor ? getTerminalQuickCommandHostPromptMaxLength(statuses, editor.hostId) : undefined
   )
-  const editorRepos = editor?.hostId.startsWith('runtime:')
-    ? repos.filter((repo) => getRepoExecutionHostId(repo) === editor.hostId)
-    : repos
+  const editorRepos =
+    editor?.hostId.startsWith('runtime:') && !isLocalProxyExecutionHostId(editor.hostId)
+      ? repos.filter((repo) => getRepoExecutionHostId(repo) === editor.hostId)
+      : repos
 
   // Hide without a repo run target, including folder workspaces and floating terminals.
   if (!repoId) {

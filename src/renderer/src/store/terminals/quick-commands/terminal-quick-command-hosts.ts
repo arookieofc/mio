@@ -11,6 +11,7 @@ import {
   parseExecutionHostId,
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
+import { getLocalProxyRuntimeEnvironmentId } from '../../../../../shared/execution-host/local-proxy-runtime-environment'
 import '../../../../../shared/remote-runtime/protocol/protocol-version'
 import { TERMINAL_QUICK_COMMANDS_RUNTIME_CAPABILITY } from '../../../../../shared/terminal/quick-commands/terminal-quick-command-capabilities'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
@@ -286,11 +287,12 @@ export const createTerminalQuickCommandHostsSlice: StateCreator<
 
   retainRuntimeTerminalQuickCommands: (environmentIds) => {
     const keep = new Set(environmentIds)
+    const localProxyEnvironmentId = getLocalProxyRuntimeEnvironmentId()
     set((state) => {
       const next = new Map(state.runtimeTerminalQuickCommands)
       let changed = false
       for (const id of next.keys()) {
-        if (!keep.has(id)) {
+        if (!keep.has(id) && id !== localProxyEnvironmentId) {
           next.delete(id)
           mutationChains.delete(id)
           mutationRevisions.delete(id)

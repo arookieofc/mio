@@ -8,7 +8,7 @@ import { useCancelAnimationFrame } from '@/hooks/use-cancel-animation-frame'
 import { useImeEnterGestureOwnership } from '@/lib/text-input/ime/ime-composition-keyboard-event'
 import { TabBarQuickCommandAddActions } from './TabBarQuickCommandAddActions'
 import { TabBarQuickCommandHostLoadStatus } from './TabBarQuickCommandHostLoadStatus'
-import { searchHostedTerminalQuickCommands } from './hosted-terminal-quick-command-search'
+import { searchHostedTerminalQuickCommands } from '@/lib/terminal/quick-commands/hosted-terminal-quick-command-search'
 import { useTabBarQuickCommandSearchInput } from './use-tab-bar-quick-command-search-input'
 import type {
   HostedTerminalQuickCommand,

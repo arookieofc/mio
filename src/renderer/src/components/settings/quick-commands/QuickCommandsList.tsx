@@ -15,6 +15,7 @@ import { useClipboardTextCopyFeedback } from '@/hooks/clipboard/use-clipboard-te
 import { cn } from '@/lib/class-names'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
+import type { HostedTerminalQuickCommand } from '@/lib/terminal/quick-commands/terminal-quick-command-host-collections'
 import { Badge } from '../../ui/badge'
 import { Button } from '../../ui/button'
 import { RepoBadgeMark } from '../../repo/RepoBadgeLabel'
@@ -203,32 +204,32 @@ function QuickCommandsEmptyState({
 }
 
 export function QuickCommandsList({
-  commands,
+  hasCommands,
   visibleCommands,
   hasQuery,
   repoById,
   onEdit,
   onRemove
 }: {
-  commands: TerminalQuickCommand[]
-  visibleCommands: TerminalQuickCommand[]
+  hasCommands: boolean
+  visibleCommands: HostedTerminalQuickCommand[]
   hasQuery: boolean
   repoById: Map<string, QuickCommandRepo>
-  onEdit: (command: TerminalQuickCommand) => void
-  onRemove: (command: TerminalQuickCommand) => void
+  onEdit: (entry: HostedTerminalQuickCommand) => void
+  onRemove: (entry: HostedTerminalQuickCommand) => void
 }): React.JSX.Element {
   if (visibleCommands.length === 0) {
-    return <QuickCommandsEmptyState hasCommands={commands.length > 0} hasQuery={hasQuery} />
+    return <QuickCommandsEmptyState hasCommands={hasCommands} hasQuery={hasQuery} />
   }
   return (
     <div className="-mx-2 divide-y divide-border/50">
-      {visibleCommands.map((command) => (
+      {visibleCommands.map((entry) => (
         <QuickCommandRow
-          key={command.id}
-          command={command}
+          key={entry.key}
+          command={entry.command}
           repoById={repoById}
-          onEdit={onEdit}
-          onRemove={onRemove}
+          onEdit={() => onEdit(entry)}
+          onRemove={() => onRemove(entry)}
         />
       ))}
     </div>
