@@ -1,5 +1,28 @@
 import { parseExecutionHostId } from '../../../../shared/execution-host/execution-host'
 
+type RuntimeHostRetirementState = {
+  removedRuntimeEnvironmentIds?: ReadonlySet<string>
+  runtimeEnvironmentCatalogHydrated?: boolean
+  runtimeEnvironments?: readonly { id: string; compatibleEnvironmentIds?: readonly string[] }[]
+}
+
+export function isRetiredRuntimeEnvironment(
+  state: RuntimeHostRetirementState,
+  environmentId: string
+): boolean {
+  return (
+    state.removedRuntimeEnvironmentIds?.has(environmentId) === true ||
+    // Web pairing IDs belong to the client's single saved pairing.
+    (environmentId.startsWith('web-') &&
+      state.runtimeEnvironmentCatalogHydrated === true &&
+      state.runtimeEnvironments?.some(
+        (environment) =>
+          environment.id === environmentId ||
+          environment.compatibleEnvironmentIds?.includes(environmentId)
+      ) === false)
+  )
+}
+
 /** Match only explicitly removed runtime IDs; serving-local runtime stamps may never have belonged to this instance’s saved list, so absence cannot prove removal. */
 export function isRemovedRuntimeHostId(
   hostId: string | null | undefined,

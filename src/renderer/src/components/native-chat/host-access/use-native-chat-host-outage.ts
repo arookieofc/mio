@@ -1,5 +1,6 @@
 import { useCallback, useContext, useMemo, useState, useSyncExternalStore } from 'react'
 import { useAppStore } from '@/store'
+import { isRetiredRuntimeEnvironment } from '@/store/host-catalog/removed-runtime-host-rows'
 import { useRuntimeHostStatusSelector } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { useNativeChatPaneLifetimeEffect } from '../pane/ownership/native-chat-pane-lifetime'
 import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/execution-host'
@@ -26,6 +27,9 @@ export type {
 /** Use host connection state; the chat stream cannot establish host availability. */
 export function useNativeChatHostOutage(target: RuntimeClientTarget): NativeChatHostOutage | null {
   const environmentId = target.kind === 'environment' ? target.environmentId : null
+  const retired = useAppStore((s) =>
+    environmentId === null ? false : isRetiredRuntimeEnvironment(s, environmentId)
+  )
   const kind = useRuntimeHostStatusSelector(environmentId, (entry) =>
     environmentId === null
       ? null
@@ -56,17 +60,22 @@ export function useNativeChatHostOutage(target: RuntimeClientTarget): NativeChat
   )
   const earned = useSyncExternalStore(latch.subscribe, latch.read, latch.read)
   const earnedHere = earned?.environmentId === environmentId ? earned.kind : null
-  const shown = kind === 'offline' ? 'offline' : kind === null ? null : earnedHere
+  const shown = retired || kind === 'offline' ? 'offline' : kind === null ? null : earnedHere
   return useMemo(() => {
     if (environmentId === null) {
       return null
     }
     // The host's own verdict outranks a transport guess: a plain reconnect can't boot the distro.
-    if (stoppedDistro !== null) {
+    if (stoppedDistro !== null && !retired) {
       return { kind: 'stopped', environmentId, hostLabel: stoppedDistro, canReconnect: true }
     }
     return shown === null || hostLabel === null
       ? null
-      : { kind: shown, environmentId, hostLabel, canReconnect: shown === 'offline' && !refused }
-  }, [environmentId, hostLabel, refused, shown, stoppedDistro])
+      : {
+          kind: shown,
+          environmentId,
+          hostLabel,
+          canReconnect: shown === 'offline' && !refused && !retired
+        }
+  }, [environmentId, hostLabel, refused, retired, shown, stoppedDistro])
 }

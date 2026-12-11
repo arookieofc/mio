@@ -27,7 +27,10 @@ import {
 } from './state-equality-files'
 import { shouldRetainStructuredAgentSessionLaunchTab } from '@/lib/agent-session/launch/structured-agent-session-launch-registry'
 import { executionHostIdForSessionTabsOwner } from '../../native-chat/local-sessions/local-structured-session-owner'
-import { isAgentSessionTabOfAnotherHost } from '../identity/mirror-row-ownership'
+import {
+  isAgentSessionTabOfAnotherHost,
+  isAgentSessionTabOfRetiredHost
+} from '../identity/mirror-row-ownership'
 import { isUnlistedCreatedChat } from '@/lib/agent-session/launch/pane/structured-agent-session-unlisted-created-chats'
 import { prepareAgentTabSnapshot } from './agent-tab-snapshot'
 
@@ -206,6 +209,10 @@ export function prepareWebSessionTabsSnapshotBrowser(
   advanceWebSessionOpenFilesIndex(batchContext, nextOpenFiles, worktreeId)
   const retainedUnifiedTabs = currentUnifiedTabs.filter((tab) => {
     if (tab.contentType === 'agent-session') {
+      // Catalog retirement is independent of whether this frame can vouch for its own chats.
+      if (isAgentSessionTabOfRetiredHost(state, tab)) {
+        return false
+      }
       if (
         !claimedAgentSessionIds.has(tab.entityId) &&
         isAgentSessionTabOfAnotherHost(state, tab, snapshotExecutionHostId)
