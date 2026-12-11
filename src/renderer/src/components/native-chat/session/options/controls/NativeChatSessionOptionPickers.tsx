@@ -276,6 +276,8 @@ function SessionOptionPopover(props: {
         align="end"
         side="top"
         collisionPadding={8}
+        // Keep the model text on an opaque surface while the preview and search results repaint.
+        tone="solid"
         className="flex w-96 max-w-(--radix-popover-content-available-width) flex-col"
         onOpenAutoFocus={(event) => {
           const content = event.currentTarget
