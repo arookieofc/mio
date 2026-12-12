@@ -116,79 +116,84 @@ export function useRemoteRepo(
     [serverEnvironmentId]
   )
 
-  const handleAddRemoteRepo = useCallback(async () => {
-    if (!serverEnvironmentId || !selectedTargetId || !remotePath.trim()) {
-      return
-    }
-
-    const trimmedRemotePath = remotePath.trim()
-    const gen = ++remoteGenRef.current
-    setIsAddingRemote(true)
-    setRemoteError(null)
-    await runWithFinally(
-      async () => {
-        try {
-          const addedRepo = await addRuntimeSshRepo(serverEnvironmentId, {
-            connectionId: selectedTargetId,
-            remotePath: trimmedRemotePath
-          })
-          const { alreadyPresent, repo } = upsertAddedRepoWithProjectHostSetup(addedRepo, {
-            runtimeEnvironmentId: serverEnvironmentId
-          })
-
-          if (alreadyPresent) {
-            useAppStore.getState().clearMioHookTrustForRepo(repo.id)
-          }
-
-          if (!mountedRef.current || gen !== remoteGenRef.current) {
-            return
-          }
-          toast.success(
-            translate(
-              'auto.components.sidebar.AddRepoSteps.df8b0e6c22',
-              'Project added on SSH host'
-            ),
-            { description: repo.displayName }
-          )
-          // The repo is persisted; a non-authoritative SSH refresh must not strand the dialog.
-          const ownerOptions = worktreeRefreshOptions(serverEnvironmentId)
-          await fetchWorktrees(repo.id, ownerOptions)
-          if (!mountedRef.current || gen !== remoteGenRef.current) {
-            return
-          }
-          await onGitRepoReady(repo.id, ownerOptions.executionHostId)
-        } catch (err) {
-          const message = extractIpcErrorMessage(err, String(err))
-          if (message.includes('Not a valid git repository')) {
-            // Match local adds: confirm non-git feature limits before handing off to a folder workspace.
-            closeModal()
-            useAppStore.getState().openModal('confirm-non-git-folder', {
-              folderPath: trimmedRemotePath,
-              connectionId: selectedTargetId,
-              runtimeEnvironmentId: serverEnvironmentId
-            })
-            return
-          }
-          if (mountedRef.current && gen === remoteGenRef.current) {
-            setRemoteError(message)
-          }
-        }
-      },
-      () => {
-        if (mountedRef.current && gen === remoteGenRef.current) {
-          setIsAddingRemote(false)
-        }
+  const handleAddRemoteRepo = useCallback(
+    async (direct?: { targetId: string; path: string }) => {
+      const targetId = direct?.targetId ?? selectedTargetId
+      const path = direct?.path ?? remotePath
+      if ((!serverEnvironmentId && !direct) || !targetId || !path.trim()) {
+        return
       }
-    )
-  }, [
-    serverEnvironmentId,
-    selectedTargetId,
-    remotePath,
-    fetchWorktrees,
-    mountedRef,
-    closeModal,
-    onGitRepoReady
-  ])
+
+      const trimmedRemotePath = direct ? path : path.trim()
+      const gen = ++remoteGenRef.current
+      setIsAddingRemote(true)
+      setRemoteError(null)
+      await runWithFinally(
+        async () => {
+          try {
+            const addedRepo = await addRuntimeSshRepo(serverEnvironmentId, {
+              connectionId: targetId,
+              remotePath: trimmedRemotePath
+            })
+            const { alreadyPresent, repo } = upsertAddedRepoWithProjectHostSetup(addedRepo, {
+              runtimeEnvironmentId: serverEnvironmentId ?? undefined
+            })
+
+            if (alreadyPresent) {
+              useAppStore.getState().clearMioHookTrustForRepo(repo.id)
+            }
+
+            if (!mountedRef.current || gen !== remoteGenRef.current) {
+              return
+            }
+            toast.success(
+              translate(
+                'auto.components.sidebar.AddRepoSteps.df8b0e6c22',
+                'Project added on SSH host'
+              ),
+              { description: repo.displayName }
+            )
+            // The repo is persisted; a non-authoritative SSH refresh must not strand the dialog.
+            const ownerOptions = worktreeRefreshOptions(serverEnvironmentId, direct?.targetId)
+            await fetchWorktrees(repo.id, ownerOptions)
+            if (!mountedRef.current || gen !== remoteGenRef.current) {
+              return
+            }
+            await onGitRepoReady(repo.id, ownerOptions.executionHostId)
+          } catch (err) {
+            const message = extractIpcErrorMessage(err, String(err))
+            if (message.includes('Not a valid git repository')) {
+              // Match local adds: confirm non-git feature limits before handing off to a folder workspace.
+              closeModal()
+              useAppStore.getState().openModal('confirm-non-git-folder', {
+                folderPath: trimmedRemotePath,
+                connectionId: targetId,
+                runtimeEnvironmentId: serverEnvironmentId
+              })
+              return
+            }
+            if (mountedRef.current && gen === remoteGenRef.current) {
+              setRemoteError(message)
+            }
+          }
+        },
+        () => {
+          if (mountedRef.current && gen === remoteGenRef.current) {
+            setIsAddingRemote(false)
+          }
+        }
+      )
+    },
+    [
+      serverEnvironmentId,
+      selectedTargetId,
+      remotePath,
+      fetchWorktrees,
+      mountedRef,
+      closeModal,
+      onGitRepoReady
+    ]
+  )
 
   return {
     sshTargets: displayedSshTargets,

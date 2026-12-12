@@ -1,3 +1,4 @@
+import { directChatWorkspace } from '../../../ssh/direct/direct-ssh-chat'
 import { crewChatStatusChange } from '../../orchestration/crew/crew-changes'
 import { resolveHostStructuredAgentLaunchEnvironment } from '../launch/structured-agent-launch-support'
 import { ensureStructuredAgentSessionHost as installStructuredAgentSessionHost } from './structured-agent-session-runtime'
@@ -149,6 +150,8 @@ export async function ensureRuntimeStructuredAgentSessionHost(
       claimKeyId: context.claimKeyId,
       logger,
       ...context.structuredAgentCatalogDependencies(),
+      directWorkspace: (workspaceId) =>
+        directChatWorkspace(context.requireStore().getRepos(), workspaceId),
       ...context.botStructuredSessionHostDeps(() => context.requireStore()),
       claudeCliFlags: claudeCliFlagSupport,
       usageLimitAutoContinue: context.usageLimitAutoContinueHostDeps(),

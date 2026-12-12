@@ -1,3 +1,4 @@
+import { chatWorkingDirectory } from '../../../ssh/direct/direct-ssh-chat'
 import { AGY_USAGE_LIMIT_ACCOUNTS } from '../../../antigravity/agy-usage-limit-accounts'
 import { ensureStructuredAgentModelCatalogOwner } from '../model-catalog/structured-agent-model-catalog-wiring'
 import type { StructuredAgentModelCatalogDeps } from './structured-agent-runtime-registration-types'
@@ -51,7 +52,7 @@ export abstract class RuntimeStructuredAgentHost extends MioRuntimeWithStartTuiI
       stateDirectory: getProfileUserDataPath(),
       // Resolve plain folder workspaces as well as git worktrees.
       resolveWorkspacePath: async (workspaceId) =>
-        (await this.resolveRuntimeFileTarget(`id:${workspaceId}`)).worktree.path,
+        chatWorkingDirectory(await this.resolveRuntimeFileTarget(`id:${workspaceId}`)),
       resolveClaudeCommand: (options) =>
         resolveStructuredAgentCommand('claude', this.requireStore().getSettings(), options),
       resolveCodexCommand: (options) =>

@@ -1,3 +1,4 @@
+import { chatWorkingDirectory } from '../../../ssh/direct/direct-ssh-chat'
 import type { StructuredAgentId } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 import { structuredAgentRuntimeMetadata } from '../../agent-session/installation/structured-agent-runtime-metadata'
 import { getProfileUserDataPath } from '../../../mio-profiles/profile-storage-paths'
@@ -30,7 +31,7 @@ export abstract class MioRuntimeWithStructuredSessionAccountHome extends MioRunt
             purpose === 'launch'
               ? async () =>
                   hostLaunchDirectory ??
-                  (await this.resolveRuntimeFileTarget(worktree)).worktree.path
+                  (await chatWorkingDirectory(await this.resolveRuntimeFileTarget(worktree)))
               : null
         },
         {

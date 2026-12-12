@@ -269,6 +269,10 @@ export function buildAgentLaunchRouteInput(
 ): AgentLaunchRoutingInput {
   const { agent, workspace, tuiCustomization } = args
   const { executionHostId, hostCapabilities } = resolveAgentLaunchHost(store, workspace)
+  const localSshChat =
+    executionHostId === LOCAL_EXECUTION_HOST_ID &&
+    !!workspace.worktreeId &&
+    parseExecutionHostId(resolveExecutionHostId(store, workspace))?.kind === 'ssh'
   return {
     agent,
     settings: store.settings,
@@ -279,18 +283,16 @@ export function buildAgentLaunchRouteInput(
       ? { clientCapabilities: pairedHostClientCapabilities() }
       : {}),
     workspaceKind: workspace.kind,
-    projectExecutionKind: workspace.executionContext?.kind,
-    projectRuntime:
-      workspace.executionContext?.kind === 'host'
+    projectExecutionKind: localSshChat ? undefined : workspace.executionContext?.kind,
+    projectRuntime: localSshChat
+      ? undefined
+      : workspace.executionContext?.kind === 'host'
         ? workspace.executionContext.projectRuntime
         : resolveProjectRuntime(store, workspace, executionHostId),
     promptDelivery: args.promptDelivery,
     launchText: args.prompt,
-    nativeChatTranscriptIsLocalReadable: resolveTranscriptIsLocalReadable(
-      store,
-      workspace,
-      executionHostId
-    ),
+    nativeChatTranscriptIsLocalReadable:
+      localSshChat || resolveTranscriptIsLocalReadable(store, workspace, executionHostId),
     // Only custom cwd forces a terminal; workspace-root cwd follows the same rule as host agent-launch-mode.ts.
     startsOutsideWorkspaceRoot: tuiCustomization?.cwd?.trim()
       ? requestsCwdOutsideWorkspaceRootForWorkspace({

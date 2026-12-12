@@ -1,3 +1,6 @@
+import { chatWorkingDirectory, directChatTarget } from '../../../ssh/direct/direct-ssh-chat'
+import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import { getRepoMainWorktreeId } from '../../../../shared/worktree/id'
 import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
 import { resolveStructuredAgentSessionForkIntent } from '../../../native-chat/agent-session-wire/acquisition/structured-agent-session-fork-intent'
 import {
@@ -52,35 +55,28 @@ export abstract class MioRuntimeWithGetStructuredAgentSessionCreateSupport exten
   ): Promise<CreateSupport> {
     const at = { ...options, agent, runtime: this }
     if (typeof place === 'string') {
-      const target = () => this.resolveRuntimeFileTarget(place)
-      const location = await this.resolveStructuredAgentSessionLocation(place)
+      const target = await this.resolveRuntimeFileTarget(place)
+      if (directChatTarget(target.executionHostId) && agent !== 'codex' && agent !== 'claude') {
+        return { supported: false, reason: 'chat-program' }
+      }
+      const location = this.structuredAgentSessionLocationForTarget(target)
       return structuredAgentCreateSupportAt({
         ...at,
         location,
-        workspacePath: async () => (await target()).worktree.path
+        workspacePath: () => chatWorkingDirectory(target)
       })
     }
     const repo = await this.resolveRepoSelector(place.repo)
     const location = this.structuredAgentSessionLocationForRepo(repo)
-    return structuredAgentCreateSupportAt({ ...at, location, workspacePath: async () => repo.path })
-  }
-
-  /** Use this runtime's registered definition to pin account home; reads/create must not install the host just to inspect it. */
-  protected requireRegisteredStructuredAgent(agent: StructuredAgentId) {
-    const definition = structuredAgentRuntimeMetadata(agent)?.definition
-    if (!definition) {
-      throw agentSessionRefusalError('structured_agent_session_unsupported', {
-        reason: 'hostUnsupported'
-      })
-    }
-    return definition
-  }
-
-  /** Share new-chat selection between create and createSupport so client pickers show what create will run. */
-  structuredAgentSessionLaunchSeedOptions(
-    agent: StructuredAgentId
-  ): Record<string, string> | undefined {
-    return structuredLaunchSeedOptions(this.requireStore().getSettings(), agent)
+    return structuredAgentCreateSupportAt({
+      ...at,
+      location,
+      workspacePath: () =>
+        chatWorkingDirectory({
+          executionHostId: getRepoExecutionHostId(repo),
+          worktree: { id: getRepoMainWorktreeId(repo), path: repo.path }
+        })
+    })
   }
 
   async resolveStructuredAgentSessionCreateIntent(
@@ -111,7 +107,7 @@ export abstract class MioRuntimeWithGetStructuredAgentSessionCreateSupport exten
           )
         : undefined)
     const hostLaunchDirectory = isFloatingWorkspaceSelector(input.worktree)
-      ? (await this.resolveRuntimeFileTarget(input.worktree)).worktree.path
+      ? await chatWorkingDirectory(await this.resolveRuntimeFileTarget(input.worktree))
       : undefined
     // A fork runs where its source runs, and an adopted conversation where it was saved.
     const resolved = input.forkFrom
@@ -209,7 +205,7 @@ export abstract class MioRuntimeWithGetStructuredAgentSessionCreateSupport exten
       )
     }
     const workspaceCwd = resumeFrom
-      ? (await this.resolveRuntimeFileTarget(input.worktree)).worktree.path
+      ? await chatWorkingDirectory(await this.resolveRuntimeFileTarget(input.worktree))
       : ''
     const permissionMode = options?.[AGENT_CHAT_PERMISSION_MODE_OPTION_ID]
     const selectedAccountHome = await resolveAccountHome({ launchEnv, location }, permissionMode)

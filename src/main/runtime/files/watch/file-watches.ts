@@ -1,3 +1,4 @@
+import { watchDirectFiles } from '../../../ssh/direct/direct-ssh-file-events'
 import {
   getRuntimeFileWatcherLeases,
   registerRuntimeFileWatcherRelease
@@ -64,6 +65,12 @@ export class RuntimeFileWatches {
     }> => {
       const finishInstall = beginWatcherInstall(target.path, sshTargetId)
       try {
+        if (sshTargetId) {
+          return {
+            unsubscribe: watchDirectFiles(sshTargetId, target.path, callback),
+            rootPaths: [target.path]
+          }
+        }
         requireLocalRuntimeFileRoute(target)
         const rootPath = await resolveRuntimeAuthorizedPath(target.path, this.host.requireStore())
         const rootStats = await stat(rootPath)

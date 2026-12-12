@@ -201,6 +201,14 @@ export function codexStructuredLaunchPart(
               codexBotToolsThreadConfig(tools, await readCodexStdioToolNames(codexHome))
           )
         : null
+    if (tools.directSsh) {
+      if (!threadConfig?.['mcp_servers.mio_ssh.url']) {
+        throw new Error('The mio_ssh tool name is already in use.')
+      }
+      Object.assign(threadConfig, codexReadOnlyThreadConfig('reply-only'), {
+        'mcp_servers.mio_ssh.required': true
+      })
+    }
     // Codex saves a thread at its first turn; one that exchanged a turn lost its history, not nothing.
     // Turns written since this thread's creation fence ran on it, even before Codex echoed the send.
     const supersedeIfUnsaved =
@@ -226,9 +234,11 @@ export function codexStructuredLaunchPart(
         resumeThreadId,
         ...(supersedeIfUnsaved ? { supersedeIfUnsaved } : {}),
         // Own settings leaves a new thread to config and a resumed thread to its saved policy.
-        ...(basis.permissionMode === 'own'
-          ? {}
-          : { permissionPolicy: codexStructuredPermissionPolicy(basis.permissionMode ?? 'ask') }),
+        ...(tools.directSsh
+          ? { directSsh: true, permissionPolicy: codexStructuredPermissionPolicy('ask') }
+          : basis.permissionMode === 'own'
+            ? {}
+            : { permissionPolicy: codexStructuredPermissionPolicy(basis.permissionMode ?? 'ask') }),
         ...(model ? { model } : {}),
         ...(developerInstructions ? { developerInstructions } : {}),
         ...(visuals ? { visuals } : {}),

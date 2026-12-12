@@ -1,3 +1,4 @@
+import { getRepoMainWorktreeId } from '../../../../../shared/worktree/id'
 import {
   selectDetectedWorktreesByRepo,
   selectFolderWorkspaces,
@@ -57,6 +58,18 @@ export function resolveStructuredAgentSessionOwner(
   const executionHostId = normalizeStructuredChatHostId(
     getExecutionHostIdForWorktree(state, worktreeId)
   )
+  if (
+    parseExecutionHostId(executionHostId)?.kind === 'ssh' &&
+    state.repos?.some(
+      (repo) =>
+        repo.directSsh &&
+        repo.executionHostId === executionHostId &&
+        repo.path &&
+        getRepoMainWorktreeId({ id: repo.id, path: repo.path }) === worktreeId
+    )
+  ) {
+    return LOCAL_EXECUTION_HOST_ID
+  }
   return structuredAgentSessionTargetForHost(executionHostId) ? executionHostId : null
 }
 

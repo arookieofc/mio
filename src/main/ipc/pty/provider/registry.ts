@@ -1,3 +1,5 @@
+import { directPtyProviders, directPtyProvider } from '../../../ssh/direct/direct-ssh-pty'
+import { isDirectSshTarget } from '../../../ssh/direct/direct-ssh-workspace'
 import { LocalPtyProvider } from '../../../providers/local-pty/local-pty-provider'
 import type { IPtyProvider } from '../../../providers/pty/provider-contract'
 import {
@@ -47,7 +49,7 @@ export type RegisteredPtyProvider = {
 }
 
 export function registeredPtyProviders(): RegisteredPtyProvider[] {
-  return [{ provider: localProvider, hostId: LOCAL_EXECUTION_HOST_ID }]
+  return [{ provider: localProvider, hostId: LOCAL_EXECUTION_HOST_ID }, ...directPtyProviders()]
 }
 
 function ptyHostNotDispatchableMessage(hostId: ResolvedPtyHost): string {
@@ -73,6 +75,10 @@ export class PtyHostNotDispatchableError extends Error {
 export function getProvider(hostId: ExecutionHostId): IPtyProvider {
   if (hostId === LOCAL_EXECUTION_HOST_ID) {
     return localProvider
+  }
+  const id = getSshTargetIdForExecutionHost(hostId)
+  if (id && isDirectSshTarget(id)) {
+    return directPtyProvider(id)
   }
   throw new PtyHostNotDispatchableError(hostId)
 }

@@ -1,3 +1,4 @@
+import { directGitProvider } from '../../../ssh/direct/direct-ssh-git'
 import type { SourceControlAiSettingsInput } from '../../../../shared/source-control/ai/source-control-ai-operation-resolution'
 import {
   LOCAL_EXECUTION_HOST_ID,
@@ -82,9 +83,12 @@ export function requireLocalRuntimeGitRoute(
   return route
 }
 
-/** A provider for the target's own host; an `ssh:` host and a `runtime:` host both throw. */
 export function requireRuntimeGitProvider(target: RuntimeGitTarget): LocalGitProvider {
-  return requireLocalRuntimeGitRoute(target).createProvider({
+  const route = runtimeGitRouteForTarget(target)
+  if (route.kind === 'ssh') {
+    return directGitProvider(route.connectionId, target.worktree.path)
+  }
+  return route.createProvider({
     ...localGitOptionsForTarget(target),
     getSharedLinkPaths: () => (target.repo ? getWorktreeSharedLinkPaths(target.repo) : [])
   })

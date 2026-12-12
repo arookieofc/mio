@@ -1,3 +1,4 @@
+import { chatWorkingDirectory, directChatTarget } from '../../../ssh/direct/direct-ssh-chat'
 import { prepareStructuredWorkspaceAuthority } from './structured-workspace-authority'
 import type { AgentSessionExecutionLocation } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import { MioRuntimeWithStructuredSessionAccountHome } from './structured-session-account-home'
@@ -130,7 +131,10 @@ export abstract class StructuredSessionWorkspaceScope extends MioRuntimeWithStru
         ? (parseWslUncPath(place.workspacePath)?.distro ?? null)
         : null)
     return {
-      executionHostId: place.executionHostId,
+      executionHostId:
+        repo?.directSsh && directChatTarget(place.executionHostId)
+          ? LOCAL_EXECUTION_HOST_ID
+          : place.executionHostId,
       wslDistro,
       workspaceId: place.workspaceId,
       workspaceKind: folderWorkspace ? ('folder' as const) : ('git-worktree' as const)
@@ -172,7 +176,7 @@ export abstract class StructuredSessionWorkspaceScope extends MioRuntimeWithStru
         ? await this.resolveRuntimeFileTarget(selector)
         : this.structuredAgentCatalogTarget(selector)
       return target && isNativeLocalLocation(this.structuredAgentSessionLocationForTarget(target))
-        ? target.worktree.path
+        ? await chatWorkingDirectory(target)
         : null
     } catch {
       return null
@@ -183,7 +187,7 @@ export abstract class StructuredSessionWorkspaceScope extends MioRuntimeWithStru
   async resolveStructuredAgentSessionLocalWorkspacePath(worktreeSelector: string) {
     const target = await this.resolveRuntimeFileTarget(worktreeSelector)
     return isNativeLocalLocation(this.structuredAgentSessionLocationForTarget(target))
-      ? target.worktree.path
+      ? chatWorkingDirectory(target)
       : null
   }
 }

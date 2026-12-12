@@ -1,3 +1,5 @@
+import { advanceSshConnectionGeneration } from '../../ssh/connection/authority/ssh-connection-generation'
+import { getSshProviderAuthority } from '../../ssh/connection/authority/ssh-provider-authority'
 import type {
   SshConnectionState,
   SshManagedServerStatus
@@ -43,7 +45,12 @@ import {
 
 function withServerStatus(state: SshConnectionState): SshConnectionState {
   const managedServer = getSshHostServerStatus(state.targetId)
-  return managedServer && state.status === 'connected' ? { ...state, managedServer } : state
+  if (state.status !== 'connected') {
+    return state
+  }
+  return managedServer
+    ? { ...state, managedServer }
+    : { ...state, ...getSshProviderAuthority(state.targetId) }
 }
 
 function shouldPublishSshTargetState(sshStore: SshConnectionStore, targetId: string): boolean {
@@ -83,6 +90,9 @@ export function startMiodSshHost(args: {
         runtime.invalidateSshWorktreeScanCache(targetId)
         return
       }
+      if (state.status === 'connected') {
+        advanceSshConnectionGeneration(targetId)
+      }
       runtime.notifySshStateChanged(targetId, withServerStatus(state))
       portForwards?.handleStateChange(targetId, state)
     },
@@ -120,9 +130,11 @@ export function startMiodSshHost(args: {
         if (
           !args.desktop ||
           !shouldPublishSshTargetState(sshStore, targetId) ||
-          (options?.automatic && target.managedServerRemoved)
+          (!target.miodFence && !options?.deployServer)
         ) {
-          return connection.getState()
+          clearSshHostServerStatus(targetId)
+          runtime.notifySshStateChanged(targetId, withServerStatus(connection.getState()))
+          return withServerStatus(connection.getState())
         }
         const publish = (status: SshManagedServerStatus): void => {
           if (!signal.aborted) {
@@ -130,10 +142,16 @@ export function startMiodSshHost(args: {
             runtime.notifySshStateChanged(targetId, withServerStatus(connection.getState()))
           }
         }
-        publish({ kind: 'setting-up', phase: 'deploying' })
-        const status = await connectSshMiod(target, connection, signal, publish)
+        const deployServer = options?.deployServer === true
+        publish({ kind: 'setting-up', phase: deployServer ? 'deploying' : 'connecting' })
+        const status = await connectSshMiod(target, connection, signal, publish, deployServer)
         signal.throwIfAborted()
-        publish(status)
+        if (status) {
+          publish(status)
+        } else {
+          clearSshHostServerStatus(targetId)
+          runtime.notifySshStateChanged(targetId, withServerStatus(connection.getState()))
+        }
         return withServerStatus(connection.getState())
       })()
       connectInFlight.set(targetId, { promise, controller })

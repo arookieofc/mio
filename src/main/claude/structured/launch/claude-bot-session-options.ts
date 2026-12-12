@@ -32,6 +32,9 @@ export async function claudeBotSessionOptions(
   // Managed settings that refuse --mcp-config would stop Claude starting; it starts without them.
   const toolsOff = tools.servers.length > 0 && refused.mcpConfig
   // Only a bot's own tools are announced off; the host list's go quietly (its settings page says why).
+  if (tools.directSsh && toolsOff) {
+    throw new Error('Claude managed settings block SSH workspace tools.')
+  }
   const ownOff = toolsOff && tools.servers.length > tools.hostNames.size
   const instructions = ownOff
     ? [own, botToolsOffInstruction("your organization's Claude Code managed settings refuse them")]
@@ -41,6 +44,9 @@ export async function claudeBotSessionOptions(
   return {
     ...(instructions
       ? { systemPrompt: { type: 'preset', preset: 'claude_code', append: instructions } }
+      : {}),
+    ...(tools.directSsh
+      ? { tools: [], strictMcpConfig: true, settings: { disableAllHooks: true } }
       : {}),
     ...(basis.readOnly ? claudeReadOnlyOptions(basis.readOnly) : {}),
     // The user's own CLI may predate reading MCP servers from initialize, the SDK's planned default.

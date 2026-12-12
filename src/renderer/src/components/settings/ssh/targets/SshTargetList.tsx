@@ -25,7 +25,7 @@ type SshTargetListProps = {
   testingIds: ReadonlySet<string>
   busyActionForTarget: (targetId: string) => SshTargetBusyAction | undefined
   selection: SshTargetSelection
-  onConnect: (targetId: string) => void | Promise<void>
+  onConnect: (targetId: string, deployServer?: boolean) => void | Promise<void>
   onDisconnect: (targetId: string) => void | Promise<void>
   onTest: (targetId: string) => void | Promise<void>
   onEdit: (target: SshTarget) => void

@@ -376,6 +376,8 @@ export default React.memo(function AddRepoDialog({ hosted }: AddRepoDialogProps)
           setRemotePath(value)
           setRemoteError(null)
         }}
+        directHost={hostSelection.selectedParsedHost}
+        onCancelDirect={closeModal}
         onAddRemoteRepo={handleAddRemoteRepo}
         onConnectTarget={handleConnectTarget}
         onCloneUrlChange={changeCloneUrl}

@@ -1,3 +1,6 @@
+import { directGitProvider } from '../../../ssh/direct/direct-ssh-git'
+import { isDirectSshTarget, remotePaths } from '../../../ssh/direct/direct-ssh-workspace'
+import { getRegisteredSshState } from '../../../ssh/targets/ssh-target-registry'
 import { MioRuntimeWithReadKittyFile } from '../../files/paths/mio-runtime-read-kitty-file'
 import type { RuntimeWorkspaceRepoScanRefresh } from './workspace-repo-scan-refresh'
 import type { ResolvedWorktree } from './runtime-worktree-path-identity'
@@ -282,9 +285,25 @@ export abstract class RuntimeWorkspaceCatalog extends MioRuntimeWithReadKittyFil
       repo,
       projectRuntimeByRepoId
     )
-    // Why: this process serves no SSH git, so an SSH repo answers from its stored rows.
     if (sshConnectionId) {
-      return { ok: false, worktrees: this.listStoredWorktreesForResolution(repo) }
+      const worktrees = this.listStoredWorktreesForResolution(repo)
+      if (
+        isDirectSshTarget(sshConnectionId) &&
+        getRegisteredSshState(sshConnectionId)?.status === 'connected' &&
+        repo.directSsh
+      ) {
+        const paths = remotePaths(repo.path)
+        const listed = await directGitProvider(sshConnectionId, repo.path)
+          .listWorktrees(repo.path)
+          .catch(() => [])
+        const main = listed.find(
+          (row) => paths.isAbsolute(row.path) && paths.relative(repo.path, row.path) === ''
+        )
+        if (main) {
+          return { ok: true, worktrees: [{ ...main, path: repo.path, isMainWorktree: true }] }
+        }
+      }
+      return { ok: false, worktrees }
     }
     return await this.readRepoWorktreeCatalog(
       repo,

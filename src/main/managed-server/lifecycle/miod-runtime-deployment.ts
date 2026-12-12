@@ -65,12 +65,13 @@ export async function connectSshMiod(
   target: SshTarget,
   connection: SshConnection,
   signal: AbortSignal,
-  report: ReportSetup
-): Promise<SshManagedServerStatus> {
+  report: ReportSetup,
+  deployServer: boolean
+): Promise<SshManagedServerStatus | null> {
   const setup = trackSshSetup(connection, signal, report)
   try {
     return await runTargetLifecycle(target.id, () =>
-      provisionServer(target, connection, setup.transport, setup.signal, report)
+      provisionServer(target, connection, setup.transport, setup.signal, report, deployServer)
     )
   } catch (error) {
     signal.throwIfAborted()
@@ -107,8 +108,9 @@ async function provisionServer(
   connection: SshConnection,
   transport: MiodHostTransport,
   signal: AbortSignal,
-  report: ReportSetup
-): Promise<SshManagedServerStatus> {
+  report: ReportSetup,
+  deployServer: boolean
+): Promise<SshManagedServerStatus | null> {
   const userDataPath = getProfileUserDataPath()
   const { targetStore, claims } = requireManagedMiodInfrastructure()
   const environments = await listEnvironments(userDataPath, { recoverBlankStore: true })
@@ -129,6 +131,18 @@ async function provisionServer(
     report({ kind: 'setting-up', phase: 'connecting' })
     await ensureMiodManagedTunnel(userDataPath, registered.id)
     return { kind: 'managed', environmentId: registered.id }
+  }
+  if (!deployServer) {
+    // Only an interrupted empty-host install can be released without a migration journal.
+    if (
+      !owner ||
+      current.miodProvisioning?.requestId !== owner ||
+      !claims.release(target.id, owner)
+    ) {
+      throw new Error('SSH registration is reserved for another server')
+    }
+    await claims.flush()
+    return null
   }
   const environmentId = owner ?? current.miodProvisioning?.requestId ?? randomUUID()
   const name = current.miodProvisioning?.name ?? current.label

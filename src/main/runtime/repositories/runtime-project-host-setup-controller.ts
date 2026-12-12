@@ -1,3 +1,7 @@
+import {
+  registerDirectProject,
+  type DirectSshProjectRequest
+} from '../../ssh/direct/direct-ssh-workspace'
 import type {
   Project,
   ProjectHostSetup,
@@ -139,12 +143,16 @@ export class RuntimeProjectHostSetupController {
     return this.completeSetup(args, repo, repoWasCreated, folderRemote)
   }
 
-  /** Keep repo.addRemote registered for older clients, but refuse unserved SSH targets with guidance for adding them on the right host. */
-  addSshRepo(args: { connectionId: string }): Promise<Repo> {
-    if (!this.deps.getStore()) {
+  async addSshRepo(args: DirectSshProjectRequest): Promise<Repo> {
+    const store = this.deps.getStore()
+    if (!store) {
       throw new Error('runtime_unavailable')
     }
-    throw new SshHostNotServedError(args.connectionId, SERVER_SSH_PROJECT_ADD_UNAVAILABLE_MESSAGE)
+    const repo = await registerDirectProject(store, args)
+    this.deps.invalidateResolvedWorktrees()
+    this.deps.invalidateWorktreeScan(repo.id)
+    this.deps.notifyReposChanged()
+    return repo
   }
 
   async setupClone(args: ProjectHostSetupCloneArgs): Promise<ProjectHostSetupResult> {

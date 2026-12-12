@@ -231,6 +231,12 @@ export function useAddRepoHostSelection({
         if (state?.status !== 'connected') {
           return false
         }
+        if (!state.managedServer && !sshAlias) {
+          setSelectedAddProjectHostId(hostId)
+          setStep('add')
+          setHostSelectorOpen(false)
+          return true
+        }
         if (state.managedServer?.kind !== 'managed') {
           toast.error(
             sshConnectFailureText(

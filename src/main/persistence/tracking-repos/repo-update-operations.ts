@@ -103,6 +103,7 @@ export class RepoUpdatePersistenceOperations {
         | 'worktreeBasePath'
         | 'kind'
         | 'folderUpgradeGitRootPath'
+        | 'directSsh'
         | 'executionHostId'
         | 'symlinkPaths'
         | 'dictationTerms'

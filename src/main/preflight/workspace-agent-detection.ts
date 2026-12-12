@@ -1,3 +1,4 @@
+import { isDirectSshTarget } from '../ssh/direct/direct-ssh-workspace'
 import { isFolderRepo } from '../../shared/repository/repo-kind'
 import type { ProjectLaunchContext } from '../../shared/rpc-contract/preflight/preflight-params'
 import { isTuiAgent } from '../../shared/agent-launch/catalog/tui-agent-config'
@@ -100,7 +101,7 @@ export function resolveWorkspaceAgentDetectionHost(
     return HOST_DEFAULT_AGENT_DETECTION
   }
   if (resolved.kind === 'ssh') {
-    return resolved
+    return isDirectSshTarget(resolved.connectionId) ? HOST_DEFAULT_AGENT_DETECTION : resolved
   }
   const projectRuntime = resolveLocalWorkspaceRuntime(store, resolved.repo, resolved.path)
   return projectRuntime
@@ -179,6 +180,9 @@ export async function detectAgentsOnHost(
   options?: InstalledAgentDetectionOptions
 ): Promise<string[]> {
   // Unserved hosts are unverifiable; [] would falsely cache no installed agents.
+  if (host.kind === 'ssh' && isDirectSshTarget(host.connectionId)) {
+    host = HOST_DEFAULT_AGENT_DETECTION
+  }
   if (host.kind === 'ssh') {
     throw new SshHostNotServedError(host.connectionId)
   }
@@ -198,6 +202,9 @@ export async function refreshAgentsOnHost(
   options?: InstalledAgentDetectionOptions,
   userInitiated = false
 ): Promise<RefreshAgentsResult> {
+  if (host.kind === 'ssh' && isDirectSshTarget(host.connectionId)) {
+    host = HOST_DEFAULT_AGENT_DETECTION
+  }
   if (host.kind === 'ssh') {
     throw new SshHostNotServedError(host.connectionId)
   }
