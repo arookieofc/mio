@@ -41,7 +41,7 @@ export function MagpieGroupRulesEditor({
 }: MagpieGroupRulesEditorProps): React.JSX.Element {
   const t = useTranslate()
   const [adding, setAdding] = useState(false)
-  const [useModel, setUseModel] = useState(memberIds[0] ?? '')
+  const [targetModel, setTargetModel] = useState(memberIds[0] ?? '')
   const [tokens, setTokens] = useState('')
   const [effort, setEffort] = useState('none')
   const [agents, setAgents] = useState('')
@@ -52,7 +52,7 @@ export function MagpieGroupRulesEditor({
   const [compact, setCompact] = useState(false)
 
   const submitAddRule = (): void => {
-    const models = useModel
+    const models = targetModel
       .split(',')
       .map((item) => item.trim())
       .filter((item) => item.length > 0)
@@ -102,8 +102,8 @@ export function MagpieGroupRulesEditor({
           variant="outline"
           disabled={busy}
           onClick={() => {
-            if (!adding && !useModel && memberIds[0]) {
-              setUseModel(memberIds[0])
+            if (!adding && !targetModel && memberIds[0]) {
+              setTargetModel(memberIds[0])
             }
             setAdding((prev) => !prev)
           }}
@@ -185,7 +185,7 @@ export function MagpieGroupRulesEditor({
               {t('settings.magpie.groups.ruleUseModel', 'Route to model(s)')}
             </Label>
             {memberIds.length > 0 ? (
-              <Select value={useModel} onValueChange={setUseModel}>
+              <Select value={targetModel} onValueChange={setTargetModel}>
                 <SelectTrigger size="sm" className="w-full">
                   <SelectValue
                     placeholder={t('settings.magpie.groups.pickMember', 'Choose a member...')}
@@ -203,8 +203,8 @@ export function MagpieGroupRulesEditor({
             <Input
               id="magpie-rule-use"
               density="compact"
-              value={useModel}
-              onChange={(e) => setUseModel(e.target.value)}
+              value={targetModel}
+              onChange={(e) => setTargetModel(e.target.value)}
               placeholder={t('settings.magpie.groups.ruleUsePlaceholder', 'provider/model')}
             />
           </div>
@@ -323,7 +323,7 @@ export function MagpieGroupRulesEditor({
             <Button
               type="button"
               size="xs"
-              disabled={busy || useModel.trim().length === 0}
+              disabled={busy || targetModel.trim().length === 0}
               onClick={submitAddRule}
             >
               {t('settings.magpie.groups.ruleSubmit', 'Add rule')}

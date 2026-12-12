@@ -50,11 +50,12 @@ describe('startMagpieLogStream', () => {
     child.stdout.write('\u001b[32mline 1 sk-secret-12345')
     child.stdout.write(' done\u001b[0m\nline 2 Bearer tok_abc987\n')
 
-    await new Promise((resolve) => setTimeout(resolve, 10))
-    expect(events).toEqual([
-      { type: 'ready' },
-      { type: 'lines', lines: ['line 1 sk-\u2026 done', 'line 2 Bearer \u2026'] }
-    ])
+    await vi.waitFor(() => {
+      expect(events).toEqual([
+        { type: 'ready' },
+        { type: 'lines', lines: ['line 1 sk-\u2026 done', 'line 2 Bearer \u2026'] }
+      ])
+    })
 
     controller.abort()
     expect(terminateImpl).toHaveBeenCalledTimes(1)
@@ -103,32 +104,33 @@ describe('startMagpieAccountLoginStream', () => {
     child.stdout.write('Open https://acme.ghe.com/login/device and enter code ABCD-1234\n')
     child.markClosed(0, null)
 
-    await new Promise((resolve) => setTimeout(resolve, 20))
-    expect(events).toEqual([
-      { type: 'started', agent: 'copilot' },
-      {
-        type: 'output',
-        line: 'Open https://acme.ghe.com/login/device and enter code ABCD-1234',
-        authUrl: 'https://acme.ghe.com/login/device',
-        deviceCode: 'ABCD-1234'
-      },
-      {
-        type: 'done',
-        ok: true,
-        message: 'Account signed in.',
-        accounts: [
-          {
-            agent: 'copilot',
-            user: 'octocat',
-            plan: 'pro',
-            active: true,
-            on: true,
-            windows: [],
-            readAt: null
-          }
-        ]
-      }
-    ])
+    await vi.waitFor(() => {
+      expect(events).toEqual([
+        { type: 'started', agent: 'copilot' },
+        {
+          type: 'output',
+          line: 'Open https://acme.ghe.com/login/device and enter code ABCD-1234',
+          authUrl: 'https://acme.ghe.com/login/device',
+          deviceCode: 'ABCD-1234'
+        },
+        {
+          type: 'done',
+          ok: true,
+          message: 'Account signed in.',
+          accounts: [
+            {
+              agent: 'copilot',
+              user: 'octocat',
+              plan: 'pro',
+              active: true,
+              on: true,
+              windows: [],
+              readAt: null
+            }
+          ]
+        }
+      ])
+    })
   })
 
   it('rejects host option on non-copilot agents and terminates on abort', async () => {
