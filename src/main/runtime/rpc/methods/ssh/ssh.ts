@@ -55,7 +55,8 @@ export const SSH_METHODS = [
     handler: async (params) => {
       try {
         const state = await connectRegisteredSshTarget(params.targetId, {
-          automatic: params.automatic === true
+          automatic: params.automatic === true,
+          deployServer: params.deployServer === true && !params.automatic
         })
         return { state: getPublicSshState(state) }
       } catch {

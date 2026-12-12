@@ -1,7 +1,11 @@
 import { MioRuntimeWithCloseMobileSessionTab } from '../../session-lifecycle/close/close-mobile-session-tab'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { RuntimeMobileSessionTabsSnapshot } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
+import { directChatWorkspace } from '../../../ssh/direct/direct-ssh-chat'
+import {
+  LOCAL_EXECUTION_HOST_ID,
+  getSshTargetIdForExecutionHost
+} from '../../../../shared/execution-host/execution-host'
 import { retireStructuredAgentSessionTabFrom } from './structured-agent-session-tab-retirement'
 import { chatTabChangesMatchingIndex } from './structured-agent-session-tab-index-seed'
 import { chatTabId, type ChatTabChange } from './agent-session-tab-layout'
@@ -36,6 +40,17 @@ export function restoredChatTabChanges(
 }
 
 export abstract class MioRuntimeWithStructuredSessionTabProjection extends MioRuntimeWithCloseMobileSessionTab {
+  private presentsLocalChat(worktreeId: string): boolean {
+    const host = this.workspaceSessions.tryGetHostId(worktreeId)
+    if (host === LOCAL_EXECUTION_HOST_ID) {
+      return true
+    }
+    const targetId = host && getSshTargetIdForExecutionHost(host)
+    return (
+      !!targetId && directChatWorkspace(this.requireStore().getRepos(), worktreeId)?.id === targetId
+    )
+  }
+
   protected passiveStructuredSessionTabChangeEligible(change: ChatTabChange): boolean {
     const host = getStructuredAgentSessionHost()
     if ('open' in change) {
@@ -65,7 +80,7 @@ export abstract class MioRuntimeWithStructuredSessionTabProjection extends MioRu
     for (const [worktreeId, snapshot] of this.mobileSessionTabsByWorktree) {
       if (
         (expectedWorktreeId && expectedWorktreeId !== worktreeId) ||
-        this.workspaceSessions.tryGetHostId(worktreeId) !== LOCAL_EXECUTION_HOST_ID
+        !this.presentsLocalChat(worktreeId)
       ) {
         continue
       }
@@ -99,7 +114,7 @@ export abstract class MioRuntimeWithStructuredSessionTabProjection extends MioRu
     if (
       !record ||
       record.location.executionHostId !== LOCAL_EXECUTION_HOST_ID ||
-      this.workspaceSessions.tryGetHostId(record.location.workspaceId) !== LOCAL_EXECUTION_HOST_ID
+      !this.presentsLocalChat(record.location.workspaceId)
     ) {
       throw new Error('Chat presentation scope is unavailable')
     }

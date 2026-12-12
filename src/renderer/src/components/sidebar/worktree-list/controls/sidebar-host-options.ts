@@ -37,6 +37,7 @@ import type { WslHostStatus } from '../../../../../../shared/remote-runtime/wsl-
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import { sshConnectFailureText } from '@/ssh/ssh-host-server-status-copy'
+import { settingUpLabel } from '@/ssh/ssh-host-server-setup-copy'
 import {
   getWslHostRowDetail,
   getWslHostRowHealth,
@@ -61,6 +62,7 @@ export type SidebarHostOption = {
   vmState?: ExecutionHostVmState
   // Host headers use this status to describe authentication requirements.
   connectionStatus?: SshConnectionStatus
+  sshSetup?: Extract<SshConnectionState['managedServer'], { kind: 'setting-up' }>
   aliasHostIds?: readonly ExecutionHostId[]
   mergedIntoHostId?: ExecutionHostId
   /** Set on a WSL host's row: the distro its Mio server runs in. */
@@ -142,9 +144,23 @@ export function buildSidebarHostOptions(
     if (host.kind === 'ssh') {
       const targetId = decodeURIComponent(host.id.slice('ssh:'.length))
       const state = args.sshConnectionStates?.get(targetId)
+      const server = state?.managedServer
       // Disconnected hosts remain listed when configured or still referenced by projects.
       return {
         ...host,
+        ...(server?.kind === 'setting-up'
+          ? {
+              health: 'connecting' as const,
+              detail: settingUpLabel(server.phase, host.label, t),
+              sshSetup: server
+            }
+          : {}),
+        ...(server?.kind === 'relay' && !server.bridged
+          ? {
+              health: 'error' as const,
+              failureReason: sshConnectFailureText(state, host.detail, t)
+            }
+          : {}),
         ...(host.health === 'error' && state
           ? { failureReason: sshConnectFailureText(state, state.error?.trim() || host.detail, t) }
           : {}),

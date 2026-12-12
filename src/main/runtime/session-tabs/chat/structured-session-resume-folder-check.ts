@@ -1,3 +1,5 @@
+import { agentSessionRefusalError } from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
+import { chatWorkingDirectory } from '../../../ssh/direct/direct-ssh-chat'
 import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
 import { structuredLaunchSeedOptions } from '../../../../shared/native-chat/input/session-options/native-chat-session-option-defaults'
 import type { StructuredAgentId } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
@@ -11,6 +13,24 @@ import {
 import { StructuredSessionWorkspaceScope } from './structured-session-workspace-scope'
 
 export abstract class MioRuntimeWithStructuredResumeFolderCheck extends StructuredSessionWorkspaceScope {
+  /** Use this runtime's registered definition to pin account home; reads/create must not install the host just to inspect it. */
+  protected requireRegisteredStructuredAgent(agent: StructuredAgentId) {
+    const definition = structuredAgentRuntimeMetadata(agent)?.definition
+    if (!definition) {
+      throw agentSessionRefusalError('structured_agent_session_unsupported', {
+        reason: 'hostUnsupported'
+      })
+    }
+    return definition
+  }
+
+  /** Share new-chat selection between create and createSupport so client pickers show what create will run. */
+  structuredAgentSessionLaunchSeedOptions(
+    agent: StructuredAgentId
+  ): Record<string, string> | undefined {
+    return structuredLaunchSeedOptions(this.requireStore().getSettings(), agent)
+  }
+
   /** Create's other-folder refusal for a resume, asked before a client closes the terminal running
    *  the conversation. Finds the transcript as create does; anything else is left to create. */
   async assertStructuredAdoptionFolder(
@@ -53,7 +73,9 @@ export abstract class MioRuntimeWithStructuredResumeFolderCheck extends Structur
     const settings = this.requireStore().getSettings()
     const launchEnv = this.structuredAgentLaunchEnv(agent, settings)
     const location = await this.resolveStructuredAgentSessionLocation(worktreeSelector)
-    const workspaceCwd = (await this.resolveRuntimeFileTarget(worktreeSelector)).worktree.path
+    const workspaceCwd = await chatWorkingDirectory(
+      await this.resolveRuntimeFileTarget(worktreeSelector)
+    )
     const permissionMode = structuredLaunchSeedOptions(
       { ...settings, agentLaunchChoices: undefined },
       agent

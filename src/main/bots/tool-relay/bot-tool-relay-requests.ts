@@ -47,3 +47,14 @@ export function readBody(req: IncomingMessage): Promise<Buffer> {
     })
   })
 }
+
+export function assertRelayHost(req: IncomingMessage, port: number) {
+  const host = req.headers.host
+  // A browser page can reach loopback too; Mio's agents send no Origin and name this address.
+  if (
+    req.headers.origin !== undefined ||
+    (host !== `127.0.0.1:${port}` && host !== `localhost:${port}`)
+  ) {
+    throw new RelayRefusal(403, 'Not allowed.')
+  }
+}

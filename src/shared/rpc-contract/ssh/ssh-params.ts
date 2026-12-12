@@ -13,7 +13,8 @@ export { SshTarget }
 // Why `automatic`: a client's background connect must not lift the host's cancelled sign-in.
 export const SshConnect = lazyZodSchema(() =>
   SshTarget.extend({
-    automatic: z.boolean().optional()
+    automatic: z.boolean().optional(),
+    deployServer: z.boolean().optional()
   })
 )
 

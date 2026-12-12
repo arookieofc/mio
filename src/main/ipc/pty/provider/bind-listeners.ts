@@ -1,3 +1,5 @@
+import { directPtyEvents } from '../../../ssh/direct/direct-ssh-pty'
+import type { IPtyProvider } from '../../../providers/pty/provider-contract'
 import { isCurrentPtyExit, ptyOwnership } from './ownership-state'
 import { wslBridgePtyPresence } from '../../../agent-hooks/wsl-relay/wsl-bridge-pty-presence'
 import {
@@ -73,65 +75,66 @@ export function bindProviderListeners(session: PtyIpcSession): void {
   )
 
   // Feed the runtime unless the emitting provider already did via configure().
-  setLocalDataUnsub(
-    localProvider.onData((payload) => {
-      const rawLength = payload.sequenceChars ?? payload.data.length
-      const outputSeq = payload.runtimeFed
-        ? session.runtime?.getPtyOutputSequence(payload.id)
-        : session.runtime?.onPtyData(
-            payload.id,
-            payload.data,
-            Date.now(),
-            rawLength,
-            payload.transformed
-          )
-      session.acceptPtyDataForRenderer(payload, outputSeq)
-    })
-  )
-  setLocalExitUnsub(
-    localProvider.onExit((payload) => {
-      if (!isCurrentPtyExit(payload)) {
+  const data: Parameters<IPtyProvider['onData']>[0] = (payload) => {
+    const rawLength = payload.sequenceChars ?? payload.data.length
+    const outputSeq = payload.runtimeFed
+      ? session.runtime?.getPtyOutputSequence(payload.id)
+      : session.runtime?.onPtyData(
+          payload.id,
+          payload.data,
+          Date.now(),
+          rawLength,
+          payload.transformed
+        )
+    session.acceptPtyDataForRenderer(payload, outputSeq)
+  }
+  const exit: Parameters<IPtyProvider['onExit']>[0] = (payload) => {
+    if (!isCurrentPtyExit(payload)) {
+      return
+    }
+    // Its distro's hook relay may idle out once no bridge terminal remains.
+    wslBridgePtyPresence.noteExited(payload.id)
+    const syntheticExit = session.consumeSyntheticKillExit(payload.id, payload.incarnationId)
+    // Daemon restart replaces processes while their panes survive.
+    const settleRestartStop = payload.replacedByRestart
+      ? session.runtime?.intentionalPtyStops?.mark(
+          payload.id,
+          'replaced',
+          payload.incarnationId ?? null
+        )
+      : undefined
+    try {
+      if (!payload.runtimeFed) {
+        const viewShown = MIO_LAYOUT_OWNER_IS_MAIN && visibleRendererPtys.has(payload.id)
+        clearProviderPtyState(payload.id, { exitProven: true })
+        ptyOwnership.delete(payload.id)
+        if (syntheticExit) {
+          session.runtime?.markPtyStopRequested(payload.id)
+        }
+        session.runtime?.onPtyExit(payload.id, payload.code, payload.incarnationId, {
+          providerExitObserved: true,
+          ...(viewShown ? { viewShown } : {}),
+          ...(payload.cause ? { cause: payload.cause } : {}),
+          ...(payload.hostLost ? { hostLost: true } : {})
+        })
+      }
+      // Control replies may overtake stream data; physical exit must still retire late output.
+      if (syntheticExit) {
         return
       }
-      // Its distro's hook relay may idle out once no bridge terminal remains.
-      wslBridgePtyPresence.noteExited(payload.id)
-      const syntheticExit = session.consumeSyntheticKillExit(payload.id, payload.incarnationId)
-      // Daemon restart replaces processes while their panes survive.
-      const settleRestartStop = payload.replacedByRestart
-        ? session.runtime?.intentionalPtyStops?.mark(
-            payload.id,
-            'replaced',
-            payload.incarnationId ?? null
-          )
-        : undefined
-      try {
-        if (!payload.runtimeFed) {
-          const viewShown = MIO_LAYOUT_OWNER_IS_MAIN && visibleRendererPtys.has(payload.id)
-          clearProviderPtyState(payload.id, { exitProven: true })
-          ptyOwnership.delete(payload.id)
-          if (syntheticExit) {
-            session.runtime?.markPtyStopRequested(payload.id)
-          }
-          session.runtime?.onPtyExit(payload.id, payload.code, payload.incarnationId, {
-            providerExitObserved: true,
-            ...(viewShown ? { viewShown } : {}),
-            ...(payload.cause ? { cause: payload.cause } : {}),
-            ...(payload.hostLost ? { hostLost: true } : {})
-          })
-        }
-        // Control replies may overtake stream data; physical exit must still retire late output.
-        if (syntheticExit) {
-          return
-        }
-        // Exit cause belongs to runtime records; preserve the renderer event contract.
-        session.sendPtyExitToRenderer({
-          id: payload.id,
-          code: payload.code,
-          ...(payload.incarnationId ? { incarnationId: payload.incarnationId } : {})
-        })
-      } finally {
-        settleRestartStop?.(true)
-      }
-    })
-  )
+      // Exit cause belongs to runtime records; preserve the renderer event contract.
+      session.sendPtyExitToRenderer({
+        id: payload.id,
+        code: payload.code,
+        ...(payload.incarnationId ? { incarnationId: payload.incarnationId } : {})
+      })
+    } finally {
+      settleRestartStop?.(true)
+    }
+  }
+  const sources = [localProvider, directPtyEvents]
+  const dataListeners = sources.map((source) => source.onData(data))
+  const exitListeners = sources.map((source) => source.onExit(exit))
+  setLocalDataUnsub(() => dataListeners.forEach((remove) => remove()))
+  setLocalExitUnsub(() => exitListeners.forEach((remove) => remove()))
 }

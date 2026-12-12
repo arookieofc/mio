@@ -1,5 +1,11 @@
-import type { SshConnectionState } from '../../../shared/remote-runtime/ssh/ssh-types'
+import { advanceSshConnectionGeneration } from '../../ssh/connection/authority/ssh-connection-generation'
+import { getSshProviderAuthority } from '../../ssh/connection/authority/ssh-provider-authority'
+import type {
+  SshConnectionState,
+  SshManagedServerStatus
+} from '../../../shared/remote-runtime/ssh/ssh-types'
 import { isOwnedSshTargetId } from '../../../shared/execution-host/execution-host'
+import { withTimeoutResult } from '../../../shared/concurrency/promise-timeout-fallback'
 import type { BackendServiceCleanup } from '../../backend/service-composition'
 import type { Store } from '../../persistence/loading-store/store'
 import type { MioRuntimeService } from '../../runtime/mio-runtime'
@@ -23,6 +29,29 @@ import {
   setSshTargetRegistryStore
 } from '../../ssh/targets/ssh-target-registry'
 import { isRuntimeOwnedSshTarget } from '../../ssh/targets/ssh-target-runtime-ownership'
+import {
+  assertSshMiodRemovable,
+  connectSshMiod
+} from '../../managed-server/lifecycle/miod-runtime-deployment'
+import {
+  closeMiodManagedTunnelsForTarget,
+  shutdownMiodManagedTunnels
+} from '../../managed-server/lifecycle/miod-managed-tunnel'
+import {
+  clearSshHostServerStatus,
+  getSshHostServerStatus,
+  setSshHostServerStatus
+} from '../../ssh/host-server/ssh-host-server-status'
+
+function withServerStatus(state: SshConnectionState): SshConnectionState {
+  const managedServer = getSshHostServerStatus(state.targetId)
+  if (state.status !== 'connected') {
+    return state
+  }
+  return managedServer
+    ? { ...state, managedServer }
+    : { ...state, ...getSshProviderAuthority(state.targetId) }
+}
 
 function shouldPublishSshTargetState(sshStore: SshConnectionStore, targetId: string): boolean {
   const target = sshStore.getTarget(targetId)
@@ -33,6 +62,7 @@ function shouldPublishSshTargetState(sshStore: SshConnectionStore, targetId: str
 export function startMiodSshHost(args: {
   runtime: MioRuntimeService
   store: Store
+  desktop?: boolean
   registerCleanup: (cleanup: BackendServiceCleanup) => void
 }): void {
   if (getSshTargetRegistryStore()) {
@@ -43,7 +73,16 @@ export function startMiodSshHost(args: {
   const sshStore = new SshConnectionStore(store)
   installSshRuntimeCredentialBridge(runtime, registerCleanup)
 
-  const connectInFlight = new Map<string, Promise<SshConnectionState>>()
+  const connectInFlight = new Map<
+    string,
+    { promise: Promise<SshConnectionState>; controller: AbortController }
+  >()
+  const removing = new Set<string>()
+  const cancelConnect = (targetId: string): void => {
+    connectInFlight.get(targetId)?.controller.abort()
+    connectInFlight.delete(targetId)
+    clearSshHostServerStatus(targetId)
+  }
   let portForwards: ReturnType<typeof installMiodSshPortForwards> | null = null
   const manager = new SshConnectionManager({
     onStateChange: (targetId, state) => {
@@ -51,7 +90,10 @@ export function startMiodSshHost(args: {
         runtime.invalidateSshWorktreeScanCache(targetId)
         return
       }
-      runtime.notifySshStateChanged(targetId, state)
+      if (state.status === 'connected') {
+        advanceSshConnectionGeneration(targetId)
+      }
+      runtime.notifySshStateChanged(targetId, withServerStatus(state))
       portForwards?.handleStateChange(targetId, state)
     },
     onCredentialRequest: (targetId, kind, detail, echo, signal) =>
@@ -69,7 +111,7 @@ export function startMiodSshHost(args: {
   setSshTargetRegistryHandlers({
     connect: async (targetId, options) => {
       const target = sshStore.getTarget(targetId)
-      if (!target) {
+      if (!target || removing.has(targetId)) {
         throw new Error(`SSH target "${targetId}" not found`)
       }
       if (options?.automatic !== true) {
@@ -78,35 +120,65 @@ export function startMiodSshHost(args: {
       }
       const existing = connectInFlight.get(targetId)
       if (existing) {
-        return existing
+        return existing.promise
       }
+      const controller = new AbortController()
+      const { signal } = controller
       const promise = (async (): Promise<SshConnectionState> => {
-        await manager.connect(target)
-        return (
-          manager.getState(targetId) ?? {
-            targetId,
-            status: 'connected',
-            error: null,
-            reconnectAttempt: 0
+        const connection = await manager.connect(target)
+        signal.throwIfAborted()
+        if (
+          !args.desktop ||
+          !shouldPublishSshTargetState(sshStore, targetId) ||
+          (!target.miodFence && !options?.deployServer)
+        ) {
+          clearSshHostServerStatus(targetId)
+          runtime.notifySshStateChanged(targetId, withServerStatus(connection.getState()))
+          return withServerStatus(connection.getState())
+        }
+        const publish = (status: SshManagedServerStatus): void => {
+          if (!signal.aborted) {
+            setSshHostServerStatus(targetId, status)
+            runtime.notifySshStateChanged(targetId, withServerStatus(connection.getState()))
           }
-        )
+        }
+        const deployServer = options?.deployServer === true
+        publish({ kind: 'setting-up', phase: deployServer ? 'deploying' : 'connecting' })
+        const status = await connectSshMiod(target, connection, signal, publish, deployServer)
+        signal.throwIfAborted()
+        if (status) {
+          publish(status)
+        } else {
+          clearSshHostServerStatus(targetId)
+          runtime.notifySshStateChanged(targetId, withServerStatus(connection.getState()))
+        }
+        return withServerStatus(connection.getState())
       })()
-      connectInFlight.set(targetId, promise)
+      connectInFlight.set(targetId, { promise, controller })
       try {
         return await promise
       } finally {
-        if (connectInFlight.get(targetId) === promise) {
+        if (connectInFlight.get(targetId)?.promise === promise) {
           connectInFlight.delete(targetId)
         }
       }
     },
-    getState: (targetId) => manager.getState(targetId) ?? undefined,
+    getState: (targetId) => {
+      const state = manager.getState(targetId)
+      return state ? withServerStatus(state) : undefined
+    },
     disconnect: async (targetId) => {
       markSshUserDisconnected(targetId)
       clearSshCredentialDeclined(targetId)
-      connectInFlight.delete(targetId)
+      const pending = connectInFlight.get(targetId)
+      if (pending && getSshHostServerStatus(targetId)?.kind === 'setting-up') {
+        // Let the installer release its own lock over SSH before closing the transport.
+        pending.controller.abort()
+        await withTimeoutResult(pending.promise, 10_000)
+      }
+      cancelConnect(targetId)
       const hadConnection = manager.getConnection(targetId) !== undefined
-      await manager.disconnect(targetId)
+      await Promise.all([manager.disconnect(targetId), closeMiodManagedTunnelsForTarget(targetId)])
       if (!hadConnection && shouldPublishSshTargetState(sshStore, targetId)) {
         runtime.notifySshStateChanged(targetId, {
           targetId,
@@ -125,23 +197,47 @@ export function startMiodSshHost(args: {
       return { target: added, repoReadoptions }
     },
     update: (targetId, updates) => {
+      if (connectInFlight.has(targetId) || removing.has(targetId)) {
+        throw new Error('Wait for SSH connection setup to finish before editing the host.')
+      }
       clearSshCredentialDeclined(targetId)
       return sshStore.updateTarget(targetId, { ...updates, source: 'manual' })
     },
     remove: async (targetId) => {
-      connectInFlight.delete(targetId)
-      clearSshCredentialDeclined(targetId)
-      clearSshUserDisconnected(targetId)
-      await portForwards?.removeTarget(targetId)
-      await manager.disconnect(targetId)
-      sshStore.removeTarget(targetId)
+      if (removing.has(targetId)) {
+        throw new Error('SSH host removal is already in progress.')
+      }
+      removing.add(targetId)
+      try {
+        const pending = connectInFlight.get(targetId)
+        if (pending) {
+          cancelConnect(targetId)
+          await manager.disconnect(targetId)
+          await pending.promise.catch(() => undefined)
+        }
+        await assertSshMiodRemovable(sshStore.getTarget(targetId))
+        clearSshHostServerStatus(targetId)
+        clearSshCredentialDeclined(targetId)
+        clearSshUserDisconnected(targetId)
+        await portForwards?.removeTarget(targetId)
+        await closeMiodManagedTunnelsForTarget(targetId)
+        await manager.disconnect(targetId)
+        sshStore.removeTarget(targetId)
+      } finally {
+        removing.delete(targetId)
+      }
     }
   })
 
   registerCleanup(async () => {
-    connectInFlight.clear()
+    const pending = Array.from(connectInFlight.values(), (entry) => entry.promise)
+    for (const target of sshStore.listTargets()) {
+      cancelConnect(target.id)
+    }
+    await shutdownMiodManagedTunnels()
     await portForwards?.cleanup()
     await manager.disconnectAll()
+    await Promise.allSettled(pending)
     setSshConnectionManagerResolver(null)
     setSshTargetRegistryHandlers({ connect: null, getState: null, disconnect: null })
     setSshTargetMutations(null)

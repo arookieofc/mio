@@ -148,7 +148,9 @@ export function AddProjectMenuOpenContent({
           preserveWorkspaceBoardOpen={preserveWorkspaceBoardOpen}
         />
       </div>
-      {ACTION_ITEMS.map(({ action, Icon, label, showShortcut }) => (
+      {ACTION_ITEMS.filter(
+        ({ action }) => hostSelection.selectedParsedHost?.kind !== 'ssh' || action === 'browse'
+      ).map(({ action, Icon, label, showShortcut }) => (
         <DropdownMenuItem
           key={action}
           ref={action === 'browse' ? browseItemRef : undefined}

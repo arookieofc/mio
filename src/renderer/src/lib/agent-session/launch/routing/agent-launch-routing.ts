@@ -14,6 +14,7 @@ export type AgentLaunchRoute = 'structured-native-chat' | 'terminal-tui'
 export type AgentLaunchRoutingInput = {
   agent: TuiAgent
   preferredSurface?: 'chat'
+  localSshChat?: boolean
   settings: NativeChatDefaultSettings | null | undefined
   executionHostId: string
   /** Capabilities of the target host; `null` = not yet established. */

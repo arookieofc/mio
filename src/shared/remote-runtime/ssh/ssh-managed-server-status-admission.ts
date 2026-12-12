@@ -59,7 +59,9 @@ export function admitSshManagedServerStatus(value: unknown): {
   }
   if (value.kind === 'setting-up' && 'phase' in value) {
     const phase = SSH_MANAGED_SERVER_PHASES.find((entry) => entry === value.phase)
-    return phase ? { managedServer: { kind: 'setting-up', phase } } : {}
+    const bytes = 'uploadedBytes' in value ? value.uploadedBytes : undefined
+    const progress = isNonNegativeSafeInteger(bytes) ? { uploadedBytes: bytes } : {}
+    return phase ? { managedServer: { kind: 'setting-up', phase, ...progress } } : {}
   }
   if (value.kind !== 'relay' || !('reason' in value)) {
     return {}

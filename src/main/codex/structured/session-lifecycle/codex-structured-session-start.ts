@@ -98,10 +98,17 @@ export async function openCodexStructuredSession(
   )
   current()
   // A read-only thread opens only with every MCP server its config has turned off.
-  const mcpOff = launch.readOnly
-    ? await waitForPromiseWithSignal(codexReadOnlyMcpOff(connection, launch.cwd), openInput.signal)
-    : null
+  const mcpOff =
+    launch.readOnly || launch.directSsh
+      ? await waitForPromiseWithSignal(
+          codexReadOnlyMcpOff(connection, launch.cwd),
+          openInput.signal
+        )
+      : null
   current()
+  if (launch.directSsh && mcpOff && 'mcp_servers.mio_ssh.enabled' in mcpOff) {
+    throw new Error('The mio_ssh tool name is already in use.')
+  }
   const threadLaunch = await waitForPromiseWithSignal(
     withCodexSkillRootsThreadConfig(
       connection,

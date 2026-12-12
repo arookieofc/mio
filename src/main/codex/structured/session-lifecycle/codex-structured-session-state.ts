@@ -42,6 +42,7 @@ export type CodexStructuredLaunch = CodexBotLaunchOptions & {
   resumeThreadId: string | null
   /** Replace an unsaved thread created by this session; never supersede a proven resume. */
   supersedeIfUnsaved?: boolean
+  directSsh?: boolean
   permissionPolicy?: CodexStructuredPermissionPolicy
   /** Open on the chosen model to avoid a first-turn switch. */
   model?: string

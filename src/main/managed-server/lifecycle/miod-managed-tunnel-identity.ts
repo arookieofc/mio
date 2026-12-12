@@ -1,4 +1,9 @@
-import type { PairedRuntimeConnection } from '../../../shared/remote-runtime/pairing/paired-runtime-connection'
+import { parsePairingCode } from '../../../shared/remote-runtime/pairing/pairing'
+import {
+  pairedRuntimeConnectionFromOffer,
+  type PairedRuntimeConnection
+} from '../../../shared/remote-runtime/pairing/paired-runtime-connection'
+import { MIOD_MANAGED_REMOTE_PORT } from '../../../shared/remote-runtime/miod-lifecycle/miod-managed-runtime'
 import {
   isRecoverableRemoteRuntimeConnectionError,
   toRemoteRuntimeClientErrorLike
@@ -9,6 +14,9 @@ import {
   type KnownRuntimeEnvironment
 } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import { verifyRuntimePairingIdentity } from '../../runtime/hosts/identity/runtime-environment-identity-verification'
+import type { ServeReadiness } from '../../server/serve-readiness'
+import { miodBoundPort } from './miod-managed-bound-port'
+import { tunneledMiodPairingCode } from './miod-tunneled-pairing'
 import { MiodManagedPairingRepairFailedError } from './miod-managed-pairing-repair-failure'
 import { quotePosixShellUnlessPlain } from '../../../shared/shell/launch/shell-argument-quoting'
 import { RUNTIME_SERVER_REPLACED_STATUS_CODE } from '../../../shared/remote-runtime/host-status/runtime-host-status'
@@ -185,4 +193,41 @@ export function verifyManagedMiodTunnelIdentity(
   return verifyMiodPairingIdentity(getPreferredPairedRuntimeConnection(environment), {
     runtimeId: null
   })
+}
+
+/** Fresh deploys have no saved pairing; reread readiness after foreign answers to follow port changes. */
+export function deployedMiodTunnelChecks(
+  initial: ServeReadiness,
+  rereadReadiness: () => Promise<ServeReadiness>
+) {
+  let readiness = initial
+  let verified = false
+  return {
+    verifiedReadiness: () => {
+      // Existing tunnels may survive a temporarily unreachable server. First pairing needs proof.
+      if (!verified) {
+        throw new Error('Mio Server did not answer through the SSH tunnel.')
+      }
+      return readiness
+    },
+    remotePort: miodBoundPort(initial) ?? MIOD_MANAGED_REMOTE_PORT,
+    rereadRemotePort: async () => {
+      readiness = await rereadReadiness()
+      return miodBoundPort(readiness) ?? MIOD_MANAGED_REMOTE_PORT
+    },
+    verify: async (localPort: number): Promise<MiodTunnelIdentity> => {
+      const pairing = parsePairingCode(tunneledMiodPairingCode(readiness, localPort))
+      if (!pairing) {
+        return {
+          verdict: 'foreign',
+          detail: 'This host’s Mio server published an invalid pairing.'
+        }
+      }
+      const identity = await verifyMiodPairingIdentity(pairedRuntimeConnectionFromOffer(pairing), {
+        runtimeId: readiness.runtimeId || null
+      })
+      verified = identity.verdict === 'verified'
+      return identity
+    }
+  }
 }

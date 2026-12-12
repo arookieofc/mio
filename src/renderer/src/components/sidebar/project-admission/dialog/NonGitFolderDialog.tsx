@@ -25,7 +25,6 @@ import { addRuntimeSshRepo } from '@/runtime/hosts/ssh/runtime-ssh-target-manage
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 
-// Only the paired server can add folder projects on its own SSH host.
 async function addSshFolderProject(args: {
   connectionId: string
   runtimeEnvironmentId: string | null
@@ -35,7 +34,10 @@ async function addSshFolderProject(args: {
   repo: Repo
   ownerOptions: ReturnType<typeof worktreeRefreshOptions>
 }> {
-  if (!args.runtimeEnvironmentId) {
+  if (
+    !args.runtimeEnvironmentId &&
+    useAppStore.getState().sshConnectionStates.get(args.connectionId)?.status !== 'connected'
+  ) {
     throw new Error(
       translate(
         'auto.components.sidebar.NonGitFolderDialog.sshConnectionUnavailable',
@@ -52,9 +54,12 @@ async function addSshFolderProject(args: {
   })
   return {
     repo: upsertAddedRepoWithProjectHostSetup(added, {
-      runtimeEnvironmentId: args.runtimeEnvironmentId
+      runtimeEnvironmentId: args.runtimeEnvironmentId ?? undefined
     }).repo,
-    ownerOptions: worktreeRefreshOptions(args.runtimeEnvironmentId)
+    ownerOptions: worktreeRefreshOptions(
+      args.runtimeEnvironmentId,
+      args.runtimeEnvironmentId ? null : args.connectionId
+    )
   }
 }
 

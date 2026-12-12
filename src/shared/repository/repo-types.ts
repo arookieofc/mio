@@ -60,6 +60,8 @@ export type Repo = {
   hookSettings?: RepoHookSettings
   editorFormatter?: EditorFormatter
   /** SSH target ID for remote repos. null/undefined = local. */
+  /** SSH project registered by this client, with chats owned by its local runtime. */
+  directSsh?: true
   connectionId?: string | null
   /** Runtime-host repos otherwise resemble local repos (connectionId: null); retain their explicit execution owner. */
   executionHostId?: 'local' | `ssh:${string}` | `runtime:${string}` | null

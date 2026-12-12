@@ -5,7 +5,11 @@ import { getExecutionHostIdForWorktree } from '@/lib/workspace/ownership/worktre
 import { runtimeEnvironmentIdForWorkspaceOwner } from '@/lib/workspace/ownership/resolve-owner'
 import type { WorktreeRuntimeOwnerState } from '@/lib/workspace/ownership/worktree-runtime-owner-state'
 import { getResolvedExecutionHostIdForWorktree } from '@/lib/workspace/ownership/resolved-worktree-execution-host'
-import { parseExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+import { structuredChatWorkspaceHost } from '@/lib/workspace/ownership/structured-chat-workspace-host'
+import {
+  LOCAL_EXECUTION_HOST_ID,
+  parseExecutionHostId
+} from '../../../../../../shared/execution-host/execution-host'
 import { parseWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
 import type { AgentDetectionTarget } from './useDetectedAgents'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../../shared/workspace/identity/floating-workspace-id'
@@ -53,7 +57,10 @@ export function getAgentDetectionTargetKeyForWorktree(
   }
   const executionHost = parseExecutionHostId(getExecutionHostIdForWorktree(state, worktreeId))
   if (executionHost?.kind === 'ssh') {
-    return `ssh:${executionHost.targetId}`
+    return structuredChatWorkspaceHost(state.repos, worktreeId, LOCAL_EXECUTION_HOST_ID) ===
+      executionHost.id
+      ? AGENT_DETECTION_LOCAL_TARGET_KEY
+      : `ssh:${executionHost.targetId}`
   }
   if (executionHost?.kind === 'runtime') {
     return getRuntimeAgentDetectionTargetKey(executionHost.environmentId, worktreeId)

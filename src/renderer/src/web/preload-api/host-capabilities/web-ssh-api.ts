@@ -124,7 +124,9 @@ export function createSshApi(): NonNullable<Partial<PreloadApi>['ssh']> {
     connect: async (args) => {
       const { state } = await callRuntimeResult<{ state: SshConnectionState | null }>(
         'ssh.connect',
-        { targetId: args.targetId, automatic: args.automatic }
+        { targetId: args.targetId, automatic: args.automatic, deployServer: args.deployServer },
+        // First connect can include interactive authentication, runtime transfer and activation.
+        900_000
       )
       return state
     },

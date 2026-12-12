@@ -23,7 +23,7 @@ export class SshTargetManagementUnservedError extends Error {
 let sshStore: SshConnectionStore | null = null
 type ConnectSshTarget = (
   targetId: string,
-  options?: { automatic?: boolean }
+  options?: { automatic?: boolean; deployServer?: boolean }
 ) => Promise<SshConnectionState>
 
 let registeredConnectSshTarget: ConnectSshTarget | null = null
@@ -51,7 +51,7 @@ export function setSshTargetRegistryHandlers(handlers: {
 /** `automatic`: no user asked for this connect, so a cancelled sign-in stays cancelled. */
 export async function connectRegisteredSshTarget(
   targetId: string,
-  options?: { automatic?: boolean }
+  options?: { automatic?: boolean; deployServer?: boolean }
 ): Promise<SshConnectionState> {
   if (!registeredConnectSshTarget) {
     // No SSH stack must report unserved, never masquerade as an unreachable/exited target.

@@ -41,6 +41,10 @@ export async function launchAddProjectMenuAction({
   }
 
   const parsedHost = parseExecutionHostId(hostId)
+  if (parsedHost?.kind === 'ssh') {
+    onOpenEntryRequest({ id: allocateEntryRequestId(), kind: 'browse-runtime', hostId })
+    return
+  }
   if (parsedHost?.kind === 'local') {
     const paths = await window.api.repos.pickFolders()
     if (paths.length === 0) {

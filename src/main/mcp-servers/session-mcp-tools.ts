@@ -38,6 +38,19 @@ export class SessionMcpTools {
   // A private member makes the type nominal: a plain object with the same fields isn't one.
   declare private readonly nominal: true
 
+  static ssh(agent: string, url: string, token: string) {
+    const claude = agent === 'claude'
+    const authorization = claude ? `Bearer \${${MCP_TOKEN_ENV}}` : `Bearer ${token}`
+    return new SessionMcpTools(
+      [{ name: 'mio_ssh', transport: 'http', url, headers: { authorization } }],
+      claude ? { [MCP_TOKEN_ENV]: token } : {},
+      {},
+      true,
+      new Set(),
+      true
+    )
+  }
+
   private constructor(
     readonly servers: readonly BotToolServer[],
     /** Added to the CLI's environment. */
@@ -47,7 +60,8 @@ export class SessionMcpTools {
     /** Some server goes through the relay, so the CLI must reach loopback directly. */
     readonly relayed: boolean,
     /** Which of `servers` came from the host's list, which the `/mcp` tray shows as Mio's. */
-    readonly hostNames: ReadonlySet<string>
+    readonly hostNames: ReadonlySet<string>,
+    readonly directSsh = false
   ) {}
 
   /**

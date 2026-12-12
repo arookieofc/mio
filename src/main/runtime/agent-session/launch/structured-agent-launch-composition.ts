@@ -1,3 +1,4 @@
+import { directChatLaunch } from '../../../ssh/direct/direct-ssh-chat'
 // Compose shared admission, cwd, environment, visuals and child sealing; agent parts add only agent-specific inputs and never set cwd/sealed env.
 
 import { toolFreeSession, type ReadOnlySessionMode } from '../../../bots/bot-look-around-policy'
@@ -32,6 +33,7 @@ export type StructuredAgentLaunchSources = {
     AgentSessionRecordStore,
     'selectWritableRecord' | 'requireWritableRecord' | 'pinLaunchDirectory'
   >
+  directWorkspace?: StructuredAgentAdapterContext['deps']['directWorkspace']
   resolveWorkspacePath: (workspaceId: string) => Promise<string>
   resolveBaseEnvironment: () => Promise<Record<string, string>>
   /** The base environment with the user's overlay for `agent` laid over it. */
@@ -189,6 +191,7 @@ async function composedPart<L>(
   StructuredAgentLaunchPart<L> & { cwd: string; launchEnv: () => Record<string, string> }
 > {
   const record = admittedRecord(definition, sources.store, identity.sessionId)
+  const direct = directChatLaunch(sources, record)
   const launchEnv = once(() => sources.resolveAgentLaunchEnv?.(definition.agent) ?? {})
   const launchDirectory = once(() => resolveAgentSessionLaunchDirectory(sources, record))
   const readEnvironments = () => ({
@@ -214,21 +217,26 @@ async function composedPart<L>(
       let read: Promise<string | null> | null = null
       return (linkedSkills: string | null = null) =>
         (read ??= (async () =>
-          sources.resolveInstructions
-            ? sources.resolveInstructions(
-                record,
-                await launchDirectory(),
-                linkedSkills,
-                definition.instructionsEachStart
-              )
-            : linkedSkills)())
+          direct
+            ? 'This is a remote SSH workspace. Use only mio_ssh tools for all workspace operations, including reading AGENTS.md, editing, Git, builds and tests. The local launch folder is empty. If SSH fails, ask the user to reconnect.'
+            : sources.resolveInstructions
+              ? sources.resolveInstructions(
+                  record,
+                  await launchDirectory(),
+                  linkedSkills,
+                  definition.instructionsEachStart
+                )
+              : linkedSkills)())
     })(),
     // A read-only session gets none: Look around keeps every tool off.
-    toolServers: once(async () =>
-      readOnly || !sources.resolveToolServers
-        ? SessionMcpTools.none
-        : sources.resolveToolServers(record, await launchDirectory())
-    ),
+    toolServers: once(async () => {
+      if (readOnly) {
+        return SessionMcpTools.none
+      }
+      return direct
+        ? direct.tools()
+        : (sources.resolveToolServers?.(record, await launchDirectory()) ?? SessionMcpTools.none)
+    }),
     linkedSkills: once(async () =>
       toolFree
         ? NO_LINKED_SKILLS
@@ -315,6 +323,7 @@ export function structuredAgentLaunchSources(
   const { deps } = context
   return {
     store: context.store,
+    directWorkspace: deps.directWorkspace,
     resolveWorkspacePath: deps.resolveWorkspacePath,
     resolveBaseEnvironment: context.environment.resolveBaseEnvironment,
     resolveAgentEnvironment: context.environment.resolveAgentEnvironment,

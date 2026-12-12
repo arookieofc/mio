@@ -1,3 +1,4 @@
+import { SshToolRelay } from './ssh-tool-relay'
 // Mio's loopback relay for bots' HTTP tools: a bot's agent sends each call to 127.0.0.1 with its own
 // token, and Mio adds the tool's saved headers or its own sign-in's token and streams it to the
 // real server and back. A host list command server Mio runs once is reached through it too.
@@ -26,7 +27,7 @@ import {
   relayToolPath,
   type RelayFolders
 } from './bot-tool-relay-grants'
-import { header, readBody, RelayRefusal } from './bot-tool-relay-requests'
+import { assertRelayHost, header, readBody, RelayRefusal } from './bot-tool-relay-requests'
 import * as answers from './bot-tool-relay-sign-in-answer'
 import {
   sendUpstream,
@@ -53,11 +54,12 @@ export class BotToolRelay {
   private port = 0
   private listening: Promise<number> | null = null
   private stopListeningForEnds: (() => void) | null = null
+  private readonly admission = new RelayAdmission()
+  readonly sshTools = new SshToolRelay(() => this.listen(), this.admission)
   private readonly grants = new RelayGrants()
   /** Which upstream session identity an MCP session was made under, so a changed one starts over. */
   private readonly sessions = new BoundedMap<string, string>({ maxEntries: MAX_TRACKED_SESSIONS })
   private readonly problems = new BoundedMap<string, string>({ maxEntries: MAX_TRACKED_PROBLEMS })
-  private readonly admission = new RelayAdmission()
 
   constructor(
     private readonly fetchUpstream: RelayFetch,
@@ -103,6 +105,7 @@ export class BotToolRelay {
     this.server = null
     this.port = 0
     this.listening = null
+    this.sshTools.clear()
     this.grants.clear()
     this.sessions.clear()
     this.problems.clear()
@@ -148,14 +151,10 @@ export class BotToolRelay {
     let call: RelayCall | null = null
     let label = ''
     try {
-      const port = this.port
-      const host = req.headers.host
-      // A browser page can reach loopback too; Mio's agents send no Origin and name this address.
-      if (
-        req.headers.origin !== undefined ||
-        (host !== `127.0.0.1:${port}` && host !== `localhost:${port}`)
-      ) {
-        throw new RelayRefusal(403, 'Not allowed.')
+      assertRelayHost(req, this.port)
+      if (req.url === '/ssh') {
+        await this.sshTools.handle(req, res)
+        return
       }
       const match = relayToolPath(req.url ?? '')
       if (!match) {

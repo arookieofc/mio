@@ -80,7 +80,7 @@ type SshTargetCardProps = {
   busyAction?: SshTargetBusyAction
   selected?: boolean
   onSelectClick?: (targetId: string, shiftKey: boolean) => void
-  onConnect: (targetId: string) => void | Promise<void>
+  onConnect: (targetId: string, deployServer?: boolean) => void | Promise<void>
   onDisconnect: (targetId: string) => void | Promise<void>
   onTest: (targetId: string) => void | Promise<void>
   onEdit: (target: SshTarget) => void
@@ -283,6 +283,18 @@ export function SshTargetCard({
               <Pencil />
               {t('auto.components.settings.SshTargetCard.edit', 'Edit…')}
             </DropdownMenuItem>
+            {!servedByMioServer && (
+              <DropdownMenuItem
+                disabled={hasActionInFlight || testing || isConnectingSshStatus(status)}
+                onSelect={() => {
+                  setActionInFlight('connect')
+                  void Promise.resolve(onConnect(target.id, true)).finally(clearActionInFlight)
+                }}
+              >
+                <PlugZap />
+                {t('auto.components.settings.SshTargetCard.deployServer', 'Install Mio Server')}
+              </DropdownMenuItem>
+            )}
             <SshTargetServerMenuItems
               target={target}
               state={state}

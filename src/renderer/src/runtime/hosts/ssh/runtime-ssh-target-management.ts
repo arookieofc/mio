@@ -75,9 +75,18 @@ export function browseRuntimeSshDirectory(
 }
 
 export async function addRuntimeSshRepo(
-  environmentId: string,
+  environmentId: string | null,
   args: { connectionId: string; remotePath: string; displayName?: string; kind?: 'git' | 'folder' }
 ): Promise<Repo> {
+  if (environmentId === null) {
+    const { repo } = await callRuntimeRpc<{ repo: Repo }>(
+      { kind: 'local' },
+      'repo.addRemote',
+      args,
+      { timeoutMs: 35_000 }
+    )
+    return repo
+  }
   const result = await callSshTargetManagement<{ repo: Repo }>(
     environmentId,
     'repo.addRemote',

@@ -1,3 +1,4 @@
+import { structuredChatWorkspaceHost } from '@/lib/workspace/ownership/structured-chat-workspace-host'
 import {
   selectDetectedWorktreesByRepo,
   selectFolderWorkspaces,
@@ -57,6 +58,13 @@ export function resolveStructuredAgentSessionOwner(
   const executionHostId = normalizeStructuredChatHostId(
     getExecutionHostIdForWorktree(state, worktreeId)
   )
+  if (
+    parseExecutionHostId(executionHostId)?.kind === 'ssh' &&
+    structuredChatWorkspaceHost(state.repos, worktreeId, LOCAL_EXECUTION_HOST_ID) ===
+      executionHostId
+  ) {
+    return LOCAL_EXECUTION_HOST_ID
+  }
   return structuredAgentSessionTargetForHost(executionHostId) ? executionHostId : null
 }
 

@@ -1,3 +1,4 @@
+import { structuredChatWorkspaceHost } from '@/lib/workspace/ownership/structured-chat-workspace-host'
 import type { AgentPaneThread } from '@/components/activity/threads/activity-thread-types'
 import type { AllAgentPaneThreadsStoreData } from '@/components/activity/threads/use-agent-pane-thread-store-data'
 import { isExecutionHostAliasForWorktree } from '@/lib/workspace/ownership/worktree-execution-host-alias'
@@ -36,13 +37,14 @@ export function includeProjectChatHistory(
     if (shown.has(paneKey) || (clearedAt !== undefined && clearedAt >= entry.lastActivityAt)) {
       continue
     }
-    const worktree = data.getKnownWorktreeById(entry.workspaceId, entry.hostId)
-    if (!worktree || !isExecutionHostAliasForWorktree(entry.hostId, worktree)) {
+    const workspaceHostId = structuredChatWorkspaceHost(data.repos, entry.workspaceId, entry.hostId)
+    const worktree = data.getKnownWorktreeById(entry.workspaceId, workspaceHostId)
+    if (!worktree || !isExecutionHostAliasForWorktree(workspaceHostId, worktree)) {
       continue
     }
     const repoHostId = worktree.runtimeOwnerEnvironmentId
       ? toRuntimeExecutionHostId(worktree.runtimeOwnerEnvironmentId)
-      : entry.hostId
+      : workspaceHostId
     const repo =
       resolveQualifiedIndexedRepoOwnerForHost(data.repos, worktree.repoId, repoHostId).kind ===
       'resolved'

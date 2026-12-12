@@ -1,3 +1,7 @@
+import type {
+  HostQualifiedKnownWorktreeResult,
+  ListKnownWorktreesForExecutionHostArgs
+} from '../../../../../shared/worktree/catalog/detected-worktree-provider-contract'
 import { relativePathInsideRoot } from '../../../../../shared/file-access/cross-platform-path'
 import { runtimeExecutionOwner } from '../../../../../shared/execution-host/local-proxy-runtime-environment'
 import type { Repo } from '../../../../../shared/repository/repo-types'
@@ -83,6 +87,21 @@ export async function callRuntimeDetectedWorktrees(
     repoId,
     legacy.worktrees.map((worktree) => withRuntimeWorktreeOwner(worktree, hostId))
   )
+}
+
+export async function listKnownRuntimeSshWorktrees({
+  repoId,
+  executionHostId
+}: ListKnownWorktreesForExecutionHostArgs): Promise<HostQualifiedKnownWorktreeResult> {
+  const result = await callRuntimeDetectedWorktrees(repoId)
+  if (
+    result.repoId !== repoId ||
+    result.authoritative ||
+    result.worktrees.some((row) => row.hostId !== executionHostId || row.runtimeOwnerEnvironmentId)
+  ) {
+    return { status: 'rejected', repoId, executionHostId }
+  }
+  return { status: 'complete', repoId, executionHostId, result }
 }
 
 export function toLegacyDetectedWorktreeResult(

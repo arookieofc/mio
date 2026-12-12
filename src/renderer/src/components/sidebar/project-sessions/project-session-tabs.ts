@@ -1,3 +1,4 @@
+import { structuredChatWorkspaceHost } from '@/lib/workspace/ownership/structured-chat-workspace-host'
 import {
   buildActivityTabContext,
   buildActivityTabHostIndex,
@@ -51,15 +52,23 @@ export function includeRetainedProjectSessions(
     ) {
       continue
     }
+    const workspaceHostId =
+      record.resume.kind === 'structured-chat'
+        ? structuredChatWorkspaceHost(
+            data.repos,
+            record.resume.worktreeId,
+            record.resume.executionHostId
+          )
+        : record.resume.executionHostId
     const worktree =
-      data.getKnownWorktreeById(record.resume.worktreeId, record.resume.executionHostId) ??
+      data.getKnownWorktreeById(record.resume.worktreeId, workspaceHostId) ??
       data.getKnownWorktreeById(record.resume.worktreeId)
     if (!worktree) {
       continue
     }
     const repoHostId = worktree.runtimeOwnerEnvironmentId
       ? toRuntimeExecutionHostId(worktree.runtimeOwnerEnvironmentId)
-      : record.resume.executionHostId
+      : workspaceHostId
     const repo =
       data.repos &&
       resolveQualifiedIndexedRepoOwnerForHost(data.repos, worktree.repoId, repoHostId).kind ===
@@ -100,12 +109,13 @@ export function includeUnreportedSessionTabs(
     if (representedPanes.has(paneKey)) {
       continue
     }
-    const hostId =
+    const tabHostId =
       resolveActivityExecutionHostId(context, undefined, tab.ptyId, hosts) ??
       getResolvedExecutionHostIdForWorktree(data, worktreeId)
-    if (!hostId) {
+    if (!tabHostId) {
       continue
     }
+    const hostId = chat ? structuredChatWorkspaceHost(data.repos, worktreeId, tabHostId) : tabHostId
     const worktree = data.getKnownWorktreeById(worktreeId, hostId)
     if (!worktree || !isExecutionHostAliasForWorktree(hostId, worktree)) {
       continue

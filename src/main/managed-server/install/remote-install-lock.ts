@@ -116,7 +116,7 @@ export async function acquireInstallLock(
   }
 ): Promise<void> {
   const lockDir = joinRemotePath(host, remoteRelayDir, options?.lockName ?? RELAY_INSTALL_LOCK_NAME)
-  const waitTimeoutMs = options?.waitTimeoutMs ?? INSTALL_LOCK_TIMEOUT_MS
+  const waitTimeoutMs = options?.waitTimeoutMs ?? conn.installLockWaitMs ?? INSTALL_LOCK_TIMEOUT_MS
   if (!Number.isSafeInteger(waitTimeoutMs) || waitTimeoutMs < 0) {
     throw new Error('Install lock wait timeout must be a non-negative integer.')
   }

@@ -1,5 +1,7 @@
+import { readDirectFile } from '../../../ssh/direct/direct-ssh-files'
+import { getSshConnectionGeneration } from '../../../ssh/connection/authority/ssh-connection-generation'
 /** Local workspaces use local disk; runtime environments use their server's file RPCs/compare-write.
- * Raw SSH routes remain unsupported instead of falling back to client paths. */
+ * SSH saves pin the connection generation between reading and writing. */
 import { isNonNullObject as isRecord } from '../../../../shared/validation/is-record'
 import { isBinaryBuffer } from '../../../../shared/file-preview/binary-buffer'
 import { parseExecutionHostId } from '../../../../shared/execution-host/execution-host'
@@ -53,7 +55,11 @@ export type MarkdownTabDiskRuntime = RuntimeLocalFileHost &
 
 type MarkdownFileRoute =
   | { environmentId: string; pairingRevision: number | undefined }
-  | { environmentId: null; target: ResolvedRuntimeFileTarget }
+  | {
+      environmentId: null
+      target: ResolvedRuntimeFileTarget
+      ssh?: { id: string; generation: number }
+    }
 
 export function createMarkdownTabDiskHost(runtime: MarkdownTabDiskRuntime): MarkdownTabDiskHost {
   const routeOf = async (
@@ -67,6 +73,13 @@ export function createMarkdownTabDiskHost(runtime: MarkdownTabDiskRuntime): Mark
     const host = parseExecutionHostId(target.executionHostId)
     if (host?.kind === 'runtime') {
       return { environmentId: host.environmentId, pairingRevision: undefined }
+    }
+    if (host?.kind === 'ssh') {
+      return {
+        environmentId: null,
+        target,
+        ssh: { id: host.targetId, generation: getSshConnectionGeneration(host.targetId) }
+      }
     }
     requireLocalRuntimeFileRoute(target)
     return { environmentId: null, target }
@@ -84,6 +97,18 @@ export function createMarkdownTabDiskHost(runtime: MarkdownTabDiskRuntime): Mark
           file,
           route.pairingRevision
         )
+      }
+      if (route.ssh) {
+        const bytes = await readDirectFile(
+          route.ssh.id,
+          route.target.worktree.path,
+          file.filePath,
+          maxBytes
+        )
+        if (isBinaryBuffer(bytes)) {
+          throw new Error('binary_file')
+        }
+        return { content: bytes.toString('utf8'), byteLength: bytes.length }
       }
       const { bytes, size } = await readLocalRuntimeFilePrefix(
         file.filePath,
@@ -107,6 +132,9 @@ export function createMarkdownTabDiskHost(runtime: MarkdownTabDiskRuntime): Mark
           content,
           precondition
         )
+      }
+      if (route.ssh && route.ssh.generation !== getSshConnectionGeneration(route.ssh.id)) {
+        throw new Error('SSH connection changed')
       }
       return requireRuntimeFileProvider(route.target, runtime).writeFileWithDiskPrecondition(
         file.filePath,

@@ -14,6 +14,12 @@ export function forgetSshConnectionGeneration(targetId: string): void {
   connectionGenerationByTarget.delete(targetId)
 }
 
+export function advanceSshConnectionGeneration(targetId: string): number {
+  const next = Math.max(Date.now(), getSshConnectionGeneration(targetId) + 1)
+  connectionGenerationByTarget.set(targetId, next)
+  return next
+}
+
 export function getSshConnectionGeneration(targetId: string): number {
   return connectionGenerationByTarget.get(targetId) ?? sessionGenerationBase
 }

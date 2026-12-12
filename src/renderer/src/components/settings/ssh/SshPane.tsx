@@ -230,9 +230,9 @@ export function SshPane({ addTargetIntentSignal }: SshPaneProps): React.JSX.Elem
     setShowForm(true)
   }
 
-  const handleConnect = async (targetId: string): Promise<void> => {
+  const handleConnect = async (targetId: string, deployServer = false): Promise<void> => {
     try {
-      await window.api.ssh.connect({ targetId })
+      await window.api.ssh.connect({ targetId, deployServer })
       recordFeatureInteraction('ssh')
     } catch (err) {
       toastSshConnectFailure(

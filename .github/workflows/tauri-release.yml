@@ -121,8 +121,20 @@ jobs:
           if-no-files-found: error
           compression-level: 0
 
+  server-template:
+    needs: release-version
+    if: github.event_name == 'push' || inputs.publish
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/qualified-miod-template.yml
+    with:
+      ref: ${{ github.sha }}
+
   build:
-    needs: [release-version, ide-service]
+    needs: [release-version, ide-service, server-template]
+    env:
+      MIO_MIOD_TEMPLATE_PATH: out/miod-template
     strategy:
       fail-fast: false
       matrix: *desktop-matrix
@@ -149,6 +161,10 @@ jobs:
           pattern: ide-*
           path: out/openidea-release
           merge-multiple: true
+      - uses: actions/download-artifact@v8
+        with:
+          name: miod-template
+          path: out/miod-template
       - name: Prepare the verified IDE service for this platform
         shell: bash
         env:

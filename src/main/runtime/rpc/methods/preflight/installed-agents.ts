@@ -1,3 +1,4 @@
+import { isDirectSshTarget } from '../../../../ssh/direct/direct-ssh-workspace'
 import type { z } from 'zod'
 import type { MioRuntimeService } from '../../../mio-runtime'
 import { parseRoutableExecutionHostId } from '../../../../../shared/execution-host/execution-host'
@@ -54,7 +55,7 @@ export async function listInstalledWorkspaceAgents(
     let environmentId: string | undefined
     if (host.kind === 'runtime') {
       environmentId = host.environmentId
-    } else if (host.kind === 'ssh') {
+    } else if (host.kind === 'ssh' && !isDirectSshTarget(host.targetId)) {
       const server = getSshHostServerStatus(host.targetId)
       if (server?.kind !== 'managed') {
         throw new SshHostNotServedError(host.targetId)

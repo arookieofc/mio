@@ -1,3 +1,5 @@
+import { RemoteFileBrowser } from '../../host-path-browser/RemoteFileBrowser'
+import { DialogTitle } from '@/components/ui/dialog'
 import type { Dispatch, ReactNode, SetStateAction } from 'react'
 import { CloneStep } from './AddRepoCloneStep'
 import { RemoteStep } from './AddRepoRemoteStep'
@@ -67,7 +69,9 @@ type AddRepoDialogStepContentProps = {
   onAddServerPath: (kind: 'git' | 'folder') => void
   onSelectTarget: (id: string) => void
   onRemotePathChange: (path: string) => void
-  onAddRemoteRepo: () => void
+  directHost?: { kind: string; targetId?: string } | null
+  onCancelDirect: () => void
+  onAddRemoteRepo: (direct?: { targetId: string; path: string }) => void
   onConnectTarget: (id: string) => Promise<void>
   onCloneUrlChange: (url: string) => void
   onCloneDestinationChange: (destination: string) => void
@@ -135,6 +139,8 @@ export function AddRepoDialogStepContent({
   onSelectTarget,
   onRemotePathChange,
   onAddRemoteRepo,
+  directHost,
+  onCancelDirect,
   onConnectTarget,
   onCloneUrlChange,
   onCloneDestinationChange,
@@ -156,6 +162,27 @@ export function AddRepoDialogStepContent({
     selectedHostLabel ?? null,
     onOpenRemoteStep
   )
+  const directTarget = directHost?.kind === 'ssh' ? directHost.targetId : null
+  if (directTarget) {
+    return (
+      <>
+        <DialogTitle>{selectedHostLabel}</DialogTitle>
+        <fieldset disabled={isAddingRemote} className="min-w-0">
+          <RemoteFileBrowser
+            key={directTarget}
+            targetId={directTarget}
+            onSelect={(path) => void onAddRemoteRepo({ targetId: directTarget, path })}
+            onCancel={onCancelDirect}
+          />
+        </fieldset>
+        {remoteError && (
+          <p role="alert" className="text-sm text-destructive">
+            {remoteError}
+          </p>
+        )}
+      </>
+    )
+  }
   // Server-owned SSH hosts need their paired server; return to Start if it disappears.
   if (step === 'add' || (step === 'remote' && !serverSsh)) {
     return (
@@ -208,7 +235,7 @@ export function AddRepoDialogStepContent({
         isAddingRemote={isAddingRemote}
         onSelectTarget={onSelectTarget}
         onRemotePathChange={onRemotePathChange}
-        onAdd={onAddRemoteRepo}
+        onAdd={() => onAddRemoteRepo()}
         onConnectTarget={onConnectTarget}
         server={serverSsh}
       />

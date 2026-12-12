@@ -70,6 +70,7 @@ export type MiodDeployOptions = {
   localWslHost?: boolean
   /** Another install holds this version's lock; lets the UI say what the connect waits for. */
   onInstallLockWait?: (wait: InstallLockWait | null) => void
+  onInstalled?: () => void
   now?: () => Date
   sleep?: (ms: number) => Promise<void>
   signal?: AbortSignal
@@ -144,6 +145,7 @@ export async function deployMiod(
   }
 
   const installed = await installMiodBundle(options, fullVersion, remoteDir)
+  options.onInstalled?.()
   if (options.sameVersionFencedByCaller && preUploadRecord.active === fullVersion) {
     return { outcome: 'already-active', fullVersion }
   }

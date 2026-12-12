@@ -17,8 +17,7 @@ import { blockedNodeDownload, nodeDownloadBlockedText } from './ssh-host-node-do
 import { settingUpLabel, sshHostServerReassurance } from './ssh-host-server-setup-copy'
 import { hostFixableUnavailableText } from './ssh-host-fixable-unavailable-copy'
 import { leaveBehindLine, REFUSAL_INLINE_CHARS, refusedLine } from './ssh-host-refused-move-copy'
-import { sshHostServerSetupRemedy } from '../../../shared/remote-runtime/ssh/ssh-host-server-setup-remedy'
-import { sshHostSetupRemedyText } from './ssh-host-setup-remedy-copy'
+import { setupStoppedLine } from './ssh-host-setup-remedy-copy'
 
 export type SshHostServerStatusLine = {
   text: string
@@ -183,15 +182,6 @@ function tunnelUnavailableLine(t: Translate = translate): SshHostServerStatusLin
       'auto.components.settings.sshHostServer.tunnelUnsupported',
       'This host isn’t supported by this version of Mio: its SSH server doesn’t allow port forwarding, and Mio couldn’t reach its server through the SSH session either. To keep using it, install an older version of Mio.'
     )
-  }
-}
-
-function setupStoppedLine(code: string | undefined, t?: Translate): SshHostServerStatusLine {
-  const remedy = sshHostServerSetupRemedy(code)
-  return {
-    // Only a host-side fix the user must make reads as an error.
-    tone: remedy === 'retry' || remedy === 'see-details' ? 'warning' : 'destructive',
-    text: sshHostSetupRemedyText(remedy, t)
   }
 }
 

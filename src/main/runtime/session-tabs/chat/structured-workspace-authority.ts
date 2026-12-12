@@ -1,8 +1,10 @@
+import { directChatWorkspace } from '../../../ssh/direct/direct-ssh-chat'
 import { dirname } from 'node:path'
 import type { AgentSessionExecutionLocation } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import type { StructuredSessionRemovedWorkspaceKind } from '../../../../shared/agent-session/view/open-structured-agent-session'
 import {
   getRepoExecutionHostId,
+  toSshExecutionHostId,
   getRepoSshConnectionId,
   LOCAL_EXECUTION_HOST_ID
 } from '../../../../shared/execution-host/execution-host'
@@ -46,7 +48,12 @@ export async function prepareStructuredWorkspaceAuthority(
   location: AgentSessionExecutionLocation,
   scanRepo: (repo: Repo) => Promise<RuntimeWorktreeScanResult>
 ) {
-  const { workspaceId, executionHostId } = location
+  const { workspaceId } = location
+  const direct =
+    location.executionHostId === LOCAL_EXECUTION_HOST_ID
+      ? directChatWorkspace(store.getRepos(), workspaceId)
+      : null
+  const executionHostId = direct ? toSshExecutionHostId(direct.id) : location.executionHostId
   const folder = parseWorkspaceKey(workspaceId)
   let path: string
   let connectionId: string | undefined
@@ -156,7 +163,7 @@ export async function prepareStructuredWorkspaceAuthority(
   }
   const install = beginWatcherInstall(path, connectionId)
   try {
-    if (repo && !isFolderRepo(repo)) {
+    if (repo && !direct && !isFolderRepo(repo)) {
       const scan = await scanRuntimeWorktreesUntilNotOvertaken(store, repo, (owner) =>
         withTimeout(scanRepo(owner), 5_000, { ok: false, worktrees: [] })
       )

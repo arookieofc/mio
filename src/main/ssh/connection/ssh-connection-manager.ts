@@ -61,7 +61,10 @@ export class SshConnectionManager {
       throw createSshHostAsleepError(target.label)
     }
     const existing = this.connections.get(target.id)
-    if (existing?.getState().status === 'connected') {
+    if (
+      existing?.getState().status === 'connected' &&
+      signInEndpoint(existing.getTarget()) === signInEndpoint(target)
+    ) {
       recordSshConnectionReused(existing)
       return existing
     }

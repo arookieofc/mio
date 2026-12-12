@@ -1,3 +1,4 @@
+import { directFilesystem } from '../../ssh/direct/direct-ssh-files'
 import {
   joinWorktreeRelativePath,
   normalizeRuntimeRelativePath
@@ -64,9 +65,13 @@ export function requireLocalRuntimeFileRoute(target: {
 }
 
 export function requireRuntimeFileProvider(
-  target: { executionHostId: ExecutionHostId },
+  target: { executionHostId: ExecutionHostId; worktree?: { path: string } },
   host: RuntimeLocalFileHost
 ): LocalFilesystemProvider {
+  const route = runtimeFileRouteForTarget(target)
+  if (route.kind === 'ssh' && target.worktree) {
+    return directFilesystem(route.connectionId, target.worktree.path)
+  }
   return requireLocalRuntimeFileRoute(target).createProvider({
     requireStore: () => host.requireStore(),
     resolveAuthorizedPath: resolveRuntimeAuthorizedPath

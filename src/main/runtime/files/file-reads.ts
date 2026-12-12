@@ -1,3 +1,4 @@
+import { readDirectFile, readDirectChunk } from '../../ssh/direct/direct-ssh-files'
 import { open, stat } from 'node:fs/promises'
 import { extname } from 'node:path'
 import type { RuntimeStore } from '../construction/runtime-store-contract'
@@ -11,6 +12,7 @@ import { isMobileBinaryPath, isSafeMobileRelativePath } from './mobile-file-kind
 import { joinWorktreeRelativePath } from './paths/runtime-relative-paths'
 import { truncateMobileFilePreview } from '../terminal/artifacts/artifact-integrity'
 import {
+  runtimeFileSshTargetId,
   requireLocalRuntimeFileRoute,
   requireRuntimeFileProvider,
   resolveFileExplorerPath,
@@ -60,7 +62,7 @@ export class RuntimeFileReads {
     const store = this.host.requireStore()
     const target = await this.host.resolveRuntimeFileTarget(worktreeSelector)
     const { worktree } = target
-    requireLocalRuntimeFileRoute(target)
+    const ssh = runtimeFileSshTargetId(target)
     if (!isSafeMobileRelativePath(relativePath)) {
       throw new Error('invalid_relative_path')
     }
@@ -69,7 +71,11 @@ export class RuntimeFileReads {
     }
 
     const filePath = joinWorktreeRelativePath(worktree.path, relativePath)
-    const content = await readLocalMobileFile(filePath, store)
+    const content = ssh
+      ? (await readDirectFile(ssh, worktree.path, filePath, MOBILE_FILE_READ_MAX_BYTES)).toString(
+          'utf8'
+        )
+      : await readLocalMobileFile(filePath, store)
     const truncated = truncateMobileFilePreview(content)
 
     return {
@@ -87,13 +93,15 @@ export class RuntimeFileReads {
     maxContentBytes?: number
   ): Promise<RuntimeFilePreviewResult> {
     const target = await resolveFileExplorerPath(this.host, worktreeSelector, relativePath)
-    requireLocalRuntimeFileRoute(target)
-    const filePath = await resolveRuntimeAuthorizedPath(target.path, this.host.requireStore())
+    const ssh = runtimeFileSshTargetId(target)
+    const filePath = ssh
+      ? target.path
+      : await resolveRuntimeAuthorizedPath(target.path, this.host.requireStore())
     const mimeType = RUNTIME_PREVIEWABLE_BINARY_MIME_TYPES[extname(filePath).toLowerCase()]
-    const buffer = await readPreviewBytes(
-      filePath,
-      mimeType ? binaryPreviewMaxBytes(maxContentBytes) : MOBILE_FILE_READ_MAX_BYTES
-    )
+    const limit = mimeType ? binaryPreviewMaxBytes(maxContentBytes) : MOBILE_FILE_READ_MAX_BYTES
+    const buffer = ssh
+      ? await readDirectFile(ssh, target.worktree.path, filePath, limit)
+      : await readPreviewBytes(filePath, limit)
     if (mimeType) {
       return assertPreviewWithinTransportBudget(
         { content: buffer.toString('base64'), isBinary: true, isImage: true, mimeType },
@@ -198,7 +206,10 @@ export class RuntimeFileReads {
     length: number
   ): Promise<RuntimeFileReadChunkResult> {
     const target = await resolveFileExplorerPath(this.host, worktreeSelector, relativePath)
-    requireLocalRuntimeFileRoute(target)
+    const ssh = runtimeFileSshTargetId(target)
+    if (ssh) {
+      return readDirectChunk(ssh, target.worktree.path, target.path, offset, length)
+    }
     const filePath = await resolveRuntimeAuthorizedPath(target.path, this.host.requireStore())
     return readLocalFileRange(filePath, offset, length)
   }
