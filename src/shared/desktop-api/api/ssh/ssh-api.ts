@@ -82,6 +82,7 @@ export type SshApi = {
   ) => () => void
   browseDir: (args: { targetId: string; dirPath: string }) => Promise<{
     entries: { name: string; isDirectory: boolean }[]
+    canCreateDirectory?: boolean
     resolvedPath: string
     pathFlavor: FilesystemPathFlavor
   }>

@@ -1,3 +1,4 @@
+import { signInEndpoint } from '../targets/ssh-target-identity'
 import type { SshTarget, SshConnectionState } from '../../../shared/remote-runtime/ssh/ssh-types'
 import { SshConnection, type SshCachedCredentials } from './ssh-connection'
 import type { SshConnectionCallbacks } from './ssh-connection-callbacks'
@@ -10,12 +11,6 @@ import { createSshUserDisconnectedError, isSshUserDisconnected } from './ssh-use
 import { SSH_CONNECT_IN_PROGRESS_SUFFIX } from '../../../shared/remote-runtime/ssh/ssh-sign-in-required-copy'
 import { markSshSessionStartFailure } from './ssh-session-start-failure'
 import { createSshHostAsleepError, isSshHostHeldAsleep } from './ssh-host-sleep-hold'
-
-/** A remembered sign-in only applies to the endpoint it was given for; an edited host must ask. */
-function signInEndpoint(target: SshTarget): string {
-  const { configHost, host, port, username, identityFile, proxyCommand, jumpHost } = target
-  return JSON.stringify([configHost, host, port, username, identityFile, proxyCommand, jumpHost])
-}
 
 export class SshConnectionManager {
   private connections = new Map<string, SshConnection>()

@@ -9,6 +9,7 @@ function sshEndpointKey(target: Pick<SshTarget, 'host' | 'port' | 'username'>): 
 
 function stripTransientSshFields(target: SshTarget): SshTarget {
   const {
+    resumeConnection: _resumeConnection,
     miodProvisioning: _miodProvisioning,
     remoteRuntimeResolution: _remoteRuntimeResolution,
     managedServerUnavailable: _managedServerUnavailable,
@@ -16,6 +17,7 @@ function stripTransientSshFields(target: SshTarget): SshTarget {
     managedServerRemoved: _managedServerRemoved,
     ...rest
   } = target
+  void _resumeConnection
   void _miodProvisioning
   void _remoteRuntimeResolution
   void _managedServerUnavailable

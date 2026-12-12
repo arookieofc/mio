@@ -1,5 +1,11 @@
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
 
+/** A remembered sign-in only applies to the endpoint it was given for; an edited host must ask. */
+export function signInEndpoint(target: SshTarget): string {
+  const { configHost, host, port, username, identityFile, proxyCommand, jumpHost } = target
+  return JSON.stringify([configHost, host, port, username, identityFile, proxyCommand, jumpHost])
+}
+
 /** Random target ids change on re-add; workspace re-adoption and retirement namespaces must share endpoint identity rules. */
 export type SshIdentityFields = Pick<SshTarget, 'configHost' | 'host' | 'port' | 'username'>
 

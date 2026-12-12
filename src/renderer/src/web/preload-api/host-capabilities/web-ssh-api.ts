@@ -190,6 +190,7 @@ export function createSshApi(): NonNullable<Partial<PreloadApi>['ssh']> {
     browseDir: async ({ targetId, dirPath }) =>
       callRuntimeResult<{
         entries: { name: string; isDirectory: boolean }[]
+        canCreateDirectory?: boolean
         resolvedPath: string
         pathFlavor: FilesystemPathFlavor
       }>('ssh.browseDir', { targetId, dirPath }, 20_000),
