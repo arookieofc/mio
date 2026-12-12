@@ -1,5 +1,6 @@
 export const POSIX_PRINTF_RECORD_MAX_BYTES = 1_024
-const PRINTF_ESCAPED_BYTES = new Set([0x21, 0x27, 0x5c])
+// Some Windows SSH shells expand dollar signs and backticks even in quoted forwarded arguments.
+const PRINTF_ESCAPED_BYTES = new Set([0x21, 0x24, 0x27, 0x5c, 0x60])
 
 export function* encodePosixPrintfRecords(command: string): Generator<string> {
   let chunk = ''

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
 import {
   filterEntries,
+  isPathMode,
   joinPath,
   parentPath,
   type DirEntry
@@ -18,8 +19,7 @@ import { useRemoteFileBrowserFilterKeyCommands } from './use-remote-file-browser
 import { useRemoteFileBrowserListing } from './use-remote-file-browser-listing'
 import { useRemoteFileBrowserPathPreview } from './use-remote-file-browser-path-preview'
 import { useTranslate } from '@/i18n/use-translate'
-import type { FilesystemPathFlavor } from '../../../../../shared/file-access/filesystem-path-flavor'
-import { runWithFinally } from '@/lib/run-with-finally'
+import { NewSshFolder } from './NewSshFolder'
 import { TextTooltip } from '@/components/ui/tooltip'
 
 // Both IDs select an SSH host owned and listed by the paired server.
@@ -43,11 +43,6 @@ export function RemoteFileBrowser({
   onCancel
 }: RemoteFileBrowserProps): React.JSX.Element {
   const t = useTranslate()
-  const [resolvedPath, setResolvedPath] = useState('')
-  const [entries, setEntries] = useState<DirEntry[]>([])
-  const [pathFlavor, setPathFlavor] = useState<FilesystemPathFlavor>('posix')
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
   const [filter, setFilter] = useState('')
   const [fileHint, setFileHint] = useState(false)
   // Tied to the list, preview and text it was moved on, so any new listing, preview or keystroke starts
@@ -59,12 +54,21 @@ export function RemoteFileBrowser({
     index: number
   } | null>(null)
   const listboxId = useId()
-  const genRef = useRef(0)
   const inputRef = useRef<HTMLInputElement>(null)
   const fileHintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const clickTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  const { fetchListing, homePathRef } = useRemoteFileBrowserListing(targetId, runtimeEnvironmentId)
+  const {
+    fetchListing,
+    homePathRef,
+    loadDir,
+    listing,
+    loading,
+    error,
+    invalidateBrowseRequests,
+    invalidateCache
+  } = useRemoteFileBrowserListing(targetId, runtimeEnvironmentId)
+  const { resolvedPath, pathFlavor, entries, canCreateDirectory } = listing
 
   const clearFileHint = useCallback(() => {
     if (fileHintTimerRef.current) {
@@ -92,10 +96,6 @@ export function RemoteFileBrowser({
     setFilter
   })
 
-  const invalidateBrowseRequests = useCallback(() => {
-    genRef.current++
-  }, [])
-
   const setBrowserRootRef = useCallback(
     (node: HTMLDivElement | null): void => {
       if (node !== null) {
@@ -112,43 +112,6 @@ export function RemoteFileBrowser({
       }
     },
     [invalidateBrowseRequests, cancelPreviewWork]
-  )
-
-  const loadDir = useCallback(
-    async (dirPath: string) => {
-      const gen = ++genRef.current
-      setLoading(true)
-      setError(null)
-      await runWithFinally(
-        async () => {
-          try {
-            const result = await fetchListing(dirPath)
-            if (gen !== genRef.current) {
-              return
-            }
-            setResolvedPath(result.resolvedPath)
-            setEntries(result.entries)
-            setPathFlavor(result.pathFlavor)
-            // Only bare ~ resolves the home anchor; ~/sub must not replace it.
-            if (dirPath === '~') {
-              homePathRef.current = result.resolvedPath
-            }
-          } catch (err) {
-            if (gen !== genRef.current) {
-              return
-            }
-            setError(err instanceof Error ? err.message : String(err))
-            setEntries([])
-          }
-        },
-        () => {
-          if (gen === genRef.current) {
-            setLoading(false)
-          }
-        }
-      )
-    },
-    [fetchListing, homePathRef]
   )
 
   // Invalidate preview generations on navigation so stale reads cannot overwrite committed state.
@@ -279,17 +242,42 @@ export function RemoteFileBrowser({
   const showPreviewLoading = isPreviewActive && preview!.loading
 
   // Disable Select while previewing another path so visible and selected directories cannot disagree.
-  const selectDisabled = loading || (isPreviewActive && filter !== '')
+  const selectDisabled = loading || !!error || !resolvedPath || (isPreviewActive && filter !== '')
 
   return (
     <div ref={setBrowserRootRef} className="flex flex-col gap-2 min-w-0 w-full">
-      <RemoteFileBrowserBreadcrumbs
-        resolvedPath={resolvedPath}
-        pathFlavor={pathFlavor}
-        loading={loading}
-        navigate={navigate}
-        navigateUp={navigateUp}
-      />
+      <div className="flex items-center justify-between gap-2">
+        <RemoteFileBrowserBreadcrumbs
+          resolvedPath={resolvedPath}
+          pathFlavor={pathFlavor}
+          loading={loading}
+          navigate={navigate}
+          navigateUp={navigateUp}
+        />
+        {targetId && canCreateDirectory && (
+          <NewSshFolder
+            key={JSON.stringify([runtimeEnvironmentId, targetId, resolvedPath])}
+            targetId={targetId}
+            environmentId={runtimeEnvironmentId}
+            parent={resolvedPath}
+            disabled={
+              selectDisabled ||
+              isPathMode(filter, pathFlavor) ||
+              (pathFlavor === 'win32' && resolvedPath === '/')
+            }
+            onOpen={() => {
+              if (clickTimerRef.current) {
+                clearTimeout(clickTimerRef.current)
+                clickTimerRef.current = null
+              }
+            }}
+            onCreated={(name) => {
+              invalidateCache()
+              navigateInto(name)
+            }}
+          />
+        )}
+      </div>
 
       <div className="relative">
         <Search className="size-3.5 text-muted-foreground absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none" />

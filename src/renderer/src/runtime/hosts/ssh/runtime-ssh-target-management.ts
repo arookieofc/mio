@@ -1,3 +1,4 @@
+import type { SshFolderCreation } from '../../../../../shared/remote-runtime/ssh/ssh-folder-creation'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import {
   SSH_TARGET_MANAGEMENT_RUNTIME_CAPABILITY,
@@ -61,6 +62,7 @@ export function addRuntimeSshTarget(
 
 export type RuntimeSshDirectoryListing = {
   entries: { name: string; isDirectory: boolean }[]
+  canCreateDirectory?: boolean
   resolvedPath: string
   pathFlavor: FilesystemPathFlavor
 }
@@ -72,6 +74,15 @@ export function browseRuntimeSshDirectory(
 ): Promise<RuntimeSshDirectoryListing> {
   // Why 20s: the server bounds its own SSH listing at 15s.
   return callSshTargetManagement(environmentId, 'ssh.browseDir', { targetId, dirPath }, 20_000)
+}
+
+export function createRuntimeSshDirectory(
+  environmentId: string | undefined,
+  params: { targetId: string; dirPath: string; name: string }
+): Promise<SshFolderCreation> {
+  return environmentId
+    ? callSshTargetManagement(environmentId, 'ssh.createDir', params, 20_000)
+    : callRuntimeRpc({ kind: 'local' }, 'ssh.createDir', params, { timeoutMs: 20_000 })
 }
 
 export async function addRuntimeSshRepo(

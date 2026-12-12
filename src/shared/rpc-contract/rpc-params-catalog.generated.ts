@@ -1393,6 +1393,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'ssh.browseDir': Schema170.SshBrowseDir,
   'ssh.closeLegacyRelayBridgedPane': Schema170.SshLegacyRelayPane,
   'ssh.connect': Schema170.SshConnect,
+  'ssh.createDir': Schema170.SshCreateDir,
   'ssh.detachLegacyRelayBridgedPane': Schema170.SshLegacyRelayPaneDetach,
   'ssh.disconnect': Schema170.SshTarget,
   'ssh.ensurePortForward': Schema170.SshEnsurePortForward,
