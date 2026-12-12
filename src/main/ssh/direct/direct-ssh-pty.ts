@@ -61,7 +61,7 @@ export function directPtyProvider(targetId: string): IPtyProvider {
         if (options.sessionId && channels.has(options.sessionId)) {
           return { id: options.sessionId }
         }
-        throw new Error('SSH session expired')
+        throw new Error('SSH_SESSION_EXPIRED: direct SSH terminal is gone')
       }
       if (options.launchAgent) {
         throw new Error(

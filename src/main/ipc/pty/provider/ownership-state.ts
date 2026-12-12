@@ -16,8 +16,11 @@ export function setPtyOwnership(id: string, hostId: ExecutionHostId): void {
   ptyOwnership.set(id, hostId)
 }
 
-export function setAdoptedPtyOwnership(id: string): void {
-  ptyOwnership.set(id, ptyOwnership.get(id) ?? LOCAL_EXECUTION_HOST_ID)
+export function setAdoptedPtyOwnership(
+  id: string,
+  hostId: ExecutionHostId = LOCAL_EXECUTION_HOST_ID
+): void {
+  ptyOwnership.set(id, ptyOwnership.get(id) ?? hostId)
 }
 
 export function getPtyIdsForHost(hostId: ExecutionHostId): string[] {

@@ -12,7 +12,7 @@ import {
   setAdoptedPtyOwnership,
   setPtyOwnership
 } from '../provider/ownership-state'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
+import { getConnectionExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { finishPtyShutdown, isPtyAlreadyGoneError } from '../provider/liveness'
 import { PtyExitProof } from '../../../pty/process-retirement/pty-exit-proof'
 import { errorMessage } from '../../../../shared/errors/error-message'
@@ -21,17 +21,19 @@ import { retirePersistedStablePaneOwner } from './stable-owner'
 /** Track before saving; failed save/stop must not make a potentially live process disappear from ownership. */
 export function admitPtySpawnOwnership(
   runtime: MioRuntimeService | undefined,
-  result: PtySpawnResult
+  result: PtySpawnResult,
+  connectionId: string | null | undefined
 ): void {
+  const hostId = getConnectionExecutionHostId(connectionId)
   if (result.isReattach || result.agentSessionEnsure?.disposition === 'adopted') {
     runtime?.assertPtyRegistrationAllowed?.(result.id, result.incarnationId)
     // A failed local save must not strand a live process already admitted by its host.
-    setAdoptedPtyOwnership(result.id)
+    setAdoptedPtyOwnership(result.id, hostId)
   } else if (exitedBeforeAdmission(runtime, result)) {
     // Its exit listener already ran; tracking it now would resurrect it.
     return
   } else {
-    setPtyOwnership(result.id, LOCAL_EXECUTION_HOST_ID)
+    setPtyOwnership(result.id, hostId)
   }
   if (result.incarnationId) {
     ptyIncarnationById.set(result.id, result.incarnationId)
