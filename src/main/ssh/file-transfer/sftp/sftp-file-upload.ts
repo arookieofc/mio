@@ -33,7 +33,7 @@ export async function uploadFileWithWindow(
   localPath: string,
   remotePath: string,
   highWaterMark: number,
-  options?: { exclusive?: boolean; signal?: AbortSignal }
+  options?: { exclusive?: boolean; signal?: AbortSignal; onProgress?: (bytes: number) => void }
 ): Promise<void> {
   const handle = await open(localPath, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0))
   let handleClose: Promise<void> | undefined
@@ -68,6 +68,22 @@ export async function uploadFileWithWindow(
     })
     // Late OPEN replies can throw from ssh2's parser; keep an error listener beyond settlement (#15479).
     writeStreamErrors = latchLateSftpStreamErrors(writeStream, remotePath)
+    let reported = 0
+    const report = (bytes: number): void => {
+      if (bytes > reported && !options?.signal?.aborted) {
+        options?.onProgress?.(bytes - reported)
+        reported = bytes
+      }
+    }
+    if (options?.onProgress) {
+      // ssh2 drains a batch only after the host acknowledges its writes.
+      const stream = writeStream
+      stream.on('drain', () => {
+        if ('bytesWritten' in stream && typeof stream.bytesWritten === 'number') {
+          report(stream.bytesWritten)
+        }
+      })
+    }
     readStream = handle.createReadStream({ autoClose: false })
     // finished removes read listeners; retain an error sink for abort-after-EOF while finished owns transfer outcome.
     readStream.on('error', () => {})
@@ -105,6 +121,7 @@ export async function uploadFileWithWindow(
       if (failure?.status === 'rejected') {
         throw failure.reason
       }
+      report(openedStat.size)
     } finally {
       options?.signal?.removeEventListener('abort', abortTransfer)
     }

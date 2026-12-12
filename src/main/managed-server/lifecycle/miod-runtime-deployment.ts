@@ -47,6 +47,9 @@ import {
 } from './miod-managed-tunnel'
 import { deployedMiodTunnelChecks } from './miod-managed-tunnel-identity'
 import { tunneledMiodPairingCode } from './miod-tunneled-pairing'
+import { trackSshSetup, type ReportSetup } from './miod-ssh-setup-progress'
+import type { MiodHostTransport } from '../install/miod-host-transport'
+import { RemoteInstallLockBusyError } from '../install/remote-install-lock'
 
 export async function assertSshMiodRemovable(target: SshTarget | null | undefined): Promise<void> {
   const ids = target ? getManagedMiodClaimEnvironmentIds(target) : []
@@ -61,12 +64,24 @@ export async function assertSshMiodRemovable(target: SshTarget | null | undefine
 export async function connectSshMiod(
   target: SshTarget,
   connection: SshConnection,
-  signal: AbortSignal
+  signal: AbortSignal,
+  report: ReportSetup
 ): Promise<SshManagedServerStatus> {
+  const setup = trackSshSetup(connection, signal, report)
   try {
-    return await runTargetLifecycle(target.id, () => provisionServer(target, connection, signal))
+    return await runTargetLifecycle(target.id, () =>
+      provisionServer(target, connection, setup.transport, setup.signal, report)
+    )
   } catch (error) {
     signal.throwIfAborted()
+    if (setup.signal.aborted) {
+      const code = setup.stalled.aborted ? 'ssh_upload_stalled' : 'ssh_setup_timeout'
+      console.warn('[ssh] Mio Server setup timed out', code)
+      return { kind: 'relay', reason: 'failed', code }
+    }
+    if (error instanceof RemoteInstallLockBusyError) {
+      return { kind: 'relay', reason: 'deferred', code: 'ssh_install_busy' }
+    }
     if (
       error instanceof MiodHostUnsupportedError ||
       error instanceof MiodArtifactsUnavailableError
@@ -90,7 +105,9 @@ export async function connectSshMiod(
 async function provisionServer(
   target: SshTarget,
   connection: SshConnection,
-  signal: AbortSignal
+  transport: MiodHostTransport,
+  signal: AbortSignal,
+  report: ReportSetup
 ): Promise<SshManagedServerStatus> {
   const userDataPath = getProfileUserDataPath()
   const { targetStore, claims } = requireManagedMiodInfrastructure()
@@ -109,6 +126,7 @@ async function provisionServer(
       throw new Error('The saved SSH registration no longer matches this server')
     }
     clearRuntimeEnvironmentManualDisconnect(registered.id)
+    report({ kind: 'setting-up', phase: 'connecting' })
     await ensureMiodManagedTunnel(userDataPath, registered.id)
     return { kind: 'managed', environmentId: registered.id }
   }
@@ -136,11 +154,12 @@ async function provisionServer(
     if (claimed.generation === undefined) {
       throw new Error('Missing SSH registration generation')
     }
-    const serving = await startServer(claimed, connection, signal)
+    const serving = await startServer(claimed, transport, signal, report)
     if ('kind' in serving) {
       return serving
     }
     signal.throwIfAborted()
+    report({ kind: 'setting-up', phase: 'connecting' })
     const tunnel = deployedMiodTunnelChecks(serving.readiness, serving.reprobe)
     const localPort = await startMiodManagedTunnel(
       environmentId,
@@ -183,10 +202,12 @@ async function provisionServer(
 
 async function startServer(
   target: SshTarget,
-  connection: SshConnection,
-  signal: AbortSignal
+  connection: MiodHostTransport,
+  signal: AbortSignal,
+  report: ReportSetup
 ): Promise<MiodRunningAdoption | SshManagedServerStatus> {
   const context = await resolveMiodRemoteContext(target, connection, signal)
+  report({ kind: 'setting-up', phase: 'deploying' })
   const slot = managedMiodSlot(context, MIOD_MANAGED_REMOTE_PORT, signal)
   const recovery = await recoverInterruptedMiodActivation(slot)
   if (recovery.outcome === 'pending' || recovery.outcome === 'refused') {
@@ -218,6 +239,7 @@ async function startServer(
       localMiodDir,
       target: context.serverTarget,
       ...managedMiodDeployPolicy(context, appVersion, 'connect'),
+      onInstalled: () => report({ kind: 'setting-up', phase: 'starting' }),
       appVersion
     })
     if (result.outcome === 'installed-not-activated') {

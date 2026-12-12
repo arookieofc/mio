@@ -12,6 +12,7 @@ export type RemoteCommandChannel = Duplex & {
 }
 
 export type RemoteInstallTransport = {
+  readonly installLockWaitMs?: number
   exec(command: string, options?: SshExecOptions): Promise<RemoteCommandChannel>
   /** For commands that send no input; WSL can reuse a process. */
   execWithClosedStdin?(command: string, options?: SshExecOptions): Promise<RemoteCommandChannel>

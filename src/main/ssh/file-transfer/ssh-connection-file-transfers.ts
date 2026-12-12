@@ -24,6 +24,7 @@ import type { SystemSshBuildArgsOptions } from '../system-transport/system-ssh-a
 
 export type SshRemoteFileOptions = {
   hostPlatform?: RemoteHostPlatform
+  onSftpProgress?: (bytes: number) => void
   // Only uploadDirectory and writeFile honor this, and only on the non-Windows ssh2 branch.
   sftpNamespace?: SftpNamespacePathMapping
 }
@@ -46,7 +47,11 @@ export async function uploadSshDirectory(
   await withLinkedSftpTransfer(host, remoteDir, options, {
     sftp: async (sftp, targetDir, signal, endSession) => {
       const { uploadDirectory } = await import('./sftp/sftp-upload')
-      await uploadDirectory(sftp, localDir, targetDir, localDir, { signal, endSession })
+      await uploadDirectory(sftp, localDir, targetDir, localDir, {
+        signal,
+        endSession,
+        onProgress: options?.onSftpProgress
+      })
     },
     system: (signal) =>
       uploadDirectoryViaSystemSsh(host.target, localDir, remoteDir, {

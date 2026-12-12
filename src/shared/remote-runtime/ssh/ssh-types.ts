@@ -336,7 +336,11 @@ export type SshManagedServerStatus =
        */
       launchSessionEnded?: true
     }
-  | { kind: 'setting-up'; phase: (typeof SSH_MANAGED_SERVER_PHASES)[number] }
+  | {
+      kind: 'setting-up'
+      phase: (typeof SSH_MANAGED_SERVER_PHASES)[number]
+      uploadedBytes?: number
+    }
   /** `detail` names the blocker for a refusal, or why miod can't run on the host. */
   | {
       kind: 'relay'

@@ -121,7 +121,12 @@ export async function uploadDirectory(
   localDir: string,
   remoteDir: string,
   root = localDir,
-  options?: { exclusive?: boolean; signal?: AbortSignal; endSession?: () => void }
+  options?: {
+    exclusive?: boolean
+    signal?: AbortSignal
+    endSession?: () => void
+    onProgress?: (bytes: number) => void
+  }
 ): Promise<void> {
   options?.signal?.throwIfAborted()
   const failure = new AbortController()
@@ -167,6 +172,7 @@ export async function uploadDirectory(
     reservedBytes += window
     const transfer = uploadFileWithWindow(sftp, localPath, remotePath, window, {
       exclusive: options?.exclusive,
+      onProgress: options?.onProgress,
       signal: linked.signal
     })
       .catch(fail)

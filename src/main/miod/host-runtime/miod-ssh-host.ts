@@ -1,5 +1,9 @@
-import type { SshConnectionState } from '../../../shared/remote-runtime/ssh/ssh-types'
+import type {
+  SshConnectionState,
+  SshManagedServerStatus
+} from '../../../shared/remote-runtime/ssh/ssh-types'
 import { isOwnedSshTargetId } from '../../../shared/execution-host/execution-host'
+import { withTimeoutResult } from '../../../shared/concurrency/promise-timeout-fallback'
 import type { BackendServiceCleanup } from '../../backend/service-composition'
 import type { Store } from '../../persistence/loading-store/store'
 import type { MioRuntimeService } from '../../runtime/mio-runtime'
@@ -120,14 +124,17 @@ export function startMiodSshHost(args: {
         ) {
           return connection.getState()
         }
-        setSshHostServerStatus(targetId, { kind: 'setting-up', phase: 'deploying' })
-        runtime.notifySshStateChanged(targetId, withServerStatus(connection.getState()))
-        const status = await connectSshMiod(target, connection, signal)
+        const publish = (status: SshManagedServerStatus): void => {
+          if (!signal.aborted) {
+            setSshHostServerStatus(targetId, status)
+            runtime.notifySshStateChanged(targetId, withServerStatus(connection.getState()))
+          }
+        }
+        publish({ kind: 'setting-up', phase: 'deploying' })
+        const status = await connectSshMiod(target, connection, signal, publish)
         signal.throwIfAborted()
-        setSshHostServerStatus(targetId, status)
-        const state = withServerStatus(connection.getState())
-        runtime.notifySshStateChanged(targetId, state)
-        return state
+        publish(status)
+        return withServerStatus(connection.getState())
       })()
       connectInFlight.set(targetId, { promise, controller })
       try {
@@ -145,6 +152,12 @@ export function startMiodSshHost(args: {
     disconnect: async (targetId) => {
       markSshUserDisconnected(targetId)
       clearSshCredentialDeclined(targetId)
+      const pending = connectInFlight.get(targetId)
+      if (pending && getSshHostServerStatus(targetId)?.kind === 'setting-up') {
+        // Let the installer release its own lock over SSH before closing the transport.
+        pending.controller.abort()
+        await withTimeoutResult(pending.promise, 10_000)
+      }
       cancelConnect(targetId)
       const hadConnection = manager.getConnection(targetId) !== undefined
       await Promise.all([manager.disconnect(targetId), closeMiodManagedTunnelsForTarget(targetId)])

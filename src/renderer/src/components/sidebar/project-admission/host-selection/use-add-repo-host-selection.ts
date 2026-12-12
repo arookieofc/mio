@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { useAppStore } from '@/store/index'
 import { toast } from 'sonner'
 import {
@@ -55,6 +55,7 @@ export function useAddRepoHostSelection({
   const settings = useAppStore((s) => s.settings)
   const setSshConnectionState = useAppStore((s) => s.setSshConnectionState)
   const sshConnectionStates = useAppStore((s) => s.sshConnectionStates)
+  const selectionAttempt = useRef<{ targetId: string } | null>(null)
   const runtimeEnvironments = useAppStore((s) => s.runtimeEnvironments)
   const { hostOptions } = useSidebarHostScopeOptions()
   const isWebClient = isWebClientLocation()
@@ -149,6 +150,7 @@ export function useAddRepoHostSelection({
       if (!host || !canSelectAddRepoHost(host)) {
         return false
       }
+      selectionAttempt.current = null
       setSelectedAddProjectHostId(hostId)
       setStep('add')
       return true
@@ -184,6 +186,24 @@ export function useAddRepoHostSelection({
       }
 
       const previousState = sshConnectionStates.get(parsed.targetId)
+      if (host.sshSetup) {
+        if (selectionAttempt.current?.targetId === parsed.targetId) {
+          selectionAttempt.current = null
+        }
+        try {
+          await window.api.ssh.disconnect({ targetId: parsed.targetId })
+        } catch (error) {
+          toast.error(
+            extractIpcErrorMessage(
+              error,
+              translate('auto.components.settings.SshPane.a43de1d3ee', 'Disconnect failed')
+            )
+          )
+        }
+        return false
+      }
+      const attempt = { targetId: parsed.targetId }
+      selectionAttempt.current = attempt
       // Optimistically mark connecting because the global SSH state event may arrive after connect returns.
       setSshConnectionState(parsed.targetId, {
         targetId: parsed.targetId,
@@ -202,6 +222,9 @@ export function useAddRepoHostSelection({
           ((await window.api.ssh.getState({
             targetId: parsed.targetId
           })) as SshConnectionState | null)
+        if (selectionAttempt.current !== attempt) {
+          return false
+        }
         if (state) {
           setSshConnectionState(parsed.targetId, state)
         }
@@ -231,11 +254,17 @@ export function useAddRepoHostSelection({
             .getState()
             .refreshRuntimeEnvironmentStatus(environmentId, undefined, { force: true })
         }
+        if (selectionAttempt.current !== attempt) {
+          return false
+        }
         setSelectedAddProjectHostId(hostId)
         setStep('add')
         setHostSelectorOpen(false)
         return true
       } catch (err) {
+        if (selectionAttempt.current !== attempt) {
+          return false
+        }
         const fallback = translate(
           'auto.components.sidebar.useAddRepoHostSelection.connectionFailed',
           'SSH connection failed.'

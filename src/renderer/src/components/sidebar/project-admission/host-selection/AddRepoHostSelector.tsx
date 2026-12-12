@@ -279,7 +279,7 @@ export function AddRepoHostSelector({
                         variant="link"
                         size="xs"
                         className="ml-2 h-auto w-[5.75rem] shrink-0 justify-end gap-1 self-center px-0 py-0 text-[11px] font-normal text-muted-foreground hover:text-foreground hover:no-underline"
-                        disabled={isConnecting}
+                        disabled={isConnecting && !host.sshSetup}
                         onClick={(event) => {
                           event.preventDefault()
                           event.stopPropagation()
@@ -287,12 +287,14 @@ export function AddRepoHostSelector({
                         }}
                       >
                         {isConnecting ? <Loader2 className="size-3 animate-spin" /> : null}
-                        {isConnecting
-                          ? t(
-                              'auto.components.sidebar.AddRepoHostSelector.connecting',
-                              'Connecting'
-                            )
-                          : t('auto.components.sidebar.AddRepoHostSelector.connect', 'Connect')}
+                        {host.sshSetup
+                          ? t('common.cancel', 'Cancel')
+                          : isConnecting
+                            ? t(
+                                'auto.components.sidebar.AddRepoHostSelector.connecting',
+                                'Connecting'
+                              )
+                            : t('auto.components.sidebar.AddRepoHostSelector.connect', 'Connect')}
                       </Button>
                     ) : canTurnOn ? (
                       <Button

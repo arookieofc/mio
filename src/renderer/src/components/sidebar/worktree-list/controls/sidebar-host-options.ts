@@ -62,6 +62,7 @@ export type SidebarHostOption = {
   vmState?: ExecutionHostVmState
   // Host headers use this status to describe authentication requirements.
   connectionStatus?: SshConnectionStatus
+  sshSetup?: Extract<SshConnectionState['managedServer'], { kind: 'setting-up' }>
   aliasHostIds?: readonly ExecutionHostId[]
   mergedIntoHostId?: ExecutionHostId
   /** Set on a WSL host's row: the distro its Mio server runs in. */
@@ -148,7 +149,11 @@ export function buildSidebarHostOptions(
       return {
         ...host,
         ...(server?.kind === 'setting-up'
-          ? { health: 'connecting' as const, detail: settingUpLabel(server.phase, host.label, t) }
+          ? {
+              health: 'connecting' as const,
+              detail: settingUpLabel(server.phase, host.label, t),
+              sshSetup: server
+            }
           : {}),
         ...(server?.kind === 'relay' && !server.bridged
           ? {
