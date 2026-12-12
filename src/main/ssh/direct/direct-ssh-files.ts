@@ -17,6 +17,7 @@ import {
 } from '../../filesystem/local-file-io/local-file-range-read'
 import type { LocalFilesystemProvider } from '../../providers/filesystem/local-provider'
 import { directConnection, remotePaths } from './direct-ssh-workspace'
+import { MSYS_DRIVE_PATH, readDriveDirectory, workspaceParts } from './direct-ssh-directory'
 
 function missing(error: unknown) {
   return error instanceof Error && 'code' in error && error.code === 2
@@ -25,8 +26,6 @@ function missing(error: unknown) {
 function unsupported(): never {
   throw new Error('This file operation requires Mio Server.')
 }
-
-const MSYS_DRIVE_PATH = /^\/([A-Za-z])(\/.*)?$/
 
 // Git Bash reports C:\code as /c/code, but Windows OpenSSH SFTP only accepts /C:/code.
 async function sftpRoot(sftp: SFTPWrapper, root: string) {
@@ -42,18 +41,8 @@ async function sftpRoot(sftp: SFTPWrapper, root: string) {
 }
 
 async function authorize(sftp: SFTPWrapper, root: string, file: string, allowMissing = false) {
-  const paths = remotePaths(root)
-  const relative = paths.relative(root, file)
-  if (
-    !paths.isAbsolute(root) ||
-    paths.isAbsolute(relative) ||
-    relative.split(paths.sep).includes('..') ||
-    (paths === win32 && relative.includes(':'))
-  ) {
-    throw new Error('Outside SSH workspace')
-  }
+  const parts = workspaceParts(root, file)
   let current = await sftpRoot(sftp, root)
-  const parts = relative ? relative.split(paths.sep) : []
   for (const [i, part] of parts.entries()) {
     current = posix.join(current, part)
     const attrs = await promisify(sftp.lstat.bind(sftp))(current).catch((error: unknown) => {
@@ -249,8 +238,14 @@ export function directFilesystem(id: string, root: string): LocalFilesystemProvi
       )
     })
   return {
-    readDir: (dir, options) =>
-      withFiles(id, async (sftp) => {
+    readDir: async (dir, options) => {
+      if (MSYS_DRIVE_PATH.test(root)) {
+        const entries = await readDriveDirectory(id, root, dir, options?.includeModifiedTime)
+        if (entries) {
+          return entries
+        }
+      }
+      return withFiles(id, async (sftp) => {
         const entries = await promisify(sftp.readdir.bind(sftp))(await authorize(sftp, root, dir))
         return entries
           .filter((entry) => entry.filename !== '.' && entry.filename !== '..')
@@ -260,7 +255,8 @@ export function directFilesystem(id: string, root: string): LocalFilesystemProvi
             isSymlink: attrs.isSymbolicLink(),
             ...(options?.includeModifiedTime ? { modifiedAtMs: attrs.mtime * 1000 } : {})
           }))
-      }),
+      })
+    },
     stat: (file) =>
       withFiles(id, async (sftp) => {
         const attrs = await promisify(sftp.stat.bind(sftp))(await authorize(sftp, root, file))

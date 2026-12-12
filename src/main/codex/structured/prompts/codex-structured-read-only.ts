@@ -62,6 +62,33 @@ function layerType(origin: unknown): string | null {
   return isPlainObject(name) && typeof name.type === 'string' ? name.type : null
 }
 
+export async function readCodexLaunchMcpServers(
+  connection: Pick<CodexAppServerConnection, 'request'>,
+  cwd: string,
+  failure: string
+) {
+  let response: unknown
+  try {
+    response = await connection.request(
+      'config/read',
+      { cwd },
+      { timeoutMs: CONFIG_READ_TIMEOUT_MS }
+    )
+  } catch {
+    throw new Error(failure)
+  }
+  const config = isPlainObject(response) ? response.config : undefined
+  const origins = isPlainObject(response) ? response.origins : undefined
+  if (!isPlainObject(config) || !isPlainObject(origins)) {
+    throw new Error(failure)
+  }
+  const servers = config.mcp_servers ?? {}
+  if (!isPlainObject(servers)) {
+    throw new Error(failure)
+  }
+  return { names: Object.keys(servers), origins }
+}
+
 /**
  * `enabled = false` for every MCP server in the effective config this app-server reads from `cwd`
  * (every layer Codex loads: user, system, managed, every project between cwd and its root, and the
@@ -73,26 +100,7 @@ export async function codexReadOnlyMcpOff(
   connection: Pick<CodexAppServerConnection, 'request'>,
   cwd: string
 ): Promise<Record<string, false>> {
-  let response: unknown
-  try {
-    response = await connection.request(
-      'config/read',
-      { cwd },
-      { timeoutMs: CONFIG_READ_TIMEOUT_MS }
-    )
-  } catch {
-    throw new Error(MCP_NOT_OFF)
-  }
-  const config = isPlainObject(response) ? response.config : undefined
-  const origins = isPlainObject(response) ? response.origins : undefined
-  if (!isPlainObject(config) || !isPlainObject(origins)) {
-    throw new Error(MCP_NOT_OFF)
-  }
-  const servers = config.mcp_servers ?? {}
-  if (!isPlainObject(servers)) {
-    throw new Error(MCP_NOT_OFF)
-  }
-  const names = Object.keys(servers)
+  const { names, origins } = await readCodexLaunchMcpServers(connection, cwd, MCP_NOT_OFF)
   if (
     names.some(
       (name) =>

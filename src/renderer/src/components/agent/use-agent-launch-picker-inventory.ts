@@ -1,4 +1,5 @@
 import { getAgentSessionOptionLaunchCatalog } from '../../../../shared/agent-session/options/agent-session-option-catalog'
+import { independentAgentModelCatalog } from '../../../../shared/agent-session/options/model-catalog/agent-model-catalog-ownership'
 import { fingerprintString } from '../../../../shared/text/string-fingerprint'
 import { recomputeOn } from '@/lib/recompute-on'
 import { useLatestLayoutRef } from '@/hooks/useLatestRef'
@@ -35,10 +36,7 @@ import { readHostStructuredAgentsForRuntime } from '@/runtime/native-chat/agent-
 import type { RuntimeGitContext } from '@/runtime/source-control/git/runtime-git-client-context'
 import { resolveWorktreeModelDiscoveryRuntime } from '../native-chat/session/options/catalog/native-chat-session-option-discovery'
 import { agentPickerListsCliModels } from './agent-launch-picker-cli-model-catalog'
-import {
-  agentPickerModelCatalogReads,
-  readAgentPickerLaunchSupport
-} from './agent-launch-picker-host-reads'
+import { agentPickerModelCatalogReads } from './agent-launch-picker-host-reads'
 import { AGENT_SESSION_COHERENT_MODEL_CATALOG_CAPABILITY } from '../../../../shared/agent-session/capabilities/structured-agent-session-surface-capabilities'
 import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
 import {
@@ -218,7 +216,17 @@ export function useAgentLaunchPickerInventorySource(
           model.defaultTuiAgent
         ).map((entry) => ({
           ...entry,
+          ownerKey: key,
+          draftTarget,
+          worktreeId,
           coherentCatalog,
+          // The CLI listing names its own default, while the runtime remembers the last chat pick.
+          structuredDefaultsPending:
+            target?.kind === 'local' &&
+            selector !== undefined &&
+            entry.surfaces.includes('chat') &&
+            independentAgentModelCatalog(entry.agent) &&
+            !entry.structured.model,
           ...((!target && !(cliDiscoveryRuntime && agentPickerListsCliModels(entry))) ||
           !entry.surfaces.length ||
           (registeredAgents &&
@@ -237,12 +245,9 @@ export function useAgentLaunchPickerInventorySource(
             structured: {},
             arguments: undefined,
             defaultsPending: true,
-            structuredDefaultsPending: entry.surfaces.includes('chat'),
-            ownerKey: key,
-            draftTarget,
-            worktreeId
+            structuredDefaultsPending: entry.surfaces.includes('chat')
           }))
-        : build(settings).map((entry) => ({ ...entry, ownerKey: key, draftTarget, worktreeId })),
+        : build(settings),
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- The semantic key covers rows, detection, target and defaults without restarting for object identity.
     [key]
   )
@@ -283,16 +288,12 @@ export function useAgentLaunchPickerInventorySource(
                       structuredDefaultsPending:
                         entry.surfaces.includes('chat') &&
                         !defaults.structuredKnown &&
-                        selector !== undefined,
-                      ownerKey: key,
-                      draftTarget,
-                      worktreeId
+                        selector !== undefined
                     }))
                   : undefined
               },
         ...reads,
-        subscribeInvalidation: observesHostCatalog ? reads.subscribeInvalidation : undefined,
-        support: (entry) => readAgentPickerLaunchSupport(target, selector, entry.agent)
+        subscribeInvalidation: observesHostCatalog ? reads.subscribeInvalidation : undefined
       },
       {
         selected: () => selectedRef.current,

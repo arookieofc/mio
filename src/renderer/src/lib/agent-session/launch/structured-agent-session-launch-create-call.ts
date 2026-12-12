@@ -122,7 +122,6 @@ async function requireHostPermission(intent: StructuredAgentSessionLaunchIntent)
   )
 }
 
-// Use each paired attempt’s actual seed; local creates read local settings instead.
 export type StructuredLaunchHostSeedListener = (seedOptions: LaunchSeed) => void
 
 export async function launchStructuredAgentSession(
@@ -154,7 +153,7 @@ export async function launchStructuredAgentSession(
   }
   await requireHostForkSupport(intent)
   const hostSeed = await requireHostCreateSupport(intent)
-  if (intent.target.kind !== 'local') {
+  if (intent.target.kind !== 'local' || (!intent.params.resumeFrom && !intent.params.forkFrom)) {
     onHostSeed?.(hostSeed)
   }
   await requireHostPermission(intent)

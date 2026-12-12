@@ -54,7 +54,7 @@ export type StructuredAgentSessionLaunchIntent = {
 
 type LaunchSeed = Readonly<Record<string, string>> | undefined
 
-/** Seed local saved selection for local chats; paired hosts report their own admitted seed, absent on older servers. */
+/** A new chat uses the runtime's admitted selection, which desktop settings may omit. */
 function launchSeedOptions(
   state: ReturnType<typeof useAppStore.getState>,
   owner: Pick<StructuredAgentSessionLaunchIntent, 'target'>,
@@ -62,15 +62,15 @@ function launchSeedOptions(
   hostSeedOptions: LaunchSeed,
   resumeFrom?: StructuredAgentSessionResumeSource
 ): { seedOptions?: Readonly<Record<string, string>> } {
+  const admitted = resumeFrom ? undefined : hostSeedOptions
   const seedOptions =
-    owner.target.kind === 'local'
+    admitted ??
+    (owner.target.kind === 'local'
       ? structuredLaunchSeedOptions(
           resumeFrom ? { ...state.settings, agentLaunchChoices: undefined } : state.settings,
           agent
         )
-      : resumeFrom
-        ? undefined
-        : hostSeedOptions
+      : undefined)
   return seedOptions ? { seedOptions } : {}
 }
 

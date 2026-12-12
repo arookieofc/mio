@@ -30,7 +30,7 @@ export function isDirectSshTarget(id: string): boolean {
 export function directConnection(id: string) {
   const connection = getSshConnectionManager()?.getConnection(id)
   if (!isDirectSshTarget(id) || connection?.getState().status !== 'connected') {
-    throw new SshHostNotServedError(id, 'Connect the SSH host to use this project.')
+    throw new SshHostNotServedError(id)
   }
   return connection
 }

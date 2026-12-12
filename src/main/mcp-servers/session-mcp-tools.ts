@@ -6,7 +6,8 @@ import { BotFailureError } from '../../shared/bots/bot-failure-copy'
 import type { BotToolServer } from '../../shared/bot-tools'
 import {
   BOT_TOOLS_TOKEN_ENV,
-  MCP_TOKEN_ENV
+  MCP_TOKEN_ENV,
+  SSH_MCP_TOKEN_ENV
 } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import {
   MCP_HOST_LIST_RELAY_OWNER,
@@ -38,15 +39,18 @@ export class SessionMcpTools {
   // A private member makes the type nominal: a plain object with the same fields isn't one.
   declare private readonly nominal: true
 
-  static ssh(agent: string, url: string, token: string) {
+  withSsh(agent: string, url: string, token: string) {
+    if (this.servers.some((server) => server.name === 'mio_ssh')) {
+      throw new Error('The mio_ssh tool name is already in use.')
+    }
     const claude = agent === 'claude'
-    const authorization = claude ? `Bearer \${${MCP_TOKEN_ENV}}` : `Bearer ${token}`
+    const authorization = claude ? `Bearer \${${SSH_MCP_TOKEN_ENV}}` : `Bearer ${token}`
     return new SessionMcpTools(
-      [{ name: 'mio_ssh', transport: 'http', url, headers: { authorization } }],
-      claude ? { [MCP_TOKEN_ENV]: token } : {},
-      {},
+      [...this.servers, { name: 'mio_ssh', transport: 'http', url, headers: { authorization } }],
+      claude ? { ...this.env, [SSH_MCP_TOKEN_ENV]: token } : this.env,
+      this.commandEnv,
       true,
-      new Set(),
+      this.hostNames,
       true
     )
   }
@@ -153,6 +157,9 @@ export class SessionMcpTools {
    */
   beside(taken: Iterable<string>): { tools: SessionMcpTools; skipped: string[] } {
     const names = new Set(taken)
+    if (this.directSsh && names.has('mio_ssh')) {
+      throw new Error('The mio_ssh tool name is already in use.')
+    }
     const skipped = new Set([...this.hostNames].filter((name) => names.has(name)))
     if (skipped.size === 0) {
       return { tools: this, skipped: [] }
@@ -163,7 +170,8 @@ export class SessionMcpTools {
         this.env,
         this.commandEnv,
         this.relayed,
-        new Set([...this.hostNames].filter((name) => !skipped.has(name)))
+        new Set([...this.hostNames].filter((name) => !skipped.has(name))),
+        this.directSsh
       ),
       skipped: [...skipped]
     }
