@@ -1,5 +1,7 @@
 import type { KnownRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import { resolveEnvironment } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
+import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
+import type { SshConnection } from '../../ssh/connection/ssh-connection'
 
 import { probeManagedMiodTunnel } from './miod-managed-tunnel-resume'
 import { ensureManagedMiodServing } from './miod-managed-serving'
@@ -10,7 +12,10 @@ import {
   getSshConnectionManager,
   getSshTargetRegistryStore
 } from '../../ssh/targets/ssh-target-registry'
-import { MANAGED_MIOD_TUNNEL_TARGETING } from './miod-managed-tunnel-target'
+import {
+  MANAGED_MIOD_TUNNEL_TARGETING,
+  type MiodTunnelStartChecks
+} from './miod-managed-tunnel-target'
 import {
   liveManagedMiodPairingRepairDeps,
   ManagedMiodPairingRepairs
@@ -93,4 +98,26 @@ async function resolveEnvironmentOrNull(userDataPath: string, id: string) {
 
 export function verifyManagedTunnelServing(environment: KnownRuntimeEnvironment) {
   return managedTunnels.verifyServing(environment)
+}
+
+export function shutdownMiodManagedTunnels(): Promise<void> {
+  return managedTunnels.shutdown()
+}
+
+export function startMiodManagedTunnel(
+  environmentId: string,
+  target: SshTarget,
+  connection: SshConnection,
+  remotePort: number,
+  checks?: MiodTunnelStartChecks
+): Promise<number> {
+  return managedTunnels.start(environmentId, target, connection, remotePort, checks)
+}
+
+export function closeMiodManagedTunnel(environmentId: string): Promise<void> {
+  return managedTunnels.close(environmentId)
+}
+
+export function closeMiodManagedTunnelsForTarget(targetId: string): Promise<void> {
+  return managedTunnels.closeTarget(targetId)
 }

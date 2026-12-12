@@ -44,7 +44,6 @@ import { readMiodMobileWebAssetFilenames } from '../server-bundle/miod-mobile-we
 import { assertNotDarkBuild, darkBuildMarkers } from '../../../dark-build-switches.cjs'
 
 const root = resolve(import.meta.dirname, '../../../..')
-const outputDir = join(root, 'out', 'miod-template')
 const buildDir = join(root, 'out', '.miod-template-build')
 
 function copy(source, destination, executable = false) {
@@ -85,7 +84,7 @@ function buildTargetPackage(target) {
   return packageDir
 }
 
-function stageTarget(target, packageDir) {
+function stageTarget(outputDir, target, packageDir) {
   const destination = join(outputDir, MIOD_TEMPLATE_TARGETS_DIR, target)
   const files = {}
   for (const filename of miodTemplateTargetFilenames(target)) {
@@ -124,7 +123,7 @@ export function requestedTemplateTargets(argv = process.argv) {
 }
 
 // Compat target reuses base package with slot addons/runtime marker swapped; omit missing slots so rung B reports unavailable.
-function stageCompatTarget(compat, basePackageDir) {
+function stageCompatTarget(outputDir, compat, basePackageDir) {
   const problems = findSlotProblems(readManifest(MIOD_PREBUILDS_DIR), MIOD_PREBUILDS_DIR, [compat])
   if (problems.length > 0) {
     process.stdout.write(
@@ -192,6 +191,13 @@ async function main() {
   const packages = Object.fromEntries(
     templateTargets.map((target) => [target, buildTargetPackage(target)])
   )
+  stageMiodTemplate(join(root, 'out'), packages)
+  rmSync(buildDir, { recursive: true, force: true })
+}
+
+export function stageMiodTemplate(resourcesDir, packages) {
+  const outputDir = join(resourcesDir, 'miod-template')
+  const templateTargets = Object.keys(packages)
   rmSync(outputDir, { recursive: true, force: true })
   mkdirSync(outputDir, { recursive: true })
   const [firstTarget] = templateTargets
@@ -210,13 +216,17 @@ async function main() {
     copy(source, join(outputDir, ...filename.split('/')), isMiodExecutableArtifact(filename))
   }
   const targets = Object.fromEntries(
-    templateTargets.map((target) => [target, stageTarget(target, packages[target])])
+    templateTargets.map((target) => [target, stageTarget(outputDir, target, packages[target])])
   )
   // A partial CI template stages a compat target only beside its base target.
   for (const compat of COMPAT_SERVER_TARGETS.filter((candidate) =>
     templateTargets.includes(COMPAT_SERVER_TARGET_BASES[candidate])
   )) {
-    const staged = stageCompatTarget(compat, packages[COMPAT_SERVER_TARGET_BASES[compat]])
+    const staged = stageCompatTarget(
+      outputDir,
+      compat,
+      packages[COMPAT_SERVER_TARGET_BASES[compat]]
+    )
     if (staged) {
       targets[compat] = staged
     }
@@ -228,12 +238,11 @@ async function main() {
     join(outputDir, MIOD_TEMPLATE_MANIFEST_FILENAME),
     `${JSON.stringify({ schemaVersion: 3, commonSha256, targets }, null, 2)}\n`
   )
-  verifyPackagedMiodTemplate(join(root, 'out'), templateTargets)
+  verifyPackagedMiodTemplate(resourcesDir, templateTargets)
   // Outside the manifest, so deploys never copy it; it marks the whole template as test-only.
   for (const marker of darkBuildMarkers()) {
     writeFileSync(join(outputDir, marker.fileName), marker.text)
   }
-  rmSync(buildDir, { recursive: true, force: true })
   process.stdout.write(`[build-miod-template] ok — ${Object.keys(targets).length} targets\n`)
 }
 

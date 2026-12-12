@@ -8,6 +8,7 @@ import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/executio
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { MIO_LAYOUT_OWNER_IS_MAIN } from '../../../shared/workspace-layout/layout-owner-switch'
 import { installMiodRelayAndAccount } from '../miod-mio-account'
+import { desktopLauncherChannel } from '../host-lifecycle/miod-lifecycle'
 
 /** Wires store-backed runtime services that miod owns once the runtime is constructed. */
 export async function attachMiodRuntimeServices(args: {
@@ -33,7 +34,7 @@ export async function attachMiodRuntimeServices(args: {
 
   args.attachAccounts()
   const { startMiodSshHost } = await import('./miod-ssh-host')
-  startMiodSshHost({ runtime, store, registerCleanup })
+  startMiodSshHost({ runtime, store, registerCleanup, desktop: desktopLauncherChannel })
   const [{ onRuntimeEnvironmentStatusSnapshot }, { resetRuntimeEnvironmentStatusOwners }] =
     await Promise.all([
       import('../../ipc/runtime-environments/status/runtime-environment-status-owner'),

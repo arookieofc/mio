@@ -18,3 +18,7 @@ export function setSshHostServerStatus(targetId: string, status: SshManagedServe
 export function getSshHostServerStatus(targetId: string): SshManagedServerStatus | undefined {
   return statuses.get(targetId)
 }
+
+export function clearSshHostServerStatus(targetId: string): void {
+  statuses.delete(targetId)
+}

@@ -1,4 +1,6 @@
 import { stageOpenIdeaServer } from '../../config/scripts/miod-distribution/prebuilds/stage-openidea-server.mjs'
+import { stageMiodTemplate } from '../../config/scripts/miod-distribution/template/build-miod-template.mjs'
+import { verifyPackagedMiodTemplate } from '../../config/scripts/miod-distribution/template/verify-packaged-miod-template.cjs'
 import { readFile } from 'node:fs/promises'
 import { build } from 'esbuild'
 import { copyFileSync, cpSync, existsSync, mkdirSync, rmSync } from 'node:fs'
@@ -36,6 +38,18 @@ for (const name of ['miod', 'runtimes']) {
 
 const miodSlot = join(resourceRoot, 'miod')
 const target = (await readFile(join(miodSlot, '.server-target'), 'utf8')).trim()
+const serverResources = join(miodSlot, 'resources')
+if (process.env.MIO_MIOD_TEMPLATE_PATH) {
+  cpSync(
+    resolve(root, process.env.MIO_MIOD_TEMPLATE_PATH),
+    join(serverResources, 'miod-template'),
+    { recursive: true }
+  )
+  verifyPackagedMiodTemplate(serverResources)
+} else {
+  // Local builds have only the native slot. Copy just the deployable files from it.
+  stageMiodTemplate(serverResources, { [target]: join(root, 'out', 'miod') })
+}
 await stageOpenIdeaServer(miodSlot, target)
 
 // Why fail loudly here: the packaged admin probe and miod CLI slot both run

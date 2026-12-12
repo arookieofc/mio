@@ -19,6 +19,8 @@ import {
 import { translate } from '@/i18n/i18n'
 import { extractIpcErrorMessage } from '@/runtime/errors/ipc-error'
 import { toastSshConnectFailure } from '@/ssh/ssh-connect-failure-toast'
+import { applySshManagedServerTransition } from '@/hooks/ipc-events/direct-ssh/ssh-managed-server-state-effects'
+import { sshConnectFailureText } from '@/ssh/ssh-host-server-status-copy'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 
 export function useAddRepoHostSelection({
@@ -157,7 +159,8 @@ export function useAddRepoHostSelection({
   const handleConnectAddProjectHost = useCallback(
     async (hostId: ExecutionHostId): Promise<boolean> => {
       const host = selectableHostOptions.find((candidate) => candidate.id === hostId)
-      const parsed = parseExecutionHostId(hostId)
+      const sshAlias = host?.aliasHostIds?.find((id) => id.startsWith('ssh:'))
+      const parsed = parseExecutionHostId(sshAlias ?? hostId)
       if (host?.wslDistro !== undefined && parsed?.kind === 'runtime') {
         // Main publishes the WSL host's progress; the row turns selectable once its server answers.
         try {
@@ -205,6 +208,29 @@ export function useAddRepoHostSelection({
         if (state?.status !== 'connected') {
           return false
         }
+        if (state.managedServer?.kind !== 'managed') {
+          toast.error(
+            sshConnectFailureText(
+              state,
+              translate(
+                'auto.components.sidebar.useAddRepoHostSelection.connectionFailed',
+                'SSH connection failed.'
+              )
+            )
+          )
+          return false
+        }
+        const { environmentId } = state.managedServer
+        applySshManagedServerTransition(
+          parsed.targetId,
+          previousState?.managedServer,
+          state.managedServer
+        )
+        if (runtimeEnvironments.some((entry) => entry.id === environmentId)) {
+          await useAppStore
+            .getState()
+            .refreshRuntimeEnvironmentStatus(environmentId, undefined, { force: true })
+        }
         setSelectedAddProjectHostId(hostId)
         setStep('add')
         setHostSelectorOpen(false)
@@ -232,6 +258,7 @@ export function useAddRepoHostSelection({
     },
     [
       selectableHostOptions,
+      runtimeEnvironments,
       setHostSelectorOpen,
       setSelectedAddProjectHostId,
       setSshConnectionState,
