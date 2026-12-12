@@ -44,6 +44,13 @@ function isHistoryEntry(value: unknown): value is ProjectChatHistoryEntry {
   )
 }
 
+function validHistoryEntry(value: unknown): value is ProjectChatHistoryEntry {
+  if (!isHistoryEntry(value)) {
+    return false
+  }
+  return !('parentPaneKey' in value) || typeof value.parentPaneKey === 'string'
+}
+
 export function useProjectChatHistory(
   enabled: boolean,
   chatTabs: readonly { id: string; entityId: string }[]
@@ -93,7 +100,7 @@ export function useProjectChatHistory(
       }).then(
         (result) => {
           if (!abort.signal.aborted && Array.isArray(result)) {
-            const entries = result.filter(isHistoryEntry).map((entry) => ({ ...entry, hostId }))
+            const entries = result.filter(validHistoryEntry).map((entry) => ({ ...entry, hostId }))
             setHistory((previous) => new Map(previous).set(hostId, { revision, entries }))
           }
         },

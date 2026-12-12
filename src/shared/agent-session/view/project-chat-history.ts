@@ -10,4 +10,6 @@ export type ProjectChatHistoryEntry = {
   title: string | null
   createdAt: number
   lastActivityAt: number
+  /** Canonical pane key of the session this worker was dispatched from, when it is one. */
+  parentPaneKey?: string
 }
