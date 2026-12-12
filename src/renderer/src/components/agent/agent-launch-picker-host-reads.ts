@@ -25,6 +25,12 @@ export function agentPickerModelCatalogReads(
 ) {
   const { target, cliDiscoveryRuntime } = input
   return {
+    support: async (entry: AgentPickerEntry) => {
+      const support = await readAgentPickerLaunchSupport(target, input.worktree, entry.agent).catch(
+        () => undefined
+      )
+      return support ?? (target?.kind === 'local' ? entry.structured : undefined)
+    },
     catalog: async (
       entry: AgentPickerEntry,
       waitForListing: boolean,

@@ -45,9 +45,6 @@ export async function claudeBotSessionOptions(
     ...(instructions
       ? { systemPrompt: { type: 'preset', preset: 'claude_code', append: instructions } }
       : {}),
-    ...(tools.directSsh
-      ? { tools: [], strictMcpConfig: true, settings: { disableAllHooks: true } }
-      : {}),
     ...(basis.readOnly ? claudeReadOnlyOptions(basis.readOnly) : {}),
     // The user's own CLI may predate reading MCP servers from initialize, the SDK's planned default.
     ...(tools.servers.length > 0 && !toolsOff

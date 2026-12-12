@@ -54,7 +54,8 @@ export function useStructuredAgentSessionOptions(args: StructuredAgentSessionOpt
     fence,
     sessionId,
     target,
-    newLaunch,
+    // Until create confirms the launch, a cached CLI default can differ from the runtime's saved pick.
+    newLaunch: newLaunch && transportEnabled,
     ...(launch?.worktree ? { worktree: launch.worktree } : {}),
     seedsModel: launchSeedOptions?.model !== undefined,
     providerVisible,

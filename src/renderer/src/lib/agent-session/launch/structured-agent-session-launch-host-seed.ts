@@ -3,8 +3,8 @@ import {
   type StructuredLaunchState
 } from './structured-agent-session-launch-state-store'
 
-/** Each attempt's probe names the seed the paired server's create will use; the picker shows it. */
-export function adoptPairedHostSeed(
+/** Each attempt's probe names the selection the runtime will seed at create. */
+export function adoptHostSeed(
   state: StructuredLaunchState,
   seedOptions: StructuredLaunchState['selection']['seed']
 ): void {

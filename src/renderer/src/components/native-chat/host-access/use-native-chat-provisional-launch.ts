@@ -46,7 +46,8 @@ function useLaunchView(
       if (current) {
         snapshot = current
       } else if (snapshot && !snapshot.seedPending) {
-        snapshot = { seed: snapshot.seed, seedPending: true }
+        // Keep the explicit pick above the saved model until the first options answer.
+        snapshot = { ...snapshot, seedPending: true }
       }
       return snapshot
     }

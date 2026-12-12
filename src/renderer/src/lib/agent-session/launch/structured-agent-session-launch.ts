@@ -60,7 +60,7 @@ import * as launchDraft from './structured-agent-session-launch-draft'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { abandonStructuredAgentSessionLaunchIntent } from './structured-agent-session-launch-abandon'
-import { adoptPairedHostSeed } from './structured-agent-session-launch-host-seed'
+import { adoptHostSeed } from './structured-agent-session-launch-host-seed'
 
 type StructuredLaunchStateResult = {
   state: StructuredLaunchState
@@ -103,14 +103,13 @@ function restartStructuredLaunchState(
   delete state.failure
   delete state.operationEnded
   state.callers.outcome = 'pending'
-  // A new create seeds from the settings of now (a paired server's arrive with its probe); picks
-  // held through the failure still apply.
+  // The new attempt refreshes the seed while keeping picks held through the failure.
   if (!retainedOpening) {
     state.selection = initialStructuredLaunchSelection(state.intent)
   }
   state.onHostSeed = retainedOpening
     ? undefined
-    : (seedOptions) => adoptPairedHostSeed(state, seedOptions)
+    : (seedOptions) => adoptHostSeed(state, seedOptions)
   state.promise = publishWithHeldOptions(
     state,
     wasVisibilityUnknown ? reconcileUnknownLaunch(state, requested) : launchAndReconcile(state)
@@ -219,7 +218,7 @@ function structuredAgentLaunchState(
     selection: initialStructuredLaunchSelection(intent)
   }
   launchDraft.seedStructuredAgentLaunchDraft(state, options)
-  state.onHostSeed = (seedOptions) => adoptPairedHostSeed(state, seedOptions)
+  state.onHostSeed = (seedOptions) => adoptHostSeed(state, seedOptions)
   callers.onSettled = () => maybeCleanupLaunchState(state)
   structuredLaunchSelectionController(state)
   setStructuredLaunchState(state)

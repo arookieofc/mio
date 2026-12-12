@@ -1,5 +1,6 @@
 import type { StructuredAgentLaunchSources } from '../../runtime/agent-session/launch/structured-agent-launch-composition'
 import type { AgentSessionRecord } from '../../../shared/agent-session/lifecycle/agent-session-record'
+import type { SessionMcpTools } from '../../mcp-servers/session-mcp-tools'
 import { createHash } from 'node:crypto'
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -73,9 +74,14 @@ export function directChatLaunch(
     throw new Error('Use a new Codex or Claude chat for this SSH project.')
   }
   return {
-    async tools() {
+    instructions: [
+      'The project is on the SSH host. Use mio_ssh for project files, AGENTS.md, Git, builds and tests.',
+      'Built-in tools including Bash run on the user’s local computer in a separate launch folder. Use them for local tasks. Never substitute local execution for a failed SSH operation.',
+      'After reconnecting to the same host, retry in this chat. Check the outcome of interrupted writes and commands before repeating them.'
+    ].join(' '),
+    async tools(localTools: SessionMcpTools) {
       const { directChatTools } = await import('./direct-ssh-tools')
-      return directChatTools(record.provider, direct, () => {
+      return directChatTools(record.provider, direct, localTools, () => {
         const current = sources.store.requireWritableRecord(record.sessionId)
         const target = workspace()
         return (

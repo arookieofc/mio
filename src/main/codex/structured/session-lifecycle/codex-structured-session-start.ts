@@ -25,7 +25,10 @@ import { codexProviderHandleLink } from '../acquisition/codex-structured-owner-i
 import { openCodexThread } from '../threads/codex-structured-thread-open'
 import { catchUpCodexThread } from '../threads/codex-structured-thread-catch-up'
 import { withCodexSkillRootsThreadConfig } from '../launch/codex-structured-skill-roots'
-import { codexReadOnlyMcpOff } from '../prompts/codex-structured-read-only'
+import {
+  codexReadOnlyMcpOff,
+  readCodexLaunchMcpServers
+} from '../prompts/codex-structured-read-only'
 import { NATIVE_CHAT_SCRATCH_DIR_ENV } from '../../../native-chat/conversation-files/native-chat-visuals-delivery'
 import {
   restoredCodexSessionOptions,
@@ -97,18 +100,24 @@ export async function openCodexStructuredSession(
     openInput.signal
   )
   current()
-  // A read-only thread opens only with every MCP server its config has turned off.
-  const mcpOff =
-    launch.readOnly || launch.directSsh
-      ? await waitForPromiseWithSignal(
-          codexReadOnlyMcpOff(connection, launch.cwd),
-          openInput.signal
-        )
-      : null
-  current()
-  if (launch.directSsh && mcpOff && 'mcp_servers.mio_ssh.enabled' in mcpOff) {
-    throw new Error('The mio_ssh tool name is already in use.')
+  const mcpOff = launch.readOnly
+    ? await waitForPromiseWithSignal(codexReadOnlyMcpOff(connection, launch.cwd), openInput.signal)
+    : null
+  // Codex merges headers by server name, including servers from managed config.
+  if (launch.directSsh) {
+    const { names } = await waitForPromiseWithSignal(
+      readCodexLaunchMcpServers(
+        connection,
+        launch.cwd,
+        'Could not check Codex for a mio_ssh conflict.'
+      ),
+      openInput.signal
+    )
+    if (names.includes('mio_ssh')) {
+      throw new Error('The mio_ssh tool name is already in use.')
+    }
   }
+  current()
   const threadLaunch = await waitForPromiseWithSignal(
     withCodexSkillRootsThreadConfig(
       connection,

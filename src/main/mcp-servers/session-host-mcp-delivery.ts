@@ -44,7 +44,7 @@ export async function deliverHostMcpServers(
   tools: SessionMcpTools,
   ownNames: () => Promise<readonly string[]>
 ): Promise<SessionMcpTools> {
-  if (tools.hostNames.size === 0) {
+  if (tools.hostNames.size === 0 && !tools.directSsh) {
     delivered.set(sessionId, tools.hostNames)
     return tools
   }

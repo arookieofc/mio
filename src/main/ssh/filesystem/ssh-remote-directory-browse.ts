@@ -120,6 +120,38 @@ async function runBrowseCommand(
   pathFlavor: FilesystemPathFlavor,
   options?: SshExecOptions
 ): Promise<RemoteBrowseResult> {
+  const stdout = await runSshDirectoryCommand(conn, command, options)
+  // Split Windows CRLF so carriage returns cannot corrupt names or directory suffix checks.
+  const lines = stdout.trim().split(/\r?\n/)
+  if (lines.length === 0) {
+    throw new Error('Empty response from remote')
+  }
+
+  const resolvedPath = lines[0]
+  const entries: RemoteDirEntry[] = []
+
+  for (let i = 1; i < lines.length; i++) {
+    const line = lines[i]
+    if (!line || line === './' || line === '../') {
+      continue
+    }
+    if (line.endsWith('/')) {
+      entries.push({ name: line.slice(0, -1), isDirectory: true })
+    } else {
+      entries.push({ name: line, isDirectory: false })
+    }
+  }
+
+  sortDirEntries(entries)
+
+  return { entries, resolvedPath, pathFlavor }
+}
+
+export async function runSshDirectoryCommand(
+  conn: SshBrowseConnection,
+  command: string,
+  options?: SshExecOptions
+): Promise<string> {
   // Fence startup stdout so login banners cannot become resolved paths.
   const fence = options?.wrapCommand === false ? null : buildPosixStdoutFence(command, 'SSH')
   const remoteCommand = fence?.command ?? command
@@ -171,7 +203,7 @@ async function runBrowseCommand(
       rejectOnce(new Error('Remote directory listing timed out'))
       closeChannel()
     }
-    const resolveOnce = (result: RemoteBrowseResult): void => {
+    const resolveOnce = (result: string): void => {
       if (settled) {
         return
       }
@@ -217,31 +249,7 @@ async function runBrowseCommand(
         return
       }
 
-      // Split Windows CRLF so carriage returns cannot corrupt names or directory suffix checks.
-      const lines = stdout.trim().split(/\r?\n/)
-      if (lines.length === 0) {
-        rejectOnce(new Error('Empty response from remote'))
-        return
-      }
-
-      const resolvedPath = lines[0]
-      const entries: RemoteDirEntry[] = []
-
-      for (let i = 1; i < lines.length; i++) {
-        const line = lines[i]
-        if (!line || line === './' || line === '../') {
-          continue
-        }
-        if (line.endsWith('/')) {
-          entries.push({ name: line.slice(0, -1), isDirectory: true })
-        } else {
-          entries.push({ name: line, isDirectory: false })
-        }
-      }
-
-      sortDirEntries(entries)
-
-      resolveOnce({ entries, resolvedPath, pathFlavor })
+      resolveOnce(stdout)
     }
 
     channel.on('data', onStdoutData)

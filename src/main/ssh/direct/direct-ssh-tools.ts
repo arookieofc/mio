@@ -3,7 +3,9 @@ import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import { win32 } from 'node:path'
 import { z } from 'zod'
 import { botToolRelay } from '../../bots/tool-relay/bot-tool-relay'
-import { SessionMcpTools } from '../../mcp-servers/session-mcp-tools'
+import type { SessionMcpTools } from '../../mcp-servers/session-mcp-tools'
+import { signInEndpoint } from '../targets/ssh-target-identity'
+import { getSshTargetRegistryStore } from '../targets/ssh-target-registry'
 import { directConnection, remotePaths, runDirectCommand } from './direct-ssh-workspace'
 import { directFilesystem, readDirectFile } from './direct-ssh-files'
 
@@ -27,7 +29,7 @@ function workspaceTools(shell: string) {
   return [
     {
       name: 'exec',
-      description: `Execute a ${shell} command on the SSH host in the remote project root. Use for listing, search, Git, builds and tests.`,
+      description: `Execute a ${shell} command in the remote SSH project root. Use for project search, Git, builds and tests. Use the agent's built-in shell for local commands.`,
       inputSchema: {
         type: 'object',
         properties: { command: string },
@@ -62,21 +64,34 @@ function workspaceTools(shell: string) {
 export async function directChatTools(
   agent: string,
   { id, root }: { id: string; root: string },
+  localTools: SessionMcpTools,
   current: () => boolean
 ) {
-  const connection = directConnection(id)
-  const generation = connection.getConnectGeneration()
+  const initial = directConnection(id)
+  const target = initial.getTarget()
+  const endpoint = signInEndpoint(target)
+  const fingerprint = initial.getHostKeyFingerprint()
   const paths = remotePaths(root)
   const tools = workspaceTools(paths === win32 ? 'PowerShell' : 'POSIX shell')
   async function run(name: string, args: Record<string, string>, signal: AbortSignal) {
-    if (
-      !current() ||
-      directConnection(id) !== connection ||
-      connection.getConnectGeneration() !== generation
-    ) {
-      throw new Error('SSH session changed. Reopen this chat after reconnecting.')
-    }
     signal.throwIfAborted()
+    if (!current()) {
+      throw new Error('This chat no longer owns the SSH workspace.')
+    }
+    // A tool grant follows the registered host across reconnects, never an edited destination.
+    const registered = getSshTargetRegistryStore()?.getTarget(id)
+    const connection = directConnection(id)
+    const connected = connection.getTarget()
+    if (
+      !registered ||
+      registered.generation !== target.generation ||
+      connected.generation !== target.generation ||
+      signInEndpoint(registered) !== endpoint ||
+      signInEndpoint(connected) !== endpoint ||
+      connection.getHostKeyFingerprint() !== fingerprint
+    ) {
+      throw new Error('The SSH host or account for this chat has changed.')
+    }
     if (name === 'exec' && args.command) {
       let stderr = ''
       const stdout = await runDirectCommand(id, root, args.command, {
@@ -149,5 +164,5 @@ export async function directChatTools(
         return { ...reply, error: { code: -32601, message: 'Method not found' } }
     }
   })
-  return SessionMcpTools.ssh(agent, grant.url, grant.token)
+  return localTools.withSsh(agent, grant.url, grant.token)
 }

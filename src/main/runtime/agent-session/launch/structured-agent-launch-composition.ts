@@ -147,9 +147,9 @@ export type StructuredAgentLaunchReader<L> = (
   identity: AgentSessionJournalIdentity
 ) => Promise<ComposedStructuredLaunch<L>>
 
-function once<T>(read: () => T): () => T {
+function once<T, Args extends unknown[]>(read: (...args: Args) => T): (...args: Args) => T {
   let result: { value: T } | null = null
-  return () => (result ??= { value: read() }).value
+  return (...args) => (result ??= { value: read(...args) }).value
 }
 
 function admittedRecord(
@@ -213,29 +213,28 @@ async function composedPart<L>(
       readOnly ? null : ((await sources.prepareVisuals?.(record.sessionId)) ?? null)
     ),
     // A launch asks once; the section is the first call's.
-    instructions: (() => {
-      let read: Promise<string | null> | null = null
-      return (linkedSkills: string | null = null) =>
-        (read ??= (async () =>
-          direct
-            ? 'This is a remote SSH workspace. Use only mio_ssh tools for all workspace operations, including reading AGENTS.md, editing, Git, builds and tests. The local launch folder is empty. If SSH fails, ask the user to reconnect.'
-            : sources.resolveInstructions
-              ? sources.resolveInstructions(
-                  record,
-                  await launchDirectory(),
-                  linkedSkills,
-                  definition.instructionsEachStart
-                )
-              : linkedSkills)())
-    })(),
+    instructions: once(async (linkedSkills: string | null = null) => {
+      const instructions = sources.resolveInstructions
+        ? await sources.resolveInstructions(
+            record,
+            await launchDirectory(),
+            linkedSkills,
+            definition.instructionsEachStart
+          )
+        : linkedSkills
+      return direct && !readOnly
+        ? [instructions, direct.instructions].filter(Boolean).join('\n\n')
+        : instructions
+    }),
     // A read-only session gets none: Look around keeps every tool off.
     toolServers: once(async () => {
       if (readOnly) {
         return SessionMcpTools.none
       }
-      return direct
-        ? direct.tools()
-        : (sources.resolveToolServers?.(record, await launchDirectory()) ?? SessionMcpTools.none)
+      const tools =
+        (await sources.resolveToolServers?.(record, await launchDirectory())) ??
+        SessionMcpTools.none
+      return direct ? direct.tools(tools) : tools
     }),
     linkedSkills: once(async () =>
       toolFree
