@@ -122,7 +122,7 @@ export async function commitPtySpawn(input: PtySpawnCommitInput): Promise<PtySpa
   const { state } = input
   const { result } = state
   const runtime = state.deps.runtime
-  admitPtySpawnOwnership(runtime, result)
+  admitPtySpawnOwnership(runtime, result, state.args.connectionId)
   if (input.nativeWindowsConptySpawn) {
     markNativeWindowsConptyPty(result.id)
   }

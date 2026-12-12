@@ -90,7 +90,7 @@ export async function completePaneAdoption(
     runtime?.preparePtyExecutionContext?.(result.id, result.wslDistro ?? null, {
       preserveExisting: result.wslDistro === undefined
     })
-    admitPtySpawnOwnership(runtime, result)
+    admitPtySpawnOwnership(runtime, result, args.connectionId)
     if (
       !result.wslDistro &&
       isNativeWindowsLocalPtySpawn({

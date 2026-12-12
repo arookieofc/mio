@@ -26,8 +26,19 @@ function unsupported(): never {
   throw new Error('This file operation requires Mio Server.')
 }
 
-function sftpPath(path: string) {
-  return remotePaths(path) === win32 ? path.replaceAll('\\', '/') : path
+const MSYS_DRIVE_PATH = /^\/([A-Za-z])(\/.*)?$/
+
+// Git Bash reports C:\code as /c/code, but Windows OpenSSH SFTP only accepts /C:/code.
+async function sftpRoot(sftp: SFTPWrapper, root: string) {
+  if (remotePaths(root) === win32) {
+    return root.replaceAll('\\', '/')
+  }
+  const drive = MSYS_DRIVE_PATH.exec(root)
+  if (!drive) {
+    return root
+  }
+  const home = await promisify(sftp.realpath.bind(sftp))('.')
+  return /^\/[A-Za-z]:/.test(home) ? `/${drive[1].toUpperCase()}:${drive[2] ?? '/'}` : root
 }
 
 async function authorize(sftp: SFTPWrapper, root: string, file: string, allowMissing = false) {
@@ -41,7 +52,7 @@ async function authorize(sftp: SFTPWrapper, root: string, file: string, allowMis
   ) {
     throw new Error('Outside SSH workspace')
   }
-  let current = sftpPath(root)
+  let current = await sftpRoot(sftp, root)
   const parts = relative ? relative.split(paths.sep) : []
   for (const [i, part] of parts.entries()) {
     current = posix.join(current, part)
