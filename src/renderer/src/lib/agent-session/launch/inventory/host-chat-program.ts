@@ -146,7 +146,7 @@ export function readAgentLaunchChoice(
     (support.blocker === 'runtime-capability-unknown' ||
       (support.blocker === 'agent-without-structured-session' && !catalogReady))
   const chatEligibility =
-    (preferredSurface !== 'chat' && !nativeChatPreferenceFor(store.settings, agent)) ||
+    (input.preferredSurface !== 'chat' && !nativeChatPreferenceFor(store.settings, agent)) ||
     (!support.supported && !routePending) ||
     program === 'missing'
       ? 'no'

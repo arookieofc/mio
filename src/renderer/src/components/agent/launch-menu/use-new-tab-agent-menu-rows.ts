@@ -9,7 +9,6 @@ import {
   useAppStateViewActive,
   useAppStateValue
 } from '@/store/retained-views/app-state-view'
-import { nativeChatPreferenceFor } from '../../../../../shared/agent-launch/choices/structured-native-chat-launch-route'
 import type { AgentMenuRowsTarget, NewTabAgentMenuModel } from './new-tab-agent-menu-model'
 
 import { useMemo } from 'react'
@@ -18,7 +17,6 @@ import { readRuntimeStatusesForView } from '@/store/slices/runtime-status/views/
 import { useAppStateValueWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { STRUCTURED_AGENT_SESSION_AVAILABILITY_RUNTIME_CAPABILITY as AVAILABILITY } from '../../../../../shared/agent-session/capabilities/structured-agent-session-surface-capabilities'
 import * as ExecutionHost from '../../../../../shared/execution-host/execution-host'
-import { isTuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent-config'
 import { useAgentPickerRefusedWake } from './use-agent-picker-refused-wake'
 import { workspaceKindForWorktreeId } from '../../../../../shared/agent-launch/contracts/workspace-launch-kind'
 import { useHostStructuredAgentsVersion } from '@/runtime/native-chat/agent-catalogs/chat-provider-agents'
@@ -32,7 +30,10 @@ import {
   buildNewTabAgentMenuRows,
   type HostChatAnswer
 } from '../../../../../shared/agent-launch/picker/agent-launch-picker-rows'
-import { hostChatAnswer } from '@/lib/agent-session/launch/routing/new-tab-agent-menu-rows'
+import {
+  chatAgentsForMenu,
+  hostChatAnswer
+} from '@/lib/agent-session/launch/routing/new-tab-agent-menu-rows'
 import {
   readLocalRuntimeCapabilityObservation,
   subscribeLocalRuntimeCapabilityObservation
@@ -121,7 +122,11 @@ export function useAgentMenuObservation(
     viewActive && (open || shown),
     viewActive && open
   )
-  const { settings, pending: preferencesPending } = hostPreferences
+  const { pending: preferencesPending } = hostPreferences
+  const settings =
+    input.localSshChat && hostPreferences.settings
+      ? { ...hostPreferences.settings, nativeChatProviders: { claude: true, codex: true } }
+      : hostPreferences.settings
   useAppStateValue(
     useShallow((state) => [
       state.settings?.defaultTuiAgent,
@@ -165,17 +170,7 @@ export function useAgentMenuObservation(
   const hostCatalog =
     roster ??
     readHostStructuredAgents(facts.executionHostId, hostStatuses)?.map(({ agent }) => agent)
-  const chatAgents = [
-    ...new Set([
-      'claude',
-      'codex',
-      ...(localCatalog ?? []),
-      ...(hostCatalog ?? []),
-      ...Object.keys(settings?.nativeChatProviders ?? {})
-        .filter(isTuiAgent)
-        .filter((agent) => nativeChatPreferenceFor(settings, agent))
-    ])
-  ].filter(isTuiAgent)
+  const chatAgents = chatAgentsForMenu(input, settings, localCatalog, hostCatalog)
   const inventoryFailed =
     detection.detectedIds === null && (detection.detectionFailed || detection.needsServerUpdate)
   const localAcquiring = ['unlearned', 'pending'].includes(localCapabilities.state)
@@ -232,10 +227,12 @@ export function useAgentMenuObservation(
   const executionHostId = unresolvedTarget
     ? undefined
     : ExecutionHost.parseExecutionHostId(facts.executionHostId)?.id
+  // The desktop CLIs serve chats only. The workspace terminal runs on SSH.
   const { detectedIds } = detection
+  const terminalIds = input.localSshChat && detectedIds ? [] : detectedIds
   const rows = buildNewTabAgentMenuRows({
     settings,
-    detectedOnHost: detectedIds,
+    detectedOnHost: terminalIds,
     chatAgents,
     chatProgram: (agent) =>
       unresolvedTarget ? 'unlearned' : readChatProgram(hostStatuses, agent, input, detectedIds),
@@ -251,7 +248,7 @@ export function useAgentMenuObservation(
     : {
         state: 'settled',
         rows,
-        detection,
+        detection: { ...detection, detectedIds: terminalIds },
         defaultTuiAgent: settings?.defaultTuiAgent,
         terminalPending,
         pickerContext: {
@@ -280,7 +277,7 @@ export function useAgentMenuObservation(
       // A chat row can open through a host-run chat program; a terminal still needs the CLI.
       const chatRow = rows.some((row) => row.kind === 'chat' && row.agent === agent)
       const cliMissing =
-        target !== null && !inventoryFailed && !!agent && !detection.detectedIds?.includes(agent)
+        target !== null && !inventoryFailed && !!agent && !terminalIds?.includes(agent)
       const selection = resolveAgentMenuSelection({
         agent,
         surface,
