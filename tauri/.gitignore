@@ -3,5 +3,6 @@ src-tauri/target/
 src-tauri/gen/
 resources/miod/*
 !resources/miod/.gitkeep
+resources/miod-template/
 resources/runtimes/*
 !resources/runtimes/.gitkeep
