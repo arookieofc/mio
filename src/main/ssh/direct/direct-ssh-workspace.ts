@@ -89,6 +89,10 @@ export async function registerDirectProject(
   const paths = listing.pathFlavor === 'win32' ? win32 : posix
   let root = listing.resolvedPath
   if (kind === 'git') {
+    // An empty folder has no .git entry. rev-parse would silently select an ancestor checkout.
+    if (listing.entries.length === 0) {
+      throw new Error('Not a valid git repository')
+    }
     try {
       root = (await directGit(connectionId, root, ['rev-parse', '--show-toplevel'])).replace(
         /\r?\n$/,

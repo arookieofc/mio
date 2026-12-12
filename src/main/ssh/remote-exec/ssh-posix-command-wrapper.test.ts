@@ -41,6 +41,11 @@ it.skipIf(process.platform === 'win32')(
 )
 
 describe('wrapRemoteCommandForPosixShell', () => {
+  it('keeps command substitutions out of forwarded printf arguments', () => {
+    const records = [...encodePosixPrintfRecords('$(example) `example`')]
+    expect(records).toEqual(['\\0044(example) \\0140example\\0140'])
+  })
+
   it.skipIf(process.platform === 'win32')(
     'passes a long command through a gateway with a 10 KiB exec limit without consuming stdin',
     () => {

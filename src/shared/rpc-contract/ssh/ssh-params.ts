@@ -7,6 +7,8 @@ import {
 } from '../../remote-runtime/ssh/ssh-types'
 import { OptionalString, requiredString } from '../rpc-param-primitives'
 import { SshTarget } from './ssh-target'
+import { validSshFolderName } from '../../remote-runtime/ssh/ssh-folder-creation'
+import { isWindowsAbsolutePathLike } from '../../file-access/cross-platform-path'
 
 export { SshTarget }
 
@@ -67,6 +69,16 @@ export const SshBrowseDir = lazyZodSchema(() =>
   SshTarget.extend({
     dirPath: z.string().min(1).max(4096)
   })
+)
+
+export const SshCreateDir = lazyZodSchema(() =>
+  SshBrowseDir.extend({ name: z.string().min(1).max(255) }).refine(
+    ({ dirPath, name }) =>
+      (dirPath.startsWith('/') || isWindowsAbsolutePathLike(dirPath)) &&
+      !dirPath.includes('\0') &&
+      !/[\r\n]/.test(dirPath) &&
+      validSshFolderName(name, dirPath)
+  )
 )
 
 export const RepoAddRemote = lazyZodSchema(() =>

@@ -8,6 +8,7 @@ import {
   listRegisteredSshTargets,
   SshTargetManagementUnservedError
 } from '../../../../ssh/targets/ssh-target-registry'
+import { createSshDirectory } from '../../../../ssh/filesystem/ssh-create-directory'
 import { browseSshDirectory } from '../../../../ssh/filesystem/ssh-remote-directory-browse'
 import { submitSshRuntimeCredential } from '../../../../ssh/ssh-runtime-credential-bridge'
 import { defineMethod } from '../../core'
@@ -18,6 +19,7 @@ import {
 import type { SshTargetSummary } from '../../../../../shared/remote-runtime/ssh/ssh-types'
 import {
   SshBrowseDir,
+  SshCreateDir,
   SshConnect,
   SshCredentialSubmit,
   SshTarget,
@@ -149,13 +151,20 @@ export const SSH_METHODS = [
     name: 'ssh.browseDir',
     permission: 'workspace',
     params: SshBrowseDir,
-    handler: (params) => {
+    handler: async (params) => {
       const manager = getSshConnectionManager()
       if (!manager) {
         throw new SshTargetManagementUnservedError()
       }
-      return browseSshDirectory(manager, params.targetId, params.dirPath)
+      const listing = await browseSshDirectory(manager, params.targetId, params.dirPath)
+      return { ...listing, canCreateDirectory: true }
     }
+  }),
+  defineMethod({
+    name: 'ssh.createDir',
+    permission: 'workspace',
+    params: SshCreateDir,
+    handler: (params) => createSshDirectory(getSshConnectionManager(), params)
   }),
   // Config sync and connection tests live in their own module; ssh.ts stays under the lint cap.
   ...SSH_CONFIG_MANAGEMENT_METHODS,
