@@ -322,6 +322,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'agentSession.mcp': Schema19.AgentSessionMcpParams,
   'agentSession.modelCatalog': Schema12.ModelCatalogParams,
   'agentSession.options': Schema11.OptionsParams,
+  'agentSession.projectChatHistory': null,
   'agentSession.queuedMessageDelete': Schema11.QueuedMessageActionParams,
   'agentSession.queuedMessageEditHold': Schema20.QueuedMessageEditHoldParams,
   'agentSession.queuedMessageMove': Schema20.QueuedMessageMoveParams,

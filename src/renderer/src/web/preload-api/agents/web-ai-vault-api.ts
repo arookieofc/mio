@@ -30,7 +30,7 @@ import {
   type ExecutionHostId,
   type ExecutionHostScope
 } from '../../../../../shared/execution-host/execution-host'
-import { isLocalProxyRuntimeEnvironmentId } from '../../../../../shared/execution-host/local-proxy-runtime-environment'
+import { runtimeExecutionOwner } from '../../../../../shared/execution-host/local-proxy-runtime-environment'
 
 import {
   assertEnvironmentPairing,
@@ -67,7 +67,7 @@ export function createWebAiVaultApi(): NonNullable<Partial<PreloadApi>['aiVault'
     buildHandoffPack: () => Promise.reject(new Error('unsupported')),
     listSessions: (args?: AiVaultListArgs) => {
       const environment = requireActiveEnvironment()
-      const executionHostId = toRuntimeExecutionHostId(environment.id)
+      const executionHostId = runtimeExecutionOwner(environment.id)
       const requestedScope = normalizeExecutionHostScope(
         args?.executionHostScope ?? executionHostId
       )
@@ -78,7 +78,6 @@ export function createWebAiVaultApi(): NonNullable<Partial<PreloadApi>['aiVault'
         return Promise.resolve(webAiVaultUnavailableResult(requestedScope))
       }
       const hostPairingRevision = environment.pairingRevision ?? environment.createdAt
-      // Why: no local filesystem in the browser, so every history scan runs on and is stamped as the paired runtime host.
       return callRuntimeResult<AiVaultListResult>('aiVault.listSessions', {
         includeAntigravityIdeSessions: args?.includeAntigravityIdeSessions,
         limit: args?.limit,
@@ -89,10 +88,10 @@ export function createWebAiVaultApi(): NonNullable<Partial<PreloadApi>['aiVault'
           : {}),
         scopePaths: args?.scopePaths,
         ...(args?.scopeOnly === true ? { scopeOnly: true } : {}),
-        executionHostId
+        ...(executionHostId === LOCAL_EXECUTION_HOST_ID ? {} : { executionHostId })
       }).then((result) =>
         // Fence later host mutations on these rows to the pairing that listed them.
-        result.sessions
+        result.sessions && executionHostId !== LOCAL_EXECUTION_HOST_ID
           ? {
               ...result,
               sessions: result.sessions.map((session) => ({ ...session, hostPairingRevision }))
@@ -162,7 +161,7 @@ function matchesOwnRuntimeHost(
   }
   return (
     hostScope === toRuntimeExecutionHostId(environmentId) ||
-    (hostScope === LOCAL_EXECUTION_HOST_ID && isLocalProxyRuntimeEnvironmentId(environmentId))
+    hostScope === runtimeExecutionOwner(environmentId)
   )
 }
 

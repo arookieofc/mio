@@ -12,6 +12,7 @@ import {
   type ExecutionHostId
 } from '../../../shared/execution-host/execution-host'
 import { lastVerifiedRuntimeStatus } from '../../../shared/remote-runtime/host-status/runtime-host-status'
+import { runtimeExecutionOwner } from '../../../shared/execution-host/local-proxy-runtime-environment'
 import { runtimeHostConnectionStateForEntry } from '@/runtime/hosts/connections/runtime-host-connection-state'
 import type { AppState } from '@/store/types'
 import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
@@ -121,7 +122,7 @@ export function syncBotHostListing(input: BotHostListingInput, webClient: boolea
 
 /** A paired server's bots changed: every bot view re-reads that server, if listed. */
 export function emitPairedBotsChanged(environmentId: string, scope?: BotChangeScope): void {
-  const hostId = toRuntimeExecutionHostId(environmentId)
+  const hostId = runtimeExecutionOwner(environmentId)
   if (readBotHostState(hostId) === 'live') {
     emitBotsChangedWindowEvent(hostId, scope)
   }
@@ -133,7 +134,7 @@ export function emitPairedBotsChanged(environmentId: string, scope?: BotChangeSc
  * and every bot view re-reads it.
  */
 export function emitPairedBotsStreamCameBack(environmentId: string): void {
-  const hostId = toRuntimeExecutionHostId(environmentId)
+  const hostId = runtimeExecutionOwner(environmentId)
   if (readBotHostState(hostId) === 'live') {
     noteBotHostCameBack(hostId)
     emitBotsChangedWindowEvent(hostId)

@@ -1,5 +1,8 @@
 import type { PreloadApi } from '../../../../shared/desktop-api/api-types'
-import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import {
+  LOCAL_EXECUTION_HOST_ID,
+  type ExecutionHostId
+} from '../../../../shared/execution-host/execution-host'
 import type { FolderWorkspaceCreateResult } from '../../../../shared/folder-workspaces/folder-workspace-create'
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
 import { callRuntimeResult, callRuntimeResultWithOwner } from '../runtime/client/web-runtime-calls'
@@ -9,7 +12,7 @@ function withRuntimeFolderWorkspaceOwner(
   workspace: FolderWorkspace,
   hostId: ExecutionHostId
 ): FolderWorkspace {
-  return { ...workspace, executionHostId: hostId }
+  return hostId === LOCAL_EXECUTION_HOST_ID ? workspace : { ...workspace, executionHostId: hostId }
 }
 
 /**

@@ -11,9 +11,8 @@ import type { ActivityThreadGroup, AgentPaneThread } from '../threads/activity-t
 import { useAppStore } from '@/store'
 import { useBots } from '@/lib/bot-catalog'
 import { useBotGroups } from '@/lib/bot-group-list'
-import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
+import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import { webRuntimeState } from '@/web/runtime/client/web-runtime-session'
-import { getTauriRuntimeEnvironmentId } from '@/web/tauri-runtime-startup'
 import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { useTranslate } from '@/i18n/use-translate'
 import {
@@ -182,9 +181,9 @@ function SidebarAgentsListBody({
 
   const bots = useBots(projectSessions)
   const botGroups = useBotGroups(projectSessions)
-  const proxyEnvironmentId =
-    getTauriRuntimeEnvironmentId() ??
-    (isWebClientLocation() ? webRuntimeState.activeEnvironment?.id : undefined)
+  const proxyEnvironmentId = isPairedWebClientWindow()
+    ? webRuntimeState.activeEnvironment?.id
+    : undefined
   const proxyRuntimeHostId = proxyEnvironmentId
     ? toRuntimeExecutionHostId(proxyEnvironmentId)
     : undefined

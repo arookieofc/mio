@@ -198,7 +198,7 @@ describe('Tauri multi-remote runtime environments routing', () => {
     const updatedToLocal = await settings.setActiveRuntimeEnvironmentPreference!({
       environmentId: null
     })
-    expect(updatedToLocal.activeRuntimeEnvironmentId).toBe(nativeId)
+    expect(updatedToLocal.activeRuntimeEnvironmentId).toBeNull()
   })
 
   it('folds the Tauri local proxy host into This computer in execution host pickers', async () => {

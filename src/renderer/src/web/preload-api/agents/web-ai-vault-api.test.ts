@@ -40,10 +40,11 @@ describe('web AiVault local-proxy equivalence and remote isolation', () => {
 
   it('routes local scope to the active Tauri local-proxy runtime across list, titles, search, handoff, and delete', async () => {
     setLocalProxyRuntimeEnvironmentId('web-local-proxy')
-    callRuntimeResultMock.mockImplementation((method: string) => {
+    type ListParams = { executionHostId?: string }
+    callRuntimeResultMock.mockImplementation((method: string, params: ListParams) => {
       if (method === 'aiVault.listSessions') {
         return Promise.resolve({
-          sessions: [{ id: 's-1', executionHostId: 'runtime:web-local-proxy' }],
+          sessions: [{ id: 's-1', executionHostId: params.executionHostId ?? 'local' }],
           issues: [],
           scannedAt: '2026-12-11T00:00:00.000Z'
         })
@@ -90,16 +91,7 @@ describe('web AiVault local-proxy equivalence and remote isolation', () => {
       executionHostScope: LOCAL_EXECUTION_HOST_ID,
       afterFingerprint: 'fp-1'
     })
-    expect(listed.sessions).toEqual([
-      { id: 's-1', executionHostId: 'runtime:web-local-proxy', hostPairingRevision: 42 }
-    ])
-    expect(callRuntimeResultMock).toHaveBeenCalledWith(
-      'aiVault.listSessions',
-      expect.objectContaining({
-        afterFingerprint: 'fp-1',
-        executionHostId: 'runtime:web-local-proxy'
-      })
-    )
+    expect(listed.sessions).toEqual([{ id: 's-1', executionHostId: 'local' }])
 
     const titles = await api.resolveSessionTitles({
       executionHostScope: LOCAL_EXECUTION_HOST_ID,

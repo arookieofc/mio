@@ -2,7 +2,11 @@ import { isTauriNativeHost } from './tauri-native-host'
 import { takeTauriRuntimePairing } from './tauri-runtime-handshake'
 import { parseWebPairingInput } from './pairing/web-pairing'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
-import { setLocalProxyRuntimeEnvironmentId } from '../../../shared/execution-host/local-proxy-runtime-environment'
+import {
+  getLocalProxyRuntimeEnvironmentId,
+  isLocalProxyRuntimeEnvironmentId,
+  setLocalProxyRuntimeEnvironmentId
+} from '../../../shared/execution-host/local-proxy-runtime-environment'
 import { readJson, writeJson, SETTINGS_STORAGE_KEY } from './preload-api/web-storage'
 import {
   hasStoredUserSettings,
@@ -19,26 +23,20 @@ import {
   webRuntimeState
 } from './runtime/client/web-runtime-session'
 
-let nativeRuntimeEnvironmentId: string | undefined
-
 export function getTauriRuntimeEnvironmentId(): string | undefined {
-  return nativeRuntimeEnvironmentId
+  return getLocalProxyRuntimeEnvironmentId()
 }
 
 export function isTauriLocalRuntimeEnvironmentId(
   environmentId: string | null | undefined
 ): boolean {
-  return Boolean(
-    isTauriNativeHost() &&
-    nativeRuntimeEnvironmentId &&
-    environmentId === nativeRuntimeEnvironmentId
-  )
+  return isTauriNativeHost() && isLocalProxyRuntimeEnvironmentId(environmentId)
 }
 
 export function isTauriWorkflowCommandHost(environmentId: string | undefined): boolean {
   return (
     isTauriNativeHost() &&
-    (environmentId === undefined || environmentId === nativeRuntimeEnvironmentId)
+    (environmentId === undefined || isLocalProxyRuntimeEnvironmentId(environmentId))
   )
 }
 
@@ -72,23 +70,23 @@ export async function initializeTauriRuntime(): Promise<void> {
       previousEnvironment
     })
     closeActiveRuntimeClients()
-    nativeRuntimeEnvironmentId = environment.id
     setLocalProxyRuntimeEnvironmentId(environment.id)
     manuallyDisconnectedEnvironmentIds.clear()
     webRuntimeState.activeEnvironment = environment
     saveStoredWebRuntimeEnvironment(environment)
-    // Tauri owns the paired runtime, so local workspace rows must route through it rather than the
-    // browser-only local/SSH transport. Preserve an explicit remote-server default if the user set one.
     const rawStoredSettings = window.localStorage.getItem(SETTINGS_STORAGE_KEY)
     const hadUserSettingsBeforeBootstrap = hasStoredUserSettings(rawStoredSettings)
     const storedSettings = readJson<Partial<GlobalSettings>>(SETTINGS_STORAGE_KEY, {})
     const existingActiveId = storedSettings[ACTIVE_RUNTIME_ENVIRONMENT_ID_KEY]?.trim() || null
-    const shouldPointToLocalProxy =
-      !existingActiveId || existingActiveId === previousEnvironment?.id
-    writeJson(SETTINGS_STORAGE_KEY, {
-      ...storedSettings,
-      ...(shouldPointToLocalProxy ? { [ACTIVE_RUNTIME_ENVIRONMENT_ID_KEY]: environment.id } : {})
-    })
+    if (
+      existingActiveId &&
+      (existingActiveId === previousEnvironment?.id || existingActiveId === environment.id)
+    ) {
+      writeJson(SETTINGS_STORAGE_KEY, {
+        ...storedSettings,
+        [ACTIVE_RUNTIME_ENVIRONMENT_ID_KEY]: null
+      })
+    }
     await runFirstRunOrcaAutoImport(hadUserSettingsBeforeBootstrap)
   } catch (error) {
     tauriRuntimeInitFailure = error

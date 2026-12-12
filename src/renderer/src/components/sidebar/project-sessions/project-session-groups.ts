@@ -54,7 +54,6 @@ export function buildProjectSessionGroups(
     })
   }
 
-  // Tauri and paired web clients read the same runtime through the local proxy and the runtime catalog.
   const catalogHost = (hostId: ExecutionHostId) =>
     hostId === LOCAL_EXECUTION_HOST_ID ? (proxyRuntimeHostId ?? hostId) : hostId
   const botHomes = new Set(
