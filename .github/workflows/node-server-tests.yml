@@ -195,14 +195,27 @@ jobs:
         with:
           script: |
             const deadline = Date.now() + 15 * 60_000
+            let consecutiveApiErrors = 0
             while (Date.now() < deadline) {
-              const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
-                ...context.repo, run_id: context.runId, per_page: 100
-              })
-              if (artifacts.some(a => a.name === 'miod-mobile-web-bundle' && !a.expired)) return
-              const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {
-                ...context.repo, run_id: context.runId, filter: 'latest', per_page: 100
-              })
+              let jobs
+              try {
+                const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
+                  ...context.repo, run_id: context.runId, per_page: 100
+                })
+                if (artifacts.some(a => a.name === 'miod-mobile-web-bundle' && !a.expired)) return
+                jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {
+                  ...context.repo, run_id: context.runId, filter: 'latest', per_page: 100
+                })
+                consecutiveApiErrors = 0
+              } catch (error) {
+                const status = error?.status
+                const transient = status === undefined || status === 404 || status === 429 || status >= 500
+                consecutiveApiErrors += 1
+                if (!transient || consecutiveApiErrors > 5) throw error
+                core.warning(`Transient GitHub API error polling mobile_web_bundle (${status ?? 'network'}): ${error.message}`)
+                await new Promise(resolve => setTimeout(resolve, 10_000))
+                continue
+              }
               const producer = jobs.find(j => j.name === 'mobile_web_bundle' || j.name.endsWith(' / mobile_web_bundle'))
               if (producer && producer.status === 'completed' && producer.conclusion !== 'success') {
                 throw new Error(`mobile_web_bundle failed (${producer.conclusion})`)
@@ -598,10 +611,23 @@ jobs:
               linux_glibc217_compat: 1,
               linux_musl: 2
             }
+            let consecutiveApiErrors = 0
             while (Date.now() < deadline) {
-              const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {
-                ...context.repo, run_id: context.runId, filter: 'latest', per_page: 100
-              })
+              let jobs
+              try {
+                jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {
+                  ...context.repo, run_id: context.runId, filter: 'latest', per_page: 100
+                })
+                consecutiveApiErrors = 0
+              } catch (error) {
+                const status = error?.status
+                const transient = status === undefined || status === 404 || status === 429 || status >= 500
+                consecutiveApiErrors += 1
+                if (!transient || consecutiveApiErrors > 5) throw error
+                core.warning(`Transient GitHub API error polling template lanes (${status ?? 'network'}): ${error.message}`)
+                await new Promise(resolve => setTimeout(resolve, 15_000))
+                continue
+              }
               const assemblers = jobs.filter(job =>
                 job.name === 'desktop_template' || job.name.endsWith(' / desktop_template'))
               if (assemblers.length > 1) throw new Error('Ambiguous desktop template qualification')
