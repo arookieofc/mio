@@ -1,0 +1,43 @@
+import type { OrchestrationDb } from '../db/orchestration-db'
+import { currentRunCoordinatorMioSessionIdSql } from '../db/runs/run-coordinator-mio-session'
+
+type SessionParentRow = {
+  session: string
+  creator_session: string | null
+  coordinator_session: string | null
+}
+
+/** Latest Dispatch per session plus its parent sessions, reconstructing the durable creator-first lineage the live projection composes. */
+export function readSessionWorkerParentLineage(
+  db: OrchestrationDb,
+  sessions: readonly string[]
+): Map<string, string> {
+  if (sessions.length === 0) {
+    return new Map()
+  }
+  const result = db.db
+    .prepare(
+      `SELECT requested.value AS session, d.creator_mio_session_id AS creator_session,
+        (SELECT ${currentRunCoordinatorMioSessionIdSql('r')} FROM runs r WHERE r.id = d.run_id AND r.legacy = 0) AS coordinator_session
+        FROM json_each(?) requested
+        JOIN dispatch_contexts d ON d.assignee_mio_session_id = requested.value
+          AND d.rowid = (SELECT MAX(rowid) FROM dispatch_contexts WHERE assignee_mio_session_id = requested.value)`
+    )
+    .all(JSON.stringify(sessions))
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: schema-owned query selecting exactly these columns.
+  const rows = result as unknown as SessionParentRow[]
+  const parents = new Map<string, string>()
+  for (const row of rows) {
+    // Why creator-first: the live composition nests under the creating chat before the coordinator.
+    const parent =
+      row.creator_session && row.creator_session !== row.session
+        ? row.creator_session
+        : row.coordinator_session && row.coordinator_session !== row.session
+          ? row.coordinator_session
+          : null
+    if (parent) {
+      parents.set(row.session, parent)
+    }
+  }
+  return parents
+}

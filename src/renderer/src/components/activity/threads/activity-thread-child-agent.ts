@@ -1,4 +1,7 @@
-import type { AgentStatusEntry } from '../../../../../shared/agent-status/contracts/agent-status-types'
+import type {
+  AgentStatusEntry,
+  AgentStatusOrchestrationContext
+} from '../../../../../shared/agent-status/contracts/agent-status-types'
 import {
   buildAgentRowLineageTree,
   resolveAgentRowParentPaneKey,
@@ -74,7 +77,10 @@ export function collectHiddenChildAgentPaneKeys(
 }
 
 /** Each child's parent and the children a hidden-children view folds away. */
-export function classifyChildAgents(threads: readonly ChildAgentClassifiableThread[]): {
+export function classifyChildAgents(
+  threads: readonly ChildAgentClassifiableThread[],
+  runtimeOrchestrationByPaneKey?: Readonly<Record<string, AgentStatusOrchestrationContext>>
+): {
   parentPaneKeyByChild: Map<string, string>
   hidden: Set<string>
 } {
@@ -104,6 +110,17 @@ export function classifyChildAgents(threads: readonly ChildAgentClassifiableThre
       const probe: AgentLineageSourceRow = {
         paneKey: thread.paneKey,
         entry: { terminalHandle: base.entry.terminalHandle, orchestration: entry.orchestration }
+      }
+      if (resolveAgentRowParentPaneKey(probe, rowsByPaneKey, paneKeyByTerminalHandle)) {
+        return probe
+      }
+    }
+    // Restored threads carry no entries; the durable runtime context is their only lineage source.
+    const restored = runtimeOrchestrationByPaneKey?.[thread.paneKey]
+    if (restored?.parentPaneKey) {
+      const probe: AgentLineageSourceRow = {
+        paneKey: thread.paneKey,
+        entry: { terminalHandle: base.entry.terminalHandle, orchestration: restored }
       }
       if (resolveAgentRowParentPaneKey(probe, rowsByPaneKey, paneKeyByTerminalHandle)) {
         return probe

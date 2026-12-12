@@ -28,6 +28,7 @@ import {
   filterThreadsByActivityScope,
   resolveActivityScopeRepoIds
 } from '../thread-list/activity-scope-filter'
+import { chatPaneKey } from '../../../../../shared/agent-session/view/structured-agent-session-projection'
 import {
   createActivityThreadSearchMatcher,
   buildActivityThreadGroups,
@@ -186,10 +187,28 @@ export function useAgentPaneThreads(args: {
   ])
 
   // Classify children over all threads so scoped-out parents do not orphan workers; reuse map for project session nesting.
-  const childClassification = useMemo(
-    () => (badgeOnly ? null : classifyChildAgents(allThreads)),
-    [allThreads, badgeOnly]
-  )
+  const childClassification = useMemo(() => {
+    if (badgeOnly) {
+      return null
+    }
+    // History rows carry durable dispatch lineage only; live runtime contexts stay authoritative.
+    let lineage = storeData.runtimeAgentOrchestrationByPaneKey
+    const historyKeys = savedProjectChats.filter((entry) => entry.parentPaneKey)
+    if (historyKeys.length > 0) {
+      lineage = { ...lineage }
+      for (const entry of historyKeys) {
+        const paneKey = chatPaneKey(entry.sessionId)
+        if (!lineage[paneKey] && entry.parentPaneKey) {
+          lineage[paneKey] = {
+            taskId: `history:${entry.sessionId}`,
+            dispatchId: `history:${entry.sessionId}`,
+            parentPaneKey: entry.parentPaneKey
+          }
+        }
+      }
+    }
+    return classifyChildAgents(allThreads, lineage)
+  }, [allThreads, badgeOnly, storeData, savedProjectChats])
   const parentPaneKeyByChild = useMemo(() => {
     if (!childClassification) {
       return EMPTY_PARENT_PANE_KEYS
