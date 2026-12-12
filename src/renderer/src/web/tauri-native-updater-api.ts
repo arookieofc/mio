@@ -126,7 +126,7 @@ function mapNativeUpdaterStatus(status: NativeUpdaterStatus): UpdateStatus {
         state: 'available',
         version: status.version,
         releaseUrl:
-          status.changelog?.release.releaseNotesUrl ?? 'https://github.com/arookieofc/mio/releases',
+          status.changelog?.release.releaseNotesUrl ?? 'https://github.com/ely-xilian/mio/releases',
         changelog: mapChangelog(status.changelog)
       }
     case 'not-available':
