@@ -105,7 +105,7 @@ export function NewSshFolder({
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-72" aria-label={label}>
-        <div className="space-y-2">
+        <div className="space-y-2 p-3">
           <label className="block space-y-1 text-xs font-medium">
             <span>{folderName}</span>
             <Input
