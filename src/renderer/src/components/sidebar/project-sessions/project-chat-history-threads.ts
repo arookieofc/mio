@@ -11,11 +11,7 @@ import {
   chatPaneKey,
   structuredAgentSessionTabId
 } from '../../../../../shared/agent-session/view/structured-agent-session-projection'
-import {
-  LOCAL_EXECUTION_HOST_ID,
-  toRuntimeExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
-import { getLocalProxyRuntimeEnvironmentId } from '../../../../../shared/execution-host/local-proxy-runtime-environment'
+import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import type { HostedProjectChatHistoryEntry } from './use-project-chat-history'
 
 export function includeProjectChatHistory(
@@ -33,7 +29,6 @@ export function includeProjectChatHistory(
   for (const tab of data.structuredTabs) {
     shown.add(chatPaneKey(tab.entityId))
   }
-  const proxyId = getLocalProxyRuntimeEnvironmentId()
   const saved: AgentPaneThread[] = []
   for (const entry of history) {
     const paneKey = chatPaneKey(entry.sessionId)
@@ -41,11 +36,7 @@ export function includeProjectChatHistory(
     if (shown.has(paneKey) || (clearedAt !== undefined && clearedAt >= entry.lastActivityAt)) {
       continue
     }
-    const worktree =
-      data.getKnownWorktreeById(entry.workspaceId, entry.hostId) ??
-      (entry.hostId === LOCAL_EXECUTION_HOST_ID && proxyId
-        ? data.getKnownWorktreeById(entry.workspaceId, toRuntimeExecutionHostId(proxyId))
-        : undefined)
+    const worktree = data.getKnownWorktreeById(entry.workspaceId, entry.hostId)
     if (!worktree || !isExecutionHostAliasForWorktree(entry.hostId, worktree)) {
       continue
     }

@@ -22,10 +22,12 @@ import { hostsBrowserPagesFor } from '@/runtime/browser/client-hosting/browser-c
 import { toRemoteRuntimePtyId } from '../../../../../shared/remote-runtime/remote-runtime-pty-id'
 import { getEnvironmentSshStateGeneration } from '@/store/slices/ssh/runtime-environment-ssh'
 import { getRuntimeEnvironmentConnectionGeneration } from '@/store/slices/runtime-status/runtime-status-connection-generation'
+import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import {
-  getRepoExecutionHostId,
-  toRuntimeExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
+  isLocalProxyRuntimeEnvironmentId,
+  runtimeExecutionOwner
+} from '../../../../../shared/execution-host/local-proxy-runtime-environment'
+import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-client-target'
 import type { RuntimeClientEvent } from '../../../../../shared/remote-runtime/session-graph/runtime-client-events'
 import { navigationTargetsClients } from '../../../../../shared/remote-runtime/session-graph/runtime-navigation'
 import {
@@ -34,12 +36,13 @@ import {
 } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import { useAppStore } from '../../../store/index'
 import { invalidateRemoteWorktreeLineage } from '../../../store/slices/worktrees/metadata/worktree-lineage-readiness'
-import {
-  adoptFromEndpoint,
-  type OwnedWorktreeEvent
-} from '../../../store/host-catalog/endpoint-catalog-adoption'
+import { adoptFromEndpoint } from '../../../store/host-catalog/endpoint-catalog-adoption'
 import { createRuntimeClientEventsSync } from './runtime-client-events-sync'
-import { createRuntimeProjectCatalogRefreshScheduler } from '../workspace-catalog/runtime-project-catalog-refresh'
+import {
+  createRuntimeProjectCatalogRefreshScheduler,
+  ensureRuntimeEventRepoKnown,
+  isRuntimeEventRepoKnown
+} from '../workspace-catalog/runtime-project-catalog-refresh'
 import {
   buildRuntimeClientEventEnvironmentKey,
   createRuntimeEnvironmentStoreSyncSubscriber,
@@ -66,23 +69,11 @@ export function registerRuntimeClientIpcBridge(
   unsubs.push(() => {
     stopped = true
   })
-  const isRuntimeEventRepoKnown = ({ repoId, executionHostId }: OwnedWorktreeEvent): boolean =>
-    (useAppStore.getState().repos ?? []).some(
-      (repo) => repo.id === repoId && getRepoExecutionHostId(repo) === executionHostId
-    )
-  const ensureRuntimeEventRepoKnown = async (
-    environmentId: string,
-    event: OwnedWorktreeEvent
-  ): Promise<void> => {
-    if (isRuntimeEventRepoKnown(event)) {
-      return
-    }
-    await useAppStore.getState().fetchRuntimeEnvironmentRepos(environmentId)
-  }
-
   const runtimeProjectRefreshScheduler = createRuntimeProjectCatalogRefreshScheduler()
   const requestProjectRefresh = (environmentId: string): void => {
-    invalidateRemoteWorktreeLineage(useAppStore.getState, environmentId)
+    if (!isLocalProxyRuntimeEnvironmentId(environmentId)) {
+      invalidateRemoteWorktreeLineage(useAppStore.getState, environmentId)
+    }
     runtimeProjectRefreshScheduler.request(environmentId)
   }
 
@@ -91,9 +82,13 @@ export function registerRuntimeClientIpcBridge(
     event: RuntimeClientEvent,
     generation = getEnvironmentSshStateGeneration(environmentId)
   ): void => {
+    const local = isLocalProxyRuntimeEnvironmentId(environmentId)
     if (event.type === 'notificationAttentionAcknowledged') {
       void window.api.notifications
-        .acknowledgeAttention(event.acknowledgement, toRuntimeExecutionHostId(environmentId))
+        .acknowledgeAttention(
+          event.acknowledgement,
+          local ? undefined : toRuntimeExecutionHostId(environmentId)
+        )
         .catch((error: unknown) =>
           console.warn('[notifications] Remote acknowledgement failed', error)
         )
@@ -138,18 +133,16 @@ export function registerRuntimeClientIpcBridge(
       return
     }
     if (event.type === 'browserProfilesChanged') {
-      void useAppStore
-        .getState()
-        .fetchBrowserSessionProfiles(toRuntimeExecutionHostId(environmentId))
+      void useAppStore.getState().fetchBrowserSessionProfiles(runtimeExecutionOwner(environmentId))
       return
     }
     if (event.type === 'sshStateChanged') {
       applyRuntimeEnvironmentSshStateChanged(environmentId, event.targetId, event.state, generation)
       return
     }
-    const endpoint = { kind: 'environment' as const, environmentId }
+    const endpoint = runtimeTargetForOwnerEnvironment(local ? null : environmentId)
     if (event.type === 'worktreesChanged') {
-      if (event.sortOrderOnly !== true) {
+      if (endpoint.kind === 'environment' && event.sortOrderOnly !== true) {
         invalidateRemoteWorktreeLineage(useAppStore.getState, environmentId)
       }
       const owned = adoptFromEndpoint(endpoint, {
@@ -283,7 +276,9 @@ export function registerRuntimeClientIpcBridge(
     initialRuntimeEnvironmentState
   )
   for (const environmentId of runtimeClientEventEnvironmentIds) {
-    requestProjectRefresh(environmentId)
+    if (!isLocalProxyRuntimeEnvironmentId(environmentId)) {
+      requestProjectRefresh(environmentId)
+    }
   }
   const reachableRuntimeEnvironmentIds = getReachableRuntimeEnvironmentIds(
     initialRuntimeEnvironmentState

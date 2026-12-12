@@ -5,6 +5,7 @@ import {
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import type { RuntimeClientEvent } from '../../../../../shared/remote-runtime/session-graph/runtime-client-events'
+import { isLocalProxyRuntimeEnvironmentId } from '../../../../../shared/execution-host/local-proxy-runtime-environment'
 import { readWorkspaceMetadataSet } from '../../../../../shared/worktree/metadata/workspace-metadata-set'
 import { useAppStore } from '../../../store/index'
 import {
@@ -91,7 +92,12 @@ export function applyHostWorkspaceRowEvent(
     return true
   }
   if (event.type === 'workspaceMetadataSet') {
-    apply(event, { kind: 'environment', environmentId })
+    apply(
+      event,
+      isLocalProxyRuntimeEnvironmentId(environmentId)
+        ? { kind: 'local' }
+        : { kind: 'environment', environmentId }
+    )
     return true
   }
   return false

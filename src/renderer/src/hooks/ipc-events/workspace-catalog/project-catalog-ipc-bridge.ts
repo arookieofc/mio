@@ -1,4 +1,5 @@
 import { applyLocalWorktreeMetadataSet } from './worktree-metadata-set-events'
+import { refreshLocalProjectCatalog } from './runtime-project-catalog-refresh'
 import { applyWorktreeHeadIdentities } from '../../../store/slices/worktrees/listing/worktree-head-identity-apply'
 import type { WorktreeChangeRefreshQueue } from './worktree-change-refresh-queue'
 import { useAppStore } from '../../../store/index'
@@ -21,14 +22,7 @@ export function registerProjectCatalogIpcBridge(
       const state = useAppStore.getState()
       if (isRuntimeEnvironmentActive()) {
         // Why: the all-host sidebar shows local repos even under a runtime; refresh the local slice, keep runtime slices.
-        void (async () => {
-          const localOwner = { runtimeEnvironmentId: null }
-          await state.fetchRepos(localOwner)
-          await state.fetchProjectGroups(localOwner)
-          await state.fetchFolderWorkspaces(localOwner)
-          await state.fetchWorktreeLineage({ forceLocalOwner: true })
-          remountTerminalTabsAwaitingHostHydration()
-        })()
+        void refreshLocalProjectCatalog().then(remountTerminalTabsAwaitingHostHydration)
         return
       }
       // Why: this event is this app's own catalog changing, whichever host is the default.

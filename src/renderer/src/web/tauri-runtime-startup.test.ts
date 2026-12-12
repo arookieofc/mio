@@ -48,14 +48,17 @@ describe('Tauri owned runtime startup', () => {
     const invoke = vi.fn().mockResolvedValue(pairing('ws://127.0.0.1:6881'))
     Object.assign(globals.window, { __TAURI_INTERNALS__: { invoke } })
     await initializeTauriRuntime()
+    expect(getStoredSettings().activeRuntimeEnvironmentId).toBeNull()
+    globals.storage.setItem(
+      'mio.web.settings.v1',
+      JSON.stringify({ activeRuntimeEnvironmentId: readStoredWebRuntimeEnvironment()?.id })
+    )
     invoke.mockResolvedValue(pairing('ws://127.0.0.1:6882'))
     await initializeTauriRuntime()
     expect(invoke).toHaveBeenCalledWith('mio_runtime_pairing', undefined)
     expect(JSON.stringify(readStoredWebRuntimeEnvironment())).toContain('ws://127.0.0.1:6882')
     expect(JSON.stringify(readStoredWebRuntimeEnvironment())).not.toContain('ws://127.0.0.1:6881')
-    expect(getStoredSettings().activeRuntimeEnvironmentId).toBe(
-      readStoredWebRuntimeEnvironment()?.id
-    )
+    expect(getStoredSettings().activeRuntimeEnvironmentId).toBeNull()
   })
 
   it('preserves an explicit remote-server activeRuntimeEnvironmentId across Tauri restarts', async () => {

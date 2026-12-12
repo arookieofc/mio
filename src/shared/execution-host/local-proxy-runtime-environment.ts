@@ -1,6 +1,7 @@
 import {
   LOCAL_EXECUTION_HOST_ID,
   parseExecutionHostId,
+  toRuntimeExecutionHostId,
   type ExecutionHostId
 } from './execution-host'
 
@@ -24,6 +25,12 @@ export function isLocalProxyRuntimeEnvironmentId(
 export function isLocalProxyExecutionHostId(hostId: string | null | undefined): boolean {
   const parsed = parseExecutionHostId(hostId)
   return parsed?.kind === 'runtime' && isLocalProxyRuntimeEnvironmentId(parsed.environmentId)
+}
+
+export function runtimeExecutionOwner(environmentId: string): ExecutionHostId {
+  return isLocalProxyRuntimeEnvironmentId(environmentId)
+    ? LOCAL_EXECUTION_HOST_ID
+    : toRuntimeExecutionHostId(environmentId)
 }
 
 export function isSameOrLocalProxyExecutionHost(

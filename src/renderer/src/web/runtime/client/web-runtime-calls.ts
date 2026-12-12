@@ -5,9 +5,11 @@ import {
 import type { PreloadApi } from '../../../../../shared/desktop-api/api-types'
 import type { WebRuntimeSubscribeOptions } from './web-runtime-subscription-contract'
 import {
-  parseExecutionHostId,
-  toRuntimeExecutionHostId
+  LOCAL_EXECUTION_HOST_ID,
+  parseExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
+import { runtimeExecutionOwner } from '../../../../../shared/execution-host/local-proxy-runtime-environment'
+import { adoptEndpointRepo } from '../../../../../shared/project/catalog/endpoint-catalog-adoption'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { RuntimeRpcResponse } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
@@ -188,12 +190,15 @@ export async function callRuntimeResultWithOwner<TResult>(
   timeoutMs?: number
 ): Promise<{ result: TResult; hostId: ExecutionHostId; environmentId: string }> {
   const environmentId = requireActiveEnvironment().id
+  const hostId = runtimeExecutionOwner(environmentId)
   const result = await callRuntimeResult<TResult>(method, params, timeoutMs)
-  return { result, hostId: toRuntimeExecutionHostId(environmentId), environmentId }
+  return { result, hostId, environmentId }
 }
 
 export function withRuntimeRepoOwner(repo: Repo, hostId: ExecutionHostId): Repo {
-  return { ...repo, executionHostId: hostId }
+  return hostId === LOCAL_EXECUTION_HOST_ID
+    ? adoptEndpointRepo({ kind: 'local' }, repo)
+    : { ...repo, executionHostId: hostId }
 }
 
 export function withRuntimeRepoMutationOwner(

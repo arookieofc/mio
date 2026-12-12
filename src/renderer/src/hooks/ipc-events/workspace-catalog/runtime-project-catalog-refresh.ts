@@ -1,6 +1,12 @@
 import { refreshBotHost } from '@/lib/bot-host-refresh'
 import { refreshRuntimeEnvironmentSshTargetMetadata } from '@/runtime/hosts/ssh/runtime-environment-ssh-state'
-import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import {
+  getRepoExecutionHostId,
+  LOCAL_EXECUTION_HOST_ID,
+  parseExecutionHostId
+} from '../../../../../shared/execution-host/execution-host'
+import type { OwnedWorktreeEvent } from '../../../store/host-catalog/endpoint-catalog-adoption'
+import { runtimeExecutionOwner } from '../../../../../shared/execution-host/local-proxy-runtime-environment'
 import { useAppStore } from '../../../store'
 import { refreshRemoteAgentOrchestration } from '@/runtime/agent-orchestration/remote-agent-orchestration'
 import {
@@ -9,16 +15,52 @@ import {
   type RuntimeProjectRefreshScheduler
 } from './runtime-project-refresh-scheduler'
 
-/** Re-reads a paired server's projects, coalesced per server, on its project events, its connecting and its stream's replay. */
+export function isRuntimeEventRepoKnown(event: OwnedWorktreeEvent): boolean {
+  return (useAppStore.getState().repos ?? []).some((repo) => {
+    if (repo.id !== event.repoId) {
+      return false
+    }
+    const hostId = getRepoExecutionHostId(repo)
+    return event.forceLocalOwner
+      ? parseExecutionHostId(hostId)?.kind !== 'runtime'
+      : hostId === event.executionHostId
+  })
+}
+
+export async function ensureRuntimeEventRepoKnown(
+  environmentId: string,
+  event: OwnedWorktreeEvent
+): Promise<void> {
+  if (isRuntimeEventRepoKnown(event)) {
+    return
+  }
+  const state = useAppStore.getState()
+  await (event.forceLocalOwner
+    ? state.fetchRepos({ runtimeEnvironmentId: null })
+    : state.fetchRuntimeEnvironmentRepos(environmentId))
+}
+
+export async function refreshLocalProjectCatalog(): Promise<void> {
+  const state = useAppStore.getState()
+  const localOwner = { runtimeEnvironmentId: null }
+  await state.fetchRepos(localOwner)
+  await state.fetchProjectGroups(localOwner)
+  await state.fetchFolderWorkspaces(localOwner)
+  await state.fetchWorktreeLineage({ forceLocalOwner: true })
+}
+
 export function createRuntimeProjectCatalogRefreshScheduler(): RuntimeProjectRefreshScheduler {
   return createRuntimeProjectRefreshScheduler({
     refresh: async (environmentId) => {
+      const hostId = runtimeExecutionOwner(environmentId)
+      void refreshBotHost(hostId)
+      if (hostId === LOCAL_EXECUTION_HOST_ID) {
+        return refreshLocalProjectCatalog()
+      }
       // Why: project events can reveal target CRUD, but known target states already arrive by push.
       void refreshRuntimeEnvironmentSshTargetMetadata(environmentId).catch(() => {})
       // Why: hosts without workspaceViewChanged still refresh their columns here.
       void useAppStore.getState().fetchHostWorkspaceStatuses(environmentId)
-      // A bot's link to its home changes with this event, as for this app's own catalog; unlisted hosts skip it.
-      void refreshBotHost(toRuntimeExecutionHostId(environmentId))
       // Workers that started while this window was away, or the host slept, announced themselves to no one here.
       refreshRemoteAgentOrchestration(environmentId)
       const repos = await useAppStore.getState().fetchRuntimeEnvironmentRepos(environmentId)
