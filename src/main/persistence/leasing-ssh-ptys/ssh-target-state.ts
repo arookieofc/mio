@@ -11,6 +11,7 @@ import {
   capRemovedSshTargetTombstones,
   collectSshTargetRemovalEvidenceDependencies
 } from '../../ssh/targets/removed-ssh-target-tombstone-retention'
+import { signInEndpoint } from '../../ssh/targets/ssh-target-identity'
 import { normalizeSshTarget } from './ssh-normalization'
 import { isRuntimeOwnedSshTargetId } from '../../../shared/execution-host/execution-host'
 import {
@@ -49,6 +50,9 @@ export function updateSshTarget(
     return null
   }
   const normalized = normalizeSshTarget({ ...target, ...updates })
+  if (signInEndpoint(target) !== signInEndpoint(normalized)) {
+    normalized.resumeConnection = false
+  }
   const previousHostIdentity = sshHostIdentity(target)
   // Object.assign cannot remove fields discarded by normalization.
   const mutableTarget = target as Record<string, unknown>

@@ -19,9 +19,11 @@ import {
   installSshRuntimeCredentialBridge,
   requestSshRuntimeCredential
 } from '../../ssh/ssh-runtime-credential-bridge'
+import { signInEndpoint } from '../../ssh/targets/ssh-target-identity'
 import { SshConnectionStore } from '../../ssh/targets/ssh-connection-store'
 import { installMiodSshPortForwards } from './miod-ssh-port-forwards'
 import {
+  connectRegisteredSshTarget,
   getSshTargetRegistryStore,
   setSshConnectionManagerResolver,
   setSshTargetMutations,
@@ -127,11 +129,17 @@ export function startMiodSshHost(args: {
       const promise = (async (): Promise<SshConnectionState> => {
         const connection = await manager.connect(target)
         signal.throwIfAborted()
+        // Connection probes bypass this handler. Only a successful, still-current login can opt in.
+        const desktopTarget = args.desktop && shouldPublishSshTargetState(sshStore, targetId)
+        const current = desktopTarget && sshStore.getTarget(targetId)
         if (
-          !args.desktop ||
-          !shouldPublishSshTargetState(sshStore, targetId) ||
-          (!target.miodFence && !options?.deployServer)
+          current &&
+          current.resumeConnection !== true &&
+          signInEndpoint(current) === signInEndpoint(target)
         ) {
+          store.updateSshTarget(targetId, { resumeConnection: true })
+        }
+        if (!desktopTarget || (!target.miodFence && !options?.deployServer)) {
           clearSshHostServerStatus(targetId)
           runtime.notifySshStateChanged(targetId, withServerStatus(connection.getState()))
           return withServerStatus(connection.getState())
@@ -169,6 +177,9 @@ export function startMiodSshHost(args: {
     },
     disconnect: async (targetId) => {
       markSshUserDisconnected(targetId)
+      if (args.desktop && shouldPublishSshTargetState(sshStore, targetId)) {
+        store.updateSshTarget(targetId, { resumeConnection: false })
+      }
       clearSshCredentialDeclined(targetId)
       const pending = connectInFlight.get(targetId)
       if (pending && getSshHostServerStatus(targetId)?.kind === 'setting-up') {
@@ -228,6 +239,24 @@ export function startMiodSshHost(args: {
       }
     }
   })
+
+  if (args.desktop) {
+    const previous = new Set(store.getWorkspaceSession().activeConnectionIdsAtShutdown)
+    for (const target of sshStore.listTargets()) {
+      if (
+        isOwnedSshTargetId(target.id) ||
+        target.reconnectOnLaunch === false ||
+        target.lastRequiredPassphrase ||
+        !(target.resumeConnection ?? previous.has(target.id))
+      ) {
+        continue
+      }
+      // Desktop startup and local projects must never wait for a remote host.
+      void connectRegisteredSshTarget(target.id, { automatic: true }).catch(() => {
+        console.warn(`[ssh] Startup reconnect failed for ${target.id}`)
+      })
+    }
+  }
 
   registerCleanup(async () => {
     const pending = Array.from(connectInFlight.values(), (entry) => entry.promise)

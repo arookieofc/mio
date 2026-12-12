@@ -71,6 +71,8 @@ export type SshTarget = {
   allowRemoteCliControlConsent?: 'desktop-browser-bridge'
   /** Undefined means on; false leaves this host disconnected at launch until the user connects it. */
   reconnectOnLaunch?: boolean
+  /** Desktop-owned connection intent. Absent on older profiles that used the shutdown session. */
+  resumeConnection?: boolean
   /** Persist prompted-auth history so startup defers credential-requiring hosts without attempting a connection. */
   lastRequiredPassphrase?: boolean
   portForwards?: SavedPortForward[]
@@ -110,6 +112,7 @@ export type SshTargetCreateInput = Omit<
   SshTarget,
   | 'id'
   | 'generation'
+  | 'resumeConnection'
   | 'miodProvisioning'
   | 'miodFence'
   | 'managedServerUnavailable'
