@@ -78,7 +78,7 @@ export async function stageOpenIdeaPrebuild(
     await verifyFileSha256(archive, digest, label, signal)
   } else {
     const tag = release.tag ?? `v${release.version}`
-    const url = `https://github.com/arookieofc/mio/releases/download/${tag}/${name}`
+    const url = `https://github.com/ely-xilian/mio/releases/download/${tag}/${name}`
     await downloadVerifiedArchive(
       { label, url, archiveSha256: release.assets[name], maxArchiveBytes },
       archive,
