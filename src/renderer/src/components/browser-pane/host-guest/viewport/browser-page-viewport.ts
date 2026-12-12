@@ -6,6 +6,12 @@ import {
 } from './browser-page-chrome-inset-heights'
 
 // Keep guests in stable overlay-slot parents across chrome unmounts; Electron destroys them on DOM removal/reparenting.
+import {
+  attachTauriNativeBrowserContainer,
+  disposeTauriNativeBrowserContainer,
+  syncTauriNativeBrowserWebviewLayout
+} from '@/web/tauri-native-bridge'
+import { registerBrowserClientPagePositionSync } from './browser-client-page-position-driver'
 import { retireBrowserGuestMetadata } from '../metadata/browser-guest-metadata-cache'
 
 const slotViewportRoots = new Map<string, HTMLDivElement>()
@@ -43,7 +49,9 @@ const slotRootListeners = new Map<string, Set<() => void>>()
 export const BROWSER_SIDE_PANEL_WIDTH_VARIABLE = '--browser-side-panel-width'
 
 function retireViewportGuests(root: HTMLElement): void {
-  for (const webview of root.querySelectorAll<BrowserWebviewElement>('webview')) {
+  for (const webview of root.querySelectorAll<BrowserWebviewElement>(
+    'webview, [data-tauri-browser-page-id]'
+  )) {
     retireBrowserGuestMetadata(webview)
   }
 }
@@ -110,6 +118,7 @@ export function ensureBrowserPageViewport(
       return existing
     }
     // Why: a remounted slot strands this shell after Electron destroys its detached guest (STA-3228).
+    disposeTauriNativeBrowserContainer(browserPageId)
     retireViewportGuests(existing.shell)
     existing.shell.remove()
     browserPageViewports.delete(browserPageId)
@@ -159,6 +168,12 @@ export function ensureBrowserPageViewport(
   const viewport = { shell, chromeInset, devToolsSplit, container, scroller, content }
   browserPageViewports.set(browserPageId, viewport)
   applyViewportPresetSizeStyles(viewport, browserPageBoxSize(browserPageId))
+  attachTauriNativeBrowserContainer(
+    browserPageId,
+    content,
+    registerBrowserClientPagePositionSync,
+    () => syncTauriNativeBrowserWebviewLayout(browserPageId)
+  )
   return viewport
 }
 
@@ -208,6 +223,7 @@ function rememberSize(
   const viewport = browserPageViewports.get(browserPageId)
   if (viewport) {
     applyViewportPresetSizeStyles(viewport, browserPageBoxSize(browserPageId))
+    syncTauriNativeBrowserWebviewLayout(browserPageId)
   }
 }
 
@@ -267,6 +283,7 @@ export function subscribeBrowserPageViewportScroll(
 }
 
 export function removeBrowserPageViewport(browserPageId: string): void {
+  disposeTauriNativeBrowserContainer(browserPageId)
   const viewport = browserPageViewports.get(browserPageId)
   if (viewport) {
     retireViewportGuests(viewport.shell)
@@ -286,25 +303,25 @@ export function applyBrowserPageViewportLayout(
 ): void {
   setBrowserGuestVisible(browserPageId, layout.paintable && layout.active)
   const viewport = browserPageViewports.get(browserPageId)
-  if (!viewport) {
-    return
+  if (viewport) {
+    if (!layout.paintable) {
+      viewport.shell.style.display = 'none'
+      viewport.shell.inert = true
+      viewport.shell.setAttribute('aria-hidden', 'true')
+    } else {
+      viewport.shell.inert = !layout.active
+      if (layout.active) {
+        viewport.shell.removeAttribute('aria-hidden')
+      } else {
+        viewport.shell.setAttribute('aria-hidden', 'true')
+      }
+      viewport.shell.style.display = 'flex'
+      viewport.shell.style.opacity = layout.active ? '1' : '0'
+      viewport.shell.style.pointerEvents = layout.active ? 'auto' : 'none'
+      viewport.shell.style.zIndex = layout.active ? '1' : '0'
+    }
   }
-  if (!layout.paintable) {
-    viewport.shell.style.display = 'none'
-    viewport.shell.inert = true
-    viewport.shell.setAttribute('aria-hidden', 'true')
-    return
-  }
-  viewport.shell.inert = !layout.active
-  if (layout.active) {
-    viewport.shell.removeAttribute('aria-hidden')
-  } else {
-    viewport.shell.setAttribute('aria-hidden', 'true')
-  }
-  viewport.shell.style.display = 'flex'
-  viewport.shell.style.opacity = layout.active ? '1' : '0'
-  viewport.shell.style.pointerEvents = layout.active ? 'auto' : 'none'
-  viewport.shell.style.zIndex = layout.active ? '1' : '0'
+  syncTauriNativeBrowserWebviewLayout(browserPageId)
 }
 
 export function syncBrowserPageChromeInset(browserPageId: string, heightPx: number): void {
@@ -314,6 +331,7 @@ export function syncBrowserPageChromeInset(browserPageId: string, heightPx: numb
     return
   }
   viewport.chromeInset.style.height = `${insetHeight}px`
+  syncTauriNativeBrowserWebviewLayout(browserPageId)
 }
 
 export function parkBrowserPageViewport(browserPageId: string): void {
@@ -326,4 +344,5 @@ export function parkBrowserPageViewport(browserPageId: string): void {
     viewport.shell.style.pointerEvents = 'none'
     viewport.shell.style.opacity = '0'
   }
+  syncTauriNativeBrowserWebviewLayout(browserPageId)
 }

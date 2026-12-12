@@ -9,12 +9,12 @@ export type WebviewTagHooks = {
     page: NativeBrowserPage,
     command: string,
     args: Record<string, unknown>
-  ) => Promise<T>
+  ) => Promise<T | undefined>
   closePage: (page: NativeBrowserPage) => void
   detachElement: () => void
 }
 
-function stableWebContentsId(browserPageId: string): number {
+export function stableWebContentsId(browserPageId: string): number {
   let hash = 2166136261
   for (const character of browserPageId) {
     hash ^= character.charCodeAt(0)

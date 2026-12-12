@@ -28,6 +28,10 @@ import {
   hasTauriNativeBrowserPage,
   removeTauriNativeBrowserPage
 } from './tauri-native-browser-webview'
+import {
+  getTauriNativeBrowserGuestMetadata,
+  subscribeTauriNativeBrowserGuestMetadata
+} from './tauri-native-browser-guest-metadata'
 
 type BrowserPageEvent = {
   browserPageId: string
@@ -101,6 +105,10 @@ export function createTauriNativeBrowserApi(): Partial<PreloadApi['browser']> {
         return { status: 'refused' as const }
       }
     },
+    preparePageAttach: ({ url }) => Promise.resolve(url),
+    getGuestMetadata: ({ browserPageId, webContentsId }) =>
+      Promise.resolve(getTauriNativeBrowserGuestMetadata(browserPageId, webContentsId)),
+    onGuestMetadata: subscribeTauriNativeBrowserGuestMetadata,
     registerGuest: ({ browserPageId }) => Promise.resolve(hasTauriNativeBrowserPage(browserPageId)),
     isGuestRegistered: ({ browserPageId }) =>
       Promise.resolve(hasTauriNativeBrowserPage(browserPageId)),

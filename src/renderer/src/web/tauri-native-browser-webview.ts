@@ -2,6 +2,18 @@ import type { BrowserWebviewElement } from '../../../shared/desktop-api/browser-
 import { invokeNative, isTauriNativeHost, listenNative } from './tauri-native-host'
 import { buildTauriBrowserWebviewTag } from './tauri-native-browser-webview-tag'
 import type { TauriBrowserPageEvent as BrowserPageEvent } from './tauri-native-browser-events'
+import {
+  applyPageEventToGuestMetadata,
+  initTauriNativeBrowserGuestMetadata,
+  recordNativeBrowserPageHistory,
+  retireTauriNativeBrowserGuestMetadata,
+  updateTauriNativeBrowserGuestMetadata
+} from './tauri-native-browser-guest-metadata'
+import {
+  readFallbackPageBounds,
+  syncTauriNativeBrowserViewportLayout,
+  type TauriNativeBrowserBounds
+} from './tauri-native-browser-viewport-layout'
 
 type BrowserAnnotationViewportMessage = {
   browserPageId: string
@@ -14,9 +26,13 @@ export type NativeBrowserPage = {
   url: string
   title: string
   loading: boolean
+  hasLoadError: boolean
+  navigationQueued: boolean
   zoomLevel: number
   history: string[]
   historyIndex: number
+  lastBounds: TauriNativeBrowserBounds | null
+  lastVisible: boolean | null
   destroyed: boolean
   ready: Promise<void>
 }
@@ -63,33 +79,26 @@ function dispatchPageEvent(event: BrowserPageEvent): void {
   if (!page || page.destroyed) {
     return
   }
-  if (event.url) {
+  if (event.url && event.isMainFrame !== false) {
     page.url = event.url
   }
   if (event.title !== null && event.title !== undefined) {
     page.title = event.title
   }
-  page.loading = event.eventType === 'did-start-loading'
-  // Same-document commits extend the history like full ones (back/forward traverse them);
-  // load-commit stays full-navigation-only, it paints newly committed documents.
+  // Same-document commits extend history like full ones; load-commit stays full-navigation-only.
   if (
     (event.eventType === 'did-navigate' || event.eventType === 'did-navigate-in-page') &&
-    event.url
+    event.url &&
+    event.isMainFrame !== false
   ) {
-    const current = page.history[page.historyIndex]
-    if (current !== event.url) {
-      page.history = [...page.history.slice(0, page.historyIndex + 1), event.url]
-      page.historyIndex = page.history.length - 1
-    }
+    recordNativeBrowserPageHistory(page, event.url)
     if (event.eventType === 'did-navigate') {
-      dispatchElementEvent(page, 'load-commit', {
-        url: event.url,
-        isMainFrame: event.isMainFrame !== false
-      })
+      dispatchElementEvent(page, 'load-commit', { url: event.url, isMainFrame: true })
     }
   }
-  if (event.eventType === 'destroyed') {
-    page.destroyed = true
+  applyPageEventToGuestMetadata(page, event)
+  if (event.eventType === 'did-stop-loading' && !page.hasLoadError) {
+    dispatchElementEvent(page, 'did-finish-load')
   }
   dispatchElementEvent(page, event.eventType, {
     url: event.url ?? page.url,
@@ -105,38 +114,40 @@ function dispatchPageEvent(event: BrowserPageEvent): void {
   })
 }
 
-function pageBounds(element: HTMLElement): { x: number; y: number; width: number; height: number } {
-  const rect = element.getBoundingClientRect()
-  return {
-    x: Math.max(0, rect.left),
-    y: Math.max(0, rect.top),
-    width: Math.max(1, rect.width),
-    height: Math.max(1, rect.height)
-  }
-}
-
 function invokeBrowserPageCommand<T>(
   page: NativeBrowserPage,
   command: string,
   args: Record<string, unknown>
-): Promise<T> {
-  return page.ready.then(() => invokeNative<T>(command, { args }))
+): Promise<T | undefined> {
+  if (
+    command !== 'mio_browser_close' &&
+    (page.destroyed || nativePages.get(page.browserPageId) !== page)
+  ) {
+    return Promise.resolve(undefined)
+  }
+  return page.ready.then(() => {
+    if (
+      command !== 'mio_browser_close' &&
+      (page.destroyed || nativePages.get(page.browserPageId) !== page)
+    ) {
+      return undefined
+    }
+    return invokeNative<T>(command, { args })
+  })
 }
 
 function setNativeBounds(page: NativeBrowserPage): void {
   void invokeBrowserPageCommand(page, 'mio_browser_set_bounds', {
     browserPageId: page.browserPageId,
-    bounds: pageBounds(page.element)
+    bounds: readFallbackPageBounds(page.element)
   })
 }
 
 function queueNavigation(page: NativeBrowserPage, url: string): void {
+  page.navigationQueued = true
+  page.hasLoadError = false
   page.url = url
-  const current = page.history[page.historyIndex]
-  if (current !== url) {
-    page.history = [...page.history.slice(0, page.historyIndex + 1), url]
-    page.historyIndex = page.history.length - 1
-  }
+  recordNativeBrowserPageHistory(page, url)
   void invokeBrowserPageCommand(page, 'mio_browser_navigate', {
     browserPageId: page.browserPageId,
     url
@@ -148,6 +159,8 @@ function closeNativePage(page: NativeBrowserPage): void {
     return
   }
   page.destroyed = true
+  page.loading = false
+  retireTauriNativeBrowserGuestMetadata(page)
   void invokeBrowserPageCommand(page, 'mio_browser_close', {
     browserPageId: page.browserPageId
   })
@@ -159,6 +172,7 @@ function closeNativePage(page: NativeBrowserPage): void {
 export function hasTauriNativeBrowserPage(browserPageId: string): boolean {
   return nativePages.has(browserPageId)
 }
+
 export function getTauriNativeBrowserPageInfo(
   browserPageId: string
 ): { url: string; title: string } | null {
@@ -182,11 +196,21 @@ export function syncTauriNativeBrowserWebviewBounds(browserPageId: string): void
   }
 }
 
+export function syncTauriNativeBrowserWebviewLayout(browserPageId: string): void {
+  const page = nativePages.get(browserPageId)
+  if (page) {
+    syncTauriNativeBrowserViewportLayout(page, (command, args) =>
+      invokeBrowserPageCommand(page, command, args)
+    )
+  }
+}
+
 export function setTauriNativeBrowserWebviewVisible(browserPageId: string, visible: boolean): void {
   const page = nativePages.get(browserPageId)
   if (!page || page.destroyed) {
     return
   }
+  page.lastVisible = visible
   setNativeBounds(page)
   void invokeBrowserPageCommand(page, 'mio_browser_set_visible', { browserPageId, visible }).catch(
     () => {}
@@ -226,13 +250,18 @@ export function createTauriNativeBrowserWebview({
     url: 'about:blank',
     title: '',
     loading: false,
+    hasLoadError: false,
+    navigationQueued: false,
     zoomLevel: 0,
     history: ['about:blank'],
     historyIndex: 0,
+    lastBounds: null,
+    lastVisible: visible,
     destroyed: false,
     ready: Promise.resolve()
   }
   nativePages.set(browserPageId, page)
+  initTauriNativeBrowserGuestMetadata(page)
   if (appendToContainer && container) {
     container.appendChild(element)
   }
@@ -240,21 +269,32 @@ export function createTauriNativeBrowserWebview({
     args: {
       browserPageId,
       partition,
-      bounds: pageBounds(element),
+      bounds: readFallbackPageBounds(element),
       visible
     }
   })
     .then((state) => {
-      page.url = state.url || page.url
-      page.history = [page.url]
-      page.historyIndex = 0
+      if (!page.navigationQueued && state.url) {
+        page.url = state.url
+        page.history = [page.url]
+        page.historyIndex = 0
+        updateTauriNativeBrowserGuestMetadata(page, 'snapshot')
+      }
       dispatchElementEvent(page, 'did-attach')
+      if (element.isConnected && !page.destroyed) {
+        syncTauriNativeBrowserWebviewLayout(browserPageId)
+      }
     })
     .catch((error: unknown) => {
+      const description = error instanceof Error ? error.message : 'Tauri browser creation failed'
       nativePages.delete(browserPageId)
+      updateTauriNativeBrowserGuestMetadata(page, 'failure', {
+        errorPage: true,
+        loadError: { code: -1, description, validatedUrl: page.url }
+      })
       dispatchElementEvent(page, 'did-fail-load', {
         errorCode: -1,
-        errorDescription: error instanceof Error ? error.message : 'Tauri browser creation failed',
+        errorDescription: description,
         validatedURL: page.url,
         isMainFrame: true
       })
