@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   createTauriNativeBrowserWebview,
   hasTauriNativeBrowserPage,
-  removeTauriNativeBrowserPage
+  removeTauriNativeBrowserPage,
+  syncTauriNativeBrowserWebviewLayout
 } from './tauri-native-browser-webview'
 
 const native = vi.hoisted(() => ({
@@ -240,5 +241,132 @@ describe('Tauri browser webview removal', () => {
       expect(detail.exitCode).toBe(3)
       expect(webview.getURL()).toBe('https://example.com/')
     })
+  })
+})
+
+describe('Tauri browser webview layout and navigation queuing', () => {
+  beforeEach(() => {
+    native.invoke
+      .mockReset()
+      .mockImplementation(async (command: string) =>
+        command === 'mio_browser_create' ? { url: 'about:blank' } : undefined
+      )
+  })
+
+  afterEach(() => {
+    removeTauriNativeBrowserPage(browserPageId)
+    document.body.replaceChildren()
+  })
+
+  function emitPageEvent(payload: Record<string, unknown>) {
+    expect(native.pageEventHandlers.length).toBeGreaterThan(0)
+    for (const handler of native.pageEventHandlers) {
+      handler({ browserPageId, ...payload })
+    }
+  }
+
+  it('preserves a queued navigation url when mio_browser_create resolves later', async () => {
+    const pending = Promise.withResolvers<{ url: string }>()
+    native.invoke.mockImplementation((command: string) =>
+      command === 'mio_browser_create' ? pending.promise : Promise.resolve()
+    )
+    const { webview } = createPage()
+    webview.src = 'https://target.test/pr/297'
+
+    pending.resolve({ url: 'about:blank' })
+    await vi.waitFor(() =>
+      expect(native.invoke).toHaveBeenCalledWith('mio_browser_navigate', {
+        args: { browserPageId, url: 'https://target.test/pr/297' }
+      })
+    )
+    expect(webview.getURL()).toBe('https://target.test/pr/297')
+  })
+
+  it('dispatches did-finish-load on clean stop but suppresses it after main-frame load failure', async () => {
+    const { webview } = createPage()
+    await vi.waitFor(() => expect(native.pageEventHandlers.length).toBeGreaterThan(0))
+    let finishCount = 0
+    webview.addEventListener('did-finish-load', () => {
+      finishCount += 1
+    })
+
+    emitPageEvent({
+      eventType: 'did-start-navigation',
+      url: 'https://example.com/',
+      isMainFrame: true
+    })
+    emitPageEvent({ eventType: 'did-stop-loading', url: 'https://example.com/' })
+    expect(finishCount).toBe(1)
+
+    emitPageEvent({
+      eventType: 'did-start-navigation',
+      url: 'https://down.test/',
+      isMainFrame: true
+    })
+    emitPageEvent({
+      eventType: 'did-fail-load',
+      errorCode: -105,
+      errorDescription: 'ERR_NAME_NOT_RESOLVED',
+      validatedUrl: 'https://down.test/',
+      isMainFrame: true
+    })
+    emitPageEvent({ eventType: 'did-stop-loading', url: 'https://down.test/' })
+    expect(finishCount).toBe(1)
+  })
+
+  function mockRect(left: number, top: number, width: number, height: number): DOMRect {
+    return {
+      left,
+      top,
+      right: left + width,
+      bottom: top + height,
+      width,
+      height,
+      x: left,
+      y: top,
+      toJSON: () => ({})
+    }
+  }
+
+  it('orders bounds before show, deduplicates identical syncs, and hides under occluding overlays', async () => {
+    const { webview } = createPage()
+    await vi.waitFor(() =>
+      expect(native.invoke).toHaveBeenCalledWith('mio_browser_set_bounds', expect.anything())
+    )
+    webview.getBoundingClientRect = () => mockRect(20, 40, 800, 600)
+    webview.style.visibility = 'visible'
+    native.invoke.mockClear()
+
+    syncTauriNativeBrowserWebviewLayout(browserPageId)
+    await vi.waitFor(() =>
+      expect(native.invoke.mock.calls.map(([command]) => command)).toEqual([
+        'mio_browser_set_bounds',
+        'mio_browser_set_visible'
+      ])
+    )
+    expect(native.invoke.mock.calls[0]?.[1]).toEqual({
+      args: { browserPageId, bounds: { x: 20, y: 40, width: 800, height: 600 } }
+    })
+    expect(native.invoke.mock.calls[1]?.[1]).toEqual({
+      args: { browserPageId, visible: true }
+    })
+
+    native.invoke.mockClear()
+    syncTauriNativeBrowserWebviewLayout(browserPageId)
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(native.invoke).not.toHaveBeenCalled()
+
+    const dialog = document.createElement('div')
+    dialog.setAttribute('role', 'dialog')
+    dialog.getBoundingClientRect = () => mockRect(100, 100, 200, 200)
+    document.body.appendChild(dialog)
+
+    syncTauriNativeBrowserWebviewLayout(browserPageId)
+    await vi.waitFor(() =>
+      expect(native.invoke).toHaveBeenCalledWith('mio_browser_set_visible', {
+        args: { browserPageId, visible: false }
+      })
+    )
   })
 })

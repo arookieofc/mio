@@ -48,7 +48,11 @@ export function createTauriNativeBrowserEventsApi(): Partial<PreloadApi['browser
   return {
     onGuestLoadFailed: (callback) =>
       listenNative<TauriBrowserPageEvent>('browser:page-event', (event) => {
-        if (event.eventType === 'did-fail-load') {
+        if (
+          event.eventType === 'did-fail-load' &&
+          event.isMainFrame !== false &&
+          event.errorCode !== -3
+        ) {
           callback({
             browserPageId: event.browserPageId,
             loadError: {

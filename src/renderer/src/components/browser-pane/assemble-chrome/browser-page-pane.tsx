@@ -43,6 +43,7 @@ import { useBrowserPageZoomFeedback } from '../host-guest/viewport/use-browser-p
 import { useBrowserPageViewportScrollReporting } from '../host-guest/viewport/use-browser-page-viewport-scroll-reporting'
 import { BrowserPageDevToolsDock } from '../devtools-dock/BrowserDevToolsDock'
 import { useBrowserPageViewportSizeFeedback } from '../host-guest/viewport/use-browser-page-viewport-size-feedback'
+import { isTauriNativeHost, syncTauriNativeBrowserWebviewLayout } from '@/web/tauri-native-bridge'
 
 export function BrowserPagePane({
   browserTab,
@@ -280,6 +281,8 @@ export function BrowserPagePane({
   const failedNavigationUrl = browserTab.loadError?.validatedUrl ?? currentBrowserUrl
   const failureExternalUrl = normalizeExternalBrowserUrl(failedNavigationUrl)
   const showFailureOverlay = Boolean(browserTab.loadError) && !isBlankTab
+  const hideNativeGuest =
+    isTauriNativeHost() && (isBlankTab || markup.isActive || Boolean(certificateFailure))
 
   useEffect(() => {
     const webview = webviewRef.current
@@ -296,8 +299,11 @@ export function BrowserPagePane({
       return
     }
     // Why: some Electron builds keep painting a hidden guest layer, so drop it from layout (display:none) instead of just hiding it.
-    webview.style.display = showFailureOverlay ? 'none' : 'flex'
-  }, [showFailureOverlay])
+    webview.style.display = showFailureOverlay || hideNativeGuest ? 'none' : 'flex'
+    if (isTauriNativeHost()) {
+      syncTauriNativeBrowserWebviewLayout(browserTab.id)
+    }
+  }, [browserTab.id, hideNativeGuest, showFailureOverlay])
 
   return (
     <div

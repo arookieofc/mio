@@ -32,8 +32,14 @@ export {
   hasTauriNativeBrowserPage,
   removeTauriNativeBrowserPage,
   syncTauriNativeBrowserWebviewBounds,
+  syncTauriNativeBrowserWebviewLayout,
   setTauriNativeBrowserWebviewVisible
 } from './tauri-native-browser-webview'
+export {
+  attachTauriNativeBrowserContainer,
+  disposeTauriNativeBrowserContainer,
+  observeTauriNativeBrowserContainer
+} from './tauri-native-browser-viewport-layout'
 export { createTauriNativeBrowserApi } from './tauri-native-browser-api'
 export {
   installTauriBrowserGuestCtrlTabCommit,

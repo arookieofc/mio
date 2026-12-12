@@ -7,6 +7,13 @@ import { DOC_PREVIEW_PARTITION } from '../../../../../shared/document-preview/do
 import { publishNativeChatVisualGuestTheme } from '@/components/native-chat/media/visuals/NativeChatVisualGuestThemePublisher'
 import { MIO_BROWSER_PAGE_GUEST_WEB_PREFERENCES_ATTRIBUTE } from '../../../../../shared/browser/guest-lifecycle/browser-guest-web-preferences'
 import {
+  createTauriNativeBrowserWebview,
+  isTauriNativeHost,
+  observeTauriNativeBrowserContainer,
+  syncTauriNativeBrowserWebviewLayout
+} from '@/web/tauri-native-bridge'
+import { registerBrowserClientPagePositionSync } from '@/components/browser-pane/host-guest/viewport/browser-client-page-position-driver'
+import {
   moveFocusToRendererBeforeWebviewDetach,
   registerPersistentWebview,
   unregisterPersistentWebview,
@@ -36,12 +43,24 @@ export function attachDocPreviewWebview({
   onTitleUpdated: (event: BrowserWebviewPageTitleUpdatedEvent) => void
   onViewportMessage: (event: { message?: string }) => void
 }): { webview: BrowserWebviewElement; detach: () => void; reload: () => void } {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: document.createElement('webview') returns a BrowserWebviewElement host proxy.
-  const webview = document.createElement('webview') as BrowserWebviewElement
-  // Trusted link clicks are intercepted by preload; target=_blank needs no popup permission.
-  webview.setAttribute('partition', DOC_PREVIEW_PARTITION)
-  // Why opaque: Chromium paints its dark canvas for dark-scheme documents (JSON, text) only then.
-  webview.setAttribute('webpreferences', MIO_BROWSER_PAGE_GUEST_WEB_PREFERENCES_ATTRIBUTE)
+  const tauriHost = isTauriNativeHost()
+  let webview: BrowserWebviewElement
+  if (tauriHost) {
+    webview = createTauriNativeBrowserWebview({
+      browserPageId: previewId,
+      partition: DOC_PREVIEW_PARTITION,
+      visible: false,
+      appendToContainer: false
+    })
+    webview.style.visibility = 'visible'
+  } else {
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: document.createElement('webview') returns a BrowserWebviewElement host proxy.
+    webview = document.createElement('webview') as BrowserWebviewElement
+    // Trusted link clicks are intercepted by preload; target=_blank needs no popup permission.
+    webview.setAttribute('partition', DOC_PREVIEW_PARTITION)
+    // Why opaque: Chromium paints its dark canvas for dark-scheme documents (JSON, text) only then.
+    webview.setAttribute('webpreferences', MIO_BROWSER_PAGE_GUEST_WEB_PREFERENCES_ATTRIBUTE)
+  }
   webview.setAttribute('aria-label', ariaLabel)
   webview.style.display = 'flex'
   webview.style.width = '100%'
@@ -60,11 +79,24 @@ export function attachDocPreviewWebview({
   registerPersistentWebview(previewId, webview)
   publishNativeChatVisualGuestTheme()
   container.appendChild(webview)
-  webview.setAttribute('src', url)
+  let stopLayoutSync = (): void => {}
+  if (tauriHost) {
+    const sync = (): void => syncTauriNativeBrowserWebviewLayout(previewId)
+    stopLayoutSync = observeTauriNativeBrowserContainer(
+      container,
+      registerBrowserClientPagePositionSync,
+      sync
+    )
+    webview.src = url
+    sync()
+  } else {
+    webview.setAttribute('src', url)
+  }
 
   return {
     webview,
     detach: () => {
+      stopLayoutSync()
       webview.removeEventListener('did-start-loading', onLoadStarted)
       webview.removeEventListener('did-stop-loading', onLoadStopped)
       webview.removeEventListener('did-fail-load', onLoadFailed)
@@ -83,7 +115,11 @@ export function attachDocPreviewWebview({
       try {
         webview.reload()
       } catch {
-        webview.setAttribute('src', url)
+        if (tauriHost) {
+          webview.src = url
+        } else {
+          webview.setAttribute('src', url)
+        }
       }
     }
   }
