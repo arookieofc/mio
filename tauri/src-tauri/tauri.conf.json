@@ -50,6 +50,23 @@
       "../resources/node_modules": "node_modules"
     },
     "icon": ["icons/icon.ico", "icons/icon.icns", "../../resources/icon.png"],
+    "linux": {
+      "appimage": {
+        "files": {
+          "/usr/share/Mio/miod-template": "../resources/miod-template"
+        }
+      },
+      "deb": {
+        "files": {
+          "/usr/share/Mio/miod-template": "../resources/miod-template"
+        }
+      },
+      "rpm": {
+        "files": {
+          "/usr/share/Mio/miod-template": "../resources/miod-template"
+        }
+      }
+    },
     "windows": {
       "nsis": {
         "installMode": "currentUser",

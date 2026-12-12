@@ -39,16 +39,17 @@ for (const name of ['miod', 'runtimes']) {
 const miodSlot = join(resourceRoot, 'miod')
 const target = (await readFile(join(miodSlot, '.server-target'), 'utf8')).trim()
 const serverResources = join(miodSlot, 'resources')
+// Why: Linux AppImages mount bundle.resources under /usr/lib, where linuxdeploy runs ldd/patchelf on every ELF (crashing on musl and altering glibc digests).
+const templateParent = process.platform === 'linux' ? resourceRoot : serverResources
+const templateDir = join(templateParent, 'miod-template')
+rmSync(join(resourceRoot, 'miod-template'), { recursive: true, force: true })
+rmSync(join(serverResources, 'miod-template'), { recursive: true, force: true })
 if (process.env.MIO_MIOD_TEMPLATE_PATH) {
-  cpSync(
-    resolve(root, process.env.MIO_MIOD_TEMPLATE_PATH),
-    join(serverResources, 'miod-template'),
-    { recursive: true }
-  )
-  verifyPackagedMiodTemplate(serverResources)
+  cpSync(resolve(root, process.env.MIO_MIOD_TEMPLATE_PATH), templateDir, { recursive: true })
+  verifyPackagedMiodTemplate(templateParent)
 } else {
   // Local builds have only the native slot. Copy just the deployable files from it.
-  stageMiodTemplate(serverResources, { [target]: join(root, 'out', 'miod') })
+  stageMiodTemplate(templateParent, { [target]: join(root, 'out', 'miod') })
 }
 await stageOpenIdeaServer(miodSlot, target)
 

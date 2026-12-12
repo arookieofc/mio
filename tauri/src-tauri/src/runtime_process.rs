@@ -222,6 +222,29 @@ impl MiodRuntime {
     }
 }
 
+fn resolve_packaged_miod_template(resource_root: &Path, appdir: Option<&Path>) -> Option<PathBuf> {
+    // Linux bundles keep miod-template under usr/share so linuxdeploy never scans foreign-target ELFs in usr/lib.
+    let candidates = [
+        Some(
+            resource_root
+                .join("miod")
+                .join("resources")
+                .join("miod-template"),
+        ),
+        resource_root
+            .parent()
+            .and_then(Path::parent)
+            .map(|prefix| prefix.join("share").join("Mio").join("miod-template")),
+        appdir.map(|dir| {
+            dir.join("usr")
+                .join("share")
+                .join("Mio")
+                .join("miod-template")
+        }),
+    ];
+    candidates.into_iter().flatten().find(|path| path.is_dir())
+}
+
 fn launch_runtime(resource_root: Option<&Path>) -> Result<Child, String> {
     // Tauri's resource_dir() returns a canonicalized `\\?\` verbatim path on
     // Windows; Node.exe and CreateProcess handle plain drive paths more
@@ -289,6 +312,12 @@ fn launch_runtime(resource_root: Option<&Path>) -> Result<Child, String> {
         let speech_modules = root.join("node_modules");
         if speech_modules.is_dir() {
             command.env("MIO_SPEECH_RECOGNIZER_DIR", &speech_modules);
+        }
+        if std::env::var_os("MIO_MIOD_TEMPLATE_PATH").is_none() {
+            let appdir = std::env::var_os("APPDIR").map(PathBuf::from);
+            if let Some(template_dir) = resolve_packaged_miod_template(&root, appdir.as_deref()) {
+                command.env("MIO_MIOD_TEMPLATE_PATH", &template_dir);
+            }
         }
     }
     let stderr_target = profile.join("miod-supervisor-stderr.log").into_os_string();
@@ -643,5 +672,47 @@ mod tests {
             std::thread::sleep(Duration::from_millis(50));
         }
         assert!(runtime.take_uncaptured_exit().is_none());
+    }
+
+    #[test]
+    fn resolves_packaged_miod_template_across_platform_layouts() {
+        let base =
+            std::env::temp_dir().join(format!("mio-template-resolve-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let root = base.join("usr").join("lib").join("Mio");
+        let appdir = base.join("appdir");
+        std::fs::create_dir_all(&root).unwrap();
+        assert!(resolve_packaged_miod_template(&root, Some(&appdir)).is_none());
+
+        let appdir_share = appdir
+            .join("usr")
+            .join("share")
+            .join("Mio")
+            .join("miod-template");
+        std::fs::create_dir_all(&appdir_share).unwrap();
+        assert_eq!(
+            resolve_packaged_miod_template(&root, Some(&appdir)),
+            Some(appdir_share.clone())
+        );
+
+        let usr_share = base
+            .join("usr")
+            .join("share")
+            .join("Mio")
+            .join("miod-template");
+        std::fs::create_dir_all(&usr_share).unwrap();
+        assert_eq!(
+            resolve_packaged_miod_template(&root, Some(&appdir)),
+            Some(usr_share.clone())
+        );
+
+        let embedded = root.join("miod").join("resources").join("miod-template");
+        std::fs::create_dir_all(&embedded).unwrap();
+        assert_eq!(
+            resolve_packaged_miod_template(&root, Some(&appdir)),
+            Some(embedded)
+        );
+
+        let _ = std::fs::remove_dir_all(&base);
     }
 }
