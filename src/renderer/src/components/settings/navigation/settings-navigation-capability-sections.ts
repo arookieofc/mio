@@ -37,7 +37,8 @@ export function buildCapabilitySettingsSections(
     isLocalWindowsHost,
     isWebClient,
     isLinearConnected,
-    mcpServersAvailable = false
+    mcpServersAvailable = false,
+    magpieAvailable = false
   }: SettingsNavigationBuildOptions,
   t: Translate = translate
 ): SettingsNavSection[] {
@@ -76,18 +77,22 @@ export function buildCapabilitySettingsSections(
           }
         ]
       : []),
-    {
-      id: 'accounts',
-      title: t('auto.hooks.useSettingsNavigationMetadata.f70ac54d38', 'AI Provider Accounts'),
-      description: t(
-        'settings.navigation.accounts.description',
-        'Optional account switching and usage setup for Claude, Codex, Antigravity, OpenCode Go, MiniMax, and Grok.'
-      ),
-      icon: UserCog,
-      searchEntries: getAccountsPaneSearchEntries(),
-      group: 'capabilities',
-      badge: t('auto.hooks.useSettingsNavigationMetadata.7c79d3b7bf', 'Optional')
-    },
+    ...(!magpieAvailable
+      ? [
+          {
+            id: 'accounts',
+            title: t('auto.hooks.useSettingsNavigationMetadata.f70ac54d38', 'AI Provider Accounts'),
+            description: t(
+              'settings.navigation.accounts.description',
+              'Optional account switching and usage setup for Claude, Codex, Antigravity, OpenCode Go, MiniMax, and Grok.'
+            ),
+            icon: UserCog,
+            searchEntries: getAccountsPaneSearchEntries(),
+            group: 'capabilities' as const,
+            badge: t('auto.hooks.useSettingsNavigationMetadata.7c79d3b7bf', 'Optional')
+          }
+        ]
+      : []),
     {
       id: 'magpie',
       title: t('settings.magpie.title', 'Magpie Gateway'),
@@ -98,7 +103,9 @@ export function buildCapabilitySettingsSections(
       icon: Waypoints,
       searchEntries: getMagpiePaneSearchEntries(t),
       group: 'capabilities',
-      badge: t('auto.hooks.useSettingsNavigationMetadata.7c79d3b7bf', 'Optional')
+      ...(magpieAvailable
+        ? {}
+        : { badge: t('auto.hooks.useSettingsNavigationMetadata.7c79d3b7bf', 'Optional') })
     },
     {
       id: 'orchestration',

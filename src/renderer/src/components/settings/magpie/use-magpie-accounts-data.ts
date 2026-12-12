@@ -18,11 +18,14 @@ function buildTarget(environmentId: string | null): RuntimeClientTarget {
 
 async function runAccountAction(
   target: RuntimeClientTarget,
-  action: { kind: 'switch'; agent: string; target: string } | { kind: 'refresh' },
+  action:
+    | { kind: 'switch'; agent: string; target: string }
+    | { kind: 'refresh' }
+    | { kind: 'forget'; agent: string; target: string },
   busyKey: string,
   onAccounts: (accounts: MagpieSubscriptionAccount[]) => void,
   onBusyChange: (key: string | null) => void,
-  messages: { switched: string; refreshed: string }
+  messages: { switched: string; refreshed: string; forgotten: string }
 ): Promise<void> {
   onBusyChange(busyKey)
   try {
@@ -32,9 +35,20 @@ async function runAccountAction(
             agent: action.agent,
             target: action.target
           })
-        : await callRuntimeRpc<MagpieAccountsResponse>(target, 'magpie.refreshAccounts', {})
+        : action.kind === 'forget'
+          ? await callRuntimeRpc<MagpieAccountsResponse>(target, 'magpie.forgetAccount', {
+              agent: action.agent,
+              target: action.target
+            })
+          : await callRuntimeRpc<MagpieAccountsResponse>(target, 'magpie.refreshAccounts', {})
     onAccounts(response.accounts)
-    toast.success(action.kind === 'switch' ? messages.switched : messages.refreshed)
+    const toastMessage =
+      action.kind === 'switch'
+        ? messages.switched
+        : action.kind === 'forget'
+          ? messages.forgotten
+          : messages.refreshed
+    toast.success(toastMessage)
   } catch (cause) {
     toast.error(toErrorMessage(cause))
   } finally {
@@ -89,7 +103,25 @@ export function useMagpieAccountsData(target: RuntimeClientTarget, refreshNonce:
         setAccountActionBusy,
         {
           switched: t('settings.magpie.accounts.switched', 'Account switched.'),
-          refreshed: t('settings.magpie.accounts.refreshed', 'Sign-ins refreshed.')
+          refreshed: t('settings.magpie.accounts.refreshed', 'Sign-ins refreshed.'),
+          forgotten: t('settings.magpie.accounts.forgotten', 'Account removed.')
+        }
+      ),
+    [environmentId, t]
+  )
+
+  const forgetAccount = useCallback(
+    (agent: string, targetAccount: string) =>
+      runAccountAction(
+        buildTarget(environmentId),
+        { kind: 'forget', agent, target: targetAccount },
+        `forget:${agent}:${targetAccount}`,
+        setAccounts,
+        setAccountActionBusy,
+        {
+          switched: t('settings.magpie.accounts.switched', 'Account switched.'),
+          refreshed: t('settings.magpie.accounts.refreshed', 'Sign-ins refreshed.'),
+          forgotten: t('settings.magpie.accounts.forgotten', 'Account removed.')
         }
       ),
     [environmentId, t]
@@ -105,7 +137,8 @@ export function useMagpieAccountsData(target: RuntimeClientTarget, refreshNonce:
         setAccountActionBusy,
         {
           switched: t('settings.magpie.accounts.switched', 'Account switched.'),
-          refreshed: t('settings.magpie.accounts.refreshed', 'Sign-ins refreshed.')
+          refreshed: t('settings.magpie.accounts.refreshed', 'Sign-ins refreshed.'),
+          forgotten: t('settings.magpie.accounts.forgotten', 'Account removed.')
         }
       ),
     [environmentId, t]
@@ -113,10 +146,12 @@ export function useMagpieAccountsData(target: RuntimeClientTarget, refreshNonce:
 
   return {
     accounts,
+    setAccounts,
     accountsLoading,
     accountsError,
     accountActionBusy,
     switchAccount,
+    forgetAccount,
     refreshAccounts
   }
 }

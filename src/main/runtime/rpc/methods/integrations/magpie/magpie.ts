@@ -49,6 +49,7 @@ import {
   MagpieUseProfileParams,
   MagpieUsageParams
 } from '../../../../../../shared/rpc-contract/magpie/magpie-params'
+import { MAGPIE_MUTATION_METHODS } from './magpie-mutations'
 
 export const MAGPIE_METHODS = [
   defineMethod({
@@ -188,5 +189,6 @@ export const MAGPIE_METHODS = [
     permission: 'workspace',
     params: MagpieLogsParams,
     handler: (params) => getMagpieLogs(params.lines)
-  })
+  }),
+  ...MAGPIE_MUTATION_METHODS
 ] as const

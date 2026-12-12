@@ -7,7 +7,6 @@ import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
 import { printResult } from '../output/command-result-output'
 import { RuntimeClientError } from '../runtime/connection/types'
 import { stripElectronRunAsNode } from '../runtime/mio-app-executable'
-import { rejectRemoteSelectionFlags } from '../dispatch/remote-selection-flag-rejection'
 import {
   buildWslExecArgs,
   buildWslLoginShellCommand
@@ -54,6 +53,7 @@ import {
   selectAgentAccount
 } from './account-selection'
 import type { AntigravityAccountState } from '../../shared/agent-accounts/antigravity/antigravity-account-types'
+import { withMagpieAccountDelegation } from './account-magpie-delegation'
 
 type AccountsListSnapshot = {
   opencode?: ManagedDataAccountsState
@@ -221,13 +221,6 @@ async function addCodexAccount({ client, cwd, json }: HandlerContext): Promise<v
   printResult(result, json, (state) => formatAccountsBlock('Codex', state))
 }
 
-function rejectAccountRemoteSelectionFlags(ctx: HandlerContext, command: string): void {
-  rejectRemoteSelectionFlags(
-    ctx.flags,
-    `\`${command}\`. Run it on the host whose accounts you want to manage.`
-  )
-}
-
 async function assertAccountImportSupported(
   { client }: HandlerContext,
   agent: 'claude' | 'codex'
@@ -243,7 +236,7 @@ async function assertAccountImportSupported(
   }
 }
 
-export const ACCOUNT_HANDLERS: Record<string, CommandHandler> = {
+const LEGACY_ACCOUNT_HANDLERS: Record<string, CommandHandler> = {
   'account add': async (ctx) => {
     const agentFlag = ctx.flags.get('agent')
     // A valueless flag is true; never silently default it to a different provider's OAuth flow.
@@ -260,7 +253,6 @@ export const ACCOUNT_HANDLERS: Record<string, CommandHandler> = {
         `Unsupported --agent "${agent}". Use "claude", "codex", "opencode", or "devin".`
       )
     }
-    rejectAccountRemoteSelectionFlags(ctx, 'mio account add')
     rejectOpenCodeLoginFlagsForAgent(ctx, agent)
     if (agent === 'opencode' || agent === 'devin') {
       await addDataAccount(ctx, agent, runAgentLoginInTerminal)
@@ -272,7 +264,6 @@ export const ACCOUNT_HANDLERS: Record<string, CommandHandler> = {
     await (agent === 'claude' ? addClaudeAccount(ctx) : addCodexAccount(ctx))
   },
   'account list': async (ctx) => {
-    rejectAccountRemoteSelectionFlags(ctx, 'mio account list')
     const provider = ctx.flags.get('agent')
     if (provider !== undefined) {
       await listAgentAccounts(ctx, provider)
@@ -299,11 +290,14 @@ export const ACCOUNT_HANDLERS: Record<string, CommandHandler> = {
     )
   },
   'account select': async (ctx) => {
-    rejectAccountRemoteSelectionFlags(ctx, 'mio account select')
     await selectAgentAccount(ctx)
   },
   'account rm': async (ctx) => {
-    rejectAccountRemoteSelectionFlags(ctx, 'mio account rm')
     await removeAgentAccount(ctx)
   }
 }
+
+export const ACCOUNT_HANDLERS = withMagpieAccountDelegation(
+  LEGACY_ACCOUNT_HANDLERS,
+  runAgentLoginInTerminal
+)

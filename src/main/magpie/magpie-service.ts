@@ -22,11 +22,12 @@ import {
   listMagpieAgents,
   setMagpieAgentModel
 } from './magpie-agents'
+import { setMagpieAccountAuthority } from './magpie-account-precedence'
 import { findMagpieBinary, resolveMagpieGatewayTarget } from './magpie-discovery'
 import { readMagpieLogs } from './magpie-logs'
 import { listMagpieProviders } from './magpie-providers'
 import { listMagpieSessions } from './magpie-sessions'
-import { listMagpieGroups, syncMagpieCatalog } from './magpie-groups'
+import { listMagpieGroupsWithHidden, syncMagpieCatalog } from './magpie-groups'
 import {
   fetchMagpieModels,
   fetchMagpieQuotas,
@@ -52,6 +53,7 @@ import {
 
 export async function getMagpieStatus(signal?: AbortSignal): Promise<MagpieStatusSnapshot> {
   const [binaryPath, target] = await Promise.all([findMagpieBinary(), resolveMagpieGatewayTarget()])
+  setMagpieAccountAuthority(binaryPath !== null)
   const probe = await probeMagpieGateway(target.baseUrl, signal)
   const managedGateway = getManagedMagpieGatewayState()
   return {
@@ -156,8 +158,7 @@ export async function removeMagpieProfile(name: string): Promise<MagpieProfilesR
 }
 
 export async function getMagpieGroups(): Promise<MagpieGroupsResponse> {
-  const groups = await listMagpieGroups()
-  return { groups }
+  return listMagpieGroupsWithHidden()
 }
 
 export async function refreshMagpieCatalog(): Promise<MagpieSyncResponse> {

@@ -2,6 +2,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import type { MagpieStatusSnapshot } from '../../../../../shared/magpie/magpie-types'
 import { Badge } from '../../ui/badge'
 import { Button } from '../../ui/button'
+import { Switch } from '../../ui/switch'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 
 const DEFAULT_MAGPIE_ENDPOINT = 'http://127.0.0.1:3425'
@@ -12,6 +13,8 @@ type MagpieGatewayStatusCardProps = {
   statusLoading: boolean
   gatewayReachable: boolean
   gatewayBusy: boolean
+  liveRefresh: boolean
+  onLiveRefreshChange: (enabled: boolean) => void
   onToggleGateway: () => void
   onRefresh: () => void
 }
@@ -22,6 +25,8 @@ export function MagpieGatewayStatusCard({
   statusLoading,
   gatewayReachable,
   gatewayBusy,
+  liveRefresh,
+  onLiveRefreshChange,
   onToggleGateway,
   onRefresh
 }: MagpieGatewayStatusCardProps): React.JSX.Element {
@@ -32,10 +37,20 @@ export function MagpieGatewayStatusCard({
       title={t('settings.magpie.gateway.title', 'Gateway connection')}
       description={t(
         'settings.magpie.gateway.description',
-        'Read-only discovery of your local Magpie gateway process and CLI binary.'
+        'Discovery, lifecycle, and live telemetry for your Magpie gateway process and CLI binary.'
       )}
+      wrapAction
       action={
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <Switch
+              size="compact"
+              checked={liveRefresh}
+              onCheckedChange={onLiveRefreshChange}
+              aria-label={t('settings.magpie.actions.live', 'Live updates')}
+            />
+            {t('settings.magpie.actions.live', 'Live updates')}
+          </label>
           <Button
             size="sm"
             variant={status?.gateway.managedByMio ? 'outline' : 'default'}

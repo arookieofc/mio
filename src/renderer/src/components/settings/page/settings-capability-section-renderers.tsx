@@ -92,8 +92,11 @@ export function renderMcpServersSettingsSection(
 export function renderAccountsSettingsSection(
   context: SettingsRenderContext,
   t: Translate = translate
-): React.JSX.Element {
+): React.JSX.Element | null {
   const { model, navigation, terminal, view } = context
+  if (!navigation.navSections.some((section) => section.id === 'accounts')) {
+    return null
+  }
   const wslHostDistro = wslHostDistroForTarget(
     model.settingsHostScope.target,
     model.runtimeEnvironments

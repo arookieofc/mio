@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
+import { publishMagpieAvailability } from '@/runtime/magpie/magpie-availability'
 import type {
   MagpieGatewayControlPlaneInfo,
   MagpieModelsResponse,
@@ -14,6 +15,7 @@ import type {
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { useMagpieAgentsData } from './use-magpie-agents-data'
 import { useMagpieGroupsData } from './use-magpie-groups-data'
+import { useMagpieLiveRefresh } from './use-magpie-live-refresh'
 import { useMagpieProfilesData } from './use-magpie-profiles-data'
 
 function toErrorMessage(cause: unknown): string {
@@ -98,12 +100,14 @@ export function useMagpieSettingsData(target: RuntimeClientTarget) {
       .then((snapshot) => {
         if (!controller.signal.aborted) {
           setStatus(snapshot)
+          publishMagpieAvailability(buildTarget(environmentId), Boolean(snapshot.binary.found))
         }
       })
       .catch((cause: unknown) => {
         if (!controller.signal.aborted) {
           setStatus(null)
           setStatusError(toErrorMessage(cause))
+          publishMagpieAvailability(buildTarget(environmentId), false)
         }
       })
       .finally(() => {
@@ -129,9 +133,7 @@ export function useMagpieSettingsData(target: RuntimeClientTarget) {
       requestTarget,
       'magpie.quotas',
       {},
-      {
-        signal: controller.signal
-      }
+      { signal: controller.signal }
     )
       .then((res) => {
         if (!controller.signal.aborted) {
@@ -155,9 +157,7 @@ export function useMagpieSettingsData(target: RuntimeClientTarget) {
       requestTarget,
       'magpie.models',
       {},
-      {
-        signal: controller.signal
-      }
+      { signal: controller.signal }
     )
       .then((res) => {
         if (!controller.signal.aborted) {
@@ -209,6 +209,15 @@ export function useMagpieSettingsData(target: RuntimeClientTarget) {
       })
     return () => controller.abort()
   }, [environmentId, gatewayReachable, period, refreshNonce])
+
+  const live = useMagpieLiveRefresh({
+    environmentId,
+    gatewayReachable,
+    period,
+    onStatus: setStatus,
+    onQuotas: setQuotas,
+    onUsage: setUsage
+  })
 
   const refresh = useCallback(() => {
     setRefreshNonce((value) => value + 1)
@@ -265,6 +274,7 @@ export function useMagpieSettingsData(target: RuntimeClientTarget) {
     modelsError,
     webBusy,
     gatewayBusy,
+    ...live,
     refresh,
     refreshNonce,
     toggleWebControlPlane,

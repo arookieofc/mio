@@ -91,6 +91,7 @@ export const LAZY_INTEGRATION_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] =
   ),
   prefixRpcMethodGroup(
     ['magpie.'],
-    async () => (await import('./integrations/magpie/magpie')).MAGPIE_METHODS
+    async () => (await import('./integrations/magpie/magpie')).MAGPIE_METHODS,
+    { streamingNames: ['magpie.logsStream', 'magpie.accountAddStream'] }
   )
 ]

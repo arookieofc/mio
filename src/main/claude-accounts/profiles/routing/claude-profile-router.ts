@@ -44,6 +44,7 @@ import {
   type ClaudeFolderLogin
 } from '../../sign-in/claude-account-folder'
 import { resolveLoginShellEnvironment } from '../../../startup/shell-environment/login-shell-environment'
+import { isMagpieAccountAuthorityActive } from '../../../magpie/magpie-account-precedence'
 
 export type ClaudeProfileRouterSettings = Pick<
   GlobalSettings,
@@ -94,7 +95,9 @@ export class ClaudeProfileRouter {
   }
 
   selectedProfile(): ClaudeProfileDescriptor | null {
-    const id = getSelectedClaudeAccountIdForTarget(this.args.getSettings(), { runtime: 'host' })
+    const id = isMagpieAccountAuthorityActive()
+      ? null
+      : getSelectedClaudeAccountIdForTarget(this.args.getSettings(), { runtime: 'host' })
     return id ? this.describe(id) : null
   }
 
