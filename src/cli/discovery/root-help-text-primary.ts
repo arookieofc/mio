@@ -1,3 +1,5 @@
+import { ROOT_HELP_TEXT_MAGPIE_LINES } from './root-help-text-magpie'
+
 export const ROOT_HELP_TEXT_PRIMARY = [
   'Mio CLI',
   '',
@@ -11,20 +13,7 @@ export const ROOT_HELP_TEXT_PRIMARY = [
   'Diagnostics:',
   '  diagnostics memory        Collect a memory snapshot for Mio and managed terminals',
   '',
-  'Magpie:',
-  '  magpie                    Manage the Magpie gateway, agents, models, quotas, usage, and Web UI',
-  '  magpie accounts           List subscription accounts Magpie routes per agent',
-  '  magpie account switch     Switch the active subscription account for one agent',
-  '  magpie account refresh    Re-read every account sign-in and quota from Magpie',
-  '  magpie providers          List Magpie providers, their sign-in state, and models',
-  '  magpie sessions           Summarize per-session cost and token usage over recent days',
-  '  magpie logs               Print recent Magpie gateway log lines',
-  '  magpie profiles           List saved Magpie agent routing profiles',
-  '  magpie profile save       Save the current agent routing as a named profile',
-  '  magpie profile use        Apply a saved profile to the agent routing',
-  '  magpie profile rm         Delete a saved profile',
-  '  magpie groups             List Magpie routing groups and their ready members',
-  '  magpie sync               Sync the Magpie catalog of models and providers',
+  ...ROOT_HELP_TEXT_MAGPIE_LINES,
   '',
   'Agent Discovery:',
   '  agent-context             Print the machine-readable command schema for agents',

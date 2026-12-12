@@ -90,6 +90,7 @@ export type MagpieRoutingGroup = {
 
 export type MagpieGroupsResponse = {
   groups: MagpieRoutingGroup[]
+  hiddenGroupIds?: string[]
 }
 
 export type MagpieSyncResponse = {
@@ -266,3 +267,5 @@ export type MagpieSessionsResponse = {
 export type MagpieLogsResponse = {
   lines: string[]
 }
+
+export * from './magpie-mutation-types'

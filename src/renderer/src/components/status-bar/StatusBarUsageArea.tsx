@@ -8,12 +8,14 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
+import { useIsMagpieAvailable } from '@/runtime/magpie/magpie-availability'
 import { UsageRosterPanel } from './usage/UsageRosterPanel'
 import { STATUS_BAR_CONTEXT_MENU_EXEMPT_PROPS } from './composition/status-bar-context-menu-policy'
 import { StatusBarUsageEmptyCta } from './usage/StatusBarUsageEmptyCta'
 import { StatusBarUsageChangeNotices } from './usage/StatusBarUsageChangeNotices'
 import { ClaudeSwitcherMenu } from './accounts/ClaudeSwitcherMenu'
 import { CodexSwitcherMenu } from './accounts/CodexSwitcherMenu'
+import { MagpieProviderAccountMenu } from './accounts/MagpieProviderAccountMenu'
 import { ProviderDetailsMenu } from './usage/ProviderDetailsMenu'
 import {
   ClippedRowProviderSegment,
@@ -65,6 +67,9 @@ export function StatusBarUsageArea({
     usageMenuOpen,
     usagePercentageDisplay
   } = controller
+  const magpieTarget =
+    ownerUsage.owner && ownerUsage.owner.wslHostDistro === null ? ownerUsage.owner.target : null
+  const magpieAvailable = useIsMagpieAvailable(magpieTarget)
   const levelMode = (level: number) =>
     USAGE_ROW_LEVELS[level]?.tightestOnly ? 'compact' : statusBarUsageMode
   const chipFacts: UsageChipFacts[] = rosterProviders.map((p) => ({
@@ -211,6 +216,18 @@ export function StatusBarUsageArea({
                           ownerUsage={ownerUsage}
                           asSubmenu
                           triggerContent={rowNode}
+                        />
+                      )
+                    }
+                    if (p.provider === 'antigravity' && magpieAvailable && magpieTarget) {
+                      return (
+                        <MagpieProviderAccountMenu
+                          agent="antigravity"
+                          target={magpieTarget}
+                          provider={p}
+                          asSubmenu
+                          triggerContent={rowNode}
+                          onSwitched={() => void handleRefresh()}
                         />
                       )
                     }

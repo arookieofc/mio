@@ -10,6 +10,7 @@ import {
   assertHostCredentialAuthority
 } from './agy-launch-credential-authority'
 import { noteAgyTerminalAuthority } from './agy-terminal-authority'
+import { isMagpieAccountAuthorityActive } from '../magpie/magpie-account-precedence'
 
 /** The selected account ('' when none) agy's login was found or put on; undefined when this launch
  *  doesn't select one, null when `quiet` left the login unread. */
@@ -45,6 +46,9 @@ export async function prepareAntigravityAccountForLaunch(args: {
   // Client snapshots never select accounts for a relay or a client-selected distro.
   if (agent !== 'antigravity' || args.connectionId || args.isWsl) {
     return undefined
+  }
+  if (isMagpieAccountAuthorityActive()) {
+    return ''
   }
   const path = getAntigravityAccountVaultPath()
   if (!(await credentialFileExists(path))) {

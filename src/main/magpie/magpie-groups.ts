@@ -108,11 +108,43 @@ export function parseMagpieGroupsList(output: string): MagpieRoutingGroup[] {
   return groups
 }
 
+export function parseMagpieHiddenGroupIds(output: string): string[] {
+  const plain = stripAnsiEscapeSequences(output)
+  const hidden: string[] = []
+  const seen = new Set<string>()
+  for (const rawLine of plain.split(/\r?\n/)) {
+    const trimmed = rawLine.trim()
+    const match = /^removed:\s*(.+)$/i.exec(trimmed)
+    if (!match) {
+      continue
+    }
+    const listText = match[1].split('\u00B7')[0] ?? ''
+    for (const part of listText.split(',')) {
+      const id = part.trim()
+      if (/^[a-zA-Z0-9][a-zA-Z0-9./_-]{0,127}$/.test(id) && !seen.has(id)) {
+        seen.add(id)
+        hidden.push(id)
+      }
+    }
+  }
+  return hidden
+}
+
 export async function listMagpieGroups(
   options: MagpieGroupsOptions = {}
 ): Promise<MagpieRoutingGroup[]> {
   const output = await runMagpieCli(['groups'], options)
   return parseMagpieGroupsList(output)
+}
+
+export async function listMagpieGroupsWithHidden(
+  options: MagpieGroupsOptions = {}
+): Promise<{ groups: MagpieRoutingGroup[]; hiddenGroupIds: string[] }> {
+  const output = await runMagpieCli(['groups'], options)
+  return {
+    groups: parseMagpieGroupsList(output),
+    hiddenGroupIds: parseMagpieHiddenGroupIds(output)
+  }
 }
 
 export async function syncMagpieCatalog(options: MagpieGroupsOptions = {}): Promise<string> {

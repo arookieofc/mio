@@ -816,6 +816,6 @@ describe('magpie command wiring', () => {
   it('lists every magpie command in the group help without duplicates', () => {
     const paths = MAGPIE_COMMAND_SPECS.map((spec) => spec.path.join(' '))
     expect(new Set(paths).size).toBe(paths.length)
-    expect(paths).toHaveLength(23)
+    expect(paths).toHaveLength(40)
   })
 })

@@ -1,21 +1,36 @@
+import { useState } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import type { MagpieSubscriptionAccount } from '../../../../../shared/magpie/magpie-types'
+import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { Badge } from '../../ui/badge'
 import { Button } from '../../ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle
+} from '../../ui/dialog'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
+import { MagpieAccountAddDialog } from './MagpieAccountAddDialog'
+import { MAGPIE_ACCOUNTS_SECTION_ID } from './magpie-search'
 import { formatMagpieTimestamp } from './magpie-usage-format'
 
-export const MAGPIE_ACCOUNTS_SECTION_ID = 'magpie-accounts'
+export { MAGPIE_ACCOUNTS_SECTION_ID }
 
 const SWITCH_NEXT_AGENTS = new Set(['claude', 'codex'])
 
 type MagpieAccountsCardProps = {
+  target: RuntimeClientTarget
   accounts: MagpieSubscriptionAccount[] | null
   loading: boolean
   error: string | null
   busyKey: string | null
   onSwitch: (agent: string, target: string) => void
+  onForget: (agent: string, target: string) => void
   onRefresh: () => void
+  onAccountsUpdated: (accounts: MagpieSubscriptionAccount[]) => void
 }
 
 function accountTarget(user: string): string {
@@ -39,14 +54,23 @@ function formatWindowReset(resetsAt: string | null): string | null {
 }
 
 export function MagpieAccountsCard({
+  target,
   accounts,
   loading,
   error,
   busyKey,
   onSwitch,
-  onRefresh
+  onForget,
+  onRefresh,
+  onAccountsUpdated
 }: MagpieAccountsCardProps): React.JSX.Element {
   const t = useTranslate()
+  const [addOpen, setAddOpen] = useState(false)
+  const [forgetTarget, setForgetTarget] = useState<{
+    agent: string
+    target: string
+    label: string
+  } | null>(null)
   const groups = accounts ? groupByAgent(accounts) : null
   const refreshing = busyKey === 'refresh'
 
@@ -58,12 +82,23 @@ export function MagpieAccountsCard({
         'settings.magpie.accounts.description',
         'Subscription sign-ins Magpie serves requests on, with their allowance windows.'
       )}
+      wrapAction
       action={
-        <Button size="sm" variant="outline" disabled={refreshing} onClick={onRefresh}>
-          {refreshing
-            ? t('settings.magpie.accounts.refreshing', 'Refreshing...')
-            : t('settings.magpie.accounts.refreshSignIns', 'Refresh sign-ins')}
-        </Button>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Button
+            size="sm"
+            variant="default"
+            disabled={busyKey !== null}
+            onClick={() => setAddOpen(true)}
+          >
+            {t('settings.magpie.accounts.addButton', 'Add account')}
+          </Button>
+          <Button size="sm" variant="outline" disabled={refreshing} onClick={onRefresh}>
+            {refreshing
+              ? t('settings.magpie.accounts.refreshing', 'Refreshing...')
+              : t('settings.magpie.accounts.refreshSignIns', 'Refresh sign-ins')}
+          </Button>
+        </div>
       }
     >
       <div className="py-3 text-xs">
@@ -111,8 +146,9 @@ export function MagpieAccountsCard({
                       </div>
                       <div className="divide-y divide-border/50 rounded-lg border border-border/60 bg-background/40 px-3">
                         {list.map((account) => {
-                          const target = accountTarget(account.user)
-                          const switchKey = `switch:${account.agent}:${target}`
+                          const targetAccount = accountTarget(account.user)
+                          const switchKey = `switch:${account.agent}:${targetAccount}`
+                          const forgetKey = `forget:${account.agent}:${targetAccount}`
                           return (
                             <div key={`${account.agent}:${account.user}`} className="py-2">
                               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -132,18 +168,36 @@ export function MagpieAccountsCard({
                                     </Badge>
                                   ) : null}
                                 </div>
-                                {!account.active ? (
+                                <div className="flex items-center gap-1">
+                                  {!account.active ? (
+                                    <Button
+                                      size="xs"
+                                      variant="ghost"
+                                      disabled={busyKey !== null}
+                                      onClick={() => onSwitch(account.agent, targetAccount)}
+                                    >
+                                      {busyKey === switchKey
+                                        ? t('settings.magpie.accounts.switching', 'Switching...')
+                                        : t('settings.magpie.accounts.switch', 'Switch')}
+                                    </Button>
+                                  ) : null}
                                   <Button
                                     size="xs"
                                     variant="ghost"
                                     disabled={busyKey !== null}
-                                    onClick={() => onSwitch(account.agent, target)}
+                                    onClick={() =>
+                                      setForgetTarget({
+                                        agent: account.agent,
+                                        target: targetAccount,
+                                        label: account.user
+                                      })
+                                    }
                                   >
-                                    {busyKey === switchKey
-                                      ? t('settings.magpie.accounts.switching', 'Switching...')
-                                      : t('settings.magpie.accounts.switch', 'Switch')}
+                                    {busyKey === forgetKey
+                                      ? t('settings.magpie.accounts.forgetting', 'Removing...')
+                                      : t('settings.magpie.accounts.forget', 'Forget')}
                                   </Button>
-                                ) : null}
+                                </div>
                               </div>
                               {account.windows.length > 0 ? (
                                 <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-muted-foreground">
@@ -181,6 +235,74 @@ export function MagpieAccountsCard({
           </div>
         )}
       </div>
+
+      <MagpieAccountAddDialog
+        open={addOpen}
+        onOpenChange={setAddOpen}
+        target={target}
+        onAccountsUpdated={onAccountsUpdated}
+      />
+
+      <Dialog
+        open={forgetTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setForgetTarget(null)
+          }
+        }}
+      >
+        <DialogContent
+          size="confirm"
+          initialFocus="cancel"
+          busy={
+            forgetTarget !== null &&
+            busyKey === `forget:${forgetTarget.agent}:${forgetTarget.target}`
+          }
+          showCloseButton={false}
+        >
+          <DialogHeader>
+            <DialogTitle>
+              {t('settings.magpie.accounts.forgetTitle', 'Forget account?')}
+            </DialogTitle>
+            <DialogDescription>
+              {forgetTarget
+                ? t(
+                    'settings.magpie.accounts.forgetDescription',
+                    'Remove saved sign-in {{label}} for {{agent}} from Magpie.',
+                    { label: forgetTarget.label, agent: forgetTarget.agent }
+                  )
+                : ''}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={busyKey !== null}
+              onClick={() => setForgetTarget(null)}
+            >
+              {t('components.ui.dialog.cancel', 'Cancel')}
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              disabled={!forgetTarget || busyKey !== null}
+              onClick={() => {
+                if (!forgetTarget) {
+                  return
+                }
+                const current = forgetTarget
+                setForgetTarget(null)
+                onForget(current.agent, current.target)
+              }}
+            >
+              {t('settings.magpie.accounts.forgetConfirm', 'Forget')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </SettingsGroup>
   )
 }

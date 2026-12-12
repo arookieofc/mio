@@ -1,6 +1,7 @@
 import type { CommandSpec } from '../discovery/command-spec'
 import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-boundary'
 import { MAGPIE_INSIGHTS_COMMAND_SPECS } from './magpie-insights'
+import { MAGPIE_MUTATION_COMMAND_SPECS } from './magpie-mutations'
 
 const STATUS_SPEC: CommandSpec = {
   path: ['magpie', 'status'],
@@ -242,5 +243,6 @@ export const MAGPIE_COMMAND_SPECS: CommandSpec[] = [
   PROFILE_USE_SPEC,
   PROFILE_RM_SPEC,
   GROUPS_SPEC,
-  SYNC_SPEC
+  SYNC_SPEC,
+  ...MAGPIE_MUTATION_COMMAND_SPECS
 ]

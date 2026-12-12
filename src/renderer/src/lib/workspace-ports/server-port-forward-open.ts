@@ -21,6 +21,14 @@ import {
   workspaceRunsOnServer
 } from './server-port-forward-support'
 
+export type EnsuredLoopbackForward = {
+  url: string
+  forward: PortForwardEntry
+  created: boolean
+  forwardKind: 'ssh' | 'paired'
+  host: string
+}
+
 /** How a port's URL opens in the system browser; null when only Mio's browser on its host reaches it.
  *  `worktreeId` names the workspace a workspace port belongs to; the server's own listeners have none. */
 export function portSystemBrowserOpener(
@@ -39,116 +47,6 @@ export function portSystemBrowserOpener(
     : null
 }
 
-/**
- * Opens a paired server's localhost URL in the system browser through a forward of its port,
- * starting one first when needed. Never opens this computer's own localhost. Call only from a
- * person's gesture: it is the only way a forward starts without the Forward dialog.
- */
-export async function openServerLoopbackInSystemBrowser(
-  rawUrl: string,
-  environmentId: string,
-  /** The workspace the link or page belongs to; null for the server's own listeners. */
-  worktreeId: string | null | undefined
-): Promise<void> {
-  const port = remoteUrlPort(rawUrl)
-  if (port === null) {
-    return
-  }
-  const state = useAppStore.getState()
-  const host = selectExecutionHostDisplayLabel(state, toRuntimeExecutionHostId(environmentId))
-  // A workspace on an SSH host or WSL distro the server reaches has another localhost than the server's.
-  if (worktreeId !== null && !workspaceRunsOnServer(environmentId, worktreeId)) {
-    toast.error(
-      translate(
-        'auto.lib.workspace.ports.serverPortForward.otherMachine',
-        "Couldn't forward port {{port}}: this workspace doesn't run on {{host}} itself.",
-        { port, host }
-      )
-    )
-    return
-  }
-  const sshTargetId = serverSshForwardTargetId(environmentId)
-  if (sshTargetId) {
-    await openSshTargetLoopback(rawUrl, port, sshTargetId, host)
-    return
-  }
-  const known = forwardedTargetForRemoteUrl(
-    rawUrl,
-    state.portForwardsByConnection[environmentId] ?? []
-  )
-  if (known) {
-    await openForwardedUrlInSystemBrowser(known.url, known.forward, 'paired')
-    return
-  }
-  const api = window.api.runtimeEnvironments.portForwards
-  const supported =
-    api !== undefined &&
-    (await runtimeEnvironmentSupportsCapability(
-      environmentId,
-      NETWORK_PORT_FORWARD_RUNTIME_CAPABILITY
-    ).catch(() => false))
-  if (!api || !supported) {
-    toast.error(
-      translate(
-        'auto.lib.workspace.ports.serverPortForward.updateServer',
-        "Couldn't forward port {{port}} from {{host}}. Update Mio on {{host}} and try again.",
-        { port, host }
-      )
-    )
-    return
-  }
-  await openThroughNewForward(rawUrl, port, host, 'paired', () =>
-    api.ensure({ environmentId, remotePort: port })
-  )
-}
-
-/** Opens an SSH host's localhost URL in the system browser through a forward of its port, starting
- *  one first when needed. Never opens this computer's own localhost. Call only from a person's gesture. */
-export async function openSshLoopbackInSystemBrowser(
-  rawUrl: string,
-  targetId: string
-): Promise<void> {
-  const port = remoteUrlPort(rawUrl)
-  if (port === null) {
-    return
-  }
-  const host = selectExecutionHostDisplayLabel(
-    useAppStore.getState(),
-    toSshExecutionHostId(targetId)
-  )
-  await openSshTargetLoopback(rawUrl, port, targetId, host)
-}
-
-async function openSshTargetLoopback(
-  rawUrl: string,
-  port: number,
-  targetId: string,
-  host: string
-): Promise<void> {
-  const known = forwardedTargetForRemoteUrl(
-    rawUrl,
-    useAppStore.getState().portForwardsByConnection[targetId] ?? []
-  )
-  if (known) {
-    await openForwardedUrlInSystemBrowser(known.url, known.forward, 'ssh')
-    return
-  }
-  const ensure = window.api.ssh?.ensurePortForward
-  if (!ensure || !sshForwardsPorts(targetId)) {
-    toast.error(
-      translate(
-        'auto.lib.workspace.ports.serverPortForward.useSshPorts',
-        "Couldn't forward port {{port}} from {{host}}. Forward it in Ports, then try again.",
-        { port, host }
-      )
-    )
-    return
-  }
-  await openThroughNewForward(rawUrl, port, host, 'ssh', () =>
-    ensure({ targetId, remotePort: port })
-  )
-}
-
 function remoteUrlPort(rawUrl: string): number | null {
   try {
     const url = new URL(rawUrl)
@@ -158,13 +56,27 @@ function remoteUrlPort(rawUrl: string): number | null {
   }
 }
 
-async function openThroughNewForward(
+async function resolveOrCreateForward(
   rawUrl: string,
   port: number,
+  connectionKey: string,
   host: string,
   forwardKind: 'ssh' | 'paired',
   ensure: () => Promise<{ entry: PortForwardEntry; created: boolean }>
-): Promise<void> {
+): Promise<EnsuredLoopbackForward | null> {
+  const known = forwardedTargetForRemoteUrl(
+    rawUrl,
+    useAppStore.getState().portForwardsByConnection[connectionKey] ?? []
+  )
+  if (known) {
+    return {
+      url: known.url,
+      forward: known.forward,
+      created: false,
+      forwardKind,
+      host
+    }
+  }
   let target: { url: string; forward: PortForwardEntry } | null
   let created: boolean
   try {
@@ -183,15 +95,140 @@ async function openThroughNewForward(
         { port, host }
       )
     )
+    return null
+  }
+  return {
+    url: target.url,
+    forward: target.forward,
+    created,
+    forwardKind,
+    host
+  }
+}
+
+async function ensureSshTargetLoopbackForward(
+  rawUrl: string,
+  port: number,
+  targetId: string,
+  host: string
+): Promise<EnsuredLoopbackForward | null> {
+  const known = forwardedTargetForRemoteUrl(
+    rawUrl,
+    useAppStore.getState().portForwardsByConnection[targetId] ?? []
+  )
+  if (known) {
+    return {
+      url: known.url,
+      forward: known.forward,
+      created: false,
+      forwardKind: 'ssh',
+      host
+    }
+  }
+  const ensure = window.api.ssh?.ensurePortForward
+  if (!ensure || !sshForwardsPorts(targetId)) {
+    toast.error(
+      translate(
+        'auto.lib.workspace.ports.serverPortForward.useSshPorts',
+        "Couldn't forward port {{port}} from {{host}}. Forward it in Ports, then try again.",
+        { port, host }
+      )
+    )
+    return null
+  }
+  return resolveOrCreateForward(rawUrl, port, targetId, host, 'ssh', () =>
+    ensure({ targetId, remotePort: port })
+  )
+}
+
+/**
+ * Ensures a port forward exists for a paired server's localhost URL (via SSH or runtime forward),
+ * without opening a browser. Call only from a person's gesture.
+ */
+export async function ensureServerLoopbackForward(
+  rawUrl: string,
+  environmentId: string,
+  /** The workspace the link or page belongs to; null for the server's own listeners. */
+  worktreeId: string | null | undefined = null
+): Promise<EnsuredLoopbackForward | null> {
+  const port = remoteUrlPort(rawUrl)
+  if (port === null) {
+    return null
+  }
+  const state = useAppStore.getState()
+  const host = selectExecutionHostDisplayLabel(state, toRuntimeExecutionHostId(environmentId))
+  // A workspace on an SSH host or WSL distro the server reaches has another localhost than the server's.
+  if (
+    worktreeId !== null &&
+    worktreeId !== undefined &&
+    !workspaceRunsOnServer(environmentId, worktreeId)
+  ) {
+    toast.error(
+      translate(
+        'auto.lib.workspace.ports.serverPortForward.otherMachine',
+        "Couldn't forward port {{port}}: this workspace doesn't run on {{host}} itself.",
+        { port, host }
+      )
+    )
+    return null
+  }
+  const sshTargetId = serverSshForwardTargetId(environmentId)
+  if (sshTargetId) {
+    return ensureSshTargetLoopbackForward(rawUrl, port, sshTargetId, host)
+  }
+  const known = forwardedTargetForRemoteUrl(
+    rawUrl,
+    state.portForwardsByConnection[environmentId] ?? []
+  )
+  if (known) {
+    return {
+      url: known.url,
+      forward: known.forward,
+      created: false,
+      forwardKind: 'paired',
+      host
+    }
+  }
+  const api = window.api.runtimeEnvironments.portForwards
+  const supported =
+    api !== undefined &&
+    (await runtimeEnvironmentSupportsCapability(
+      environmentId,
+      NETWORK_PORT_FORWARD_RUNTIME_CAPABILITY
+    ).catch(() => false))
+  if (!api || !supported) {
+    toast.error(
+      translate(
+        'auto.lib.workspace.ports.serverPortForward.updateServer',
+        "Couldn't forward port {{port}} from {{host}}. Update Mio on {{host}} and try again.",
+        { port, host }
+      )
+    )
+    return null
+  }
+  return resolveOrCreateForward(rawUrl, port, environmentId, host, 'paired', () =>
+    api.ensure({ environmentId, remotePort: port })
+  )
+}
+
+async function openEnsuredForwardInSystemBrowser(
+  ensured: EnsuredLoopbackForward | null,
+  port: number
+): Promise<void> {
+  if (!ensured) {
     return
   }
-  const opened = await openForwardedUrlInSystemBrowser(target.url, target.forward, forwardKind)
-  if (opened && created) {
+  const opened = await openForwardedUrlInSystemBrowser(
+    ensured.url,
+    ensured.forward,
+    ensured.forwardKind
+  )
+  if (opened && ensured.created) {
     toast.success(
       translate(
         'auto.lib.workspace.ports.serverPortForward.forwarded',
         'Forwarded port {{port}} from {{host}}',
-        { port, host }
+        { port, host: ensured.host }
       ),
       {
         description: translate(
@@ -202,4 +239,41 @@ async function openThroughNewForward(
       }
     )
   }
+}
+
+/**
+ * Opens a paired server's localhost URL in the system browser through a forward of its port,
+ * starting one first when needed. Never opens this computer's own localhost. Call only from a
+ * person's gesture: it is the only way a forward starts without the Forward dialog.
+ */
+export async function openServerLoopbackInSystemBrowser(
+  rawUrl: string,
+  environmentId: string,
+  /** The workspace the link or page belongs to; null for the server's own listeners. */
+  worktreeId: string | null | undefined
+): Promise<void> {
+  const port = remoteUrlPort(rawUrl)
+  if (port === null) {
+    return
+  }
+  const ensured = await ensureServerLoopbackForward(rawUrl, environmentId, worktreeId)
+  await openEnsuredForwardInSystemBrowser(ensured, port)
+}
+
+/** Opens an SSH host's localhost URL in the system browser through a forward of its port, starting
+ *  one first when needed. Never opens this computer's own localhost. Call only from a person's gesture. */
+export async function openSshLoopbackInSystemBrowser(
+  rawUrl: string,
+  targetId: string
+): Promise<void> {
+  const port = remoteUrlPort(rawUrl)
+  if (port === null) {
+    return
+  }
+  const host = selectExecutionHostDisplayLabel(
+    useAppStore.getState(),
+    toSshExecutionHostId(targetId)
+  )
+  const ensured = await ensureSshTargetLoopbackForward(rawUrl, port, targetId, host)
+  await openEnsuredForwardInSystemBrowser(ensured, port)
 }

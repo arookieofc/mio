@@ -2,6 +2,7 @@ import type {
   MagpieAccountQuotaWindow,
   MagpieSubscriptionAccount
 } from '../../shared/magpie/magpie-types'
+import { setMagpieAccountAuthority } from './magpie-account-precedence'
 import { runMagpieCli, type MagpieCliOptions } from './magpie-cli-runner'
 
 export type MagpieAccountsOptions = MagpieCliOptions
@@ -119,6 +120,7 @@ export async function listMagpieAccounts(
 ): Promise<MagpieSubscriptionAccount[]> {
   const args = agent ? ['accounts', agent, '--json'] : ['accounts', '--json']
   const output = await runMagpieCli(args, { ...options, timeoutMs: ACCOUNTS_TIMEOUT_MS })
+  setMagpieAccountAuthority(true)
   return parseMagpieAccountsJson(output)
 }
 
@@ -132,8 +134,23 @@ export async function switchMagpieAccount(
     ...options,
     timeoutMs: ACCOUNTS_TIMEOUT_MS
   })
+  setMagpieAccountAuthority(true)
 }
 
 export async function refreshMagpieAccounts(options: MagpieAccountsOptions = {}): Promise<void> {
   await runMagpieCli(['accounts', 'refresh'], { ...options, timeoutMs: REFRESH_TIMEOUT_MS })
+  setMagpieAccountAuthority(true)
+}
+
+export async function forgetMagpieAccount(
+  agent: string,
+  target: string,
+  options: MagpieAccountsOptions = {}
+): Promise<void> {
+  const safeTarget = assertMagpieSwitchTarget(target)
+  await runMagpieCli(['accounts', 'forget', agent, safeTarget], {
+    ...options,
+    timeoutMs: ACCOUNTS_TIMEOUT_MS
+  })
+  setMagpieAccountAuthority(true)
 }

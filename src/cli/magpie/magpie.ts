@@ -36,6 +36,7 @@ import {
   formatMagpieSync
 } from './magpie-format-extra'
 import { MAGPIE_INSIGHTS_HANDLERS } from './magpie-insights-handlers'
+import { MAGPIE_MUTATION_HANDLERS } from './magpie-mutations-handlers'
 
 const USAGE_PERIODS = [
   'today',
@@ -228,5 +229,6 @@ export const MAGPIE_HANDLERS: Record<string, CommandHandler> = {
   'magpie profile rm': magpieProfileRemove,
   'magpie groups': magpieGroups,
   'magpie sync': magpieSync,
-  ...MAGPIE_INSIGHTS_HANDLERS
+  ...MAGPIE_INSIGHTS_HANDLERS,
+  ...MAGPIE_MUTATION_HANDLERS
 }

@@ -1,4 +1,5 @@
 import { COMPUTER_WAIT_DEFAULT_TIMEOUT_MS } from '../../shared/computer/computer-wait-timeout'
+import { MAGPIE_COMMAND_SCOPED_FLAG_HELP } from '../magpie/magpie-flag-help'
 
 // File focus differs from terminal create's shared --focus help.
 const FILE_OPEN_FOCUS_HELP =
@@ -194,6 +195,10 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
   'magpie profile rm': {
     name: '--name <name>          Profile name; also accepted positionally'
   },
+  'account add': {
+    host: '--host <host>          GitHub Enterprise hostname when adding a Copilot account in Magpie'
+  },
+  ...MAGPIE_COMMAND_SCOPED_FLAG_HELP,
   snapshot: {
     interactive:
       '--interactive          Only interactive elements (buttons, inputs, links); no page text',

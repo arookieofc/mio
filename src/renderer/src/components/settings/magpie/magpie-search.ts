@@ -3,6 +3,8 @@ import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import { searchKeywordTranslator } from '../search/settings-search-keywords'
 
+export const MAGPIE_ACCOUNTS_SECTION_ID = 'magpie-accounts'
+
 export function getMagpiePaneSearchEntries(t: Translate = translate): SettingsSearchEntry[] {
   const keyword = searchKeywordTranslator(t)
   return [
@@ -40,10 +42,24 @@ export function getMagpiePaneSearchEntries(t: Translate = translate): SettingsSe
       ),
       keywords: [
         ...keyword('settings.magpie.search.accounts', 'subscription accounts'),
-        ...keyword('settings.magpie.search.signIns', 'sign-ins')
+        ...keyword('settings.magpie.search.signIns', 'sign-ins'),
+        ...keyword('settings.magpie.search.providerAccounts', 'AI provider accounts'),
+        ...keyword(
+          'settings.magpie.search.claudeCodexAccounts',
+          'Claude Codex Antigravity Copilot Gemini'
+        ),
+        ...keyword('settings.magpie.search.switchAccount', 'switch add account')
       ],
-      cmdJKeywords: ['accounts', 'subscription'],
-      targetSectionId: 'magpie-accounts'
+      cmdJKeywords: [
+        'accounts',
+        'subscription',
+        'claude',
+        'codex',
+        'antigravity',
+        'copilot',
+        'gemini'
+      ],
+      targetSectionId: MAGPIE_ACCOUNTS_SECTION_ID
     },
     {
       title: t('settings.magpie.providers.title', 'Providers overview'),
@@ -83,6 +99,20 @@ export function getMagpiePaneSearchEntries(t: Translate = translate): SettingsSe
       ],
       cmdJKeywords: ['logs'],
       targetSectionId: 'magpie-logs'
+    },
+    {
+      title: t('settings.magpie.requests.title', 'Recent requests'),
+      description: t(
+        'settings.magpie.requests.description',
+        'Recent gateway calls with routed model, latency, tokens, cost, and error status.'
+      ),
+      keywords: [
+        ...keyword('settings.magpie.search.requests', 'requests'),
+        ...keyword('settings.magpie.search.traffic', 'traffic'),
+        ...keyword('settings.magpie.search.calls', 'calls')
+      ],
+      cmdJKeywords: ['requests'],
+      targetSectionId: 'magpie-requests'
     }
   ]
 }

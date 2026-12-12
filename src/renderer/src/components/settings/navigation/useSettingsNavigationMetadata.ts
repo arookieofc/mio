@@ -44,6 +44,7 @@ import { buildWorkflowSettingsSections } from './settings-navigation-workflow-se
 import { useWindowsTerminalCapabilityOwnerKey } from '../../../runtime/hosts/capabilities/useWindowsTerminalCapabilityOwnerKey'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { useMcpServersAvailable } from './use-mcp-servers-available'
+import { useIsMagpieAvailable } from '@/runtime/magpie/magpie-availability'
 import {
   getOptInOnlyExperimentVisibility,
   type OptInOnlyExperimentVisibility
@@ -76,6 +77,7 @@ export function buildSettingsNavigationMetadata(
     showTerminalAttentionExperiment = false,
     isLinearConnected = false,
     mcpServersAvailable = false,
+    magpieAvailable = false,
     repos,
     bots = [],
     projectGroups,
@@ -97,6 +99,7 @@ export function buildSettingsNavigationMetadata(
     showTerminalAttentionExperiment?: boolean
     isLinearConnected?: boolean
     mcpServersAvailable?: boolean
+    magpieAvailable?: boolean
     projectGroups?: readonly ProjectGroupSettingsEntry[]
     repos: readonly Repo[]
     bots?: readonly Bot[]
@@ -140,6 +143,7 @@ export function buildSettingsNavigationMetadata(
     },
     isLinearConnected,
     mcpServersAvailable,
+    magpieAvailable,
     repos,
     bots,
     projectGroups,
@@ -203,6 +207,8 @@ export function useSettingsNavigationMetadata(
     isWebClient ? { kind: 'local' } : runtimeTarget,
     isWebClient ? undefined : pickedHost
   )
+  const magpieTarget = isWebClient ? { kind: 'local' as const } : (pickedHost ?? runtimeTarget)
+  const magpieAvailable = useIsMagpieAvailable(enabled ? magpieTarget : null)
   const capabilityLoadTarget = isWebClient ? { kind: 'local' as const } : runtimeTarget
   const windowsTerminalCapabilities = useWindowsTerminalCapabilities(
     isWindows || isWebClient || runtimeTarget.kind === 'environment',
@@ -247,6 +253,7 @@ export function useSettingsNavigationMetadata(
               showTerminalAttentionExperiment: optInOnlyExperiments.terminalAttention,
               isLinearConnected,
               mcpServersAvailable,
+              magpieAvailable,
               repos,
               bots,
               projectGroups,
@@ -275,6 +282,7 @@ export function useSettingsNavigationMetadata(
       optInOnlyExperiments.terminalAttention,
       isLinearConnected,
       mcpServersAvailable,
+      magpieAvailable,
       repos,
       bots,
       projectGroups,
