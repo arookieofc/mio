@@ -276,7 +276,8 @@ export function buildAgentLaunchRouteInput(
   return {
     agent,
     settings: store.settings,
-    preferredSurface: args.preferredSurface,
+    preferredSurface:
+      localSshChat && (agent === 'claude' || agent === 'codex') ? 'chat' : args.preferredSurface,
     executionHostId,
     hostCapabilities,
     ...(parseExecutionHostId(executionHostId)?.kind === 'runtime'

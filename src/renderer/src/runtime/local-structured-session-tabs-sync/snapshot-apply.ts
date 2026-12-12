@@ -5,6 +5,7 @@ import type {
 import { markStructuredAgentSessionLaunchesPublished } from '../../lib/agent-session/launch/structured-agent-session-launch-publication'
 import type { WorktreeRuntimeOwnerState } from '../../lib/workspace/ownership/worktree-runtime-owner-state'
 import { getExecutionHostIdForWorktree } from '../../lib/workspace/ownership/worktree-runtime-owner'
+import { structuredChatWorkspaceHost } from '../../lib/workspace/ownership/structured-chat-workspace-host'
 import { applyWebSessionTabsSnapshot } from '../web-session-tabs-sync/snapshots/snapshot-api'
 import { applyWebSessionTabsStorePatch } from '../web-session-tabs-sync/snapshots/store-patch'
 import { receivedAgentSenderPublications } from '../web-session-tabs-sync/tracking/received-agent-sender-publications'
@@ -158,8 +159,12 @@ export function applyLocalStructuredSessionTabSnapshots<
     next = { ...next, agentSenderPublicationsByHost: publications }
   }
   for (const snapshot of snapshots) {
-    // Local inventory must not rewrite paired/SSH panes; execution hosts own their tabs.
-    if (getExecutionHostIdForWorktree(next, snapshot.worktree) !== 'local') {
+    const workspaceHost = getExecutionHostIdForWorktree(next, snapshot.worktree)
+    if (
+      workspaceHost !== LOCAL_EXECUTION_HOST_ID &&
+      workspaceHost !==
+        structuredChatWorkspaceHost(next.repos, snapshot.worktree, LOCAL_EXECUTION_HOST_ID)
+    ) {
       continue
     }
     // Forced none-epoch placeholders prove no absence: neither apply nor record, which would retire the renderer epoch. Retain cursor to fence genuinely stale frames.

@@ -163,7 +163,7 @@ export async function prepareStructuredWorkspaceAuthority(
   }
   const install = beginWatcherInstall(path, connectionId)
   try {
-    if (repo && !isFolderRepo(repo)) {
+    if (repo && !direct && !isFolderRepo(repo)) {
       const scan = await scanRuntimeWorktreesUntilNotOvertaken(store, repo, (owner) =>
         withTimeout(scanRepo(owner), 5_000, { ok: false, worktrees: [] })
       )

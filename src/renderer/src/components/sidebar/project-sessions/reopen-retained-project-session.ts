@@ -1,3 +1,4 @@
+import { structuredChatWorkspaceHost } from '@/lib/workspace/ownership/structured-chat-workspace-host'
 import { useAppStore } from '@/store/index'
 import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
 import { launchAgentInNewTabWithOutcome } from '@/lib/agent-session/launch/new-tab/launch-agent-in-new-tab'
@@ -26,9 +27,17 @@ export async function reopenRetainedProjectSession(
     return false
   }
   const { resume } = record
+  const workspaceHostId =
+    resume.kind === 'structured-chat'
+      ? structuredChatWorkspaceHost(
+          useAppStore.getState().repos,
+          resume.worktreeId,
+          resume.executionHostId
+        )
+      : resume.executionHostId
   if (
     activateAndRevealWorkspace(resume.worktreeId, {
-      executionHostId: resume.executionHostId,
+      executionHostId: workspaceHostId,
       revealInSidebar: false,
       clearSidebarFilters: false
     }) === false
@@ -67,7 +76,7 @@ export async function reopenRetainedProjectSession(
           requestId: createNonSecureContextUuid(),
           agent: resume.agent,
           worktreeId: resume.worktreeId,
-          workspaceExecutionHostId: resume.executionHostId,
+          workspaceExecutionHostId: workspaceHostId,
           launchSource: 'sidebar',
           activate: true
         })

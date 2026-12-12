@@ -117,6 +117,30 @@ export async function startDetectedWorktreeProviderRequest(
   if (result && typeof result === 'object' && 'status' in result && 'providerRequestId' in result) {
     return result as unknown as HostQualifiedDetectedWorktreeResult
   }
+  if ('expectedAuthority' in request && isDetectedWorktreeListResult(result)) {
+    const { executionHostId, expectedAuthority, providerRequestId, repoId } = request
+    const state = await window.api.ssh.getState({ targetId: expectedAuthority.targetId })
+    if (
+      state?.status !== 'connected' ||
+      state.targetId !== expectedAuthority.targetId ||
+      state.providerEpoch !== expectedAuthority.providerEpoch ||
+      state.connectionGeneration !== expectedAuthority.connectionGeneration ||
+      result.repoId !== repoId ||
+      !result.worktrees.length ||
+      result.worktrees.some(
+        (row) => row.hostId !== executionHostId || row.runtimeOwnerEnvironmentId
+      )
+    ) {
+      return rejectedDetectedWorktreeProviderResult(request)
+    }
+    return {
+      status: result.authoritative ? 'complete' : 'non-authoritative',
+      providerRequestId,
+      repoId,
+      authority: { kind: 'direct-ssh', executionHostId, ...expectedAuthority },
+      result
+    }
+  }
   // Why: web and older preload implementations return the legacy local shape.
   if (request.executionHostId === LOCAL_EXECUTION_HOST_ID && isDetectedWorktreeListResult(result)) {
     return {

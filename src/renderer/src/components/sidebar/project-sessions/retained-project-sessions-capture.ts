@@ -1,3 +1,4 @@
+import { structuredChatWorkspaceHost } from '@/lib/workspace/ownership/structured-chat-workspace-host'
 import type { AppState } from '@/store/types'
 import {
   paneTitleForEntry,
@@ -40,7 +41,8 @@ export function retainClosedAgentSessionTab(
     tabOwnerHostId ??
     getResolvedExecutionHostIdForWorktree(state, worktreeId) ??
     LOCAL_EXECUTION_HOST_ID
-  const owner = resolveRetainedWorktreeAndRepo(state, worktreeId, initialHostId)
+  const workspaceHostId = structuredChatWorkspaceHost(state.repos, worktreeId, initialHostId)
+  const owner = resolveRetainedWorktreeAndRepo(state, worktreeId, workspaceHostId)
   if (!owner) {
     return
   }

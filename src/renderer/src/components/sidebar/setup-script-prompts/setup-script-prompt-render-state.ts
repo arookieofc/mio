@@ -34,10 +34,11 @@ export function findSetupScriptPromptRepo(input: {
         ? toRuntimeExecutionHostId(runtimeOwnerEnvironmentId)
         : activeWorktree.hostId
       : undefined
-  return findRepoForHost(repos, activeRepoId, {
+  const repo = findRepoForHost(repos, activeRepoId, {
     settings,
     ...(activeWorktreeHostId ? { hostId: activeWorktreeHostId } : {})
   })
+  return repo?.directSsh ? null : repo
 }
 
 export function markSetupScriptPromptSaved(

@@ -27,7 +27,10 @@ import {
   requireActiveEnvironment,
   assertActiveEnvironment
 } from '../../runtime/client/web-runtime-session'
-import { callRuntimeDetectedWorktrees } from './web-runtime-worktree-catalog'
+import {
+  callRuntimeDetectedWorktrees,
+  listKnownRuntimeSshWorktrees
+} from './web-runtime-worktree-catalog'
 import { createWebWorktreeRemovalCalls } from './web-worktree-removal-calls'
 import { noopUnsubscribe } from '../web-storage'
 import { runApprovedSetupOnWebHost } from './web-approved-setup'
@@ -52,6 +55,7 @@ export function createWorktreesApi(): NonNullable<Partial<PreloadApi>['worktrees
       }
     },
     listDetected: async ({ repoId }) => callRuntimeDetectedWorktrees(repoId),
+    listKnownForExecutionHost: listKnownRuntimeSshWorktrees,
     create: async (args) => {
       if (args.linkedItems !== undefined) {
         await assertAttachmentWriteSupported(args)

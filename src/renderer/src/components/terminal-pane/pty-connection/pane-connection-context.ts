@@ -75,6 +75,7 @@ export function initializePaneConnectionContext(session: ConnectPanePtySession):
   session.unservedSshTargetId =
     !session.terminalOwnerUnresolved &&
     !session.connectionOwnerHydrating &&
+    !session.ownerContext.repo?.directSsh &&
     session.runtimeEnvironmentId === null
       ? (session.worktreeConnectionId ?? null)
       : null
